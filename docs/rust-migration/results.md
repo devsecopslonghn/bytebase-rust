@@ -1404,3 +1404,14 @@ benchmarks/results/service-account-cases.json. The m2-service-account
 logs record the descriptor check, cargo fmt --all --check, cargo clippy
 --locked --all-targets -- -D warnings, cargo test --locked --workspace
 (390 passed, five ignored) and cargo build --locked --release --bins --examples.
+
+### Workload identities
+
+The release comparison in benchmarks/verify_workload_identity.py passed
+116 cases and 48 Connect-Web calls. See benchmarks/results/workload-identity-cases.json.
+Coverage includes trimmed fields, invalid bindings, archived and wildcard
+projects, role checks, updates and recovery of soft-deleted identities.
+Repeated verify_service_account.py (82 cases and 48 client calls) and
+verify_exchange.py (54 cases) passed on this build. The m2-workload logs
+record descriptor, formatting, Clippy, workspace tests (390 passed and
+five ignored) and release binaries and examples. No live issuer was used.

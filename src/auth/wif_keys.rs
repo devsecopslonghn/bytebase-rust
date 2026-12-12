@@ -38,7 +38,7 @@ fn public_address(ip: IpAddr) -> bool {
     }
 }
 
-fn remote(raw: &str, label: &str) -> Result<Url, String> {
+pub(super) fn remote(raw: &str, label: &str) -> Result<Url, String> {
     let url = Url::parse(raw).map_err(|_| format!("invalid {label}"))?;
     if url.scheme() != "https" {
         return Err(format!("{label} must use HTTPS: {raw}"));

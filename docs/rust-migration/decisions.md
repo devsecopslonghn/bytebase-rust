@@ -743,3 +743,14 @@ out of the result while serializing the audit response. Restore it only
 for the caller. List and lookup queries select public fields. Compare
 database timestamps against responses on each server independently so
 the test detects precision loss without requiring synchronized inserts.
+
+### Normalize workload configuration before validation
+
+Trim issuer URL, optional JWKS URL, every audience and the subject pattern
+before validating and persisting. Reuse the exchange subject rules and
+HTTPS endpoint checks without making outbound calls. The Rust URL guard
+also rejects userinfo and additional nonpublic addresses, a stricter
+boundary than the pinned Go write validator. The synthetic tests use
+reserved hostnames. A wildcard project authorizes at workspace scope, so
+its failed creation audit uses the workspace parent and retains the
+submitted resource.

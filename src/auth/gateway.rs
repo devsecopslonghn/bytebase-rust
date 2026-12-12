@@ -32,6 +32,15 @@ pub(super) fn routes(service: AuthService) -> Router {
             any(service_accounts),
         )
         .route("/v1/serviceAccounts/{email}", any(service_account))
+        .route(
+            "/v1/projects/{project}/workloadIdentities",
+            any(workload_identities),
+        )
+        .route(
+            "/v1/workspaces/{workspace}/workloadIdentities",
+            any(workload_identities),
+        )
+        .route("/v1/workloadIdentities/{email}", any(workload_identity))
         .route("/v1/roles", any(roles))
         .route("/v1/roles/{id}", any(role))
         .route("/v1/auth:switchWorkspace", any(session))
@@ -1012,6 +1021,173 @@ async fn service_account(
                         ctx,
                         UpdateServiceAccountRequest {
                             service_account: service_account.into(),
+
+                            update_mask: mask.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
+}
+
+async fn workload_identities(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        CreateWorkloadIdentityRequest, ListWorkloadIdentitiesRequest, WorkloadIdentity,
+    };
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let group = if parts.uri.path().starts_with("/v1/projects/") {
+        "projects"
+    } else {
+        "workspaces"
+    };
+    let parent = format!("{group}/{id}");
+    if parts.method == Method::GET {
+        let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+            Ok(q) => q,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        };
+        return gateway_response(
+            service
+                .list_workload_identities(
+                    ctx,
+                    ListWorkloadIdentitiesRequest {
+                        parent,
+                        page_size: q.page_size,
+                        page_token: q.page_token,
+                        show_deleted: q.show_deleted,
+                        filter: q.filter,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut ids: Vec<_> = form_urlencoded::parse(query.as_bytes())
+        .filter(|(k, _)| matches!(k.as_ref(), "workloadIdentityId" | "workload_identity_id"))
+        .map(|(_, v)| v.into_owned())
+        .collect();
+    if ids.len() > 1 {
+        return gateway_error(ConnectError::invalid_argument(format!(
+            "too many values for field \"workload_identity_id\": {}",
+            ids.join(", ")
+        )));
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let workload_identity: WorkloadIdentity =
+        match gateway_json::typed_body("bytebase.v1.WorkloadIdentity", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    gateway_response(
+        service
+            .create_workload_identity(
+                ctx,
+                CreateWorkloadIdentityRequest {
+                    parent,
+                    workload_identity: workload_identity.into(),
+                    workload_identity_id: ids.pop().unwrap_or_default(),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn workload_identity(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        DeleteWorkloadIdentityRequest, GetWorkloadIdentityRequest, UpdateWorkloadIdentityRequest,
+        WorkloadIdentity,
+    };
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = format!("workloadIdentities/{id}");
+    if parts.method == Method::POST
+        && let Some(name) = name.strip_suffix(":undelete")
+    {
+        use super::wire::bytebase::v1::UndeleteWorkloadIdentityRequest;
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: UndeleteWorkloadIdentityRequest =
+            match gateway_json::typed_body("bytebase.v1.UndeleteWorkloadIdentityRequest", &bytes) {
+                Ok(req) => req,
+                Err(e) => return gateway_error(e),
+            };
+        req.name = name.to_owned();
+        return gateway_response(service.undelete_workload_identity(ctx, req).await);
+    }
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_workload_identity(
+                    ctx,
+                    GetWorkloadIdentityRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::DELETE => gateway_response(
+            service
+                .delete_workload_identity(
+                    ctx,
+                    DeleteWorkloadIdentityRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut workload_identity: WorkloadIdentity =
+                match gateway_json::typed_body("bytebase.v1.WorkloadIdentity", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            workload_identity.name = name;
+            let (_, paths) = match patch_options(
+                "bytebase.v1.WorkloadIdentity",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let mask = buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            };
+            gateway_response(
+                service
+                    .update_workload_identity(
+                        ctx,
+                        UpdateWorkloadIdentityRequest {
+                            workload_identity: workload_identity.into(),
 
                             update_mask: mask.into(),
                             ..Default::default()

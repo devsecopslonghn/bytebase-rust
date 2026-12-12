@@ -350,3 +350,12 @@ the authenticated workspace. As in backend/store/service_account.go, a
 workspace list selects rows with a null project. A direct lookup includes
 deleted rows. The React store in frontend/src/stores/app/serviceAccount.ts
 continues to use the existing Connect messages.
+
+### Workload identities
+
+The six Connect and REST methods follow backend/api/v1/workload_identity_service.go,
+backend/store/workload_identity.go and frontend/src/stores/app/workloadIdentity.ts.
+Machine account lists share parent parsing, CEL filters and stable
+created_at/email pagination. Only workload identity creation checks for
+an active project after IAM. Field masks replace the complete provider
+binding, and reads decode the stored config against the metadata schema.

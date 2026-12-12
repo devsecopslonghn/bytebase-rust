@@ -1148,7 +1148,11 @@
       "id": "api-workload-identity",
       "source_paths": [
         "proto/v1/v1/workload_identity_service.proto",
-        "backend/api/v1/workload_identity_service.go"
+        "backend/api/v1/workload_identity_service.go",
+        "backend/store/workload_identity.go",
+        "backend/api/v1/account_email_validation.go",
+        "backend/plugin/idp/wif/jwks.go",
+        "frontend/src/stores/app/workloadIdentity.ts"
       ],
       "source_symbols": [
         "WorkloadIdentityService",
@@ -1160,18 +1164,30 @@
         "UndeleteWorkloadIdentity"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Scope lists by parent and validate active project on creation. Preserve workspace restrictions, IAM, audit records, soft deletion and pagination.",
+        "Trim issuer, key URL, audience entries and subject before validating and persisting the identity provider configuration. Replace configuration only when requested by field mask."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/workload_identities.rs",
+        "src/auth/machine_accounts.rs",
+        "src/auth/wif.rs",
+        "src/auth/wif_keys.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_workload_identity.py",
+        "benchmarks/connect-web-client/workload-identity.mjs",
+        "benchmarks/results/workload-identity-cases.json",
+        "benchmarks/verify_exchange.py"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-workspace",

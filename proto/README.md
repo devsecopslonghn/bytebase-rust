@@ -55,8 +55,8 @@ The session milestone digest is in benchmarks/results/m2-auth-rest-descriptors.l
 
 The current export also covers the remaining AuthService messages,
 GetActuatorInfo, the fifteen project methods, eight workspace methods,
-five role methods, sixteen user methods and six service account methods
+five role methods, sixteen user methods, six service account methods and six workload identity methods
 listed in the root README.
 It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
 imported CEL syntax, Expr, Color, FieldMask and protobuf wrapper definitions. See
-benchmarks/results/m2-service-account-auth-descriptors.log for the digest.
+benchmarks/results/m2-workload-auth-descriptors.log for the digest.

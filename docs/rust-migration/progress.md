@@ -1123,3 +1123,11 @@ HTTP registration with a 405. After registration, 82 release cases and
 48 Connect-Web calls passed. Continue WorkloadIdentityService including
 config validation and project archival rules. Browser workflows, live
 providers and the wider backend inventory remain open.
+
+### Workload identity administration
+
+ServiceAccountService reached d26e78e. All six WorkloadIdentityService
+methods are routed. A differential exposed incorrect audit parent
+selection for projects/- and passed after the workspace fallback was
+applied to both machine account services. Continue GroupService read
+permissions, batch error mapping, filtering and licensed mutations.

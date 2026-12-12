@@ -15,6 +15,7 @@ pub mod login;
 pub mod login_policy;
 pub mod login_session;
 pub mod login_workspace;
+mod machine_accounts;
 pub mod mfa_credentials;
 mod oauth2;
 mod oidc;
@@ -39,6 +40,7 @@ mod users;
 mod validation;
 pub mod wif;
 pub mod wif_keys;
+mod workload_identities;
 mod workspace;
 
 #[allow(

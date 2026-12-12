@@ -4,6 +4,7 @@ pub(super) const UPDATE: &str = "/bytebase.v1.ServiceAccountService/UpdateServic
 pub(super) const CREATE: &str = "/bytebase.v1.ServiceAccountService/CreateServiceAccount";
 pub(super) const GET: &str = "/bytebase.v1.ServiceAccountService/GetServiceAccount";
 pub(super) const LIST: &str = "/bytebase.v1.ServiceAccountService/ListServiceAccounts";
+use super::machine_accounts::{AccountPage, Collection, scope};
 use super::{
     password_credentials::{Onboarding, onboarding_hash, random_string, valid_email},
     principal::machine_email,
@@ -16,31 +17,15 @@ use super::{
         UndeleteServiceAccountRequest, UpdateServiceAccountRequest,
     },
 };
-use crate::store::{account_filter::AccountFilter, pagination::Page, request::RequestDb};
+use crate::store::request::RequestDb;
 use buffa_types::google::protobuf::{Empty, Timestamp};
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::json;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 const DOMAIN: &str = "service.bytebase.com";
-const FIELDS: &str = "email,name,deleted,created_at";
+pub(super) const FIELDS: &str = "email,name,deleted,created_at";
 
-fn scope(parent: &str) -> Result<Option<&str>, ConnectError> {
-    if let Some(id) = parent.strip_prefix("projects/") {
-        if id.contains('/') {
-            return Err(ConnectError::invalid_argument(format!(
-                "invalid parent {parent:?}: invalid request {parent:?}"
-            )));
-        }
-        Ok(Some(id))
-    } else if parent.starts_with("workspaces/") {
-        Ok(None)
-    } else {
-        Err(ConnectError::invalid_argument(format!(
-            "invalid parent format {parent:?}, expected projects/{{project}} or workspaces/{{id}}"
-        )))
-    }
-}
 fn validate_email(email: &str) -> Result<(), ConnectError> {
     let reason = if !valid_email(email) {
         "invalid email address"
@@ -286,35 +271,20 @@ impl AuthService {
                 std::slice::from_ref(&req.parent),
             )
             .await?;
-        let project = scope(&req.parent)?;
-        let page = Page::parse(req.page_size, &req.page_token, 1000)
-            .map_err(ConnectError::invalid_argument)?;
-        let mut filter = tokio::task::spawn_blocking(move || AccountFilter::parse(&req.filter))
-            .await
-            .map_err(|_| ConnectError::internal("failed to parse filter"))?
-            .map_err(ConnectError::invalid_argument)?;
-        let ws = filter.bind(access.claims.workspace_id);
-        let project = filter.bind(project.map(str::to_owned));
-        let deleted = filter.bind(req.show_deleted);
-        let limit = filter.bind(i64::from(page.limit) + 1);
-        let offset = filter.bind(i64::from(page.offset));
-        let sql = format!(
-            "SELECT {FIELDS} FROM service_account WHERE workspace={ws}
-             AND project IS NOT DISTINCT FROM {project} AND ({deleted} OR NOT deleted)
-             AND ({}) ORDER BY created_at,email LIMIT {limit} OFFSET {offset}",
-            filter.predicate
-        );
-        let rows = RequestDb::new(self.pool.clone(), ctx.deadline())
-            .query(sql, filter.args)
-            .await
-            .map_err(|e| ConnectError::internal(format!("failed to list service accounts: {e}")))?;
-        let mut service_accounts: Vec<_> = rows.iter().map(account).collect();
-        let next_page_token = if service_accounts.len() > page.limit as usize {
-            service_accounts.pop();
-            page.next_token()
-        } else {
-            String::new()
-        };
+        let (rows, next_page_token) = AccountPage {
+            parent: req.parent,
+            page_size: req.page_size,
+            page_token: req.page_token,
+            filter: req.filter,
+            show_deleted: req.show_deleted,
+        }
+        .fetch(
+            &RequestDb::new(self.pool.clone(), ctx.deadline()),
+            access.claims.workspace_id,
+            Collection::ServiceAccounts,
+        )
+        .await?;
+        let service_accounts: Vec<_> = rows.iter().map(account).collect();
         Ok(Response::new(ListServiceAccountsResponse {
             service_accounts,
             next_page_token,
@@ -394,11 +364,7 @@ impl AuthService {
             .ok()
             .map(|v| std::mem::take(&mut v.service_key))
             .unwrap_or_default();
-        let parent = if matches!(op, Mutation::Create(_)) && resource.starts_with("projects/") {
-            resource.clone()
-        } else {
-            format!("workspaces/{ws}")
-        };
+        let parent = super::machine_accounts::audit_parent(ws, parents);
         ProjectAudit {
             started,
             method,

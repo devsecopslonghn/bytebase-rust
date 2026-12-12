@@ -255,6 +255,18 @@ impl AuthService {
         let update_service_account = self.clone();
         let delete_service_account = self.clone();
         let undelete_service_account = self.clone();
+        use super::wire::bytebase::v1::{
+            CreateWorkloadIdentityRequest, DeleteWorkloadIdentityRequest,
+            GetWorkloadIdentityRequest, ListWorkloadIdentitiesRequest,
+            ListWorkloadIdentitiesResponse, UndeleteWorkloadIdentityRequest,
+            UpdateWorkloadIdentityRequest, WorkloadIdentity,
+        };
+        let list_workload_identities = self.clone();
+        let get_workload_identity = self.clone();
+        let create_workload_identity = self.clone();
+        let update_workload_identity = self.clone();
+        let delete_workload_identity = self.clone();
+        let undelete_workload_identity = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -459,6 +471,54 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = undelete_service_account.clone();
                     async move { service.undelete_service_account(ctx, req).await }
+                }),
+            )
+            .route::<_, ListWorkloadIdentitiesRequest, ListWorkloadIdentitiesResponse>(
+                "bytebase.v1.WorkloadIdentityService",
+                "ListWorkloadIdentities",
+                handler_fn(move |ctx, req| {
+                    let service = list_workload_identities.clone();
+                    async move { service.list_workload_identities(ctx, req).await }
+                }),
+            )
+            .route::<_, GetWorkloadIdentityRequest, WorkloadIdentity>(
+                "bytebase.v1.WorkloadIdentityService",
+                "GetWorkloadIdentity",
+                handler_fn(move |ctx, req| {
+                    let service = get_workload_identity.clone();
+                    async move { service.get_workload_identity(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateWorkloadIdentityRequest, WorkloadIdentity>(
+                "bytebase.v1.WorkloadIdentityService",
+                "CreateWorkloadIdentity",
+                handler_fn(move |ctx, req| {
+                    let service = create_workload_identity.clone();
+                    async move { service.create_workload_identity(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateWorkloadIdentityRequest, WorkloadIdentity>(
+                "bytebase.v1.WorkloadIdentityService",
+                "UpdateWorkloadIdentity",
+                handler_fn(move |ctx, req| {
+                    let service = update_workload_identity.clone();
+                    async move { service.update_workload_identity(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteWorkloadIdentityRequest, Empty>(
+                "bytebase.v1.WorkloadIdentityService",
+                "DeleteWorkloadIdentity",
+                handler_fn(move |ctx, req| {
+                    let service = delete_workload_identity.clone();
+                    async move { service.delete_workload_identity(ctx, req).await }
+                }),
+            )
+            .route::<_, UndeleteWorkloadIdentityRequest, WorkloadIdentity>(
+                "bytebase.v1.WorkloadIdentityService",
+                "UndeleteWorkloadIdentity",
+                handler_fn(move |ctx, req| {
+                    let service = undelete_workload_identity.clone();
+                    async move { service.undelete_workload_identity(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -823,6 +883,12 @@ impl AuthService {
             .route_service(super::service_accounts::UPDATE, service.clone())
             .route_service(super::service_accounts::DELETE, service.clone())
             .route_service(super::service_accounts::UNDELETE, service.clone())
+            .route_service(super::workload_identities::LIST, service.clone())
+            .route_service(super::workload_identities::GET, service.clone())
+            .route_service(super::workload_identities::CREATE, service.clone())
+            .route_service(super::workload_identities::UPDATE, service.clone())
+            .route_service(super::workload_identities::DELETE, service.clone())
+            .route_service(super::workload_identities::UNDELETE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())
