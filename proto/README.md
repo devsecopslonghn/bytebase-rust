@@ -78,3 +78,7 @@ descriptor logs for both hashes.
 The database list slice adds request and response messages for
 ListDatabases and SearchDatabases. The pinned descriptor digest is in
 benchmarks/results/m2-database-list-descriptors.log.
+
+The database write slice adds UpdateDatabaseRequest and both batch
+messages together with GetDatabaseSchemaRequest and DatabaseSchema.
+The reproducible digest is in m2-database-write-descriptors.log.

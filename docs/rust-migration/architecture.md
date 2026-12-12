@@ -688,3 +688,11 @@ projects with bb.databases.get before applying pagination. The SQL
 filter binds CEL values and label keys as parameters. Table predicates
 join db_schema on both instance and database name. PostgreSQL orders
 ties by instance and name and fetches an extra row for the next token.
+
+Database changes resolve source and destination project access before
+processing a batch. Each SQL update checks workspace, instance owner,
+database project and deletion state again. The same transaction reads
+the updated row. The audit writer records one entry for each distinct
+authorized project and removes sensitive data source fields. A stored
+schema read checks bb.databases.getSchema and scopes the raw_dump
+lookup to the authorized workspace, instance and project.

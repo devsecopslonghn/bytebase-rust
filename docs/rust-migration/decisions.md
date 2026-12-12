@@ -1061,3 +1061,21 @@ predicate nested under OR. That choice also removes databases without
 schema rows when another branch of the expression would match.
 Malformed CEL diagnostics, uncommon engine values and concurrent
 permission changes need further differential tests.
+
+For database transfers, validate source and destination permissions.
+Each distinct authorization scope gets an audit row. Go's map iteration
+can order denied resources differently. The fixture verifies the exact
+message and binary PermissionDeniedDetail for each observed ordering.
+Data source credentials are stripped from audited requests using the
+sensitive fields in the pinned instance contract.
+
+Preserve per-request commits within a batch. A later invalid update
+mask can leave an earlier change committed after parent validation.
+Rust also conditions the update on unchanged ownership to prevent a
+stale writer from applying a patch after a transfer. The contention
+test covers Rust only. Repeated transfers of the same database in one
+batch and concurrent instance changes need further testing.
+
+GetDatabaseSchema returns stored raw_dump text. A missing dump without
+an admin source returns the comparison error. When live synchronization
+is needed Rust returns Unimplemented until engine drivers are available.

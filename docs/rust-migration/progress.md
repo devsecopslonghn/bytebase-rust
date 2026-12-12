@@ -1389,3 +1389,10 @@ cases and eight Connect-Web calls. CI 49016092801 was cancelled on
 the next push. CI 49017925524 reached MFA. Next are database updates
 and persisted schema reads. Live synchronization, metadata conversion,
 schema diffs, engine integration and other backend work remain open.
+
+After 052fa8a, database writes and stored schema reads passed 49
+paired release cases, 12 web calls, rollback checks and a Rust-only
+ownership race. Run 49017925524 was cancelled and 49018901547 was
+still running. Metadata comparison passed 31 debug cases and needs
+release checks. Next are instance reads. Live synchronization,
+SDL, diffs, engine drivers and the rest of the backend remain open.

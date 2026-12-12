@@ -61,11 +61,11 @@ pub(super) fn routes(service: AuthService) -> Router {
             any(instance_roles),
         )
         .route(
-            "/v1/instances/{instance}/databases/{database}",any(read_database))
-        .route("/v1/projects/{project}/instances/{instance}/databases/{database}",any(read_database))
-        .route("/v1/instances/{instance}/databases:batchGet",any(read_database))
-        .route("/v1/projects/{project}/instances/{instance}/databases:batchGet",any(read_database))
-        .route("/v1/projects/{project}/databases:batchGet",any(read_database))
+            "/v1/instances/{instance}/databases/{database}",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{database}",any(database_resource))
+        .route("/v1/instances/{instance}/databases:batchGet",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases:batchGet",any(database_resource))
+        .route("/v1/projects/{project}/databases:batchGet",any(database_resource))
         .route(
             "/v1/instances/{instance}/databases/{database}/catalog",
             any(database_catalog),
@@ -184,11 +184,15 @@ pub(super) fn routes(service: AuthService) -> Router {
         )
         .route("/v1/projects:batchDelete", any(session))
         .route("/v1/projects:batchGet", any(batch_get_projects))
+        .route("/v1/instances/{instance}/databases:batchUpdate",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases:batchUpdate",any(database_resource))
+        .route("/v1/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
         .route("/v1/databases:search",any(session))
-        .route("/v1/projects/{project}/databases",any(read_database))
-        .route("/v1/workspaces/{workspace}/databases",any(read_database))
-        .route("/v1/instances/{instance}/databases",any(read_database))
-        .route("/v1/projects/{project}/instances/{instance}/databases",any(read_database))
+        .route("/v1/projects/{project}/databases",any(database_resource))
+        .route("/v1/workspaces/{workspace}/databases",any(database_resource))
+        .route("/v1/instances/{instance}/databases",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases",any(database_resource))
         .route("/v1/projects:search", any(session))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces", any(list_workspaces))
@@ -3569,16 +3573,14 @@ async fn ai_chat(State(service): State<AuthService>, request: Request) -> Respon
     gateway_response(service.ai_chat(ctx, req).await)
 }
 
-async fn read_database(
+async fn database_resource(
     State(service): State<AuthService>,
     Path(ids): Path<std::collections::HashMap<String, String>>,
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::{BatchGetDatabasesRequest, GetDatabaseRequest};
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
-        return method_error(parts.method, parts.uri);
-    }
+    use super::wire::bytebase::v1::{BatchUpdateDatabasesRequest, Database, UpdateDatabaseRequest};
+    let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let mut parent = ids
         .get("project")
@@ -3589,6 +3591,67 @@ async fn read_database(
             parent.push('/');
         }
         parent.push_str(&format!("instances/{id}"));
+    }
+    if let Some(id) = ids.get("schema_database") {
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
+        return gateway_response(
+            service
+                .get_database_schema(
+                    ctx,
+                    super::wire::bytebase::v1::GetDatabaseSchemaRequest {
+                        name: format!("{parent}/databases/{id}/schema"),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let batch_update =
+        parts.uri.path().ends_with("/databases:batchUpdate") && !ids.contains_key("database");
+    if (parts.method == Method::PATCH && ids.contains_key("database"))
+        || (parts.method == Method::POST && batch_update)
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        if batch_update {
+            let mut req: BatchUpdateDatabasesRequest =
+                match gateway_json::typed_body("bytebase.v1.BatchUpdateDatabasesRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.parent = parent;
+            return gateway_response(service.batch_update_databases(ctx, req).await);
+        }
+        let mut database: Database = match gateway_json::typed_body("bytebase.v1.Database", &bytes)
+        {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        database.name = format!("{parent}/databases/{}", ids["database"]);
+        let (_, paths) = match patch_options(
+            "bytebase.v1.Database",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let req = UpdateDatabaseRequest {
+            database: database.into(),
+            update_mask: buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            }
+            .into(),
+            ..Default::default()
+        };
+        return gateway_response(service.update_database(ctx, req).await);
+    }
+    if parts.method != Method::GET || batch_update {
+        return method_error(parts.method, parts.uri);
     }
     if !ids.contains_key("database") && parts.uri.path().ends_with("/databases") {
         if let Some(id) = ids.get("workspace") {

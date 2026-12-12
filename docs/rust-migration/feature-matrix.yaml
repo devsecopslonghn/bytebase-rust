@@ -394,6 +394,10 @@
         "backend/api/v1/database_service.go",
         "backend/api/v1/instance_service_converter.go",
         "backend/store/database.go",
+        "backend/api/v1/acl.go",
+        "backend/api/v1/audit.go",
+        "backend/store/db_schema.go",
+        "proto/v1/v1/instance_service.proto",
         "frontend/src/stores/app/database.ts"
       ],
       "source_symbols": [
@@ -415,7 +419,9 @@
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
-        "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters."
+        "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters.",
+        "UpdateDatabase and BatchUpdateDatabases with transfer permissions, label and environment changes, per-project audits, rollback and stale ownership checks.",
+        "GetDatabaseSchema returns stored dumps. Live synchronization on cache miss remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -427,7 +433,8 @@
         "src/auth/service.rs",
         "src/auth/gateway.rs",
         "src/store/database_filter.rs",
-        "src/store/projects.rs"
+        "src/store/projects.rs",
+        "src/auth/database/update.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -435,7 +442,13 @@
         "benchmarks/results/database-read-cases.json",
         "benchmarks/verify_database_list.py",
         "benchmarks/connect-web-client/database-list.mjs",
-        "benchmarks/results/database-list-cases.json"
+        "benchmarks/results/database-list-cases.json",
+        "benchmarks/verify_database_write.py",
+        "benchmarks/connect-web-client/database-write.mjs",
+        "benchmarks/results/database-write-cases.json",
+        "benchmarks/verify_database_schema.py",
+        "benchmarks/connect-web-client/database-schema.mjs",
+        "benchmarks/results/database-schema-cases.json"
       ],
       "status": "implementing"
     },

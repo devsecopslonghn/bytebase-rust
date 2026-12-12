@@ -1896,3 +1896,17 @@ Lookup, catalog and revision checks passed 43, 32 and 36 cases with
 32 web calls. The project regression suite passed 48 list cases,
 38 access checks, 21 searches, 26 gets and 16 web calls with its two
 previously reviewed role differences.
+
+### Database writes and stored schemas
+
+The release build passed 34 paired update cases with eight web calls
+and 15 stored schema cases with four web calls. The database-write
+suite compared final database rows and grouped audit entries by parent.
+An AFTER UPDATE trigger forced both stores to roll back a transfer,
+environment assignment and label change. A Rust-only race held the
+row through a concurrent project transfer, confirmed the writer was
+blocked in PostgreSQL and verified that the old writer was rejected.
+The m2-database-write logs cover descriptor reproduction, formatting,
+strict Clippy, 395 passing tests with five ignored and the release build.
+List, lookup, catalog and revision regressions passed 58, 43, 32 and
+36 cases respectively with 40 web calls.

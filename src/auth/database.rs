@@ -589,3 +589,73 @@ impl AuthService {
         }))
     }
 }
+
+mod update;
+pub(super) const UPDATE: &str = "/bytebase.v1.DatabaseService/UpdateDatabase";
+pub(super) const BATCH_UPDATE: &str = "/bytebase.v1.DatabaseService/BatchUpdateDatabases";
+use super::wire::bytebase::v1::{DatabaseSchema, GetDatabaseSchemaRequest};
+pub(super) const SCHEMA: &str = "/bytebase.v1.DatabaseService/GetDatabaseSchema";
+
+impl AuthService {
+    pub(super) async fn get_database_schema(
+        &self,
+        ctx: RequestContext,
+        req: GetDatabaseSchemaRequest,
+    ) -> ServiceResult<DatabaseSchema> {
+        let target = self
+            .database_target(&ctx, &req.name, SCHEMA, "bb.databases.getSchema", "/schema")
+            .await
+            .map_err(|mut e| {
+                if e.code == connectrpc::ErrorCode::InvalidArgument
+                    && let Some(message) = &mut e.message
+                    && let Some(reason) =
+                        message.strip_prefix(&format!("failed to parse {:?}: ", req.name))
+                {
+                    *message = reason.into();
+                }
+                e
+            })?;
+        let sql = "SELECT s.raw_dump, i.metadata::text FROM db d
+           JOIN instance i ON d.instance=i.resource_id
+           LEFT JOIN db_schema s ON s.instance=d.instance AND s.db_name=d.name
+           WHERE i.workspace=$1 AND i.project IS NOT DISTINCT FROM $2::text
+           AND d.instance=$3 AND d.name=$4 AND d.project=$5";
+        let row = target
+            .db
+            .query(
+                sql.into(),
+                vec![
+                    Box::new(target.access.claims.workspace_id),
+                    Box::new(target.owner),
+                    Box::new(target.instance.clone()),
+                    Box::new(target.database.clone()),
+                    Box::new(target.project),
+                ],
+            )
+            .await
+            .map_err(internal)?
+            .pop()
+            .ok_or_else(|| {
+                ConnectError::not_found(format!("database {:?} not found", target.database))
+            })?;
+        if let Some(schema) = row.get::<_, Option<String>>(0) {
+            return Ok(Response::new(DatabaseSchema {
+                schema,
+                ..Default::default()
+            }));
+        }
+        let metadata: Value = serde_json::from_str(row.get(1)).map_err(internal)?;
+        if !metadata["dataSources"]
+            .as_array()
+            .is_some_and(|sources| sources.iter().any(|s| s["type"] == "ADMIN"))
+        {
+            return Err(ConnectError::internal(format!(
+                "failed to sync database schema for database {:?}, error admin data source not found for instance {:?}",
+                target.database, target.instance
+            )));
+        }
+        Err(ConnectError::unimplemented(
+            "live database schema synchronization is unavailable",
+        ))
+    }
+}

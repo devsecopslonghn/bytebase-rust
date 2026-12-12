@@ -384,10 +384,11 @@ impl AuthService {
             GetRevisionRequest, ListRevisionsRequest, ListRevisionsResponse, Revision,
         };
         use super::wire::bytebase::v1::{
-            BatchGetDatabasesRequest, BatchGetDatabasesResponse, Database, DatabaseCatalog,
-            GetDatabaseCatalogRequest, GetDatabaseRequest, ListDatabasesRequest,
-            ListDatabasesResponse, SearchDatabasesRequest, SearchDatabasesResponse,
-            UpdateDatabaseCatalogRequest,
+            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchUpdateDatabasesRequest,
+            BatchUpdateDatabasesResponse, Database, DatabaseCatalog, DatabaseSchema,
+            GetDatabaseCatalogRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
+            ListDatabasesRequest, ListDatabasesResponse, SearchDatabasesRequest,
+            SearchDatabasesResponse, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
         };
         use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
@@ -420,6 +421,9 @@ impl AuthService {
         let delete_database_group = self.clone();
         let list_databases = self.clone();
         let search_databases = self.clone();
+        let update_database = self.clone();
+        let batch_update_databases = self.clone();
+        let get_database_schema = self.clone();
         let get_database = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1083,6 +1087,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = search_databases.clone();
                     async move { service.search_databases(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateDatabaseRequest, Database>(
+                "bytebase.v1.DatabaseService",
+                "UpdateDatabase",
+                handler_fn(move |ctx, req| {
+                    let service = update_database.clone();
+                    async move { service.update_database(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse>(
+                "bytebase.v1.DatabaseService",
+                "BatchUpdateDatabases",
+                handler_fn(move |ctx, req| {
+                    let service = batch_update_databases.clone();
+                    async move { service.batch_update_databases(ctx, req).await }
+                }),
+            )
+            .route::<_, GetDatabaseSchemaRequest, DatabaseSchema>(
+                "bytebase.v1.DatabaseService",
+                "GetDatabaseSchema",
+                handler_fn(move |ctx, req| {
+                    let service = get_database_schema.clone();
+                    async move { service.get_database_schema(ctx, req).await }
                 }),
             )
             .route::<_, GetDatabaseRequest, Database>(
@@ -1772,6 +1800,9 @@ impl AuthService {
             .route_service(super::database_groups::DELETE, service.clone())
             .route_service(super::database::LIST, service.clone())
             .route_service(super::database::SEARCH, service.clone())
+            .route_service(super::database::UPDATE, service.clone())
+            .route_service(super::database::BATCH_UPDATE, service.clone())
+            .route_service(super::database::SCHEMA, service.clone())
             .route_service(super::database::GET, service.clone())
             .route_service(super::database::BATCH, service.clone())
             .route_service(super::database_catalog::GET, service.clone())
