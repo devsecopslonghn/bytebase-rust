@@ -47,6 +47,8 @@ func main() {
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
+            message(&v1.StartMFAEnrollmentRequest{}), message(&v1.StartMFAEnrollmentResponse{}), message(&v1.EnableMFARequest{}), message(&v1.DisableMFARequest{}),
+            message(&v1.RegenerateRecoveryCodesRequest{}), message(&v1.RegenerateRecoveryCodesResponse{}), message(&v1.ConfirmRecoveryCodesRequest{}),
             message(&v1.CredentialProof{}), message(&v1.ChangePasswordRequest{}), message(&v1.RequestReauthCodeRequest{}), message(&v1.UpdateEmailRequest{}), message(&v1.CreateUserRequest{}), message(&v1.UpdateUserRequest{}),
             message(&v1.DeleteUserRequest{}), message(&v1.UndeleteUserRequest{}),
             message(&v1.ListUsersRequest{}), message(&v1.ListUsersResponse{}),

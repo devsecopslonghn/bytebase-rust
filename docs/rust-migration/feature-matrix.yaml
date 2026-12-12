@@ -1044,6 +1044,7 @@
         "backend/store/account_filter.go",
         "backend/store/principal.go",
         "backend/common/resource_name.go",
+        "frontend/src/routes/workspace/two-factor/TwoFactorSetupPage.tsx",
         "frontend/src/stores/app/user.ts"
       ],
       "source_symbols": [
@@ -1074,7 +1075,8 @@
         "UpdateUser accepts field masks, self-service profile changes and self-hosted administrative reset. Missing accounts require create permission.",
         "UpdateEmail requires bb.users.updateEmail and self-hosted mode. Rewrite principal and metadata references atomically, including audit actors and task history.",
         "RequestReauthCode is self-only and SaaS-only. Reject active MFA and keep REAUTH codes separate from sign-in and reset purposes.",
-        "ChangePassword requires self and proof of a current credential. Share attempt limits with sign-in, consume one-time proofs atomically and revoke web sessions after a successful change. MFA management remains open."
+        "ChangePassword requires self and proof of a current credential. Share attempt limits with sign-in, consume one-time proofs atomically and revoke web sessions after a successful change.",
+        "StartMFAEnrollment and RegenerateRecoveryCodes mint pending material. EnableMFA checks the device. ConfirmRecoveryCodes compares the pending version in the update. DisableMFA clears the live and pending state under self or administrative rules. Full browser validation remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1090,6 +1092,7 @@
         "src/auth/users/update.rs",
         "src/auth/users/change_email.rs",
         "src/auth/users/password.rs",
+        "src/auth/users/factor.rs",
         "src/auth/send_code.rs",
         "src/store/email_references.rs",
         "src/auth/login_session.rs",
@@ -1119,6 +1122,9 @@
         "benchmarks/verify_user_password.py",
         "benchmarks/connect-web-client/user-password.mjs",
         "benchmarks/results/user-password-cases.json",
+        "benchmarks/verify_user_factor.py",
+        "benchmarks/connect-web-client/user-factor.mjs",
+        "benchmarks/results/user-factor-cases.json",
         "benchmarks/verify_reauth.py",
         "benchmarks/connect-web-client/reauth.mjs",
         "benchmarks/results/reauth-cases.json",

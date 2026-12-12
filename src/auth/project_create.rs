@@ -227,6 +227,7 @@ impl ProjectAudit {
                         | super::users::lifecycle::DELETE
                         | super::users::lifecycle::RESTORE
                         | super::users::update::UPDATE
+                        | super::users::factor::DISABLE
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
                     && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)
                 {

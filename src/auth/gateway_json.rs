@@ -138,7 +138,9 @@ fn object(
             )
         };
         let parsed = match field.kind() {
-            Kind::Message(_) if field.is_list() => {
+            Kind::Message(child)
+                if field.is_list() || child.full_name() == "google.protobuf.Timestamp" =>
+            {
                 let obj = format!("{{{key:?}:{value}}}");
                 let mut data = serde_json::Deserializer::from_str(&obj);
                 let tmp = DynamicMessage::deserialize(desc.clone(), &mut data)
@@ -274,6 +276,17 @@ pub(super) fn inferred_mask(name: &str, body: &[u8]) -> Result<Vec<String>, Conn
 mod tests {
     use super::*;
     use crate::auth::wire::bytebase::v1::LoginRequest;
+
+    #[test]
+    fn pending_timestamp_accepts_both_rest_names_and_preserves_microseconds() {
+        use crate::auth::wire::bytebase::v1::EnableMFARequest;
+        for key in ["pendingVersion", "pending_version"] {
+            let body = format!(r#"{{"{key}":"2026-12-12T13:50:07.428477Z"}}"#);
+            let req = decode::<EnableMFARequest>("bytebase.v1.EnableMFARequest", body.as_bytes())
+                .unwrap();
+            assert_eq!(req.pending_version.as_option().unwrap().nanos, 428477000);
+        }
+    }
 
     #[test]
     fn duplicate_alias_retains_source_position() {

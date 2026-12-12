@@ -331,3 +331,12 @@ spends a recovery code or unexpired REAUTH digest at most once. The
 password write updates the profile without writing a stale MFA snapshot.
 Only a successful write triggers revocation of web refresh tokens. Audit
 records contain the proof type with a blank value and omit new passwords.
+
+### Two-factor enrollment
+
+Follow backend/api/v1/user_service.go and backend/store/principal.go for
+the flow used by frontend/src/routes/workspace/two-factor/TwoFactorSetupPage.tsx.
+StartMFAEnrollment issues a pending secret with a five-minute lifetime.
+EnableMFA verifies the pending OTP and stages ten ten-character recovery
+codes. ConfirmRecoveryCodes promotes pending data. Regeneration uses the
+same confirmation step. Disablement checks workspace policy and proof.

@@ -1106,3 +1106,11 @@ RequestReauthCode reached 5538e09. ChangePassword brings UserService to
 eleven of sixteen methods with 41 release comparisons and four Connect-Web
 calls. Continue pending MFA enrollment, verification, conditional promotion,
 recovery replacement and disablement.
+
+### Two-factor setup and recovery
+
+ChangePassword reached 0bbc7d2. All 16 UserService methods now have Rust
+routes. The five factor methods passed 104 paired checks and 16 Connect-Web
+calls. The REST decoder now accepts timestamp strings for pending versions.
+Full browser testing remains open. Continue ServiceAccountService and the
+remaining backend inventory. CI run 48966384715 passed for 7060bad.

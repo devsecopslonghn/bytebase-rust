@@ -250,13 +250,20 @@ impl AuthService {
         let update_role = self.clone();
         let delete_role = self.clone();
         use super::wire::bytebase::v1::{
-            BatchGetUsersRequest, BatchGetUsersResponse, ChangePasswordRequest, CreateUserRequest,
-            DeleteUserRequest, GetUserRequest, ListUsersRequest, ListUsersResponse,
-            RequestReauthCodeRequest, UndeleteUserRequest, UpdateEmailRequest, UpdateUserRequest,
-            User,
+            BatchGetUsersRequest, BatchGetUsersResponse, ChangePasswordRequest,
+            ConfirmRecoveryCodesRequest, CreateUserRequest, DeleteUserRequest, DisableMFARequest,
+            EnableMFARequest, GetUserRequest, ListUsersRequest, ListUsersResponse,
+            RegenerateRecoveryCodesRequest, RegenerateRecoveryCodesResponse,
+            RequestReauthCodeRequest, StartMFAEnrollmentRequest, StartMFAEnrollmentResponse,
+            UndeleteUserRequest, UpdateEmailRequest, UpdateUserRequest, User,
         };
         let delete_user = self.clone();
         let undelete_user = self.clone();
+        let start_mfa = self.clone();
+        let enable_mfa = self.clone();
+        let disable_mfa = self.clone();
+        let regenerate_codes = self.clone();
+        let confirm_codes = self.clone();
         let change_password = self.clone();
         let request_reauth = self.clone();
         let update_email = self.clone();
@@ -313,6 +320,46 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = change_password.clone();
                     async move { service.change_password(ctx, req).await }
+                }),
+            )
+            .route::<_, StartMFAEnrollmentRequest, StartMFAEnrollmentResponse>(
+                "bytebase.v1.UserService",
+                "StartMFAEnrollment",
+                handler_fn(move |ctx, req| {
+                    let service = start_mfa.clone();
+                    async move { service.start_mfa(ctx, req).await }
+                }),
+            )
+            .route::<_, EnableMFARequest, User>(
+                "bytebase.v1.UserService",
+                "EnableMFA",
+                handler_fn(move |ctx, req| {
+                    let service = enable_mfa.clone();
+                    async move { service.enable_mfa(ctx, req).await }
+                }),
+            )
+            .route::<_, DisableMFARequest, User>(
+                "bytebase.v1.UserService",
+                "DisableMFA",
+                handler_fn(move |ctx, req| {
+                    let service = disable_mfa.clone();
+                    async move { service.disable_mfa(ctx, req).await }
+                }),
+            )
+            .route::<_, RegenerateRecoveryCodesRequest, RegenerateRecoveryCodesResponse>(
+                "bytebase.v1.UserService",
+                "RegenerateRecoveryCodes",
+                handler_fn(move |ctx, req| {
+                    let service = regenerate_codes.clone();
+                    async move { service.regenerate_codes(ctx, req).await }
+                }),
+            )
+            .route::<_, ConfirmRecoveryCodesRequest, User>(
+                "bytebase.v1.UserService",
+                "ConfirmRecoveryCodes",
+                handler_fn(move |ctx, req| {
+                    let service = confirm_codes.clone();
+                    async move { service.confirm_codes(ctx, req).await }
                 }),
             )
             .route::<_, UndeleteUserRequest, User>(
@@ -721,6 +768,11 @@ impl AuthService {
             .route_service(super::users::change_email::EMAIL, service.clone())
             .route_service(super::send_code::REAUTH, service.clone())
             .route_service(super::users::password::CHANGE, service.clone())
+            .route_service(super::users::factor::START, service.clone())
+            .route_service(super::users::factor::ENABLE, service.clone())
+            .route_service(super::users::factor::DISABLE, service.clone())
+            .route_service(super::users::factor::REGENERATE, service.clone())
+            .route_service(super::users::factor::CONFIRM, service.clone())
             .route_service(super::users::LIST, service.clone())
             .route_service(super::users::BATCH, service.clone())
             .route_service(super::roles::GET, service.clone())

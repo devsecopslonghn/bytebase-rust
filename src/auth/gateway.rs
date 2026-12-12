@@ -1021,68 +1021,38 @@ async fn get_user(
         );
     }
     if parts.method == Method::POST
-        && let Some(address) = email.strip_suffix(":changePassword")
+        && let Some((address, action)) = email.rsplit_once(':')
     {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
             return StatusCode::PAYLOAD_TOO_LARGE.into_response();
         };
-        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::ChangePasswordRequest>(
-            "bytebase.v1.ChangePasswordRequest",
-            &bytes,
-        ) {
-            Ok(req) => req,
-            Err(error) => return gateway_error(error),
+        macro_rules! user_action {
+            ($request:ident,$method:ident) => {{
+                let mut req = match gateway_json::decode::<super::wire::bytebase::v1::$request>(
+                    concat!("bytebase.v1.", stringify!($request)),
+                    &bytes,
+                ) {
+                    Ok(req) => req,
+                    Err(error) => return gateway_error(error),
+                };
+                req.name = format!("users/{address}");
+                gateway_response(service.$method(ctx, req).await)
+            }};
+        }
+        return match action {
+            "changePassword" => user_action!(ChangePasswordRequest, change_password),
+            "requestReauthCode" => user_action!(RequestReauthCodeRequest, request_reauth),
+            "updateEmail" => user_action!(UpdateEmailRequest, update_email),
+            "undelete" => user_action!(UndeleteUserRequest, undelete_user),
+            "startMFAEnrollment" => user_action!(StartMFAEnrollmentRequest, start_mfa),
+            "enableMFA" => user_action!(EnableMFARequest, enable_mfa),
+            "disableMFA" => user_action!(DisableMFARequest, disable_mfa),
+            "regenerateRecoveryCodes" => {
+                user_action!(RegenerateRecoveryCodesRequest, regenerate_codes)
+            }
+            "confirmRecoveryCodes" => user_action!(ConfirmRecoveryCodesRequest, confirm_codes),
+            _ => method_error(parts.method, parts.uri),
         };
-        req.name = format!("users/{address}");
-        return gateway_response(service.change_password(ctx, req).await);
-    }
-    if parts.method == Method::POST
-        && let Some(address) = email.strip_suffix(":requestReauthCode")
-    {
-        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
-            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-        };
-        let mut req = match gateway_json::decode::<
-            super::wire::bytebase::v1::RequestReauthCodeRequest,
-        >("bytebase.v1.RequestReauthCodeRequest", &bytes)
-        {
-            Ok(req) => req,
-            Err(error) => return gateway_error(error),
-        };
-        req.name = format!("users/{address}");
-        return gateway_response(service.request_reauth(ctx, req).await);
-    }
-    if parts.method == Method::POST
-        && let Some(address) = email.strip_suffix(":updateEmail")
-    {
-        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
-            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-        };
-        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::UpdateEmailRequest>(
-            "bytebase.v1.UpdateEmailRequest",
-            &bytes,
-        ) {
-            Ok(req) => req,
-            Err(error) => return gateway_error(error),
-        };
-        req.name = format!("users/{address}");
-        return gateway_response(service.update_email(ctx, req).await);
-    }
-    if parts.method == Method::POST
-        && let Some(address) = email.strip_suffix(":undelete")
-    {
-        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
-            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-        };
-        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::UndeleteUserRequest>(
-            "bytebase.v1.UndeleteUserRequest",
-            &bytes,
-        ) {
-            Ok(req) => req,
-            Err(error) => return gateway_error(error),
-        };
-        req.name = format!("users/{address}");
-        return gateway_response(service.undelete_user(ctx, req).await);
     }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);

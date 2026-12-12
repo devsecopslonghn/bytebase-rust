@@ -343,13 +343,13 @@ fn validate<'a>(
     limits: &[Limit],
     field: impl Fn(&str) -> Option<&'a str>,
 ) -> Result<(), ConnectError> {
-    validate_fields(limits, field, None)
+    validate_fields(limits, field, &[])
 }
 
 fn validate_fields<'a>(
     limits: &[Limit],
     field: impl Fn(&str) -> Option<&'a str>,
-    missing_credential: Option<u32>,
+    missing: &[(&str, u32)],
 ) -> Result<(), ConnectError> {
     let mut violations = Vec::new();
     let mut messages = Vec::new();
@@ -376,9 +376,9 @@ fn validate_fields<'a>(
             "ruleId":format!("string.{rule}"),"message":message
         }));
     }
-    if let Some(number) = missing_credential {
-        messages.push("credential: value is required".to_string());
-        violations.push(json!({"field":{"elements":[{"fieldNumber":number,"fieldName":"credential","fieldType":"TYPE_MESSAGE"}]},
+    for &(name, number) in missing {
+        messages.push(format!("{name}: value is required"));
+        violations.push(json!({"field":{"elements":[{"fieldNumber":number,"fieldName":name,"fieldType":"TYPE_MESSAGE"}]},
             "rule":{"elements":[{"fieldNumber":25,"fieldName":"required","fieldType":"TYPE_BOOL"}]},
             "ruleId":"required","message":"value is required"}));
     }
@@ -425,7 +425,11 @@ pub(super) fn change_password(
             "new_password" => Some(&input.new_password),
             _ => proof_field(path, credential?),
         },
-        credential.is_none().then_some(3),
+        if credential.is_none() {
+            &[("credential", 3)]
+        } else {
+            &[]
+        },
     )
 }
 
@@ -441,6 +445,41 @@ fn proof_field<'a>(
         | ("credential.email_code", Proof::EmailCode(v)) => Some(v),
         _ => None,
     }
+}
+
+pub(super) fn factor(
+    method: &str,
+    name: &str,
+    otp: &str,
+    version: bool,
+    credential: Option<&super::wire::bytebase::v1::CredentialProof>,
+) -> Result<(), ConnectError> {
+    use super::users::factor::{CONFIRM, ENABLE};
+    let mut missing = vec![];
+    if !version && matches!(method, ENABLE | CONFIRM) {
+        missing.push(("pending_version", if method == ENABLE { 3 } else { 2 }));
+    }
+    if method == CONFIRM && credential.is_none() {
+        missing.push(("credential", 3));
+    }
+    let rpc = method.rsplit('/').next().unwrap();
+    let mut rules = vec![];
+    limits(
+        POOL.get_message_by_name(&format!("bytebase.v1.{rpc}Request"))
+            .unwrap(),
+        "",
+        &[],
+        &mut rules,
+    );
+    validate_fields(
+        &rules,
+        |path| match path {
+            "name" => Some(name),
+            "otp_code" => Some(otp),
+            _ => proof_field(path, credential?),
+        },
+        &missing,
+    )
 }
 
 pub(super) fn role(

@@ -725,3 +725,12 @@ then rejected. Keep administrator resets separate because their authorization
 and session revocation order differ. In the concurrent recovery-code test
 only one request succeeds. Depending on claim order, the losing attempt
 can precede the winner's clear or remain recorded afterward.
+
+### Keep pending factor changes separate from active credentials
+
+Merge pending fields into the principal JSONB column so login continues
+to use the current factor until confirmation. Guard promotion with the
+pending timestamp in the database update so a superseded confirmation
+cannot overwrite a newer enrollment. Keep secret material out of audits
+and comparison artifacts. Accept protobuf Timestamp strings in REST
+bodies and decode them through the descriptor.

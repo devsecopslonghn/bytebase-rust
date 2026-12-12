@@ -1,5 +1,6 @@
 pub(super) mod change_email;
 pub(super) mod create;
+pub(super) mod factor;
 pub(super) mod password;
 pub(super) mod update;
 use serde_json::json;

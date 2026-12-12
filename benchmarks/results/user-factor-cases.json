@@ -1,0 +1,881 @@
+{
+  "summary": {
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 104,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "method": "StartMFAEnrollment",
+      "label": "anonymous",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "malformed",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "not self",
+      "status": 403,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "anonymous",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "malformed",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "not self",
+      "status": 403,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "anonymous",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "malformed",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "anonymous",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "malformed",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "not self",
+      "status": 403,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "anonymous",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "malformed",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "not self",
+      "status": 403,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "long",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "missing version",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "required fields",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "no factor",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "mint",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "replace pending",
+      "status": 200,
+      "saas": false,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "regenerate",
+      "status": 200,
+      "saas": false,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "rotate",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "superseded",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "superseded",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "wrong proof shape",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "wrong OTP",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "no proof",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "incorrect password",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "verify only",
+      "status": 200,
+      "saas": false,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "missing OTP",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "confirm",
+      "status": 200,
+      "saas": false,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "stale retry",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "expired",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "expired",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "live password refused",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "verify replacement",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "rotation OTP field",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "replace secret",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "no pending secret",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "race",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": true
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "no pending codes",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "proof required",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "wrong channel",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "bad recovery",
+      "status": 401,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "clear",
+      "status": 200,
+      "saas": false,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "already disabled",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "missing",
+      "status": 404,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "deleted",
+      "status": 404,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "machine",
+      "status": 403,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "admin",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "required member",
+      "status": 400,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "required admin exception",
+      "status": 200,
+      "saas": false,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "disable during promotion",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "anonymous",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "malformed",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "not self",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "anonymous",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "malformed",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "not self",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "anonymous",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "malformed",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "anonymous",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "malformed",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "not self",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "anonymous",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "malformed",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "not self",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "long",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "missing version",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "required fields",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "no factor",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "mint",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "replace pending",
+      "status": 200,
+      "saas": true,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "RegenerateRecoveryCodes",
+      "label": "regenerate",
+      "status": 200,
+      "saas": true,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "StartMFAEnrollment",
+      "label": "rotate",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "superseded",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "superseded",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "wrong proof shape",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "wrong OTP",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "verify only",
+      "status": 200,
+      "saas": true,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "missing OTP",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "confirm",
+      "status": 200,
+      "saas": true,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "stale retry",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "expired",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "expired",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "live password refused",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "verify replacement",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "rotation OTP field",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "replace secret",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "EnableMFA",
+      "label": "no pending secret",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "race",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": true
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "no pending codes",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "proof required",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "wrong channel",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "bad recovery",
+      "status": 401,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "clear",
+      "status": 200,
+      "saas": true,
+      "rest": true,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "already disabled",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "missing",
+      "status": 404,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "deleted",
+      "status": 404,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "machine",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "admin",
+      "status": 403,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "required member",
+      "status": 400,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "DisableMFA",
+      "label": "required admin exception",
+      "status": 200,
+      "saas": true,
+      "rest": false,
+      "race": false
+    },
+    {
+      "method": "ConfirmRecoveryCodes",
+      "label": "disable during promotion",
+      "status": 400,
+      "saas": true
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

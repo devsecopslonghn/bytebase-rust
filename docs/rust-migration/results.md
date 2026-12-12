@@ -1379,3 +1379,14 @@ redaction and SaaS password restrictions. See benchmarks/results/user-password-c
 Reauthentication, user update and reset regressions passed 18, 44 and
 48 cases. Formatting, Clippy, descriptor regeneration, release builds
 and 389 tests with five ignored passed. See benchmarks/results/m2-user-password-*.log.
+
+### UserService factor management
+
+The pinned Go server and release Rust binary passed 104 comparisons and
+16 Connect-Web calls across self-hosted and SaaS fixtures with isolated
+PostgreSQL databases. See benchmarks/results/user-factor-cases.json for
+pending secret replacement, proof failures, stale confirmation, concurrent
+writes and mandatory MFA. REST initially rejected timestamp strings. Both
+pendingVersion spellings now preserve microseconds in the decoder test.
+The m2-user-factor logs record descriptor verification, formatting, Clippy,
+390 passing tests, five ignored tests and the release build.
