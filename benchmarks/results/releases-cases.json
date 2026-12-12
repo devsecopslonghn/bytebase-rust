@@ -1,0 +1,1610 @@
+{
+  "summary": {
+    "web_calls": 28,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 45,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "member",
+      "status": 200,
+      "body": {
+        "releases": [
+          {
+            "name": "projects/alpha/releases/two",
+            "category": "patch",
+            "files": [
+              {
+                "path": "v.sql",
+                "version": "1.2",
+                "sheet": "projects/alpha/sheets/abc",
+                "sheetSha256": "abc"
+              }
+            ],
+            "vcsSource": {
+              "url": "https://example.com",
+              "branch": "main",
+              "pullRequest": {
+                "number": "3"
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "projects/alpha/releases/prev",
+            "category": "patch",
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          {
+            "name": "projects/alpha/releases/empty",
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          {
+            "name": "projects/alpha/releases/one",
+            "category": "base",
+            "files": [
+              {
+                "path": "v1/test file.sql",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-01-31T00:00:00Z",
+            "state": "ACTIVE"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "all",
+      "status": 200,
+      "body": {
+        "releases": [
+          {
+            "name": "projects/alpha/releases/two",
+            "category": "patch",
+            "files": [
+              {
+                "path": "v.sql",
+                "version": "1.2",
+                "sheet": "projects/alpha/sheets/abc",
+                "sheetSha256": "abc"
+              }
+            ],
+            "vcsSource": {
+              "url": "https://example.com",
+              "branch": "main",
+              "pullRequest": {
+                "number": "3"
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "projects/alpha/releases/prev",
+            "category": "patch",
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          {
+            "name": "projects/alpha/releases/old",
+            "category": "hidden",
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "DELETED"
+          },
+          {
+            "name": "projects/alpha/releases/empty",
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          {
+            "name": "projects/alpha/releases/one",
+            "category": "base",
+            "files": [
+              {
+                "path": "v1/test file.sql",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-01-31T00:00:00Z",
+            "state": "ACTIVE"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "categories",
+      "status": 200,
+      "body": {
+        "categories": [
+          "base",
+          "patch"
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "page",
+      "status": 200,
+      "body": {
+        "releases": [
+          {
+            "name": "projects/alpha/releases/two",
+            "category": "patch",
+            "files": [
+              {
+                "path": "v.sql",
+                "version": "1.2",
+                "sheet": "projects/alpha/sheets/abc",
+                "sheetSha256": "abc"
+              }
+            ],
+            "vcsSource": {
+              "url": "https://example.com",
+              "branch": "main",
+              "pullRequest": {
+                "number": "3"
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "projects/alpha/releases/prev",
+            "category": "patch",
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      },
+      "audit": null
+    },
+    {
+      "name": "second",
+      "status": 200,
+      "body": {
+        "releases": [
+          {
+            "name": "projects/alpha/releases/empty",
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          {
+            "name": "projects/alpha/releases/one",
+            "category": "base",
+            "files": [
+              {
+                "path": "v1/test file.sql",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-01-31T00:00:00Z",
+            "state": "ACTIVE"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "negative",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "page size must be non-negative: -1"
+      },
+      "audit": null
+    },
+    {
+      "name": "bad token",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": null
+    },
+    {
+      "name": "filter",
+      "status": 200,
+      "body": {
+        "releases": [
+          {
+            "name": "projects/alpha/releases/two",
+            "category": "patch",
+            "files": [
+              {
+                "path": "v.sql",
+                "version": "1.2",
+                "sheet": "projects/alpha/sheets/abc",
+                "sheetSha256": "abc"
+              }
+            ],
+            "vcsSource": {
+              "url": "https://example.com",
+              "branch": "main",
+              "pullRequest": {
+                "number": "3"
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "projects/alpha/releases/prev",
+            "category": "patch",
+            "creator": "users/b@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "unsupported",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid filter: failed to extract category: unsupported operator: _!=_ (only '==' is supported)"
+      },
+      "audit": null
+    },
+    {
+      "name": "invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid filter: failed to extract category: unsupported filter variable: title"
+      },
+      "audit": null
+    },
+    {
+      "name": "numeric",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid filter: failed to extract category: category value must be a string, got int64"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "one",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/one",
+        "category": "base",
+        "files": [
+          {
+            "path": "v1/test file.sql",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-01-31T00:00:00Z",
+        "state": "ACTIVE"
+      },
+      "audit": null
+    },
+    {
+      "name": "two",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/two",
+        "category": "patch",
+        "files": [
+          {
+            "path": "v.sql",
+            "version": "1.2",
+            "sheet": "projects/alpha/sheets/abc",
+            "sheetSha256": "abc"
+          }
+        ],
+        "vcsSource": {
+          "url": "https://example.com",
+          "branch": "main",
+          "pullRequest": {
+            "number": "3"
+          }
+        },
+        "creator": "users/b@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "VERSIONED"
+      },
+      "audit": null
+    },
+    {
+      "name": "old",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "release old not found in project alpha"
+      },
+      "audit": null
+    },
+    {
+      "name": "absent",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "release unknown not found in project alpha"
+      },
+      "audit": null
+    },
+    {
+      "name": "update",
+      "status": 501,
+      "body": {
+        "code": "unimplemented",
+        "message": "update release is not supported, create a new release iteration instead"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/UpdateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 12,
+            "message": "update release is not supported, create a new release iteration instead"
+          },
+          "request": {
+            "release": {
+              "name": "projects/alpha/releases/one",
+              "category": "other"
+            },
+            "updateMask": "category"
+          },
+          "resource": "projects/alpha/releases/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/DeleteRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/releases/one"
+          },
+          "resource": "projects/alpha/releases/one",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "again",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "release one not found in project alpha"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/DeleteRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "release one not found in project alpha"
+          },
+          "request": {
+            "name": "projects/alpha/releases/one"
+          },
+          "resource": "projects/alpha/releases/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "active categories",
+      "status": 200,
+      "body": {
+        "categories": [
+          "patch"
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "restore",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/one",
+        "category": "base",
+        "files": [
+          {
+            "path": "v1/test file.sql",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-01-31T00:00:00Z",
+        "state": "ACTIVE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/UndeleteRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/releases/one"
+          },
+          "resource": "projects/alpha/releases/one",
+          "response": {
+            "name": "projects/alpha/releases/one",
+            "category": "base",
+            "files": [
+              {
+                "path": "v1/test file.sql",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-01-31T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "active",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/one",
+        "category": "base",
+        "files": [
+          {
+            "path": "v1/test file.sql",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-01-31T00:00:00Z",
+        "state": "ACTIVE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/UndeleteRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/releases/one"
+          },
+          "resource": "projects/alpha/releases/one",
+          "response": {
+            "name": "projects/alpha/releases/one",
+            "category": "base",
+            "files": [
+              {
+                "path": "v1/test file.sql",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-01-31T00:00:00Z",
+            "state": "ACTIVE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "release unknown not found in project alpha"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/UndeleteRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "release unknown not found in project alpha"
+          },
+          "request": {
+            "name": "projects/alpha/releases/unknown"
+          },
+          "resource": "projects/alpha/releases/unknown",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "nil",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "request.Release cannot be nil"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "request.Release cannot be nil"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: release files cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: release files cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing content",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: either sheet or statement must be set for file \"empty\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: either sheet or statement must be set for file \"empty\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "empty",
+                  "version": "1"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "conflict",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: cannot set both sheet and statement for file \"test.sql\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: cannot set both sheet and statement for file \"test.sql\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad sheet",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: failed to get sheet SHA256 from \"bad\": invalid request \"bad\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: failed to get sheet SHA256 from \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "bad"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing ref",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "sheet \"projects/alpha/sheets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "sheet \"projects/alpha/sheets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                },
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+                  "sheetSha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: found duplicate version \"2\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: found duplicate version \"2\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                },
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing version",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: version cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: version cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad version",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: invalid version \"1.a\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid release files: invalid version \"1.a\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "1.a",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid template",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to render train: template must contain {iteration} placeholder"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to render train: template must contain {iteration} placeholder"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              ],
+              "type": "VERSIONED"
+            },
+            "releaseIdTemplate": "x"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "suffix",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to render train: {iteration} must be at the end of the template"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to render train: {iteration} must be at the end of the template"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              ],
+              "type": "VERSIONED"
+            },
+            "releaseIdTemplate": "{iteration}x"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no date",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to render train: template must contain at least one of: {date}, {time}, {timestamp}"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to render train: template must contain at least one of: {date}, {time}, {timestamp}"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              ],
+              "type": "VERSIONED"
+            },
+            "releaseIdTemplate": "x{iteration}"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no zone",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to render train: invalid timezone: Not/AZone: unknown time zone Not/AZone"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to render train: invalid timezone: Not/AZone: unknown time zone Not/AZone"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              ],
+              "type": "VERSIONED"
+            },
+            "releaseIdTimezone": "Not/AZone"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "mixed",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/release_20261212-RC00",
+        "category": "patch",
+        "files": [
+          {
+            "path": "test.sql",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          },
+          {
+            "path": "inline.sql",
+            "version": "10",
+            "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+            "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "VERSIONED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "inline.sql",
+                  "version": "10",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                },
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/releases/release_20261212-RC00",
+            "category": "patch",
+            "files": [
+              {
+                "path": "test.sql",
+                "version": "2",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              },
+              {
+                "path": "inline.sql",
+                "version": "10",
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "iteration",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/release_20261212-RC01",
+        "category": "patch",
+        "files": [
+          {
+            "path": "test.sql",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "VERSIONED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/releases/release_20261212-RC01",
+            "category": "patch",
+            "files": [
+              {
+                "path": "test.sql",
+                "version": "2",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "declarative",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/new_20261212_00",
+        "category": "patch",
+        "files": [
+          {
+            "version": "1",
+            "sheet": "projects/alpha/sheets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "sheetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "path": "inline.sql",
+            "version": "1",
+            "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+            "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "DECLARATIVE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "version": "1",
+                  "sheetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                },
+                {
+                  "path": "inline.sql",
+                  "version": "1",
+                  "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              ],
+              "type": "DECLARATIVE"
+            },
+            "releaseIdTemplate": "new_{date}_{iteration}"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/releases/new_20261212_00",
+            "category": "patch",
+            "files": [
+              {
+                "version": "1",
+                "sheet": "projects/alpha/sheets/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                "sheetSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+              },
+              {
+                "path": "inline.sql",
+                "version": "1",
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "DECLARATIVE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest create",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/web_20261213_00",
+        "category": "patch",
+        "files": [
+          {
+            "path": "test.sql",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "creator": "users/a@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "VERSIONED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "category": "patch",
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "type": "VERSIONED"
+            },
+            "releaseIdTemplate": "web_{date}_{iteration}",
+            "releaseIdTimezone": "Asia/Ho_Chi_Minh"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/releases/web_20261213_00",
+            "category": "patch",
+            "files": [
+              {
+                "path": "test.sql",
+                "version": "2",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "vcs",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/releases/release_20261212-RC02",
+        "files": [
+          {
+            "path": "test.sql",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab"
+          }
+        ],
+        "vcsSource": {
+          "url": "https://example.com",
+          "commitSha": "abc",
+          "pullRequest": {
+            "number": "6",
+            "title": "change"
+          }
+        },
+        "creator": "users/a@example.com",
+        "createTime": "2024-02-01T00:00:00Z",
+        "state": "ACTIVE",
+        "type": "VERSIONED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/CreateRelease",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "release": {
+              "files": [
+                {
+                  "path": "test.sql",
+                  "version": "2",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "sheetSha256": "abababababababababababababababababababababababababababababababab"
+                }
+              ],
+              "vcsSource": {
+                "url": "https://example.com",
+                "commitSha": "abc",
+                "pullRequest": {
+                  "number": "6",
+                  "title": "change"
+                }
+              },
+              "type": "VERSIONED"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/releases/release_20261212-RC02",
+            "files": [
+              {
+                "path": "test.sql",
+                "version": "2",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab"
+              }
+            ],
+            "vcsSource": {
+              "url": "https://example.com",
+              "commitSha": "abc",
+              "pullRequest": {
+                "number": "6",
+                "title": "change"
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-02-01T00:00:00Z",
+            "state": "ACTIVE",
+            "type": "VERSIONED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ambiguous get",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get release: found 2 releases, expect 1"
+      },
+      "audit": null
+    },
+    {
+      "name": "ambiguous delete",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get release: found 2 releases, expect 1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/DeleteRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get release: found 2 releases, expect 1"
+          },
+          "request": {
+            "name": "projects/alpha/releases/a101"
+          },
+          "resource": "projects/alpha/releases/a101",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ambiguous undelete",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get release: found 2 releases, expect 1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReleaseService/UndeleteRelease",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get release: found 2 releases, expect 1"
+          },
+          "request": {
+            "name": "projects/alpha/releases/a101"
+          },
+          "resource": "projects/alpha/releases/a101",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListReleases",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListReleaseCategories",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UndeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListReleases",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListReleaseCategories",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UndeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListReleases",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListReleaseCategories",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UndeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListReleases",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListReleaseCategories",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UndeleteRelease",
+      "name": "projects/alpha/releases/web_20261213_00"
+    }
+  ]
+}

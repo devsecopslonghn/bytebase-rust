@@ -37,6 +37,7 @@ mod project_create;
 mod projects;
 mod providers;
 pub mod refresh;
+mod releases;
 mod reset;
 mod review;
 mod revisions;

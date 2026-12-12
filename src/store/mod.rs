@@ -12,6 +12,7 @@ pub(crate) mod project_delete;
 pub(crate) mod project_policy;
 pub mod projects;
 pub(crate) mod query_filter;
+pub(crate) mod release_filter;
 pub mod request;
 pub(crate) mod saved_filter;
 pub mod web_refresh_tokens;

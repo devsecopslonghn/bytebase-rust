@@ -822,7 +822,8 @@
       "id": "api-release",
       "source_paths": [
         "proto/v1/v1/release_service.proto",
-        "backend/api/v1/release_service.go"
+        "backend/api/v1/release_service.go",
+        "frontend/src/stores/app/release.ts"
       ],
       "source_symbols": [
         "ReleaseService",
@@ -836,18 +837,26 @@
         "ListReleaseCategories"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/releases.rs",
+        "src/store/release_filter.rs",
+        "src/auth/sheets.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_releases.py",
+        "benchmarks/connect-web-client/releases.mjs",
+        "benchmarks/results/releases-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-review-config",

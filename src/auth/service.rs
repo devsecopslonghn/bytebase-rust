@@ -385,6 +385,11 @@ impl AuthService {
             CreatePolicyRequest, DeletePolicyRequest, UpdatePolicyRequest,
         };
         use super::wire::bytebase::v1::{
+            CreateReleaseRequest, DeleteReleaseRequest, GetReleaseRequest,
+            ListReleaseCategoriesRequest, ListReleaseCategoriesResponse, ListReleasesRequest,
+            ListReleasesResponse, Release, UndeleteReleaseRequest, UpdateReleaseRequest,
+        };
+        use super::wire::bytebase::v1::{
             DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
         };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
@@ -405,6 +410,13 @@ impl AuthService {
         let get_revision = self.clone();
         let delete_revision = self.clone();
         let batch_create_revisions = self.clone();
+        let create_release = self.clone();
+        let list_releases = self.clone();
+        let list_release_categories = self.clone();
+        let get_release = self.clone();
+        let update_release = self.clone();
+        let delete_release = self.clone();
+        let undelete_release = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1095,6 +1107,62 @@ impl AuthService {
                     async move { service.batch_create_revisions(ctx, req).await }
                 }),
             )
+            .route::<_, CreateReleaseRequest, Release>(
+                "bytebase.v1.ReleaseService",
+                "CreateRelease",
+                handler_fn(move |ctx, req| {
+                    let service = create_release.clone();
+                    async move { service.create_release(ctx, req).await }
+                }),
+            )
+            .route::<_, ListReleasesRequest, ListReleasesResponse>(
+                "bytebase.v1.ReleaseService",
+                "ListReleases",
+                handler_fn(move |ctx, req| {
+                    let service = list_releases.clone();
+                    async move { service.list_releases(ctx, req).await }
+                }),
+            )
+            .route::<_, ListReleaseCategoriesRequest, ListReleaseCategoriesResponse>(
+                "bytebase.v1.ReleaseService",
+                "ListReleaseCategories",
+                handler_fn(move |ctx, req| {
+                    let service = list_release_categories.clone();
+                    async move { service.list_release_categories(ctx, req).await }
+                }),
+            )
+            .route::<_, GetReleaseRequest, Release>(
+                "bytebase.v1.ReleaseService",
+                "GetRelease",
+                handler_fn(move |ctx, req| {
+                    let service = get_release.clone();
+                    async move { service.get_release(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateReleaseRequest, Release>(
+                "bytebase.v1.ReleaseService",
+                "UpdateRelease",
+                handler_fn(move |ctx, req| {
+                    let service = update_release.clone();
+                    async move { service.update_release(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteReleaseRequest, Empty>(
+                "bytebase.v1.ReleaseService",
+                "DeleteRelease",
+                handler_fn(move |ctx, req| {
+                    let service = delete_release.clone();
+                    async move { service.delete_release(ctx, req).await }
+                }),
+            )
+            .route::<_, UndeleteReleaseRequest, Release>(
+                "bytebase.v1.ReleaseService",
+                "UndeleteRelease",
+                handler_fn(move |ctx, req| {
+                    let service = undelete_release.clone();
+                    async move { service.undelete_release(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1541,6 +1609,13 @@ impl AuthService {
             .route_service(super::revisions::GET, service.clone())
             .route_service(super::revisions::DELETE, service.clone())
             .route_service(super::revisions::BATCH, service.clone())
+            .route_service(super::releases::CREATE, service.clone())
+            .route_service(super::releases::LIST, service.clone())
+            .route_service(super::releases::CATEGORIES, service.clone())
+            .route_service(super::releases::GET, service.clone())
+            .route_service(super::releases::UPDATE, service.clone())
+            .route_service(super::releases::DELETE, service.clone())
+            .route_service(super::releases::UNDELETE, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

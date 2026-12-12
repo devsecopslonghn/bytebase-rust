@@ -597,3 +597,11 @@ Revision RPCs share DatabaseTarget with changelogs. Reads order by version
 text and resource ID descending. A historical revision retains its original
 project for sheet links and escapes the file path as a single URL segment.
 The name lookup includes soft-deleted rows.
+
+ReleaseService reads project-scoped rows in creation time, train and
+iteration order, with a separate distinct query for active categories.
+The CEL category comparison binds its value as a PostgreSQL parameter.
+CreateRelease validates all references against sheet_blob_ref through
+the same helper as revision batches. It renders the train in the requested
+timezone before calling the shared sheet writer, then locks existing
+iterations and inserts a release in a separate transaction.

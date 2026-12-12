@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/releases",any(releases))
+        .route("/v1/projects/{project}/releases/{entry}",any(releases))
+        .route("/v1/projects/{project}/releases:listCategories",any(releases))
         .route("/v1/instances/{instance}/databases/{database}/revisions",any(revisions))
         .route("/v1/instances/{instance}/databases/{database}/revisions/{entry}",any(revisions))
         .route("/v1/instances/{instance}/databases/{database}/revisions:batchCreate",any(revisions))
@@ -3134,6 +3137,156 @@ async fn revisions(
                     page_size: options.page_size,
                     page_token: options.page_token,
                     show_deleted: options.show_deleted,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn releases(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        DeleteReleaseRequest, GetReleaseRequest, ListReleaseCategoriesRequest, ListReleasesRequest,
+        Release, UndeleteReleaseRequest, UpdateReleaseRequest,
+    };
+    let (parts, body) = request.into_parts();
+    let parent = format!("projects/{}", ids["project"]);
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let query = parts.uri.query().unwrap_or_default();
+    if let Some(key) = ids.get("entry") {
+        let name = format!("{parent}/releases/{key}");
+        return match parts.method {
+            Method::GET => gateway_response(
+                service
+                    .get_release(
+                        ctx,
+                        GetReleaseRequest {
+                            name,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            ),
+            Method::DELETE => gateway_response(
+                service
+                    .delete_release(
+                        ctx,
+                        DeleteReleaseRequest {
+                            name,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            ),
+            Method::POST if key.ends_with(":undelete") => gateway_response(
+                service
+                    .undelete_release(
+                        ctx,
+                        UndeleteReleaseRequest {
+                            name: name.strip_suffix(":undelete").unwrap().to_owned(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            ),
+            Method::PATCH => {
+                let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                    return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+                };
+                let mut release: Release =
+                    match gateway_json::typed_body("bytebase.v1.Release", &bytes) {
+                        Ok(v) => v,
+                        Err(e) => return gateway_error(e),
+                    };
+                release.name = name;
+                let (_, paths) = match patch_options("bytebase.v1.Release", query, &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+                let mask = buffa_types::google::protobuf::FieldMask {
+                    paths,
+                    ..Default::default()
+                };
+                gateway_response(
+                    service
+                        .update_release(
+                            ctx,
+                            UpdateReleaseRequest {
+                                release: release.into(),
+                                update_mask: mask.into(),
+                                ..Default::default()
+                            },
+                        )
+                        .await,
+                )
+            }
+            _ => method_error(parts.method, parts.uri),
+        };
+    }
+    if parts.method == Method::POST && parts.uri.path().ends_with("/releases") {
+        use super::wire::bytebase::v1::CreateReleaseRequest;
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let release: Release = match gateway_json::typed_body("bytebase.v1.Release", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let mut req = CreateReleaseRequest {
+            parent,
+            release: release.into(),
+            ..Default::default()
+        };
+        if let Err(e) = validate_query(query) {
+            return gateway_error(ConnectError::invalid_argument(e));
+        }
+        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+            match key.as_ref() {
+                "releaseIdTimezone" | "release_id_timezone" => {
+                    req.release_id_timezone = value.into_owned()
+                }
+                "releaseIdTemplate" | "release_id_template" => {
+                    req.release_id_template = value.into_owned()
+                }
+                _ => {}
+            }
+        }
+        return gateway_response(service.create_release(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    if parts.uri.path().ends_with(":listCategories") {
+        return gateway_response(
+            service
+                .list_release_categories(
+                    ctx,
+                    ListReleaseCategoriesRequest {
+                        parent,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let options = match list_query(query, false) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_releases(
+                ctx,
+                ListReleasesRequest {
+                    parent,
+                    page_size: options.page_size,
+                    page_token: options.page_token,
+                    show_deleted: options.show_deleted,
+                    filter: options.filter,
                     ..Default::default()
                 },
             )

@@ -1738,3 +1738,19 @@ The m2-revisions logs cover descriptors, formatting, strict Clippy,
 391 passing tests with five ignored and the optimized build.
 Regressions passed database_catalog (32), changelog (36), sheet (32)
 and project_iam (12), with 32 additional Connect-Web calls.
+
+### M2 ReleaseService
+
+verify_releases.py passed 45 cases on isolated Go and Rust PostgreSQL
+fixtures and 28 calls from Connect-Web in JSON and binary. It compares
+responses, audits, releases, sheet blobs and project references including
+invalid files, sorting, inline content, a missing project reference, VCS
+metadata, UTC and Asia/Ho_Chi_Minh date templates, repeated iterations,
+soft deletion and ambiguous IDs. Creation times are fixed in the fixtures.
+Train names use the actual date and can change at midnight. Concurrent
+iterations, arbitrary timezone aliases, malformed CEL diagnostics,
+CheckRelease and React end-to-end behavior remain unverified.
+
+The m2-releases logs cover descriptors, formatting, strict Clippy, 391
+passing tests with five ignored and the optimized build. Release regressions
+passed revisions (36), sheet (32) and project_iam (12) with 32 web calls.

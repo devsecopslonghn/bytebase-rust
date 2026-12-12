@@ -970,3 +970,11 @@ unsigned versions and project sheet references across the batch first.
 Resolve task runs and release files per item and commit each insert
 independently. A late link error preserves earlier inserts. Deleting a
 missing revision succeeds.
+
+Keep release contents immutable. UpdateRelease returns the upstream
+Unimplemented error after IAM and records the failure. Persist files in
+numeric version order while preserving input order and computed hashes
+in audit metadata. Strip inline SQL even on validation failures. A release
+ID can collide across trains, so resolve the ID before updating state.
+PostgreSQL supplies IANA timezone data for rendering train names. Its
+alias support may differ from Go's timezone database.

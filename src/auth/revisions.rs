@@ -12,7 +12,7 @@ use crate::store::pagination::Page;
 use buffa_types::google::protobuf::Empty;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
-use std::{collections::HashSet, fmt::Write, time::Instant};
+use std::{fmt::Write, time::Instant};
 
 pub(super) const LIST: &str = "/bytebase.v1.RevisionService/ListRevisions";
 pub(super) const GET: &str = "/bytebase.v1.RevisionService/GetRevision";
@@ -456,21 +456,7 @@ async fn create(
         prepared.push((r, hash.to_lowercase()));
     }
     let hashes: Vec<_> = prepared.iter().map(|(_, hash)| hash.clone()).collect();
-    let sql = "SELECT encode(sha256,'hex') FROM sheet_blob_ref WHERE project=$1 AND sha256 IN (SELECT decode(h,'hex') FROM unnest($2::text[]) h WHERE h ~ '^[0-9a-f]{64}$')";
-    let rows =
-        t.db.query(
-            sql.into(),
-            vec![Box::new(t.project.clone()), Box::new(hashes)],
-        )
-        .await
-        .map_err(internal)?;
-    let allowed: HashSet<&str> = rows.iter().map(|row| row.get(0)).collect();
-    for (_, hash) in &prepared {
-        if !allowed.contains(hash.as_str()) {
-            let name = format!("projects/{}/sheets/{hash}", t.project);
-            return Err(ConnectError::not_found(format!("sheet {name:?} not found")));
-        }
-    }
+    super::sheets::check_refs(&t.db, &t.project, hashes).await?;
     // The Go store commits each revision after validating that item's links.
     let mut revisions = Vec::new();
     for (r, hash) in prepared {

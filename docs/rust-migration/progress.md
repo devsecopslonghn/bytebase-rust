@@ -1308,3 +1308,11 @@ After c61f45c, all four RevisionService methods passed 36 release
 comparisons and 16 Connect-Web calls. Next are release reads, categories
 and lifecycle changes. Engine checks, jobs, MCP, other APIs and the
 full React workflow remain open.
+
+### M2 Release reads, creation and state changes
+
+After 5631cb3, seven ReleaseService methods passed 45 release comparisons
+and 28 Connect-Web calls. This includes the source UpdateRelease rejection.
+CheckRelease still needs engine-specific SQL analysis, issue risk and VCS
+user tracking. Access grant reads are next. Jobs, other APIs, database
+connectors, MCP and browser validation remain open.

@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Compare release history, categories, immutability and state changes."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+from verify_login import PIN,call,jwt,servers,sql
+from verify_logout import auth_descriptor
+from verify_project_create import snapshot
+from verify_roles import rest_call
+from verify_org_read import OWNER,USER
+
+
+def seed(urls):
+    from verify_revisions import seed as base
+    base(urls)
+    for url in urls:
+        sql(url,"""ALTER TABLE release ALTER COLUMN created_at SET DEFAULT '2024-02-01 00:00:00+00';
+          UPDATE release SET created_at='2024-01-31 00:00:00+00',creator='a@example.com',category='base';
+          INSERT INTO release(project,train,iteration,release_id,creator,category,deleted,payload) VALUES
+          ('alpha','two',2,'two','b@example.com','patch',false,'{"type":"VERSIONED","files":[{"version":"1.2","path":"v.sql","sheetSha256":"abc"}],"vcsSource":{"url":"https://example.com","branch":"main","pullRequest":{"number":3}}}'),
+          ('alpha','two',1,'prev','b@example.com','patch',false,'{}'),
+          ('alpha','old',1,'old','a@example.com','hidden',true,'{}'),
+          ('alpha','empty',1,'empty','a@example.com','',false,'{}')""")
+
+def state(url):
+    return json.loads(sql(url,"""SELECT json_build_object(
+        'releases',(SELECT json_agg(r ORDER BY release_id) FROM release r),
+        'sheets',(SELECT json_agg(b ORDER BY sha256) FROM sheet_blob b),
+        'refs',(SELECT json_agg(f ORDER BY project,sha256) FROM sheet_blob_ref f))"""))
+
+def verify(urls,ports):
+    seed(urls)
+    records=[]
+    def check(label,status=200,*,parent='projects/alpha',subject=OWNER,key=None,op='ListReleases',rest=False,**opts):
+        headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+        name=parent+'/releases'+('/'+key if key else '')
+        if key and op=='ListReleases': op='GetRelease'
+        req=dict(name=name) if key else dict(parent=parent,**opts)
+        if op=='UpdateRelease': req=dict(release=dict(name=name,category='other'),updateMask='category')
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            before=state(url)
+            if rest:
+                from urllib.parse import urlencode
+                verb,suffix={'DeleteRelease':('DELETE',''),'UndeleteRelease':('POST',':undelete'),'ListReleaseCategories':('GET',':listCategories')}.get(op,('GET',''))
+                if op=='CreateRelease':
+                    verb='POST'
+                    body=req['release']
+                else:
+                    body=None
+                reply=rest_call(port,verb,'/v1/'+name+suffix+'?'+urlencode({k:v for k,v in opts.items() if k!='release'}),body,headers)
+            else:
+                reply=call(port,req,'','/bytebase.v1.ReleaseService/'+op,headers)
+            after=state(url)
+            if status!=200 or op not in ('CreateRelease','DeleteRelease','UndeleteRelease'): assert before==after,label
+            answers.append((reply,snapshot(url)['audit'],after))
+        (a,left,one),(b,right,two)=answers
+        assert a==b and a['status']==status,(label,a,b)
+        assert left==right,(label,left,right)
+        assert one==two,(label,one,two)
+        records.append(dict(name=label,status=status,body=a['body'],audit=left))
+        return a['body']
+    check('anonymous',401,subject='')
+    check('member',subject=USER)
+    check('all',showDeleted=True)
+    check('categories',op='ListReleaseCategories')
+    token=check('page',pageSize=2)['nextPageToken']
+    check('second',pageToken=token,pageSize=2,rest=True)
+    check('negative',400,pageSize=-1)
+    check('bad token',400,pageToken='???')
+    check('filter',filter='category == "patch"',rest=True)
+    check('unsupported',400,filter='category != "patch"')
+    check('invalid',400,filter='title == "abc"')
+    check('numeric',400,filter='category == 3')
+    check('missing project',404,parent='projects/missing')
+    check('one',key='one')
+    check('two',key='two',rest=True)
+    check('old',404,key='old')
+    check('absent',404,key='unknown')
+    check('update',501,op='UpdateRelease',key='one')
+    check('delete',op='DeleteRelease',key='one',rest=True)
+    check('again',404,op='DeleteRelease',key='one')
+    check('active categories',op='ListReleaseCategories',rest=True)
+    check('restore',op='UndeleteRelease',key='one',rest=True)
+    check('active',op='UndeleteRelease',key='one')
+    check('unknown',404,op='UndeleteRelease',key='unknown')
+    # create
+    ref=dict(path='test.sql',version='2',sheet='projects/alpha/sheets/'+'AB'*32)
+    inline=dict(version='10',path='inline.sql',statement='U0VMRUNUIDE=')
+    def create(label,status,*files,kind='VERSIONED',**kw):
+        return check(label,status,op='CreateRelease',release=dict(category='patch',type=kind,files=files),**kw)
+    check('nil',400,op='CreateRelease')
+    create('empty',400)
+    create('missing content',400,dict(path='empty',version='1'))
+    create('conflict',400,dict(ref,statement=inline['statement']))
+    create('bad sheet',400,dict(ref,sheet='bad'))
+    create('missing ref',404,inline,dict(ref,sheet='projects/alpha/sheets/'+'cc'*32))
+    create('duplicate',400,ref,ref)
+    create('missing version',400,dict(ref,version=''))
+    create('bad version',400,dict(ref,version='1.a'))
+    create('invalid template',400,inline,releaseIdTemplate='x')
+    create('suffix',400,inline,releaseIdTemplate='{iteration}x')
+    create('no date',400,inline,releaseIdTemplate='x{iteration}')
+    create('no zone',400,inline,releaseIdTimezone='Not/AZone')
+    create('mixed',200,inline,ref)
+    create('iteration',200,ref)
+    create('declarative',200,dict(version='1'),dict(inline,version='1'),kind='DECLARATIVE',releaseIdTemplate='new_{date}_{iteration}')
+    create('rest create',200,ref,rest=True,releaseIdTemplate='web_{date}_{iteration}',releaseIdTimezone='Asia/Ho_Chi_Minh')
+    check('vcs',op='CreateRelease',release=dict(type='VERSIONED',files=[ref],vcsSource=dict(url='https://example.com',commitSha='abc',pullRequest=dict(number='6',title='change'))))
+    for url in urls:
+        sql(url,"""INSERT INTO release(project,train,iteration,release_id,creator,category,payload) VALUES
+            ('alpha','a',101,'a101','a@example.com','base','{}'),
+            ('alpha','a1',1,'a101','a@example.com','base','{}')""")
+    check('ambiguous get',500,key='a101')
+    check('ambiguous delete',500,key='a101',op='DeleteRelease')
+    check('ambiguous undelete',500,key='a101',op='UndeleteRelease')
+    return records
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--source',required=True,type=Path)
+    parser.add_argument('--go',default='go')
+    parser.add_argument('--go-binary',type=Path)
+    parser.add_argument('--binary',type=Path,default=Path('target/release/bytebase-rust'))
+    args=parser.parse_args()
+    source=args.source.resolve()
+    assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
+    subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-releases-') as tmp:
+        root=Path(tmp)
+        go=args.go_binary or root/'go'
+        if not args.go_binary:
+            subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
+        with servers(root,go,args.binary.resolve(),prefix='releases') as (urls,port,rust):
+            records=verify(urls,[port,rust])
+            desc = auth_descriptor(source, args.go, root)
+            web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/releases.mjs',
+                f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
+            assert state(urls[0])==state(urls[1])
+
+    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    Path('benchmarks/results/releases-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
+    print(summary)
+
+
+if __name__ == '__main__':
+    main()

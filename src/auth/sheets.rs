@@ -183,7 +183,7 @@ impl AuthService {
     }
 }
 
-async fn insert(
+pub(super) async fn insert(
     db: RequestDb,
     resolved: &ResolvedProjects,
     parent: &str,
@@ -253,4 +253,30 @@ async fn insert(
     .await
     .map_err(|e| ConnectError::internal(format!("failed to create sheet: {e}")))?;
     Ok(sheets)
+}
+
+pub(super) async fn check_refs(
+    db: &RequestDb,
+    project: &str,
+    hashes: Vec<String>,
+) -> Result<(), ConnectError> {
+    if hashes.is_empty() {
+        return Ok(());
+    }
+    let sql = "SELECT encode(sha256,'hex') FROM sheet_blob_ref WHERE project=$1 AND sha256 IN (SELECT decode(h,'hex') FROM unnest($2::text[]) h WHERE h ~ '^[0-9a-f]{64}$')";
+    let rows = db
+        .query(
+            sql.into(),
+            vec![Box::new(project.to_owned()), Box::new(hashes.clone())],
+        )
+        .await
+        .map_err(|e| ConnectError::internal(e.to_string()))?;
+    let allowed: std::collections::HashSet<&str> = rows.iter().map(|row| row.get(0)).collect();
+    for hash in &hashes {
+        if !allowed.contains(hash.as_str()) {
+            let name = format!("projects/{}/sheets/{hash}", project);
+            return Err(ConnectError::not_found(format!("sheet {name:?} not found")));
+        }
+    }
+    Ok(())
 }
