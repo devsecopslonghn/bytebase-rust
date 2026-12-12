@@ -19,7 +19,7 @@ pub struct Workspace {
 
 #[derive(Clone)]
 pub struct WorkspaceStore {
-    pool: Pool,
+    pub(super) pool: Pool,
 }
 impl WorkspaceStore {
     pub fn new(pool: Pool) -> Self {

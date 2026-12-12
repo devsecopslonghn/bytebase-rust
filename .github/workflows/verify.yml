@@ -58,6 +58,16 @@ jobs:
         with:
           name: mfa-credential-differential
           path: benchmarks/results/mfa-*
+      - run: python3 benchmarks/export_workspace_defaults.py --source reference-source --check
+      - run: python3 benchmarks/verify_workspace_creation.py --source reference-source --binary target/release/examples/workspace_create_probe
+      - run: python3 benchmarks/verify_login_provision.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-provision-differential
+          path: |
+            benchmarks/results/workspace-create-*
+            benchmarks/results/login-provision-*
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

@@ -163,7 +163,7 @@
         "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
         "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration",
         "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete",
-        "Real Login workspace selection validates preferred/last/conditional membership or SA ownership; no-member result still requires real provisioning; public Login remains incomplete"
+        "Real Login workspace selection validates preferred/last/conditional membership or SA ownership; no-member provisioning now joins a singleton or creates an admin workspace; public Login remains incomplete"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2790,6 +2790,41 @@
         "benchmarks/verify_workspace_creation.py",
         "benchmarks/results/workspace-create-summary.json",
         "benchmarks/results/workspace-create-cases.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-workspace-provision",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/setting_service.go",
+        "backend/store/policy.go",
+        "backend/store/advisory_lock.go"
+      ],
+      "source_symbols": [
+        "AuthService.Login",
+        "resolveWorkspaceIDByEmail",
+        "provisionResolvedWorkspace",
+        "getAdditionalWorkspaceSettings",
+        "PatchWorkspaceIamPolicy",
+        "validateEmailSetting"
+      ],
+      "contracts": [
+        "Reject web nonusers and deactivated principals before writes. Preserve invited roles and patch singleton IAM with the shared advisory and row lock order.",
+        "Generate a 16-character ID with OS randomness and initialize the workspace with Gemini and validated SMTP settings when configured."
+      ],
+      "dependencies": [
+        "auth-login-workspace-selection",
+        "metadata-workspace-creation"
+      ],
+      "rust_paths": [
+        "src/auth/login_workspace.rs",
+        "src/store/workspace_membership.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_login_provision.py",
+        "benchmarks/results/login-provision-summary.json",
+        "benchmarks/results/login-provision-cases.json"
       ],
       "status": "implemented"
     }

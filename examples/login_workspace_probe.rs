@@ -1,6 +1,6 @@
 use bytebase_rust::{
     auth::{
-        login_workspace::LoginWorkspaceResolver,
+        login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
         password_credentials::PasswordCredentials,
         principal::{Principal, PrincipalKind},
     },
@@ -43,12 +43,30 @@ async fn run(v: Value, pool: &Pool) -> Value {
             kind,
             phone: String::new(),
             password_hash: String::new(),
-            deleted: false,
+            deleted: v["deleted"] == true,
             profile,
             mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}").unwrap(),
             created_at: UNIX_EPOCH,
         }
     };
+    if v["op"] == "login" {
+        let settings = ProvisionSettings {
+            gemini_api_key: v["key"].as_str().unwrap_or_default().into(),
+            email_config: v["config"].as_str().unwrap_or_default().into(),
+        };
+        return match LoginWorkspaceResolver::new(pool.clone(), v["saas"] == true)
+            .for_login(
+                &user,
+                v["preferred"].as_str().unwrap_or_default(),
+                v["web"] == true,
+                &settings,
+            )
+            .await
+        {
+            Ok(workspace) => json!({"workspace":workspace}),
+            Err(e) => json!({"code":e.code.as_str(),"error":e.message}),
+        };
+    }
     match LoginWorkspaceResolver::new(pool.clone(), v["saas"].as_bool().unwrap_or(false))
         .resolve(&user, v["preferred"].as_str().unwrap_or(""))
         .await

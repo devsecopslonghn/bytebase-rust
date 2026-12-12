@@ -672,3 +672,14 @@ Store.CreateWorkspace passed 30 release comparisons after seeding identical synt
 server_config, checking transaction order and fixing Timestamp diagnostics. See results.md.
 Next connect Login to the source's second membership lookup, singleton IAM patch and
 new-workspace settings. Keep the full backend goal open and retain React/TypeScript.
+
+### Login provisioning checkpoint after cba7473
+
+Pushed cba7473 (workspace transaction). GitHub concurrency canceled 48937474767
+on 328d484 when 48937641004 started on cba7473. The latter was building release
+at last observation. Verify the latest PR head after each push.
+Login provisioning passed 24 release comparisons plus all 55 selection regressions.
+fmt, clippy, 371 workspace tests and release bins/examples passed. CI now includes
+defaults drift, creation and provisioning. Next implement validateLoginPermissions,
+getAccountRestriction, domain/plan checks and MFA challenge with signed fixtures.
+Login remains unexposed. The rest of the backend inventory remains in scope.

@@ -471,3 +471,32 @@ and one unique constraint error. Go's variable space after proto: is normalized 
 DB clocks are excluded across databases and checked for transaction consistency within each.
 See benchmarks/results/workspace-create-{cases,summary}.json and m2-workspace-create-*.log.
 Coverage excludes connection loss at commit, arbitrary malformed protobuf messages and public Login.
+
+### Login workspace provisioning, 2026-12-12
+
+```sh
+GO=$HOME/.local/share/bytebase-toolchains/go/bin/go
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_login_provision.py --source ../bytebase-source --go "$GO"
+python3 benchmarks/verify_login_workspace.py --source ../bytebase-source --go "$GO" --binary target/release/examples/login_workspace_probe
+```
+
+The Go adapter extracts Login after authentication through the line before setAuditWorkspaceID,
+using the original helper bodies and actual Store. Both adapters receive an authenticated
+principal and parsed preference. The probes use synthetic configuration only. The 24 cases
+cover web and deactivation precedence, self-hosted and SaaS provisioning, admin preservation,
+conditional grants, valid and invalid SMTP config, Gemini, rollback and competing first and
+subsequent IAM writers. Two independent processes per database wait on the source advisory
+key before release. Each must return the singleton and the final binding must contain both
+emails in lock order. The other cases compare errors, IDs, workspace, settings, policies,
+projects and server configuration modulo newly generated IDs and DB clocks. Rejections
+and existing member lookups also check unchanged snapshots with clocks. See
+benchmarks/results/login-provision-* and m2-login-provision-*.
+
+The probes use cold Go stores. Cache invalidation, log text, invitations arriving between
+the two lookups, and races that create multiple distinct new workspaces remain unverified.
+This stage does not expose Login or issue tokens. Public request validation, authentication
+dispatch, audit, restrictions, MFA challenge and finalization still require integration.
