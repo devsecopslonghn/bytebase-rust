@@ -233,7 +233,8 @@
       "id": "api-cel",
       "source_paths": [
         "proto/v1/v1/cel_service.proto",
-        "backend/api/v1/cel_service.go"
+        "backend/api/v1/cel_service.go",
+        "frontend/src/utils/v1/cel.ts"
       ],
       "source_symbols": [
         "CelService",
@@ -241,18 +242,24 @@
         "BatchDeparse"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Authenticated BatchParse and BatchDeparse preserve batch order, CEL expression IDs, macro expansion and operator precedence for covered expressions"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/cel.rs",
+        "src/auth/projects/iam/expression.rs",
+        "crates/bytebase-cel/src/parser/mod.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_cel_service.py",
+        "benchmarks/connect-web-client/cel-service.mjs",
+        "benchmarks/results/cel-service-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-changelog",

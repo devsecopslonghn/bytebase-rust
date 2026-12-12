@@ -6,7 +6,7 @@ use crate::auth::wire::bytebase::v1::{GetIamPolicyRequest, IamPolicy};
 use crate::store::metadata_json;
 use serde_json::{Value, json};
 
-mod expression;
+pub(in crate::auth) mod expression;
 mod write;
 pub(in crate::auth) use write::has_admin;
 

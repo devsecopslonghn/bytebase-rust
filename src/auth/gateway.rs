@@ -99,6 +99,8 @@ pub(super) fn routes(service: AuthService) -> Router {
             "/v1/projects/{project}/savedQueries:searchFolders",
             any(search_saved_folders),
         )
+        .route("/v1/cel/batchParse", any(batch_parse))
+        .route("/v1/cel/batchDeparse", any(batch_deparse))
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2358,6 +2360,54 @@ async fn search_saved_folders(
     gateway_response(
         service
             .search_saved_folders(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+
+async fn batch_parse(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::BatchParseRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let req: BatchParseRequest =
+        match gateway_json::typed_body("bytebase.v1.BatchParseRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    gateway_response(
+        service
+            .batch_parse(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+
+async fn batch_deparse(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::BatchDeparseRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let req: BatchDeparseRequest =
+        match gateway_json::typed_body("bytebase.v1.BatchDeparseRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    gateway_response(
+        service
+            .batch_deparse(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
             )

@@ -1233,3 +1233,10 @@ Discovery reached 46861a2. Added CreateSavedQuery and UpdateSavedQuery.
 All eleven SavedQueryService methods have Rust routes. Keep this service
 in implementing status pending broader compatibility and frontend
 verification. The next source trace covers CelService batch conversion.
+
+### CEL batch conversion
+
+Saved query writes reached e9afff4 and CI run 48993600897 passed.
+Added BatchParse and BatchDeparse over Connect and REST. Extended
+malformed input diagnostics, optional syntax and full React workflows
+remain open. Next trace ReviewConfigService and its stored rules.

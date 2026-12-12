@@ -71,6 +71,8 @@ func main() {
             message(&v1.SearchSavedQueryFoldersRequest{}),message(&v1.SearchSavedQueryFoldersResponse{}),
             message(&v1.CreateSavedQueryRequest{}),
             message(&v1.UpdateSavedQueryRequest{}),
+            message(&v1.BatchParseRequest{}),message(&v1.BatchParseResponse{}),
+            message(&v1.BatchDeparseRequest{}),message(&v1.BatchDeparseResponse{}),
             message(&v1.Sheet{}), message(&v1.CreateSheetRequest{}), message(&v1.BatchCreateSheetsRequest{}), message(&v1.BatchCreateSheetsResponse{}), message(&v1.GetSheetRequest{}),
             message(&v1.Group{}), message(&v1.CreateGroupRequest{}), message(&v1.UpdateGroupRequest{}), message(&v1.DeleteGroupRequest{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),
             message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),

@@ -124,6 +124,17 @@ pub fn parse(input: &str) -> ParseResult {
 /// Use `ParseOptions::without_macros()` to disable macro expansion,
 /// or `ParseOptions::with_macros(registry)` for custom macros.
 pub fn parse_with_options(input: &str, options: ParseOptions) -> ParseResult {
+    parse_recording_groups(input, options, None)
+}
+
+/// Optionally record the grouping depth at logical operator offsets.
+/// The wire encoder needs to distinguish a parenthesized operand from
+/// a subtree introduced by balancing a long conjunction or disjunction.
+pub fn parse_recording_groups(
+    input: &str,
+    options: ParseOptions,
+    groups: Option<&mut std::collections::BTreeMap<usize, usize>>,
+) -> ParseResult {
     // First, lex the input
     let tokens = match lexer::lex(input) {
         Ok(tokens) => tokens,
@@ -138,6 +149,22 @@ pub fn parse_with_options(input: &str, options: ParseOptions) -> ParseResult {
             };
         }
     };
+
+    if let Some(groups) = groups {
+        use lexer::Token;
+        groups.clear();
+        let mut depth = 0usize;
+        for (token, span) in &tokens {
+            match token {
+                Token::LParen => depth += 1,
+                Token::RParen => depth = depth.saturating_sub(1),
+                Token::And | Token::Or => {
+                    groups.insert(span.start, depth);
+                }
+                _ => {}
+            }
+        }
+    }
 
     // Get macro registry
     let macros = options.macros.unwrap_or_else(MacroRegistry::standard);

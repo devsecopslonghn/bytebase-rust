@@ -47,3 +47,7 @@ of the vendored upstream code. Regenerate/check it with
 has fetched the baseline cel-core 0.5.1 crate. The exporter verifies every original
 source hash before comparing the local derivative; no network runs at application
 startup.
+
+The CelService wire encoder optionally records logical operator grouping
+from lexer tokens before tree balancing. Existing parse callers skip
+collection and retain the original AST and evaluation behavior.

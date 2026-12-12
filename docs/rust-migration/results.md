@@ -1592,3 +1592,16 @@ then compares normalized responses and audits. The m2-saved-write logs
 cover descriptor verification, formatting, strict Clippy, 391 passing tests,
 five ignored tests and release builds. The five other saved query suites
 passed 183 comparisons and 48 Connect-Web calls.
+
+### CEL batch conversion
+
+benchmarks/results/cel-service-cases.json records 103 passing release
+comparisons and eight Connect-Web calls. The fixtures compare expression
+IDs, grouped logical expressions, literals, six collection macro forms,
+batch ordering and selected errors. The m2-cel-service logs cover descriptor
+verification, formatting, strict Clippy, 391 passing tests, five ignored
+tests and release builds. Rechecked 2,488 IAM condition comparisons,
+32 limit cases, 12 project IAM, 27 project policy, 64 workspace IAM and
+42 logout cases. The fork patch matches its pinned upstream hashes.
+Malformed CEL diagnostics outside the fixtures and optional syntax
+remain unverified. Comprehension deparsing errors omit Go addresses.

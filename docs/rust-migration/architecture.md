@@ -490,3 +490,12 @@ decodes statement bytes as UTF-8. Updates authorize the existing row,
 apply the mask in one statement, then reload full content with the
 caller's star. Audit metadata uses an explicit projection excluding
 SQL content from both the request and the response.
+
+### CEL expression conversion
+
+Both CelService methods authenticate the caller before converting the
+batch. BatchParse uses the local CEL lexer and parser and the IAM wire
+encoder. The service records grouping at logical operator offsets and
+allocates expression IDs in parser order. BatchDeparse formats protobuf
+expressions recursively, preserving precedence and grouping of right
+operands. Neither method evaluates the submitted expression.

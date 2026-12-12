@@ -882,3 +882,11 @@ instances. Skip revalidation of an unchanged link so an unrelated edit
 can still succeed after a database transfer or deletion. Clearing the
 link removes only the database key. Keep database clock ordering for
 updates and the Go behavior of returning the full saved statement.
+
+### Keep wire IDs separate from evaluator IDs
+
+The service expands collection macros after assigning IDs to the call
+and its arguments. Synthetic accumulator nodes therefore follow the
+original IDs. Group tracking is opt-in so existing condition evaluation
+continues to use its original parser path. Unsupported comprehension
+deparsing returns a stable error without copying a Go memory address.
