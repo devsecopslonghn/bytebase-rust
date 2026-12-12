@@ -128,6 +128,16 @@ pub(super) async fn authenticate(
     external: &str,
     code: &str,
 ) -> Result<UserInfo, ConnectError> {
+    identity_claims(config, external, code)
+        .await
+        .map(|(user, _)| user)
+}
+
+pub(super) async fn identity_claims(
+    config: &prost_reflect::DynamicMessage,
+    external: &str,
+    code: &str,
+) -> Result<(UserInfo, Value), ConnectError> {
     let invalid = || ConnectError::internal("invalid OIDC configuration");
     let mut config: Config =
         serde_json::from_value(serde_json::to_value(config).map_err(|_| invalid())?)
@@ -200,7 +210,10 @@ pub(super) async fn authenticate(
     let identifier = oauth2::field(&claims, &mapping.identifier)
         .unwrap_or_default()
         .to_owned();
-    Ok(oauth2::mapped_user(&claims, mapping, identifier, true))
+    Ok((
+        oauth2::mapped_user(&claims, mapping, identifier, true),
+        claims,
+    ))
 }
 
 // OIDC Core 5.3.2 requires an exact subject match before using UserInfo claims.

@@ -54,6 +54,7 @@ func main() {
             message(&v1.ListUsersRequest{}), message(&v1.ListUsersResponse{}),
             message(&v1.GetUserRequest{}), message(&v1.BatchGetUsersRequest{}), message(&v1.BatchGetUsersResponse{}),
             message(&v1.IdentityProvider{}), message(&v1.IdentityProviderConfig{}), message(&v1.OAuth2IdentityProviderConfig{}), message(&v1.OIDCIdentityProviderConfig{}), message(&v1.LDAPIdentityProviderConfig{}), message(&v1.FieldMapping{}),
+            message(&v1.TestIdentityProviderRequest{}), message(&v1.TestIdentityProviderResponse{}), message(&v1.OAuth2IdentityProviderTestRequestContext{}), message(&v1.OIDCIdentityProviderTestRequestContext{}), message(&v1.LDAPIdentityProviderTestRequestContext{}),
             message(&v1.CreateIdentityProviderRequest{}), message(&v1.UpdateIdentityProviderRequest{}), message(&v1.DeleteIdentityProviderRequest{}),
             message(&v1.GetIdentityProviderRequest{}), message(&v1.ListIdentityProvidersRequest{}), message(&v1.ListIdentityProvidersResponse{}),
             message(&v1.Group{}), message(&v1.CreateGroupRequest{}), message(&v1.UpdateGroupRequest{}), message(&v1.DeleteGroupRequest{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),

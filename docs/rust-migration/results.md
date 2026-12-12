@@ -1463,3 +1463,13 @@ workspace scope. See benchmarks/results/provider-write-cases.json and
 the m2-provider-write logs for the descriptor check, formatting, Clippy,
 390 passing tests, five ignored tests and release binaries and examples.
 The same release passed 44 provider read and 50 project webhook cases.
+
+### Identity provider connection tests
+
+See benchmarks/results/provider-test-cases.json for 15 Go and release
+Rust comparisons, four Connect-Web calls and a Rust-only guard requiring
+fresh credentials after a connection change. The loopback fixture checks
+claim mapping and absence of account and session creation. Login regression
+suites passed 22 OAuth2, 33 OIDC and 28 LDAP cases. The m2-provider-test
+logs cover descriptor parity, formatting, strict Clippy, 390 passing tests,
+five ignored tests and the release build including examples.

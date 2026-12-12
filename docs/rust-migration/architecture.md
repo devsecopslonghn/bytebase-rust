@@ -392,3 +392,12 @@ protocol and domain. Update checks both create and update permissions
 when allowMissing is requested. The stored protocol determines which
 config variant can replace it. Delete and update scope their final SQL
 by workspace and resource ID. Public projections remain shared with reads.
+
+### Identity provider connection tests
+
+TestIdentityProvider checks update permission before using the configured
+external URL. OAuth2 and OIDC share the login adapters through the point
+where claims are mapped. The login code discards raw claims. The test
+handler returns display strings and the mapped fields. LDAP supports
+service connection checks and a separate sign-in check that requests
+directory attributes. No path provisions users or issues sessions.

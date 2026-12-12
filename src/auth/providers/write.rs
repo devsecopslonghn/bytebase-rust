@@ -44,7 +44,7 @@ fn domain(input: &IdentityProvider) -> Result<String, ConnectError> {
     Ok(input.domain.clone())
 }
 
-fn stored_config(
+pub(super) fn stored_config(
     kind: &str,
     input: &IdentityProvider,
     prior: Option<&Provider>,
@@ -76,7 +76,7 @@ fn stored_config(
         .map_err(|_| ConnectError::invalid_argument("unexpected provider config value"))
 }
 
-async fn lookup(
+pub(super) async fn lookup(
     store: &IdentityProviders,
     ws: &str,
     key: &str,

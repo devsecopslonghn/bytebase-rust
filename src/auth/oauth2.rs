@@ -157,6 +157,16 @@ pub(super) async fn authenticate(
     external: &str,
     code: &str,
 ) -> Result<UserInfo, ConnectError> {
+    identity_claims(config, external, code)
+        .await
+        .map(|(user, _)| user)
+}
+
+pub(super) async fn identity_claims(
+    config: &prost_reflect::DynamicMessage,
+    external: &str,
+    code: &str,
+) -> Result<(UserInfo, Value), ConnectError> {
     let config: Config = serde_json::from_value(
         serde_json::to_value(config)
             .map_err(|_| ConnectError::internal("invalid OAuth2 configuration"))?,
@@ -231,7 +241,7 @@ pub(super) async fn authenticate(
         identifier = email;
         claims["email"] = Value::String(identifier.clone());
     }
-    Ok(mapped_user(&claims, mapping, identifier, false))
+    Ok((mapped_user(&claims, mapping, identifier, false), claims))
 }
 
 pub(super) fn mapped_user(

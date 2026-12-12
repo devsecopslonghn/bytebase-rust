@@ -1,4 +1,5 @@
 //! Workspace administrator views. Only named public fields leave the store.
+mod connection;
 mod write;
 use super::{
     discovery,
@@ -10,6 +11,7 @@ use super::{
     },
 };
 use crate::store::identity_provider::{IdentityProviders, Provider};
+pub(super) use connection::TEST;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 pub(super) use write::{CREATE, DELETE, UPDATE};

@@ -88,7 +88,7 @@ impl Config {
         Ok(format!("{scheme}://{host}:{port}"))
     }
 
-    async fn bind(&self, endpoint: &str, input: &LoginRequest) -> Result<UserInfo, ConnectError> {
+    async fn connect(&self, endpoint: &str) -> Result<ldap3::Ldap, ConnectError> {
         let mut settings =
             LdapConnSettings::new().set_starttls(self.security_protocol == "START_TLS");
         if self.skip_tls_verify && matches!(self.security_protocol.as_str(), "START_TLS" | "LDAPS")
@@ -107,8 +107,21 @@ impl Config {
             .await
             .map_err(|_| failure("connect: bind failed"))?;
         check_result("connect: bind", result)?;
+        Ok(ldap)
+    }
+
+    async fn bind(
+        &self,
+        endpoint: &str,
+        input: &LoginRequest,
+        include_attributes: bool,
+    ) -> Result<(UserInfo, serde_json::Value), ConnectError> {
+        let mut ldap = self.connect(endpoint).await?;
         let mapping = &self.field_mapping;
         let mut attrs = vec!["dn", mapping.identifier.as_str()];
+        if include_attributes {
+            attrs.insert(0, "*");
+        }
         for name in [&mapping.display_name, &mapping.phone] {
             if !name.is_empty() {
                 attrs.push(name);
@@ -156,17 +169,87 @@ impl Config {
                 .unwrap_or_default()
         };
         let phone = attr(&mapping.phone);
-        Ok(UserInfo {
-            identifier: attr(&mapping.identifier),
-            name: attr(&mapping.display_name),
-            phone: if phonenumber::parse(None, &phone).is_ok_and(|n| n.is_valid()) {
-                phone
-            } else {
-                String::new()
+        let mut claims = serde_json::json!({});
+        if include_attributes {
+            claims["dn"] = serde_json::json!(entry.dn);
+            for (name, values) in &entry.attrs {
+                claims[name] = serde_json::json!(values.join(", "));
+            }
+            for (name, values) in &entry.bin_attrs {
+                claims[name] = serde_json::json!(
+                    values
+                        .iter()
+                        .map(|v| std::str::from_utf8(v).unwrap_or("<binary>"))
+                        .collect::<Vec<_>>()
+                        .join(", ")
+                );
+            }
+        }
+        Ok((
+            UserInfo {
+                identifier: attr(&mapping.identifier),
+                name: attr(&mapping.display_name),
+                phone: if phonenumber::parse(None, &phone).is_ok_and(|n| n.is_valid()) {
+                    phone
+                } else {
+                    String::new()
+                },
+                groups: None,
             },
-            groups: None,
-        })
+            claims,
+        ))
     }
+}
+
+pub(super) async fn test_connection(
+    config: &prost_reflect::DynamicMessage,
+    credentials: Option<(&str, &str)>,
+) -> Result<Option<(UserInfo, serde_json::Value)>, ConnectError> {
+    let config: Config = serde_json::from_value(serde_json::json!(config))
+        .map_err(|_| ConnectError::internal("invalid LDAP configuration"))?;
+    let endpoint = config.endpoint()?;
+    let operation = async {
+        if let Some((username, password)) = credentials {
+            if username.is_empty() || password.is_empty() {
+                return Err(ConnectError::invalid_argument(
+                    "username and password are required to test LDAP sign-in",
+                ));
+            }
+            let input = LoginRequest {
+                email: username.to_owned(),
+                password: password.to_owned(),
+                ..Default::default()
+            };
+            config
+                .bind(&endpoint, &input, true)
+                .await
+                .map(Some)
+                .map_err(|e| {
+                    ConnectError::invalid_argument(format!(
+                        "failed to test sign-in, error: {}",
+                        e.message
+                            .as_deref()
+                            .unwrap_or_default()
+                            .trim_start_matches("failed to get user info: ")
+                    ))
+                })
+        } else {
+            let mut ldap = config.connect(&endpoint).await.map_err(|e| {
+                ConnectError::invalid_argument(format!(
+                    "failed to test connection, error: {}",
+                    e.message
+                        .as_deref()
+                        .unwrap_or_default()
+                        .trim_start_matches("failed to get user info: connect: ")
+                ))
+            })?;
+            let _ = ldap.unbind().await;
+            Ok(None)
+        }
+    };
+    tokio::time::timeout(Duration::from_secs(30), operation)
+        .await
+        .map_err(|_| ConnectError::invalid_argument("directory connection timed out"))?
 }
 
 pub(super) async fn authenticate(
@@ -191,9 +274,12 @@ pub(super) async fn authenticate(
             "too many failed login attempts, please try again later",
         ));
     }
-    let user = tokio::time::timeout(Duration::from_secs(30), config.bind(&endpoint, input))
-        .await
-        .map_err(|_| failure("directory authentication timed out"))??;
+    let (user, _) = tokio::time::timeout(
+        Duration::from_secs(30),
+        config.bind(&endpoint, input, false),
+    )
+    .await
+    .map_err(|_| failure("directory authentication timed out"))??;
     if let Err(e) = attempts.clear(&identity, AttemptKind::PASSWORD).await {
         eprintln!("login attempt clear failed: {e}");
     }

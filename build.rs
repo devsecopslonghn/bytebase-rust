@@ -11,6 +11,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .generate_json(true)
         .generate_views(false)
         .oneof_attribute(
+            ".bytebase.v1.TestIdentityProviderRequest",
+            "#[allow(clippy::enum_variant_names)]",
+        )
+        .oneof_attribute(
             ".bytebase.v1.IdentityProviderConfig",
             "#[allow(clippy::enum_variant_names)]",
         )

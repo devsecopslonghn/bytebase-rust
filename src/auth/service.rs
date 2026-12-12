@@ -293,6 +293,10 @@ impl AuthService {
         let create_provider = self.clone();
         let update_provider = self.clone();
         let delete_provider = self.clone();
+        use super::wire::bytebase::v1::{
+            TestIdentityProviderRequest, TestIdentityProviderResponse,
+        };
+        let test_provider = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -633,6 +637,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = delete_provider.clone();
                     async move { service.delete_provider(ctx, req).await }
+                }),
+            )
+            .route::<_, TestIdentityProviderRequest, TestIdentityProviderResponse>(
+                "bytebase.v1.IdentityProviderService",
+                "TestIdentityProvider",
+                handler_fn(move |ctx, req| {
+                    let service = test_provider.clone();
+                    async move { service.test_provider(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -1014,6 +1026,7 @@ impl AuthService {
             .route_service(super::providers::CREATE, service.clone())
             .route_service(super::providers::UPDATE, service.clone())
             .route_service(super::providers::DELETE, service.clone())
+            .route_service(super::providers::TEST, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

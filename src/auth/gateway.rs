@@ -1465,6 +1465,18 @@ async fn provider(
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let name = format!("idps/{id}");
+    if parts.method == Method::POST && id.ends_with(":test") {
+        use super::wire::bytebase::v1::TestIdentityProviderRequest;
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let req: TestIdentityProviderRequest =
+            match gateway_json::typed_body("bytebase.v1.TestIdentityProviderRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        return gateway_response(service.test_provider(ctx, req).await);
+    }
     match parts.method {
         Method::GET => gateway_response(
             service

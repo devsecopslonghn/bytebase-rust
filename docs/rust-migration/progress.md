@@ -1158,3 +1158,10 @@ still records six reviewed differences.
 Provider reads reached 1086c53. CreateIdentityProvider, UpdateIdentityProvider
 and DeleteIdentityProvider passed 42 paired cases and 12 client calls.
 TestIdentityProvider remains open. No external providers were contacted.
+
+### Identity provider connection tests
+
+After provider writes at d87c7f1, TestIdentityProvider passed 15 paired
+cases and four Connect-Web calls. All six RPCs now have fixture coverage.
+Live providers and browser workflows remain unverified. Next compare
+SheetService writes, project-scoped access and full versus preview reads.

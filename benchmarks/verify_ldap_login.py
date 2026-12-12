@@ -72,12 +72,15 @@ class Directory(BaseRequestHandler):
                 result(0x61,49)
                 return
             result(0x61)
+            if mode=='connect-only':return
             msg,data=receive(0x63)
             assert read(data,4)[1]==b'dc=fixture'
             assert read(data,10)[1]==b'\x02'
             for tag in [10,2,2,1]:read(data,tag)
             assert read(data,0xa3)[1]==octets('uid')+octets(server.username)
-            assert read(data,0x30)[1]==b''.join(map(octets,['dn','mail','cn','phone']))
+            attrs=['dn','mail','cn','phone']
+            if mode=='mapping':attrs.insert(0,'*')
+            assert read(data,0x30)[1]==b''.join(map(octets,attrs))
             server.events.append('search')
             if mode=='search-fault':
                 result(0x65,32)

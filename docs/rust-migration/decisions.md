@@ -786,3 +786,12 @@ stored value during config replacement. Redact sensitive fields on
 requests before audit serialization, including rejected requests. Follow
 backend/api/v1/audit.go by skipping only successful validation-only
 creates. A failed validation still produces an audit entry.
+
+### Restrict implicit credentials for provider connection tests
+
+The Rust test handler requires fresh credentials when connection settings
+change. With omitted credentials, it checks the stored protocol and
+destination, including TLS settings, before contacting the provider.
+The pinned Go handler does not make this additional comparison. This
+difference applies to connection tests. The local fixtures use synthetic
+credentials and loopback servers only.
