@@ -1021,6 +1021,22 @@ async fn get_user(
         );
     }
     if parts.method == Method::POST
+        && let Some(address) = email.strip_suffix(":changePassword")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::ChangePasswordRequest>(
+            "bytebase.v1.ChangePasswordRequest",
+            &bytes,
+        ) {
+            Ok(req) => req,
+            Err(error) => return gateway_error(error),
+        };
+        req.name = format!("users/{address}");
+        return gateway_response(service.change_password(ctx, req).await);
+    }
+    if parts.method == Method::POST
         && let Some(address) = email.strip_suffix(":requestReauthCode")
     {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {

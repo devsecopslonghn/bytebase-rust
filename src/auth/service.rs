@@ -250,12 +250,14 @@ impl AuthService {
         let update_role = self.clone();
         let delete_role = self.clone();
         use super::wire::bytebase::v1::{
-            BatchGetUsersRequest, BatchGetUsersResponse, CreateUserRequest, DeleteUserRequest,
-            GetUserRequest, ListUsersRequest, ListUsersResponse, RequestReauthCodeRequest,
-            UndeleteUserRequest, UpdateEmailRequest, UpdateUserRequest, User,
+            BatchGetUsersRequest, BatchGetUsersResponse, ChangePasswordRequest, CreateUserRequest,
+            DeleteUserRequest, GetUserRequest, ListUsersRequest, ListUsersResponse,
+            RequestReauthCodeRequest, UndeleteUserRequest, UpdateEmailRequest, UpdateUserRequest,
+            User,
         };
         let delete_user = self.clone();
         let undelete_user = self.clone();
+        let change_password = self.clone();
         let request_reauth = self.clone();
         let update_email = self.clone();
         let update_user = self.clone();
@@ -303,6 +305,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = request_reauth.clone();
                     async move { service.request_reauth(ctx, req).await }
+                }),
+            )
+            .route::<_, ChangePasswordRequest, User>(
+                "bytebase.v1.UserService",
+                "ChangePassword",
+                handler_fn(move |ctx, req| {
+                    let service = change_password.clone();
+                    async move { service.change_password(ctx, req).await }
                 }),
             )
             .route::<_, UndeleteUserRequest, User>(
@@ -710,6 +720,7 @@ impl AuthService {
             .route_service(super::users::update::UPDATE, service.clone())
             .route_service(super::users::change_email::EMAIL, service.clone())
             .route_service(super::send_code::REAUTH, service.clone())
+            .route_service(super::users::password::CHANGE, service.clone())
             .route_service(super::users::LIST, service.clone())
             .route_service(super::users::BATCH, service.clone())
             .route_service(super::roles::GET, service.clone())

@@ -324,3 +324,10 @@ requires SaaS with no live OTP secret. The verification sender uses the
 REAUTH purpose with its own atomic resend cooldown and the same SMTP
 and digest storage as login and reset. The deployment login send budget
 does not apply to this authenticated self-only route.
+
+ChangePassword validates the self target and password policy. Credential
+proofs share the corresponding sign-in attempt limit. Conditional SQL
+spends a recovery code or unexpired REAUTH digest at most once. The
+password write updates the profile without writing a stale MFA snapshot.
+Only a successful write triggers revocation of web refresh tokens. Audit
+records contain the proof type with a blank value and omit new passwords.

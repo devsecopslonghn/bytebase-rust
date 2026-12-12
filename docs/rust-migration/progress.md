@@ -1099,3 +1099,10 @@ UpdateEmail reached 3fe00eb. RequestReauthCode brings UserService to ten
 of sixteen methods. Local SMTP tests passed 18 cases and four Connect-Web
 calls with the existing upstream error text difference. Continue ChangePassword
 and the remaining five MFA and recovery methods.
+
+### Self-service password changes
+
+RequestReauthCode reached 5538e09. ChangePassword brings UserService to
+eleven of sixteen methods with 41 release comparisons and four Connect-Web
+calls. Continue pending MFA enrollment, verification, conditional promotion,
+recovery replacement and disablement.

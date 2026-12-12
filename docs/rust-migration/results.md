@@ -1368,3 +1368,14 @@ server's SMTP 554 text. See benchmarks/results/reauth-{cases,summary}.json.
 The earlier mail and email-change regressions passed 66 and 19 cases.
 Formatting, Clippy, descriptor regeneration, release builds and 389 tests
 with five ignored passed. See benchmarks/results/m2-reauth-*.log.
+
+### ChangePassword
+
+Release testing passed 41 paired cases and four Connect-Web calls.
+The proof tests covered required and size violations, password lockout,
+MFA and recovery proofs, same-password refusal after proof consumption,
+two simultaneous uses of one recovery code, session ownership, audit
+redaction and SaaS password restrictions. See benchmarks/results/user-password-cases.json.
+Reauthentication, user update and reset regressions passed 18, 44 and
+48 cases. Formatting, Clippy, descriptor regeneration, release builds
+and 389 tests with five ignored passed. See benchmarks/results/m2-user-password-*.log.

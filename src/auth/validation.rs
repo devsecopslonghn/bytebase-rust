@@ -1,4 +1,4 @@
-//! The pinned authentication request set only uses protovalidate string length and byte limits.
+//! Descriptor-based request limits and required credential fields.
 use super::wire::bytebase::v1::{
     ExchangeTokenRequest, LoginRequest, ResetPasswordRequest, SignupRequest,
     SwitchWorkspaceRequest, identity_provider_context::Context,
@@ -343,6 +343,14 @@ fn validate<'a>(
     limits: &[Limit],
     field: impl Fn(&str) -> Option<&'a str>,
 ) -> Result<(), ConnectError> {
+    validate_fields(limits, field, None)
+}
+
+fn validate_fields<'a>(
+    limits: &[Limit],
+    field: impl Fn(&str) -> Option<&'a str>,
+    missing_credential: Option<u32>,
+) -> Result<(), ConnectError> {
     let mut violations = Vec::new();
     let mut messages = Vec::new();
     for limit in limits {
@@ -368,6 +376,12 @@ fn validate<'a>(
             "ruleId":format!("string.{rule}"),"message":message
         }));
     }
+    if let Some(number) = missing_credential {
+        messages.push("credential: value is required".to_string());
+        violations.push(json!({"field":{"elements":[{"fieldNumber":number,"fieldName":"credential","fieldType":"TYPE_MESSAGE"}]},
+            "rule":{"elements":[{"fieldNumber":25,"fieldName":"required","fieldType":"TYPE_BOOL"}]},
+            "ruleId":"required","message":"value is required"}));
+    }
     if messages.is_empty() {
         return Ok(());
     }
@@ -387,6 +401,46 @@ fn validate<'a>(
             debug: Some(debug),
         }),
     )
+}
+
+pub(super) fn change_password(
+    input: &super::wire::bytebase::v1::ChangePasswordRequest,
+) -> Result<(), ConnectError> {
+    static RULES: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = vec![];
+        limits(
+            POOL.get_message_by_name("bytebase.v1.ChangePasswordRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        out
+    });
+    let credential = input.credential.as_option();
+    validate_fields(
+        &RULES,
+        |path| match path {
+            "name" => Some(&input.name),
+            "new_password" => Some(&input.new_password),
+            _ => proof_field(path, credential?),
+        },
+        credential.is_none().then_some(3),
+    )
+}
+
+fn proof_field<'a>(
+    path: &str,
+    input: &'a super::wire::bytebase::v1::CredentialProof,
+) -> Option<&'a str> {
+    use super::wire::bytebase::v1::credential_proof::Proof;
+    match (path, input.proof.as_ref()?) {
+        ("credential.current_password", Proof::CurrentPassword(v))
+        | ("credential.otp_code", Proof::OtpCode(v))
+        | ("credential.recovery_code", Proof::RecoveryCode(v))
+        | ("credential.email_code", Proof::EmailCode(v)) => Some(v),
+        _ => None,
+    }
 }
 
 pub(super) fn role(

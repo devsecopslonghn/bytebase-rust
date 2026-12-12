@@ -716,3 +716,12 @@ requests. Surface delivery failure and remove only the failed digest.
 The differential asserts the exact Go and Rust SMTP 554 responses and
 audit messages separately before comparing the other fields. Rust keeps
 the SMTP status and omits upstream text under the SMTP decision above.
+
+### Password changes with credential proof
+
+Check reuse only after proof verification. Clear a proven attempt before
+checking reuse. A one-time proof stays spent if the requested password is
+then rejected. Keep administrator resets separate because their authorization
+and session revocation order differ. In the concurrent recovery-code test
+only one request succeeds. Depending on claim order, the losing attempt
+can precede the winner's clear or remain recorded afterward.

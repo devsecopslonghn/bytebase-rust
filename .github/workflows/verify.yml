@@ -105,6 +105,7 @@ jobs:
       - run: python3 benchmarks/verify_user_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_email.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_password.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_delivery.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
@@ -148,6 +149,7 @@ jobs:
             benchmarks/results/user-create-cases.json
             benchmarks/results/user-update-cases.json
             benchmarks/results/user-email-cases.json
+            benchmarks/results/user-password-cases.json
             benchmarks/results/reauth-cases.json
             benchmarks/results/reauth-summary.json
             benchmarks/results/project-delivery-*.json
