@@ -1,0 +1,571 @@
+{
+  "summary": {
+    "rust_sample_guards": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 20,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/DeleteProject\", user does not have permission \"bb.projects.delete\", extra [projects/beta]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvRGVsZXRlUHJvamVjdBISYmIucHJvamVjdHMuZGVsZXRlGg1wcm9qZWN0cy9iZXRh",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/DeleteProject",
+              "requiredPermissions": [
+                "bb.projects.delete"
+              ],
+              "resources": [
+                "projects/beta"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "mixed permissions",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/BatchDeleteProjects\", user does not have permission \"bb.projects.delete\", extra [projects/alpha projects/beta]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "Ci8vYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvQmF0Y2hEZWxldGVQcm9qZWN0cxISYmIucHJvamVjdHMuZGVsZXRlGg5wcm9qZWN0cy9hbHBoYRoNcHJvamVjdHMvYmV0YQ",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+              "requiredPermissions": [
+                "bb.projects.delete"
+              ],
+              "resources": [
+                "projects/alpha",
+                "projects/beta"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "empty",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "names cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "names cannot be empty"
+          },
+          "request": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "legacy default",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "default project cannot be deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/default",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be deleted"
+          },
+          "request": {
+            "name": "projects/default"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "default in batch",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "default project cannot be deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/default-ws-a"
+            ]
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/default-ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/default-ws-a"
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "default purge precedence",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "default project cannot be purged"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be purged"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/default"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/default",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be purged"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/default"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "active",
+      "status": 400,
+      "response": {
+        "code": "failed_precondition",
+        "message": "project \"projects/alpha\" must be archived before it can be deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "project \"projects/alpha\" must be archived before it can be deleted"
+          },
+          "request": {
+            "name": "projects/alpha",
+            "purge": true
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project grant",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "serviceAccounts/robot@service.bytebase.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "archive",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "archive repeated",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "mixed archived",
+      "status": 400,
+      "response": {
+        "code": "failed_precondition",
+        "message": "project \"projects/beta\" must be archived before it can be deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "project \"projects/beta\" must be archived before it can be deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/beta"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/beta",
+          "status": {
+            "code": 9,
+            "message": "project \"projects/beta\" must be archived before it can be deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/beta"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch duplicates",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/beta",
+              "projects/beta",
+              "projects/failure"
+            ]
+          },
+          "response": {},
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/beta",
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/beta",
+              "projects/beta",
+              "projects/failure"
+            ]
+          },
+          "response": {},
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/failure",
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/beta",
+              "projects/beta",
+              "projects/failure"
+            ]
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "late guard rollback",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "failed to purge projects: project failure not found or not marked as deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to purge projects: project failure not found or not marked as deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/failure"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/failure",
+          "status": {
+            "code": 13,
+            "message": "failed to purge projects: project failure not found or not marked as deleted"
+          },
+          "request": {
+            "names": [
+              "projects/alpha",
+              "projects/failure"
+            ],
+            "purge": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch purge",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/beta",
+          "request": {
+            "names": [
+              "projects/beta",
+              "projects/alpha",
+              "projects/alpha"
+            ],
+            "purge": true
+          },
+          "response": {},
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/BatchDeleteProjects",
+          "parent": "projects/alpha",
+          "request": {
+            "names": [
+              "projects/beta",
+              "projects/alpha",
+              "projects/alpha"
+            ],
+            "purge": true
+          },
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "purged",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"alpha\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "rest archive",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/gamma",
+          "request": {
+            "name": "projects/gamma"
+          },
+          "resource": "projects/gamma",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest purge",
+      "status": 200,
+      "response": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/DeleteProject",
+          "parent": "projects/gamma",
+          "request": {
+            "name": "projects/gamma",
+            "purge": true
+          },
+          "resource": "projects/gamma",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "deleteProject",
+      "response": {}
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "batchDeleteProjects",
+      "response": {}
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "deleteProject",
+      "response": {}
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "batchDeleteProjects",
+      "response": {}
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "deleteProject",
+      "response": {}
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "batchDeleteProjects",
+      "response": {}
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "deleteProject",
+      "response": {}
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "batchDeleteProjects",
+      "response": {}
+    }
+  ]
+}

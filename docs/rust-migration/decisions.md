@@ -554,3 +554,11 @@ lower camel case according to FieldMask rules. An unencodable audit request
 uses the Go fallback marker so the handler can return its own error.
 The free-plan export denial and clearing a destination were tested through
 the API. The paid-plan path through live Entra and Graph remains unverified.
+
+### Managed samples during project purge
+
+The Go sample managers can clean external resources before metadata deletion.
+Until Rust implements that lifecycle, it rejects purge of projects referenced
+by an undeleted sample setup. The guard checks the self-hosted instance list
+and the SaaS project field before deleting any descendants. Ordinary archived
+projects use the same transaction order as backend/store/project.go.

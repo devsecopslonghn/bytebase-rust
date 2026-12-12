@@ -173,3 +173,14 @@ validates only selected settings, preserves other fields, applies one
 workspace-scoped update, reloads the project and records a redacted audit.
 Nonempty SharePoint destinations require the export entitlement, workspace
 application settings and successful Graph resolution before storage.
+
+### Project archival and purge
+
+DeleteProject and BatchDeleteProjects share authorization and preflight.
+Archive updates active project flags in one statement. Purge runs on one
+connection in a transaction. It deletes dependent rows before their parents,
+moves surviving saved queries and databases on shared instances to the
+workspace default, and retains shared sheet content. The final DELETE must
+return every requested ID under the workspace and archived predicates.
+A missing ID rolls back all preceding changes. Each distinct resolved
+project receives an audit entry, including on handler errors.

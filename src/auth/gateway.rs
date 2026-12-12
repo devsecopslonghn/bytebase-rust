@@ -32,6 +32,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/actuator/info", any(actuator))
         .route("/v1/projects", any(projects))
         .route("/v1/projects/{project}", any(get_project))
+        .route("/v1/projects:batchDelete", any(session))
         .route("/v1/projects:batchGet", any(batch_get_projects))
         .route("/v1/projects:search", any(session))
         .route("/v1/auth/info", any(info))
@@ -79,6 +80,12 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
     };
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     match parts.uri.path() {
+        "/v1/projects:batchDelete" => {
+            match gateway_json::decode("bytebase.v1.BatchDeleteProjectsRequest", &body) {
+                Ok(req) => gateway_response(service.batch_delete_projects(ctx, req).await),
+                Err(error) => gateway_error(error),
+            }
+        }
         "/v1/projects:search" => {
             match gateway_json::decode("bytebase.v1.SearchProjectsRequest", &body) {
                 Ok(req) => gateway_response(service.search_projects(ctx, req).await),
@@ -382,6 +389,33 @@ async fn get_project(
     let method = parts.method;
     let uri = parts.uri;
     let headers = parts.headers;
+    if method == Method::DELETE {
+        let query = uri.query().unwrap_or_default();
+        if let Err(error) = validate_query(query) {
+            return gateway_error(ConnectError::invalid_argument(error));
+        }
+        let mut purge = false;
+        for (_, value) in form_urlencoded::parse(query.as_bytes()).filter(|(key, _)| key == "purge")
+        {
+            purge = match parse_bool("purge", &value) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            };
+        }
+        let req = super::wire::bytebase::v1::DeleteProjectRequest {
+            name: format!("projects/{id}"),
+            purge,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .delete_project(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method == Method::PATCH {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
             return StatusCode::PAYLOAD_TOO_LARGE.into_response();

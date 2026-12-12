@@ -1,4 +1,7 @@
+mod delete;
 mod update;
+pub(super) const DELETE_PATH: &str = "/bytebase.v1.ProjectService/DeleteProject";
+pub(super) const BATCH_DELETE_PATH: &str = "/bytebase.v1.ProjectService/BatchDeleteProjects";
 pub(super) const UPDATE_PATH: &str = "/bytebase.v1.ProjectService/UpdateProject";
 use super::{
     headers, permissions,

@@ -1101,3 +1101,18 @@ Formatting, locked Clippy with warnings denied, workspace tests (388 passed,
 The release rerun also passed 133 project read comparisons (including the
 two reviewed role isolation differences), 19 creation and 11 restore cases,
 24 read/create/restore browser calls and the 27 local Graph cases.
+
+### DeleteProject and BatchDeleteProjects
+
+Two disposable metadata databases matched across 20 cases and eight
+Connect-Web calls using JSON and binary. Comparisons include response,
+audit and database state. A trigger suppressed one final project deletion
+after descendant cleanup, and both servers rolled the entire batch back.
+The successful purge retained the sheet blob, its unrelated reference,
+one user query and its star, and the shared database with its schema.
+Two Rust-only checks confirmed rejection of managed sample purges with
+unchanged project data. See benchmarks/results/project-delete-cases.json.
+
+Formatting, locked Clippy with warnings denied, 388 workspace tests
+(4 ignored) and the locked release build passed. The same build also
+passed 32 update, 19 create and 11 restore cases with 12 browser calls.

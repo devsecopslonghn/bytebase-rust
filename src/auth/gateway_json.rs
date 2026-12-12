@@ -139,6 +139,13 @@ fn object(
         };
         let parsed = match field.kind() {
             Kind::Message(child) => Value::Message(object(source, raw, root, child)?),
+            Kind::String if field.is_list() => Value::List(
+                serde_json::from_str::<Vec<String>>(value)
+                    .map_err(|_| invalid("string"))?
+                    .into_iter()
+                    .map(Value::String)
+                    .collect(),
+            ),
             Kind::String => {
                 Value::String(serde_json::from_str(value).map_err(|_| invalid("string"))?)
             }

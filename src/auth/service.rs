@@ -190,15 +190,18 @@ impl AuthService {
     }
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
-            ActuatorInfo, AuthenticationInfo, BatchGetProjectsRequest, BatchGetProjectsResponse,
-            CreateProjectRequest, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetActuatorInfoRequest, GetAuthenticationInfoRequest, GetProjectRequest,
-            ListProjectsRequest, ListProjectsResponse, LoginRequest, LoginResponse, Project,
+            ActuatorInfo, AuthenticationInfo, BatchDeleteProjectsRequest, BatchGetProjectsRequest,
+            BatchGetProjectsResponse, CreateProjectRequest, DeleteProjectRequest,
+            ExchangeTokenRequest, ExchangeTokenResponse, GetActuatorInfoRequest,
+            GetAuthenticationInfoRequest, GetProjectRequest, ListProjectsRequest,
+            ListProjectsResponse, LoginRequest, LoginResponse, Project,
             RequestPasswordResetRequest, ResetPasswordRequest, SearchProjectsRequest,
             SearchProjectsResponse, SendEmailLoginCodeRequest, SignupRequest,
             SwitchWorkspaceRequest, UndeleteProjectRequest, UpdateProjectRequest,
         };
         let actuator = self.clone();
+        let delete_project = self.clone();
+        let batch_delete_projects = self.clone();
         let restore = self.clone();
         let update = self.clone();
         let create = self.clone();
@@ -247,6 +250,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = create.clone();
                     async move { service.create_project(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteProjectRequest, Empty>(
+                "bytebase.v1.ProjectService",
+                "DeleteProject",
+                handler_fn(move |ctx, req| {
+                    let service = delete_project.clone();
+                    async move { service.delete_project(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchDeleteProjectsRequest, Empty>(
+                "bytebase.v1.ProjectService",
+                "BatchDeleteProjects",
+                handler_fn(move |ctx, req| {
+                    let service = batch_delete_projects.clone();
+                    async move { service.batch_delete_projects(ctx, req).await }
                 }),
             )
             .route::<_, UndeleteProjectRequest, Project>(
@@ -400,6 +419,8 @@ impl AuthService {
             .route_service(super::projects::BATCH_PATH, service.clone())
             .route_service(super::project_create::PATH, service.clone())
             .route_service(super::projects::RESTORE_PATH, service.clone())
+            .route_service(super::projects::DELETE_PATH, service.clone())
+            .route_service(super::projects::BATCH_DELETE_PATH, service.clone())
             .route_service(super::projects::UPDATE_PATH, service.clone())
             .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())

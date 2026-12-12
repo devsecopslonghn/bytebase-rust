@@ -956,3 +956,11 @@ free-plan SharePoint gate. Paid end-to-end resolution and live uploads remain
 open. Next cover archive, purge and batch deletion, including policy cleanup,
 shared database reassignment, archived guards, transaction rollback and
 audit entries for distinct parents.
+
+### Project archive and purge
+
+UpdateProject committed at fed54c0. Nine of fifteen ProjectService methods
+now have Connect and REST handlers. DeleteProject and BatchDeleteProjects
+cover ordinary project metadata. Managed sample cleanup remains open.
+Next trace IAM policy read and write, including etags and CEL expressions,
+then the four project webhook methods.

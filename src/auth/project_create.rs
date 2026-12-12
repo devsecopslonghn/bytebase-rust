@@ -174,13 +174,13 @@ pub(super) struct ProjectAudit {
 }
 
 impl ProjectAudit {
-    pub(super) async fn write(
+    pub(super) async fn write<T: serde::Serialize>(
         self,
         service: &AuthService,
         ctx: &RequestContext,
         user: &super::principal::Principal,
         claims: super::tokens::VerifiedClaims,
-        outcome: &Result<Project, ConnectError>,
+        outcome: &Result<T, ConnectError>,
     ) {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
@@ -189,9 +189,12 @@ impl ProjectAudit {
         };
         let elapsed = self.started.elapsed();
         let mut payload = json!({"parent":self.parent,"method":self.method,"user":format!("{prefix}/{}",user.email),
-            "severity":"INFO","request":self.request.to_string(),"resource":self.resource,
+            "severity":"INFO","request":self.request.to_string(),
             "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
             "requestMetadata":{"callerIp":caller_ip(ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+        if !self.resource.is_empty() {
+            payload["resource"] = json!(self.resource);
+        }
         if let Some(actor) = claims.actor {
             payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
         }
