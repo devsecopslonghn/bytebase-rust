@@ -2,12 +2,12 @@
 
 `metadata-descriptors.bin` is a deterministic FileDescriptorSet exported from the
 pinned source's generated Go UserProfile, MFAConfig, IamPolicy, GroupPayload and
-WorkloadIdentityConfig, AuditLog and ServerConfigPayload descriptors plus their transitive imports. The adjacent
+WorkloadIdentityConfig, AuditLog, ServerConfigPayload and WorkspacePayload descriptors plus their transitive imports. The adjacent
 manifest lists every included file. Runtime loads the committed artifact directly;
 neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: 1520435c8ca6405c29d5ee73d22b600754881f4d7e4a9e155ecb229fbae4b4d3.
+SHA256: 2b63c3b4c919fb846feacd18d4a5761f2bfc15e4035d4b64ece56f144e3677d9.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check

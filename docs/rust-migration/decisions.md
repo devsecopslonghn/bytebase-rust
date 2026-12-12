@@ -132,3 +132,25 @@ No policy stub, runtime Go subprocess or product FFI dependency was introduced. 
 correct unknown-propagating evaluator and real scoped workspace SQL gate are still
 required before Refresh integration. cel-core stays a dev dependency; source default
 parser limit/cancellation and broader CEL conformance are also unverified.
+
+## Checked partial CEL compatibility fork and workspace discovery
+
+Implemented a local Rust fork of cel-core 0.5.1 with a distinct Unknown variant;
+compiler errors and runtime failures are never converted to residuals. Original
+upstream source hashes, licenses and a checked source patch are retained. The
+unmodified candidate remains a dev-only baseline; the fork is a normal dependency
+used by the actual conditional workspace reader, not yet a public auth route.
+
+Measured source requires retaining timestamp location for string/arithmetic while
+zero-argument standard accessors use UTC. Source duration is Go time.Duration with
+signed 64-bit nanoseconds, including parsing/conversion/overflow behavior. Expanded
+source fixtures exposed candidate-only map addition and dynamic string/bytes indexing;
+the fork rejects them. Source expression codepoint cap is applied, with deeper parser/
+AST/cost/cancellation boundaries explicitly pending before public route integration.
+
+Workspace selection copies actual source SQL predicates and ordering, including scoped
+group email or legacy ID and no policy.resource/enforce/role filter in this method.
+It performs actual descriptor-validated binding/payload reads and checked conditions,
+propagates metadata errors and skips CEL errors/false like Go. Four blocking CEL slots
+bound CPU concurrency and return the metadata pool lease before waiting; this is an
+implementation choice, not a Go-equivalent performance claim. No engine FFI adopted.

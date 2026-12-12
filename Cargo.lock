@@ -173,12 +173,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db"
 
 [[package]]
+name = "bytebase-cel"
+version = "0.5.1-bb.1"
+dependencies = [
+ "chrono",
+ "chrono-tz",
+ "logos",
+ "regex",
+]
+
+[[package]]
 name = "bytebase-rust"
 version = "0.1.0"
 dependencies = [
  "axum",
  "base64 0.22.1",
  "buffa-types",
+ "bytebase-cel",
  "cel-core",
  "connectrpc",
  "deadpool-postgres",

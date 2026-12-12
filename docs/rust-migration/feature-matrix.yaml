@@ -1083,7 +1083,8 @@
       "source_symbols": [],
       "contracts": [
         "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies",
-        "CEL partial evaluation candidate measured separately: 101/134 outcome equality, 33 open differences; no runtime adoption or conditional-workspace parity"
+        "CEL partial evaluation candidate measured separately: 101/134 outcome equality, 33 open differences; no runtime adoption or conditional-workspace parity",
+        "Follow-up local checked partial CEL fork matches all 2488 expanded outcomes; scoped workspace lookup is implemented; public conditional auth routes and full CEL remain incomplete"
       ],
       "dependencies": [
         "metadata"
@@ -2484,24 +2485,67 @@
         "ListWorkspacesByEmail"
       ],
       "contracts": [
-        "Source compile/check plus request.time partial evaluation; error vs bool vs residual unknown must remain distinct",
-        "Candidate is development-only: 134 comparisons under explicit UTC/Asia/Ho_Chi_Minh, 101 equal and 33 documented differences",
-        "Real conditional workspace DB selection, parser limit/cancellation and full CEL runtime are not implemented"
+        "Typed IAM compilation and distinct missing-attribute Unknown propagation; source logical/strict error precedence, collections and comprehensions",
+        "Local Rust compatibility fork closes all 33 baseline outcomes; 2488 expanded comparisons on four explicit timezones match Go",
+        "Source timestamp zone/string and Go duration bounds/conversions preserved; reject map addition and dynamic string/bytes indexing like source",
+        "One MiB codepoint cap; full CEL conformance, parser recursion/AST resource limits, cost/cancellation and exact error text remain incomplete"
       ],
       "dependencies": [
-        "pinned actual Go common.EvalBindingCondition development oracle",
-        "cel-core 0.5.1 candidate only"
+        "bytebase-cel local Rust fork of cel-core 0.5.1",
+        "pinned actual Go common.EvalBindingCondition development oracle"
       ],
       "rust_paths": [
-        "examples/cel_probe.rs"
+        "src/auth/iam_condition.rs",
+        "crates/bytebase-cel",
+        "examples/iam_condition_probe.rs",
+        "tests/iam_condition.rs"
       ],
       "checks": [
-        "benchmarks/results/cel-summary.json",
-        "benchmarks/results/cel-cases.json",
-        "benchmarks/fixtures/cel-runtime-differences.json",
-        "docs/rust-migration/cel-runtime-evaluation.md"
+        "benchmarks/results/cel-partial-summary.json",
+        "benchmarks/results/cel-partial-cases.json",
+        "benchmarks/results/m2-workspace-tests.log",
+        "benchmarks/results/m2-cel-fork-provenance.log",
+        "docs/rust-migration/partial-cel-workspace.md"
       ],
       "status": "implementing"
+    },
+    {
+      "id": "auth-conditional-workspace-discovery",
+      "source_paths": [
+        "backend/store/workspace.go",
+        "backend/common/cel.go",
+        "backend/common/cel_attributes.go",
+        "proto/store/store/workspace.proto",
+        "backend/api/v1/auth_service.go"
+      ],
+      "source_symbols": [
+        "FindWorkspace",
+        "ListWorkspacesByEmail",
+        "EvalBindingCondition",
+        "Refresh"
+      ],
+      "contracts": [
+        "Actual PostgreSQL active-workspace membership selection by direct user, scoped group email/legacy ID or optional allUsers",
+        "Selected binding protojson/CEL validity, deduplication, payload decode ordering, source created_at ordering and genuine SQL/metadata errors",
+        "No user existence/role permission grant is implied; exact API error text, source runtime context and live Refresh integration remain incomplete"
+      ],
+      "dependencies": [
+        "cel-iam-binding-evaluation",
+        "metadata-protobuf-json",
+        "existing PostgreSQL metadata",
+        "bounded blocking CEL workers"
+      ],
+      "rust_paths": [
+        "src/store/workspaces.rs",
+        "examples/workspace_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/workspace-summary.json",
+        "benchmarks/results/workspace-cases.json",
+        "benchmarks/results/m2-workspace-descriptors.log",
+        "docs/rust-migration/partial-cel-workspace.md"
+      ],
+      "status": "implemented"
     }
   ]
 }

@@ -67,3 +67,9 @@ selection against Go Store. Options include a focused extension/fork of a Rust e
 or a separately evaluated native engine with explicit FFI/build/ownership provenance.
 This probe does not establish runtime compatibility for another engine or workaround.
 Actual Refresh integration remains pending this prerequisite.
+
+Follow-up: the original candidate remains unchanged as a baseline. The local
+checked partial fork and actual workspace Store comparison are documented in
+[partial-cel-workspace.md](partial-cel-workspace.md). That follow-up closes these
+33 measured outcomes and expands the gate; it does not certify full CEL conformance
+or implement the public Refresh route.

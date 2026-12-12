@@ -261,3 +261,37 @@ tests,release}.log. The normal application dependency log excludes cel-core. CI 
 reproduces the candidate evaluation and uploads artifacts. Full workspace DB/CEL,
 Refresh and broader authorization remain incomplete. See cel-runtime-evaluation.md
 for traced source contracts, constraints and next implementation prerequisite.
+
+## M2 checked partial CEL and conditional workspace discovery
+
+49e1316 CI run 48930818014 completed successfully. Source remains pinned and clean.
+
+Release `iam_condition_probe` against real common.EvalBindingCondition: 2488/2488
+outcomes match, with no allowed discrepancy fixture. Inputs: 622 expressions across
+UTC, Asia/Ho_Chi_Minh, America/New_York and Europe/London. cel-partial-summary.json,
+cel-partial-cases.json retain exact bool/error classification plus raw error text.
+Source diagnostics are not equal-text assertions. Original upstream cel_probe remains
+101/134 equality with the same explicit 33 reviewed differences.
+
+Release `workspace_probe` against actual cache-disabled/new Go Store: 47 cases pass.
+workspace-summary.json and workspace-cases.json compare IDs/payloads/order/dedup/selection
+exactly, and errors by classification retaining raw text. Two isolated full source
+schemas exercise direct/group/legacy/allUsers, false/unknown/error CEL, deleted scope,
+same-email groups in two workspaces and target-only mutation, malformed bindings/
+payloads/groups and a real table-unavailable failure. No reference SQL body is copied
+or changed; oracle directly calls source Store.FindWorkspace/ListWorkspacesByEmail.
+
+Commands and full scope/limits: partial-cel-workspace.md. Final gates: cargo fmt --all
+--check; cargo clippy --locked --all-targets -- -D warnings; cargo test --locked
+--workspace (nine app tests, 331 fork tests, 27 executable doctests; two unchanged
+upstream illustrative doctests ignored); cargo build --locked --release --bins
+--examples. Logs: m2-workspace-{fmt,clippy,tests,release}.log. Logos callback/priority
+attributes require one narrowly scoped clippy duplicated_attributes allowance on the
+Token enum, since its regex alternatives deliberately share callbacks and priorities.
+No regex alternative or test is removed to silence this macro lint.
+
+WorkspacePayload descriptor export matches SHA256 recorded in proto/README.md;
+source-fork patch provenance check passes (m2-cel-fork-provenance.log). Existing
+40 principal + 24 metadata JSON cases and 64 HTTP regressions pass against release
+probes/app. No Go runtime helper, metadata migration, public Refresh or performance
+claim; parser resource/cancellation boundaries and full CEL conformance remain open.

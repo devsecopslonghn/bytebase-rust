@@ -334,3 +334,58 @@ Only after that prerequisite, integrate actual Refresh with existing token/sessi
 principal/license/cookie/audit dependencies. All previously recorded full backend and
 frontend/workflow/performance requirements remain active; this experiment is not a
 user-requirement or permission blocker.
+
+## M2 checked partial CEL/workspace discovery acceptance (before implementation)
+
+Previous turn is progress: e0854b8/49e1316 added signed policy dependencies and measured
+33 CEL differences. Resumption found clean destination/source and live CI 48930818014;
+earlier e0854b8 CI was cancelled by newer head, not a test failure.
+
+Extend a pinned Rust CEL implementation with a distinct unknown value, source logical
+and strict-function error/unknown precedence, comprehensions/collections and retained
+timestamp zone semantics. Preserve compile/type checking; never reinterpret arbitrary
+errors as permission. Retain upstream source/license provenance and baseline candidate
+probe. Require exact outcome equality against actual Go EvalBindingCondition on original
+fixtures plus generated boolean/error/unknown combinations and temporal/collection
+boundaries before using the evaluator in scoped workspace discovery. Then compare
+FindWorkspace/ListWorkspacesByEmail reads against actual Go Store on isolated full
+schemas, including colliding group names, conditional/deleted workspaces and real
+metadata failures. Full CEL conformance and live Refresh still require their own evidence.
+
+## M2 checked partial CEL + conditional workspace reads implemented (2026-12-12)
+
+Previous turn classified as progress; source/destination were clean on resumption.
+49e1316 remote CI run 48930818014 is now confirmed successful (including signed
+session policy, baseline CEL, full-app Logout and prior gates). No source change.
+
+Added a pinned local Rust cel-core compatibility fork with distinct Unknown values,
+checked partial evaluation, source error precedence/collection/comprehension semantics,
+location-preserving timestamp strings and source duration bounds/parsing/conversions.
+Broader fixtures found unsafe extra map/index operations; those are now rejected like
+Go. Original unmodified candidate remains only a historical dev baseline. Licenses,
+original hashes and a reproducible source patch are retained; no runtime Go or FFI.
+
+Release gate passes 2488/2488 actual Go CEL outcomes (622 expressions, four explicit
+TZs), closing the 33 baseline differences. Implemented actual scoped FindWorkspace/
+ListWorkspacesByEmail reads and selected-binding/payload decode ordering. 47 real
+Store comparisons pass on separate full-schema PostgreSQL DBs, including group email
+collision isolation, CEL unknown/false/error handling, deletion, payload/SQL failures
+and lookup ordering. Errors compare classification with raw text retained; no exact
+API diagnostics claim. Full details and remaining limits: partial-cel-workspace.md.
+
+Formatting, strict clippy, nine app tests plus 331 fork tests and 27 executable fork
+doctests pass; two upstream illustrative doctests remain ignored as supplied upstream.
+Release bins/examples pass. Original CEL baseline remains reproducible; descriptor
+regeneration/hash match, 40 membership + 24 protoJSON and 64 HTTP regressions pass.
+WorkspacePayload descriptor/provenance updated. CI now runs fork tests, source-patch
+provenance, exact expanded CEL and conditional workspace gates with evidence uploads.
+Matrix has 98 entries. Workspace read implemented; CEL/authorization/full auth remain
+implementing. Source unchanged; all test processes and temporary DB clusters cleaned.
+
+Next: directly verify and implement parser recursion/AST complexity, evaluation cost/
+cancellation and API error boundaries before exposing policy reads on public Refresh.
+Then integrate actual Refresh (consume before validation, original absolute expiry,
+subject/workspace binding, real policy/cookies/audit) and validate full Go-app/retained
+Connect-web behavior. Continue Login/signup/project/frontend, cache/protocol/token
+corner cases and all full backend/engine/job/metadata/packaging/performance milestones.
+Full migration remains ACTIVE; no user-input or authorization blocker exists.

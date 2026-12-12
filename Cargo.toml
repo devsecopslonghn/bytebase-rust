@@ -22,5 +22,11 @@ buffa-types = { version = "=0.9.2", features = ["json"] }
 spki = { version = "0.7", features = ["pem", "std"] }
 httpdate = "1"
 
+bytebase-cel = { path = "crates/bytebase-cel" }
+
 [dev-dependencies]
 cel-core = "=0.5.1"
+
+[workspace]
+members = [".", "crates/bytebase-cel"]
+resolver = "3"

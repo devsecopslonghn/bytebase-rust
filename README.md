@@ -25,14 +25,17 @@ or migrate metadata. Metadata TLS, source CLI/config compatibility, development 
 embedded frontend assets and remaining protocol/config behavior are unfinished.
 
 ```bash
-cargo fmt --check
+cargo fmt --all --check
 cargo clippy --locked --all-targets -- -D warnings
-cargo test --locked
+cargo test --locked --workspace
 cargo build --locked --release --bins --examples
 npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
 python3 benchmarks/verify_http.py --source ../bytebase-source --go /path/to/go --binary target/release/bytebase-rust
 python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/token_probe
 python3 benchmarks/verify_cel.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/cel_probe
+python3 benchmarks/export_cel_patch.py --check
+python3 benchmarks/verify_cel.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/iam_condition_probe --variant partial --fixtures benchmarks/fixtures/cel-partial-expressions.json
+python3 benchmarks/verify_workspaces.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/workspace_probe
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -59,6 +62,10 @@ are implemented as dependencies, with 74 Go/Rust differential cases; they are no
 yet wired into Login/Refresh. See [session policy scope](docs/rust-migration/session-policy.md).
 The development CEL candidate matches 101/134 outcomes; 33 known differences prevent
 auth adoption. See [CEL evaluation](docs/rust-migration/cel-runtime-evaluation.md).
+The local checked partial CEL fork matches all 2,488 expanded outcomes, and conditional
+workspace discovery passes 47 real-Store comparisons. See [scope and remaining gaps](docs/rust-migration/partial-cel-workspace.md);
+the public Refresh handler remains pending. Fork provenance, licenses and reviewable
+source patch are in crates/bytebase-cel.
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

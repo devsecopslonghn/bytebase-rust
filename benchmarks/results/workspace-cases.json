@@ -1,0 +1,1057 @@
+[
+  {
+    "name": "no-policy",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "created-order-active-only",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Oldest"
+          },
+          "resource_id": "ws-z"
+        },
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Oldest"
+          },
+          "resource_id": "ws-z"
+        },
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "find-first",
+    "request": {
+      "op": "find",
+      "email": "a@example.com",
+      "include_all_users": false
+    },
+    "go": {
+      "workspace": {
+        "payload": {
+          "title": "Oldest"
+        },
+        "resource_id": "ws-z"
+      }
+    },
+    "rust": {
+      "workspace": {
+        "payload": {
+          "title": "Oldest"
+        },
+        "resource_id": "ws-z"
+      }
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "exact-workspace",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "deleted-filter",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-deleted"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "empty-workspace",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": ""
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "no-member",
+    "request": {
+      "op": "list",
+      "email": "b@example.com",
+      "include_all_users": false
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "case-sensitive",
+    "request": {
+      "op": "list",
+      "email": "A@example.com",
+      "include_all_users": false
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-true",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-false",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-request.time < timestamp(\"2020-01-01T00:00:00Z\")",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-request.time < timestamp(\"2030-01-01T00:00:00Z\")",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-resource.database == \"x\"",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-resource.database == \"x\" && false",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-resource.database == \"x\" || 1/0 == 0",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-1/0 == 0",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-request.time < \"invalid\"",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-undeclared == \"x\"",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "condition-1",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "multiple-valid-deduplicated",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "all-bindings-deny",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "all-users-off",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "all-users-on",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": true,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "group-collision-a",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "group-collision-b",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-b"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "group-other-member",
+    "request": {
+      "op": "list",
+      "email": "b@example.com",
+      "include_all_users": false,
+      "workspace": "ws-b"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-b"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-b"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "target-group-updated",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "other-group-unchanged",
+    "request": {
+      "op": "list",
+      "email": "b@example.com",
+      "include_all_users": false,
+      "workspace": "ws-b"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-b"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-b"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "legacy-id-with-at",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "group-id-selection",
+    "request": {
+      "op": "list",
+      "email": "b@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "group-sql-does-not-decode-role",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "source-resource-and-enforce-not-filtered",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "resource-type-filter",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "policy-type-filter",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "unknown-policy-field",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {
+            "title": "Second",
+            "logo": "fixture"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {
+            "logo": "fixture",
+            "title": "Second"
+          },
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "bad-selected-payload",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to unmarshal workspace payload: proto:\u00a0(line 1:11): invalid value for string field title: 42"
+    },
+    "rust": {
+      "error": "failed to unmarshal workspace payload: invalid type: integer `42`, expected a string at line 1 column 12"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "denied-payload-not-decoded",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "invalid-binding-metadata",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to unmarshal workspace IAM binding: proto:\u00a0syntax error (line 1:75): unexpected token 42"
+    },
+    "rust": {
+      "error": "failed to unmarshal workspace IAM binding: invalid type: integer `42`, expected a map at line 1 column 76"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "invalid-binding-metadata",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to unmarshal workspace IAM binding: proto:\u00a0(line 1:10): invalid value for string field role: 42"
+    },
+    "rust": {
+      "error": "failed to unmarshal workspace IAM binding: invalid type: integer `42`, expected a string at line 1 column 11"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "sql-json-shape-error",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to find workspaces by member: ERROR: cannot extract elements from a scalar (SQLSTATE 22023)"
+    },
+    "rust": {
+      "error": "failed to find workspaces by member: db error"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "sql-json-shape-error",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to find workspaces by member: ERROR: cannot extract elements from a scalar (SQLSTATE 22023)"
+    },
+    "rust": {
+      "error": "failed to find workspaces by member: db error"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "sql-json-shape-error",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to find workspaces by member: ERROR: cannot extract elements from a scalar (SQLSTATE 22023)"
+    },
+    "rust": {
+      "error": "failed to find workspaces by member: db error"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "malformed-group-sql-array",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to find workspaces by member: ERROR: cannot extract elements from a scalar (SQLSTATE 22023)"
+    },
+    "rust": {
+      "error": "failed to find workspaces by member: db error"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "missing-group-array",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": []
+    },
+    "rust": {
+      "workspaces": []
+    },
+    "comparison": "exact"
+  },
+  {
+    "name": "missing-policy-table",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "error": "failed to find workspaces by member: ERROR: relation \"policy\" does not exist (SQLSTATE 42P01)"
+    },
+    "rust": {
+      "error": "failed to find workspaces by member: db error"
+    },
+    "comparison": "error classification; raw text retained"
+  },
+  {
+    "name": "restored-policy",
+    "request": {
+      "op": "list",
+      "email": "a@example.com",
+      "include_all_users": false,
+      "workspace": "ws-a"
+    },
+    "go": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "rust": {
+      "workspaces": [
+        {
+          "payload": {},
+          "resource_id": "ws-a"
+        }
+      ]
+    },
+    "comparison": "exact"
+  }
+]

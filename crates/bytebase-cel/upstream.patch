@@ -1,0 +1,1377 @@
+--- a/src/ast.rs
++++ b/src/ast.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Unified AST representation for CEL expressions.
+ //!
+ //! This module provides the `Ast` type which wraps a parsed (and optionally type-checked)
+@@ -7,10 +8,10 @@
+ //! # Example
+ //!
+ //! ```
+-//! use cel_core::{Env, Ast};
++//! use bytebase_cel::{Env, Ast};
+ //!
+ //! let env = Env::with_standard_library()
+-//!     .with_variable("x", cel_core::CelType::Int);
++//!     .with_variable("x", bytebase_cel::CelType::Int);
+ //!
+ //! // Compile returns a checked Ast
+ //! let ast = env.compile("x + 1").unwrap();
+@@ -142,7 +143,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
++    /// use bytebase_cel::Env;
+     ///
+     /// let env = Env::with_standard_library();
+     /// let ast = env.compile("1 + 2 * 3").unwrap();
+--- a/src/checker/check.rs
++++ b/src/checker/check.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Core type checker implementation.
+ //!
+ //! This module provides the main `Checker` struct and the `check` function
+--- a/src/checker/errors.rs
++++ b/src/checker/errors.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Error types for type checking.
+ //!
+ //! This module provides structured error types for reporting type check failures.
+--- a/src/checker/mod.rs
++++ b/src/checker/mod.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL Type Checker
+ //!
+ //! This module provides type checking for CEL (Common Expression Language) expressions,
+--- a/src/checker/overload.rs
++++ b/src/checker/overload.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Overload resolution for CEL function calls.
+ //!
+ //! This module implements the algorithm for selecting matching function overloads
+--- a/src/checker/scope.rs
++++ b/src/checker/scope.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Scope management for variable resolution during type checking.
+ //!
+ //! Scopes are used to track variable bindings, especially for comprehensions
+--- a/src/checker/standard_library.rs
++++ b/src/checker/standard_library.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL standard library function declarations.
+ //!
+ //! This module defines all CEL operators and built-in functions with their
+@@ -66,18 +67,7 @@
+                 "add_duration_duration",
+                 vec![CelType::Duration, CelType::Duration],
+                 CelType::Duration,
+-            ))
+-            .with_overload(
+-                OverloadDecl::function(
+-                    "add_map_map",
+-                    vec![
+-                        CelType::map(CelType::type_param("K"), CelType::type_param("V")),
+-                        CelType::map(CelType::type_param("K"), CelType::type_param("V")),
+-                    ],
+-                    CelType::map(CelType::type_param("K"), CelType::type_param("V")),
+-                )
+-                .with_type_params(vec!["K".to_string(), "V".to_string()]),
+-            ),
++            )),
+         // Arithmetic: _-_
+         FunctionDecl::new("_-_")
+             .with_overload(OverloadDecl::function(
+@@ -514,6 +504,11 @@
+                 "timestamp_to_int",
+                 vec![CelType::Timestamp],
+                 CelType::Int,
++            ))
++            .with_overload(OverloadDecl::function(
++                "duration_to_int",
++                vec![CelType::Duration],
++                CelType::Int,
+             )),
+         FunctionDecl::new("string")
+             .with_overload(OverloadDecl::function(
+--- a/src/env.rs
++++ b/src/env.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Unified environment for CEL expression processing.
+ //!
+ //! The `Env` struct coordinates parse, check, and (future) eval operations,
+@@ -52,7 +53,7 @@
+ /// # Example
+ ///
+ /// ```
+-/// use cel_core::Abbreviations;
++/// use bytebase_cel::Abbreviations;
+ ///
+ /// let abbrevs = Abbreviations::new()
+ ///     .with_abbreviation("my.package.Foo").unwrap()     // "Foo" -> "my.package.Foo"
+@@ -80,7 +81,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Abbreviations;
++    /// use bytebase_cel::Abbreviations;
+     ///
+     /// let abbrevs = Abbreviations::new()
+     ///     .with_abbreviation("my.package.Foo").unwrap();
+@@ -123,7 +124,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Abbreviations;
++    /// use bytebase_cel::Abbreviations;
+     ///
+     /// let abbrevs = Abbreviations::from_qualified_names(&[
+     ///     "my.package.Foo",
+@@ -224,8 +225,8 @@
+ /// # Example
+ ///
+ /// ```
+-/// use cel_core::Env;
+-/// use cel_core::CelType;
++/// use bytebase_cel::Env;
++/// use bytebase_cel::CelType;
+ ///
+ /// let env = Env::with_standard_library()
+ ///     .with_variable("x", CelType::Int);
+@@ -304,8 +305,8 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
+-    /// use cel_core::CelType;
++    /// use bytebase_cel::Env;
++    /// use bytebase_cel::CelType;
+     ///
+     /// let env = Env::with_standard_library()
+     ///     .with_variable("x", CelType::Int)
+@@ -381,7 +382,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::{Env, Abbreviations};
++    /// use bytebase_cel::{Env, Abbreviations};
+     ///
+     /// let abbrevs = Abbreviations::new()
+     ///     .with_abbreviation("google.protobuf.Duration").unwrap();
+@@ -422,8 +423,8 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
+-    /// use cel_core::ext::string_extension;
++    /// use bytebase_cel::Env;
++    /// use bytebase_cel::ext::string_extension;
+     ///
+     /// let env = Env::with_standard_library()
+     ///     .with_extension(string_extension());
+@@ -446,7 +447,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
++    /// use bytebase_cel::Env;
+     ///
+     /// let env = Env::with_standard_library()
+     ///     .with_all_extensions();
+@@ -565,8 +566,8 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
+-    /// use cel_core::CelType;
++    /// use bytebase_cel::Env;
++    /// use bytebase_cel::CelType;
+     ///
+     /// let env = Env::with_standard_library()
+     ///     .with_variable("x", CelType::Int);
+@@ -600,7 +601,7 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::Env;
++    /// use bytebase_cel::Env;
+     ///
+     /// let env = Env::with_standard_library();
+     ///
+@@ -627,8 +628,8 @@
+     /// # Example
+     ///
+     /// ```
+-    /// use cel_core::{Env, CelType};
+-    /// use cel_core::{Value, MapActivation, Activation};
++    /// use bytebase_cel::{Env, CelType};
++    /// use bytebase_cel::{Value, MapActivation, Activation};
+     ///
+     /// let env = Env::with_standard_library()
+     ///     .with_variable("x", CelType::Int);
+--- a/src/eval/activation.rs
++++ b/src/eval/activation.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Variable bindings for CEL evaluation.
+ //!
+ //! The `Activation` trait provides a way to resolve variable names to values
+--- a/src/eval/builtins.rs
++++ b/src/eval/builtins.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Built-in function dispatch and timestamp accessors.
+ 
+ use super::{
+--- a/src/eval/conversions.rs
++++ b/src/eval/conversions.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Type conversion functions for CEL values.
+ 
+ use std::sync::Arc;
+@@ -54,6 +55,7 @@
+                 .map(Value::Int)
+                 .unwrap_or_else(|_| Value::error(EvalError::invalid_conversion("string", "int"))),
+             Value::Timestamp(t) => Value::Int(t.seconds),
++            Value::Duration(d) => Value::Int(d.to_nanos()),
+             Value::Enum(e) => Value::Int(e.value as i64),
+             _ => Value::error(EvalError::invalid_conversion(
+                 &value.cel_type().display_name(),
+--- a/src/eval/error.rs
++++ b/src/eval/error.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Evaluation error types.
+ 
+ use std::fmt;
+--- a/src/eval/evaluator.rs
++++ b/src/eval/evaluator.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Tree-walking evaluator for CEL expressions.
+ //!
+ //! The evaluator performs depth-first traversal of the AST, evaluating
+@@ -249,11 +250,12 @@
+             }
+         }
+ 
+-        Value::List(Arc::from(values))
++        Value::merge_unknowns(values.iter()).unwrap_or_else(|| Value::List(Arc::from(values)))
+     }
+ 
+     fn eval_map(&self, entries: &[crate::types::MapEntry]) -> Value {
+         let mut map = ValueMap::new();
++        let mut unknowns = Vec::new();
+ 
+         for entry in entries {
+             let key = self.eval_expr(&entry.key);
+@@ -264,6 +266,11 @@
+             let value = self.eval_expr(&entry.value);
+             if value.is_error() {
+                 return value;
++            }
++
++            if key.is_unknown() || value.is_unknown() {
++                unknowns.extend([key, value]);
++                continue;
+             }
+ 
+             // Handle optional entries
+@@ -314,72 +321,43 @@
+             }
+         }
+ 
+-        Value::Map(Arc::new(map))
++        Value::merge_unknowns(unknowns.iter()).unwrap_or_else(|| Value::Map(Arc::new(map)))
+     }
+ 
+     pub(super) fn eval_and(&self, left: &SpannedExpr, right: &SpannedExpr) -> Value {
+-        let left_val = self.eval_expr(left);
+-
+-        // Short-circuit: if left is false, return false
+-        match &left_val {
+-            Value::Bool(false) => return Value::Bool(false),
+-            Value::Bool(true) => {}
+-            Value::Error(_) => {
+-                // CEL semantics: evaluate right side, return error if both error or if right is true
+-                let right_val = self.eval_expr(right);
+-                return match right_val {
+-                    Value::Bool(false) => Value::Bool(false),
+-                    _ => left_val, // Return the error
+-                };
+-            }
+-            // Non-boolean type: apply commutative logic same as errors
+-            _ => {
+-                let right_val = self.eval_expr(right);
+-                return match right_val {
+-                    Value::Bool(false) => Value::Bool(false),
+-                    _ => Value::error(EvalError::no_matching_overload("_&&_")),
+-                };
+-            }
+-        }
+-
+-        // Left is true, evaluate right
+-        let right_val = self.eval_expr(right);
+-        match &right_val {
+-            Value::Bool(_) | Value::Error(_) => right_val,
+-            _ => Value::error(EvalError::no_matching_overload("_&&_")),
+-        }
++        self.eval_logical(left, right, false)
+     }
+ 
+     pub(super) fn eval_or(&self, left: &SpannedExpr, right: &SpannedExpr) -> Value {
+-        let left_val = self.eval_expr(left);
+-
+-        // Short-circuit: if left is true, return true
+-        match &left_val {
+-            Value::Bool(true) => return Value::Bool(true),
+-            Value::Bool(false) => {}
+-            Value::Error(_) => {
+-                // CEL semantics: evaluate right side, return error if both error or if right is false
+-                let right_val = self.eval_expr(right);
+-                return match right_val {
+-                    Value::Bool(true) => Value::Bool(true),
+-                    _ => left_val, // Return the error
+-                };
+-            }
+-            // Non-boolean type: apply commutative logic same as errors
+-            _ => {
+-                let right_val = self.eval_expr(right);
+-                return match right_val {
+-                    Value::Bool(true) => Value::Bool(true),
+-                    _ => Value::error(EvalError::no_matching_overload("_||_")),
+-                };
+-            }
+-        }
+-
+-        // Left is false, evaluate right
+-        let right_val = self.eval_expr(right);
+-        match &right_val {
+-            Value::Bool(_) | Value::Error(_) => right_val,
+-            _ => Value::error(EvalError::no_matching_overload("_||_")),
++        self.eval_logical(left, right, true)
++    }
++
++    fn eval_logical(&self, left: &SpannedExpr, right: &SpannedExpr, decisive: bool) -> Value {
++        let left = self.eval_expr(left);
++        if matches!(left, Value::Bool(v) if v == decisive) {
++            return left;
++        }
++        let right = self.eval_expr(right);
++        if matches!(right, Value::Bool(v) if v == decisive) {
++            return right;
++        }
++        if let Some(unknown) = Value::merge_unknowns([&left, &right]) {
++            return unknown;
++        }
++        if left.is_error() {
++            return left;
++        }
++        if right.is_error() {
++            return right;
++        }
++        if matches!((&left, &right), (Value::Bool(_), Value::Bool(_))) {
++            Value::Bool(!decisive)
++        } else {
++            Value::error(EvalError::no_matching_overload(if decisive {
++                "_||_"
++            } else {
++                "_&&_"
++            }))
+         }
+     }
+ 
+@@ -394,7 +372,7 @@
+         match cond_val {
+             Value::Bool(true) => self.eval_expr(then_expr),
+             Value::Bool(false) => self.eval_expr(else_expr),
+-            Value::Error(_) => cond_val,
++            Value::Error(_) | Value::Unknown(_) => cond_val,
+             _ => Value::error(EvalError::type_mismatch(
+                 "bool",
+                 &cond_val.cel_type().display_name(),
+@@ -447,6 +425,10 @@
+             return value;
+         }
+ 
++        if value.is_unknown() {
++            return value;
++        }
++
+         // Handle optional select
+         if optional {
+             match &value {
+@@ -531,6 +513,10 @@
+         let index_val = self.eval_expr(index);
+         if index_val.is_error() {
+             return index_val;
++        }
++
++        if let Some(unknown) = Value::merge_unknowns([&value, &index_val]) {
++            return unknown;
+         }
+ 
+         // Handle optional index
+@@ -632,66 +618,6 @@
+                         "valid map key",
+                         &index.cel_type().display_name(),
+                     ))
+-                }
+-            }
+-            Value::String(s) => {
+-                let idx = match index {
+-                    Value::Int(i) => *i,
+-                    _ => {
+-                        return Value::error(EvalError::type_mismatch(
+-                            "int",
+-                            &index.cel_type().display_name(),
+-                        ))
+-                    }
+-                };
+-
+-                // Convert string to code points for proper indexing
+-                let chars: Vec<char> = s.chars().collect();
+-                let len = chars.len() as i64;
+-                let actual_idx = if idx < 0 { idx + len } else { idx };
+-
+-                if actual_idx < 0 || actual_idx >= len {
+-                    if optional {
+-                        Value::optional_none()
+-                    } else {
+-                        Value::error(EvalError::index_out_of_bounds(idx, chars.len()))
+-                    }
+-                } else {
+-                    let result = Value::String(Arc::from(chars[actual_idx as usize].to_string()));
+-                    if optional {
+-                        Value::optional_some(result)
+-                    } else {
+-                        result
+-                    }
+-                }
+-            }
+-            Value::Bytes(bytes) => {
+-                let idx = match index {
+-                    Value::Int(i) => *i,
+-                    _ => {
+-                        return Value::error(EvalError::type_mismatch(
+-                            "int",
+-                            &index.cel_type().display_name(),
+-                        ))
+-                    }
+-                };
+-
+-                let len = bytes.len() as i64;
+-                let actual_idx = if idx < 0 { idx + len } else { idx };
+-
+-                if actual_idx < 0 || actual_idx >= len {
+-                    if optional {
+-                        Value::optional_none()
+-                    } else {
+-                        Value::error(EvalError::index_out_of_bounds(idx, bytes.len()))
+-                    }
+-                } else {
+-                    let result = Value::UInt(bytes[actual_idx as usize] as u64);
+-                    if optional {
+-                        Value::optional_some(result)
+-                    } else {
+-                        result
+-                    }
+                 }
+             }
+             Value::Optional(opt) => match opt {
+@@ -865,6 +791,10 @@
+     }
+ 
+     fn call_function(&self, name: &str, args: &[Value], is_member: bool) -> Value {
++        if let Some(unknown) = Value::merge_unknowns(args.iter()) {
++            return unknown;
++        }
++
+         // Look up function
+         let overloads = self.functions.find_overloads(name, args.len(), is_member);
+ 
+@@ -899,7 +829,7 @@
+     fn eval_comprehension(&self, comp: &ComprehensionData) -> Value {
+         // Evaluate the iteration range
+         let range_val = self.eval_expr(&comp.iter_range);
+-        if range_val.is_error() {
++        if range_val.is_error() || range_val.is_unknown() {
+             return range_val;
+         }
+ 
+@@ -937,7 +867,7 @@
+                     match &cond {
+                         Value::Bool(false) => break,
+                         Value::Bool(true) => {}
+-                        Value::Error(_) => {} // continue iteration (not strictly false)
++                        Value::Error(_) | Value::Unknown(_) => {} // continue iteration (not strictly false)
+                         _ => {
+                             return Value::error(EvalError::type_mismatch(
+                                 "bool",
+@@ -969,7 +899,7 @@
+                     match &cond {
+                         Value::Bool(false) => break,
+                         Value::Bool(true) => {}
+-                        Value::Error(_) => {} // continue iteration (not strictly false)
++                        Value::Error(_) | Value::Unknown(_) => {} // continue iteration (not strictly false)
+                         _ => {
+                             return Value::error(EvalError::type_mismatch(
+                                 "bool",
+@@ -999,6 +929,10 @@
+ 
+     fn eval_member_test(&self, expr: &SpannedExpr, field: &str) -> Value {
+         let value = self.eval_expr(expr);
++
++        if value.is_unknown() {
++            return value;
++        }
+ 
+         // For `has()`, we don't propagate errors - we just check presence
+         if value.is_error() {
+--- a/src/eval/functions.rs
++++ b/src/eval/functions.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Function implementations and registry for CEL evaluation.
+ //!
+ //! This module provides the infrastructure for calling functions during evaluation.
+--- a/src/eval/message.rs
++++ b/src/eval/message.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Trait abstraction for protobuf message values.
+ //!
+ //! `MessageValue` defines the interface for proto message values,
+--- a/src/eval/mod.rs
++++ b/src/eval/mod.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL Evaluation Engine.
+ //!
+ //! This module provides the runtime evaluation infrastructure for CEL expressions.
+@@ -11,8 +12,8 @@
+ //! # Example
+ //!
+ //! ```
+-//! use cel_core::{Env, CelType};
+-//! use cel_core::{Value, MapActivation, Activation};
++//! use bytebase_cel::{Env, CelType};
++//! use bytebase_cel::{Value, MapActivation, Activation};
+ //!
+ //! let env = Env::with_standard_library()
+ //!     .with_variable("x", CelType::Int);
+--- a/src/eval/operators.rs
++++ b/src/eval/operators.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Arithmetic, comparison, and unary operators for CEL evaluation.
+ 
+ use std::sync::Arc;
+@@ -10,7 +11,7 @@
+ impl<'a> Evaluator<'a> {
+     pub(super) fn eval_unary(&self, op: UnaryOp, expr: &SpannedExpr) -> Value {
+         let value = self.eval_expr(expr);
+-        if value.is_error() {
++        if value.is_error() || value.is_unknown() {
+             return value;
+         }
+ 
+@@ -66,6 +67,10 @@
+         let right_val = self.eval_expr(right);
+         if right_val.is_error() {
+             return right_val;
++        }
++
++        if let Some(unknown) = Value::merge_unknowns([&left_val, &right_val]) {
++            return unknown;
+         }
+ 
+         match op {
+@@ -114,13 +119,6 @@
+                 result.extend(b.iter().cloned());
+                 Value::List(Arc::from(result))
+             }
+-            (Value::Map(a), Value::Map(b)) => {
+-                let mut result = a.as_ref().clone();
+-                for (key, value) in b.iter() {
+-                    result.insert(key.clone(), value.clone());
+-                }
+-                Value::Map(Arc::new(result))
+-            }
+             (Value::Timestamp(t), Value::Duration(d)) => {
+                 // Normalize: timestamp nanos are always 0..999_999_999
+                 // Duration nanos can be negative for negative durations
+@@ -133,7 +131,7 @@
+                     .and_then(|s| s.checked_add(extra_secs))
+                 {
+                     Some(seconds) => {
+-                        let ts = super::Timestamp::new(seconds, nanos);
++                        let ts = super::Timestamp::new(seconds, nanos).with_zone_of(t);
+                         if ts.is_valid() {
+                             Value::Timestamp(ts)
+                         } else {
+@@ -155,7 +153,7 @@
+                     .and_then(|s| s.checked_add(extra_secs))
+                 {
+                     Some(seconds) => {
+-                        let ts = super::Timestamp::new(seconds, nanos);
++                        let ts = super::Timestamp::new(seconds, nanos).with_zone_of(t);
+                         if ts.is_valid() {
+                             Value::Timestamp(ts)
+                         } else {
+@@ -238,7 +236,7 @@
+                     .and_then(|s| s.checked_add(extra_secs))
+                 {
+                     Some(seconds) => {
+-                        let ts = super::Timestamp::new(seconds, nanos);
++                        let ts = super::Timestamp::new(seconds, nanos).with_zone_of(t);
+                         if ts.is_valid() {
+                             Value::Timestamp(ts)
+                         } else {
+--- a/src/eval/program.rs
++++ b/src/eval/program.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Compiled CEL program ready for evaluation.
+ //!
+ //! A `Program` combines a parsed/checked AST with a function registry,
+--- a/src/eval/proto_registry.rs
++++ b/src/eval/proto_registry.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Trait abstractions for protobuf type registries.
+ //!
+ //! This module defines two focused traits for working with protobuf types:
+--- a/src/eval/resolve.rs
++++ b/src/eval/resolve.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Identifier resolution and scope/container logic.
+ 
+ use super::{EvalError, TypeValue, Value};
+--- a/src/eval/time.rs
++++ b/src/eval/time.rs
+@@ -1,9 +1,10 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Time parsing and formatting utilities for CEL timestamps and durations.
+ //!
+ //! This module provides functions to parse and format timestamps and durations
+ //! according to CEL specification requirements.
+ 
+-use super::value::{Duration, Timestamp};
++use super::value::{Duration, Timestamp, TimestampZone};
+ use chrono::{DateTime, Datelike, FixedOffset, Offset, TimeZone, Timelike};
+ use chrono_tz::Tz;
+ 
+@@ -21,6 +22,13 @@
+     let ts = Timestamp {
+         seconds: dt.timestamp(),
+         nanos: dt.timestamp_subsec_nanos() as i32,
++        zone: if s.ends_with('Z') {
++            TimestampZone::Utc
++        } else if dt.with_timezone(&chrono::Local).offset().fix() == *dt.offset() {
++            TimestampZone::Local
++        } else {
++            TimestampZone::Fixed(dt.offset().local_minus_utc())
++        },
+     };
+ 
+     if !ts.is_valid() {
+@@ -42,95 +50,90 @@
+ /// - "100us" - 100 microseconds
+ /// - "100ns" - 100 nanoseconds
+ /// - "-30s" - negative 30 seconds
+-pub fn parse_duration(s: &str) -> Result<Duration, String> {
+-    if s.is_empty() {
+-        return Err("empty duration string".to_string());
+-    }
+-
+-    let (negative, s) = if let Some(rest) = s.strip_prefix('-') {
+-        (true, rest)
++pub fn parse_duration(input: &str) -> Result<Duration, String> {
++    // Match Go time.ParseDuration's checked integral and truncated fractional parsing.
++    // Go copyright/license: repository third-party/go/LICENSE.
++    let error = || "invalid duration".to_string();
++    let negative = input.starts_with('-');
++    let mut rest = input.strip_prefix(['-', '+']).unwrap_or(input);
++    if rest == "0" {
++        return Ok(Duration::from_nanos(0));
++    }
++    if rest.is_empty() {
++        return Err(error());
++    }
++    let limit = 1u64 << 63;
++    let mut total = 0u64;
++    while !rest.is_empty() {
++        let length = rest.bytes().take_while(u8::is_ascii_digit).count();
++        let whole = if length == 0 {
++            0
++        } else {
++            rest[..length].parse::<u64>().map_err(|_| error())?
++        };
++        if whole > limit {
++            return Err(error());
++        }
++        rest = &rest[length..];
++        let mut fraction = 0u64;
++        let mut scale = 1f64;
++        let mut fractional_digits = 0;
++        if let Some(after_dot) = rest.strip_prefix('.') {
++            fractional_digits = after_dot.bytes().take_while(u8::is_ascii_digit).count();
++            let mut overflow = false;
++            for digit in after_dot[..fractional_digits].bytes() {
++                if overflow {
++                    continue;
++                }
++                if fraction > (limit - 1) / 10 {
++                    overflow = true;
++                    continue;
++                }
++                let next = fraction * 10 + u64::from(digit - b'0');
++                if next > limit {
++                    overflow = true;
++                    continue;
++                }
++                fraction = next;
++                scale *= 10.0;
++            }
++            rest = &after_dot[fractional_digits..];
++        }
++        if length == 0 && fractional_digits == 0 {
++            return Err(error());
++        }
++        let unit_end = rest
++            .find(|c: char| c == '.' || c.is_ascii_digit())
++            .unwrap_or(rest.len());
++        let unit = match &rest[..unit_end] {
++            "h" => 3_600_000_000_000u64,
++            "m" => 60_000_000_000,
++            "s" => 1_000_000_000,
++            "ms" => 1_000_000,
++            "us" | "µs" | "μs" => 1_000,
++            "ns" => 1,
++            _ => return Err(error()),
++        };
++        rest = &rest[unit_end..];
++        let value = whole
++            .checked_mul(unit)
++            .ok_or_else(error)?
++            .checked_add((fraction as f64 * (unit as f64 / scale)) as u64)
++            .ok_or_else(error)?;
++        total = total
++            .checked_add(value)
++            .filter(|n| *n <= limit)
++            .ok_or_else(error)?;
++    }
++    if !negative && total > i64::MAX as u64 {
++        return Err(error());
++    }
++    let ns = if negative {
++        -(i128::from(total))
+     } else {
+-        (false, s)
++        i128::from(total)
+     };
+-
+-    if s.is_empty() {
+-        return Err("invalid duration: no value".to_string());
+-    }
+-
+-    let mut total_nanos: i128 = 0;
+-    let mut remaining = s;
+-
+-    while !remaining.is_empty() {
+-        // Parse the numeric part (including optional decimal point)
+-        let num_end = remaining
+-            .find(|c: char| !c.is_ascii_digit() && c != '.')
+-            .unwrap_or(remaining.len());
+-
+-        if num_end == 0 {
+-            return Err(format!(
+-                "invalid duration format: expected number at '{}'",
+-                remaining
+-            ));
+-        }
+-
+-        let num_str = &remaining[..num_end];
+-        remaining = &remaining[num_end..];
+-
+-        // Parse the unit
+-        let unit_end = remaining
+-            .find(|c: char| c.is_ascii_digit() || c == '.')
+-            .unwrap_or(remaining.len());
+-
+-        if unit_end == 0 {
+-            return Err(format!(
+-                "invalid duration: missing unit after '{}'",
+-                num_str
+-            ));
+-        }
+-
+-        let unit = &remaining[..unit_end];
+-        remaining = &remaining[unit_end..];
+-
+-        // Convert to nanoseconds based on unit
+-        let multiplier: i128 = match unit {
+-            "h" => 3_600_000_000_000,    // hours
+-            "m" => 60_000_000_000,       // minutes
+-            "s" => 1_000_000_000,        // seconds
+-            "ms" => 1_000_000,           // milliseconds
+-            "us" | "\u{00b5}s" => 1_000, // microseconds (supports μs)
+-            "ns" => 1,                   // nanoseconds
+-            _ => return Err(format!("invalid duration unit: '{}'", unit)),
+-        };
+-
+-        // Parse the number (may be floating point)
+-        if num_str.contains('.') {
+-            let num: f64 = num_str
+-                .parse()
+-                .map_err(|_| format!("invalid number in duration: '{}'", num_str))?;
+-            total_nanos += (num * multiplier as f64) as i128;
+-        } else {
+-            let num: i128 = num_str
+-                .parse()
+-                .map_err(|_| format!("invalid number in duration: '{}'", num_str))?;
+-            total_nanos += num * multiplier;
+-        }
+-    }
+-
+-    if negative {
+-        total_nanos = -total_nanos;
+-    }
+-
+-    // Convert to seconds and nanos
+-    let seconds = (total_nanos / 1_000_000_000) as i64;
+-    let nanos = (total_nanos % 1_000_000_000) as i32;
+-
+-    let duration = Duration::new(seconds, nanos);
+-
+-    if !duration.is_valid() {
+-        return Err("duration out of range: must be within approximately 10000 years".to_string());
+-    }
+-
+-    Ok(duration)
++    Ok(Duration::from_nanos(ns as i64))
+ }
+ 
+ /// Format a timestamp as an RFC 3339 string with nanosecond precision.
+@@ -139,48 +142,39 @@
+ /// - "2009-02-13T23:31:30Z" (no fractional seconds)
+ /// - "2009-02-13T23:31:30.123456789Z" (with nanoseconds)
+ pub fn format_timestamp(ts: &Timestamp) -> String {
+-    if let Some(dt) = ts.to_datetime_utc() {
+-        if ts.nanos == 0 {
+-            dt.format("%Y-%m-%dT%H:%M:%SZ").to_string()
+-        } else {
+-            // Format with nanoseconds, trimming trailing zeros
+-            let nanos_str = format!("{:09}", ts.nanos);
+-            let trimmed = nanos_str.trim_end_matches('0');
+-            if trimmed.is_empty() {
+-                dt.format("%Y-%m-%dT%H:%M:%SZ").to_string()
++    ts.to_datetime()
++        .map(|dt| dt.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, true))
++        .map(|s| {
++            // Go RFC3339Nano trims trailing fractional zeroes, unlike AutoSi's 3/6/9 groups.
++            if let Some(dot) = s.find('.') {
++                let end = s[dot..]
++                    .find(['Z', '+', '-'])
++                    .map(|n| dot + n)
++                    .unwrap_or(s.len());
++                let trimmed = s[dot + 1..end].trim_end_matches('0');
++                format!(
++                    "{}{}{}",
++                    &s[..dot],
++                    if trimmed.is_empty() {
++                        String::new()
++                    } else {
++                        format!(".{trimmed}")
++                    },
++                    &s[end..]
++                )
+             } else {
+-                format!("{}.{}Z", dt.format("%Y-%m-%dT%H:%M:%S"), trimmed)
++                s
+             }
+-        }
+-    } else {
+-        // Fallback for invalid timestamps
+-        format!("{}s", ts.seconds)
+-    }
++        })
++        .unwrap_or_else(|| format!("{}s", ts.seconds))
+ }
+ 
+ /// Format a duration as a string.
+ ///
+ /// CEL format: "Xs" or "X.XXXXXXXXXs" for durations with fractional seconds.
+ pub fn format_duration(d: &Duration) -> String {
+-    if d.nanos == 0 {
+-        format!("{}s", d.seconds)
+-    } else {
+-        // Format with fractional seconds
+-        let total_nanos = d.seconds as i128 * 1_000_000_000 + d.nanos as i128;
+-        let sign = if total_nanos < 0 { "-" } else { "" };
+-        let abs_nanos = total_nanos.abs();
+-        let secs = abs_nanos / 1_000_000_000;
+-        let frac = abs_nanos % 1_000_000_000;
+-
+-        if frac == 0 {
+-            format!("{}{}s", sign, secs)
+-        } else {
+-            // Format fractional part, trimming trailing zeros
+-            let frac_str = format!("{:09}", frac);
+-            let trimmed = frac_str.trim_end_matches('0');
+-            format!("{}{}.{}s", sign, secs, trimmed)
+-        }
+-    }
++    let seconds = d.seconds as f64 + d.nanos as f64 / 1_000_000_000.0;
++    format!("{seconds}s")
+ }
+ 
+ /// Parse a timezone string.
+--- a/src/eval/value.rs
++++ b/src/eval/value.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Runtime values for CEL evaluation.
+ //!
+ //! `Value` represents all CEL values at runtime, including primitive types,
+@@ -8,7 +9,7 @@
+ //! Use Rust's standard `Into` trait to create values from native types:
+ //!
+ //! ```rust
+-//! use cel_core::Value;
++//! use bytebase_cel::Value;
+ //!
+ //! // Primitives - integer types automatically widen to i64/u64
+ //! let v: Value = 42.into();      // i32 -> Value::Int(i64)
+@@ -21,7 +22,7 @@
+ //! let list: Value = vec![Value::Int(1), Value::Int(2)].into();
+ //!
+ //! // From compile-time constants
+-//! use cel_core::CelValue;
++//! use bytebase_cel::CelValue;
+ //! let cv = CelValue::Int(42);
+ //! let v: Value = cv.into();
+ //! ```
+@@ -31,7 +32,7 @@
+ //! Use `TryFrom` to extract native types from values:
+ //!
+ //! ```rust
+-//! use cel_core::{Value, Timestamp, Duration, ValueMap, OptionalValue, MapKey};
++//! use bytebase_cel::{Value, Timestamp, Duration, ValueMap, OptionalValue, MapKey};
+ //! use std::convert::TryFrom;
+ //!
+ //! // Primitive types
+@@ -123,6 +124,8 @@
+     Enum(EnumValue),
+     /// Error value (evaluation errors propagate as values).
+     Error(Arc<EvalError>),
++    /// Missing declared attributes during partial evaluation; distinct from errors.
++    Unknown(Arc<std::collections::BTreeSet<String>>),
+ }
+ 
+ /// A CEL enum value with type information.
+@@ -154,13 +157,29 @@
+ }
+ 
+ /// A CEL timestamp value.
+-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
++#[derive(Debug, Clone, Copy)]
+ pub struct Timestamp {
+     /// Seconds since Unix epoch.
+     pub seconds: i64,
+     /// Nanoseconds (0..999_999_999).
+     pub nanos: i32,
+-}
++    /// Retains Go time.Time location for formatting and timestamp arithmetic.
++    pub zone: TimestampZone,
++}
++
++#[derive(Debug, Clone, Copy)]
++pub enum TimestampZone {
++    Utc,
++    Fixed(i32),
++    Local,
++}
++
++impl PartialEq for Timestamp {
++    fn eq(&self, other: &Self) -> bool {
++        (self.seconds, self.nanos) == (other.seconds, other.nanos)
++    }
++}
++impl Eq for Timestamp {}
+ 
+ impl Timestamp {
+     /// Minimum valid timestamp: Year 0001-01-01 00:00:00 UTC
+@@ -173,12 +192,40 @@
+ 
+     /// Create a new timestamp.
+     pub fn new(seconds: i64, nanos: i32) -> Self {
+-        Self { seconds, nanos }
++        Self {
++            seconds,
++            nanos,
++            zone: TimestampZone::Utc,
++        }
+     }
+ 
+     /// Create a timestamp from seconds since Unix epoch.
+     pub fn from_seconds(seconds: i64) -> Self {
+-        Self { seconds, nanos: 0 }
++        Self::new(seconds, 0)
++    }
++
++    pub fn local(seconds: i64, nanos: i32) -> Self {
++        Self {
++            seconds,
++            nanos,
++            zone: TimestampZone::Local,
++        }
++    }
++
++    pub fn with_zone_of(mut self, original: &Self) -> Self {
++        self.zone = original.zone;
++        self
++    }
++
++    pub fn to_datetime(&self) -> Option<chrono::DateTime<chrono::FixedOffset>> {
++        use chrono::Offset;
++        let utc = self.to_datetime_utc()?;
++        let offset = match self.zone {
++            TimestampZone::Utc => chrono::FixedOffset::east_opt(0)?,
++            TimestampZone::Fixed(seconds) => chrono::FixedOffset::east_opt(seconds)?,
++            TimestampZone::Local => utc.with_timezone(&chrono::Local).offset().fix(),
++        };
++        Some(utc.with_timezone(&offset))
+     }
+ 
+     /// Returns true if this timestamp is before another.
+@@ -206,6 +253,7 @@
+         Self {
+             seconds: dt.timestamp(),
+             nanos: dt.timestamp_subsec_nanos() as i32,
++            zone: TimestampZone::Fixed(chrono::Offset::fix(dt.offset()).local_minus_utc()),
+         }
+     }
+ 
+@@ -229,13 +277,11 @@
+ 
+ impl Duration {
+     /// Maximum valid duration in seconds.
+-    /// This is set to one less than the span of the valid timestamp range,
+-    /// ensuring that subtracting the min timestamp from the max timestamp
+-    /// (or vice versa) produces a range error.
+-    pub const MAX_SECONDS: i64 = 315_537_897_598;
++    /// Source cel-go bounds durations to signed 64-bit nanoseconds.
++    pub const MAX_SECONDS: i64 = i64::MAX / 1_000_000_000;
+ 
+     /// Minimum valid duration in seconds (negative max).
+-    pub const MIN_SECONDS: i64 = -315_537_897_598;
++    pub const MIN_SECONDS: i64 = i64::MIN / 1_000_000_000;
+ 
+     /// Create a new duration.
+     pub fn new(seconds: i64, nanos: i32) -> Self {
+@@ -266,9 +312,10 @@
+         self.seconds < 0 || (self.seconds == 0 && self.nanos < 0)
+     }
+ 
+-    /// Check if this duration is within the valid CEL range (~10000 years).
++    /// Source cel-go uses signed 64-bit nanosecond time.Duration.
+     pub fn is_valid(&self) -> bool {
+-        self.seconds >= Self::MIN_SECONDS && self.seconds <= Self::MAX_SECONDS
++        let ns = i128::from(self.seconds) * 1_000_000_000 + i128::from(self.nanos);
++        (i128::from(i64::MIN)..=i128::from(i64::MAX)).contains(&ns)
+     }
+ 
+     /// Convert to a chrono Duration.
+@@ -590,7 +637,7 @@
+     /// Keys and values are automatically converted using `Into<MapKey>` and `Into<Value>`.
+     ///
+     /// ```
+-    /// use cel_core::Value;
++    /// use bytebase_cel::Value;
+     ///
+     /// // String keys and values
+     /// let map = Value::map([("host", "localhost"), ("port", "8080")]);
+@@ -619,7 +666,7 @@
+     /// Items are automatically converted using `Into<Value>`.
+     ///
+     /// ```
+-    /// use cel_core::Value;
++    /// use bytebase_cel::Value;
+     ///
+     /// // Integer list (no i64 suffix needed)
+     /// let list = Value::list([1, 2, 3]);
+@@ -670,7 +717,7 @@
+     /// this preserves CEL optional semantics.
+     ///
+     /// ```
+-    /// use cel_core::Value;
++    /// use bytebase_cel::Value;
+     ///
+     /// let some_val = Value::from_option(Some(42));  // optional.of(42)
+     /// let none_val = Value::from_option(None::<i32>);  // optional.none()
+@@ -1121,6 +1168,7 @@
+             Value::Message(msg) => CelType::message(msg.type_name()),
+             Value::Enum(ev) => CelType::enum_type(&ev.type_name),
+             Value::Error(_) => CelType::Error,
++            Value::Unknown(_) => CelType::Dyn,
+         }
+     }
+ 
+@@ -1143,7 +1191,27 @@
+             Value::Message(msg) => TypeValue::new(msg.type_name()),
+             Value::Enum(ev) => TypeValue::new(ev.type_name.as_ref()),
+             Value::Error(_) => TypeValue::new("error"),
+-        }
++            Value::Unknown(_) => TypeValue::new("unknown"),
++        }
++    }
++
++    /// A missing declared input, never a substitute for a runtime error.
++    pub fn unknown(name: impl Into<String>) -> Self {
++        Self::Unknown(Arc::new([name.into()].into_iter().collect()))
++    }
++
++    pub fn is_unknown(&self) -> bool {
++        matches!(self, Self::Unknown(_))
++    }
++
++    pub fn merge_unknowns<'a>(values: impl IntoIterator<Item = &'a Self>) -> Option<Self> {
++        let mut names = std::collections::BTreeSet::new();
++        for value in values {
++            if let Self::Unknown(attributes) = value {
++                names.extend(attributes.iter().cloned());
++            }
++        }
++        (!names.is_empty()).then(|| Self::Unknown(Arc::new(names)))
+     }
+ 
+     /// Check if this value is an error.
+@@ -1392,6 +1460,7 @@
+             Value::Message(m) => write!(f, "{}{{...}}", m.type_name()),
+             Value::Enum(e) => write!(f, "{}({})", e.type_name, e.value),
+             Value::Error(e) => write!(f, "error({})", e),
++            Value::Unknown(names) => write!(f, "unknown({names:?})"),
+         }
+     }
+ }
+--- a/src/ext/encoders_ext.rs
++++ b/src/ext/encoders_ext.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Encoders extension library for CEL.
+ //!
+ //! This module provides encoding/decoding functions for CEL,
+--- a/src/ext/math_ext.rs
++++ b/src/ext/math_ext.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Math extension library for CEL.
+ //!
+ //! This module provides additional math functions beyond the CEL standard library,
+--- a/src/ext/mod.rs
++++ b/src/ext/mod.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL extension libraries.
+ //!
+ //! Extensions provide additional functions beyond the standard library.
+@@ -13,7 +14,7 @@
+ //! # Example
+ //!
+ //! ```ignore
+-//! use cel_core::Env;
++//! use bytebase_cel::Env;
+ //! use cel_core_common::extensions::{string_extension, math_extension, encoders_extension, optionals_extension};
+ //!
+ //! let env = Env::with_standard_library()
+--- a/src/ext/optionals_ext.rs
++++ b/src/ext/optionals_ext.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Optionals extension library for CEL.
+ //!
+ //! This module provides optional type support for CEL,
+--- a/src/ext/string_ext.rs
++++ b/src/ext/string_ext.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! String extension library for CEL.
+ //!
+ //! This module provides additional string manipulation functions beyond the
+@@ -68,6 +69,7 @@
+         Value::Message(m) => m.type_name(),
+         Value::Enum(e) => &e.type_name,
+         Value::Error(_) => "error",
++        Value::Unknown(_) => "unknown",
+     }
+ }
+ 
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL-Core: High-level API for the Common Expression Language
+ //!
+ //! This crate provides a unified `Env` for working with CEL expressions,
+@@ -6,8 +7,8 @@
+ //! # Quick Start
+ //!
+ //! ```
+-//! use cel_core::Env;
+-//! use cel_core::CelType;
++//! use bytebase_cel::Env;
++//! use bytebase_cel::CelType;
+ //!
+ //! // Create an environment with standard library and a variable
+ //! let env = Env::with_standard_library()
+--- a/src/parser/lexer.rs
++++ b/src/parser/lexer.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL lexer using logos.
+ 
+ use crate::types::Span;
+@@ -17,6 +18,10 @@
+ #[derive(Logos, Debug, Clone, PartialEq)]
+ #[logos(skip r"[ \t\n\r\f]+")]
+ #[logos(skip r"//[^\n]*")]
++#[allow(
++    clippy::duplicated_attributes,
++    reason = "Logos regex alternatives intentionally reuse callbacks and priorities"
++)]
+ pub enum Token {
+     // === Numeric Literals ===
+     // Order matters: more specific patterns first
+--- a/src/parser/macros.rs
++++ b/src/parser/macros.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Macro system for CEL parser.
+ //!
+ //! Macros in CEL are syntactic transformations that expand at parse time.
+--- a/src/parser/mod.rs
++++ b/src/parser/mod.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL (Common Expression Language) parser.
+ 
+ mod lexer;
+--- a/src/parser/parse.rs
++++ b/src/parser/parse.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL parser - hand-written recursive descent with inline macro expansion.
+ 
+ use std::collections::HashMap;
+--- a/src/types/ast.rs
++++ b/src/types/ast.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL Abstract Syntax Tree definitions.
+ //!
+ //! This module contains the AST types that represent parsed CEL expressions.
+--- a/src/types/decls.rs
++++ b/src/types/decls.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Declaration types for variables, functions, and overloads.
+ //!
+ //! These types are shared between the checker (type checking) and evaluator (runtime).
+--- a/src/types/mod.rs
++++ b/src/types/mod.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Common types for CEL: type system, values, AST, and declarations.
+ //!
+ //! This module provides the foundational types shared across CEL components:
+@@ -165,7 +166,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let list_of_int = CelType::list(CelType::Int);
+     /// assert_eq!(list_of_int.display_name(), "list<int>");
+     /// ```
+@@ -177,7 +178,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let map_str_int = CelType::map(CelType::String, CelType::Int);
+     /// assert_eq!(map_str_int.display_name(), "map<string, int>");
+     /// ```
+@@ -189,7 +190,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let type_of_int = CelType::type_of(CelType::Int);
+     /// assert_eq!(type_of_int.display_name(), "type(int)");
+     /// ```
+@@ -201,7 +202,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let msg = CelType::message("google.protobuf.Timestamp");
+     /// assert_eq!(msg.display_name(), "google.protobuf.Timestamp");
+     /// ```
+@@ -226,7 +227,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let func = CelType::function(&[CelType::String], CelType::Int);
+     /// assert_eq!(func.display_name(), "(string) -> int");
+     /// ```
+@@ -256,7 +257,7 @@
+     ///
+     /// # Example
+     /// ```
+-    /// use cel_core::types::CelType;
++    /// use bytebase_cel::types::CelType;
+     /// let opt_int = CelType::optional(CelType::Int);
+     /// assert_eq!(opt_int.display_name(), "optional<int>");
+     /// ```
+--- a/src/types/proto.rs
++++ b/src/types/proto.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! Proto type definitions shared across cel-core and cel-core-proto.
+ //!
+ //! This module provides type definitions that describe protobuf types
+--- a/src/unparser.rs
++++ b/src/unparser.rs
+@@ -1,3 +1,4 @@
++// Bytebase local fork; modifications and upstream provenance are in the crate README.md.
+ //! CEL expression unparser (AST to source text).
+ //!
+ //! This module converts a CEL AST back into source text. The output is
+@@ -7,8 +8,8 @@
+ //! # Example
+ //!
+ //! ```
+-//! use cel_core::ast_to_string;
+-//! use cel_core::parse;
++//! use bytebase_cel::ast_to_string;
++//! use bytebase_cel::parse;
+ //!
+ //! let ast = parse("x + 1").ast.unwrap();
+ //! let source = ast_to_string(&ast);

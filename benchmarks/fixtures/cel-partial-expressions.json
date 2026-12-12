@@ -1,0 +1,2490 @@
+[
+  {
+    "id": "empty",
+    "expression": ""
+  },
+  {
+    "id": "true",
+    "expression": "true"
+  },
+  {
+    "id": "false",
+    "expression": "false"
+  },
+  {
+    "id": "numeric-nonbool",
+    "expression": "1"
+  },
+  {
+    "id": "string-nonbool",
+    "expression": "\"a\""
+  },
+  {
+    "id": "null-nonbool",
+    "expression": "null"
+  },
+  {
+    "id": "list-nonbool",
+    "expression": "[]"
+  },
+  {
+    "id": "map-nonbool",
+    "expression": "{}"
+  },
+  {
+    "id": "before-future",
+    "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "after-past",
+    "expression": "request.time > timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "expired",
+    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "future-start",
+    "expression": "request.time > timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "time-exact",
+    "expression": "request.time == timestamp(\"2023-11-14T22:13:20.123456789Z\")"
+  },
+  {
+    "id": "time-fraction",
+    "expression": "request.time > timestamp(\"2023-11-14T22:13:20.123456788Z\")"
+  },
+  {
+    "id": "time-arithmetic",
+    "expression": "request.time + duration(\"1h\") < timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "time-zone",
+    "expression": "request.time.getHours(\"UTC\") == 22"
+  },
+  {
+    "id": "unknown-resource",
+    "expression": "resource.database == \"instances/x/databases/y\""
+  },
+  {
+    "id": "unknown-environment",
+    "expression": "resource.environment_id == \"prod\""
+  },
+  {
+    "id": "unknown-schema",
+    "expression": "resource.schema_name != \"private\""
+  },
+  {
+    "id": "unknown-table",
+    "expression": "resource.table_name.startsWith(\"safe_\")"
+  },
+  {
+    "id": "unknown-bare",
+    "expression": "resource.database"
+  },
+  {
+    "id": "unknown-and-false",
+    "expression": "resource.database == \"x\" && false"
+  },
+  {
+    "id": "false-and-unknown",
+    "expression": "false && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-or-true",
+    "expression": "resource.database == \"x\" || true"
+  },
+  {
+    "id": "true-or-unknown",
+    "expression": "true || resource.database == \"x\""
+  },
+  {
+    "id": "unknown-and-true",
+    "expression": "resource.database == \"x\" && true"
+  },
+  {
+    "id": "unknown-or-false",
+    "expression": "resource.database == \"x\" || false"
+  },
+  {
+    "id": "expired-and-unknown",
+    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\") && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-and-expired",
+    "expression": "resource.database == \"x\" && request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "valid-and-unknown",
+    "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\") && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-ternary-same",
+    "expression": "resource.database == \"x\" ? true : true"
+  },
+  {
+    "id": "unknown-ternary-mixed",
+    "expression": "resource.database == \"x\" ? true : false"
+  },
+  {
+    "id": "unknown-function",
+    "expression": "resource.database.matches(\"^[a-z]+$\")"
+  },
+  {
+    "id": "unknown-extension",
+    "expression": "resource.database.lowerAscii() == \"x\""
+  },
+  {
+    "id": "list-exists",
+    "expression": "[1,2,3].exists(x, x == 2)"
+  },
+  {
+    "id": "list-all",
+    "expression": "[1,2,3].all(x, x > 0)"
+  },
+  {
+    "id": "list-filter",
+    "expression": "[1,2,3].filter(x, x > 1).size() == 2"
+  },
+  {
+    "id": "list-map",
+    "expression": "[1,2,3].map(x, x * 2) == [2,4,6]"
+  },
+  {
+    "id": "list-exists-unknown",
+    "expression": "[\"x\",\"y\"].exists(x, x == resource.database)"
+  },
+  {
+    "id": "list-all-unknown",
+    "expression": "[\"x\",\"y\"].all(x, x == resource.database)"
+  },
+  {
+    "id": "list-unknown-or-true",
+    "expression": "[\"x\",\"y\"].exists(x, x == resource.database || x == \"y\")"
+  },
+  {
+    "id": "string-ascii",
+    "expression": "\"ABC\".lowerAscii() == \"abc\""
+  },
+  {
+    "id": "string-replace",
+    "expression": "\"hello\".replace(\"l\",\"x\") == \"hexxo\""
+  },
+  {
+    "id": "string-split",
+    "expression": "\"a,b\".split(\",\") == [\"a\",\"b\"]"
+  },
+  {
+    "id": "string-regex",
+    "expression": "\"abc\".matches(\"^a.*\")"
+  },
+  {
+    "id": "string-unicode",
+    "expression": "\"\u4f60\u597d\".size() == 2"
+  },
+  {
+    "id": "string-join",
+    "expression": "[\"a\",\"b\"].join(\"-\") == \"a-b\""
+  },
+  {
+    "id": "divide-zero",
+    "expression": "1 / 0 == 0"
+  },
+  {
+    "id": "divide-zero-or-true",
+    "expression": "1 / 0 == 0 || true"
+  },
+  {
+    "id": "true-or-divide-zero",
+    "expression": "true || 1 / 0 == 0"
+  },
+  {
+    "id": "divide-zero-and-false",
+    "expression": "1 / 0 == 0 && false"
+  },
+  {
+    "id": "false-and-divide-zero",
+    "expression": "false && 1 / 0 == 0"
+  },
+  {
+    "id": "unknown-and-error",
+    "expression": "resource.database == \"x\" && 1 / 0 == 0"
+  },
+  {
+    "id": "unknown-or-error",
+    "expression": "resource.database == \"x\" || 1 / 0 == 0"
+  },
+  {
+    "id": "undeclared-variable",
+    "expression": "unknown == \"x\""
+  },
+  {
+    "id": "undeclared-resource-field",
+    "expression": "resource.project_id == \"x\""
+  },
+  {
+    "id": "undeclared-dead-branch",
+    "expression": "false && undeclared == 1"
+  },
+  {
+    "id": "bad-type",
+    "expression": "request.time < \"2030\""
+  },
+  {
+    "id": "bad-logic-type",
+    "expression": "1 && true"
+  },
+  {
+    "id": "bad-syntax",
+    "expression": "request.time <"
+  },
+  {
+    "id": "bad-timestamp",
+    "expression": "request.time < timestamp(\"invalid\")"
+  },
+  {
+    "id": "bad-regex",
+    "expression": "\"a\".matches(\"[\")"
+  },
+  {
+    "id": "int-overflow",
+    "expression": "9223372036854775807 + 1 > 0"
+  },
+  {
+    "id": "missing-map-key",
+    "expression": "{}[\"x\"] == 1"
+  },
+  {
+    "id": "has-unknown",
+    "expression": "has(resource.database)"
+  },
+  {
+    "id": "has-map-field",
+    "expression": "has({\"a\":1}.a)"
+  },
+  {
+    "id": "time-to-string",
+    "expression": "string(request.time).startsWith(\"2023-11-14\")"
+  },
+  {
+    "id": "logic-0-0",
+    "expression": "((true) && (true)) || (true)"
+  },
+  {
+    "id": "logic-0-1",
+    "expression": "((true) || (true)) && (true)"
+  },
+  {
+    "id": "logic-0-2",
+    "expression": "(true) && ((true) || (true))"
+  },
+  {
+    "id": "logic-0-3",
+    "expression": "(true) || ((true) && (true))"
+  },
+  {
+    "id": "logic-1-0",
+    "expression": "((true) && (true)) || (false)"
+  },
+  {
+    "id": "logic-1-1",
+    "expression": "((true) || (true)) && (false)"
+  },
+  {
+    "id": "logic-1-2",
+    "expression": "(true) && ((true) || (false))"
+  },
+  {
+    "id": "logic-1-3",
+    "expression": "(true) || ((true) && (false))"
+  },
+  {
+    "id": "logic-2-0",
+    "expression": "((true) && (true)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-2-1",
+    "expression": "((true) || (true)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-2-2",
+    "expression": "(true) && ((true) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-2-3",
+    "expression": "(true) || ((true) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-3-0",
+    "expression": "((true) && (true)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-3-1",
+    "expression": "((true) || (true)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-3-2",
+    "expression": "(true) && ((true) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-3-3",
+    "expression": "(true) || ((true) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-4-0",
+    "expression": "((true) && (true)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-4-1",
+    "expression": "((true) || (true)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-4-2",
+    "expression": "(true) && ((true) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-4-3",
+    "expression": "(true) || ((true) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-5-0",
+    "expression": "((true) && (false)) || (true)"
+  },
+  {
+    "id": "logic-5-1",
+    "expression": "((true) || (false)) && (true)"
+  },
+  {
+    "id": "logic-5-2",
+    "expression": "(true) && ((false) || (true))"
+  },
+  {
+    "id": "logic-5-3",
+    "expression": "(true) || ((false) && (true))"
+  },
+  {
+    "id": "logic-6-0",
+    "expression": "((true) && (false)) || (false)"
+  },
+  {
+    "id": "logic-6-1",
+    "expression": "((true) || (false)) && (false)"
+  },
+  {
+    "id": "logic-6-2",
+    "expression": "(true) && ((false) || (false))"
+  },
+  {
+    "id": "logic-6-3",
+    "expression": "(true) || ((false) && (false))"
+  },
+  {
+    "id": "logic-7-0",
+    "expression": "((true) && (false)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-7-1",
+    "expression": "((true) || (false)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-7-2",
+    "expression": "(true) && ((false) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-7-3",
+    "expression": "(true) || ((false) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-8-0",
+    "expression": "((true) && (false)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-8-1",
+    "expression": "((true) || (false)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-8-2",
+    "expression": "(true) && ((false) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-8-3",
+    "expression": "(true) || ((false) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-9-0",
+    "expression": "((true) && (false)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-9-1",
+    "expression": "((true) || (false)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-9-2",
+    "expression": "(true) && ((false) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-9-3",
+    "expression": "(true) || ((false) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-10-0",
+    "expression": "((true) && (resource.database == \"x\")) || (true)"
+  },
+  {
+    "id": "logic-10-1",
+    "expression": "((true) || (resource.database == \"x\")) && (true)"
+  },
+  {
+    "id": "logic-10-2",
+    "expression": "(true) && ((resource.database == \"x\") || (true))"
+  },
+  {
+    "id": "logic-10-3",
+    "expression": "(true) || ((resource.database == \"x\") && (true))"
+  },
+  {
+    "id": "logic-11-0",
+    "expression": "((true) && (resource.database == \"x\")) || (false)"
+  },
+  {
+    "id": "logic-11-1",
+    "expression": "((true) || (resource.database == \"x\")) && (false)"
+  },
+  {
+    "id": "logic-11-2",
+    "expression": "(true) && ((resource.database == \"x\") || (false))"
+  },
+  {
+    "id": "logic-11-3",
+    "expression": "(true) || ((resource.database == \"x\") && (false))"
+  },
+  {
+    "id": "logic-12-0",
+    "expression": "((true) && (resource.database == \"x\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-12-1",
+    "expression": "((true) || (resource.database == \"x\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-12-2",
+    "expression": "(true) && ((resource.database == \"x\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-12-3",
+    "expression": "(true) || ((resource.database == \"x\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-13-0",
+    "expression": "((true) && (resource.database == \"x\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-13-1",
+    "expression": "((true) || (resource.database == \"x\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-13-2",
+    "expression": "(true) && ((resource.database == \"x\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-13-3",
+    "expression": "(true) || ((resource.database == \"x\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-14-0",
+    "expression": "((true) && (resource.database == \"x\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-14-1",
+    "expression": "((true) || (resource.database == \"x\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-14-2",
+    "expression": "(true) && ((resource.database == \"x\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-14-3",
+    "expression": "(true) || ((resource.database == \"x\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-15-0",
+    "expression": "((true) && (resource.schema_name == \"y\")) || (true)"
+  },
+  {
+    "id": "logic-15-1",
+    "expression": "((true) || (resource.schema_name == \"y\")) && (true)"
+  },
+  {
+    "id": "logic-15-2",
+    "expression": "(true) && ((resource.schema_name == \"y\") || (true))"
+  },
+  {
+    "id": "logic-15-3",
+    "expression": "(true) || ((resource.schema_name == \"y\") && (true))"
+  },
+  {
+    "id": "logic-16-0",
+    "expression": "((true) && (resource.schema_name == \"y\")) || (false)"
+  },
+  {
+    "id": "logic-16-1",
+    "expression": "((true) || (resource.schema_name == \"y\")) && (false)"
+  },
+  {
+    "id": "logic-16-2",
+    "expression": "(true) && ((resource.schema_name == \"y\") || (false))"
+  },
+  {
+    "id": "logic-16-3",
+    "expression": "(true) || ((resource.schema_name == \"y\") && (false))"
+  },
+  {
+    "id": "logic-17-0",
+    "expression": "((true) && (resource.schema_name == \"y\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-17-1",
+    "expression": "((true) || (resource.schema_name == \"y\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-17-2",
+    "expression": "(true) && ((resource.schema_name == \"y\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-17-3",
+    "expression": "(true) || ((resource.schema_name == \"y\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-18-0",
+    "expression": "((true) && (resource.schema_name == \"y\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-18-1",
+    "expression": "((true) || (resource.schema_name == \"y\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-18-2",
+    "expression": "(true) && ((resource.schema_name == \"y\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-18-3",
+    "expression": "(true) || ((resource.schema_name == \"y\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-19-0",
+    "expression": "((true) && (resource.schema_name == \"y\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-19-1",
+    "expression": "((true) || (resource.schema_name == \"y\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-19-2",
+    "expression": "(true) && ((resource.schema_name == \"y\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-19-3",
+    "expression": "(true) || ((resource.schema_name == \"y\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-20-0",
+    "expression": "((true) && (1 / 0 == 0)) || (true)"
+  },
+  {
+    "id": "logic-20-1",
+    "expression": "((true) || (1 / 0 == 0)) && (true)"
+  },
+  {
+    "id": "logic-20-2",
+    "expression": "(true) && ((1 / 0 == 0) || (true))"
+  },
+  {
+    "id": "logic-20-3",
+    "expression": "(true) || ((1 / 0 == 0) && (true))"
+  },
+  {
+    "id": "logic-21-0",
+    "expression": "((true) && (1 / 0 == 0)) || (false)"
+  },
+  {
+    "id": "logic-21-1",
+    "expression": "((true) || (1 / 0 == 0)) && (false)"
+  },
+  {
+    "id": "logic-21-2",
+    "expression": "(true) && ((1 / 0 == 0) || (false))"
+  },
+  {
+    "id": "logic-21-3",
+    "expression": "(true) || ((1 / 0 == 0) && (false))"
+  },
+  {
+    "id": "logic-22-0",
+    "expression": "((true) && (1 / 0 == 0)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-22-1",
+    "expression": "((true) || (1 / 0 == 0)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-22-2",
+    "expression": "(true) && ((1 / 0 == 0) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-22-3",
+    "expression": "(true) || ((1 / 0 == 0) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-23-0",
+    "expression": "((true) && (1 / 0 == 0)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-23-1",
+    "expression": "((true) || (1 / 0 == 0)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-23-2",
+    "expression": "(true) && ((1 / 0 == 0) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-23-3",
+    "expression": "(true) || ((1 / 0 == 0) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-24-0",
+    "expression": "((true) && (1 / 0 == 0)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-24-1",
+    "expression": "((true) || (1 / 0 == 0)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-24-2",
+    "expression": "(true) && ((1 / 0 == 0) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-24-3",
+    "expression": "(true) || ((1 / 0 == 0) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-25-0",
+    "expression": "((false) && (true)) || (true)"
+  },
+  {
+    "id": "logic-25-1",
+    "expression": "((false) || (true)) && (true)"
+  },
+  {
+    "id": "logic-25-2",
+    "expression": "(false) && ((true) || (true))"
+  },
+  {
+    "id": "logic-25-3",
+    "expression": "(false) || ((true) && (true))"
+  },
+  {
+    "id": "logic-26-0",
+    "expression": "((false) && (true)) || (false)"
+  },
+  {
+    "id": "logic-26-1",
+    "expression": "((false) || (true)) && (false)"
+  },
+  {
+    "id": "logic-26-2",
+    "expression": "(false) && ((true) || (false))"
+  },
+  {
+    "id": "logic-26-3",
+    "expression": "(false) || ((true) && (false))"
+  },
+  {
+    "id": "logic-27-0",
+    "expression": "((false) && (true)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-27-1",
+    "expression": "((false) || (true)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-27-2",
+    "expression": "(false) && ((true) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-27-3",
+    "expression": "(false) || ((true) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-28-0",
+    "expression": "((false) && (true)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-28-1",
+    "expression": "((false) || (true)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-28-2",
+    "expression": "(false) && ((true) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-28-3",
+    "expression": "(false) || ((true) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-29-0",
+    "expression": "((false) && (true)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-29-1",
+    "expression": "((false) || (true)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-29-2",
+    "expression": "(false) && ((true) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-29-3",
+    "expression": "(false) || ((true) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-30-0",
+    "expression": "((false) && (false)) || (true)"
+  },
+  {
+    "id": "logic-30-1",
+    "expression": "((false) || (false)) && (true)"
+  },
+  {
+    "id": "logic-30-2",
+    "expression": "(false) && ((false) || (true))"
+  },
+  {
+    "id": "logic-30-3",
+    "expression": "(false) || ((false) && (true))"
+  },
+  {
+    "id": "logic-31-0",
+    "expression": "((false) && (false)) || (false)"
+  },
+  {
+    "id": "logic-31-1",
+    "expression": "((false) || (false)) && (false)"
+  },
+  {
+    "id": "logic-31-2",
+    "expression": "(false) && ((false) || (false))"
+  },
+  {
+    "id": "logic-31-3",
+    "expression": "(false) || ((false) && (false))"
+  },
+  {
+    "id": "logic-32-0",
+    "expression": "((false) && (false)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-32-1",
+    "expression": "((false) || (false)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-32-2",
+    "expression": "(false) && ((false) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-32-3",
+    "expression": "(false) || ((false) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-33-0",
+    "expression": "((false) && (false)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-33-1",
+    "expression": "((false) || (false)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-33-2",
+    "expression": "(false) && ((false) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-33-3",
+    "expression": "(false) || ((false) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-34-0",
+    "expression": "((false) && (false)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-34-1",
+    "expression": "((false) || (false)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-34-2",
+    "expression": "(false) && ((false) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-34-3",
+    "expression": "(false) || ((false) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-35-0",
+    "expression": "((false) && (resource.database == \"x\")) || (true)"
+  },
+  {
+    "id": "logic-35-1",
+    "expression": "((false) || (resource.database == \"x\")) && (true)"
+  },
+  {
+    "id": "logic-35-2",
+    "expression": "(false) && ((resource.database == \"x\") || (true))"
+  },
+  {
+    "id": "logic-35-3",
+    "expression": "(false) || ((resource.database == \"x\") && (true))"
+  },
+  {
+    "id": "logic-36-0",
+    "expression": "((false) && (resource.database == \"x\")) || (false)"
+  },
+  {
+    "id": "logic-36-1",
+    "expression": "((false) || (resource.database == \"x\")) && (false)"
+  },
+  {
+    "id": "logic-36-2",
+    "expression": "(false) && ((resource.database == \"x\") || (false))"
+  },
+  {
+    "id": "logic-36-3",
+    "expression": "(false) || ((resource.database == \"x\") && (false))"
+  },
+  {
+    "id": "logic-37-0",
+    "expression": "((false) && (resource.database == \"x\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-37-1",
+    "expression": "((false) || (resource.database == \"x\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-37-2",
+    "expression": "(false) && ((resource.database == \"x\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-37-3",
+    "expression": "(false) || ((resource.database == \"x\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-38-0",
+    "expression": "((false) && (resource.database == \"x\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-38-1",
+    "expression": "((false) || (resource.database == \"x\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-38-2",
+    "expression": "(false) && ((resource.database == \"x\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-38-3",
+    "expression": "(false) || ((resource.database == \"x\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-39-0",
+    "expression": "((false) && (resource.database == \"x\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-39-1",
+    "expression": "((false) || (resource.database == \"x\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-39-2",
+    "expression": "(false) && ((resource.database == \"x\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-39-3",
+    "expression": "(false) || ((resource.database == \"x\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-40-0",
+    "expression": "((false) && (resource.schema_name == \"y\")) || (true)"
+  },
+  {
+    "id": "logic-40-1",
+    "expression": "((false) || (resource.schema_name == \"y\")) && (true)"
+  },
+  {
+    "id": "logic-40-2",
+    "expression": "(false) && ((resource.schema_name == \"y\") || (true))"
+  },
+  {
+    "id": "logic-40-3",
+    "expression": "(false) || ((resource.schema_name == \"y\") && (true))"
+  },
+  {
+    "id": "logic-41-0",
+    "expression": "((false) && (resource.schema_name == \"y\")) || (false)"
+  },
+  {
+    "id": "logic-41-1",
+    "expression": "((false) || (resource.schema_name == \"y\")) && (false)"
+  },
+  {
+    "id": "logic-41-2",
+    "expression": "(false) && ((resource.schema_name == \"y\") || (false))"
+  },
+  {
+    "id": "logic-41-3",
+    "expression": "(false) || ((resource.schema_name == \"y\") && (false))"
+  },
+  {
+    "id": "logic-42-0",
+    "expression": "((false) && (resource.schema_name == \"y\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-42-1",
+    "expression": "((false) || (resource.schema_name == \"y\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-42-2",
+    "expression": "(false) && ((resource.schema_name == \"y\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-42-3",
+    "expression": "(false) || ((resource.schema_name == \"y\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-43-0",
+    "expression": "((false) && (resource.schema_name == \"y\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-43-1",
+    "expression": "((false) || (resource.schema_name == \"y\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-43-2",
+    "expression": "(false) && ((resource.schema_name == \"y\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-43-3",
+    "expression": "(false) || ((resource.schema_name == \"y\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-44-0",
+    "expression": "((false) && (resource.schema_name == \"y\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-44-1",
+    "expression": "((false) || (resource.schema_name == \"y\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-44-2",
+    "expression": "(false) && ((resource.schema_name == \"y\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-44-3",
+    "expression": "(false) || ((resource.schema_name == \"y\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-45-0",
+    "expression": "((false) && (1 / 0 == 0)) || (true)"
+  },
+  {
+    "id": "logic-45-1",
+    "expression": "((false) || (1 / 0 == 0)) && (true)"
+  },
+  {
+    "id": "logic-45-2",
+    "expression": "(false) && ((1 / 0 == 0) || (true))"
+  },
+  {
+    "id": "logic-45-3",
+    "expression": "(false) || ((1 / 0 == 0) && (true))"
+  },
+  {
+    "id": "logic-46-0",
+    "expression": "((false) && (1 / 0 == 0)) || (false)"
+  },
+  {
+    "id": "logic-46-1",
+    "expression": "((false) || (1 / 0 == 0)) && (false)"
+  },
+  {
+    "id": "logic-46-2",
+    "expression": "(false) && ((1 / 0 == 0) || (false))"
+  },
+  {
+    "id": "logic-46-3",
+    "expression": "(false) || ((1 / 0 == 0) && (false))"
+  },
+  {
+    "id": "logic-47-0",
+    "expression": "((false) && (1 / 0 == 0)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-47-1",
+    "expression": "((false) || (1 / 0 == 0)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-47-2",
+    "expression": "(false) && ((1 / 0 == 0) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-47-3",
+    "expression": "(false) || ((1 / 0 == 0) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-48-0",
+    "expression": "((false) && (1 / 0 == 0)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-48-1",
+    "expression": "((false) || (1 / 0 == 0)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-48-2",
+    "expression": "(false) && ((1 / 0 == 0) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-48-3",
+    "expression": "(false) || ((1 / 0 == 0) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-49-0",
+    "expression": "((false) && (1 / 0 == 0)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-49-1",
+    "expression": "((false) || (1 / 0 == 0)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-49-2",
+    "expression": "(false) && ((1 / 0 == 0) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-49-3",
+    "expression": "(false) || ((1 / 0 == 0) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-50-0",
+    "expression": "((resource.database == \"x\") && (true)) || (true)"
+  },
+  {
+    "id": "logic-50-1",
+    "expression": "((resource.database == \"x\") || (true)) && (true)"
+  },
+  {
+    "id": "logic-50-2",
+    "expression": "(resource.database == \"x\") && ((true) || (true))"
+  },
+  {
+    "id": "logic-50-3",
+    "expression": "(resource.database == \"x\") || ((true) && (true))"
+  },
+  {
+    "id": "logic-51-0",
+    "expression": "((resource.database == \"x\") && (true)) || (false)"
+  },
+  {
+    "id": "logic-51-1",
+    "expression": "((resource.database == \"x\") || (true)) && (false)"
+  },
+  {
+    "id": "logic-51-2",
+    "expression": "(resource.database == \"x\") && ((true) || (false))"
+  },
+  {
+    "id": "logic-51-3",
+    "expression": "(resource.database == \"x\") || ((true) && (false))"
+  },
+  {
+    "id": "logic-52-0",
+    "expression": "((resource.database == \"x\") && (true)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-52-1",
+    "expression": "((resource.database == \"x\") || (true)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-52-2",
+    "expression": "(resource.database == \"x\") && ((true) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-52-3",
+    "expression": "(resource.database == \"x\") || ((true) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-53-0",
+    "expression": "((resource.database == \"x\") && (true)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-53-1",
+    "expression": "((resource.database == \"x\") || (true)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-53-2",
+    "expression": "(resource.database == \"x\") && ((true) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-53-3",
+    "expression": "(resource.database == \"x\") || ((true) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-54-0",
+    "expression": "((resource.database == \"x\") && (true)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-54-1",
+    "expression": "((resource.database == \"x\") || (true)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-54-2",
+    "expression": "(resource.database == \"x\") && ((true) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-54-3",
+    "expression": "(resource.database == \"x\") || ((true) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-55-0",
+    "expression": "((resource.database == \"x\") && (false)) || (true)"
+  },
+  {
+    "id": "logic-55-1",
+    "expression": "((resource.database == \"x\") || (false)) && (true)"
+  },
+  {
+    "id": "logic-55-2",
+    "expression": "(resource.database == \"x\") && ((false) || (true))"
+  },
+  {
+    "id": "logic-55-3",
+    "expression": "(resource.database == \"x\") || ((false) && (true))"
+  },
+  {
+    "id": "logic-56-0",
+    "expression": "((resource.database == \"x\") && (false)) || (false)"
+  },
+  {
+    "id": "logic-56-1",
+    "expression": "((resource.database == \"x\") || (false)) && (false)"
+  },
+  {
+    "id": "logic-56-2",
+    "expression": "(resource.database == \"x\") && ((false) || (false))"
+  },
+  {
+    "id": "logic-56-3",
+    "expression": "(resource.database == \"x\") || ((false) && (false))"
+  },
+  {
+    "id": "logic-57-0",
+    "expression": "((resource.database == \"x\") && (false)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-57-1",
+    "expression": "((resource.database == \"x\") || (false)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-57-2",
+    "expression": "(resource.database == \"x\") && ((false) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-57-3",
+    "expression": "(resource.database == \"x\") || ((false) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-58-0",
+    "expression": "((resource.database == \"x\") && (false)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-58-1",
+    "expression": "((resource.database == \"x\") || (false)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-58-2",
+    "expression": "(resource.database == \"x\") && ((false) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-58-3",
+    "expression": "(resource.database == \"x\") || ((false) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-59-0",
+    "expression": "((resource.database == \"x\") && (false)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-59-1",
+    "expression": "((resource.database == \"x\") || (false)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-59-2",
+    "expression": "(resource.database == \"x\") && ((false) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-59-3",
+    "expression": "(resource.database == \"x\") || ((false) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-60-0",
+    "expression": "((resource.database == \"x\") && (resource.database == \"x\")) || (true)"
+  },
+  {
+    "id": "logic-60-1",
+    "expression": "((resource.database == \"x\") || (resource.database == \"x\")) && (true)"
+  },
+  {
+    "id": "logic-60-2",
+    "expression": "(resource.database == \"x\") && ((resource.database == \"x\") || (true))"
+  },
+  {
+    "id": "logic-60-3",
+    "expression": "(resource.database == \"x\") || ((resource.database == \"x\") && (true))"
+  },
+  {
+    "id": "logic-61-0",
+    "expression": "((resource.database == \"x\") && (resource.database == \"x\")) || (false)"
+  },
+  {
+    "id": "logic-61-1",
+    "expression": "((resource.database == \"x\") || (resource.database == \"x\")) && (false)"
+  },
+  {
+    "id": "logic-61-2",
+    "expression": "(resource.database == \"x\") && ((resource.database == \"x\") || (false))"
+  },
+  {
+    "id": "logic-61-3",
+    "expression": "(resource.database == \"x\") || ((resource.database == \"x\") && (false))"
+  },
+  {
+    "id": "logic-62-0",
+    "expression": "((resource.database == \"x\") && (resource.database == \"x\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-62-1",
+    "expression": "((resource.database == \"x\") || (resource.database == \"x\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-62-2",
+    "expression": "(resource.database == \"x\") && ((resource.database == \"x\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-62-3",
+    "expression": "(resource.database == \"x\") || ((resource.database == \"x\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-63-0",
+    "expression": "((resource.database == \"x\") && (resource.database == \"x\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-63-1",
+    "expression": "((resource.database == \"x\") || (resource.database == \"x\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-63-2",
+    "expression": "(resource.database == \"x\") && ((resource.database == \"x\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-63-3",
+    "expression": "(resource.database == \"x\") || ((resource.database == \"x\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-64-0",
+    "expression": "((resource.database == \"x\") && (resource.database == \"x\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-64-1",
+    "expression": "((resource.database == \"x\") || (resource.database == \"x\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-64-2",
+    "expression": "(resource.database == \"x\") && ((resource.database == \"x\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-64-3",
+    "expression": "(resource.database == \"x\") || ((resource.database == \"x\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-65-0",
+    "expression": "((resource.database == \"x\") && (resource.schema_name == \"y\")) || (true)"
+  },
+  {
+    "id": "logic-65-1",
+    "expression": "((resource.database == \"x\") || (resource.schema_name == \"y\")) && (true)"
+  },
+  {
+    "id": "logic-65-2",
+    "expression": "(resource.database == \"x\") && ((resource.schema_name == \"y\") || (true))"
+  },
+  {
+    "id": "logic-65-3",
+    "expression": "(resource.database == \"x\") || ((resource.schema_name == \"y\") && (true))"
+  },
+  {
+    "id": "logic-66-0",
+    "expression": "((resource.database == \"x\") && (resource.schema_name == \"y\")) || (false)"
+  },
+  {
+    "id": "logic-66-1",
+    "expression": "((resource.database == \"x\") || (resource.schema_name == \"y\")) && (false)"
+  },
+  {
+    "id": "logic-66-2",
+    "expression": "(resource.database == \"x\") && ((resource.schema_name == \"y\") || (false))"
+  },
+  {
+    "id": "logic-66-3",
+    "expression": "(resource.database == \"x\") || ((resource.schema_name == \"y\") && (false))"
+  },
+  {
+    "id": "logic-67-0",
+    "expression": "((resource.database == \"x\") && (resource.schema_name == \"y\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-67-1",
+    "expression": "((resource.database == \"x\") || (resource.schema_name == \"y\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-67-2",
+    "expression": "(resource.database == \"x\") && ((resource.schema_name == \"y\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-67-3",
+    "expression": "(resource.database == \"x\") || ((resource.schema_name == \"y\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-68-0",
+    "expression": "((resource.database == \"x\") && (resource.schema_name == \"y\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-68-1",
+    "expression": "((resource.database == \"x\") || (resource.schema_name == \"y\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-68-2",
+    "expression": "(resource.database == \"x\") && ((resource.schema_name == \"y\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-68-3",
+    "expression": "(resource.database == \"x\") || ((resource.schema_name == \"y\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-69-0",
+    "expression": "((resource.database == \"x\") && (resource.schema_name == \"y\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-69-1",
+    "expression": "((resource.database == \"x\") || (resource.schema_name == \"y\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-69-2",
+    "expression": "(resource.database == \"x\") && ((resource.schema_name == \"y\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-69-3",
+    "expression": "(resource.database == \"x\") || ((resource.schema_name == \"y\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-70-0",
+    "expression": "((resource.database == \"x\") && (1 / 0 == 0)) || (true)"
+  },
+  {
+    "id": "logic-70-1",
+    "expression": "((resource.database == \"x\") || (1 / 0 == 0)) && (true)"
+  },
+  {
+    "id": "logic-70-2",
+    "expression": "(resource.database == \"x\") && ((1 / 0 == 0) || (true))"
+  },
+  {
+    "id": "logic-70-3",
+    "expression": "(resource.database == \"x\") || ((1 / 0 == 0) && (true))"
+  },
+  {
+    "id": "logic-71-0",
+    "expression": "((resource.database == \"x\") && (1 / 0 == 0)) || (false)"
+  },
+  {
+    "id": "logic-71-1",
+    "expression": "((resource.database == \"x\") || (1 / 0 == 0)) && (false)"
+  },
+  {
+    "id": "logic-71-2",
+    "expression": "(resource.database == \"x\") && ((1 / 0 == 0) || (false))"
+  },
+  {
+    "id": "logic-71-3",
+    "expression": "(resource.database == \"x\") || ((1 / 0 == 0) && (false))"
+  },
+  {
+    "id": "logic-72-0",
+    "expression": "((resource.database == \"x\") && (1 / 0 == 0)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-72-1",
+    "expression": "((resource.database == \"x\") || (1 / 0 == 0)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-72-2",
+    "expression": "(resource.database == \"x\") && ((1 / 0 == 0) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-72-3",
+    "expression": "(resource.database == \"x\") || ((1 / 0 == 0) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-73-0",
+    "expression": "((resource.database == \"x\") && (1 / 0 == 0)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-73-1",
+    "expression": "((resource.database == \"x\") || (1 / 0 == 0)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-73-2",
+    "expression": "(resource.database == \"x\") && ((1 / 0 == 0) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-73-3",
+    "expression": "(resource.database == \"x\") || ((1 / 0 == 0) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-74-0",
+    "expression": "((resource.database == \"x\") && (1 / 0 == 0)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-74-1",
+    "expression": "((resource.database == \"x\") || (1 / 0 == 0)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-74-2",
+    "expression": "(resource.database == \"x\") && ((1 / 0 == 0) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-74-3",
+    "expression": "(resource.database == \"x\") || ((1 / 0 == 0) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-75-0",
+    "expression": "((resource.schema_name == \"y\") && (true)) || (true)"
+  },
+  {
+    "id": "logic-75-1",
+    "expression": "((resource.schema_name == \"y\") || (true)) && (true)"
+  },
+  {
+    "id": "logic-75-2",
+    "expression": "(resource.schema_name == \"y\") && ((true) || (true))"
+  },
+  {
+    "id": "logic-75-3",
+    "expression": "(resource.schema_name == \"y\") || ((true) && (true))"
+  },
+  {
+    "id": "logic-76-0",
+    "expression": "((resource.schema_name == \"y\") && (true)) || (false)"
+  },
+  {
+    "id": "logic-76-1",
+    "expression": "((resource.schema_name == \"y\") || (true)) && (false)"
+  },
+  {
+    "id": "logic-76-2",
+    "expression": "(resource.schema_name == \"y\") && ((true) || (false))"
+  },
+  {
+    "id": "logic-76-3",
+    "expression": "(resource.schema_name == \"y\") || ((true) && (false))"
+  },
+  {
+    "id": "logic-77-0",
+    "expression": "((resource.schema_name == \"y\") && (true)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-77-1",
+    "expression": "((resource.schema_name == \"y\") || (true)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-77-2",
+    "expression": "(resource.schema_name == \"y\") && ((true) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-77-3",
+    "expression": "(resource.schema_name == \"y\") || ((true) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-78-0",
+    "expression": "((resource.schema_name == \"y\") && (true)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-78-1",
+    "expression": "((resource.schema_name == \"y\") || (true)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-78-2",
+    "expression": "(resource.schema_name == \"y\") && ((true) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-78-3",
+    "expression": "(resource.schema_name == \"y\") || ((true) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-79-0",
+    "expression": "((resource.schema_name == \"y\") && (true)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-79-1",
+    "expression": "((resource.schema_name == \"y\") || (true)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-79-2",
+    "expression": "(resource.schema_name == \"y\") && ((true) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-79-3",
+    "expression": "(resource.schema_name == \"y\") || ((true) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-80-0",
+    "expression": "((resource.schema_name == \"y\") && (false)) || (true)"
+  },
+  {
+    "id": "logic-80-1",
+    "expression": "((resource.schema_name == \"y\") || (false)) && (true)"
+  },
+  {
+    "id": "logic-80-2",
+    "expression": "(resource.schema_name == \"y\") && ((false) || (true))"
+  },
+  {
+    "id": "logic-80-3",
+    "expression": "(resource.schema_name == \"y\") || ((false) && (true))"
+  },
+  {
+    "id": "logic-81-0",
+    "expression": "((resource.schema_name == \"y\") && (false)) || (false)"
+  },
+  {
+    "id": "logic-81-1",
+    "expression": "((resource.schema_name == \"y\") || (false)) && (false)"
+  },
+  {
+    "id": "logic-81-2",
+    "expression": "(resource.schema_name == \"y\") && ((false) || (false))"
+  },
+  {
+    "id": "logic-81-3",
+    "expression": "(resource.schema_name == \"y\") || ((false) && (false))"
+  },
+  {
+    "id": "logic-82-0",
+    "expression": "((resource.schema_name == \"y\") && (false)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-82-1",
+    "expression": "((resource.schema_name == \"y\") || (false)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-82-2",
+    "expression": "(resource.schema_name == \"y\") && ((false) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-82-3",
+    "expression": "(resource.schema_name == \"y\") || ((false) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-83-0",
+    "expression": "((resource.schema_name == \"y\") && (false)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-83-1",
+    "expression": "((resource.schema_name == \"y\") || (false)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-83-2",
+    "expression": "(resource.schema_name == \"y\") && ((false) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-83-3",
+    "expression": "(resource.schema_name == \"y\") || ((false) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-84-0",
+    "expression": "((resource.schema_name == \"y\") && (false)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-84-1",
+    "expression": "((resource.schema_name == \"y\") || (false)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-84-2",
+    "expression": "(resource.schema_name == \"y\") && ((false) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-84-3",
+    "expression": "(resource.schema_name == \"y\") || ((false) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-85-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.database == \"x\")) || (true)"
+  },
+  {
+    "id": "logic-85-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.database == \"x\")) && (true)"
+  },
+  {
+    "id": "logic-85-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.database == \"x\") || (true))"
+  },
+  {
+    "id": "logic-85-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.database == \"x\") && (true))"
+  },
+  {
+    "id": "logic-86-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.database == \"x\")) || (false)"
+  },
+  {
+    "id": "logic-86-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.database == \"x\")) && (false)"
+  },
+  {
+    "id": "logic-86-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.database == \"x\") || (false))"
+  },
+  {
+    "id": "logic-86-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.database == \"x\") && (false))"
+  },
+  {
+    "id": "logic-87-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.database == \"x\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-87-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.database == \"x\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-87-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.database == \"x\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-87-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.database == \"x\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-88-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.database == \"x\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-88-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.database == \"x\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-88-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.database == \"x\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-88-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.database == \"x\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-89-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.database == \"x\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-89-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.database == \"x\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-89-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.database == \"x\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-89-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.database == \"x\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-90-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.schema_name == \"y\")) || (true)"
+  },
+  {
+    "id": "logic-90-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.schema_name == \"y\")) && (true)"
+  },
+  {
+    "id": "logic-90-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.schema_name == \"y\") || (true))"
+  },
+  {
+    "id": "logic-90-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.schema_name == \"y\") && (true))"
+  },
+  {
+    "id": "logic-91-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.schema_name == \"y\")) || (false)"
+  },
+  {
+    "id": "logic-91-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.schema_name == \"y\")) && (false)"
+  },
+  {
+    "id": "logic-91-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.schema_name == \"y\") || (false))"
+  },
+  {
+    "id": "logic-91-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.schema_name == \"y\") && (false))"
+  },
+  {
+    "id": "logic-92-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.schema_name == \"y\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-92-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.schema_name == \"y\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-92-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.schema_name == \"y\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-92-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.schema_name == \"y\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-93-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.schema_name == \"y\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-93-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.schema_name == \"y\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-93-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.schema_name == \"y\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-93-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.schema_name == \"y\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-94-0",
+    "expression": "((resource.schema_name == \"y\") && (resource.schema_name == \"y\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-94-1",
+    "expression": "((resource.schema_name == \"y\") || (resource.schema_name == \"y\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-94-2",
+    "expression": "(resource.schema_name == \"y\") && ((resource.schema_name == \"y\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-94-3",
+    "expression": "(resource.schema_name == \"y\") || ((resource.schema_name == \"y\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-95-0",
+    "expression": "((resource.schema_name == \"y\") && (1 / 0 == 0)) || (true)"
+  },
+  {
+    "id": "logic-95-1",
+    "expression": "((resource.schema_name == \"y\") || (1 / 0 == 0)) && (true)"
+  },
+  {
+    "id": "logic-95-2",
+    "expression": "(resource.schema_name == \"y\") && ((1 / 0 == 0) || (true))"
+  },
+  {
+    "id": "logic-95-3",
+    "expression": "(resource.schema_name == \"y\") || ((1 / 0 == 0) && (true))"
+  },
+  {
+    "id": "logic-96-0",
+    "expression": "((resource.schema_name == \"y\") && (1 / 0 == 0)) || (false)"
+  },
+  {
+    "id": "logic-96-1",
+    "expression": "((resource.schema_name == \"y\") || (1 / 0 == 0)) && (false)"
+  },
+  {
+    "id": "logic-96-2",
+    "expression": "(resource.schema_name == \"y\") && ((1 / 0 == 0) || (false))"
+  },
+  {
+    "id": "logic-96-3",
+    "expression": "(resource.schema_name == \"y\") || ((1 / 0 == 0) && (false))"
+  },
+  {
+    "id": "logic-97-0",
+    "expression": "((resource.schema_name == \"y\") && (1 / 0 == 0)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-97-1",
+    "expression": "((resource.schema_name == \"y\") || (1 / 0 == 0)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-97-2",
+    "expression": "(resource.schema_name == \"y\") && ((1 / 0 == 0) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-97-3",
+    "expression": "(resource.schema_name == \"y\") || ((1 / 0 == 0) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-98-0",
+    "expression": "((resource.schema_name == \"y\") && (1 / 0 == 0)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-98-1",
+    "expression": "((resource.schema_name == \"y\") || (1 / 0 == 0)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-98-2",
+    "expression": "(resource.schema_name == \"y\") && ((1 / 0 == 0) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-98-3",
+    "expression": "(resource.schema_name == \"y\") || ((1 / 0 == 0) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-99-0",
+    "expression": "((resource.schema_name == \"y\") && (1 / 0 == 0)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-99-1",
+    "expression": "((resource.schema_name == \"y\") || (1 / 0 == 0)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-99-2",
+    "expression": "(resource.schema_name == \"y\") && ((1 / 0 == 0) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-99-3",
+    "expression": "(resource.schema_name == \"y\") || ((1 / 0 == 0) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-100-0",
+    "expression": "((1 / 0 == 0) && (true)) || (true)"
+  },
+  {
+    "id": "logic-100-1",
+    "expression": "((1 / 0 == 0) || (true)) && (true)"
+  },
+  {
+    "id": "logic-100-2",
+    "expression": "(1 / 0 == 0) && ((true) || (true))"
+  },
+  {
+    "id": "logic-100-3",
+    "expression": "(1 / 0 == 0) || ((true) && (true))"
+  },
+  {
+    "id": "logic-101-0",
+    "expression": "((1 / 0 == 0) && (true)) || (false)"
+  },
+  {
+    "id": "logic-101-1",
+    "expression": "((1 / 0 == 0) || (true)) && (false)"
+  },
+  {
+    "id": "logic-101-2",
+    "expression": "(1 / 0 == 0) && ((true) || (false))"
+  },
+  {
+    "id": "logic-101-3",
+    "expression": "(1 / 0 == 0) || ((true) && (false))"
+  },
+  {
+    "id": "logic-102-0",
+    "expression": "((1 / 0 == 0) && (true)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-102-1",
+    "expression": "((1 / 0 == 0) || (true)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-102-2",
+    "expression": "(1 / 0 == 0) && ((true) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-102-3",
+    "expression": "(1 / 0 == 0) || ((true) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-103-0",
+    "expression": "((1 / 0 == 0) && (true)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-103-1",
+    "expression": "((1 / 0 == 0) || (true)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-103-2",
+    "expression": "(1 / 0 == 0) && ((true) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-103-3",
+    "expression": "(1 / 0 == 0) || ((true) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-104-0",
+    "expression": "((1 / 0 == 0) && (true)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-104-1",
+    "expression": "((1 / 0 == 0) || (true)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-104-2",
+    "expression": "(1 / 0 == 0) && ((true) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-104-3",
+    "expression": "(1 / 0 == 0) || ((true) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-105-0",
+    "expression": "((1 / 0 == 0) && (false)) || (true)"
+  },
+  {
+    "id": "logic-105-1",
+    "expression": "((1 / 0 == 0) || (false)) && (true)"
+  },
+  {
+    "id": "logic-105-2",
+    "expression": "(1 / 0 == 0) && ((false) || (true))"
+  },
+  {
+    "id": "logic-105-3",
+    "expression": "(1 / 0 == 0) || ((false) && (true))"
+  },
+  {
+    "id": "logic-106-0",
+    "expression": "((1 / 0 == 0) && (false)) || (false)"
+  },
+  {
+    "id": "logic-106-1",
+    "expression": "((1 / 0 == 0) || (false)) && (false)"
+  },
+  {
+    "id": "logic-106-2",
+    "expression": "(1 / 0 == 0) && ((false) || (false))"
+  },
+  {
+    "id": "logic-106-3",
+    "expression": "(1 / 0 == 0) || ((false) && (false))"
+  },
+  {
+    "id": "logic-107-0",
+    "expression": "((1 / 0 == 0) && (false)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-107-1",
+    "expression": "((1 / 0 == 0) || (false)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-107-2",
+    "expression": "(1 / 0 == 0) && ((false) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-107-3",
+    "expression": "(1 / 0 == 0) || ((false) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-108-0",
+    "expression": "((1 / 0 == 0) && (false)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-108-1",
+    "expression": "((1 / 0 == 0) || (false)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-108-2",
+    "expression": "(1 / 0 == 0) && ((false) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-108-3",
+    "expression": "(1 / 0 == 0) || ((false) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-109-0",
+    "expression": "((1 / 0 == 0) && (false)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-109-1",
+    "expression": "((1 / 0 == 0) || (false)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-109-2",
+    "expression": "(1 / 0 == 0) && ((false) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-109-3",
+    "expression": "(1 / 0 == 0) || ((false) && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-110-0",
+    "expression": "((1 / 0 == 0) && (resource.database == \"x\")) || (true)"
+  },
+  {
+    "id": "logic-110-1",
+    "expression": "((1 / 0 == 0) || (resource.database == \"x\")) && (true)"
+  },
+  {
+    "id": "logic-110-2",
+    "expression": "(1 / 0 == 0) && ((resource.database == \"x\") || (true))"
+  },
+  {
+    "id": "logic-110-3",
+    "expression": "(1 / 0 == 0) || ((resource.database == \"x\") && (true))"
+  },
+  {
+    "id": "logic-111-0",
+    "expression": "((1 / 0 == 0) && (resource.database == \"x\")) || (false)"
+  },
+  {
+    "id": "logic-111-1",
+    "expression": "((1 / 0 == 0) || (resource.database == \"x\")) && (false)"
+  },
+  {
+    "id": "logic-111-2",
+    "expression": "(1 / 0 == 0) && ((resource.database == \"x\") || (false))"
+  },
+  {
+    "id": "logic-111-3",
+    "expression": "(1 / 0 == 0) || ((resource.database == \"x\") && (false))"
+  },
+  {
+    "id": "logic-112-0",
+    "expression": "((1 / 0 == 0) && (resource.database == \"x\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-112-1",
+    "expression": "((1 / 0 == 0) || (resource.database == \"x\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-112-2",
+    "expression": "(1 / 0 == 0) && ((resource.database == \"x\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-112-3",
+    "expression": "(1 / 0 == 0) || ((resource.database == \"x\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-113-0",
+    "expression": "((1 / 0 == 0) && (resource.database == \"x\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-113-1",
+    "expression": "((1 / 0 == 0) || (resource.database == \"x\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-113-2",
+    "expression": "(1 / 0 == 0) && ((resource.database == \"x\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-113-3",
+    "expression": "(1 / 0 == 0) || ((resource.database == \"x\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-114-0",
+    "expression": "((1 / 0 == 0) && (resource.database == \"x\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-114-1",
+    "expression": "((1 / 0 == 0) || (resource.database == \"x\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-114-2",
+    "expression": "(1 / 0 == 0) && ((resource.database == \"x\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-114-3",
+    "expression": "(1 / 0 == 0) || ((resource.database == \"x\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-115-0",
+    "expression": "((1 / 0 == 0) && (resource.schema_name == \"y\")) || (true)"
+  },
+  {
+    "id": "logic-115-1",
+    "expression": "((1 / 0 == 0) || (resource.schema_name == \"y\")) && (true)"
+  },
+  {
+    "id": "logic-115-2",
+    "expression": "(1 / 0 == 0) && ((resource.schema_name == \"y\") || (true))"
+  },
+  {
+    "id": "logic-115-3",
+    "expression": "(1 / 0 == 0) || ((resource.schema_name == \"y\") && (true))"
+  },
+  {
+    "id": "logic-116-0",
+    "expression": "((1 / 0 == 0) && (resource.schema_name == \"y\")) || (false)"
+  },
+  {
+    "id": "logic-116-1",
+    "expression": "((1 / 0 == 0) || (resource.schema_name == \"y\")) && (false)"
+  },
+  {
+    "id": "logic-116-2",
+    "expression": "(1 / 0 == 0) && ((resource.schema_name == \"y\") || (false))"
+  },
+  {
+    "id": "logic-116-3",
+    "expression": "(1 / 0 == 0) || ((resource.schema_name == \"y\") && (false))"
+  },
+  {
+    "id": "logic-117-0",
+    "expression": "((1 / 0 == 0) && (resource.schema_name == \"y\")) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-117-1",
+    "expression": "((1 / 0 == 0) || (resource.schema_name == \"y\")) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-117-2",
+    "expression": "(1 / 0 == 0) && ((resource.schema_name == \"y\") || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-117-3",
+    "expression": "(1 / 0 == 0) || ((resource.schema_name == \"y\") && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-118-0",
+    "expression": "((1 / 0 == 0) && (resource.schema_name == \"y\")) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-118-1",
+    "expression": "((1 / 0 == 0) || (resource.schema_name == \"y\")) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-118-2",
+    "expression": "(1 / 0 == 0) && ((resource.schema_name == \"y\") || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-118-3",
+    "expression": "(1 / 0 == 0) || ((resource.schema_name == \"y\") && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-119-0",
+    "expression": "((1 / 0 == 0) && (resource.schema_name == \"y\")) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-119-1",
+    "expression": "((1 / 0 == 0) || (resource.schema_name == \"y\")) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-119-2",
+    "expression": "(1 / 0 == 0) && ((resource.schema_name == \"y\") || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-119-3",
+    "expression": "(1 / 0 == 0) || ((resource.schema_name == \"y\") && (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-120-0",
+    "expression": "((1 / 0 == 0) && (1 / 0 == 0)) || (true)"
+  },
+  {
+    "id": "logic-120-1",
+    "expression": "((1 / 0 == 0) || (1 / 0 == 0)) && (true)"
+  },
+  {
+    "id": "logic-120-2",
+    "expression": "(1 / 0 == 0) && ((1 / 0 == 0) || (true))"
+  },
+  {
+    "id": "logic-120-3",
+    "expression": "(1 / 0 == 0) || ((1 / 0 == 0) && (true))"
+  },
+  {
+    "id": "logic-121-0",
+    "expression": "((1 / 0 == 0) && (1 / 0 == 0)) || (false)"
+  },
+  {
+    "id": "logic-121-1",
+    "expression": "((1 / 0 == 0) || (1 / 0 == 0)) && (false)"
+  },
+  {
+    "id": "logic-121-2",
+    "expression": "(1 / 0 == 0) && ((1 / 0 == 0) || (false))"
+  },
+  {
+    "id": "logic-121-3",
+    "expression": "(1 / 0 == 0) || ((1 / 0 == 0) && (false))"
+  },
+  {
+    "id": "logic-122-0",
+    "expression": "((1 / 0 == 0) && (1 / 0 == 0)) || (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-122-1",
+    "expression": "((1 / 0 == 0) || (1 / 0 == 0)) && (resource.database == \"x\")"
+  },
+  {
+    "id": "logic-122-2",
+    "expression": "(1 / 0 == 0) && ((1 / 0 == 0) || (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-122-3",
+    "expression": "(1 / 0 == 0) || ((1 / 0 == 0) && (resource.database == \"x\"))"
+  },
+  {
+    "id": "logic-123-0",
+    "expression": "((1 / 0 == 0) && (1 / 0 == 0)) || (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-123-1",
+    "expression": "((1 / 0 == 0) || (1 / 0 == 0)) && (resource.schema_name == \"y\")"
+  },
+  {
+    "id": "logic-123-2",
+    "expression": "(1 / 0 == 0) && ((1 / 0 == 0) || (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-123-3",
+    "expression": "(1 / 0 == 0) || ((1 / 0 == 0) && (resource.schema_name == \"y\"))"
+  },
+  {
+    "id": "logic-124-0",
+    "expression": "((1 / 0 == 0) && (1 / 0 == 0)) || (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-124-1",
+    "expression": "((1 / 0 == 0) || (1 / 0 == 0)) && (1 / 0 == 0)"
+  },
+  {
+    "id": "logic-124-2",
+    "expression": "(1 / 0 == 0) && ((1 / 0 == 0) || (1 / 0 == 0))"
+  },
+  {
+    "id": "logic-124-3",
+    "expression": "(1 / 0 == 0) || ((1 / 0 == 0) && (1 / 0 == 0))"
+  },
+  {
+    "id": "boundary-0",
+    "expression": "[resource.database] == [\"x\"]"
+  },
+  {
+    "id": "boundary-1",
+    "expression": "[resource.database,string(1/0)]"
+  },
+  {
+    "id": "boundary-2",
+    "expression": "[string(1/0),resource.database]"
+  },
+  {
+    "id": "boundary-3",
+    "expression": "{resource.database:1}"
+  },
+  {
+    "id": "boundary-4",
+    "expression": "{resource.database:1,\"x\":1/0}"
+  },
+  {
+    "id": "boundary-5",
+    "expression": "{\"x\":resource.database}.size()==1"
+  },
+  {
+    "id": "boundary-6",
+    "expression": "(resource.database == \"x\" ? 1/0 : 1) == 1"
+  },
+  {
+    "id": "boundary-7",
+    "expression": "[1,2].filter(x,resource.database==\"x\").size()==1"
+  },
+  {
+    "id": "boundary-8",
+    "expression": "[1,2].map(x,resource.database)==[\"x\",\"x\"]"
+  },
+  {
+    "id": "boundary-9",
+    "expression": "[1,2].exists_one(x,resource.database==\"x\")"
+  },
+  {
+    "id": "boundary-10",
+    "expression": "[1,2].all(x,resource.database==\"x\" || x==2)"
+  },
+  {
+    "id": "boundary-11",
+    "expression": "int(resource.database) + 1/0 == 0"
+  },
+  {
+    "id": "boundary-12",
+    "expression": "resource.database.contains(string(1/0))"
+  },
+  {
+    "id": "boundary-13",
+    "expression": "string(request.time + duration(\"4320h\")).endsWith(\"-04:00\")"
+  },
+  {
+    "id": "boundary-14",
+    "expression": "string(timestamp(\"2024-01-01T00:00:00Z\") + duration(\"4320h\")).endsWith(\"Z\")"
+  },
+  {
+    "id": "boundary-15",
+    "expression": "string(timestamp(\"2024-01-01T00:00:00+00:00\") + duration(\"4320h\")).endsWith(\"+01:00\")"
+  },
+  {
+    "id": "boundary-16",
+    "expression": "request.time.getHours() == 22"
+  },
+  {
+    "id": "boundary-17",
+    "expression": "request.time.getDate() == 14"
+  },
+  {
+    "id": "boundary-18",
+    "expression": "request.time.getDayOfWeek() == 2"
+  },
+  {
+    "id": "boundary-19",
+    "expression": "timestamp(\"2023-11-14T22:13:20.123456789Z\") == request.time"
+  },
+  {
+    "id": "boundary-20",
+    "expression": "string(timestamp(\"2024-01-01T00:00:00.100000001+07:00\")) == \"2024-01-01T00:00:00.100000001+07:00\""
+  },
+  {
+    "id": "boundary-21",
+    "expression": "duration(\"315576000000s\")"
+  },
+  {
+    "id": "boundary-22",
+    "expression": "duration(\"9223372036.854775807s\")"
+  },
+  {
+    "id": "boundary-23",
+    "expression": "duration(\"-9223372036.854775808s\")"
+  },
+  {
+    "id": "boundary-24",
+    "expression": "duration(\"9223372036.854775808s\")"
+  },
+  {
+    "id": "boundary-25",
+    "expression": "duration(\"0\")"
+  },
+  {
+    "id": "boundary-26",
+    "expression": "duration(\"+1s\")"
+  },
+  {
+    "id": "boundary-27",
+    "expression": "duration(\"1\u03bcs\")"
+  },
+  {
+    "id": "boundary-28",
+    "expression": "duration(\"1\u00b5s\")"
+  },
+  {
+    "id": "boundary-29",
+    "expression": "int(duration(\"1s\")) == 1000000000"
+  },
+  {
+    "id": "boundary-30",
+    "expression": "string(duration(\"1.000000001s\")) == \"1.000000001s\""
+  },
+  {
+    "id": "boundary-31",
+    "expression": "duration(\"9223372036s\") + duration(\"1s\")"
+  },
+  {
+    "id": "boundary-32",
+    "expression": "duration(\"-9223372036s\") - duration(\"1s\")"
+  },
+  {
+    "id": "boundary-33",
+    "expression": "timestamp(\"0001-01-01T00:00:00Z\") - timestamp(\"9999-12-31T23:59:59Z\")"
+  },
+  {
+    "id": "boundary-34",
+    "expression": "duration(\"1h\").getHours() == 1"
+  },
+  {
+    "id": "boundary-35",
+    "expression": "timestamp(0).getHours() == 0"
+  },
+  {
+    "id": "boundary-36",
+    "expression": "string(timestamp(0)).endsWith(\"Z\")"
+  },
+  {
+    "id": "boundary-37",
+    "expression": "timestamp(\"2024-01-01T00:00:00Z\").getHours()==0"
+  },
+  {
+    "id": "boundary-38",
+    "expression": "int(1.0) == 1"
+  },
+  {
+    "id": "boundary-39",
+    "expression": "int(-9223372036854775808.0) == -9223372036854775808"
+  },
+  {
+    "id": "boundary-40",
+    "expression": "double(\"+Inf\") > 0.0"
+  },
+  {
+    "id": "boundary-41",
+    "expression": "\"abc\"[-1] == \"c\""
+  },
+  {
+    "id": "boundary-42",
+    "expression": "b\"abc\"[0] == 97"
+  },
+  {
+    "id": "boundary-43",
+    "expression": "\"abc\" + 1"
+  },
+  {
+    "id": "boundary-44",
+    "expression": "{\"x\":1} + {\"y\":2}"
+  },
+  {
+    "id": "boundary-45",
+    "expression": "resource.database + string(1/0)"
+  },
+  {
+    "id": "boundary-46",
+    "expression": "false && (resource.database + string(1/0) == \"x\")"
+  },
+  {
+    "id": "precision-dynamic-0",
+    "expression": "int(duration(\"9223372036.854775807s\")) == 9223372036854775807"
+  },
+  {
+    "id": "precision-dynamic-1",
+    "expression": "int(duration(\"-9223372036.854775808s\")) == -9223372036854775808"
+  },
+  {
+    "id": "precision-dynamic-2",
+    "expression": "string(duration(\"9223372036.854775807s\")) == \"9223372036.854776s\""
+  },
+  {
+    "id": "precision-dynamic-3",
+    "expression": "duration(\"10000000000s\")"
+  },
+  {
+    "id": "precision-dynamic-4",
+    "expression": "duration(\"999999999999999999999999999999999999999999999s\")"
+  },
+  {
+    "id": "precision-dynamic-5",
+    "expression": "dyn(\"abc\")[-1] == \"c\""
+  },
+  {
+    "id": "precision-dynamic-6",
+    "expression": "dyn(b\"abc\")[0] == 97"
+  },
+  {
+    "id": "precision-dynamic-7",
+    "expression": "dyn({\"a\":1}) + {\"b\":2}"
+  }
+]
