@@ -663,3 +663,11 @@ evaluating binding conditions or expanding groups. A group-only member can
 therefore be absent from a direct lookup. Self-hosted lookup includes
 principals that have yet to receive a workspace binding. Keep this distinction
 in the read query and retain caller authorization on both deployments.
+
+### Account listing
+
+Keep the account CEL translator separate from the project translator.
+Share the bounded parser, literal types and LIKE escaping. Only fixed
+column names and generated parameter positions enter the SQL. Preserve
+the pinned Go store's project scope even inside an OR expression.
+Order by creation time and principal ID to break ties after bulk imports.

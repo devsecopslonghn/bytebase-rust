@@ -283,3 +283,10 @@ validate end-user addresses before a set-based principal lookup. A single
 workspace group query supplies the requested users. The response follows
 the original request order and preserves repeated names. The shared Login
 projection omits the last-workspace hint and emits only the MFA enabled flag.
+
+ListUsers checks workspace list permission before parsing pagination and CEL.
+Project filters require a second permission check against workspace and
+project grants. The SQL membership predicate uses direct users and allUsers
+from the selected project's policy and workspace policy, excluding workspace
+roles in both. A single EXISTS check avoids duplicates before pagination.
+List and batch reads share the public user projection and group lookup.

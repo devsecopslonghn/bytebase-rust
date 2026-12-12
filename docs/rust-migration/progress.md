@@ -1054,3 +1054,11 @@ GetUser and BatchGetUsers cover three of sixteen UserService methods.
 Release comparisons passed 72 read cases, 24 Connect-Web calls and the
 Login and SwitchWorkspace regressions. Continue ListUsers pagination,
 CEL filters, project access checks and workspace membership visibility.
+
+### User listing
+
+The user lookup milestone is on the PR at a1630f9. ListUsers brings coverage
+to four of sixteen UserService RPCs. All 94 paired cases and 24 Connect-Web
+calls passed. Continue self-hosted delete and restore, SaaS restrictions,
+admin and seat guards, audit redaction and the remaining account methods.
+End-to-end browser validation, engines, metadata migration and jobs remain open.

@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/users", any(list_users))
         .route("/v1/users/{email}", any(get_user))
         .route("/v1/users:batchGet", any(batch_users))
         .route("/v1/roles", any(roles))
@@ -286,7 +287,10 @@ async fn render(service: AuthService, headers: &HeaderMap, name: &str) -> Respon
     }
 }
 
-fn project_query(query: &str) -> Result<super::wire::bytebase::v1::ListProjectsRequest, String> {
+fn list_query(
+    query: &str,
+    allow_order: bool,
+) -> Result<super::wire::bytebase::v1::ListProjectsRequest, String> {
     validate_query(query)?;
     let mut req = super::wire::bytebase::v1::ListProjectsRequest::default();
     let mut fields = std::collections::BTreeMap::<_, Vec<_>>::new();
@@ -299,7 +303,7 @@ fn project_query(query: &str) -> Result<super::wire::bytebase::v1::ListProjectsR
             "pageToken" | "page_token" => "page_token",
             "showDeleted" | "show_deleted" => "show_deleted",
             "filter" => "filter",
-            "orderBy" | "order_by" => "order_by",
+            "orderBy" | "order_by" if allow_order => "order_by",
             _ => continue,
         };
         if values.len() > 1 {
@@ -380,7 +384,7 @@ async fn projects(State(service): State<AuthService>, request: Request) -> Respo
     if method != Method::GET {
         return method_error(method, uri);
     }
-    match project_query(uri.query().unwrap_or_default()) {
+    match list_query(uri.query().unwrap_or_default(), true) {
         Ok(req) => gateway_response(
             service
                 .list_projects(RequestContext::new(headers), req)
@@ -1003,4 +1007,32 @@ async fn batch_users(
         ..Default::default()
     };
     gateway_response(service.batch_users(RequestContext::new(headers), req).await)
+}
+
+async fn list_users(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    match list_query(uri.query().unwrap_or_default(), false) {
+        Ok(q) => gateway_response(
+            service
+                .list_users(
+                    RequestContext::new(headers),
+                    super::wire::bytebase::v1::ListUsersRequest {
+                        page_size: q.page_size,
+                        page_token: q.page_token,
+                        filter: q.filter,
+                        show_deleted: q.show_deleted,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Err(message) => gateway_error(ConnectError::invalid_argument(message)),
+    }
 }

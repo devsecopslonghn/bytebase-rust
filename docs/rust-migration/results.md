@@ -1289,3 +1289,18 @@ The shared Login projection passed 79 Connect and 31 REST Login cases,
 locked Clippy with warnings denied, 388 tests (five ignored), descriptor
 regeneration and the release build passed. See benchmarks/results/m2-user-read-*.log.
 GitHub Actions run 48961660653 passed on c1472db.
+
+### ListUsers
+
+Paired release tests against 746a8d401e9ecce10deec8e0069efe67660cef11
+passed 94 comparisons and 24 Connect-Web calls across both deployment modes.
+Cases include ties on creation time, snake-case REST query parameters,
+resuming with a different size, escaped LIKE literals, invalid token
+byte offsets, project grants, a missing project and denied access.
+Read calls left audit logs empty. See benchmarks/results/user-list-cases.json.
+Locked workspace tests passed 389 with five ignored. Formatting, Clippy,
+descriptor regeneration and release builds passed. See
+benchmarks/results/m2-user-list-*.log. The three earlier reads passed
+72 comparisons and 24 Connect-Web calls again.
+The project regression passed 48 list, 38 access, 21 search and 26 get
+cases plus 16 Connect-Web calls with the two previously reviewed role differences.

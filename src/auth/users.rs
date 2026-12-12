@@ -5,13 +5,17 @@ use super::{
     principal::{Principal, PrincipalKind},
     service::AuthService,
     session_policy::SessionPolicy,
-    wire::bytebase::v1::{BatchGetUsersRequest, BatchGetUsersResponse, GetUserRequest, User},
+    wire::bytebase::v1::{
+        BatchGetUsersRequest, BatchGetUsersResponse, GetUserRequest, ListUsersRequest,
+        ListUsersResponse, User,
+    },
 };
 use crate::store::{metadata_json, request::RequestDb};
 use buffa_types::google::protobuf::Empty;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use std::collections::{HashMap, HashSet};
 
+pub(super) const LIST: &str = "/bytebase.v1.UserService/ListUsers";
 pub(super) const GET: &str = "/bytebase.v1.UserService/GetUser";
 pub(super) const CURRENT: &str = "/bytebase.v1.UserService/GetCurrentUser";
 pub(super) const BATCH: &str = "/bytebase.v1.UserService/BatchGetUsers";
@@ -91,6 +95,107 @@ impl AuthService {
         }))
     }
 
+    pub(super) async fn list_users(
+        &self,
+        ctx: RequestContext,
+        req: ListUsersRequest,
+    ) -> ServiceResult<ListUsersResponse> {
+        use crate::store::{account_filter::AccountFilter, pagination::Page};
+        let access = self
+            .authorize_projects(&ctx, LIST, "bb.users.list", &[])
+            .await?;
+        let ws = &access.claims.workspace_id;
+        let page = Page::parse(req.page_size, &req.page_token, 1000)
+            .map_err(ConnectError::invalid_argument)?;
+        let mut filter = tokio::task::spawn_blocking(move || AccountFilter::parse(&req.filter))
+            .await
+            .map_err(|_| ConnectError::internal("failed to parse filter"))?
+            .map_err(ConnectError::invalid_argument)?;
+        let mut sql = format!(
+            "SELECT id,email,name,phone,deleted,profile::text,mfa_config::text,created_at FROM principal p WHERE ({})",
+            filter.predicate
+        );
+        if !req.show_deleted {
+            sql.push_str(" AND NOT deleted");
+        }
+        if self.saas || filter.project.is_some() {
+            let workspace = filter.bind(ws.clone());
+            let scope = if let Some(id) = filter.project.take() {
+                let resolver = super::principal::PrincipalResolver::new(self.pool.clone());
+                let resource = format!("projects/{id}");
+                let permission = "bb.projects.get";
+                let failed = |_| ConnectError::internal("failed to check user permission");
+                if !resolver
+                    .check_workspace_permission(ws, &access.user, self.saas, permission)
+                    .await
+                    .map_err(failed)?
+                {
+                    let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+                    let projects =
+                        crate::store::projects::ProjectQuery::by_ids(ws, vec![id.clone()])
+                            .execute(&db)
+                            .await
+                            .map_err(|_| ConnectError::internal("failed to check user permission"))?
+                            .projects;
+                    if projects.is_empty() {
+                        return Err(ConnectError::internal("failed to check user permission"));
+                    }
+                    if !resolver
+                        .project_grants(ws, &access.user, permission, &projects)
+                        .await
+                        .map_err(failed)?
+                        .contains(&id)
+                    {
+                        return Err(ConnectError::permission_denied(
+                            "user does not have permission \"bb.projects.get\"",
+                        ));
+                    }
+                }
+                let project = filter.bind(resource);
+                format!(
+                    "(pol.resource_type='WORKSPACE' OR (pol.resource_type='PROJECT' AND pol.resource={project})) AND binding->>'role' NOT LIKE 'roles/workspace%'"
+                )
+            } else {
+                "pol.resource_type='WORKSPACE'".into()
+            };
+            sql.push_str(&format!(
+                " AND EXISTS (SELECT 1 FROM policy pol,
+                jsonb_array_elements(pol.payload->'bindings') binding,
+                jsonb_array_elements_text(binding->'members') member
+                WHERE pol.workspace={workspace} AND pol.type='IAM' AND {scope}
+                AND (member='users/'||p.email OR member='allUsers'))"
+            ));
+        }
+        let limit = filter.bind(i64::from(page.limit) + 1);
+        let offset = filter.bind(i64::from(page.offset));
+        sql.push_str(&format!(
+            " ORDER BY created_at,id LIMIT {limit} OFFSET {offset}"
+        ));
+        let rows = RequestDb::new(self.pool.clone(), ctx.deadline())
+            .query(sql, filter.args)
+            .await
+            .map_err(|e| ConnectError::internal(format!("failed to list user: {e}")))?;
+        let mut entries = rows
+            .iter()
+            .map(principal)
+            .collect::<Result<Vec<_>, _>>()
+            .map_err(|e| ConnectError::internal(format!("failed to list user: {e}")))?;
+        let next_page_token = if entries.len() > page.limit as usize {
+            entries.pop();
+            page.next_token()
+        } else {
+            String::new()
+        };
+        let users = self
+            .render_users(&ctx, ws, entries.iter().collect())
+            .await?;
+        Ok(Response::new(ListUsersResponse {
+            users,
+            next_page_token,
+            ..Default::default()
+        }))
+    }
+
     async fn users_by_name(
         &self,
         ctx: RequestContext,
@@ -140,17 +245,7 @@ impl AuthService {
                 .map_err(|e| ConnectError::internal(format!("failed to {action}: {e}")))?;
             found.insert(user.email.clone(), user);
         }
-        let requested: HashSet<_> = found.keys().map(String::as_str).collect();
-        let groups = if requested.is_empty() {
-            HashMap::new()
-        } else {
-            SessionPolicy::new(self.pool.clone(), self.license.clone())
-                .with_deadline(ctx.deadline())
-                .user_groups(&ws, &requested)
-                .await
-                .map_err(conversion)?
-        };
-        names
+        let entries = names
             .iter()
             .zip(emails)
             .map(|(name, key)| {
@@ -162,10 +257,38 @@ impl AuthService {
                     };
                     ConnectError::not_found(format!("user {missing:?} not found"))
                 })?;
+                Ok(user)
+            })
+            .collect::<Result<Vec<_>, ConnectError>>()?;
+        self.render_users(&ctx, &ws, entries).await
+    }
+
+    async fn render_users(
+        &self,
+        ctx: &RequestContext,
+        ws: &str,
+        entries: Vec<&Principal>,
+    ) -> Result<Vec<User>, ConnectError> {
+        let requested: HashSet<_> = entries.iter().map(|user| user.email.as_str()).collect();
+        let groups = if requested.is_empty() {
+            HashMap::new()
+        } else {
+            SessionPolicy::new(self.pool.clone(), self.license.clone())
+                .with_deadline(ctx.deadline())
+                .user_groups(ws, &requested)
+                .await
+                .map_err(conversion)?
+        };
+        entries
+            .into_iter()
+            .map(|user| {
                 let value = SessionPolicy::public_user(
                     user,
-                    &ws,
-                    groups.get(&key).map(Vec::as_slice).unwrap_or_default(),
+                    ws,
+                    groups
+                        .get(&user.email)
+                        .map(Vec::as_slice)
+                        .unwrap_or_default(),
                 )
                 .map_err(conversion)?;
                 serde_json::from_value(value).map_err(conversion)

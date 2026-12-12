@@ -1,0 +1,711 @@
+{
+  "summary": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 94,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "deleted caller",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "denied before parsing",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "REST denied",
+      "rest": true,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "default",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "REST default",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "first",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "resume",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token '?'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token 'AAAAAA'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token 'AA='",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token 'AA=A'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token 'AA==\\r\\nA'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad token 'A\\n?'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "REST invalid size",
+      "rest": true,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "negative size",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "cap",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name == \"Synthetic A\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "email == \"a@example.com\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name.contains(\"SYN\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "email.contains(\"EXAMPLE\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name.contains(\"%_\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"ACTIVE\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"STATE_ACTIVE\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"STATE_UNSPECIFIED\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"DELETED\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"STATE_DELETED\" || (email.contains(\"a@\") && name.contains(\"A\"))",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "project == \"projects/none\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "true",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "(",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == 3",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name != \"bar\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name.contains(1)",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "project == \"foo\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "name in [\"a\"]",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "email.startsWith(\"a\")",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state == \"UNKNOWN\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "id == \"123\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "state.contains(\"A\")",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "project",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "project and name",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "project role",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "missing project",
+      "rest": false,
+      "status": 500
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "missing project grant",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "group",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListUsers",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "deleted caller",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "denied before parsing",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "REST denied",
+      "rest": true,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "default",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "REST default",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "first",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "resume",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token '?'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token 'AAAAAA'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token 'AA='",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token 'AA=A'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token 'AA==\\r\\nA'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad token 'A\\n?'",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "REST invalid size",
+      "rest": true,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "negative size",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "cap",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name == \"Synthetic A\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "email == \"a@example.com\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name.contains(\"SYN\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "email.contains(\"EXAMPLE\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name.contains(\"%_\")",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"ACTIVE\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"STATE_ACTIVE\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"STATE_UNSPECIFIED\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"DELETED\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"STATE_DELETED\" || (email.contains(\"a@\") && name.contains(\"A\"))",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "project == \"projects/none\"",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "true",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "(",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == 3",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name != \"bar\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name.contains(1)",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "project == \"foo\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "name in [\"a\"]",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "email.startsWith(\"a\")",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state == \"UNKNOWN\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "id == \"123\"",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "state.contains(\"A\")",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "project",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "project and name",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "project role",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "missing project",
+      "rest": false,
+      "status": 500
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "missing project grant",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "group",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListUsers",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

@@ -1041,6 +1041,7 @@
       "source_paths": [
         "proto/v1/v1/user_service.proto",
         "backend/api/v1/user_service.go",
+        "backend/store/account_filter.go",
         "backend/store/principal.go",
         "backend/common/resource_name.go",
         "frontend/src/stores/app/user.ts"
@@ -1067,7 +1068,7 @@
       "contracts": [
         "GetCurrentUser returns the authenticated caller and hides invalid credential details. GetUser and BatchGetUsers require bb.users.get and validate end user addresses.",
         "SaaS direct reads use explicit users or allUsers in workspace IAM. Batch preserves order and duplicates and fails at the first missing user.",
-        "List, account mutations and MFA management remain open."
+        "ListUsers checks bb.users.list, scopes SaaS reads to workspace IAM and requires bb.projects.get for project filters. Order by created_at and id before offset pagination. Account mutations and MFA management remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1075,6 +1076,8 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/store/account_filter.rs",
+        "src/store/filter.rs",
         "src/auth/users.rs",
         "src/auth/login_session.rs",
         "src/auth/principal.rs",
@@ -1084,7 +1087,10 @@
       "checks": [
         "benchmarks/verify_user_read.py",
         "benchmarks/connect-web-client/user-read.mjs",
-        "benchmarks/results/user-read-cases.json"
+        "benchmarks/results/user-read-cases.json",
+        "benchmarks/verify_user_list.py",
+        "benchmarks/connect-web-client/user-list.mjs",
+        "benchmarks/results/user-list-cases.json"
       ],
       "status": "implementing"
     },

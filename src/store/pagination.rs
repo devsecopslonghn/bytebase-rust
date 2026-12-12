@@ -18,6 +18,33 @@ pub struct Page {
     pub upper_bound: Option<DynamicMessage>,
 }
 
+// Go reports a byte offset in the original input, including skipped CR/LF.
+// This diagnostic pass only runs on malformed tokens.
+fn invalid_base64_offset(input: &str) -> usize {
+    let mut symbols = input
+        .bytes()
+        .enumerate()
+        .filter(|(_, b)| !matches!(b, b'\r' | b'\n'));
+    let mut width = 0;
+    while let Some((index, b)) = symbols.next() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'+' | b'/' => width = (width + 1) % 4,
+            b'=' if width >= 2 => {
+                if width == 2 {
+                    match symbols.next() {
+                        Some((_, b'=')) => {}
+                        Some((i, _)) => return i - 1,
+                        None => return input.len(),
+                    }
+                }
+                return symbols.next().map_or(input.len(), |(i, _)| i);
+            }
+            _ => return index,
+        }
+    }
+    input.len() - width
+}
+
 fn token() -> DynamicMessage {
     metadata_json::decode("bytebase.store.PageToken", "{}").expect("pinned page descriptor")
 }
@@ -34,7 +61,7 @@ impl Page {
         }
         let bytes = BASE64
             .decode(encoded.replace(['\r', '\n'], ""))
-            .map_err(|e| format!("invalid page token: failed to decode page token: {e}"))?;
+            .map_err(|_| format!("invalid page token: failed to decode page token: illegal base64 data at input byte {}",invalid_base64_offset(encoded)))?;
         let mut decoded = token();
         decoded.merge(bytes.as_slice()).map_err(|_|"invalid page token: failed to unmarshal page token: proto: cannot parse invalid wire-format data")?;
         let integer = |name| decoded.get_field_by_name(name).unwrap().as_i32().unwrap();
@@ -65,6 +92,24 @@ impl Page {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn malformed_base64_offsets_match_go() {
+        for (input, offset) in [
+            ("?", 0),
+            ("AAAAAA", 4),
+            ("AA=", 3),
+            ("AA=A", 2),
+            ("AA==\r\nA", 6),
+            ("A\n?", 2),
+        ] {
+            assert!(
+                Page::parse(1, input, 1000)
+                    .unwrap_err()
+                    .ends_with(&format!("input byte {offset}"))
+            );
+        }
+    }
+
     #[test]
     fn new_size_wins_and_snapshot_bound_survives() {
         let page = Page::parse(3, "CAIQBBoCCAE=", 1000).unwrap();
