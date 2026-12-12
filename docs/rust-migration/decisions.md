@@ -908,3 +908,11 @@ statement. The Go implementation writes each matching policy separately,
 so a failure partway through cleanup can leave different partial state.
 Use the existing locked regex crate for naming patterns. Rust and Go RE2
 diagnostics and supported syntax can differ outside the tested subset.
+
+### Defaults and enforcement on organization policy reads
+
+Keep the Go fallback for rollout policies on environments and the default
+review rule set on workspaces. A project without its own review policy
+returns a missing row. Get includes disabled policies. List requires
+show_deleted to include them. Use resource and type to order the Rust
+results. The Go store does not specify a portable ordering.

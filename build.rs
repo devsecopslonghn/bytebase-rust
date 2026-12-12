@@ -24,6 +24,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "#[allow(clippy::enum_variant_names)]",
         )
         .oneof_attribute(
+            ".bytebase.v1.Policy",
+            "#[allow(clippy::enum_variant_names)]",
+        )
+        .oneof_attribute(
+            ".bytebase.v1.Algorithm",
+            "#[allow(clippy::enum_variant_names)]",
+        )
+        .oneof_attribute(
             ".bytebase.v1.SQLReviewRule",
             "#[allow(clippy::enum_variant_names)]",
         )

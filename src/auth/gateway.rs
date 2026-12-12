@@ -20,6 +20,18 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/workspaces/{workspace}/policies", any(org_policies))
+        .route(
+            "/v1/workspaces/{workspace}/policies/{policy}",
+            any(org_policy),
+        )
+        .route("/v1/projects/{project}/policies", any(org_policies))
+        .route("/v1/projects/{project}/policies/{policy}", any(org_policy))
+        .route("/v1/environments/{environment}/policies", any(org_policies))
+        .route(
+            "/v1/environments/{environment}/policies/{policy}",
+            any(org_policy),
+        )
         .route("/v1/idps", any(providers))
         .route("/v1/idps/{id}", any(provider))
         .route("/v1/workspaces/{workspace}/idps", any(workspace_providers))
@@ -2517,6 +2529,83 @@ async fn review_config(
             .get_review_config(
                 ctx,
                 GetReviewConfigRequest {
+                    name,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+fn org_parent(uri: &Uri, id: &str) -> String {
+    let scope = uri.path().split('/').nth(2).unwrap_or_default();
+    format!("{scope}/{id}")
+}
+async fn org_policies(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::ListPoliciesRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let parent = org_parent(&parts.uri, &id);
+    let mut req = ListPoliciesRequest {
+        parent,
+        ..Default::default()
+    };
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        match key.as_ref() {
+            "showDeleted" | "show_deleted" => match parse_bool("show_deleted", &value) {
+                Ok(v) => req.show_deleted = v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            },
+            "policyType" | "policy_type" => {
+                use super::wire::bytebase::v1::PolicyType;
+                use buffa::Enumeration;
+                let parsed = PolicyType::from_proto_name(&value)
+                    .or_else(|| value.parse::<i32>().ok().and_then(PolicyType::from_i32));
+                let Some(t) = parsed else {
+                    return gateway_error(ConnectError::invalid_argument(format!(
+                        "parsing field \"policy_type\": {value:?} is not a valid value"
+                    )));
+                };
+                req.policy_type = Some(t.into());
+            }
+            _ => {}
+        }
+    }
+    gateway_response(
+        service
+            .list_policies(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+async fn org_policy(
+    State(service): State<AuthService>,
+    Path((id, key)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetPolicyRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let name = format!("{}/policies/{key}", org_parent(&parts.uri, &id));
+    gateway_response(
+        service
+            .get_policy(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                GetPolicyRequest {
                     name,
                     ..Default::default()
                 },

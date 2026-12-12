@@ -578,7 +578,8 @@
       "id": "api-org-policy",
       "source_paths": [
         "proto/v1/v1/org_policy_service.proto",
-        "backend/api/v1/org_policy_service.go"
+        "backend/api/v1/org_policy_service.go",
+        "frontend/src/stores/app/policy.ts"
       ],
       "source_symbols": [
         "OrgPolicyService",
@@ -589,18 +590,23 @@
         "DeletePolicy"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetPolicy uses per-type permissions and missing-policy defaults. ListPolicies respects resource scope, type and enforcement filters."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/org_policy.rs",
+        "src/auth/projects.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_org_read.py",
+        "benchmarks/connect-web-client/org-read.mjs",
+        "benchmarks/results/org-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-plan",

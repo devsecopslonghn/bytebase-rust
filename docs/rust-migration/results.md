@@ -1626,3 +1626,14 @@ allow_missing permissions, inferred masks and repeated deletion.
 The m2-review-write logs cover descriptor verification, formatting,
 strict Clippy, 391 passing tests, five ignored tests and release builds.
 Rechecked 14 review read and 27 project policy comparisons.
+
+### Organization policy reads
+
+benchmarks/results/org-read-cases.json records 52 passing release
+comparisons and eight Connect-Web calls. Coverage includes defaults,
+disabled policies, workspace boundaries, masking permissions, wildcard
+parents and malformed filters. The fixture compares policy state before
+and after reads using all four key columns. The m2-org-read logs cover
+descriptor verification, formatting, strict Clippy, 391 passing tests,
+five ignored tests and release builds. Rechecked 14 review reads, 42
+review writes, 12 project IAM and 27 project policy cases.

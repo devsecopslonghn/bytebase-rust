@@ -81,7 +81,7 @@ async fn on_cel_stack<T: Send + 'static>(
     .map_err(|_| ConnectError::internal("IAM conversion cancelled"))?
 }
 
-fn member(name: &str) -> String {
+pub(in crate::auth) fn member(name: &str) -> String {
     for (prefix, kind) in [
         ("serviceAccounts/", "serviceAccount"),
         ("workloadIdentities/", "workloadIdentity"),

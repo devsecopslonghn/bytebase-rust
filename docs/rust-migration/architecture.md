@@ -515,3 +515,12 @@ in the audit trail. An update with allow_missing also checks creation
 permission. Rule validation covers severity, engine, type, payload kind,
 required values, naming patterns and template tokens. A masked update
 validates only replacement rules and leaves unselected fields unchanged.
+
+### Organization policy reads
+
+GetPolicy resolves the token once and uses separate permission names for
+masking rules and exemptions. When permission is denied the service checks
+existence without fetching policy contents, preserving the missing-row
+response. ListPolicies checks list permission, reads the selected workspace,
+filters by resource and policy type, and skips unsupported combinations.
+The API and store use distinct names for rollout and query data policies.

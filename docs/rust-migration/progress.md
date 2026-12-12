@@ -1254,3 +1254,10 @@ payloads, masks, workspace permissions, audit metadata and tag cleanup.
 ReviewConfigService remains in implementing status. Rule execution in
 SQL review and full frontend verification are separate remaining work.
 Next trace OrgPolicyService reads and defaults.
+
+### Organization policy reads
+
+SQL review configuration writes reached 673879f. Added GetPolicy and
+ListPolicies across workspaces, projects and environments. The remaining
+policy methods are CreatePolicy, UpdatePolicy and DeletePolicy. MCP
+delegation and frontend verification remain separate work.

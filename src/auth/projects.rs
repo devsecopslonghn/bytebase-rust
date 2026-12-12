@@ -174,9 +174,22 @@ impl AuthService {
         permission: &str,
         names: &[String],
     ) -> Result<ResolvedProjects, ConnectError> {
-        use std::collections::BTreeSet;
         let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
         let (user, claims) = self.authenticate_access(&access).await?;
+        self.authorize_project_principal(ctx, method, permission, names, user, claims)
+            .await
+    }
+
+    pub(super) async fn authorize_project_principal(
+        &self,
+        ctx: &RequestContext,
+        method: &str,
+        permission: &str,
+        names: &[String],
+        user: super::principal::Principal,
+        claims: super::tokens::VerifiedClaims,
+    ) -> Result<ResolvedProjects, ConnectError> {
+        use std::collections::BTreeSet;
         let ws = claims.workspace_id.clone();
         // Resolve the resource prefix before IAM. Full name validation runs
         // after authorization, as it does in the Go service handler.
