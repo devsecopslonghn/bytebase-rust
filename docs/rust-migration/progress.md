@@ -1070,3 +1070,11 @@ to six of sixteen methods. The paired suite passed 42 cases and eight
 Connect-Web calls. Continue CreateUser, updates, email references and
 self-service credentials. Concurrent changes to different principals
 are outside the tested preflight guards.
+
+### Administrative user creation
+
+Account state changes reached 5f4ecd5. CreateUser brings UserService
+to seven of sixteen methods with 32 paired cases and four Connect-Web
+calls. Continue UpdateUser field masks, self-service edits, admin reset,
+session invalidation and allowMissing. Other services, metadata migrations,
+SQL engines, jobs and full browser flows remain open.

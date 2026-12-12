@@ -1318,3 +1318,15 @@ benchmarks/results/m2-user-lifecycle-*.log files. Formatting, Clippy,
 descriptor regeneration, 389 tests with five ignored and release builds
 passed. During development the user read, user list, LeaveWorkspace and
 workspace IAM suites also passed 72, 94, 34 and 64 cases respectively.
+
+### CreateUser
+
+The paired release suite passed 32 cases and four Connect-Web calls.
+It checked permission and SaaS failures, protobuf size limits, duplicate
+and deleted accounts, phone validation, password policy, generated and
+supplied passwords, seat limits, audit redaction and unchanged IAM
+and session state. New bcrypt hashes had distinct salts and cost 10.
+See benchmarks/results/user-create-cases.json. The lifecycle and signup
+regressions passed 42 and 39 cases plus eight and 24 Connect-Web calls.
+Formatting, Clippy, 389 workspace tests with five ignored, release builds
+and descriptor regeneration passed. See benchmarks/results/m2-user-create-*.log.

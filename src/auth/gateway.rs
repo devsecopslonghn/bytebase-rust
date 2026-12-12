@@ -1037,12 +1037,32 @@ async fn batch_users(
     gateway_response(service.batch_users(RequestContext::new(headers), req).await)
 }
 
-async fn list_users(
-    State(service): State<AuthService>,
-    method: Method,
-    uri: Uri,
-    headers: HeaderMap,
-) -> Response {
+async fn list_users(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::{CreateUserRequest, User};
+    let (parts, body) = request.into_parts();
+    let method = parts.method;
+    let uri = parts.uri;
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if method == Method::POST {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let user: User = match gateway_json::typed_body("bytebase.v1.User", &bytes) {
+            Ok(user) => user,
+            Err(e) => return gateway_error(e),
+        };
+        return gateway_response(
+            service
+                .create_user(
+                    ctx,
+                    CreateUserRequest {
+                        user: user.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if method != Method::GET {
         return method_error(method, uri);
     }
@@ -1050,7 +1070,7 @@ async fn list_users(
         Ok(q) => gateway_response(
             service
                 .list_users(
-                    RequestContext::new(headers),
+                    ctx,
                     super::wire::bytebase::v1::ListUsersRequest {
                         page_size: q.page_size,
                         page_token: q.page_token,

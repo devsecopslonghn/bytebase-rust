@@ -1,3 +1,5 @@
+pub(super) mod create;
+use serde_json::json;
 pub(super) mod lifecycle;
 use super::{
     headers,
@@ -296,4 +298,17 @@ impl AuthService {
             })
             .collect()
     }
+}
+
+fn audit_user(user: &User) -> serde_json::Value {
+    let mut data = json!(user);
+    if let Some(fields) = data.as_object_mut() {
+        fields.retain(|k, _| {
+            matches!(
+                k.as_str(),
+                "name" | "state" | "email" | "title" | "workspace" | "mfaEnabled"
+            )
+        });
+    }
+    data
 }

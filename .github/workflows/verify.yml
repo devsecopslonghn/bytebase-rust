@@ -102,6 +102,7 @@ jobs:
       - run: python3 benchmarks/verify_user_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_lifecycle.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_user_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_delivery.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
@@ -141,6 +142,7 @@ jobs:
             benchmarks/results/user-read-cases.json
             benchmarks/results/user-list-cases.json
             benchmarks/results/user-lifecycle-cases.json
+            benchmarks/results/user-create-cases.json
             benchmarks/results/project-delivery-*.json
             benchmarks/results/sharepoint-url.json
             benchmarks/results/sharepoint-graph.json

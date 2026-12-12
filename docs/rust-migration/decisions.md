@@ -680,3 +680,12 @@ group or allUsers admin grant and ignores expiry. Restore evaluates
 binding conditions before counting seats. Keep workspace IAM and group
 rows intact during soft deletion. The release fixtures compare both status
 transitions and normalized audit records.
+
+### Administrative creation
+
+Check automatic membership capacity only when the workspace policy
+contains allUsers. Reuse bounded bcrypt workers for supplied and
+random passwords. Rust checks capacity before hashing and Go checks
+after hashing. Neither stores a new principal if the seat check fails.
+Phone parsing uses the existing Rust phonenumber dependency. Exhaustive
+country metadata parity has not been established.

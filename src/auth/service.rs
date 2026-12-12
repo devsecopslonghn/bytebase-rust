@@ -250,11 +250,12 @@ impl AuthService {
         let update_role = self.clone();
         let delete_role = self.clone();
         use super::wire::bytebase::v1::{
-            BatchGetUsersRequest, BatchGetUsersResponse, DeleteUserRequest, GetUserRequest,
-            ListUsersRequest, ListUsersResponse, UndeleteUserRequest, User,
+            BatchGetUsersRequest, BatchGetUsersResponse, CreateUserRequest, DeleteUserRequest,
+            GetUserRequest, ListUsersRequest, ListUsersResponse, UndeleteUserRequest, User,
         };
         let delete_user = self.clone();
         let undelete_user = self.clone();
+        let create_user = self.clone();
         let get_user = self.clone();
         let current_user = self.clone();
         let list_users = self.clone();
@@ -266,6 +267,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = get_user.clone();
                     async move { service.get_user(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateUserRequest, User>(
+                "bytebase.v1.UserService",
+                "CreateUser",
+                handler_fn(move |ctx, req| {
+                    let service = create_user.clone();
+                    async move { service.create_user(ctx, req).await }
                 }),
             )
             .route::<_, UndeleteUserRequest, User>(
@@ -669,6 +678,7 @@ impl AuthService {
             .route_service(super::users::CURRENT, service.clone())
             .route_service(super::users::lifecycle::DELETE, service.clone())
             .route_service(super::users::lifecycle::RESTORE, service.clone())
+            .route_service(super::users::create::CREATE, service.clone())
             .route_service(super::users::LIST, service.clone())
             .route_service(super::users::BATCH, service.clone())
             .route_service(super::roles::GET, service.clone())

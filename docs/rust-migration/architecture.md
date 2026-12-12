@@ -299,3 +299,9 @@ share a transaction. Policy checks precede that transaction as in Go.
 Concurrent account changes can therefore observe the same preflight state.
 Audits retain public identity and MFA status and omit phone, groups,
 profile and secrets.
+
+CreateUser authenticates and checks bb.users.create, then applies the
+self-hosted account rules. It shares domain and password restrictions
+with login and signup. Administrative creation inserts a principal
+without issuing a login session or granting a role. Creation and
+restoration use the same allowlist for user audit fields.

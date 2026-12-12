@@ -210,6 +210,28 @@ pub(super) fn create_project(
     })
 }
 
+pub(super) fn create_user(
+    input: &super::wire::bytebase::v1::CreateUserRequest,
+) -> Result<(), ConnectError> {
+    static LIMITS: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.CreateUserRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        out
+    });
+    validate(&LIMITS, |path| match path {
+        "user.title" => Some(&input.user.as_option()?.title),
+        "user.email" => Some(&input.user.as_option()?.email),
+        "user.password" => Some(&input.user.as_option()?.password),
+        _ => None,
+    })
+}
+
 pub(super) fn signup(input: &SignupRequest) -> Result<(), ConnectError> {
     static SIGNUP: LazyLock<Vec<Limit>> = LazyLock::new(|| {
         let mut out = Vec::new();

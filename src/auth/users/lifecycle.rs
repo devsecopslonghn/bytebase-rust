@@ -48,16 +48,7 @@ impl AuthService {
             .as_ref()
             .map(|user| {
                 let Some(user) = user else { return json!({}) };
-                let mut data = json!(user);
-                if let Some(fields) = data.as_object_mut() {
-                    fields.retain(|k, _| {
-                        matches!(
-                            k.as_str(),
-                            "name" | "state" | "email" | "title" | "workspace" | "mfaEnabled"
-                        )
-                    });
-                }
-                data
+                super::audit_user(user)
             })
             .map_err(Clone::clone);
         ProjectAudit {
