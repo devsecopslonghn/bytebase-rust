@@ -859,3 +859,7 @@ reset, remaining backend services and performance verification remain open.
 SwitchWorkspace committed at 57e137f. Workload identity audience and subject
 policy passed 1,386 comparisons. Next verify signed workload tokens against
 local keys before adding remote discovery, storage lookup, transport and audit.
+
+Policy committed at 9955846. WorkloadToken verified against cached local
+keys in 63 signed-token cases. Next implement HTTPS discovery and JWKS
+caching, then connect ExchangeToken to metadata, token minting and audit.

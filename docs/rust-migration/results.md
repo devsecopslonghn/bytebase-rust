@@ -869,3 +869,16 @@ cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
 cargo test --locked --workspace (381 passed, two ignored), cargo build
 --locked --release --bins --examples and the comparison. This covers
 post-verification policy only.
+
+## Signed workload tokens
+
+Ran python3 benchmarks/verify_wif_token.py --source ../bytebase-source
+--binary target/release/examples/wif_token_probe. Temporary Go overlay
+seeded the package JWKS cache and called ValidateToken. Of 63 fixtures,
+10 returned identical issuer and subject and 53 were rejected on both sides.
+Covered RS256, ES256, disallowed RS512, malformed tokens, key ID selection,
+numeric dates, audiences and multibyte subjects at 1,024 and 1,025 bytes.
+Diagnostic text and remote fetching were outside this check. Repeated
+verify_wif_policy.py with all 1,386 passing. See m2-wif-token-*.log under
+benchmarks/results for the same Cargo gates as the policy slice (381 tests
+passed and two ignored) and comparison output.

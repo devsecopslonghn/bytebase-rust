@@ -49,3 +49,8 @@ session consumption and apply separate expiration rules.
 auth::wif evaluates subject patterns and audience lists independently of key
 retrieval. These functions assume previously verified claims. The offline
 wif_probe example only evaluates policy and cannot issue credentials.
+
+WorkloadToken separates compact JWS parsing from key selection and verified
+claim checks so malformed tokens can fail before network access. The issuer
+and key set come from trusted configuration. Only a verified Actor reaches
+the future token issuer. The signature code is shared with OIDC Login.

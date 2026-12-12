@@ -31,6 +31,7 @@ jobs:
       - run: python3 benchmarks/verify_http.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_tokens.py --source reference-source --binary target/release/examples/token_probe
       - run: python3 benchmarks/verify_wif_policy.py --source reference-source --binary target/release/examples/wif_probe
+      - run: python3 benchmarks/verify_wif_token.py --source reference-source --binary target/release/examples/wif_token_probe
       - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/cel_probe
       - run: python3 benchmarks/export_cel_patch.py --check
       - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/iam_condition_probe --variant partial --fixtures benchmarks/fixtures/cel-partial-expressions.json

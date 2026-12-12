@@ -86,6 +86,95 @@ pub fn match_subject(subject: &str, pattern: &str, payload: &Value) -> bool {
             || github_matches(subject, pattern, payload).unwrap_or(false))
 }
 
+use super::{oidc_signature::Signed, tokens::Actor};
+
+/// A parsed compact token. No payload is exposed before signature verification.
+pub struct WorkloadToken<'a>(Signed<'a>);
+
+fn numeric_date(payload: &Value, name: &str) -> Result<i64, String> {
+    if payload[name].is_null() {
+        return Ok(0);
+    }
+    payload[name]
+        .as_f64()
+        .filter(|n| n.abs() < (1_u64 << 62) as f64)
+        .map(|n| n as i64)
+        .ok_or_else(|| "invalid numeric date".into())
+}
+
+impl<'a> WorkloadToken<'a> {
+    pub fn parse(raw: &'a str) -> Result<Self, String> {
+        Signed::parse(raw, &["RS256".into(), "ES256".into()])
+            .map(Self)
+            .map_err(|e| format!("failed to parse token: {e}"))
+    }
+    pub fn verify(
+        &self,
+        keys: &[Value],
+        issuer: &str,
+        allowed: &[String],
+        pattern: &str,
+        now: i64,
+    ) -> Result<Actor, String> {
+        // go-jose requires a kid and chooses the first matching key in a set.
+        let key = self
+            .0
+            .key_id()
+            .and_then(|id| keys.iter().find(|k| k["kid"] == id))
+            .ok_or_else(|| {
+                "failed to verify token signature: missing or unknown key ID".to_owned()
+            })?;
+        let payload = self
+            .0
+            .verified_claims(std::slice::from_ref(key))
+            .map_err(|e| format!("failed to verify token signature: {e}"))?;
+        let text = |name: &str| match &payload[name] {
+            Value::Null => Ok(""),
+            Value::String(value) => Ok(value.as_str()),
+            _ => Err(format!("invalid {name} claim")),
+        };
+        let iss = text("iss")?;
+        let sub = text("sub")?;
+        text("jti")?;
+        let audience: Vec<String> = match payload.get("aud") {
+            None => vec![],
+            Some(Value::String(s)) => vec![s.clone()],
+            Some(v) => serde_json::from_value(v.clone()).map_err(|_| "invalid audience")?,
+        };
+        let expiry = numeric_date(&payload, "exp")?;
+        numeric_date(&payload, "nbf")?;
+        numeric_date(&payload, "iat")?;
+        if iss != issuer {
+            return Err(format!("issuer mismatch: expected {issuer:?}, got {iss:?}"));
+        }
+        if !validate_audience(&audience, allowed) {
+            return Err(format!(
+                "audience mismatch: token has [{}], allowed [{}]",
+                audience.join(" "),
+                allowed.join(" ")
+            ));
+        }
+        if !match_subject(sub, pattern, &payload) {
+            return Err(format!(
+                "subject mismatch: expected pattern {pattern:?}, got {sub:?}"
+            ));
+        }
+        if sub.len() > 1024 {
+            return Err(format!(
+                "subject is {} bytes, longer than the 1024 allowed",
+                sub.len()
+            ));
+        }
+        if now > expiry {
+            return Err("token has expired".into());
+        }
+        Ok(Actor {
+            iss: iss.into(),
+            sub: sub.into(),
+        })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

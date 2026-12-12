@@ -3403,6 +3403,32 @@
         "benchmarks/verify_wif_policy.py"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-wif-signed-token",
+      "source_paths": [
+        "backend/plugin/idp/wif/wif.go",
+        "backend/plugin/idp/wif/validate_token_test.go"
+      ],
+      "source_symbols": [
+        "ValidateToken",
+        "TestValidateTokenSubject"
+      ],
+      "contracts": [
+        "Verify RS256 and ES256 from supplied issuer keys and return checked actor. Remote key discovery and ExchangeToken transport remain open."
+      ],
+      "dependencies": [
+        "auth-wif-policy",
+        "auth-token-primitives"
+      ],
+      "rust_paths": [
+        "src/auth/wif.rs",
+        "src/auth/oidc_signature.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_wif_token.py"
+      ],
+      "status": "implemented"
     }
   ]
 }

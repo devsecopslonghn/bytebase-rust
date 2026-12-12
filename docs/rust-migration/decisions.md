@@ -406,3 +406,12 @@ subject equality or trailing-star prefix first. GitHub claim fallback may
 bridge named and ID-qualified subjects. Enforce every configured owner and
 repository ID and retain the ref constraint. Allowed audiences use exact
 comparison after skipping blank configuration entries.
+
+## Workload identity signatures
+
+Restrict workload tokens to RS256 and ES256. Match go-jose v4.1.9 tryJWKS
+by requiring a key ID and selecting the first matching key. Keep the shared
+Rust verifier's stricter JWK use and algorithm checks. Go selects by ID alone.
+Validate numeric dates but follow ValidateToken in enforcing only expiry,
+with equality accepted. Future iat and nbf remain a compatibility concern.
+The 1,024-byte subject limit applies after pattern matching.

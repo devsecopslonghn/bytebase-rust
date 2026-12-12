@@ -48,6 +48,10 @@ impl<'a> Signed<'a> {
         })
     }
 
+    pub(super) fn key_id(&self) -> Option<&str> {
+        self.header.kid.as_deref().filter(|id| !id.is_empty())
+    }
+
     fn verify_key(&self, key: &Value) -> Option<()> {
         let alg = self.header.alg.as_str();
         if self
