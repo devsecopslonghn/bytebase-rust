@@ -215,3 +215,40 @@ Next: address remaining Connect error shapes/messages and real v1 message genera
 then integrate actual auth handlers with the already ported token/session/principal
 components and real profile/license/cookie/audit dependencies. Keep cache, request
 cancellation, token parser gaps and full frontend workflows in the acceptance scope.
+
+## M2 Logout vertical slice acceptance (before implementation)
+
+Expose actual /bytebase.v1.AuthService/Logout (JSON and binary empty request), using
+existing metadata secret, real principal/membership checks, refresh-token deletion,
+clearing both cookies and workspace audit rows. Preserve allow_without_credential:
+invalid/expired access JWT proceeds anonymously, malformed Authorization format fails
+before handler; metadata deletion/audit failures are logged and do not turn logout
+into failure. Compare full pinned Go app responses and both DB side effects on isolated
+metadata. Keep existing transport codec/cache/config gaps explicit; no fake login.
+
+
+## M2 actual Logout vertical slice implemented (2026-12-12)
+
+Previous turn was progress: executable protocol evidence changed runtime decisions;
+CI 48ccd5d run 48928395934 passed. This turn resumed clean and advanced beyond the
+synthetic probe to an actual product route, using real metadata/session/principal/
+audit code rather than fake account or policy responses.
+
+/bytebase.v1.AuthService/Logout now handles JSON and binary, real global secret,
+auth token/header/cookie precedence, session revocation, two clearing cookies and
+workspace audit rows with workload provenance. Genuine deletion/audit DB failures
+preserve source best-effort responses. Forty full-app differential requests and
+eight real AuthService Connect-web calls pass. Metadata descriptors now include
+AuditLog and ServerConfigPayload; exporter/provenance updated. Matrix has 94 entries;
+Logout is implemented with explicit integration gaps, auth remains implementing.
+
+Six Rust tests plus fmt/clippy/release build pass. Exact commands/evidence/scopes in
+results.md and logout-slice.md. Source is unchanged; all task servers/temporary DBs
+are removed. Go is only the development oracle.
+
+Next required work: Login/Refresh/signup and project listing through retained frontend;
+port real profile/license duration and cookie issuance, workspace resolution and
+password/lockout/MFA dependencies. Also complete stdout/runtime audit configuration,
+source cache invalidation/TTL, cancellation windows and known protocol/token parser
+gaps before marking auth verified. Full backend engine/job/integration/metadata/
+packaging/performance requirements are unchanged and remain active.

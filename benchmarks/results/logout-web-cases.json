@@ -1,0 +1,126 @@
+{
+  "calls": [
+    {
+      "backend": "go",
+      "binary": false,
+      "authenticated": false,
+      "status": "passed"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "authenticated": true,
+      "status": "passed"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "authenticated": false,
+      "status": "passed"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "authenticated": true,
+      "status": "passed"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "authenticated": false,
+      "status": "passed"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "authenticated": true,
+      "status": "passed"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "authenticated": false,
+      "status": "passed"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "authenticated": true,
+      "status": "passed"
+    }
+  ],
+  "go_state": {
+    "tokens": [],
+    "audits": [
+      {
+        "workspace": "ws-a",
+        "payload": {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuthService/Logout",
+          "parent": "workspaces/ws-a",
+          "latency": "0.000009583s",
+          "request": "{}",
+          "response": "{}",
+          "severity": "INFO",
+          "requestMetadata": {
+            "callerIp": "127.0.0.1",
+            "callerSuppliedUserAgent": "migration-web-fixture"
+          }
+        }
+      },
+      {
+        "workspace": "ws-a",
+        "payload": {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuthService/Logout",
+          "parent": "workspaces/ws-a",
+          "latency": "0.000021251s",
+          "request": "{}",
+          "response": "{}",
+          "severity": "INFO",
+          "requestMetadata": {
+            "callerIp": "127.0.0.1",
+            "callerSuppliedUserAgent": "migration-web-fixture"
+          }
+        }
+      }
+    ]
+  },
+  "rust_state": {
+    "tokens": [],
+    "audits": [
+      {
+        "workspace": "ws-a",
+        "payload": {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuthService/Logout",
+          "parent": "workspaces/ws-a",
+          "latency": "0.000004339s",
+          "request": "{}",
+          "response": "{}",
+          "severity": "INFO",
+          "requestMetadata": {
+            "callerIp": "127.0.0.1",
+            "callerSuppliedUserAgent": "migration-web-fixture"
+          }
+        }
+      },
+      {
+        "workspace": "ws-a",
+        "payload": {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AuthService/Logout",
+          "parent": "workspaces/ws-a",
+          "latency": "0.000004682s",
+          "request": "{}",
+          "response": "{}",
+          "severity": "INFO",
+          "requestMetadata": {
+            "callerIp": "127.0.0.1",
+            "callerSuppliedUserAgent": "migration-web-fixture"
+          }
+        }
+      }
+    ]
+  }
+}

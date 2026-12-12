@@ -18,8 +18,17 @@ pub struct Config {
 }
 
 pub fn router(config: Config) -> Router {
-    Router::new()
-        .route("/healthz", any(health))
+    build_router(config, None)
+}
+pub fn router_with_logout(config: Config, logout: auth::logout::LogoutService) -> Router {
+    build_router(config, Some(logout))
+}
+fn build_router(config: Config, logout: Option<auth::logout::LogoutService>) -> Router {
+    let mut router = Router::new().route("/healthz", any(health));
+    if let Some(logout) = logout {
+        router = router.merge(logout.routes());
+    }
+    router
         .fallback(fallback)
         .layer(middleware::from_fn_with_state(config, security_headers))
 }

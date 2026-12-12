@@ -169,7 +169,8 @@
       "rust_paths": [],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
-        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending"
+        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending",
+        "Actual Logout slice: api-auth-logout; Login/Refresh/signup and remaining methods pending"
       ],
       "status": "implementing"
     },
@@ -1033,11 +1034,13 @@
       ],
       "contracts": [
         "ConnectRPC, gRPC gateway, protojson, validation, headers, streaming, deadlines",
-        "Runtime candidate evaluation only: 44 wire comparisons, 8 Connect-web scenarios; known error/default mismatches remain open; no real Bytebase RPC wired"
+        "Runtime candidate evaluation only: 44 wire comparisons, 8 Connect-web scenarios; known error/default mismatches remain open; no real Bytebase RPC wired",
+        "Runtime adopted narrowly for actual Logout while known transport/cancellation/other-protocol gaps remain open"
       ],
       "dependencies": [],
       "rust_paths": [
-        "examples/connect_probe.rs"
+        "examples/connect_probe.rs",
+        "src/auth/logout.rs"
       ],
       "checks": [
         "docs/rust-migration/connect-runtime-evaluation.md",
@@ -2338,6 +2341,56 @@
         "benchmarks/results/principal-cases.json",
         "benchmarks/results/m2-descriptor-reproducibility.log",
         "proto/metadata-descriptors.bin.files.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "api-auth-logout",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/auth/auth.go",
+        "backend/api/auth/header.go",
+        "backend/api/v1/audit.go",
+        "backend/store/server_config.go",
+        "backend/store/web_refresh_token.go",
+        "backend/store/audit_log.go",
+        "proto/v1/v1/auth_service.proto",
+        "proto/store/store/audit_log.proto"
+      ],
+      "source_symbols": [
+        "Logout",
+        "clearSessionAndSetCookies",
+        "GetTokenFromHeaders",
+        "GetRefreshTokenFromCookie",
+        "GetAuthSecret",
+        "AuditInterceptor.WrapUnary",
+        "CreateAuditLog"
+      ],
+      "contracts": [
+        "Actual Connect JSON/binary Logout with metadata secret, real principal/membership, refresh deletion and two clearing cookies",
+        "Anonymous logout for credential failures except malformed Authorization; no license/default success stubs",
+        "Workspace audit actor/request metadata/response and best-effort metadata failures",
+        "Cache, cancellation, stdout audit/config and strict transport/other protocols still incomplete"
+      ],
+      "dependencies": [
+        "auth-token-primitives",
+        "auth-web-refresh-store",
+        "auth-principal-membership",
+        "metadata-protobuf-json",
+        "connectrpc 0.10.0"
+      ],
+      "rust_paths": [
+        "src/auth/logout.rs",
+        "src/auth/headers.rs",
+        "src/main.rs",
+        "src/lib.rs"
+      ],
+      "checks": [
+        "benchmarks/results/logout-summary.json",
+        "benchmarks/results/logout-cases.json",
+        "benchmarks/results/logout-web-cases.json",
+        "benchmarks/results/m2-logout-tests.log",
+        "docs/rust-migration/logout-slice.md"
       ],
       "status": "implemented"
     }

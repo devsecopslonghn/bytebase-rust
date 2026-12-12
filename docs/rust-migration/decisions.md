@@ -85,3 +85,18 @@
   final parity. Detailed evidence/gate semantics in connect-runtime-evaluation.md.
 - The Connect-web smoke uses exact source lockfile package versions. Node validates
   client/protocol interaction only, not browser CORS/cookies or product workflows.
+
+- Connect runtime is now provisionally used by one real Logout route. This does not
+  resolve the six error-message classes or prove generic wire parity. The business
+  slice is compared to the full source application, including real DB side effects.
+  An Empty codec is wire-equivalent to source's fieldless LogoutRequest for valid
+  calls; generated v1 messages/reflection and malformed-message text remain pending.
+- Metadata configuration is explicit BYTEBASE_METADATA_URL with sslmode=disable in
+  this slice. Startup reads and caches the existing global auth secret like source;
+  there is no migration or fallback secret. Health-only mode remains available without
+  metadata configuration. Production TLS/PG_URL/CLI/migration parity is unfinished.
+- Logout's clear-cookie branch requires no license decision in source, so porting it
+  does not introduce a hardcoded/free-plan substitute. Login/refresh duration/profile/
+  license dependencies remain necessary for later auth methods. Audit DB writes and
+  workload provenance are real; stdout sink/runtime config and cancellation windows
+  are unverified and retained as gaps. Header parsing includes Go stdlib notice.

@@ -9,10 +9,32 @@ async fn main() -> Result<(), Box<dyn Error>> {
         _ => return Err("BYTEBASE_SAAS must be true or false".into()),
     };
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
+        let config: tokio_postgres::Config = url.parse()?;
+        if !matches!(
+            config.get_ssl_mode(),
+            tokio_postgres::config::SslMode::Disable
+        ) {
+            return Err("metadata TLS is not configured yet; this slice requires explicit sslmode=disable on disposable/local metadata".into());
+        }
+        let pool = deadpool_postgres::Pool::builder(deadpool_postgres::Manager::new(
+            config,
+            tokio_postgres::NoTls,
+        ))
+        .max_size(4)
+        .runtime(deadpool_postgres::Runtime::Tokio1)
+        .wait_timeout(Some(Duration::from_secs(10)))
+        .create_timeout(Some(Duration::from_secs(5)))
+        .build()?;
+        let logout = bytebase_rust::auth::logout::LogoutService::load(pool, saas).await?;
+        bytebase_rust::router_with_logout(bytebase_rust::Config { saas }, logout)
+    } else {
+        bytebase_rust::router(bytebase_rust::Config { saas })
+    };
     eprintln!("Listening on {}", listener.local_addr()?);
     axum::serve(
         listener,
-        bytebase_rust::router(bytebase_rust::Config { saas }),
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .with_graceful_shutdown(shutdown())
     .await?;

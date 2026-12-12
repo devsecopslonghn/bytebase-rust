@@ -1,0 +1,169 @@
+use super::{
+    headers,
+    principal::{PrincipalKind, PrincipalResolver},
+    tokens,
+};
+use crate::store::{metadata_json, web_refresh_tokens::WebRefreshTokens};
+use axum::{
+    extract::{ConnectInfo, Request},
+    http::{Method, StatusCode},
+    middleware::Next,
+    response::Response as HttpResponse,
+};
+use buffa_types::google::protobuf::Empty;
+use connectrpc::{ConnectError, RequestContext, Response, Router, ServiceResult, handler_fn};
+use deadpool_postgres::Pool;
+use serde_json::json;
+use std::{
+    net::SocketAddr,
+    sync::Arc,
+    time::{Instant, SystemTime, UNIX_EPOCH},
+};
+
+pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
+#[derive(Clone)]
+pub struct LogoutService {
+    pool: Pool,
+    secret: Arc<str>,
+    saas: bool,
+}
+impl LogoutService {
+    pub async fn load(pool: Pool, saas: bool) -> Result<Self, Box<dyn std::error::Error>> {
+        let payload: String = pool
+            .get()
+            .await?
+            .query_one("SELECT payload::text FROM server_config LIMIT 1", &[])
+            .await?
+            .try_get(0)?;
+        let config = metadata_json::decode("bytebase.store.ServerConfigPayload", &payload)?;
+        let secret = config
+            .get_field_by_name("auth_secret")
+            .unwrap()
+            .as_str()
+            .unwrap()
+            .to_owned();
+        Ok(Self {
+            pool,
+            secret: secret.into(),
+            saas,
+        })
+    }
+    async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
+        let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs_f64();
+        let identity = if let Ok(claims) =
+            tokens::verify_for_general_api(&access, self.secret.as_bytes(), now)
+        {
+            PrincipalResolver::new(self.pool.clone())
+                .resolve(&claims.subject, &claims.workspace_id, self.saas)
+                .await
+                .ok()
+                .map(|principal| (principal, claims))
+        } else {
+            None
+        };
+        let start = Instant::now();
+        let token = headers::refresh_token(ctx.headers());
+        if !token.is_empty()
+            && let Err(error) = WebRefreshTokens::new(self.pool.clone())
+                .delete(&tokens::hash_token(&token))
+                .await
+        {
+            eprintln!("failed to delete refresh token: {error}");
+        }
+        let response = Response::new(Empty::default())
+            .with_header("set-cookie", headers::CLEAR_ACCESS)
+            .with_header("set-cookie", headers::CLEAR_REFRESH);
+        if let Some((principal, claims)) = identity {
+            let prefix = match principal.kind {
+                PrincipalKind::EndUser => "users/",
+                PrincipalKind::ServiceAccount => "serviceAccounts/",
+                PrincipalKind::WorkloadIdentity => "workloadIdentities/",
+            };
+            let caller = ctx
+                .header("x-real-ip")
+                .and_then(|v| v.to_str().ok())
+                .filter(|v| !v.is_empty())
+                .or_else(|| {
+                    ctx.header("x-forwarded-for")
+                        .and_then(|v| v.to_str().ok())
+                        .filter(|v| !v.is_empty())
+                })
+                .map(str::to_owned)
+                .unwrap_or_else(|| {
+                    ctx.extensions()
+                        .get::<ConnectInfo<SocketAddr>>()
+                        .map(|v| v.0.ip().to_string())
+                        .unwrap_or_default()
+                });
+            let elapsed = start.elapsed();
+            let mut payload = json!({"parent":format!("workspaces/{}",claims.workspace_id),"method":LOGOUT_PATH,"user":format!("{prefix}{}",principal.email),"severity":"INFO","request":"{}","response":"{}","latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),"requestMetadata":{"callerIp":caller,"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+            if let Some(actor) = claims.actor {
+                payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
+            }
+            // Unary source auditing is best effort and outlives request cancellation.
+            let pool = self.pool.clone();
+            let workspace = claims.workspace_id;
+            let write = tokio::spawn(async move {
+                let parsed = metadata_json::decode("bytebase.store.AuditLog", &payload.to_string())
+                    .map_err(|e| e.to_string())?;
+                let canonical = serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
+                pool.get()
+                    .await
+                    .map_err(|e| e.to_string())?
+                    .execute(
+                        "INSERT INTO audit_log (workspace,payload) VALUES ($1,$2::text::jsonb)",
+                        &[&workspace, &canonical],
+                    )
+                    .await
+                    .map_err(|e| e.to_string())?;
+                Ok::<_, String>(())
+            });
+            if let Err(error) = write.await.unwrap_or_else(|e| Err(e.to_string())) {
+                eprintln!("audit interceptor: failed to create audit log: {error}");
+            }
+        }
+        Ok(response)
+    }
+    pub fn routes(self) -> axum::Router {
+        let connect = Router::new().route::<_, Empty, Empty>(
+            "bytebase.v1.AuthService",
+            "Logout",
+            handler_fn(move |ctx, request| {
+                let service = self.clone();
+                async move { service.logout(ctx, request).await }
+            }),
+        );
+        axum::Router::new()
+            .route_service(
+                LOGOUT_PATH,
+                connect
+                    .into_axum_service()
+                    .with_limits(connectrpc::Limits::unlimited()),
+            )
+            .layer(axum::middleware::from_fn(compat))
+    }
+}
+async fn compat(request: Request, next: Next) -> HttpResponse {
+    if request.method() == Method::GET {
+        return HttpResponse::builder()
+            .status(StatusCode::METHOD_NOT_ALLOWED)
+            .header("allow", "POST")
+            .body(axum::body::Body::empty())
+            .unwrap();
+    }
+    let content_type = request.headers().get("content-type").cloned();
+    let mut response = next.run(request).await;
+    if response.status().is_success()
+        && let Some(content_type) = content_type
+        && content_type
+            .to_str()
+            .is_ok_and(|v| v.starts_with("application/json;"))
+    {
+        response.headers_mut().insert("content-type", content_type);
+    }
+    response
+}

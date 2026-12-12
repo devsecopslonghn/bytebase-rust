@@ -14,3 +14,10 @@ assumed compatible. Metadata access, CEL evaluation and engine parser replacemen
 remain undecided pending executable probes. Do not create empty domain layers.
 No Go subprocess/FFI will be used by the Rust application in M1; the Go reference
 probe is a development-only oracle. No scheduler or database is touched in M1.
+
+Current M2 slice: the runtime is provisionally mounted for one actual Logout RPC,
+using shared bounded PostgreSQL metadata pooling, loaded server secret, token parsing,
+principal/membership, refresh revocation and DB audit. Other auth/product methods are
+not registered. Runtime/strict-codec/cancellation/config/cache gaps remain explicit;
+see logout-slice.md and connect-runtime-evaluation.md. No fake successful service
+implementations or Go runtime sidecar is introduced.

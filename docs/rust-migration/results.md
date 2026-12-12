@@ -171,3 +171,34 @@ example asserts the reviewed difference fixture, not full equality. Go protobuf'
 random error-prefix whitespace is normalized only in expectations, retaining raw
 messages. The candidate servers use ephemeral ports and are stopped after testing;
 there are no Go runtime dependencies added to the application.
+
+
+## M2 actual Logout RPC checkpoint
+
+Previous 48ccd5d remote CI run 48928395934 passed. The Rust server now exposes actual
+/bytebase.v1.AuthService/Logout when configured against existing metadata; source
+remains pinned and unchanged. Full behavior/scope: logout-slice.md.
+
+`python3 benchmarks/verify_logout.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --node /tmp/node-v22.16.0-linux-x64/bin/node --binary target/release/bytebase-rust`
+compares the complete source Go app with the release Rust app on separately owned,
+seeded/cloned disposable metadata. 40 HTTP requests and eight additional real
+Connect-web AuthService calls pass. Response statuses/bodies/content types/repeated
+cookies, refresh rows, audit counts, principal/workload actor and request metadata
+are compared. Only audit latency, generated ID and created_at are nondeterministic;
+raw latency is retained, row ID/time are excluded from the audit snapshot projection.
+
+Best-effort deletion/audit failure cases use temporary table renames in both isolated
+DBs, restoring them before querying side effects. Both applications return success
+while preserving/losing exactly the source's rows. These are genuine DB errors,
+not injected success callbacks. All fixture secrets/OTP/account strings are synthetic.
+The client registry initially failed on unordered descriptors; dependency ordering
+was fixed without changing source descriptors, and real AuthService clients then pass.
+
+Formatting, clippy, six Rust tests and release bins/examples build pass; logs are
+m2-logout-{fmt,clippy,tests,release}.log. The HTTP regression gate still covers health
+mode. New AuditLog/ServerConfigPayload descriptors are reproducible; SHA/provenance
+updated in proto/README.md. No Go runtime helper is added to the product.
+
+Full Login/Refresh/signup/authorization/frontend and broader backend parity remain
+incomplete. Logout cache/cancellation/stdout-audit/runtime configuration/transport
+edge cases are explicitly pending. No memory/performance or full auth parity claim.
