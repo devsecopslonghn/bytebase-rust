@@ -1082,7 +1082,8 @@
       ],
       "source_symbols": [],
       "contracts": [
-        "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies"
+        "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies",
+        "CEL partial evaluation candidate measured separately: 101/134 outcome equality, 33 open differences; no runtime adoption or conditional-workspace parity"
       ],
       "dependencies": [
         "metadata"
@@ -1090,7 +1091,9 @@
       "rust_paths": [],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
-        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending"
+        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending",
+        "benchmarks/results/cel-summary.json",
+        "benchmarks/results/cel-cases.json"
       ],
       "status": "implementing"
     },
@@ -2466,6 +2469,39 @@
         "docs/rust-migration/session-policy.md"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "cel-iam-binding-evaluation",
+      "source_paths": [
+        "backend/common/cel.go",
+        "backend/common/cel_attributes.go",
+        "backend/store/workspace.go"
+      ],
+      "source_symbols": [
+        "IAMPolicyConditionCELAttributes",
+        "IAMConditionCELEnv",
+        "EvalBindingCondition",
+        "ListWorkspacesByEmail"
+      ],
+      "contracts": [
+        "Source compile/check plus request.time partial evaluation; error vs bool vs residual unknown must remain distinct",
+        "Candidate is development-only: 134 comparisons under explicit UTC/Asia/Ho_Chi_Minh, 101 equal and 33 documented differences",
+        "Real conditional workspace DB selection, parser limit/cancellation and full CEL runtime are not implemented"
+      ],
+      "dependencies": [
+        "pinned actual Go common.EvalBindingCondition development oracle",
+        "cel-core 0.5.1 candidate only"
+      ],
+      "rust_paths": [
+        "examples/cel_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/cel-summary.json",
+        "benchmarks/results/cel-cases.json",
+        "benchmarks/fixtures/cel-runtime-differences.json",
+        "docs/rust-migration/cel-runtime-evaluation.md"
+      ],
+      "status": "implementing"
     }
   ]
 }

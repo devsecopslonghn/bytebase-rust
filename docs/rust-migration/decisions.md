@@ -116,3 +116,19 @@ and time-boundary gaps. Differential oracle injects an ephemeral public test key
 source Config; it does not alter signature/entitlement logic or install a signing key.
 Refresh workspace discovery additionally evaluates CEL-conditioned bindings and deleted
 workspace state; general auth membership alone cannot satisfy that dependency.
+
+## CEL candidate not adopted for authorization
+
+Observed source Refresh workspace discovery compiles/checks and partially evaluates
+IAM bindings with request.time. Selected cel-core 0.5.1 for an executable dev-only
+comparison after reviewing https://docs.rs/cel-core/0.5.1/cel_core/ and downloaded
+source APIs. It offers typed compilation and string extensions, but measured candidate
+outcomes differ in 33/134 fixtures, including a candidate-allow/source-deny timestamp
+case. Do not adopt this evaluator for conditional workspace discovery or infer that
+all runtime errors are residual unknowns. Preserve the source distinction explicitly.
+
+Known differences live in a reviewed data fixture and CI reproduces the evaluation.
+No policy stub, runtime Go subprocess or product FFI dependency was introduced. A
+correct unknown-propagating evaluator and real scoped workspace SQL gate are still
+required before Refresh integration. cel-core stays a dev dependency; source default
+parser limit/cancellation and broader CEL conformance are also unverified.

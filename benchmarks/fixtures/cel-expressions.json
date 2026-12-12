@@ -1,0 +1,270 @@
+[
+  {
+    "id": "empty",
+    "expression": ""
+  },
+  {
+    "id": "true",
+    "expression": "true"
+  },
+  {
+    "id": "false",
+    "expression": "false"
+  },
+  {
+    "id": "numeric-nonbool",
+    "expression": "1"
+  },
+  {
+    "id": "string-nonbool",
+    "expression": "\"a\""
+  },
+  {
+    "id": "null-nonbool",
+    "expression": "null"
+  },
+  {
+    "id": "list-nonbool",
+    "expression": "[]"
+  },
+  {
+    "id": "map-nonbool",
+    "expression": "{}"
+  },
+  {
+    "id": "before-future",
+    "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "after-past",
+    "expression": "request.time > timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "expired",
+    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "future-start",
+    "expression": "request.time > timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "time-exact",
+    "expression": "request.time == timestamp(\"2023-11-14T22:13:20.123456789Z\")"
+  },
+  {
+    "id": "time-fraction",
+    "expression": "request.time > timestamp(\"2023-11-14T22:13:20.123456788Z\")"
+  },
+  {
+    "id": "time-arithmetic",
+    "expression": "request.time + duration(\"1h\") < timestamp(\"2030-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "time-zone",
+    "expression": "request.time.getHours(\"UTC\") == 22"
+  },
+  {
+    "id": "unknown-resource",
+    "expression": "resource.database == \"instances/x/databases/y\""
+  },
+  {
+    "id": "unknown-environment",
+    "expression": "resource.environment_id == \"prod\""
+  },
+  {
+    "id": "unknown-schema",
+    "expression": "resource.schema_name != \"private\""
+  },
+  {
+    "id": "unknown-table",
+    "expression": "resource.table_name.startsWith(\"safe_\")"
+  },
+  {
+    "id": "unknown-bare",
+    "expression": "resource.database"
+  },
+  {
+    "id": "unknown-and-false",
+    "expression": "resource.database == \"x\" && false"
+  },
+  {
+    "id": "false-and-unknown",
+    "expression": "false && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-or-true",
+    "expression": "resource.database == \"x\" || true"
+  },
+  {
+    "id": "true-or-unknown",
+    "expression": "true || resource.database == \"x\""
+  },
+  {
+    "id": "unknown-and-true",
+    "expression": "resource.database == \"x\" && true"
+  },
+  {
+    "id": "unknown-or-false",
+    "expression": "resource.database == \"x\" || false"
+  },
+  {
+    "id": "expired-and-unknown",
+    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\") && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-and-expired",
+    "expression": "resource.database == \"x\" && request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+  },
+  {
+    "id": "valid-and-unknown",
+    "expression": "request.time < timestamp(\"2030-01-01T00:00:00Z\") && resource.database == \"x\""
+  },
+  {
+    "id": "unknown-ternary-same",
+    "expression": "resource.database == \"x\" ? true : true"
+  },
+  {
+    "id": "unknown-ternary-mixed",
+    "expression": "resource.database == \"x\" ? true : false"
+  },
+  {
+    "id": "unknown-function",
+    "expression": "resource.database.matches(\"^[a-z]+$\")"
+  },
+  {
+    "id": "unknown-extension",
+    "expression": "resource.database.lowerAscii() == \"x\""
+  },
+  {
+    "id": "list-exists",
+    "expression": "[1,2,3].exists(x, x == 2)"
+  },
+  {
+    "id": "list-all",
+    "expression": "[1,2,3].all(x, x > 0)"
+  },
+  {
+    "id": "list-filter",
+    "expression": "[1,2,3].filter(x, x > 1).size() == 2"
+  },
+  {
+    "id": "list-map",
+    "expression": "[1,2,3].map(x, x * 2) == [2,4,6]"
+  },
+  {
+    "id": "list-exists-unknown",
+    "expression": "[\"x\",\"y\"].exists(x, x == resource.database)"
+  },
+  {
+    "id": "list-all-unknown",
+    "expression": "[\"x\",\"y\"].all(x, x == resource.database)"
+  },
+  {
+    "id": "list-unknown-or-true",
+    "expression": "[\"x\",\"y\"].exists(x, x == resource.database || x == \"y\")"
+  },
+  {
+    "id": "string-ascii",
+    "expression": "\"ABC\".lowerAscii() == \"abc\""
+  },
+  {
+    "id": "string-replace",
+    "expression": "\"hello\".replace(\"l\",\"x\") == \"hexxo\""
+  },
+  {
+    "id": "string-split",
+    "expression": "\"a,b\".split(\",\") == [\"a\",\"b\"]"
+  },
+  {
+    "id": "string-regex",
+    "expression": "\"abc\".matches(\"^a.*\")"
+  },
+  {
+    "id": "string-unicode",
+    "expression": "\"\u4f60\u597d\".size() == 2"
+  },
+  {
+    "id": "string-join",
+    "expression": "[\"a\",\"b\"].join(\"-\") == \"a-b\""
+  },
+  {
+    "id": "divide-zero",
+    "expression": "1 / 0 == 0"
+  },
+  {
+    "id": "divide-zero-or-true",
+    "expression": "1 / 0 == 0 || true"
+  },
+  {
+    "id": "true-or-divide-zero",
+    "expression": "true || 1 / 0 == 0"
+  },
+  {
+    "id": "divide-zero-and-false",
+    "expression": "1 / 0 == 0 && false"
+  },
+  {
+    "id": "false-and-divide-zero",
+    "expression": "false && 1 / 0 == 0"
+  },
+  {
+    "id": "unknown-and-error",
+    "expression": "resource.database == \"x\" && 1 / 0 == 0"
+  },
+  {
+    "id": "unknown-or-error",
+    "expression": "resource.database == \"x\" || 1 / 0 == 0"
+  },
+  {
+    "id": "undeclared-variable",
+    "expression": "unknown == \"x\""
+  },
+  {
+    "id": "undeclared-resource-field",
+    "expression": "resource.project_id == \"x\""
+  },
+  {
+    "id": "undeclared-dead-branch",
+    "expression": "false && undeclared == 1"
+  },
+  {
+    "id": "bad-type",
+    "expression": "request.time < \"2030\""
+  },
+  {
+    "id": "bad-logic-type",
+    "expression": "1 && true"
+  },
+  {
+    "id": "bad-syntax",
+    "expression": "request.time <"
+  },
+  {
+    "id": "bad-timestamp",
+    "expression": "request.time < timestamp(\"invalid\")"
+  },
+  {
+    "id": "bad-regex",
+    "expression": "\"a\".matches(\"[\")"
+  },
+  {
+    "id": "int-overflow",
+    "expression": "9223372036854775807 + 1 > 0"
+  },
+  {
+    "id": "missing-map-key",
+    "expression": "{}[\"x\"] == 1"
+  },
+  {
+    "id": "has-unknown",
+    "expression": "has(resource.database)"
+  },
+  {
+    "id": "has-map-field",
+    "expression": "has({\"a\":1}.a)"
+  },
+  {
+    "id": "time-to-string",
+    "expression": "string(request.time).startsWith(\"2023-11-14\")"
+  }
+]

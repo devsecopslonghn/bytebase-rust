@@ -32,6 +32,7 @@ cargo build --locked --release --bins --examples
 npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
 python3 benchmarks/verify_http.py --source ../bytebase-source --go /path/to/go --binary target/release/bytebase-rust
 python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/token_probe
+python3 benchmarks/verify_cel.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/cel_probe
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -56,6 +57,8 @@ count as incomplete for the full migration. No memory improvement claim is made.
 Signed license/effective entitlement, workspace session durations and cookie issuance
 are implemented as dependencies, with 74 Go/Rust differential cases; they are not
 yet wired into Login/Refresh. See [session policy scope](docs/rust-migration/session-policy.md).
+The development CEL candidate matches 101/134 outcomes; 33 known differences prevent
+auth adoption. See [CEL evaluation](docs/rust-migration/cel-runtime-evaluation.md).
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

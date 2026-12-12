@@ -30,6 +30,12 @@ jobs:
       - run: cargo build --locked --release --bins --examples
       - run: python3 benchmarks/verify_http.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_tokens.py --source reference-source --binary target/release/examples/token_probe
+      - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/cel_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cel-candidate-evaluation
+          path: benchmarks/results/cel-*
       - name: Install disposable PostgreSQL test prerequisite
         run: |
           sudo apt-get update

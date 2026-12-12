@@ -296,3 +296,41 @@ with token consume before validation, original absolute expiry, subject/workspac
 binding, real policy/cookies and audit, verified against the full Go application.
 Continue Login/signup/project/frontend and all earlier recorded cache/protocol/token/
 cancellation/engine/job/metadata/packaging/performance requirements.
+
+## M2 CEL candidate evaluation acceptance (before implementation)
+
+Evaluate cel-core 0.5.1 as a development-only candidate using source
+common.EvalBindingCondition directly. Match declared IAM variables, string extension
+and request.time; compare true/false/error outcomes for known, missing/residual,
+invalid, short-circuit, timestamp, string and comprehension expressions. Keep raw
+errors and every difference visible; a reproducible evaluation gate is not CEL parity.
+Do not expose Refresh until its real conditional workspace-discovery dependency works.
+
+## M2 CEL candidate evaluation checkpoint (2026-12-12)
+
+Published signed license/session dependency as e0854b8. Its CI run 48930372454 was
+observed live after Rust/HTTP/token gates passed; completion is not claimed here.
+
+Traced actual Refresh -> FindWorkspace -> ListWorkspacesByEmail -> EvalBindingCondition.
+Added cel-core 0.5.1 only as a dev candidate and tested actual Go common function.
+134 comparisons (67 expressions under explicit UTC and Asia/Ho_Chi_Minh) give 101
+identical outcomes and 33 open differences: 32 missing/residual cases error in the
+candidate instead of source partial-evaluation acceptance; one timestamp-string
+condition allows in the candidate but denies in Go under Asia/Ho_Chi_Minh. The latter
+is an explicit authorization discrepancy, not normalized away. Candidate is not wired
+into any app policy path. No permissive error-to-allow fallback was introduced.
+
+Reviewed discrepancy fixture and raw error/boolean evidence are saved; default CI
+checks that the experiment reproduces rather than claiming parity. Eight existing
+Rust tests, fmt/clippy and release bins/examples pass. Normal app dependency graph
+excludes cel-core. Detailed commands/evidence in results.md and cel-runtime-evaluation.md.
+Matrix now has 97 entries; CEL and authorization remain implementing. Source unchanged,
+reference/candidate exited and no task services remain. Full migration stays ACTIVE.
+
+Next: implement correct checked CEL unknown propagation and source timestamp behavior
+(or evaluate another engine with explicit dependency/FFI provenance), then compare real
+conditional workspace SQL, groups/collisions/deletion/error paths against Go Store.
+Only after that prerequisite, integrate actual Refresh with existing token/session/
+principal/license/cookie/audit dependencies. All previously recorded full backend and
+frontend/workflow/performance requirements remain active; this experiment is not a
+user-requirement or permission blocker.

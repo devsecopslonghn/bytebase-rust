@@ -234,3 +234,30 @@ Logs: m2-session-policy-{fmt,clippy,tests,release}.log. Pinned plan/public-key e
 matches (m2-plan-export.log); existing 64 health/security HTTP cases pass against the
 release app (m2-session-policy-http.log). CI adds policy differential plus artifacts.
 No performance claim or production deployment; live Refresh/Login remain pending.
+
+## M2 CEL candidate evaluation
+
+cel-core 0.5.1 is a development-only experiment, not an adopted authorization runtime.
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_cel.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/cel_probe
+cargo tree --locked --edges normal --package bytebase-rust --depth 1
+```
+
+134 comparisons: 101 equal, 33 different. 32 are source residual acceptance vs candidate
+error, and one is candidate allow/source deny for timestamp string conversion under
+Asia/Ho_Chi_Minh. Exact input, booleans/errors and raw diagnostics in cel-cases.json;
+cel-summary.json reports parity not established. Fixed TZ per process avoids host-
+timezone drift. Default gate matches the reviewed explicit discrepancy set, not full
+Go/Rust equality; --observe was used only to collect the initial experiment. No error
+is converted to a grant. Error-message text is retained but not equality-tested.
+
+fmt/clippy/eight Rust tests and release bins/examples pass; logs are m2-cel-{fmt,clippy,
+tests,release}.log. The normal application dependency log excludes cel-core. CI now
+reproduces the candidate evaluation and uploads artifacts. Full workspace DB/CEL,
+Refresh and broader authorization remain incomplete. See cel-runtime-evaluation.md
+for traced source contracts, constraints and next implementation prerequisite.
