@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 18,
+    "cases": 30,
     "status": "passed",
     "services_cleaned": true
   },
@@ -132,6 +132,78 @@
       "method": "CreateInstance",
       "client_cert": true,
       "category": null
+    },
+    {
+      "name": "retain",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "preview stored pair",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "missing key",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "missing certificate",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "mismatch",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "bad CA",
+      "status": 400,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "rotate",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "restore",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "clear identity",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "disable",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "re-enable",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
+    },
+    {
+      "name": "preview restored pair",
+      "status": 200,
+      "method": "UpdateDataSource",
+      "client_cert": true
     }
   ],
   "web": [

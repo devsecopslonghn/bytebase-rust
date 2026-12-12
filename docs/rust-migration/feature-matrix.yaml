@@ -2408,6 +2408,7 @@
         "checkAndLogInstanceConnection"
       ],
       "contracts": [
+        "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
         "PostgreSQL loopback password connection tests and ordered database previews. Execution, schema introspection, diff and review remain open.",
         "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots and optional inline client certificate pairs. Tested against a disposable loopback server with mandatory TLS and SCRAM."
       ],
@@ -2416,6 +2417,7 @@
         "target database"
       ],
       "rust_paths": [
+        "src/auth/instances/data_source.rs",
         "src/auth/instances/preview.rs",
         "src/auth/instances/create.rs",
         "src/auth/instances/sources.rs"

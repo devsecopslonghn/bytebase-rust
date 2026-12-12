@@ -93,6 +93,55 @@ def verify(urls,ports,number,ca,other_ca,identity=None):
         records.append(dict(name=label,status=status,method=method,client_cert=bool(identity),category=reply["category"]))
     return records
 
+def rotate(urls,ports,pg,other):
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    records=[]
+    cert=(pg/'client.crt').read_text()
+    key=(pg/'client.key').read_text()
+    ca=(pg/'ca.pem').read_text()
+    other_cert=(other/'client.crt').read_text()
+    other_key=(other/'client.key').read_text()
+    def check(label,mask,changes,status=200,preview=False):
+        results=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            def stored():
+                return json.loads(sql(url,"SELECT metadata FROM instance WHERE resource_id='shared'"))['dataSources'][0]
+            before=stored()
+            req=dict(name='instances/shared',dataSource=dict(id='admin',**changes),updateMask=mask,validateOnly=preview)
+            reply=request(port,'UpdateDataSource',req,headers)
+            audit=snapshot(url)['audit']
+            after=stored()
+            assert '-----BEGIN' not in json.dumps([reply,audit,after]),label
+            assert reply['status']==status,(label,reply['status'])
+            if status!=200 or preview:assert before==after,label
+            if preview and status==200:assert not audit,label
+            if label=='disable':
+                assert not any(k.startswith('obfuscatedSsl') for k in after),label
+            if label=='rotate':
+                assert before['obfuscatedSslKey']!=after['obfuscatedSslKey']
+            if label=='retain':
+                assert all(before[k]==after[k] for k in ['obfuscatedSslKey','obfuscatedSslCert','obfuscatedSslCa'])
+            if label=='mismatch':
+                assert 'invalid ssl_cert or ssl_key PEM' in reply['body']['message']
+                reply['body']['message']=audit[0]['status']['message']='<invalid certificate pair>'
+            results.append((reply,audit,after))
+        assert results[0]==results[1],label
+        records.append(dict(name=label,status=status,method='UpdateDataSource',client_cert=True))
+    check('retain','database',dict(database='team db'))
+    check('preview stored pair','database',dict(database='alpha'),preview=True)
+    check('missing key','sslKey',{},400)
+    check('missing certificate','sslCert',{},400)
+    check('mismatch','sslCert',dict(sslCert=other_cert),400)
+    check('bad CA','sslCa',dict(sslCa='not-pem'),400)
+    check('rotate','sslKey,sslCert',dict(sslCert=other_cert,sslKey=other_key))
+    check('restore','sslCert,sslKey',dict(sslKey=key,sslCert=cert))
+    check('clear identity','sslKey,sslCert',{})
+    check('disable','useSsl',dict(useSsl=False))
+    check('re-enable','sslCert,sslKey,sslCa,useSsl',dict(useSsl=True,sslCa=ca,sslKey=key,sslCert=cert))
+    check('preview restored pair','database',dict(database='alpha'),preview=True)
+    return records
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -124,6 +173,7 @@ def main():
             pg=mutual/'target'
             identity=dict(sslCert=(pg/'client.crt').read_text(),sslKey=(pg/'client.key').read_text())
             records.extend(verify(urls,[port,rust],number,(pg/'ca.pem').read_text(),(other/'ca.pem').read_text(),identity))
+            records.extend(rotate(urls,[port,rust],pg,other))
             web.extend(json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/pg-tls.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True)))
     summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)

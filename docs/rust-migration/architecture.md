@@ -774,3 +774,11 @@ and private key as a pair before saving it. It stores each in the
 corresponding obfuscated metadata field. When connecting, Rust verifies
 the server certificate and supplies the stored client identity during
 the handshake. The public response exposes presence flags only.
+
+### Masked TLS changes
+
+UpdateDataSource combines incoming TLS fields with the unmasked
+stored values. The converter validates the final certificate and key
+together and writes obfuscated fields only after successful validation.
+Turning TLS off removes all three inline fields. Server filesystem
+paths and connectors with unsupported credentials remain out of scope.

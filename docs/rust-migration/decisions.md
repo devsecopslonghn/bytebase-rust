@@ -1149,3 +1149,10 @@ Match its certificate diagnostic before classifying other authorization
 failures. For handshake failures tokio-postgres 0.7.19 exposes the phase
 through its outer error text. Keep the category regression test when
 upgrading the driver. REST omits the header as in Go.
+
+### Certificate rotation
+
+Check the merged certificate pair after applying the full mask. An
+intermediate mismatch during rotation must not reject a valid pair
+submitted in the same call. A rejected change leaves the prior stored
+credentials and connection settings intact.

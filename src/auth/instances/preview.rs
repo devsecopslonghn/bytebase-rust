@@ -88,7 +88,7 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
     Ok(config)
 }
 
-fn decode(encoded: &str, secret: &str) -> Result<Vec<u8>, ConnectError> {
+pub(super) fn decode(encoded: &str, secret: &str) -> Result<Vec<u8>, ConnectError> {
     if secret.is_empty() {
         return Err(ConnectError::internal("server auth secret is missing"));
     }

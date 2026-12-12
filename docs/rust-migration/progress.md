@@ -1451,3 +1451,10 @@ full inputs and distinguished connection failures with the Go server
 on disposable loopback targets. Passed 18 paired cases, eight web calls
 and 164 regressions. The next checks cover partial certificate updates
 and thread reads in IssueService. Sync and remaining engines are open.
+
+### Masked TLS rotation
+
+Verified UpdateDataSource with retained and replaced certificates
+and keys. All 30 paired TLS cases, eight web calls and 164 regressions
+passed. CI 49028500524 is running for 351e121. Next verify IssueService
+comment and review status reads. Initial instance sync is still pending.

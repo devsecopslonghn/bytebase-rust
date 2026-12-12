@@ -55,8 +55,16 @@ fn patch(
             None | Some("PASSWORD")
         )
         || stored.as_object().is_some_and(|m| {
-            m.keys()
-                .any(|k| k.starts_with("obfuscated") && k != "obfuscatedPassword")
+            m.keys().any(|k| {
+                k.starts_with("obfuscated")
+                    && !matches!(
+                        k.as_str(),
+                        "obfuscatedPassword"
+                            | "obfuscatedSslCa"
+                            | "obfuscatedSslCert"
+                            | "obfuscatedSslKey"
+                    )
+            })
         })
     {
         return Err(ConnectError::unimplemented(
@@ -66,6 +74,7 @@ fn patch(
     for path in paths {
         let key = match path.as_str() {
             "host" | "port" | "database" | "username" => path.as_str(),
+            "ssl_ca" | "ssl_cert" | "ssl_key" => continue,
             "use_ssl" => "useSsl",
             "verify_tls_certificate" => "verifyTlsCertificate",
             "password" => {
@@ -96,6 +105,48 @@ fn patch(
             stored[key] = value.clone()
         } else if let Some(m) = stored.as_object_mut() {
             m.remove(key);
+        }
+    }
+    patch_tls(stored, fields, paths, secret)
+}
+
+// Evaluate the final TLS configuration, independent of the order of mask paths.
+// In particular, a certificate and key may be supplied in either order.
+fn patch_tls(
+    stored: &mut Value,
+    fields: &Value,
+    paths: &[String],
+    secret: &str,
+) -> Result<(), ConnectError> {
+    const TLS_FIELDS: [(&str, &str, &str); 3] = [
+        ("ssl_ca", "sslCa", "obfuscatedSslCa"),
+        ("ssl_cert", "sslCert", "obfuscatedSslCert"),
+        ("ssl_key", "sslKey", "obfuscatedSslKey"),
+    ];
+    let mut input = json!({"useSsl":stored["useSsl"]==true});
+    if stored["useSsl"] == true {
+        for (path, wire, storage) in TLS_FIELDS {
+            if paths.iter().any(|p| p == path) {
+                if let Some(value) = fields.get(wire) {
+                    input[wire] = value.clone()
+                }
+            } else if let Some(encoded) = stored[storage].as_str() {
+                let bytes = super::preview::decode(encoded, secret)?;
+                let pem = String::from_utf8(bytes)
+                    .map_err(|_| ConnectError::internal("invalid stored TLS material"))?;
+                input[wire] = json!(pem);
+            }
+        }
+    }
+    let merged = sources::store_source(&input, secret)?;
+    let result = stored
+        .as_object_mut()
+        .ok_or_else(|| ConnectError::internal("invalid stored data source"))?;
+    for (_, _, storage) in TLS_FIELDS {
+        if let Some(value) = merged.get(storage) {
+            result.insert(storage.to_owned(), value.clone());
+        } else {
+            result.remove(storage);
         }
     }
     Ok(())

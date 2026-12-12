@@ -2007,3 +2007,14 @@ status and public error category. The preview, create, update and source
 suites passed another 164 cases and 36 web calls, including paid test
 fixtures. See m2-pg-mtls logs for formatting, strict Clippy, 397 tests
 passed, five ignored and the release build.
+
+### Masked TLS rotation
+
+The expanded pg-tls-cases.json records 30 paired cases and eight web
+calls for Go 746a8d4 and Rust release. The 12 added cases exercise
+certificate retention, pair rotation, rejected replacements and
+clearing stored credentials on disable. Only disposable loopback
+targets were used. The preview, creation, update and source suites
+passed 164 regression cases and 36 web calls. See m2-pg-tls-patch
+for formatting, strict Clippy, 397 tests passed, five ignored and
+the release build.
