@@ -1,3 +1,5 @@
+pub mod auth;
+
 use axum::{
     Router,
     body::Body,

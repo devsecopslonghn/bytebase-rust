@@ -168,9 +168,10 @@
       ],
       "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Pending source tracing and executable acceptance fixtures",
+        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "api-cel",
@@ -1075,9 +1076,10 @@
       ],
       "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Pending source tracing and executable acceptance fixtures",
+        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "frontend",
@@ -2157,6 +2159,52 @@
         "Pending source tracing and executable acceptance fixtures"
       ],
       "status": "discovered"
+    },
+    {
+      "id": "auth-token-primitives",
+      "source_paths": [
+        "backend/api/auth/tokens.go",
+        "backend/api/auth/auth.go",
+        "backend/api/auth/tokens_test.go",
+        "backend/api/v1/auth_service.go"
+      ],
+      "source_symbols": [
+        "GenerateOpaqueToken",
+        "HashToken",
+        "GenerateAccessToken",
+        "GenerateAPIToken",
+        "GenerateMFATempTokenWithLoginMethod",
+        "GenerateWorkloadIdentityToken",
+        "GenerateOAuth2AccessToken",
+        "ExtractClaimsFromExpiredToken",
+        "GetUserEmailAndLoginMethodFromMFATempToken",
+        "checkTokenAudience"
+      ],
+      "contracts": [
+        "HS256/v1 and source claim omission, API/workload 1h, MFA audience, OAuth2 stored resource/scope and token_use, actor provenance",
+        "Refresh extraction always verifies signature and permits expired/future-nbf claims as source; does not establish live account or workspace membership",
+        "General API rejects modern and legacy MCP provenance; MFA checks expiry, nbf, audience and v1 kid",
+        "Canonical source-issued token interoperability tested; complete arbitrary JSON decoder parity still pending"
+      ],
+      "dependencies": [
+        "ring HMAC_SHA256",
+        "getrandom OS entropy",
+        "sha2",
+        "base64",
+        "serde_json"
+      ],
+      "rust_paths": [
+        "src/auth/tokens.rs",
+        "examples/token_probe.rs",
+        "tests/tokens.rs"
+      ],
+      "checks": [
+        "benchmarks/results/token-differential.json",
+        "benchmarks/results/token-cases.json",
+        "benchmarks/results/m2-tests.log",
+        "benchmarks/results/m2-clippy.log"
+      ],
+      "status": "implemented"
     }
   ]
 }

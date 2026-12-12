@@ -38,3 +38,12 @@ See [progress](docs/rust-migration/progress.md),
 Translated Bytebase portions retain their notices under
 [third-party/bytebase](third-party/bytebase/LICENSE). See the source revision record
 for component licensing; there is no blanket license assertion for future ports.
+
+M2 now includes token issuance/verification primitives in `src/auth/tokens.rs`,
+with cross-language fixtures. These are not wired to authentication endpoints;
+live principal/workspace authorization and session persistence are still pending.
+
+```bash
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/token_probe
+```

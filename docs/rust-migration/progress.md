@@ -65,3 +65,42 @@ Partial M2 source tracing is saved in m2-contract-notes.md; auth and project mat
 statuses remain discovered until dependencies and executable fixtures are specified.
 Remote GitHub CI was observed live: runs 48925727023 and 48925757207 for M0/M1;
 check their authoritative state before reporting a remote result.
+
+## M2 in progress: token interoperability acceptance (before implementation)
+
+Port backend/api/auth/tokens.go token issuance (web/API/MFA/workload/OAuth2),
+opaque random/hash helpers and signature-checked expired-token extraction. Match
+source algorithm, key id, audiences, omitted fields and actor/scope provenance.
+Use explicit HS256 only, cryptographic library HMAC verification, OS random source;
+never infer account membership or permission from verified claims. Verify Go-issued
+JWTs in Rust and Rust-issued JWTs in Go, with independent mutations for signatures,
+algorithm, expiry/nbf and kid handling. Keep primitive verification separate from
+live-user/workspace resolution. MFA verification errors/audience must match source.
+Login/project APIs and metadata remain incomplete, not replaced by token helpers.
+
+
+## M2 token dependency implemented (2026-12-12)
+
+Previous turn classified as progress: source baseline, HTTP implementation and
+published commits changed authoritative state. Resumption rechecked clean worktree,
+source pin and live CI; previous head 9530f81 CI completed successfully (run
+48925824352). No background service from that turn remained.
+
+Added auth token primitives and Go/Rust interoperability adapter: 10 mint shapes,
+60 bidirectional verification cases, 141 mutated verification cases, four hash
+comparisons and 32 opaque samples passed. Two Rust boundary/security tests pass;
+format, clippy, release build and the 64 HTTP regression cases pass. Raw results
+and limits are in results.md and benchmarks/results. No live auth API is exposed.
+Matrix now has 90 entries, with auth/authorization implementing and the token
+subcomponent implemented; no complete auth/metadata/frontend claim.
+
+Immediate next work: implement real web_refresh_token store operations against the
+pinned schema, including atomic DELETE RETURNING consumption, user-wide revocation,
+expiry cleanup, FK behavior and concurrent consumers on isolated PostgreSQL.
+Then wire full session rotation and principal/workspace resolution through real
+Connect transport; continue signup/login/project list and retained-frontend E2E.
+Read auth_service.go Refresh: it consumes the token before subsequent validation,
+checks stored expiry and user state, binds signed access-token workspace/subject,
+verifies membership, then rotates while preserving original refresh expiry.
+Known token decoder corner cases and subsecond minting must be resolved before
+marking the token feature fully verified; track them alongside live API work.

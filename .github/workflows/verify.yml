@@ -1,9 +1,15 @@
 name: Rust migration checks
-on: [push, pull_request]
+on:
+  push:
+    branches: [master]
+  pull_request:
+concurrency:
+  group: migration-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
-  http-slice:
+  migration-slices:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,5 +27,6 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked
-      - run: cargo build --locked --release
+      - run: cargo build --locked --release --bins --examples
       - run: python3 benchmarks/verify_http.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_tokens.py --source reference-source --binary target/release/examples/token_probe

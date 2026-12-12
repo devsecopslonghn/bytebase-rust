@@ -37,3 +37,31 @@ startup/shutdown: go-startup.log. Server and PostgreSQL stopped and cluster dele
 No customer/production database was accessed. No workflow, frontend or performance
 baseline has been established yet. Go release flags strip symbols but this is the
 source default development mode without embedded frontend; not a production build.
+
+
+## M2 token dependency checkpoint
+
+Previous checkpoint 9530f81 remote CI passed:
+https://github.com/devsecopslonghn/bytebase-rust/actions/runs/48925824352.
+
+`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
+`cargo test --locked` and `cargo build --locked --release --bins --examples` passed.
+Two Rust tests cover exact expiry boundary vs refresh signature extraction and MCP
+refusal. Logs: m2-clippy.log, m2-tests.log and m2-release.log under benchmarks/results.
+
+`python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/token_probe`
+passed 10 mint-shape comparisons, 60 bidirectional verification cases, 141 mutated
+verification cases, four independent hash comparisons and 32 opaque-token samples.
+Raw inputs/results: token-cases.json; summary: token-differential.json. All secrets
+and account strings in this harness are synthetic fixtures. Sample uniqueness checks
+are format/sanity checks, not proof of cryptographic randomness; generation uses OS
+entropy and propagates its failure. Go oracle executes pinned source functions;
+only package wiring and missing database-independent types/constants are adapted.
+Go error text is normalized to acceptance/rejection in the token adapter: Connect
+error envelopes and exact public messages remain unverified at this checkpoint.
+
+The HTTP process regression harness still passes 64 cases after the dependency change.
+This is not a login/refresh endpoint test. PostgreSQL session rotation, principal
+lookup, membership, lockout, audit, authorization and retained frontend remain pending.
+Known decoder/mint precision gaps are in decisions.md and the matrix; do not infer
+full JWT parser parity from these fixtures. No memory/performance claim.
