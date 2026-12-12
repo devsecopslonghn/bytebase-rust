@@ -681,3 +681,10 @@ decisions within one request and preserve input order and duplicates.
 Conversion projects public data source fields from storage messages
 before serialization. It resolves the effective environment from the
 database override and then the instance.
+
+ListDatabases checks bb.databases.list on a workspace or project and
+bb.instances.get on an instance parent. SearchDatabases selects active
+projects with bb.databases.get before applying pagination. The SQL
+filter binds CEL values and label keys as parameters. Table predicates
+join db_schema on both instance and database name. PostgreSQL orders
+ties by instance and name and fetches an extra row for the next token.

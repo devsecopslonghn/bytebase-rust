@@ -74,3 +74,7 @@ Database reads add GetDatabase and BatchGetDatabases with their nested
 Instance and DataSource messages. The storage descriptors now include
 Instance and DatabaseMetadata. See the m2-database-read auth and metadata
 descriptor logs for both hashes.
+
+The database list slice adds request and response messages for
+ListDatabases and SearchDatabases. The pinned descriptor digest is in
+benchmarks/results/m2-database-list-descriptors.log.

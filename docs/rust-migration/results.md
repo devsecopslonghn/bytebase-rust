@@ -1884,3 +1884,15 @@ The m2-database-read logs cover both descriptor hashes, formatting,
 strict Clippy, 393 passing tests with five ignored and the release build.
 Catalog, revision and AI chat regressions passed 32, 36 and 44 cases
 respectively with 28 web calls.
+
+### Database listing and search
+
+The database-list suite passed 58 release cases and eight web calls,
+covering all four parent forms, isolated workspaces, active project
+visibility, stable pages, deleted resources and CEL predicates. The
+m2-database-list logs cover descriptor reproduction, formatting,
+strict Clippy, 395 passing tests, five ignored and the optimized build.
+Lookup, catalog and revision checks passed 43, 32 and 36 cases with
+32 web calls. The project regression suite passed 48 list cases,
+38 access checks, 21 searches, 26 gets and 16 web calls with its two
+previously reviewed role differences.

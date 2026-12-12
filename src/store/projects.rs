@@ -217,6 +217,14 @@ impl ProjectQuery {
         })
     }
 
+    pub(crate) fn active(workspace: &str) -> Self {
+        Self{
+            sql:"SELECT resource_id,name,deleted,setting::text FROM project WHERE workspace=$1 AND NOT deleted ORDER BY resource_id".into(),
+            args:vec![Box::new(workspace.to_owned())],
+            page:Page{limit:i32::MAX,offset:0,upper_bound:None}
+        }
+    }
+
     pub(crate) fn by_ids(workspace: &str, ids: Vec<String>) -> Self {
         Self{
             sql:"SELECT resource_id,name,deleted,setting::text FROM project WHERE workspace=$1 AND resource_id=ANY($2) ORDER BY resource_id".into(),

@@ -414,7 +414,8 @@
         "GetSchemaString"
       ],
       "contracts": [
-        "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources."
+        "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
+        "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -424,12 +425,17 @@
       "rust_paths": [
         "src/auth/database.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/store/database_filter.rs",
+        "src/store/projects.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
         "benchmarks/connect-web-client/database-read.mjs",
-        "benchmarks/results/database-read-cases.json"
+        "benchmarks/results/database-read-cases.json",
+        "benchmarks/verify_database_list.py",
+        "benchmarks/connect-web-client/database-list.mjs",
+        "benchmarks/results/database-list-cases.json"
       ],
       "status": "implementing"
     },

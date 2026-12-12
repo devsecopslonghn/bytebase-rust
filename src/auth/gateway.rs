@@ -184,6 +184,11 @@ pub(super) fn routes(service: AuthService) -> Router {
         )
         .route("/v1/projects:batchDelete", any(session))
         .route("/v1/projects:batchGet", any(batch_get_projects))
+        .route("/v1/databases:search",any(session))
+        .route("/v1/projects/{project}/databases",any(read_database))
+        .route("/v1/workspaces/{workspace}/databases",any(read_database))
+        .route("/v1/instances/{instance}/databases",any(read_database))
+        .route("/v1/projects/{project}/instances/{instance}/databases",any(read_database))
         .route("/v1/projects:search", any(session))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces", any(list_workspaces))
@@ -235,6 +240,12 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
         "/v1/projects:batchDelete" => {
             match gateway_json::decode("bytebase.v1.BatchDeleteProjectsRequest", &body) {
                 Ok(req) => gateway_response(service.batch_delete_projects(ctx, req).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/databases:search" => {
+            match gateway_json::decode("bytebase.v1.SearchDatabasesRequest", &body) {
+                Ok(req) => gateway_response(service.search_databases(ctx, req).await),
                 Err(error) => gateway_error(error),
             }
         }
@@ -3578,6 +3589,31 @@ async fn read_database(
             parent.push('/');
         }
         parent.push_str(&format!("instances/{id}"));
+    }
+    if !ids.contains_key("database") && parts.uri.path().ends_with("/databases") {
+        if let Some(id) = ids.get("workspace") {
+            parent = format!("workspaces/{id}")
+        }
+        let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+            Ok(q) => q,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        };
+        return gateway_response(
+            service
+                .list_databases(
+                    ctx,
+                    super::wire::bytebase::v1::ListDatabasesRequest {
+                        parent,
+                        page_token: q.page_token,
+                        page_size: q.page_size,
+                        order_by: q.order_by,
+                        filter: q.filter,
+                        show_deleted: q.show_deleted,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
     }
     if let Some(id) = ids.get("database") {
         return gateway_response(

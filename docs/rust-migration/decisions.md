@@ -1055,3 +1055,9 @@ row separately. Large batches and concurrent changes need more testing.
 Allow the shared Credential suffix on generated DataSource.iam_extension
 variants to retain the protobuf names. The response converter uses an
 explicit list of public fields. Tests cover synthetic credentials only.
+
+Retain Go's inner schema join for any table predicate, including a
+predicate nested under OR. That choice also removes databases without
+schema rows when another branch of the expression would match.
+Malformed CEL diagnostics, uncommon engine values and concurrent
+permission changes need further differential tests.

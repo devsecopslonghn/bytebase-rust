@@ -11,6 +11,8 @@ use crate::store::{metadata_json, request::RequestDb};
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 
+pub(super) const LIST: &str = "/bytebase.v1.DatabaseService/ListDatabases";
+pub(super) const SEARCH: &str = "/bytebase.v1.DatabaseService/SearchDatabases";
 pub(super) const GET: &str = "/bytebase.v1.DatabaseService/GetDatabase";
 pub(super) const BATCH: &str = "/bytebase.v1.DatabaseService/BatchGetDatabases";
 
@@ -405,6 +407,184 @@ impl AuthService {
             .await?;
         Ok(Response::new(BatchGetDatabasesResponse {
             databases,
+            ..Default::default()
+        }))
+    }
+}
+
+use super::{
+    principal::PrincipalResolver,
+    wire::bytebase::v1::{
+        ListDatabasesRequest, ListDatabasesResponse, SearchDatabasesRequest,
+        SearchDatabasesResponse,
+    },
+};
+use crate::store::{
+    database_filter::{Filter, order},
+    pagination::Page,
+    projects::ProjectQuery,
+};
+
+impl AuthService {
+    async fn database_page(
+        &self,
+        ctx: &RequestContext,
+        req: ListDatabasesRequest,
+        search: bool,
+    ) -> Result<ListDatabasesResponse, ConnectError> {
+        let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&token).await?;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let ws = &claims.workspace_id;
+        let resolver = PrincipalResolver::new(self.pool.clone());
+        let workspace = resource_ids(&req.parent, ["workspaces"]).ok();
+        if workspace.is_some_and(|[id]| id != ws) {
+            return Err(ConnectError::permission_denied("workspace mismatch"));
+        }
+        let page = Page::parse(req.page_size, &req.page_token, 1000)
+            .map_err(ConnectError::invalid_argument)?;
+        let sort = order(&req.order_by).map_err(ConnectError::invalid_argument)?;
+        let mut filter = Filter::parse(&req.filter).map_err(ConnectError::invalid_argument)?;
+        let mut conditions = vec![
+            format!("i.workspace={}", filter.bind(ws.clone())),
+            format!("({})", filter.predicate),
+        ];
+        if !req.show_deleted {
+            conditions.push("NOT d.deleted AND NOT i.deleted".into())
+        }
+        if search {
+            let projects = ProjectQuery::active(ws)
+                .execute(&db)
+                .await
+                .map_err(internal)?
+                .projects;
+            let permission = "bb.databases.get";
+            let ids = if resolver
+                .check_workspace_permission(ws, &user, self.saas, permission)
+                .await
+                .map_err(internal)?
+            {
+                projects.into_iter().map(|p| p.id).collect::<Vec<_>>()
+            } else {
+                resolver
+                    .project_grants(ws, &user, permission, &projects)
+                    .await
+                    .map_err(internal)?
+                    .into_iter()
+                    .collect()
+            };
+            conditions.push(format!("d.project=ANY({})", filter.bind(ids)));
+        } else {
+            let scope = if workspace.is_some() {
+                Parent::default()
+            } else if req.parent == "-" {
+                return Err(ConnectError::invalid_argument("invalid parent \"-\""));
+            } else {
+                Parent::resolve(&db, ws, &req.parent).await?
+            };
+            let permission = if let Some(id) = scope.instance {
+                conditions.push(format!("d.instance={}", filter.bind(id.to_owned())));
+                "bb.instances.get"
+            } else {
+                if let Some(p) = scope.project {
+                    let found = ProjectQuery::by_ids(ws, vec![p.to_owned()])
+                        .execute(&db)
+                        .await
+                        .map_err(internal)?
+                        .projects;
+                    if !found.iter().any(|p| !p.deleted) {
+                        return Err(ConnectError::not_found(format!(
+                            "project {:?} not found",
+                            req.parent
+                        )));
+                    }
+                    conditions.push(format!("d.project={}", filter.bind(p.to_owned())));
+                }
+                "bb.databases.list"
+            };
+            if !resolver
+                .project_wide_permission(ws, &user, self.saas, permission, scope.project)
+                .await
+                .map_err(internal)?
+            {
+                let suffix = if scope.project.is_some() {
+                    format!(" in {:?}", req.parent)
+                } else {
+                    String::new()
+                };
+                return Err(ConnectError::permission_denied(format!(
+                    "user does not have permission {permission:?}{suffix}"
+                )));
+            }
+        }
+        let schema = if filter.requires_schema {
+            "JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name"
+        } else {
+            ""
+        };
+        let sql = format!(
+            "SELECT i.resource_id AS instance_id,i.project AS owner,i.environment AS instance_env,
+        i.metadata::text AS instance_meta,d.project AS db_project,d.name AS db_name,
+        d.deleted AS db_deleted,d.environment AS db_env,d.metadata::text AS db_meta
+        FROM db d JOIN instance i ON d.instance=i.resource_id {schema}
+        WHERE {} ORDER BY {sort} LIMIT {} OFFSET {}",
+            conditions.join(" AND "),
+            filter.bind(i64::from(page.limit) + 1),
+            filter.bind(i64::from(page.offset))
+        );
+        let rows = db.query(sql, filter.args).await.map_err(internal)?;
+        let next_page_token = if rows.len() > page.limit as usize {
+            page.next_token()
+        } else {
+            String::new()
+        };
+        let unified = SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(ctx.deadline())
+            .effective(ws, now_seconds())
+            .await
+            .unified_instances();
+        let databases = rows
+            .iter()
+            .take(page.limit as usize)
+            .map(|row| convert(row, unified))
+            .collect::<Result<_, _>>()?;
+        Ok(ListDatabasesResponse {
+            databases,
+            next_page_token,
+            ..Default::default()
+        })
+    }
+
+    pub(super) async fn list_databases(
+        &self,
+        ctx: RequestContext,
+        req: ListDatabasesRequest,
+    ) -> ServiceResult<ListDatabasesResponse> {
+        self.database_page(&ctx, req, false)
+            .await
+            .map(Response::new)
+    }
+
+    pub(super) async fn search_databases(
+        &self,
+        ctx: RequestContext,
+        req: SearchDatabasesRequest,
+    ) -> ServiceResult<SearchDatabasesResponse> {
+        let list = self
+            .database_page(
+                &ctx,
+                ListDatabasesRequest {
+                    page_size: req.page_size,
+                    page_token: req.page_token,
+                    filter: req.filter,
+                    ..Default::default()
+                },
+                true,
+            )
+            .await?;
+        Ok(Response::new(SearchDatabasesResponse {
+            databases: list.databases,
+            next_page_token: list.next_page_token,
             ..Default::default()
         }))
     }

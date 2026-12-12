@@ -385,7 +385,9 @@ impl AuthService {
         };
         use super::wire::bytebase::v1::{
             BatchGetDatabasesRequest, BatchGetDatabasesResponse, Database, DatabaseCatalog,
-            GetDatabaseCatalogRequest, GetDatabaseRequest, UpdateDatabaseCatalogRequest,
+            GetDatabaseCatalogRequest, GetDatabaseRequest, ListDatabasesRequest,
+            ListDatabasesResponse, SearchDatabasesRequest, SearchDatabasesResponse,
+            UpdateDatabaseCatalogRequest,
         };
         use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
@@ -416,6 +418,8 @@ impl AuthService {
         let create_database_group = self.clone();
         let update_database_group = self.clone();
         let delete_database_group = self.clone();
+        let list_databases = self.clone();
+        let search_databases = self.clone();
         let get_database = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1063,6 +1067,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = delete_database_group.clone();
                     async move { service.delete_database_group(ctx, req).await }
+                }),
+            )
+            .route::<_, ListDatabasesRequest, ListDatabasesResponse>(
+                "bytebase.v1.DatabaseService",
+                "ListDatabases",
+                handler_fn(move |ctx, req| {
+                    let service = list_databases.clone();
+                    async move { service.list_databases(ctx, req).await }
+                }),
+            )
+            .route::<_, SearchDatabasesRequest, SearchDatabasesResponse>(
+                "bytebase.v1.DatabaseService",
+                "SearchDatabases",
+                handler_fn(move |ctx, req| {
+                    let service = search_databases.clone();
+                    async move { service.search_databases(ctx, req).await }
                 }),
             )
             .route::<_, GetDatabaseRequest, Database>(
@@ -1750,6 +1770,8 @@ impl AuthService {
             .route_service(super::database_groups::CREATE, service.clone())
             .route_service(super::database_groups::UPDATE, service.clone())
             .route_service(super::database_groups::DELETE, service.clone())
+            .route_service(super::database::LIST, service.clone())
+            .route_service(super::database::SEARCH, service.clone())
             .route_service(super::database::GET, service.clone())
             .route_service(super::database::BATCH, service.clone())
             .route_service(super::database_catalog::GET, service.clone())

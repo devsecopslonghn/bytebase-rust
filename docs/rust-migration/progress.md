@@ -1383,3 +1383,9 @@ push. Run 49016092801 was still verifying projects. ListDatabases
 and SearchDatabases passed the first debug comparison and need
 release verification. Database writes, synchronization, schema APIs
 and the broader backend remain in progress.
+
+After eafc29e, ListDatabases and SearchDatabases passed 58 release
+cases and eight Connect-Web calls. CI 49016092801 was cancelled on
+the next push. CI 49017925524 reached MFA. Next are database updates
+and persisted schema reads. Live synchronization, metadata conversion,
+schema diffs, engine integration and other backend work remain open.
