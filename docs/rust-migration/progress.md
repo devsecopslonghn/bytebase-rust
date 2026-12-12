@@ -757,3 +757,13 @@ Global provider lookup differs from scoped listing. Browser-facing provider
 config must expose only the allowed fields. Continue handling public Login,
 GetAuthenticationInfo, credential validation, external providers and audit.
 The rest of the backend matrix and frontend interoperability remain open.
+
+### Identity provider storage after f55b2a3
+
+Pushed f55b2a3 for email-code Login. Run 48939549601 reached release build.
+The Rust IDP store and scoped login selection passed 42 comparisons with Go.
+Descriptor regeneration, fmt, clippy, 371 tests, release and four regression
+suites passed. See results.md and benchmarks/results/m2-idp-*.
+Next implement discovery and the explicit browser field projection in
+GetAuthenticationInfo. Public Connect Login, authentication plugins, audit,
+frontend interoperability and remaining backend features are still open.

@@ -2958,6 +2958,40 @@
         "benchmarks/results/login-core-cases.json"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "metadata-identity-providers",
+      "source_paths": [
+        "backend/store/idp.go",
+        "backend/api/v1/auth_service.go",
+        "proto/store/store/idp.proto"
+      ],
+      "source_symbols": [
+        "CreateIdentityProvider",
+        "GetIdentityProviderByID",
+        "ListIdentityProviders",
+        "UpdateIdentityProvider",
+        "DeleteIdentityProvider",
+        "convertIdentityProviderConfigString",
+        "listLoginIdentityProviders"
+      ],
+      "contracts": [
+        "Persist the selected config without its oneof wrapper. Read by globally unique ID, list in ID order with a nullable workspace filter, patch supplied fields and delete.",
+        "Only SaaS falls back from an empty scoped list to global providers. Public projection, administration and plugin execution remain separate."
+      ],
+      "dependencies": [
+        "metadata",
+        "metadata-protobuf-json"
+      ],
+      "rust_paths": [
+        "src/store/identity_provider.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_idp.py",
+        "benchmarks/results/idp-store-summary.json",
+        "benchmarks/results/idp-store-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

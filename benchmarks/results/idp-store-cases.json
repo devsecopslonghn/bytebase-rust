@@ -1,0 +1,4377 @@
+[
+  {
+    "request": {
+      "op": "get",
+      "id": "missing"
+    },
+    "go": null,
+    "rust": null,
+    "state": []
+  },
+  {
+    "request": {
+      "op": "list"
+    },
+    "go": [],
+    "rust": [],
+    "state": []
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "z",
+      "kind": "OAUTH2",
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "authStyle": "IN_HEADER",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      "title": "Global",
+      "domain": "example.com"
+    },
+    "go": {
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          },
+          "authStyle": "IN_HEADER"
+        }
+      },
+      "domain": "example.com",
+      "id": "z",
+      "kind": "OAUTH2",
+      "title": "Global",
+      "workspace": ""
+    },
+    "rust": {
+      "config": {
+        "oauth2Config": {
+          "authStyle": "IN_HEADER",
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "displayName": "name",
+            "identifier": "mail"
+          },
+          "scopes": [
+            "openid",
+            "email"
+          ]
+        }
+      },
+      "domain": "example.com",
+      "id": "z",
+      "kind": "OAUTH2",
+      "title": "Global",
+      "workspace": ""
+    },
+    "state": [
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "m",
+      "kind": "OIDC",
+      "workspace": "",
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      }
+    },
+    "go": {
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "rust": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "state": [
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "login",
+      "workspace": "a",
+      "saas": true
+    },
+    "go": [
+      "m",
+      "z"
+    ],
+    "rust": [
+      "m",
+      "z"
+    ],
+    "state": [
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "login",
+      "workspace": "a",
+      "saas": false
+    },
+    "go": [],
+    "rust": [],
+    "state": [
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "login",
+      "workspace": ""
+    },
+    "go": [
+      "m",
+      "z"
+    ],
+    "rust": [
+      "m",
+      "z"
+    ],
+    "state": [
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "l",
+      "kind": "LDAP",
+      "workspace": "a",
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)"
+        }
+      }
+    },
+    "go": {
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "ldapConfig": {
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "userFilter": "(uid=%s)"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "k",
+      "kind": "OAUTH2",
+      "workspace": "a",
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "authStyle": "IN_HEADER",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    },
+    "go": {
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          },
+          "authStyle": "IN_HEADER"
+        }
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "oauth2Config": {
+          "authStyle": "IN_HEADER",
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "displayName": "name",
+            "identifier": "mail"
+          },
+          "scopes": [
+            "openid",
+            "email"
+          ]
+        }
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "j",
+      "kind": "OIDC",
+      "workspace": "b",
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      }
+    },
+    "go": {
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "j",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": "b"
+    },
+    "rust": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "j",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": "b"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "login",
+      "workspace": "a",
+      "saas": true
+    },
+    "go": [
+      "k",
+      "l"
+    ],
+    "rust": [
+      "k",
+      "l"
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": null
+    },
+    "go": [
+      {
+        "config": {
+          "oidcConfig": {
+            "issuer": "https://example.com",
+            "clientId": "oidc",
+            "clientSecret": "synthetic-only",
+            "scopes": [
+              "openid"
+            ],
+            "skipTlsVerify": true
+          }
+        },
+        "domain": "",
+        "id": "m",
+        "kind": "OIDC",
+        "title": "",
+        "workspace": ""
+      },
+      {
+        "config": {
+          "oauth2Config": {
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "fieldMapping": {
+              "identifier": "mail",
+              "displayName": "name"
+            },
+            "authStyle": "IN_HEADER"
+          }
+        },
+        "domain": "example.com",
+        "id": "z",
+        "kind": "OAUTH2",
+        "title": "Global",
+        "workspace": ""
+      }
+    ],
+    "rust": [
+      {
+        "config": {
+          "oidcConfig": {
+            "clientId": "oidc",
+            "clientSecret": "synthetic-only",
+            "issuer": "https://example.com",
+            "scopes": [
+              "openid"
+            ],
+            "skipTlsVerify": true
+          }
+        },
+        "domain": "",
+        "id": "m",
+        "kind": "OIDC",
+        "title": "",
+        "workspace": ""
+      },
+      {
+        "config": {
+          "oauth2Config": {
+            "authStyle": "IN_HEADER",
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "fieldMapping": {
+              "displayName": "name",
+              "identifier": "mail"
+            },
+            "scopes": [
+              "openid",
+              "email"
+            ]
+          }
+        },
+        "domain": "example.com",
+        "id": "z",
+        "kind": "OAUTH2",
+        "title": "Global",
+        "workspace": ""
+      }
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": null,
+      "id": "k"
+    },
+    "go": [],
+    "rust": [],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": ""
+    },
+    "go": [],
+    "rust": [],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "",
+      "id": "k"
+    },
+    "go": [],
+    "rust": [],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "a"
+    },
+    "go": [
+      {
+        "config": {
+          "oauth2Config": {
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "fieldMapping": {
+              "identifier": "mail",
+              "displayName": "name"
+            },
+            "authStyle": "IN_HEADER"
+          }
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      },
+      {
+        "config": {
+          "ldapConfig": {
+            "host": "example.com",
+            "port": 636,
+            "bindDn": "test",
+            "bindPassword": "synthetic-only",
+            "userFilter": "(uid=%s)",
+            "securityProtocol": "LDAPS"
+          }
+        },
+        "domain": "",
+        "id": "l",
+        "kind": "LDAP",
+        "title": "",
+        "workspace": "a"
+      }
+    ],
+    "rust": [
+      {
+        "config": {
+          "oauth2Config": {
+            "authStyle": "IN_HEADER",
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "fieldMapping": {
+              "displayName": "name",
+              "identifier": "mail"
+            },
+            "scopes": [
+              "openid",
+              "email"
+            ]
+          }
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      },
+      {
+        "config": {
+          "ldapConfig": {
+            "bindDn": "test",
+            "bindPassword": "synthetic-only",
+            "host": "example.com",
+            "port": 636,
+            "securityProtocol": "LDAPS",
+            "userFilter": "(uid=%s)"
+          }
+        },
+        "domain": "",
+        "id": "l",
+        "kind": "LDAP",
+        "title": "",
+        "workspace": "a"
+      }
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "a",
+      "id": "k"
+    },
+    "go": [
+      {
+        "config": {
+          "oauth2Config": {
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "scopes": [
+              "openid",
+              "email"
+            ],
+            "fieldMapping": {
+              "identifier": "mail",
+              "displayName": "name"
+            },
+            "authStyle": "IN_HEADER"
+          }
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      }
+    ],
+    "rust": [
+      {
+        "config": {
+          "oauth2Config": {
+            "authStyle": "IN_HEADER",
+            "authUrl": "https://example.com/auth",
+            "clientId": "sample",
+            "clientSecret": "synthetic-only",
+            "fieldMapping": {
+              "displayName": "name",
+              "identifier": "mail"
+            },
+            "scopes": [
+              "openid",
+              "email"
+            ]
+          }
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      }
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "b"
+    },
+    "go": [
+      {
+        "config": {
+          "oidcConfig": {
+            "issuer": "https://example.com",
+            "clientId": "oidc",
+            "clientSecret": "synthetic-only",
+            "scopes": [
+              "openid"
+            ],
+            "skipTlsVerify": true
+          }
+        },
+        "domain": "",
+        "id": "j",
+        "kind": "OIDC",
+        "title": "",
+        "workspace": "b"
+      }
+    ],
+    "rust": [
+      {
+        "config": {
+          "oidcConfig": {
+            "clientId": "oidc",
+            "clientSecret": "synthetic-only",
+            "issuer": "https://example.com",
+            "scopes": [
+              "openid"
+            ],
+            "skipTlsVerify": true
+          }
+        },
+        "domain": "",
+        "id": "j",
+        "kind": "OIDC",
+        "title": "",
+        "workspace": "b"
+      }
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "b",
+      "id": "k"
+    },
+    "go": [],
+    "rust": [],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "z"
+    },
+    "go": {
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          },
+          "authStyle": "IN_HEADER"
+        }
+      },
+      "domain": "example.com",
+      "id": "z",
+      "kind": "OAUTH2",
+      "title": "Global",
+      "workspace": ""
+    },
+    "rust": {
+      "config": {
+        "oauth2Config": {
+          "authStyle": "IN_HEADER",
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "displayName": "name",
+            "identifier": "mail"
+          },
+          "scopes": [
+            "openid",
+            "email"
+          ]
+        }
+      },
+      "domain": "example.com",
+      "id": "z",
+      "kind": "OAUTH2",
+      "title": "Global",
+      "workspace": ""
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "m"
+    },
+    "go": {
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "rust": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "l"
+    },
+    "go": {
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "ldapConfig": {
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "userFilter": "(uid=%s)"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "k"
+    },
+    "go": {
+      "config": {
+        "oauth2Config": {
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          },
+          "authStyle": "IN_HEADER"
+        }
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "oauth2Config": {
+          "authStyle": "IN_HEADER",
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "displayName": "name",
+            "identifier": "mail"
+          },
+          "scopes": [
+            "openid",
+            "email"
+          ]
+        }
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "j"
+    },
+    "go": {
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "j",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": "b"
+    },
+    "rust": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      },
+      "domain": "",
+      "id": "j",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": "b"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "j",
+      "kind": "OIDC",
+      "workspace": "a",
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      }
+    },
+    "go": {
+      "error": "ERROR: duplicate key value violates unique constraint \"idp_pkey\" (SQLSTATE 23505)"
+    },
+    "rust": {
+      "error": "ERROR: duplicate key value violates unique constraint \"idp_pkey\" (SQLSTATE 23505)"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "bad",
+      "kind": "OIDC",
+      "workspace": "missing",
+      "config": {
+        "oidcConfig": {
+          "issuer": "https://example.com",
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "scopes": [
+            "openid"
+          ],
+          "skipTlsVerify": true
+        }
+      }
+    },
+    "go": {
+      "error": "ERROR: insert or update on table \"idp\" violates foreign key constraint \"idp_workspace_fkey\" (SQLSTATE 23503)"
+    },
+    "rust": {
+      "error": "ERROR: insert or update on table \"idp\" violates foreign key constraint \"idp_workspace_fkey\" (SQLSTATE 23503)"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "bad",
+      "kind": "OIDC",
+      "config": null
+    },
+    "go": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "rust": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "id": "bad",
+      "kind": "OIDC",
+      "config": {}
+    },
+    "go": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "rust": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "l",
+      "title": "\u00e9\u6f22\u5b57"
+    },
+    "go": {
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "ldapConfig": {
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "userFilter": "(uid=%s)"
+        }
+      },
+      "domain": "",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "l",
+      "domain": "example.org"
+    },
+    "go": {
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "ldapConfig": {
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "userFilter": "(uid=%s)"
+        }
+      },
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "k",
+      "title": "",
+      "domain": "",
+      "config": {
+        "oauth2Config": {}
+      }
+    },
+    "go": {
+      "config": {
+        "oauth2Config": {}
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "oauth2Config": {}
+      },
+      "domain": "",
+      "id": "k",
+      "kind": "OAUTH2",
+      "title": "",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "none",
+      "title": "missing"
+    },
+    "go": {
+      "error": "identity provider ID not found: none"
+    },
+    "rust": {
+      "error": "identity provider ID not found: none"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "z"
+    },
+    "go": {
+      "error": "no fields to update"
+    },
+    "rust": {
+      "error": "no fields to update"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "z",
+      "config": {}
+    },
+    "go": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "rust": {
+      "error": "failed to marshal identity provider config: unexpected provider type"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "l"
+    },
+    "go": {
+      "config": null,
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": null,
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "port": "bad"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "id": "m"
+    },
+    "go": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "legacy"
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "rust": {
+      "config": {
+        "oidcConfig": {
+          "clientId": "legacy"
+        }
+      },
+      "domain": "",
+      "id": "m",
+      "kind": "OIDC",
+      "title": "",
+      "workspace": ""
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "port": "bad"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "list",
+      "workspace": "a"
+    },
+    "go": [
+      {
+        "config": {
+          "oauth2Config": {}
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      },
+      {
+        "config": null,
+        "domain": "example.org",
+        "id": "l",
+        "kind": "LDAP",
+        "title": "\u00e9\u6f22\u5b57",
+        "workspace": "a"
+      }
+    ],
+    "rust": [
+      {
+        "config": {
+          "oauth2Config": {}
+        },
+        "domain": "",
+        "id": "k",
+        "kind": "OAUTH2",
+        "title": "",
+        "workspace": "a"
+      },
+      {
+        "config": null,
+        "domain": "example.org",
+        "id": "l",
+        "kind": "LDAP",
+        "title": "\u00e9\u6f22\u5b57",
+        "workspace": "a"
+      }
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "port": "bad"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "update",
+      "id": "l",
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)"
+        }
+      }
+    },
+    "go": {
+      "config": {
+        "ldapConfig": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "userFilter": "(uid=%s)",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "rust": {
+      "config": {
+        "ldapConfig": {
+          "bindDn": "test",
+          "bindPassword": "synthetic-only",
+          "host": "example.com",
+          "port": 636,
+          "securityProtocol": "LDAPS",
+          "userFilter": "(uid=%s)"
+        }
+      },
+      "domain": "example.org",
+      "id": "l",
+      "kind": "LDAP",
+      "title": "\u00e9\u6f22\u5b57",
+      "workspace": "a"
+    },
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "k",
+        "workspace": "a",
+        "name": "",
+        "domain": "",
+        "type": "OAUTH2",
+        "config": {}
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "delete",
+      "id": "k"
+    },
+    "go": null,
+    "rust": null,
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "delete",
+      "id": "k"
+    },
+    "go": null,
+    "rust": null,
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "l",
+        "workspace": "a",
+        "name": "\u00e9\u6f22\u5b57",
+        "domain": "example.org",
+        "type": "LDAP",
+        "config": {
+          "host": "example.com",
+          "port": 636,
+          "bindDn": "test",
+          "userFilter": "(uid=%s)",
+          "bindPassword": "synthetic-only",
+          "securityProtocol": "LDAPS"
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "delete",
+      "id": "l"
+    },
+    "go": null,
+    "rust": null,
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "login",
+      "workspace": "a",
+      "saas": true
+    },
+    "go": [
+      "m",
+      "z"
+    ],
+    "rust": [
+      "m",
+      "z"
+    ],
+    "state": [
+      {
+        "resource_id": "j",
+        "workspace": "b",
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "issuer": "https://example.com",
+          "scopes": [
+            "openid"
+          ],
+          "clientId": "oidc",
+          "clientSecret": "synthetic-only",
+          "skipTlsVerify": true
+        }
+      },
+      {
+        "resource_id": "m",
+        "workspace": null,
+        "name": "",
+        "domain": "",
+        "type": "OIDC",
+        "config": {
+          "client_id": "legacy",
+          "futureField": true
+        }
+      },
+      {
+        "resource_id": "z",
+        "workspace": null,
+        "name": "Global",
+        "domain": "example.com",
+        "type": "OAUTH2",
+        "config": {
+          "scopes": [
+            "openid",
+            "email"
+          ],
+          "authUrl": "https://example.com/auth",
+          "clientId": "sample",
+          "authStyle": "IN_HEADER",
+          "clientSecret": "synthetic-only",
+          "fieldMapping": {
+            "identifier": "mail",
+            "displayName": "name"
+          }
+        }
+      }
+    ]
+  }
+]

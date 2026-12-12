@@ -1,3 +1,4 @@
+pub mod identity_provider;
 pub mod login_attempts;
 pub mod metadata_json;
 pub mod request;

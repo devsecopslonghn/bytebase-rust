@@ -618,3 +618,18 @@ compare code rows, attempts, user state, IAM, audit, session effects and respons
 New account hashes use independent random inputs and salts. Check their bcrypt
 version, cost, length and inequality. No mail delivery or concurrent single-use
 guarantee is claimed. See decisions.md for conditional delete semantics.
+
+### Identity provider store and login selection
+
+Ran python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --check
+and python3 benchmarks/verify_idp.py --source ../bytebase-source --binary target/release/examples/idp_probe
+with the pinned Go toolchain. All 42 cases passed on disposable databases,
+including synthetic OAuth2, OIDC and LDAP settings, malformed reads, partial
+updates, lookup scope and SaaS fallback. See benchmarks/results/idp-store-*.
+Repeated verify_{principals,session_policy,login_policy,login_provision}.py
+with release probes (40 membership + 24 metadata, 74 session, 111 policy
+including three known parser diagnostics, 24 provisioning). See m2-idp-*
+for output including cargo fmt --all --check, cargo clippy --locked --all-targets
+-- -D warnings, cargo test --locked --workspace (371 passed) and cargo build
+--locked --release --bins --examples. Public responses and external sign-in
+were outside this store comparison.
