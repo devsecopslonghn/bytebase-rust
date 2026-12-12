@@ -117,3 +117,6 @@ in m2-issue-comments-descriptors.log.
 
 GetReviewRunRequest and ReviewRun include the public run state and
 google.rpc.Status. See m2-review-run-descriptors.log for the digest.
+
+CreateIssueCommentRequest uses the pinned IssueComment message. See
+m2-issue-comment-create-descriptors.log for the digest.

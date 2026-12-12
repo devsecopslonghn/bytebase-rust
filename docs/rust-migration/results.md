@@ -2037,3 +2037,14 @@ includes a one-unit difference above the JavaScript safe integer range,
 missing plans, state conversion, failure codes and project isolation.
 See review-run-cases.json and m2-review-run logs for descriptor checks,
 formatting, strict Clippy, 400 tests passed, five ignored and release build.
+
+### Issue comment creation
+
+Go 746a8d4 and Rust release passed 35 comparisons and four web calls
+including the comment length limit, project permissions, valid and
+invalid SQL anchors, replies to resolved threads, audit content and
+persisted values. Generated IDs and times were normalized after checking
+their relationships. The read suites passed 53 cases and 12 web calls.
+See issue-comment-create-cases.json and m2-issue-comment-create logs
+for descriptor verification, formatting, Clippy, 402 tests passed,
+five ignored and release compilation.

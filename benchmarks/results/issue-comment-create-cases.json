@@ -1,0 +1,1591 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 35,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "plain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c"
+          },
+          null,
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "too long",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: issue_comment.comment: must be at most 65536 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CncSDnN0cmluZy5tYXhfbGVuGiBtdXN0IGJlIGF0IG1vc3QgNjU1MzYgY2hhcmFjdGVycyokChMIAhINaXNzdWVfY29tbWVudBgLCg0IAhIHY29tbWVudBgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "issue_comment",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "comment",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 65536 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "rows": []
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "threadState": "OPEN"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c"
+          },
+          "OPEN",
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "project member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/b@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/b@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "b@example.com",
+          {
+            "comment": "Hello \u4e16\u754c"
+          },
+          null,
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "issue comment is empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue comment is empty"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {}
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "event",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "events cannot be created through CreateIssueComment"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "events cannot be created through CreateIssueComment"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "approval": {
+                "status": "APPROVED"
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "resolved",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "only a comment can start a thread, in OPEN state"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "only a comment can start a thread, in OPEN state"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "threadState": "RESOLVED"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "unspecified state",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "thread_state must be OPEN or RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "thread_state must be OPEN or RESOLVED"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "threadState": "THREAD_STATE_UNSPECIFIED"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply state",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "replies carry no thread state"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "replies carry no thread state"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/root",
+              "threadState": "OPEN"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply resolved",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "root": "projects/alpha/issues/1/issueComments/root"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/root"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "root": "projects/alpha/issues/1/issueComments/root"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c"
+          },
+          null,
+          "root",
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "reply plain",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "comment plain is not a thread root and cannot be replied to"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "comment plain is not a thread root and cannot be replied to"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/plain"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply reply",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "comment reply is a reply; a reply must name the thread root"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "comment reply is a reply; a reply must name the thread root"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/reply"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply other",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "comment other not found in issue 1"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "comment other not found in issue 1"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/other"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "comment missing not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "comment missing not found in project alpha"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/missing"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "wrong issue",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "root must name a comment in the same issue"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "root must name a comment in the same issue"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/2/issueComments/other"
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "missing issue",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 99 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "issue 99 not found in project alpha"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/99",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c"
+            }
+          },
+          "resource": "projects/alpha/issues/99",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor requires an issue with a plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor requires an issue with a plan"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/2",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/2",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/CreateIssueComment\", user does not have permission \"bb.issueComments.create\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL0NyZWF0ZUlzc3VlQ29tbWVudBIXYmIuaXNzdWVDb21tZW50cy5jcmVhdGUaD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/CreateIssueComment",
+                "requiredPermissions": [
+                  "bb.issueComments.create"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "rows": []
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "rows": []
+    },
+    {
+      "name": "bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"abc\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid issue ID \"abc\""
+          },
+          "request": {
+            "parent": "projects/alpha/issues/abc",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c"
+            }
+          },
+          "resource": "projects/alpha/issues/abc",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "anchor",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN",
+          "statementAnchor": {
+            "spec": "spec",
+            "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+            "startPosition": {
+              "line": 1
+            },
+            "endPosition": {
+              "line": 2
+            }
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "spec",
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1
+              },
+              "endPosition": {
+                "line": 2
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c",
+            "statementAnchor": {
+              "specId": "spec",
+              "endPosition": {
+                "line": 2
+              },
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1
+              }
+            }
+          },
+          "OPEN",
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "reply inside",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "root": "projects/alpha/issues/1/issueComments/root",
+          "statementAnchor": {
+            "spec": "spec",
+            "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+            "startPosition": {
+              "line": 1
+            },
+            "endPosition": {
+              "line": 2
+            }
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/root",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "root": "projects/alpha/issues/1/issueComments/root",
+            "statementAnchor": {
+              "spec": "spec",
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1
+              },
+              "endPosition": {
+                "line": 2
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c",
+            "statementAnchor": {
+              "specId": "spec",
+              "endPosition": {
+                "line": 2
+              },
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1
+              }
+            }
+          },
+          null,
+          "root",
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "reply outside",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "a reply anchor must lie within the spec, sheet, and range of thread root root"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "a reply anchor must lie within the spec, sheet, and range of thread root root"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/root",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 3
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reply no root",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "thread root missing not found in issue 1"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "thread root missing not found in issue 1"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "root": "projects/alpha/issues/1/issueComments/missing",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "missing spec",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor.spec \"absent\" is not a spec of the issue's plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor.spec \"absent\" is not a spec of the issue's plan"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "absent",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "not SQL",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor.spec \"create\" does not have a statement-bearing configuration"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor.spec \"create\" does not have a statement-bearing configuration"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "create",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "missing sheet",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor.sheet_sha256 \"0000000000000000000000000000000000000000000000000000000000000000\" is not a sheet of project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor.sheet_sha256 \"0000000000000000000000000000000000000000000000000000000000000000\" is not a sheet of project alpha"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "unicode",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN",
+          "statementAnchor": {
+            "spec": "spec",
+            "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+            "startPosition": {
+              "line": 1,
+              "column": 2
+            },
+            "endPosition": {
+              "line": 1,
+              "column": 4
+            }
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                },
+                "endPosition": {
+                  "line": 1,
+                  "column": 4
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "spec",
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1,
+                "column": 2
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 4
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c",
+            "statementAnchor": {
+              "specId": "spec",
+              "endPosition": {
+                "line": 1,
+                "column": 4
+              },
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 1,
+                "column": 2
+              }
+            }
+          },
+          "OPEN",
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "column",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor column 5 exceeds line 1's last position 4"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor column 5 exceeds line 1's last position 4"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                },
+                "endPosition": {
+                  "line": 1,
+                  "column": 5
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "trailing line",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/<id>",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "OPEN",
+          "statementAnchor": {
+            "spec": "spec",
+            "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+            "startPosition": {
+              "line": 4
+            },
+            "endPosition": {
+              "line": 4
+            }
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 4
+                },
+                "endPosition": {
+                  "line": 4
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/<id>",
+            "comment": "Hello \u4e16\u754c",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "spec",
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 4
+              },
+              "endPosition": {
+                "line": 4
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "Hello \u4e16\u754c",
+            "statementAnchor": {
+              "specId": "spec",
+              "endPosition": {
+                "line": 4
+              },
+              "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+              "startPosition": {
+                "line": 4
+              }
+            }
+          },
+          "OPEN",
+          null,
+          "<id>",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "line",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor range exceeds the sheet's 4 lines"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor range exceeds the sheet's 4 lines"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 5
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "reverse",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid whole-line anchor range 3-1"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid whole-line anchor range 3-1"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 3
+                },
+                "endPosition": {
+                  "line": 1
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "zero width",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid anchor range 1:1-1:1"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid anchor range 1:1-1:1"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                },
+                "endPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "mixed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "an anchor range must set both columns or neither"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "an anchor range must set both columns or neither"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {
+                  "line": 1
+                },
+                "endPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    },
+    {
+      "name": "invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "statement_anchor requires valid start and end positions"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssueComment",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "statement_anchor requires valid start and end positions"
+          },
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "comment": "Hello \u4e16\u754c",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "291a8cfad31276fc4e0e70cdaa27f48fba86e68d663dfd3b341c1ede8edc248b",
+                "startPosition": {},
+                "endPosition": {
+                  "line": 1
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": []
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateIssueComment"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateIssueComment"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/issues/{action}",any(comment_action))
         .route("/v1/projects/{project}/issues/{issue}/reviewRun",any(review_run))
         .route("/v1/projects/{project}/issues/{issue}/issueComments",any(issue_comments))
         .route("/v1/projects/{project}/issues/{issue}/issueComments/{comment}",any(issue_comments))
@@ -4071,6 +4072,41 @@ async fn review_run(
                 ctx,
                 GetReviewRunRequest {
                     name: format!("projects/{project}/issues/{issue}/reviewRun"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn comment_action(
+    State(service): State<AuthService>,
+    Path((project, action)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{CreateIssueCommentRequest, IssueComment};
+    let (parts, body) = request.into_parts();
+    let Some(issue) = action.strip_suffix(":comment") else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let comment: IssueComment = match gateway_json::typed_body("bytebase.v1.IssueComment", &bytes) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(e),
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .create_issue_comment(
+                ctx,
+                CreateIssueCommentRequest {
+                    parent: format!("projects/{project}/issues/{issue}"),
+                    issue_comment: comment.into(),
                     ..Default::default()
                 },
             )

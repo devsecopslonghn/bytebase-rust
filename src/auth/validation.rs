@@ -610,6 +610,18 @@ pub(super) fn review_config(
     })
 }
 
+pub(super) fn issue_comment(
+    name: &str,
+    comment: Option<&super::wire::bytebase::v1::IssueComment>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |path| match path {
+        "issue_comment.comment" => Some(&comment?.comment),
+        _ => None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

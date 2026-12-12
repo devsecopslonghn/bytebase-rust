@@ -797,3 +797,11 @@ Review metadata excludes the internal fingerprint.
 GetReviewRun reads the slot and its optional plan in one workspace-scoped
 query after project authorization. Compare approval input versions as
 64-bit integers. Without a plan, the run is never marked outdated.
+
+### Issue comment creation
+
+Both REST and Connect validate the protobuf string limit and check
+bb.issueComments.create. A new anchored thread requires a statement
+spec in the issue plan. Replies may refer to a removed spec within the
+root range. The sheet must be readable by the project. The insert
+checks workspace, project, issue and reply target in one statement.

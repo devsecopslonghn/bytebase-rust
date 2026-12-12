@@ -1470,3 +1470,10 @@ TypeScript unchanged. Next verify GetReviewRun and port comment writes.
 GetReviewRun passed 15 paired cases and four web calls. CI 49028500524
 for 351e121 is still running. Comment creation and updates, triggering
 reviews, the review worker and other issue methods remain open.
+
+### Issue comment creation
+
+CI 49028500524 passed for 351e121. Pushed through 2eb76a5 and started
+run 49031985953. CreateIssueComment passed 35 paired cases and four
+web calls. Next verify masked edits and issue reads. Resolution with
+a linked plan still requires a rollout worker.

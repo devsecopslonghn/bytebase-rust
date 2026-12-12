@@ -222,3 +222,6 @@ impl AuthService {
         }))
     }
 }
+
+mod create;
+pub(super) const CREATE: &str = "/bytebase.v1.IssueService/CreateIssueComment";

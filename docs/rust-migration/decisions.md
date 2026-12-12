@@ -1170,3 +1170,11 @@ same bounded stack used by the other metadata filters.
 Expose AVAILABLE as RUNNING, and include end time only for terminal
 states. Expose the stored error only for FAILED and map missing or zero
 failure codes to UNKNOWN. A read does not trigger a review.
+
+### SQL anchors
+
+Count Unicode code points after normalizing CRLF and CR. Preserve the
+last empty line. Whole-line ranges include their end line, so compare
+them with column ranges by using column one of the following line as
+the exclusive end. A reply leaves the thread state unchanged, including
+when its root has already been resolved.

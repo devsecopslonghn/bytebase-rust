@@ -382,16 +382,16 @@ impl AuthService {
         use super::wire::bytebase::v1::{
             AddDataSourceRequest, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
             BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
-            BatchUpdateInstancesResponse, CreateInstanceRequest, Database, DatabaseCatalog,
-            DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
-            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
-            GetInstanceRequest, GetIssueCommentRequest, GetReviewRunRequest, Instance,
-            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
-            ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
-            ListIssueCommentsRequest, ListIssueCommentsResponse, RemoveDataSourceRequest,
-            ReviewRun, SearchDatabasesRequest, SearchDatabasesResponse, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest,
+            BatchUpdateInstancesResponse, CreateInstanceRequest, CreateIssueCommentRequest,
+            Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest,
+            GetDatabaseCatalogRequest, GetDatabaseMetadataRequest, GetDatabaseRequest,
+            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest,
+            GetReviewRunRequest, Instance, IssueComment, ListDatabasesRequest,
+            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
+            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
+            ListIssueCommentsResponse, RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest,
+            SearchDatabasesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -445,6 +445,7 @@ impl AuthService {
         let list_instances = self.clone();
         let get_database = self.clone();
         let get_comment = self.clone();
+        let create_comment = self.clone();
         let get_review_run = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
@@ -1239,6 +1240,14 @@ impl AuthService {
                     async move { service.get_review_run(ctx, req).await }
                 }),
             )
+            .route::<_, CreateIssueCommentRequest, IssueComment>(
+                "bytebase.v1.IssueService",
+                "CreateIssueComment",
+                handler_fn(move |ctx, req| {
+                    let service = create_comment.clone();
+                    async move { service.create_issue_comment(ctx, req).await }
+                }),
+            )
             .route::<_, GetIssueCommentRequest, IssueComment>(
                 "bytebase.v1.IssueService",
                 "GetIssueComment",
@@ -1958,6 +1967,7 @@ impl AuthService {
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::review_run::GET, service.clone())
+            .route_service(super::issue_comments::CREATE, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())
             .route_service(super::database::GET, service.clone())
