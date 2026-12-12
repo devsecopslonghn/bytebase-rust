@@ -106,3 +106,13 @@ projected without the delivery URL. Page uses the pinned store PageToken
 descriptor and carries the optional timestamp through the next token.
 The example calls this layer on a fixture workspace. Public access requires
 a separate authorization check before executing the query.
+
+### Workspace permissions
+
+ListProjects authenticates the access token and evaluates bb.projects.list
+before parsing the request's page token or filter. Direct, group and
+self-hosted allUsers matches are conditional on a valid binding and a
+permission granted by the role. Group lookup and custom role failures grant
+nothing. The public response is encoded with generated v1 wire types.
+Connect and GET /v1/projects share the method and typed PermissionDeniedDetail.
+Project filters run with a separate 16 MiB stack and no CEL macro expansion.

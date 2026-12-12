@@ -116,6 +116,7 @@ jobs:
         with:
           name: conditional-workspace-differential
           path: benchmarks/results/workspace-*
+      - run: python3 benchmarks/export_roles.py --source reference-source --check
       - run: python3 benchmarks/export_license_config.py --source reference-source --check
       - run: python3 benchmarks/verify_session_policy.py --source reference-source --binary target/release/examples/session_policy_probe
       - uses: actions/upload-artifact@v4

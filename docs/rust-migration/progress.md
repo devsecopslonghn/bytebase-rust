@@ -902,3 +902,11 @@ comparisons after preserving runtime-specific malformed token diagnostics.
 Next load predefined and workspace-specific role permissions, verify
 bb.projects.list against Go, then expose the authorized RPC and REST route.
 No public ProjectService route exists at this checkpoint.
+
+CI run 48948649812 passed for 18043e7. Pushed dbdfd4f and 14ef97e.
+ListProjects now serves Connect and REST. The 48 data checks, 38 IAM and
+gateway cases and four browser calls include the explicitly reviewed
+differences in results.md. Regression runs retained 36 actuator cases and
+eight web calls, Login 79 Connect, 31 REST and 24 web calls, authentication
+info 54 matches and six known differences. Next implement SearchProjects
+with project grants after pagination and check empty pages with a token.

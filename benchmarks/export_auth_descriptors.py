@@ -27,10 +27,15 @@ func main() {
         NestedType:[]*d.DescriptorProto{message(&v1.WorkspaceProfileSetting_PasswordRestriction{})}}
     duration := protodesc.ToFileDescriptorProto(durationpb.File_google_protobuf_duration_proto)
     timestamp := protodesc.ToFileDescriptorProto(timestamppb.File_google_protobuf_timestamp_proto)
+    color := (&v1.Label{}).ProtoReflect().Descriptor().Fields().ByName("color").Message().ParentFile()
+    wrappers := color.Imports().Get(0).FileDescriptor
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName(),timestamp.GetName()},
+        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path()},
         MessageType:[]*d.DescriptorProto{
+            message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
+            message(&v1.Webhook{}),message(&v1.Activity{}),message(&v1.Label{}),message(&v1.SharePointDestination{}),
+            message(&v1.PermissionDeniedDetail{}),
             message(&v1.GetActuatorInfoRequest{}), message(&v1.ActuatorInfo{}),message(&v1.SampleInfo{}),message(&v1.MCPSetting{}),
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
@@ -44,9 +49,9 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
     }
-    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,file}}
+    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.
     seen := map[string]bool{}
     var visit func(protoreflect.FileDescriptor)

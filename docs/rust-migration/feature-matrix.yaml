@@ -601,10 +601,15 @@
         "project-list-store"
       ],
       "rust_paths": [
-        "src/store/projects.rs"
+        "src/store/projects.rs",
+        "src/auth/projects.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
       "checks": [
-        "Storage only via benchmarks/verify_project_list.py. Public RPC pending."
+        "benchmarks/verify_project_list.py",
+        "benchmarks/results/project-list-summary.json",
+        "benchmarks/results/project-list-web.json"
       ],
       "status": "implementing"
     },
@@ -1118,21 +1123,31 @@
         "backend/component/iam",
         "backend/enterprise"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "CheckPermission",
+        "GetRoleSnapshot",
+        "ValidateIAMBinding"
+      ],
       "contracts": [
         "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies",
         "CEL partial evaluation candidate measured separately: 101/134 outcome equality, 33 open differences; no runtime adoption or conditional-workspace parity",
-        "Follow-up local checked partial CEL fork matches all 2488 expanded outcomes; scoped workspace lookup is implemented; public conditional auth routes and full CEL remain incomplete"
+        "Follow-up local checked partial CEL fork matches all 2488 expanded outcomes; scoped workspace lookup is implemented; public conditional auth routes and full CEL remain incomplete",
+        "Workspace IAM for ListProjects includes predefined and custom roles. Custom role reads always enforce workspace ownership, including after a lookup from another workspace."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
+      "rust_paths": [
+        "src/auth/permissions.rs",
+        "src/auth/principal.rs",
+        "src/auth/iam_condition.rs",
+        "resources/roles.json"
+      ],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures",
-        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending",
         "benchmarks/results/cel-summary.json",
-        "benchmarks/results/cel-cases.json"
+        "benchmarks/results/cel-cases.json",
+        "benchmarks/export_roles.py",
+        "benchmarks/results/project-list-access.json"
       ],
       "status": "implementing"
     },

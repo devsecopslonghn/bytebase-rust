@@ -2,9 +2,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("cargo:rerun-if-changed=proto/auth-descriptors.bin");
     buffa_build::Config::new()
         .descriptor_set("proto/auth-descriptors.bin")
-        .files(&["auth.proto"])
+        .files(&["auth.proto", "google/type/color.proto"])
         .generate_json(true)
         .generate_views(false)
+        .enum_attribute(
+            ".bytebase.v1.WebhookType",
+            "#[allow(clippy::upper_case_acronyms)]",
+        )
+        .enum_attribute(
+            ".bytebase.v1.Activity.Type",
+            "#[allow(clippy::upper_case_acronyms)]",
+        )
         .enum_attribute(
             ".bytebase.v1.IdentityProviderType",
             "#[allow(clippy::upper_case_acronyms)]",

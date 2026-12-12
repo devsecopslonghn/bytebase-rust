@@ -990,3 +990,19 @@ remain unverified. See m2-project-list-*.log for cargo fmt --all --check,
 cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
 --workspace (385 passed, three ignored) and cargo build --locked --release
 --bins --examples.
+
+### Authorized ListProjects
+
+Re-ran the storage command above with both servers and the release probe.
+The 48 probes now also check Connect status, cookies and body. Two token
+messages retain runtime-specific suffixes. 36 of 38 additional IAM and
+REST responses matched exactly. The two stricter custom-role decisions
+are recorded in project-list-access.json and decisions.md. Four Connect-Web
+calls agree in JSON and binary modes including issue label color, webhook
+projection and continuation. The test uses pinned descriptors and synthetic
+HA and SaaS workspaces. This does not test a production IAM deployment.
+
+Ran python3 benchmarks/export_roles.py --source ../bytebase-source --check
+and the corresponding auth and metadata descriptor checks. Repeated the
+four Cargo gates above (387 passed, three ignored). Evidence is under
+benchmarks/results/m2-project-api-*.log and project-list-*.json.

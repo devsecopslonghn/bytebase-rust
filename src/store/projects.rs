@@ -246,11 +246,24 @@ impl ProjectQuery {
                     "filter exceeds the maximum supported size of 100000 code points".into(),
                 );
             }
-            let parsed = bytebase_cel::parse(filter);
-            let Some(ast) = parsed.ast.filter(|_| parsed.errors.is_empty()) else {
-                return Err("invalid filter expression".into());
-            };
-            sql.push_str(&format!(" AND ({})", builder.sql(&ast.node, 0)?));
+            // Keep parsing, traversal and drop on the same stack. Query filters
+            // support comparisons and contains, without comprehension macros.
+            let predicate = std::thread::scope(|scope| {
+                std::thread::Builder::new()
+                    .stack_size(16 * 1024 * 1024)
+                    .spawn_scoped(scope, || {
+                        use bytebase_cel::parser::{ParseOptions, parse_with_options};
+                        let parsed = parse_with_options(filter, ParseOptions::without_macros());
+                        let Some(ast) = parsed.ast.filter(|_| parsed.errors.is_empty()) else {
+                            return Err("invalid filter expression".into());
+                        };
+                        builder.sql(&ast.node, 0)
+                    })
+                    .map_err(|e| e.to_string())?
+                    .join()
+                    .map_err(|_| "invalid filter expression".to_string())?
+            })?;
+            sql.push_str(&format!(" AND ({predicate})"));
         }
         if !show_deleted {
             sql.push_str(" AND NOT deleted");
@@ -398,5 +411,38 @@ impl Project {
             out["exportSetting"] = json!({"sharepoint":{"url":url}});
         }
         Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn nested_filter_stays_within_parser_limits() {
+        for (depth, valid) in [(210, true), (251, false)] {
+            let filter = format!("{}name == 'test'{}", "(".repeat(depth), ")".repeat(depth));
+            assert_eq!(
+                ProjectQuery::new("ws", 1, "", false, &filter, "").is_ok(),
+                valid
+            );
+        }
+    }
+
+    #[test]
+    fn workspace_and_labels_remain_parameters() {
+        let query = ProjectQuery::new(
+            "ws-secret",
+            1,
+            "",
+            false,
+            r#"labels["cost-center"] == "R&D" && name.contains("O'Connor")"#,
+            "title desc",
+        )
+        .unwrap();
+        for value in ["ws-secret", "cost-center", "R&D", "O'Connor"] {
+            assert!(!query.sql.contains(value));
+        }
+        assert_eq!(query.args.len(), 6);
     }
 }

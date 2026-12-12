@@ -92,7 +92,7 @@ impl From<serde_json::Error> for ResolveError {
 
 #[derive(Clone)]
 pub struct PrincipalResolver {
-    pool: Pool,
+    pub(super) pool: Pool,
 }
 impl PrincipalResolver {
     pub fn new(pool: Pool) -> Self {
@@ -332,7 +332,7 @@ impl PrincipalResolver {
             account.email
         )))
     }
-    async fn iam_policy(&self, workspace: &str) -> Result<Value, ResolveError> {
+    pub(super) async fn iam_policy(&self, workspace: &str) -> Result<Value, ResolveError> {
         let row=self.pool.get().await?.query_opt("SELECT payload::text FROM policy WHERE workspace=$1 AND resource_type='WORKSPACE' AND resource=$2 AND type='IAM'",&[&workspace,&format!("workspaces/{workspace}")]).await?;
         let payload = match row {
             Some(r) => r.try_get::<_, String>(0)?,
@@ -341,7 +341,7 @@ impl PrincipalResolver {
         let message = metadata_json::decode("bytebase.store.IamPolicy", &payload)?;
         Ok(serde_json::to_value(message)?)
     }
-    async fn group_members(
+    pub(super) async fn group_members(
         &self,
         workspace: &str,
         name: &str,

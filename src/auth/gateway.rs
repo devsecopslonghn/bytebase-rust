@@ -30,6 +30,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/auth/refresh", any(session))
         .route("/v1/auth/logout", any(session))
         .route("/v1/actuator/info", any(actuator))
+        .route("/v1/projects", any(projects))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces/{workspace}/auth/info", any(scoped_info))
         .with_state(service)
@@ -177,8 +178,7 @@ fn method_error(method: Method, uri: Uri) -> Response {
 }
 
 // net/url rejects malformed escapes even in ignored parameters.
-fn query_workspace(query: &str) -> Result<String, String> {
-    let mut names = Vec::new();
+fn validate_query(query: &str) -> Result<(), String> {
     for pair in query.split('&') {
         if pair.contains(';') {
             return Err("invalid semicolon separator in query".into());
@@ -192,12 +192,15 @@ fn query_workspace(query: &str) -> Result<String, String> {
                 }
             }
         }
-        for (name, value) in form_urlencoded::parse(pair.as_bytes()) {
-            if name == "workspace" {
-                names.push(value);
-            }
-        }
     }
+    Ok(())
+}
+
+fn query_workspace(query: &str) -> Result<String, String> {
+    validate_query(query)?;
+    let mut names: Vec<_> = form_urlencoded::parse(query.as_bytes())
+        .filter_map(|(k, v)| (k == "workspace").then_some(v))
+        .collect();
     if names.len() > 1 {
         return Err(format!(
             "too many values for field \"workspace\": {}",
@@ -254,5 +257,84 @@ async fn render(service: AuthService, headers: &HeaderMap, name: &str) -> Respon
     match service.authentication_info(name).await {
         Ok(response) => Json(response).into_response(),
         Err(error) => gateway_error(error),
+    }
+}
+
+fn project_query(query: &str) -> Result<super::wire::bytebase::v1::ListProjectsRequest, String> {
+    validate_query(query)?;
+    let mut req = super::wire::bytebase::v1::ListProjectsRequest::default();
+    let mut fields = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for (name, value) in form_urlencoded::parse(query.as_bytes()) {
+        fields.entry(name).or_default().push(value);
+    }
+    for (key, values) in fields {
+        let field = match key.as_ref() {
+            "pageSize" | "page_size" => "page_size",
+            "pageToken" | "page_token" => "page_token",
+            "showDeleted" | "show_deleted" => "show_deleted",
+            "filter" => "filter",
+            "orderBy" | "order_by" => "order_by",
+            _ => continue,
+        };
+        if values.len() > 1 {
+            return Err(format!(
+                "too many values for field {field:?}: {}",
+                values.join(", ")
+            ));
+        }
+        let value = values[0].as_ref();
+        match field {
+            "page_size" => {
+                req.page_size = value.parse::<i32>().map_err(|e| {
+                    use std::num::IntErrorKind;
+                    let reason = if matches!(
+                        e.kind(),
+                        IntErrorKind::PosOverflow | IntErrorKind::NegOverflow
+                    ) {
+                        "value out of range"
+                    } else {
+                        "invalid syntax"
+                    };
+                    format!(
+                        "parsing field {field:?}: strconv.ParseInt: parsing {value:?}: {reason}"
+                    )
+                })?
+            }
+            "show_deleted" => {
+                req.show_deleted = match value {
+                    "1" | "t" | "T" | "TRUE" | "true" | "True" => true,
+                    "0" | "f" | "F" | "FALSE" | "false" | "False" => false,
+                    _ => {
+                        return Err(format!(
+                            "parsing field {field:?}: strconv.ParseBool: parsing {value:?}: invalid syntax"
+                        ));
+                    }
+                }
+            }
+            "page_token" => req.page_token = value.into(),
+            "filter" => req.filter = value.into(),
+            "order_by" => req.order_by = value.into(),
+            _ => unreachable!(),
+        }
+    }
+    Ok(req)
+}
+
+async fn projects(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    match project_query(uri.query().unwrap_or_default()) {
+        Ok(req) => gateway_response(
+            service
+                .list_projects(RequestContext::new(headers), req)
+                .await,
+        ),
+        Err(message) => gateway_error(ConnectError::invalid_argument(message)),
     }
 }

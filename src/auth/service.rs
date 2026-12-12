@@ -189,11 +189,12 @@ impl AuthService {
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
             ActuatorInfo, AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetActuatorInfoRequest, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
-            RequestPasswordResetRequest, ResetPasswordRequest, SendEmailLoginCodeRequest,
-            SignupRequest, SwitchWorkspaceRequest,
+            GetActuatorInfoRequest, GetAuthenticationInfoRequest, ListProjectsRequest,
+            ListProjectsResponse, LoginRequest, LoginResponse, RequestPasswordResetRequest,
+            ResetPasswordRequest, SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
         };
         let actuator = self.clone();
+        let projects = self.clone();
         let switch = self.clone();
         let request_reset = self.clone();
         let send_login_code = self.clone();
@@ -205,6 +206,14 @@ impl AuthService {
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, ListProjectsRequest, ListProjectsResponse>(
+                "bytebase.v1.ProjectService",
+                "ListProjects",
+                handler_fn(move |ctx, req| {
+                    let service = projects.clone();
+                    async move { service.list_projects(ctx, req).await }
+                }),
+            )
             .route::<_, GetActuatorInfoRequest, ActuatorInfo>(
                 "bytebase.v1.ActuatorService",
                 "GetActuatorInfo",
@@ -327,6 +336,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())
             .route_service(super::send_code::Purpose::Reset.path(), service.clone())

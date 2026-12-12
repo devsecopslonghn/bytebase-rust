@@ -3,6 +3,8 @@
 import argparse
 import base64
 import hashlib
+import http.client
+from verify_logout import auth_descriptor
 import json
 import os
 from pathlib import Path
@@ -13,14 +15,14 @@ from verify_login import PIN, call, jwt, servers, sql
 METHOD='/bytebase.v1.ProjectService/ListProjects'
 
 
-def verify(urls,port,probe):
+def verify(urls,port,rust,probe):
     for url in urls:
         sql(url, """INSERT INTO workspace(resource_id) VALUES ('ws-b');
            INSERT INTO project(workspace,resource_id,name,deleted,setting) VALUES
            ('ws-a','default','Legacy',false,'{}'),
            ('ws-a','default-ws-a','Default',false,'{}'),
            ('ws-a','alpha','Alpha mixed_%',false,'{"labels":{"env":"prod","cost-center":"finance"},"enforceSqlReview":true,
-           "executionRetryPolicy":{"maximumRetries":2},"forceIssueLabels":true,"issueLabels":[{"value":"a","group":"Team"}],
+           "executionRetryPolicy":{"maximumRetries":2},"forceIssueLabels":true,"issueLabels":[{"value":"a","group":"Team","color":{"red":0.5,"blue":1,"alpha":0.25}}],
            "allowRequestRole":true,"exportSetting":{"sharepoint":{"url":"https://sharepoint.example.invalid"}}}'),
            ('ws-a','beta','Shared',false,'{"labels":{"env":"test"}}'),
            ('ws-a','gamma','Shared',false,'{}'),
@@ -33,10 +35,15 @@ def verify(urls,port,probe):
            SELECT 'ws-a','p-'||lpad(i::text,4,'0'),'Repeated' FROM generate_series(1,1001) AS i;""")
     records=[]
     def compare(name,**req):
-        left=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt()})['body']
+        headers={'Authorization':'Bearer '+jwt()}
+        actual=call(rust,req,'',METHOD,headers)
+        oracle=call(port,req,'',METHOD,headers)
+        left=oracle['body']
+        assert actual['status']==oracle['status'] and actual['cookies']==oracle['cookies'],name
         probe.stdin.write(json.dumps(req)+'\n')
         probe.stdin.flush()
         right=json.loads(probe.stdout.readline())
+        assert actual['body']==right,(name,str(actual['body'])[:530],str(right)[:530])
         assert 'hidden-fixture' not in json.dumps([left,right])
         assert 'projects/outside' not in json.dumps([left,right])
         diagnostics = {}
@@ -83,6 +90,78 @@ def verify(urls,port,probe):
         compare('filter-'+expr,filter=expr,showDeleted=True)
     return records
 
+def access_tests(urls,ports,saas=False):
+    records=[]
+    def compare(name,status,workspace='ws-a',query=None,subject='a@example.com',request=None):
+        headers={'Authorization':'Bearer '+jwt(subject,workspace)} if subject else {}
+        results=[]
+        for port in ports:
+            if query is None:
+                result=call(port,request or {},'',METHOD,headers)
+            else:
+                conn=http.client.HTTPConnection('127.0.0.1',port,timeout=10)
+                try:
+                    conn.request('GET','/v1/projects'+query,headers=headers)
+                    res=conn.getresponse()
+                    result=dict(status=res.status,body=json.loads(res.read()),cookies=res.headers.get_all('Set-Cookie',[]))
+                finally:
+                    conn.close()
+            results.append(result)
+        if name=='other-workspace':
+            assert results[0]['status']==200 and results[1]['status']==403,results
+            assert results[1]['body']['code']=='permission_denied'
+            records.append(dict(name=name,saas=saas,reviewed='custom role restricted to owning workspace',
+                                go=results[0],rust=results[1]))
+            return
+        assert results[0]==results[1] and results[0]['status']==status,(name,*(str(r)[:510] for r in results))
+        records.append(dict(name=name,status=status,saas=saas,matched=results[0]['body']))
+
+    if not saas:
+        compare('anonymous',401,subject=None)
+        compare('service-no-grant',403,subject='robot@service.bytebase.com')
+        compare('non-member',401,subject='b@example.com')
+        compare('rest-page',200,query='?pageSize=2&orderBy=title+asc')
+        compare('rest-filter',200,query='?show_deleted=true&filter=state+%3D%3D+%22DELETED%22')
+        compare('rest-snake',200,query='?page_size=1&page_token=EAE%3D')
+        for suffix in ['pageSize=wrong','showDeleted=maybe','pageSize=2147483648','filter=x&filter=y']:
+            compare('rest-'+suffix,400,query='?'+suffix)
+    member='users/a@example.com'
+    for index,(name,role,target,condition,status) in enumerate([
+        ('member','workspaceMember',member,'',403),
+        ('dba','workspaceDBA',member,'',200),
+        ('project-owner','projectOwner',member,'',403),
+        ('missing','missing',member,'',403),
+        ('expired','workspaceAdmin',member,'request.time < timestamp("2000-01-01T00:00:00Z")',403),
+        ('future','workspaceAdmin',member,'request.time < timestamp("2100-01-01T00:00:00Z")',200),
+        ('invalid','workspaceAdmin',member,'bad(',403),
+        ('all','workspaceAdmin','allUsers','',403 if saas else 200),
+        ('group-id','workspaceAdmin','groups/g8','',200),
+        ('group-email','workspaceAdmin','groups/team@example.com','',200),
+        ('custom','custom',member,'',200),
+        ('other-workspace','custom',member,'',403),
+    ]):
+        ws='acl-'+str(index)
+        bindings=[dict(role='roles/workspaceMember',members=[member]),
+                  dict(role='roles/'+role,members=[target],condition=dict(expression=condition))]
+        payload=json.dumps(dict(bindings=bindings))
+        for url in urls:
+            sql(url,f"""INSERT INTO workspace(resource_id) VALUES ('{ws}');
+                INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES
+                ('{ws}','WORKSPACE','workspaces/{ws}','IAM','{payload}');
+                INSERT INTO project(workspace,resource_id,name) VALUES ('{ws}','p-{ws}','Fixture');""")
+            if name.startswith('group'):
+                sql(url,f"""INSERT INTO user_group(id,workspace,email,name,payload) VALUES
+                     ('g{index}','{ws}','team@example.com','Team','{{"members":[{{"member":"{member}"}}]}}')""")
+            if name=='custom':
+                sql(url,f"""INSERT INTO role(workspace,resource_id,name,description,permissions) VALUES
+                     ('{ws}','custom','Custom','','{{"permissions":["bb.projects.list"]}}')""")
+        compare(name,status,ws)
+        if name=='member':
+            compare('denied-rest',403,ws,query='')
+            compare('acl-before-page-token',403,ws,request={'pageToken':'?'})
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -100,15 +179,24 @@ def main():
         go=args.go_binary or root/'go'
         if not args.go_binary:
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
-        with servers(root,go,args.binary.resolve(),prefix='project-list') as (urls,port,_):
+        with servers(root,go,args.binary.resolve(),prefix='project-list') as (urls,port,rust):
             with subprocess.Popen([args.probe],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
                                   env=dict(os.environ,TEST_METADATA_URL=urls[1])) as probe:
-                try:records=verify(urls,port,probe)
+                try:records=verify(urls,port,rust,probe)
                 finally:probe.stdin.close()
                 assert probe.wait(timeout=10)==0
+            access=access_tests(urls,[port,rust])
+            desc=auth_descriptor(source,args.go,root)
+            web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/projects.mjs',
+                f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc],input=jwt(),text=True))
+        with tempfile.TemporaryDirectory(prefix='bb-project-saas-') as other:
+            with servers(Path(other),go,args.binary.resolve(),prefix='project-saas',saas=True) as (urls,port,rust):
+                access+=access_tests(urls,[port,rust],True)
+    Path('benchmarks/results/project-list-access.json').write_text(json.dumps(access,indent=2)+'\n')
+    Path('benchmarks/results/project-list-web.json').write_text(json.dumps(web,indent=2)+'\n')
     Path('benchmarks/results/project-list-cases.json').write_text(json.dumps(records,indent=2)+'\n')
     summary=json.dumps(dict(source=PIN,cases=len(records),oracle='Go HA ListProjects',
-        rust='project query probe',services_cleaned=True,status='passed'),indent=2)
+        rust='project query probe and ListProjects RPC',access=len(access),reviewed_role_differences=sum("reviewed" in a for a in access),web=len(web),services_cleaned=True,status='passed'),indent=2)
     Path('benchmarks/results/project-list-summary.json').write_text(summary+'\n')
     print(summary)
 

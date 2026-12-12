@@ -481,3 +481,16 @@ separate clone. Keep the Rust route closed pending workspace permission
 checks. Compare malformed token failures by status and decoding stage,
 retaining both diagnostics because Base64 errors and protobuf whitespace
 vary by runtime. No equivalence claim for arbitrary CEL or corrupt metadata.
+
+### Workspace roles and custom role scope
+
+Generate resources/roles.json from store.PredefinedRoles in the pinned Go
+module and verify drift in CI. Prefer these definitions over database roles.
+Read custom roles with both workspace and resource ID on every lookup.
+In the synthetic policy fixture a second workspace refers to the first
+workspace's custom role. After the first lookup, Go GetRoleSnapshot uses
+only the role ID as its cache key and ListProjects returns 200 for the
+second workspace. Rust deliberately returns 403 in both deployment modes.
+Keep the stricter scope and the two reviewed differences in the evidence.
+The fixture writes policies directly. It does not establish whether the
+Go policy API permits this state.

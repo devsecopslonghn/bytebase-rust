@@ -1,0 +1,109 @@
+//! Workspace-level IAM. Membership alone is insufficient for protected methods.
+use super::{
+    iam_condition,
+    principal::{Principal, PrincipalKind, PrincipalResolver, ResolveError},
+    validation::POOL,
+};
+use crate::store::metadata_json;
+use base64::{Engine, engine::general_purpose::STANDARD_NO_PAD};
+use connectrpc::{ConnectError, ErrorDetail};
+use prost_reflect::{DynamicMessage, prost::Message};
+use serde_json::{Value, json};
+use std::{
+    collections::{HashMap, HashSet},
+    sync::LazyLock,
+    time::SystemTime,
+};
+
+static ROLES: LazyLock<HashMap<String, HashSet<String>>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../resources/roles.json"))
+        .expect("pinned role permissions")
+});
+
+impl PrincipalResolver {
+    async fn grants(&self, ws: &str, role: &str, permission: &str) -> Result<bool, ResolveError> {
+        let id = role.strip_prefix("roles/").unwrap_or(role);
+        if let Some(perms) = ROLES.get(id) {
+            return Ok(perms.contains(permission));
+        }
+        let Some(row) = self
+            .pool
+            .get()
+            .await?
+            .query_opt(
+                "SELECT permissions::text FROM role WHERE workspace=$1 AND resource_id=$2",
+                &[&ws, &id],
+            )
+            .await?
+        else {
+            return Ok(false);
+        };
+        let perms = metadata_json::decode("bytebase.store.RolePermissions", row.try_get(0)?)?;
+        let value = serde_json::to_value(perms)?;
+        Ok(value["permissions"]
+            .as_array()
+            .is_some_and(|v| v.iter().any(|p| p == permission)))
+    }
+
+    pub(super) async fn check_workspace_permission(
+        &self,
+        ws: &str,
+        user: &Principal,
+        saas: bool,
+        permission: &str,
+    ) -> Result<bool, ResolveError> {
+        let prefix = match user.kind {
+            PrincipalKind::EndUser => "users",
+            PrincipalKind::ServiceAccount => "serviceAccounts",
+            PrincipalKind::WorkloadIdentity => "workloadIdentities",
+        };
+        let member = format!("{prefix}/{}", user.email);
+        let policy = self.iam_policy(ws).await?;
+        for binding in policy["bindings"].as_array().into_iter().flatten() {
+            let role = binding["role"].as_str().unwrap_or_default();
+            let condition = binding["condition"]["expression"]
+                .as_str()
+                .unwrap_or_default();
+            if !iam_condition::evaluate(condition, SystemTime::now()).unwrap_or(false)
+                || !self.grants(ws, role, permission).await.unwrap_or(false)
+            {
+                continue;
+            }
+            for name in binding["members"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                if name == member
+                    || (!saas && name == "allUsers")
+                    || (name.starts_with("groups/")
+                        && self
+                            .group_members(ws, name)
+                            .await
+                            .is_ok_and(|members| members.contains(&member)))
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+}
+
+pub(super) fn denied(method: &str, permission: &str) -> ConnectError {
+    let error = ConnectError::permission_denied(format!(
+        "permission denied for method {method:?}, user does not have permission {permission:?}, extra []"
+    ));
+    let name = "bytebase.v1.PermissionDeniedDetail";
+    let debug = json!({"method":method,"requiredPermissions":[permission]});
+    let Ok(detail) = DynamicMessage::deserialize(POOL.get_message_by_name(name).unwrap(), &debug)
+    else {
+        return error;
+    };
+    error.with_detail(ErrorDetail {
+        type_url: name.into(),
+        value: Some(STANDARD_NO_PAD.encode(detail.encode_to_vec())),
+        debug: Some(debug),
+    })
+}
