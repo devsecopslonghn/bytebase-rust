@@ -87,6 +87,10 @@ pub(super) fn routes(service: AuthService) -> Router {
             "/v1/projects/{project}/savedQueries:moveMy",
             any(move_saved_queries),
         )
+        .route(
+            "/v1/projects/{project}/savedQueries",
+            any(list_saved_queries),
+        )
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2195,6 +2199,38 @@ async fn move_saved_queries(
     gateway_response(
         service
             .move_saved_queries(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+
+async fn list_saved_queries(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::ListSavedQueriesRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(q) => q,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    let req = ListSavedQueriesRequest {
+        parent: format!("projects/{project}"),
+        page_size: q.page_size,
+        page_token: q.page_token,
+        order_by: q.order_by,
+        filter: q.filter,
+        ..Default::default()
+    };
+    gateway_response(
+        service
+            .list_saved_queries(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
             )

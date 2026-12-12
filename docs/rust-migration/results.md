@@ -1559,3 +1559,14 @@ nested paths, editor denial, repeated deletion and audit severity.
 The m2-saved-organize logs cover descriptor verification, formatting,
 strict Clippy, 391 passing tests, five ignored tests and release builds.
 Rechecked 40 read, 22 policy and 20 project deletion cases.
+
+### Saved query governance reads
+
+benchmarks/results/saved-list-cases.json records 31 passing release
+comparisons and eight Connect-Web calls. A principal with only list
+permission received all 2,097,153 bytes. Other cases cover workspace
+scope, conditional permissions, sort ties, filter errors and tokens
+reused across Connect and REST. The m2-saved-list logs cover descriptor
+verification, formatting, strict Clippy, 391 passing tests, five ignored
+tests and release builds. Rechecked 40 read, 22 policy and 25 folder
+and deletion cases. Unusual malformed CEL diagnostics remain unverified.

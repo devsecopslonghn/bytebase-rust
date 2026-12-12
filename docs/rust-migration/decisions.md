@@ -857,3 +857,10 @@ a no-op and moving into a descendant is invalid. Follow the pinned Go
 move handler's project resolution without adding an active-project
 filter to the move statement. Object editors cannot delete a query
 or replace its sharing policy on the strength of that binding alone.
+
+### Preserve full content on ListSavedQueries
+
+A list grant can cover statements the caller cannot retrieve via Get.
+Keep full content on this path, including statements over 2 MiB. Accept
+unknown creator emails as filters returning no matches. Discovery uses
+its own permission and creator resolution rules.

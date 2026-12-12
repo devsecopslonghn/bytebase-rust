@@ -957,6 +957,7 @@
         "UpdateSavedQueryStar changes only the caller star and returns preview content",
         "SetSavedQueryPolicy replaces grants under a row lock and rejects stale etags",
         "MoveMySavedQueries changes only caller-owned paths and DeleteSavedQuery removes stars transactionally",
+        "ListSavedQueries requires project-wide list permission and returns full statements with stable pagination",
         "Other saved query RPCs pending"
       ],
       "dependencies": [
@@ -972,7 +973,9 @@
         "src/auth/gateway.rs",
         "src/auth/saved_queries/set_policy.rs",
         "src/auth/project_create.rs",
-        "src/auth/saved_queries/organize.rs"
+        "src/auth/saved_queries/organize.rs",
+        "src/auth/saved_queries/list.rs",
+        "src/store/saved_filter.rs"
       ],
       "checks": [
         "benchmarks/verify_saved_read.py",
@@ -983,7 +986,10 @@
         "benchmarks/results/saved-policy-cases.json",
         "benchmarks/verify_saved_organize.py",
         "benchmarks/connect-web-client/saved-organize.mjs",
-        "benchmarks/results/saved-organize-cases.json"
+        "benchmarks/results/saved-organize-cases.json",
+        "benchmarks/verify_saved_list.py",
+        "benchmarks/connect-web-client/saved-list.mjs",
+        "benchmarks/results/saved-list-cases.json"
       ],
       "status": "implementing"
     },

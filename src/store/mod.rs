@@ -12,6 +12,7 @@ pub(crate) mod project_policy;
 pub mod projects;
 pub(crate) mod query_filter;
 pub mod request;
+pub(crate) mod saved_filter;
 pub mod web_refresh_tokens;
 pub mod workspace_creation;
 mod workspace_membership;

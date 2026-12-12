@@ -1214,3 +1214,9 @@ Next cover personal folder moves and deletion with dependent stars.
 Policy replacement reached 5d9363b. Added MoveMySavedQueries and
 DeleteSavedQuery, including rollback and per-principal star cleanup.
 Next cover ListSavedQueries, discovery, creation and updates.
+
+### Saved query governance reads
+
+Folder moves and deletion reached ee8eefd. Added ListSavedQueries for
+project and workspace scope. SearchSavedQueries, SearchSavedQueryFolders,
+CreateSavedQuery and UpdateSavedQuery remain open.

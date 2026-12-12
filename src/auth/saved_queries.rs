@@ -14,7 +14,9 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use tokio_postgres::Row;
 
+mod list;
 mod organize;
+pub(super) const LIST: &str = "/bytebase.v1.SavedQueryService/ListSavedQueries";
 mod set_policy;
 pub(super) const MOVE: &str = "/bytebase.v1.SavedQueryService/MoveMySavedQueries";
 pub(super) const DELETE: &str = "/bytebase.v1.SavedQueryService/DeleteSavedQuery";

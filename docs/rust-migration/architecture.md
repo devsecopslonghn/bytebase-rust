@@ -464,3 +464,11 @@ statement. Deletion loads the query in its active project and checks
 creator or project-wide delete permission. A transaction removes stars
 in principal order and then deletes the query. Hidden denials use the
 same warning audit detail as policy replacement.
+
+### Saved query governance reads
+
+ListSavedQueries checks project IAM and then verifies an unrestricted
+list grant for the project or workspace. The query joins active projects
+in the selected workspace and returns the caller's own star flag. Creator
+filters bind email values. The final resource ID key follows the last
+sort direction to disambiguate tied names or timestamps across pages.
