@@ -1404,3 +1404,11 @@ verification with 98 cases including two reviewed host and port SQL
 differences and 12 web calls. Live engine sync remains open. Run
 49018901547 was cancelled and 49019935710 is running for 4481aa8.
 Next verify instance archive, restore and purge under quota contention.
+
+### Instance lifecycle
+
+DeleteInstance and UndeleteInstance passed paired release checks for
+workspace and project scope, archive, force, restore, purge rollback and
+quota contention. Live sample management remains open. CI cancelled
+49019935710 after the metadata push and started 49022160810 for 3e9e608.
+Next verify direct creation, implicit creation and masked batch updates.

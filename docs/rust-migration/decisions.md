@@ -1093,3 +1093,10 @@ SQLSTATE 42P18. Rust binds text explicitly. The instance-read suite
 requires that exact Go failure and checks the Rust result against the
 seeded instance for both predicates. Other compared cases require
 matching responses. No connection attempt is made during these reads.
+
+### Instance purge scope
+
+Match resource path components literally when removing history. An
+underscore in an instance ID must never match a different instance.
+Keep the archived-state predicate on the final delete and roll back
+dependent deletes if that predicate fails.

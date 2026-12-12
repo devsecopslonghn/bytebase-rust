@@ -1,3 +1,6 @@
+mod lifecycle;
+pub(super) const DELETE: &str = "/bytebase.v1.InstanceService/DeleteInstance";
+pub(super) const UNDELETE: &str = "/bytebase.v1.InstanceService/UndeleteInstance";
 use super::{
     database::instance_resource,
     headers, instance_roles,

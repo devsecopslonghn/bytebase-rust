@@ -60,8 +60,8 @@ impl Subscription {
             ha: false,
         }
     }
-    pub(crate) fn unified_instances(&self) -> bool {
-        let limit = if self.instances > 0 {
+    pub(crate) fn instance_limit(&self) -> i64 {
+        if self.instances > 0 {
             i64::from(self.instances)
         } else {
             PLANS["plans"]
@@ -71,7 +71,10 @@ impl Subscription {
                 .find(|p| p["type"] == self.plan)
                 .and_then(|p| p["maximumInstanceCount"].as_i64())
                 .unwrap_or(0)
-        };
+        }
+    }
+    pub(crate) fn unified_instances(&self) -> bool {
+        let limit = self.instance_limit();
         self.active_instances < 0 || (limit >= 0 && limit <= i64::from(self.active_instances))
     }
     pub(super) fn user_limit(&self) -> usize {

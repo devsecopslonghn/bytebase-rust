@@ -709,3 +709,13 @@ reads and the grant text renderer with InstanceRoleService. Workspace
 listings exclude project-owned instances. Project listings validate the
 parent and reject conflicting project predicates. Ordering always ends
 with the unique instance resource ID.
+
+### Instance lifecycle
+
+Archive, restore and purge take the workspace advisory lock in namespace
+1009, then reload the instance under a row lock with its authorized owner.
+Force archive transfers databases to the default project where required.
+Restore evaluates quota usage inside the lock. Purge removes dependents
+and the archived row in one transaction. The expired self-hosted sample
+guard uses stored setup state. Sample process control and SaaS provisioning
+remain pending.

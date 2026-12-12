@@ -1923,3 +1923,17 @@ See benchmarks/results/{database-metadata,instance-read}-cases.json and
 m2-database-metadata logs for both descriptor checks, formatting, strict
 Clippy, 395 passing tests, five ignored tests and the release build.
 Fixtures cover stored sample schemas and selected filters only.
+
+### Instance lifecycle
+
+The m2-instance-lifecycle logs cover descriptor reproduction, formatting,
+strict Clippy, 395 passing tests with five ignored and the release build.
+Against Go 746a8d4, 30 paired cases and eight Connect-Web calls passed
+(benchmarks/results/instance-lifecycle-cases.json). Both PostgreSQL
+databases rolled back purge under an injected failure. With nine active
+instances, the fixture held advisory lock 1009 until both restores were
+waiting. Both implementations returned one HTTP 200 and one 429 and
+finished with ten active instances.
+Instance reads, roles, database writes, stored metadata and subscriptions
+passed 192 regression cases and 40 web calls, including the two reviewed
+instance filter differences.

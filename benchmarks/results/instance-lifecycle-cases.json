@@ -1,0 +1,777 @@
+{
+  "summary": {
+    "quota_races": [
+      [
+        200,
+        429
+      ],
+      [
+        200,
+        429
+      ]
+    ],
+    "purge_rollbacks": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 30,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid instance name \"invalid\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid instance name \"invalid\""
+          },
+          "request": {
+            "name": "invalid"
+          },
+          "resource": "invalid",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/foreign\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/none\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/DeleteInstance\", user does not have permission \"bb.instances.delete\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL0RlbGV0ZUluc3RhbmNlEhNiYi5pbnN0YW5jZXMuZGVsZXRl",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/DeleteInstance",
+                "requiredPermissions": [
+                  "bb.instances.delete"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "active",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES",
+          "activation": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES",
+            "activation": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "purge active",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance \"instances/shared\" must be archived before it can be deleted"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 9,
+            "message": "instance \"instances/shared\" must be archived before it can be deleted"
+          },
+          "request": {
+            "name": "instances/shared",
+            "purge": true
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "project force",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "force deletion is only supported for workspace instances"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "force deletion is only supported for workspace instances"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "force": true
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "running",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before archiving"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before archiving"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "transfers",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "all databases should be transferred to the unassigned project before deleting the instance"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 9,
+            "message": "all databases should be transferred to the unassigned project before deleting the instance"
+          },
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "blank REST",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/blank"
+          },
+          "resource": "instances/blank",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "blank again",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/blank"
+          },
+          "resource": "instances/blank",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "blank restore",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/blank",
+          "state": "ACTIVE"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/blank"
+          },
+          "resource": "instances/blank",
+          "response": {
+            "name": "instances/blank",
+            "state": "ACTIVE"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "local member",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "local blocked",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before restoring"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before restoring"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "already deleted running",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before archiving"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance local has 1 active task run(s); cancel them or wait for them to finish before archiving"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "local restore",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "activation instance count has reached the limit (0)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 8,
+            "message": "activation instance count has reached the limit (0)"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "archive",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/archived",
+          "request": {
+            "name": "projects/archived/instances/owned-archive"
+          },
+          "resource": "projects/archived/instances/owned-archive",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "archive restore",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/archived/instances/owned-archive",
+          "state": "ACTIVE"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "projects/archived",
+          "request": {
+            "name": "projects/archived/instances/owned-archive"
+          },
+          "resource": "projects/archived/instances/owned-archive",
+          "response": {
+            "name": "projects/archived/instances/owned-archive",
+            "state": "ACTIVE"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "force",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "force": true
+          },
+          "resource": "instances/shared",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "restore",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared",
+          "state": "ACTIVE",
+          "engine": "POSTGRES"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "response": {
+            "name": "instances/shared",
+            "state": "ACTIVE",
+            "engine": "POSTGRES"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "delete moved",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared"
+          },
+          "resource": "instances/shared",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "purge",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "instances/shared",
+            "purge": true
+          },
+          "resource": "instances/shared",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "purged",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"instances/shared\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local"
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "local purge",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/DeleteInstance",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local",
+            "purge": true
+          },
+          "resource": "projects/alpha/instances/local",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "changed": true
+    },
+    {
+      "name": "local purged",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"projects/alpha/instances/local\" not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changed": false
+    },
+    {
+      "name": "expired sample",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "expired sample instance cannot be restored"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 9,
+            "message": "expired sample instance cannot be restored"
+          },
+          "request": {
+            "name": "instances/retired"
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    },
+    {
+      "name": "quota",
+      "reply": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "reached the maximum instance count 10"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.InstanceService/UndeleteInstance",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "reached the maximum instance count 10"
+          },
+          "request": {
+            "name": "instances/retired"
+          },
+          "resource": "instances/retired",
+          "severity": "INFO"
+        }
+      ],
+      "changed": false
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DeleteInstance"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UndeleteInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DeleteInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UndeleteInstance"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DeleteInstance"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UndeleteInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DeleteInstance"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UndeleteInstance"
+    }
+  ]
+}

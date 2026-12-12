@@ -149,6 +149,8 @@ func main() {
             message(&v1.IndexConstraintMetadata{}),
             message(&v1.ExtensionMetadata{}),
             message(&v1.ForeignKeyMetadata{}),
+            message(&v1.DeleteInstanceRequest{}),
+            message(&v1.UndeleteInstanceRequest{}),
             message(&v1.GetInstanceRequest{}),
             message(&v1.Instance{}),
             message(&v1.ListInstancesRequest{}),

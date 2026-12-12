@@ -92,3 +92,7 @@ the pinned v1 database service.
 Instance reads add Instance, SyncDatabases, Vendor, GetInstanceRequest,
 ListInstancesRequest and ListInstancesResponse. InstanceRole is shared
 with the role service. Both hashes are in the m2-database-metadata logs.
+
+Instance lifecycle adds DeleteInstanceRequest and UndeleteInstanceRequest
+from the pinned InstanceService. Restore returns Instance and deletion
+returns google.protobuf.Empty. See m2-instance-lifecycle-descriptors.log.

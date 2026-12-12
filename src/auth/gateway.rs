@@ -3750,9 +3750,10 @@ async fn instance_resource(
     Path(ids): Path<std::collections::HashMap<String, String>>,
     request: Request,
 ) -> Response {
+    use super::wire::bytebase::v1::{DeleteInstanceRequest, UndeleteInstanceRequest};
     use super::wire::bytebase::v1::{GetInstanceRequest, ListInstancesRequest};
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::GET && !ids.contains_key("instance") {
         return method_error(parts.method, parts.uri);
     }
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
@@ -3761,6 +3762,48 @@ async fn instance_resource(
         let name = parent
             .map(|p| format!("{p}/instances/{id}"))
             .unwrap_or_else(|| format!("instances/{id}"));
+        if parts.method == Method::DELETE {
+            let mut req = DeleteInstanceRequest {
+                name,
+                ..Default::default()
+            };
+            let query = parts.uri.query().unwrap_or_default();
+            if let Err(e) = validate_query(query) {
+                return gateway_error(ConnectError::invalid_argument(e));
+            }
+            for (k, v) in form_urlencoded::parse(query.as_bytes()) {
+                if !matches!(k.as_ref(), "force" | "purge") {
+                    continue;
+                }
+                let flag = match parse_bool(&k, &v) {
+                    Ok(flag) => flag,
+                    Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+                };
+                if k == "force" {
+                    req.force = flag
+                } else {
+                    req.purge = flag
+                }
+            }
+            return gateway_response(service.delete_instance(ctx, req).await);
+        }
+        if parts.method == Method::POST
+            && let Some(name) = name.strip_suffix(":undelete")
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: UndeleteInstanceRequest =
+                match gateway_json::typed_body("bytebase.v1.UndeleteInstanceRequest", &bytes) {
+                    Ok(req) => req,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = name.to_owned();
+            return gateway_response(service.undelete_instance(ctx, req).await);
+        }
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
         return gateway_response(
             service
                 .get_instance(

@@ -19,7 +19,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - CelService BatchParse and BatchDeparse.
 - OrgPolicyService GetPolicy, ListPolicies, CreatePolicy, UpdatePolicy and DeletePolicy.
 - DatabaseGroupService ListDatabaseGroups, GetDatabaseGroup, CreateDatabaseGroup, UpdateDatabaseGroup and DeleteDatabaseGroup.
-- InstanceService GetInstance and ListInstances for workspace and project instances.
+- InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance for workspace and project instances.
 - DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. Live schema sync is pending.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.
