@@ -437,3 +437,13 @@ license validation. It uses the same bounded query as search and emits a
 single export audit record. The blocking worker renders at most one page
 after releasing the database connection. The workbook uses string cells,
 including for input beginning with an equals sign.
+
+### Saved query reads and stars
+
+Look up saved queries through active projects in the authenticated workspace.
+Creator access, explicit reader or editor grants and project-wide IAM are
+separate paths. Group grants use workspace membership and the canonical
+group token. Only end users participate. The policy etag hashes the ordered
+stored bindings before member names are converted for the API.
+Star updates use the principal and saved query as a composite key. Get
+returns full content while star responses use the preview length.

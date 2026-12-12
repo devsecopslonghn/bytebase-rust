@@ -1527,3 +1527,14 @@ record descriptor parity, formatting, strict Clippy, 390 passing tests,
 five ignored tests and the release build. Audit search again passed
 61 cases and eight client calls.
 Directory sync rotation passed 20 regression cases and four client calls.
+
+### Saved query reads, policy and stars
+
+The release fixture in benchmarks/results/saved-read-cases.json passed 40
+paired cases and 12 Connect-Web calls. A foreign project initially returned
+the saved query diagnostic. Resolving the project first restored the Go
+error. Cases include canonical and stale group references, project grants
+with time and resource conditions, private stars, full reads and preview
+sizes. The m2-saved-read logs cover descriptor verification, formatting,
+strict Clippy, 391 passing tests, five ignored tests and release builds.
+Regression suites passed 12 project IAM, 27 policy and 49 history cases.

@@ -32,6 +32,7 @@ mod providers;
 pub mod refresh;
 mod reset;
 mod roles;
+mod saved_queries;
 mod send_code;
 pub mod service;
 mod service_accounts;

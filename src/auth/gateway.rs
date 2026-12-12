@@ -79,6 +79,10 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/auditLogs:search", any(audit_search))
         .route("/v1/auditLogs:export", any(audit_export))
         .route("/v1/projects/{project}/auditLogs:export", any(audit_export))
+        .route(
+            "/v1/projects/{project}/savedQueries/{key}",
+            any(saved_query),
+        )
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2076,6 +2080,61 @@ async fn audit_export(
             .export_audits(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
+            )
+            .await,
+    )
+}
+
+async fn saved_query(
+    State(service): State<AuthService>,
+    Path((project, key)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        GetSavedQueryPolicyRequest, GetSavedQueryRequest, UpdateSavedQueryStarRequest,
+    };
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = |id: &str| format!("projects/{project}/savedQueries/{id}");
+    if let Some(id) = key.strip_suffix(":updateStar") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: UpdateSavedQueryStarRequest =
+            match gateway_json::typed_body("bytebase.v1.UpdateSavedQueryStarRequest", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        req.name = name(id);
+        return gateway_response(service.star_saved_query(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    if let Some(id) = key.strip_suffix(":getPolicy") {
+        return gateway_response(
+            service
+                .get_saved_policy(
+                    ctx,
+                    GetSavedQueryPolicyRequest {
+                        resource: name(id),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    gateway_response(
+        service
+            .get_saved_query(
+                ctx,
+                GetSavedQueryRequest {
+                    name: name(&key),
+                    ..Default::default()
+                },
             )
             .await,
     )

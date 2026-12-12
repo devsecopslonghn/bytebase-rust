@@ -54,7 +54,7 @@ impl PrincipalResolver {
     ) -> Result<bool, ResolveError> {
         let policy = self.iam_policy(ws).await?;
         Ok(self
-            .policy_grants(ws, user, saas, permission, &policy)
+            .policy_grants(ws, user, saas, permission, &policy, false)
             .await)
     }
 
@@ -87,7 +87,14 @@ impl PrincipalResolver {
             let policy = metadata_json::decode("bytebase.store.IamPolicy", row.try_get(1)?)?;
             // Project allUsers includes all authenticated workspace members, also on SaaS.
             if self
-                .policy_grants(ws, user, false, permission, &serde_json::to_value(policy)?)
+                .policy_grants(
+                    ws,
+                    user,
+                    false,
+                    permission,
+                    &serde_json::to_value(policy)?,
+                    false,
+                )
                 .await
             {
                 allowed.insert(
@@ -101,6 +108,45 @@ impl PrincipalResolver {
         Ok(allowed)
     }
 
+    pub(super) async fn project_wide_permission(
+        &self,
+        ws: &str,
+        user: &Principal,
+        saas: bool,
+        permission: &str,
+        project: Option<&str>,
+    ) -> Result<bool, ResolveError> {
+        let policy = self.iam_policy(ws).await?;
+        if self
+            .policy_grants(ws, user, saas, permission, &policy, true)
+            .await
+        {
+            return Ok(true);
+        }
+        let Some(id) = project else { return Ok(false) };
+        let sql = "SELECT payload::text FROM policy WHERE workspace=$1 AND resource_type='PROJECT' AND resource=$2 AND type='IAM'";
+        let Some(row) = self
+            .pool
+            .get()
+            .await?
+            .query_opt(sql, &[&ws, &format!("projects/{id}")])
+            .await?
+        else {
+            return Ok(false);
+        };
+        let policy = metadata_json::decode("bytebase.store.IamPolicy", row.try_get(0)?)?;
+        Ok(self
+            .policy_grants(
+                ws,
+                user,
+                false,
+                permission,
+                &serde_json::to_value(policy)?,
+                true,
+            )
+            .await)
+    }
+
     async fn policy_grants(
         &self,
         ws: &str,
@@ -108,6 +154,7 @@ impl PrincipalResolver {
         skip_all_users: bool,
         permission: &str,
         policy: &Value,
+        wide: bool,
     ) -> bool {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
@@ -121,7 +168,7 @@ impl PrincipalResolver {
             let condition = binding["condition"]["expression"]
                 .as_str()
                 .unwrap_or_default();
-            if !iam_condition::evaluate(condition, SystemTime::now()).unwrap_or(false)
+            if !iam_condition::evaluate_binding(condition, SystemTime::now(), wide).unwrap_or(false)
                 || !self.grants(ws, role, permission).await.unwrap_or(false)
             {
                 continue;

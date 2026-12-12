@@ -63,6 +63,8 @@ func main() {
             message(&v1.SearchAuditLogsRequest{}), message(&v1.SearchAuditLogsResponse{}), message(&v1.AuditLog{}),
             message(&v1.RequestMetadata{}), message(&v1.MCPDelegation{}), message(&v1.FederatedIdentity{}),
             message(&v1.AuditData{}),message(&v1.PolicyDelta{}),message(&v1.BindingDelta{}),
+            message(&v1.SavedQuery{}), message(&v1.SavedQueryPolicy{}), message(&v1.SavedQueryBinding{}),
+            message(&v1.GetSavedQueryRequest{}), message(&v1.GetSavedQueryPolicyRequest{}), message(&v1.UpdateSavedQueryStarRequest{}),
             message(&v1.Sheet{}), message(&v1.CreateSheetRequest{}), message(&v1.BatchCreateSheetsRequest{}), message(&v1.BatchCreateSheetsResponse{}), message(&v1.GetSheetRequest{}),
             message(&v1.Group{}), message(&v1.CreateGroupRequest{}), message(&v1.UpdateGroupRequest{}), message(&v1.DeleteGroupRequest{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),
             message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),

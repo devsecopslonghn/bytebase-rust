@@ -321,6 +321,13 @@ impl AuthService {
         let search_audits = self.clone();
         use super::wire::bytebase::v1::{ExportAuditLogsRequest, ExportAuditLogsResponse};
         let export_audits = self.clone();
+        use super::wire::bytebase::v1::{
+            GetSavedQueryPolicyRequest, GetSavedQueryRequest, SavedQuery, SavedQueryPolicy,
+            UpdateSavedQueryStarRequest,
+        };
+        let get_saved_query = self.clone();
+        let get_saved_policy = self.clone();
+        let star_saved_query = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -735,6 +742,30 @@ impl AuthService {
                     async move { service.export_audits(ctx, req).await }
                 }),
             )
+            .route::<_, GetSavedQueryRequest, SavedQuery>(
+                "bytebase.v1.SavedQueryService",
+                "GetSavedQuery",
+                handler_fn(move |ctx, req| {
+                    let service = get_saved_query.clone();
+                    async move { service.get_saved_query(ctx, req).await }
+                }),
+            )
+            .route::<_, GetSavedQueryPolicyRequest, SavedQueryPolicy>(
+                "bytebase.v1.SavedQueryService",
+                "GetSavedQueryPolicy",
+                handler_fn(move |ctx, req| {
+                    let service = get_saved_policy.clone();
+                    async move { service.get_saved_policy(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateSavedQueryStarRequest, SavedQuery>(
+                "bytebase.v1.SavedQueryService",
+                "UpdateSavedQueryStar",
+                handler_fn(move |ctx, req| {
+                    let service = star_saved_query.clone();
+                    async move { service.star_saved_query(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -1123,6 +1154,9 @@ impl AuthService {
             .route_service(super::histories::SEARCH, service.clone())
             .route_service(super::audits::SEARCH, service.clone())
             .route_service(super::audits::EXPORT, service.clone())
+            .route_service(super::saved_queries::GET, service.clone())
+            .route_service(super::saved_queries::POLICY, service.clone())
+            .route_service(super::saved_queries::STAR, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

@@ -1194,3 +1194,11 @@ Search reached 70469d8. CSV, JSON and XLSX export covered 45 paired
 cases and 24 Connect-Web calls. AuditLogService now has fixtures for
 both RPCs. Next trace saved query access for creators, object grants,
 groups and project-wide permissions.
+
+### Saved query access
+
+Audit export reached bb066aa. Added creator, group, object binding and
+project-wide checks for GetSavedQuery, GetSavedQueryPolicy and
+UpdateSavedQueryStar. Continue with policy replacement under concurrent
+edits, then the remaining saved query operations. The full backend
+migration and React client acceptance remain open.

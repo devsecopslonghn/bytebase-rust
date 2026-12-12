@@ -932,7 +932,10 @@
       "id": "api-saved-query",
       "source_paths": [
         "proto/v1/v1/saved_query_service.proto",
-        "backend/api/v1/saved_query_service.go"
+        "backend/api/v1/saved_query_service.go",
+        "backend/store/saved_query.go",
+        "backend/component/iam/condition.go",
+        "frontend/src/stores/app/savedQuery.ts"
       ],
       "source_symbols": [
         "SavedQueryService",
@@ -949,18 +952,29 @@
         "SetSavedQueryPolicy"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetSavedQuery returns full content to the creator, object readers or callers with a project-wide grant",
+        "GetSavedQueryPolicy returns the binding representation and an etag over canonical stored grants",
+        "UpdateSavedQueryStar changes only the caller star and returns preview content",
+        "Other saved query RPCs pending"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/saved_queries.rs",
+        "src/auth/iam_condition.rs",
+        "src/auth/permissions.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_saved_read.py",
+        "benchmarks/connect-web-client/saved-read.mjs",
+        "benchmarks/results/saved-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-service-account",

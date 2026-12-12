@@ -832,3 +832,13 @@ Rust uses one space between protobuf status fields. Go prototext varies
 spacing by build, so the fixture normalizes only the observed extra space
 between code 3 and its message. Arbitrary nested status details and very
 large UTF-16 cells remain unverified.
+
+### Scope of saved query permissions
+
+For project-wide checks inspect the checked CEL reference map before
+evaluation. A condition may restrict request time. A reference to a
+database, table, schema or environment makes a binding ineligible even
+inside a macro. Existing general IAM checks keep partial evaluation.
+Star changes use one PostgreSQL statement with a scoped target and
+idempotent insert or delete. Simultaneous project deletion and revocation
+during an in-flight star request remain unverified.
