@@ -637,3 +637,13 @@ The Go handler commits group removal before the IAM patch. An IAM write
 failure can therefore leave the group change in place. Keep this observable
 behavior and cover both failure points separately. A successful leave of a
 different workspace preserves the caller's current session.
+
+### Bound the risk of duplicate refunds
+
+The Go cancellation helper can proceed to a different charge after a refund
+error. Rust continues after a definite invalid request rejection. An uncertain
+response, including a successful HTTP status without a matching refund amount,
+stops the refund loop to avoid applying the same credit twice. Refund POSTs use
+a deterministic idempotency key. The Rust client uses a 30-second timeout and
+does not reproduce SDK retries. These are intentional differences. Live billing,
+network retries and reconciliation still require validation.

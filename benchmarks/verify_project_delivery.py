@@ -29,10 +29,10 @@ class Sink(BaseHTTPRequestHandler):
             self.wfile.write(self.server.body.encode())
 
 
-def binaries(root,source):
+def binaries(root,source,transport='webhook_transport.go'):
     main=source/'backend/bin/server/main.go'
-    patch=(HERE/'oracles/webhook_transport.go').read_text().split('package main',1)[1]
-    # Keep the application entry point. Add only the fixture's RoundTripper.
+    patch=(HERE/'oracles'/transport).read_text().split('package main',1)[1]
+    # Keep the application entry point. Add only the fixture transport.
     fixture=root/'main.go'
     fixture.write_text(main.read_text().replace('func main()',patch+'\nfunc main()'))
     overlay=root/'overlay.json'

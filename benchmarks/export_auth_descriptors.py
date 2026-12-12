@@ -47,7 +47,7 @@ func main() {
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
-            message(&v1.LeaveWorkspaceRequest{}), message(&v1.RotateDirectorySyncTokenRequest{}), message(&v1.RotateDirectorySyncTokenResponse{}), message(&v1.UpdateWorkspaceRequest{}), message(&v1.GetWorkspaceRequest{}), message(&v1.ListWorkspacesRequest{}), message(&v1.ListWorkspacesResponse{}), message(&v1.Workspace{}),
+            message(&v1.DeleteWorkspaceRequest{}), message(&v1.LeaveWorkspaceRequest{}), message(&v1.RotateDirectorySyncTokenRequest{}), message(&v1.RotateDirectorySyncTokenResponse{}), message(&v1.UpdateWorkspaceRequest{}), message(&v1.GetWorkspaceRequest{}), message(&v1.ListWorkspacesRequest{}), message(&v1.ListWorkspacesResponse{}), message(&v1.Workspace{}),
             message(&v1.SwitchWorkspaceRequest{}),
             message(&v1.RequestPasswordResetRequest{}),message(&v1.SendEmailLoginCodeRequest{}),
             message(&v1.ResetPasswordRequest{}),

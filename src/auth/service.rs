@@ -201,8 +201,8 @@ impl AuthService {
         };
         let actuator = self.clone();
         use super::wire::bytebase::v1::{
-            AddWebhookRequest, GetIamPolicyRequest, GetWorkspaceRequest, IamPolicy,
-            LeaveWorkspaceRequest, ListWorkspacesRequest, ListWorkspacesResponse,
+            AddWebhookRequest, DeleteWorkspaceRequest, GetIamPolicyRequest, GetWorkspaceRequest,
+            IamPolicy, LeaveWorkspaceRequest, ListWorkspacesRequest, ListWorkspacesResponse,
             RemoveWebhookRequest, RotateDirectorySyncTokenRequest,
             RotateDirectorySyncTokenResponse, SetIamPolicyRequest, TestWebhookRequest,
             TestWebhookResponse, UpdateWebhookRequest, UpdateWorkspaceRequest, Workspace,
@@ -211,6 +211,7 @@ impl AuthService {
         let get_workspace = self.clone();
         let list_workspaces = self.clone();
         let workspace_iam = self.clone();
+        let delete_workspace = self.clone();
         let leave = self.clone();
         let rotate = self.clone();
         let update_workspace = self.clone();
@@ -342,6 +343,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = workspace_iam.clone();
                     async move { service.workspace_iam(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteWorkspaceRequest, LoginResponse>(
+                "bytebase.v1.WorkspaceService",
+                "DeleteWorkspace",
+                handler_fn(move |ctx, req| {
+                    let service = delete_workspace.clone();
+                    async move { service.delete_workspace(ctx, req).await }
                 }),
             )
             .route::<_, LeaveWorkspaceRequest, LoginResponse>(
@@ -552,6 +561,7 @@ impl AuthService {
             .route_service(super::workspace::LIST, service.clone())
             .route_service(super::workspace::SET_IAM, service.clone())
             .route_service(super::workspace::IAM, service.clone())
+            .route_service(super::workspace::DELETE, service.clone())
             .route_service(super::workspace::LEAVE, service.clone())
             .route_service(super::workspace::ROTATE, service.clone())
             .route_service(super::workspace::UPDATE, service.clone())
@@ -647,9 +657,10 @@ async fn loopback_server() {
     .max_size(4)
     .build()
     .unwrap();
+    let saas = std::env::var("BYTEBASE_SAAS").as_deref() == Ok("true");
     let mut auth = AuthService::load(
         pool,
-        false,
+        saas,
         crate::auth::session_policy::LicenseMode::Development,
     )
     .await
@@ -660,7 +671,7 @@ async fn loopback_server() {
         )
         .unwrap();
     }
-    let app = crate::router_with_auth(crate::Config { saas: false }, auth);
+    let app = crate::router_with_auth(crate::Config { saas }, auth);
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(
         listener,

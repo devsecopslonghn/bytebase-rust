@@ -39,8 +39,11 @@ fn parse_workspace_name(name: &str) -> Result<&str, String> {
         .ok_or_else(|| format!(r#"invalid prefix "workspaces/" in request {name:?}"#))
 }
 
+mod billing;
+mod delete;
 mod invite;
 mod leave;
+pub(super) const DELETE: &str = "/bytebase.v1.WorkspaceService/DeleteWorkspace";
 pub(super) const LEAVE: &str = "/bytebase.v1.WorkspaceService/LeaveWorkspace";
 mod rotate;
 pub(super) const ROTATE: &str = "/bytebase.v1.WorkspaceService/RotateDirectorySyncToken";

@@ -11,7 +11,7 @@ use crate::store::web_refresh_tokens::WebRefreshTokens;
 use connectrpc::{ConnectError, RequestContext, ServiceResult};
 use serde_json::json;
 
-struct WorkspaceSession(LoginSession);
+pub(super) struct WorkspaceSession(pub(super) LoginSession);
 
 impl serde::Serialize for WorkspaceSession {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
@@ -87,7 +87,7 @@ impl AuthService {
         self.next_workspace(ctx, user, current).await
     }
 
-    async fn next_workspace(
+    pub(super) async fn next_workspace(
         &self,
         ctx: &RequestContext,
         user: &Principal,

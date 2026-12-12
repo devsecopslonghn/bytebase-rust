@@ -217,7 +217,15 @@ impl ProjectAudit {
             Ok(project) => {
                 payload["response"] = json!(serde_json::to_string(project).unwrap_or_default())
             }
-            Err(e) => payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message}),
+            Err(e) => {
+                // The Go deletion handler marks cross-workspace attempts as permission denials.
+                if self.method == super::workspace::DELETE
+                    && e.code == connectrpc::ErrorCode::PermissionDenied
+                {
+                    payload["severity"] = json!("WARNING");
+                }
+                payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message});
+            }
         }
         service.write_audit(claims.workspace_id, payload).await;
     }

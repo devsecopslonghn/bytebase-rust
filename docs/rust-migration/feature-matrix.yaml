@@ -1091,6 +1091,8 @@
         "proto/v1/v1/workspace_service.proto",
         "backend/common/directory_sync.go",
         "backend/store/setting.go",
+        "backend/store/subscription.go",
+        "backend/plugin/stripe/stripe.go",
         "backend/store/group.go",
         "backend/api/v1/auth_service.go",
         "backend/api/v1/user_service.go",
@@ -1118,7 +1120,7 @@
         "RotateDirectorySyncToken requires workspace permission, an exact name and FEATURE_DIRECTORY_SYNC. Lock WORKSPACE_PROFILE, replace the SHA-256 digest, redact audit and return a UUID once.",
         "SetIamPolicy checks for an active admin, compares etags and seats against the locked policy, records deltas and sends SMTP invitations after commit.",
         "LeaveWorkspace excludes the caller when checking remaining administrators, removes group and direct membership, then switches or clears the session when leaving the current workspace.",
-        "Deletion requires additional acceptance coverage."
+        "DeleteWorkspace checks the authenticated workspace and SaaS mode, attempts Stripe cancellation and proration before soft deletion, then switches or clears the session. Live provider behavior remains unverified."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1129,6 +1131,8 @@
         "src/auth/workspace.rs",
         "src/auth/workspace/rotate.rs",
         "src/auth/workspace/leave.rs",
+        "src/auth/workspace/delete.rs",
+        "src/auth/workspace/billing.rs",
         "src/auth/switch.rs",
         "src/auth/workspace/invite.rs",
         "src/auth/projects/iam/write.rs",
@@ -1142,6 +1146,10 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_workspace_delete.py",
+        "benchmarks/connect-web-client/workspace-delete.mjs",
+        "benchmarks/oracles/stripe_transport.go",
+        "benchmarks/results/workspace-delete-cases.json",
         "benchmarks/verify_workspace_leave.py",
         "benchmarks/connect-web-client/workspace-leave.mjs",
         "benchmarks/results/workspace-leave-cases.json",

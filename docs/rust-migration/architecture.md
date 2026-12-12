@@ -262,3 +262,11 @@ admins through users, groups and allUsers. Removing group membership precedes
 the advisory-locked IAM patch. Leaving the current workspace reuses the
 SwitchWorkspace session issuer, including refresh ownership checks and
 absolute expiry. Audit serialization uses the Login response allowlist.
+
+DeleteWorkspace authorizes the current workspace and checks SaaS mode before
+comparing the requested name. It reads SubscriptionPayload and attempts
+immediate cancellation with proration before soft deletion. A failed billing
+attempt leaves deletion eligible, as in the pinned handler. The next workspace
+and cookie logic is shared with LeaveWorkspace. The production billing client
+uses the Stripe API version from the pinned Go SDK and requires both Stripe
+environment secrets. Only the unit-test binary uses the loopback fixture.

@@ -1244,3 +1244,20 @@ calls and three loopback invitations per server. Descriptor regeneration,
 formatting, locked Clippy with warnings denied, 388 tests (five ignored)
 and the release build passed. See benchmarks/results/m2-workspace-leave-*.log.
 CI run 48958321678 passed for 80370ac.
+
+### SaaS workspace deletion
+
+The release suite passed 22 paired cases and four Connect-Web calls,
+including self-hosted refusal, cross-workspace warning audits, injected
+update failure, retained IAM and group data, switching and session clearing.
+Four additional paired scenarios compared 15 Stripe requests per server
+using a loopback SDK backend and the Rust unit-test router. A failed
+cancellation and a credit of 99 cents produced no refund. A 350-cent
+credit split into 150 and 200 cents. After an explicit rejection of the
+first 150 cents, both servers attempted 350 cents on the next charge.
+A Rust-only check stopped after an ambiguous first refund. No external
+payment service was contacted. See benchmarks/results/workspace-delete-cases.json.
+
+Both descriptor checks, formatting, locked Clippy with warnings denied,
+388 tests (five ignored) and the release build passed. See
+benchmarks/results/m2-workspace-delete-*.log.

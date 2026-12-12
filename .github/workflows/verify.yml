@@ -97,6 +97,7 @@ jobs:
       - run: python3 benchmarks/verify_workspace_rotate.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_workspace_iam.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_workspace_leave.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_delivery.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
@@ -131,6 +132,7 @@ jobs:
             benchmarks/results/workspace-rotate-*.json
             benchmarks/results/workspace-iam-*.json
             benchmarks/results/workspace-leave-*.json
+            benchmarks/results/workspace-delete-*.json
             benchmarks/results/project-delivery-*.json
             benchmarks/results/sharepoint-url.json
             benchmarks/results/sharepoint-graph.json

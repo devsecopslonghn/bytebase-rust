@@ -733,6 +733,20 @@ async fn get_workspace(
     let (parts, body) = request.into_parts();
     let method = parts.method;
     let headers = parts.headers;
+    if method == Method::DELETE {
+        let req = super::wire::bytebase::v1::DeleteWorkspaceRequest {
+            name: format!("workspaces/{id}"),
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .delete_workspace(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method == Method::POST
         && let Some(id) = id.strip_suffix(":setIamPolicy")
     {

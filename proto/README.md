@@ -3,13 +3,13 @@
 `metadata-descriptors.bin` is a deterministic FileDescriptorSet exported from the
 pinned source's generated Go descriptors. Roots include UserProfile,
 IdentityProviderConfig, MFAConfig, IamPolicy, GroupPayload, WorkloadIdentityConfig,
-AuditLog, v1.AuditData, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
+SubscriptionPayload, AuditLog, v1.AuditData, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
 Project, ProjectWebhook and RolePermissions. The adjacent manifest lists every
 included file, including transitive imports. Runtime loads the committed
 artifact directly. Neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: 1c2e7f1802f0199e66158c317f3f9697cbbfa76bbeab127164e4ed2af2f0e011.
+SHA256: cfa53e4dd206b9fcb119df67fc5b1f0e628efc29dbb1b6ba46e5e66833c95749.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -54,8 +54,8 @@ Their empty field sets drive strict REST parsing and unknown-field errors.
 The session milestone digest is in benchmarks/results/m2-auth-rest-descriptors.log.
 
 The current export also covers the remaining AuthService messages,
-GetActuatorInfo, the fifteen project methods and the seven workspace methods
+GetActuatorInfo, the fifteen project methods and the eight workspace methods
 listed in the root README.
 It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
 imported CEL syntax, Expr, Color, FieldMask and protobuf wrapper definitions. See
-benchmarks/results/m2-workspace-leave-auth-descriptors.log for the digest.
+benchmarks/results/m2-workspace-delete-auth-descriptors.log for the digest.

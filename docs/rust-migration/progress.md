@@ -1029,3 +1029,12 @@ to seven of eight. Both modes passed 34 comparisons and eight browser
 calls. DeleteWorkspace remains, including SaaS subscription lookup,
 billing cancellation and the same post-membership session handling.
 CI passed 80370ac. The 18b4b1c run was superseded by the IAM push.
+
+### Workspace deletion
+
+LeaveWorkspace landed at 0b18ed5. DeleteWorkspace brings the routed count
+to eight of eight. The 22 release comparisons, four browser calls and
+four loopback billing scenarios do not verify live Stripe. See decisions.md
+for differences on ambiguous refunds. Next, cover RoleService from the
+retained role store, including built-in ordering, workspace scoping and
+allow_missing authorization. The full backend migration remains open.
