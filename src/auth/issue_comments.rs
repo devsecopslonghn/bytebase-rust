@@ -225,3 +225,5 @@ impl AuthService {
 
 mod create;
 pub(super) const CREATE: &str = "/bytebase.v1.IssueService/CreateIssueComment";
+mod update;
+pub(super) const UPDATE: &str = "/bytebase.v1.IssueService/UpdateIssueComment";

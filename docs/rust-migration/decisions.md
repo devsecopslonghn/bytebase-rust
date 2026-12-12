@@ -1178,3 +1178,11 @@ last empty line. Whole-line ranges include their end line, so compare
 them with column ranges by using column one of the following line as
 the exclusive end. A reply leaves the thread state unchanged, including
 when its root has already been resolved.
+
+### Pending rollout checks
+
+Go schedules a rollout check when resolving a thread on an issue with a
+plan. Until that worker is available, Rust refuses this change without
+writing either field. A Rust-only check verifies that the original text
+and state survive. PostgreSQL parameters for optional fields explicitly
+bind text so NULL tests work in state-only and text-only updates.

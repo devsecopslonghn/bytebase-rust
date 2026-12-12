@@ -120,3 +120,6 @@ google.rpc.Status. See m2-review-run-descriptors.log for the digest.
 
 CreateIssueCommentRequest uses the pinned IssueComment message. See
 m2-issue-comment-create-descriptors.log for the digest.
+
+UpdateIssueCommentRequest uses the pinned IssueComment message. See
+m2-issue-comment-update-descriptors.log for the digest.

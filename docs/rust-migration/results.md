@@ -2048,3 +2048,14 @@ their relationships. The read suites passed 53 cases and 12 web calls.
 See issue-comment-create-cases.json and m2-issue-comment-create logs
 for descriptor verification, formatting, Clippy, 402 tests passed,
 five ignored and release compilation.
+
+### Issue comment updates
+
+The release passed 30 paired comparisons with Go 746a8d4 and four web
+calls, including state-only updates, protected review text, mixed masks,
+allowMissing authorization and warning severity. A separate Rust check
+verified that resolution with a linked plan left both fields unchanged.
+The create and read suites passed 88 regression cases and 16 web calls.
+See issue-comment-update-cases.json and m2-issue-comment-update logs for
+descriptor checks, formatting, Clippy, 402 tests passed, five ignored and
+release compilation.

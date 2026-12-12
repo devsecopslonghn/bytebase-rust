@@ -28,38 +28,9 @@ impl AuthService {
             )
             .await?;
         let request = json!(req);
-        let result = async {
-            let c = &request["issueComment"];
-            let text = c["comment"]
-                .as_str()
-                .filter(|t| !t.is_empty())
-                .ok_or_else(|| ConnectError::invalid_argument("issue comment is empty"))?;
-            if [
-                "approval",
-                "issueUpdate",
-                "planUpdate",
-                "reviewSubmission",
-                "reviewRunCompletion",
-            ]
-            .iter()
-            .any(|k| c.get(*k).is_some())
-            {
-                return Err(ConnectError::invalid_argument(
-                    "events cannot be created through CreateIssueComment",
-                ));
-            }
-            let [p, i] = resource_ids(&req.parent, ["projects", "issues"])?;
-            let scope = Scope {
-                db: RequestDb::new(self.pool.clone(), ctx.deadline()),
-                workspace: access.claims.workspace_id.clone(),
-                project: p.into(),
-                issue: issue_id(i)?,
-                parent: req.parent.clone(),
-            };
-            scope.check(false).await?;
-            scope.create(c, text, &access.user.email).await
-        }
-        .await;
+        let result = self
+            .insert_issue_comment(&ctx, &access, &req.parent, &request)
+            .await;
         let project = req.parent.split('/').nth(1).unwrap_or_default();
         ProjectAudit {
             started,
@@ -71,6 +42,43 @@ impl AuthService {
         .write(self, &ctx, &access.user, access.claims, &result)
         .await;
         result.map(Response::new)
+    }
+    pub(super) async fn insert_issue_comment(
+        &self,
+        ctx: &RequestContext,
+        access: &crate::auth::projects::ResolvedProjects,
+        parent: &str,
+        request: &Value,
+    ) -> Result<IssueComment, ConnectError> {
+        let c = &request["issueComment"];
+        let text = c["comment"]
+            .as_str()
+            .filter(|t| !t.is_empty())
+            .ok_or_else(|| ConnectError::invalid_argument("issue comment is empty"))?;
+        if [
+            "approval",
+            "issueUpdate",
+            "planUpdate",
+            "reviewSubmission",
+            "reviewRunCompletion",
+        ]
+        .iter()
+        .any(|k| c.get(*k).is_some())
+        {
+            return Err(ConnectError::invalid_argument(
+                "events cannot be created through CreateIssueComment",
+            ));
+        }
+        let [p, i] = resource_ids(parent, ["projects", "issues"])?;
+        let scope = Scope {
+            db: RequestDb::new(self.pool.clone(), ctx.deadline()),
+            workspace: access.claims.workspace_id.clone(),
+            project: p.into(),
+            issue: issue_id(i)?,
+            parent: parent.to_owned(),
+        };
+        scope.check(false).await?;
+        scope.create(c, text, &access.user.email).await
     }
 }
 

@@ -708,6 +708,7 @@
         "RunReview"
       ],
       "contracts": [
+        "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
         "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
@@ -718,6 +719,7 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/auth/issue_comments/update.rs",
         "src/auth/issue_comments/create.rs",
         "src/auth/validation.rs",
         "src/auth/review_run.rs",
@@ -727,6 +729,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_issue_comment_update.py",
+        "benchmarks/connect-web-client/issue-comment-update.mjs",
+        "benchmarks/results/issue-comment-update-cases.json",
         "benchmarks/verify_issue_comment_create.py",
         "benchmarks/connect-web-client/issue-comment-create.mjs",
         "benchmarks/results/issue-comment-create-cases.json",

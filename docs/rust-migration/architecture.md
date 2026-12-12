@@ -805,3 +805,10 @@ bb.issueComments.create. A new anchored thread requires a statement
 spec in the issue plan. Replies may refer to a removed spec within the
 root range. The sheet must be readable by the project. The insert
 checks workspace, project, issue and reply target in one statement.
+
+### Issue comment updates
+
+UpdateIssueComment checks the parent and comment scope, evaluates all
+mask paths and changes eligible fields together. An allowMissing insert
+requires workspace creation permission and keeps the update audit method.
+Content changes update the edit time. Status changes alone preserve it.

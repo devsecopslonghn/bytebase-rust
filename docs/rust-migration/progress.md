@@ -1477,3 +1477,11 @@ CI 49028500524 passed for 351e121. Pushed through 2eb76a5 and started
 run 49031985953. CreateIssueComment passed 35 paired cases and four
 web calls. Next verify masked edits and issue reads. Resolution with
 a linked plan still requires a rollout worker.
+
+### Issue comment updates
+
+Verified text edits, state changes without a plan and allowMissing.
+The differential caught ambiguous NULL bindings and audit severity for
+denied creation. Fixed both and passed 30 paired cases and four web
+calls. Plan resolution remains pending. Next verify GetIssue, ListIssues
+and SearchIssues. CI 49031985953 is running for 2eb76a5.

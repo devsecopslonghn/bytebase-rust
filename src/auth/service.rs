@@ -392,6 +392,7 @@ impl AuthService {
             ListIssueCommentsResponse, RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest,
             SearchDatabasesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
             UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -446,6 +447,7 @@ impl AuthService {
         let get_database = self.clone();
         let get_comment = self.clone();
         let create_comment = self.clone();
+        let update_comment = self.clone();
         let get_review_run = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
@@ -1240,6 +1242,14 @@ impl AuthService {
                     async move { service.get_review_run(ctx, req).await }
                 }),
             )
+            .route::<_, UpdateIssueCommentRequest, IssueComment>(
+                "bytebase.v1.IssueService",
+                "UpdateIssueComment",
+                handler_fn(move |ctx, req| {
+                    let service = update_comment.clone();
+                    async move { service.update_issue_comment(ctx, req).await }
+                }),
+            )
             .route::<_, CreateIssueCommentRequest, IssueComment>(
                 "bytebase.v1.IssueService",
                 "CreateIssueComment",
@@ -1967,6 +1977,7 @@ impl AuthService {
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::review_run::GET, service.clone())
+            .route_service(super::issue_comments::UPDATE, service.clone())
             .route_service(super::issue_comments::CREATE, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())

@@ -4089,7 +4089,7 @@ async fn comment_action(
     let Some(issue) = action.strip_suffix(":comment") else {
         return StatusCode::NOT_FOUND.into_response();
     };
-    if parts.method != Method::POST {
+    if !matches!(parts.method, Method::POST | Method::PATCH) {
         return method_error(parts.method, parts.uri);
     }
     let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
@@ -4100,6 +4100,34 @@ async fn comment_action(
         Err(e) => return gateway_error(e),
     };
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::PATCH {
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.IssueComment",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        return gateway_response(
+            service
+                .update_issue_comment(
+                    ctx,
+                    super::wire::bytebase::v1::UpdateIssueCommentRequest {
+                        parent: format!("projects/{project}/issues/{issue}"),
+                        issue_comment: comment.into(),
+                        allow_missing,
+                        update_mask: buffa_types::google::protobuf::FieldMask {
+                            paths,
+                            ..Default::default()
+                        }
+                        .into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     gateway_response(
         service
             .create_issue_comment(
