@@ -100,6 +100,7 @@ jobs:
       - run: python3 benchmarks/verify_workspace_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_roles.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_group_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_lifecycle.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -147,6 +148,7 @@ jobs:
             benchmarks/results/workspace-delete-*.json
             benchmarks/results/role-cases.json
             benchmarks/results/user-read-cases.json
+            benchmarks/results/group-read-cases.json
             benchmarks/results/user-list-cases.json
             benchmarks/results/user-lifecycle-cases.json
             benchmarks/results/user-create-cases.json

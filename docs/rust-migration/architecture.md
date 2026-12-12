@@ -359,3 +359,11 @@ Machine account lists share parent parsing, CEL filters and stable
 created_at/email pagination. Only workload identity creation checks for
 an active project after IAM. Field masks replace the complete provider
 binding, and reads decode the stored config against the metadata schema.
+
+### Reading groups
+
+The React group store requests groups by email or ID. The Rust handler
+loads batch candidates in one workspace-scoped query and resolves them
+in request order. It checks membership first, then workspace permission
+when needed. ListGroups uses the account CEL parser with group-specific
+fields and an EXISTS clause for policy membership, including allUsers.

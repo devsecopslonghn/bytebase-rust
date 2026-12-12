@@ -1,0 +1,557 @@
+{
+  "summary": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 72,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "anonymous batch",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "list denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "not member",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "batch forbidden",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "unknown",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "foreign workspace",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "id",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "outside workspace",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "member",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "bare id",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "bare email",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "id resolved",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "email",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "GetGroup",
+      "label": "legacy",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "empty batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "missing batch",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "ordered batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "BatchGetGroups",
+      "label": "REST batch",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "list",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "first",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "second",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "bad token",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "negative size",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "project bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "project",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "project missing",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "title",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "email",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "title substring",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "literal wildcards",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "multiple",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "empty",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "wrong field",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "unsupported contains",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "ListGroups",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "anonymous batch",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "list denied",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "not member",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "batch forbidden",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "unknown",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "foreign workspace",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "id",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "outside workspace",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "member",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "bare id",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "bare email",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "id resolved",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "email",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "GetGroup",
+      "label": "legacy",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "empty batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "missing batch",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "ordered batch",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "BatchGetGroups",
+      "label": "REST batch",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "list",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "first",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "second",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "bad token",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "negative size",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "project bad",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "project",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "project missing",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "title",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "email",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "title substring",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "literal wildcards",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "multiple",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "empty",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "wrong field",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "unsupported contains",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": true,
+      "method": "ListGroups",
+      "label": "all users",
+      "rest": false,
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

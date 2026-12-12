@@ -353,7 +353,10 @@
       "id": "api-group",
       "source_paths": [
         "proto/v1/v1/group_service.proto",
-        "backend/api/v1/group_service.go"
+        "backend/api/v1/group_service.go",
+        "backend/store/group.go",
+        "backend/utils/member.go",
+        "frontend/src/stores/app/group.ts"
       ],
       "source_symbols": [
         "GroupService",
@@ -365,18 +368,26 @@
         "DeleteGroup"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetGroup resolves email before legacy ID and checks group membership or workspace permission. BatchGetGroups preserves order and duplicates, mapping denied and missing groups to the same error.",
+        "ListGroups uses workspace IAM, CEL filters and stable email and ID ordering. Group writes remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/groups.rs",
+        "src/store/account_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_group_read.py",
+        "benchmarks/connect-web-client/group-read.mjs",
+        "benchmarks/results/group-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-idp",

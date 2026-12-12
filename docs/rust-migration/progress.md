@@ -1131,3 +1131,10 @@ methods are routed. A differential exposed incorrect audit parent
 selection for projects/- and passed after the workspace fallback was
 applied to both machine account services. Continue GroupService read
 permissions, batch error mapping, filtering and licensed mutations.
+
+### Group reads
+
+Workload identity administration reached bfdc5b8. GetGroup, BatchGetGroups
+and ListGroups passed 72 paired checks and 24 Connect-Web calls. Next
+cover group mutations, owner permissions, external groups, licensing and
+transactional rewrites of saved query grants.

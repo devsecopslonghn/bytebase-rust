@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/groups", any(groups))
+        .route("/v1/groups/{id}", any(group))
+        .route("/v1/groups:batchGet", any(batch_groups))
         .route("/v1/users", any(list_users))
         .route("/v1/users/{email}", any(get_user))
         .route("/v1/users:batchGet", any(batch_users))
@@ -1419,6 +1422,82 @@ async fn get_user(
     gateway_response(service.get_user(ctx, req).await)
 }
 
+async fn batch_groups(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    let query = uri.query().unwrap_or_default();
+    if let Err(error) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(error));
+    }
+    let names = form_urlencoded::parse(query.as_bytes())
+        .filter(|(key, _)| key == "names")
+        .map(|(_, value)| value.into_owned())
+        .collect();
+    let req = super::wire::bytebase::v1::BatchGetGroupsRequest {
+        names,
+        ..Default::default()
+    };
+    gateway_response(
+        service
+            .batch_groups(RequestContext::new(headers), req)
+            .await,
+    )
+}
+
+async fn group(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetGroupRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_group(
+                ctx,
+                GetGroupRequest {
+                    name: format!("groups/{id}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+async fn groups(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::ListGroupsRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+        Ok(q) => q,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_groups(
+                ctx,
+                ListGroupsRequest {
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    filter: q.filter,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
 async fn batch_users(
     State(service): State<AuthService>,
     method: Method,

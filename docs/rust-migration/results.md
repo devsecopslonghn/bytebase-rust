@@ -1415,3 +1415,15 @@ Repeated verify_service_account.py (82 cases and 48 client calls) and
 verify_exchange.py (54 cases) passed on this build. The m2-workload logs
 record descriptor, formatting, Clippy, workspace tests (390 passed and
 five ignored) and release binaries and examples. No live issuer was used.
+
+### Group reads
+
+The release run of benchmarks/verify_group_read.py passed 72 comparisons
+and 24 Connect-Web calls on self-hosted and SaaS fixtures. It covered
+SCIM IDs, workspace membership, batch error equivalence, duplicates,
+project grants, allUsers, escaping and pagination. Both servers treated
+negative page sizes as the default. See benchmarks/results/group-read-cases.json
+and the m2-group-read logs for descriptor, formatting, Clippy, tests
+(390 passed and five ignored) and release build evidence.
+The same release also passed 94 user list, 82 service account and 116
+workload identity comparisons after the account filter change.

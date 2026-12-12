@@ -754,3 +754,11 @@ boundary than the pinned Go write validator. The synthetic tests use
 reserved hostnames. A wildcard project authorizes at workspace scope, so
 its failed creation audit uses the workspace parent and retains the
 submitted resource.
+
+### Group visibility
+
+Follow backend/api/v1/group_service.go for custom read authorization.
+A single forbidden read includes the permission detail. Batch reads map
+forbidden and missing entries to the same not-found response. Preserve
+the legacy SCIM ID fallback and use the ID to break pagination ties
+between groups without email addresses, as in backend/store/group.go.

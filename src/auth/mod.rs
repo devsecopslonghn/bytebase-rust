@@ -5,6 +5,7 @@ mod email_login;
 mod exchange;
 mod gateway;
 mod gateway_json;
+mod groups;
 pub mod headers;
 pub mod iam_condition;
 mod idp_groups;

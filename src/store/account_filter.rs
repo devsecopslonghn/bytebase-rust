@@ -7,6 +7,7 @@ use bytebase_cel::{BinaryOp as Op, Expr};
 
 #[derive(Default)]
 pub(crate) struct AccountFilter {
+    group: bool,
     pub project: Option<String>,
     pub args: Parameters,
     pub predicate: String,
@@ -14,7 +15,18 @@ pub(crate) struct AccountFilter {
 
 impl AccountFilter {
     pub fn parse(input: &str) -> Result<Self, String> {
-        let mut filter = Self::default();
+        Self::parse_for(input, false)
+    }
+
+    pub fn groups(input: &str) -> Result<Self, String> {
+        Self::parse_for(input, true)
+    }
+
+    fn parse_for(input: &str, group: bool) -> Result<Self, String> {
+        let mut filter = Self {
+            group,
+            ..Self::default()
+        };
         filter.predicate = if input.is_empty() {
             "TRUE".into()
         } else {
@@ -32,6 +44,15 @@ impl AccountFilter {
     }
 
     fn equal(&mut self, name: &str, value: &Expr) -> Result<String, String> {
+        let name = if self.group {
+            match name {
+                "title" => "name",
+                "email" | "project" => name,
+                _ => return Err(format!("unsupport variable {name:?}")),
+            }
+        } else {
+            name
+        };
         if !matches!(name, "name" | "email" | "state" | "project") {
             return Err(format!("unsupported variable {name:?}"));
         }
@@ -109,7 +130,7 @@ impl AccountFilter {
                 let [arg] = args.as_slice() else {
                     return Err(format!("invalid args for {name:?}"));
                 };
-                if !matches!(name.as_str(), "name" | "email") {
+                if !self.group && !matches!(name.as_str(), "name" | "email") {
                     return Err(format!(
                         "only \"name\" and \"email\" support \"contains\" operator, but found {name:?}"
                     ));
@@ -119,6 +140,18 @@ impl AccountFilter {
                         "expect string, got {}, hint: filter literals should be string",
                         kind(&arg.node)
                     ));
+                };
+                let name = if self.group {
+                    if text.is_empty() {
+                        return Err(format!("empty value for {name:?}"));
+                    }
+                    match name.as_str() {
+                        "title" => "name",
+                        "email" => "email",
+                        _ => return Err(format!("unsupport variable {name:?}")),
+                    }
+                } else {
+                    name.as_str()
                 };
                 Ok(format!(
                     "LOWER({name}) LIKE {} ESCAPE '\\'",

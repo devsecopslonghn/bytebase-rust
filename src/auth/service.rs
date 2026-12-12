@@ -267,6 +267,13 @@ impl AuthService {
         let update_workload_identity = self.clone();
         let delete_workload_identity = self.clone();
         let undelete_workload_identity = self.clone();
+        use super::wire::bytebase::v1::{
+            BatchGetGroupsRequest, BatchGetGroupsResponse, GetGroupRequest, Group,
+            ListGroupsRequest, ListGroupsResponse,
+        };
+        let get_group = self.clone();
+        let batch_groups = self.clone();
+        let list_groups = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -519,6 +526,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = undelete_workload_identity.clone();
                     async move { service.undelete_workload_identity(ctx, req).await }
+                }),
+            )
+            .route::<_, GetGroupRequest, Group>(
+                "bytebase.v1.GroupService",
+                "GetGroup",
+                handler_fn(move |ctx, req| {
+                    let service = get_group.clone();
+                    async move { service.get_group(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchGetGroupsRequest, BatchGetGroupsResponse>(
+                "bytebase.v1.GroupService",
+                "BatchGetGroups",
+                handler_fn(move |ctx, req| {
+                    let service = batch_groups.clone();
+                    async move { service.batch_groups(ctx, req).await }
+                }),
+            )
+            .route::<_, ListGroupsRequest, ListGroupsResponse>(
+                "bytebase.v1.GroupService",
+                "ListGroups",
+                handler_fn(move |ctx, req| {
+                    let service = list_groups.clone();
+                    async move { service.list_groups(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -889,6 +920,9 @@ impl AuthService {
             .route_service(super::workload_identities::UPDATE, service.clone())
             .route_service(super::workload_identities::DELETE, service.clone())
             .route_service(super::workload_identities::UNDELETE, service.clone())
+            .route_service(super::groups::GET, service.clone())
+            .route_service(super::groups::BATCH, service.clone())
+            .route_service(super::groups::LIST, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

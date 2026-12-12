@@ -53,6 +53,7 @@ func main() {
             message(&v1.DeleteUserRequest{}), message(&v1.UndeleteUserRequest{}),
             message(&v1.ListUsersRequest{}), message(&v1.ListUsersResponse{}),
             message(&v1.GetUserRequest{}), message(&v1.BatchGetUsersRequest{}), message(&v1.BatchGetUsersResponse{}),
+            message(&v1.Group{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),
             message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),
             message(&v1.WorkloadIdentity{}), message(&v1.WorkloadIdentityConfig{}), message(&v1.GetWorkloadIdentityRequest{}), message(&v1.ListWorkloadIdentitiesRequest{}), message(&v1.ListWorkloadIdentitiesResponse{}), message(&v1.CreateWorkloadIdentityRequest{}), message(&v1.UpdateWorkloadIdentityRequest{}), message(&v1.DeleteWorkloadIdentityRequest{}), message(&v1.UndeleteWorkloadIdentityRequest{}),
             message(&v1.ListRolesRequest{}), message(&v1.ListRolesResponse{}), message(&v1.GetRoleRequest{}), message(&v1.Role{}), message(&v1.CreateRoleRequest{}), message(&v1.UpdateRoleRequest{}), message(&v1.DeleteRoleRequest{}),
