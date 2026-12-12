@@ -1,4 +1,4 @@
-//! CEL subset for database listings. Values and label keys use SQL parameters.
+//! CEL subset for database and instance listings. Values and label keys use SQL parameters.
 use super::{
     filter::{contains_pattern, kind, parse_filter, variable},
     request::Parameters,
@@ -8,6 +8,12 @@ use buffa::Enumeration;
 use bytebase_cel::{BinaryOp as Op, Expr, UnaryOp};
 
 pub(crate) fn order(input: &str) -> Result<String, String> {
+    order_for(input, false)
+}
+pub(crate) fn instance_order(input: &str) -> Result<String, String> {
+    order_for(input, true)
+}
+fn order_for(input: &str, instances: bool) -> Result<String, String> {
     let mut parts = Vec::new();
     let mut rest = input;
     let separator = |c: char| !c.is_ascii_alphanumeric() && c != '_';
@@ -18,9 +24,14 @@ pub(crate) fn order(input: &str) -> Result<String, String> {
         }
         let end = rest.find(separator).unwrap_or(rest.len());
         let key = &rest[..end];
-        if !matches!(key, "name" | "instance" | "project") {
-            return Err(format!("invalid order key {key:?}"));
-        }
+        let column = match (instances, key) {
+            (true, "environment") => "i.environment",
+            (true, "title") => "i.metadata->>'title'",
+            (false, "instance") => "d.instance",
+            (false, "project") => "d.project",
+            (false, "name") => "d.name",
+            _ => return Err(format!("invalid order key {key:?}")),
+        };
         rest = rest[end..].trim_start_matches([' ', '\t', '\r', '\n', '\x0c']);
         let direction = if let Some(tail) = rest.strip_prefix("desc") {
             rest = tail;
@@ -29,7 +40,11 @@ pub(crate) fn order(input: &str) -> Result<String, String> {
             rest = rest.strip_prefix("asc").unwrap_or(rest);
             "ASC"
         };
-        parts.push(format!("d.{key} {direction}"));
+        parts.push(format!("{column} {direction}"));
+    }
+    if instances {
+        parts.push("i.resource_id ASC".into());
+        return Ok(parts.join(", "));
     }
     if parts.is_empty() {
         parts.push("d.project ASC".into())
@@ -42,6 +57,8 @@ pub(crate) fn order(input: &str) -> Result<String, String> {
 pub(crate) struct Filter {
     pub args: Parameters,
     pub requires_schema: bool,
+    instances: bool,
+    owner: Option<String>,
     pub predicate: String,
 }
 
@@ -54,6 +71,59 @@ impl Filter {
             parse_filter(input, |e| filter.sql(e, 0))?
         };
         Ok(filter)
+    }
+    pub fn instances(input: &str, owner: Option<&str>) -> Result<Self, String> {
+        let mut filter = Self {
+            instances: true,
+            owner: owner.map(str::to_owned),
+            ..Default::default()
+        };
+        filter.predicate = if input.is_empty() {
+            "TRUE".into()
+        } else {
+            parse_filter(input, |e| filter.sql(e, 0))?
+        };
+        Ok(filter)
+    }
+    fn instance_comparison(&mut self, key: &str, value: &Expr) -> Result<String, String> {
+        let Expr::String(v) = value else {
+            return Err(format!("invalid {key} filter"));
+        };
+        match key {
+            "name" => Ok(format!("i.metadata->>'title' = {}", self.bind(v.clone()))),
+            "resource_id" => Ok(format!("i.resource_id = {}", self.bind(v.clone()))),
+            "state" => match v.as_str() {
+                "DELETED" => Ok("i.deleted".into()),
+                "ACTIVE" | "STATE_UNSPECIFIED" => Ok("NOT i.deleted".into()),
+                _ => Err(format!("invalid state filter {v:?}")),
+            },
+            "environment" if v.is_empty() => Ok("i.environment IS NULL".into()),
+            "environment" | "project" => {
+                let id = v
+                    .strip_prefix(&format!("{key}s/"))
+                    .filter(|s| !s.is_empty() && !s.contains('/'))
+                    .ok_or_else(|| format!("invalid {key} filter {v:?}"))?;
+                let param = self.bind(id.to_owned());
+                if key == "environment" {
+                    return Ok(format!("i.environment = {param}"));
+                }
+                if let Some(owner) = &self.owner
+                    && owner != id
+                {
+                    return Err(format!(
+                        "project filter {v:?} does not match parent \"projects/{owner}\""
+                    ));
+                }
+                Ok(format!(
+                    "(i.project={param} OR EXISTS(SELECT 1 FROM db d WHERE d.instance=i.resource_id AND d.project={param}))"
+                ))
+            }
+            "host" | "port" => Ok(format!(
+                "i.metadata->'dataSources' @> jsonb_build_array(jsonb_build_object('{key}', {}::text))",
+                self.bind(v.clone())
+            )),
+            _ => Err(format!("unsupport variable {key:?}")),
+        }
     }
     pub fn bind<T: tokio_postgres::types::ToSql + Send + Sync + 'static>(
         &mut self,
@@ -69,6 +139,9 @@ impl Filter {
         )
     }
     fn compare(&mut self, key: &str, value: &Expr) -> Result<String, String> {
+        if self.instances && key != "engine" && !key.starts_with("labels.") {
+            return self.instance_comparison(key, value);
+        }
         if key == "exclude_unassigned" {
             return Ok(if matches!(value, Expr::Bool(true)) {
                 "d.project NOT IN ('default','default-' || i.workspace)"
@@ -94,7 +167,9 @@ impl Filter {
                 list.push(v.clone());
             }
             if list.is_empty() {
-                return Err(if engine {
+                return Err(if engine && self.instances {
+                    r#"empty value [] for "engine" operator"#
+                } else if engine {
                     "empty engine filter"
                 } else {
                     "empty label filter"
@@ -105,7 +180,8 @@ impl Filter {
                 "i.metadata->>'engine'".into()
             } else {
                 format!(
-                    "d.metadata->'labels'->>{}::text",
+                    "{}.metadata->'labels'->>{}::text",
+                    if self.instances { "i" } else { "d" },
                     self.bind(key[7..].to_string())
                 )
             };
@@ -193,6 +269,19 @@ impl Filter {
                     ));
                 };
                 let cmp = format!("LIKE {} ESCAPE '\\'", self.bind(contains_pattern(v)));
+                if self.instances {
+                    if v.is_empty() {
+                        return Err(format!("empty value for {key:?}"));
+                    }
+                    return match key.as_str() {
+                        "name" => Ok(format!("LOWER(i.metadata->>'title') {cmp}")),
+                        "resource_id" => Ok(format!("LOWER(i.resource_id) {cmp}")),
+                        "host" | "port" => Ok(format!(
+                            "EXISTS (SELECT 1 FROM jsonb_array_elements(i.metadata->'dataSources') ds WHERE ds->>'{key}' {cmp})"
+                        )),
+                        _ => Err(format!("unsupport variable {key:?}")),
+                    };
+                }
                 match key.as_str() {
                     "table" => Ok(self.table(&cmp)),
                     "name" => Ok(format!("LOWER(d.name) {cmp}")),
@@ -207,6 +296,95 @@ impl Filter {
     }
 }
 
+#[derive(Default)]
+pub(crate) struct MetadataFilter {
+    pub schema: Option<String>,
+    table: Option<(String, bool)>,
+}
+impl MetadataFilter {
+    pub fn parse(input: &str) -> Result<Self, String> {
+        let mut result = Self::default();
+        if !input.is_empty() {
+            parse_filter(input, |e| {
+                result.visit(e, 0)?;
+                Ok(String::new())
+            })?;
+        }
+        Ok(result)
+    }
+    pub fn accepts(&self, name: &str) -> bool {
+        match &self.table {
+            None => true,
+            Some((s, false)) => name == s,
+            Some((s, true)) => name.to_lowercase().contains(s),
+        }
+    }
+    fn visit(&mut self, e: &Expr, depth: u16) -> Result<(), String> {
+        if depth > 256 {
+            return Err("invalid filter expression".into());
+        }
+        match e {
+            Expr::Binary {
+                op: Op::And,
+                left,
+                right,
+            } => {
+                self.visit(&left.node, depth + 1)?;
+                self.visit(&right.node, depth + 1)
+            }
+            Expr::Binary {
+                op: Op::Eq,
+                left,
+                right,
+            } => {
+                let (key, value) = if let Some(k) = variable(&left.node) {
+                    (k, &right.node)
+                } else {
+                    (variable(&right.node).unwrap_or_default(), &left.node)
+                };
+                let Expr::String(s) = value else {
+                    return Err(format!(
+                        "unexpected string but found {}",
+                        super::changelog_filter::quoted(value)
+                    ));
+                };
+                match key.as_str() {
+                    "schema" => self.schema = Some(s.to_lowercase()),
+                    "table" => self.table = Some((s.to_lowercase(), false)),
+                    _ => return Err(format!("unsupport variable {key}")),
+                }
+                Ok(())
+            }
+            Expr::Call { expr, args } => {
+                let Expr::Member { expr, field, .. } = &expr.node else {
+                    return Err("invalid filter expression".into());
+                };
+                if field != "contains" {
+                    return Err(format!("unexpected function {field}"));
+                }
+                let key = variable(&expr.node).unwrap_or_default();
+                if key != "table" {
+                    return Err(format!("unsupport variable {key}"));
+                }
+                let [arg] = args.as_slice() else {
+                    return Err(format!("invalid args for {key:?}"));
+                };
+                let Expr::String(s) = &arg.node else {
+                    return Err(format!(
+                        "expect string, got {}, hint: filter literals should be string",
+                        kind(&arg.node)
+                    ));
+                };
+                self.table = Some((s.to_lowercase(), true));
+                Ok(())
+            }
+            Expr::Binary { op: Op::Ne, .. } => Err("unexpected function _!=_".into()),
+            Expr::Binary { op: Op::Or, .. } => Err("unexpected function _||_".into()),
+            Expr::Ident(_) => Err("unexpected expr kind 3".into()),
+            _ => Err("unexpected expr kind 5".into()),
+        }
+    }
+}
 #[cfg(test)]
 mod tests {
     use super::*;

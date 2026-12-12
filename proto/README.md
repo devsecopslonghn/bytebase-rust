@@ -9,7 +9,7 @@ included file, including transitive imports. Runtime loads the committed
 artifact directly. Neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: f11e8aadaab5f35271245d943ece4cef0e8a021394354e00ef0860553154e4e5.
+SHA256: 06d531be0023035a6f28b388f14a2cae8895df5fd86a65601ba9c7298090e40a.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -82,3 +82,13 @@ benchmarks/results/m2-database-list-descriptors.log.
 The database write slice adds UpdateDatabaseRequest and both batch
 messages together with GetDatabaseSchemaRequest and DatabaseSchema.
 The reproducible digest is in m2-database-write-descriptors.log.
+
+GetDatabaseMetadata uses the DatabaseSchemaMetadata storage descriptor
+from github.com/bytebase/omni v0.0.0-20261211192002-39506855859e,
+pinned by the Go reference module. The corresponding MIT license is
+retained in third-party/omni/LICENSE. The transport messages come from
+the pinned v1 database service.
+
+Instance reads add Instance, SyncDatabases, Vendor, GetInstanceRequest,
+ListInstancesRequest and ListInstancesResponse. InstanceRole is shared
+with the role service. Both hashes are in the m2-database-metadata logs.

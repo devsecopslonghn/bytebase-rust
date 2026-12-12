@@ -21,6 +21,7 @@ pub mod iam_condition;
 mod idp_groups;
 mod idp_login;
 mod instance_roles;
+mod instances;
 mod ldap;
 mod ldap_tls;
 pub mod login;

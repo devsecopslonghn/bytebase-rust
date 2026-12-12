@@ -1,0 +1,208 @@
+use super::{
+    database::instance_resource,
+    headers, instance_roles,
+    projects::resource_ids,
+    service::AuthService,
+    session_policy::{SessionPolicy, now_seconds},
+    wire::bytebase::v1::{
+        GetInstanceRequest, Instance, ListInstancesRequest, ListInstancesResponse,
+    },
+};
+use crate::store::{
+    database_filter::{Filter, instance_order},
+    metadata_json,
+    pagination::Page,
+    request::RequestDb,
+};
+use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+use serde_json::json;
+
+pub(super) const GET: &str = "/bytebase.v1.InstanceService/GetInstance";
+pub(super) const LIST: &str = "/bytebase.v1.InstanceService/ListInstances";
+const READ: &str =
+    "SELECT i.resource_id,i.project,i.deleted,i.environment,i.metadata::text,p.deleted
+FROM instance i LEFT JOIN project p ON p.resource_id=i.project AND p.workspace=i.workspace";
+fn internal(e: impl std::fmt::Display) -> ConnectError {
+    ConnectError::internal(e.to_string())
+}
+
+fn convert(row: &tokio_postgres::Row, unified: bool) -> Result<Instance, ConnectError> {
+    let id: &str = row.get(0);
+    let name = match row.get::<_, Option<&str>>(1) {
+        Some(p) => format!("projects/{p}/instances/{id}"),
+        None => format!("instances/{id}"),
+    };
+    let raw: &str = row.get(4);
+    let data = json!(metadata_json::decode("bytebase.store.Instance", raw).map_err(internal)?);
+    let mut out = instance_resource(&name, &data, row.get(3), unified);
+    out["state"] = json!(if row.get(2) { "DELETED" } else { "ACTIVE" });
+    for field in [
+        "externalLink",
+        "syncInterval",
+        "syncDatabases",
+        "lastSyncTime",
+        "labels",
+        "vendor",
+    ] {
+        if let Some(value) = data.get(field) {
+            out[field] = value.clone();
+        }
+    }
+    let mut result: Instance = serde_json::from_value(out).map_err(internal)?;
+    if let Some(roles) = data.get("roles") {
+        let stored: Vec<instance_roles::StoredRole> =
+            serde_json::from_value(roles.clone()).map_err(internal)?;
+        result.roles = stored
+            .into_iter()
+            .map(|role| instance_roles::render(&name, role))
+            .collect();
+    }
+    Ok(result)
+}
+
+impl AuthService {
+    async fn unified_activation(&self, ctx: &RequestContext, ws: &str) -> bool {
+        SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(ctx.deadline())
+            .effective(ws, now_seconds())
+            .await
+            .unified_instances()
+    }
+
+    pub(super) async fn get_instance(
+        &self,
+        ctx: RequestContext,
+        req: GetInstanceRequest,
+    ) -> ServiceResult<Instance> {
+        let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&token).await?;
+        let ws = &claims.workspace_id;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let name = &req.name;
+        let (owner, id) = if let Ok([id]) = resource_ids(name, ["instances"]) {
+            (None, id)
+        } else if let Ok([p, id]) = resource_ids(name, ["projects", "instances"]) {
+            (Some(p), id)
+        } else {
+            self.authorize_project_principal(&ctx, GET, "bb.instances.get", &[], &user, &claims)
+                .await?;
+            return Err(ConnectError::invalid_argument(format!(
+                "invalid instance name {name:?}"
+            )));
+        };
+        let sql = format!(
+            "{READ} WHERE i.workspace=$1 AND i.resource_id=$2 AND i.project IS NOT DISTINCT FROM $3::text"
+        );
+        let row = db
+            .query(
+                sql,
+                vec![
+                    Box::new(ws.clone()),
+                    Box::new(id.to_owned()),
+                    Box::new(owner.map(str::to_owned)),
+                ],
+            )
+            .await
+            .map_err(internal)?
+            .pop()
+            .ok_or_else(|| ConnectError::not_found(format!("instance {name:?} not found")))?;
+        if let Some(p) = owner
+            && row.get::<_, Option<bool>>(5) != Some(false)
+        {
+            return Err(ConnectError::not_found(format!("project {p:?} not found")));
+        }
+        self.authorize_project_principal(
+            &ctx,
+            GET,
+            "bb.instances.get",
+            std::slice::from_ref(name),
+            &user,
+            &claims,
+        )
+        .await?;
+        Ok(Response::new(convert(
+            &row,
+            self.unified_activation(&ctx, ws).await,
+        )?))
+    }
+
+    pub(super) async fn list_instances(
+        &self,
+        ctx: RequestContext,
+        req: ListInstancesRequest,
+    ) -> ServiceResult<ListInstancesResponse> {
+        let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&token).await?;
+        let ws = &claims.workspace_id;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let projects = self
+            .authorize_project_principal(
+                &ctx,
+                LIST,
+                "bb.instances.list",
+                req.parent.as_slice(),
+                &user,
+                &claims,
+            )
+            .await?;
+        let page = Page::parse(req.page_size, &req.page_token, 1000)
+            .map_err(ConnectError::invalid_argument)?;
+        let owner = if let Some(parent) = &req.parent {
+            let invalid =
+                || ConnectError::invalid_argument(format!("invalid instance parent {parent:?}"));
+            let [p] = resource_ids(parent, ["projects"]).map_err(|_| invalid())?;
+            if p == "-" {
+                return Err(invalid());
+            }
+            if p == "default" || p == format!("default-{ws}") {
+                return Err(ConnectError::invalid_argument(format!(
+                    "default project {parent:?} cannot own instances"
+                )));
+            }
+            if !projects
+                .iter()
+                .any(|project| project.id == p && !project.deleted)
+            {
+                return Err(ConnectError::not_found(format!(
+                    "project {parent:?} not found"
+                )));
+            }
+            Some(p)
+        } else {
+            None
+        };
+        let mut filter =
+            Filter::instances(&req.filter, owner).map_err(ConnectError::invalid_argument)?;
+        let sort = instance_order(&req.order_by).map_err(ConnectError::invalid_argument)?;
+        let scope = filter.bind(ws.clone());
+        let project = filter.bind(owner.map(str::to_owned));
+        let limit = filter.bind(i64::from(page.limit) + 1);
+        let offset = filter.bind(i64::from(page.offset));
+        let active = if req.show_deleted {
+            ""
+        } else {
+            "AND NOT i.deleted"
+        };
+        let sql = format!(
+            "{READ} WHERE i.workspace={scope} AND i.project IS NOT DISTINCT FROM {project}::text {active} AND ({}) ORDER BY {sort} LIMIT {limit} OFFSET {offset}",
+            filter.predicate
+        );
+        let rows = db.query(sql, filter.args).await.map_err(internal)?;
+        let next_page_token = if rows.len() > page.limit as usize {
+            page.next_token()
+        } else {
+            String::new()
+        };
+        let unified = self.unified_activation(&ctx, ws).await;
+        let instances = rows
+            .iter()
+            .take(page.limit as usize)
+            .map(|r| convert(r, unified))
+            .collect::<Result<_, _>>()?;
+        Ok(Response::new(ListInstancesResponse {
+            instances,
+            next_page_token,
+            ..Default::default()
+        }))
+    }
+}

@@ -18,13 +18,13 @@ static GRANT_CREDENTIAL: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 #[derive(serde::Deserialize)]
-struct StoredRole {
+pub(super) struct StoredRole {
     #[serde(default)]
     name: String,
     attribute: Option<String>,
 }
 
-fn render(parent: &str, role: StoredRole) -> InstanceRole {
+pub(super) fn render(parent: &str, role: StoredRole) -> InstanceRole {
     let attribute = role.attribute.map(|text| {
         GRANT_CREDENTIAL
             .replace_all(&text, "${1}'<redacted>'")

@@ -1396,3 +1396,11 @@ ownership race. Run 49017925524 was cancelled and 49018901547 was
 still running. Metadata comparison passed 31 debug cases and needs
 release checks. Next are instance reads. Live synchronization,
 SDL, diffs, engine drivers and the rest of the backend remain open.
+
+### Stored metadata and instance reads
+
+GetDatabaseMetadata, GetInstance and ListInstances passed release
+verification with 98 cases including two reviewed host and port SQL
+differences and 12 web calls. Live engine sync remains open. Run
+49018901547 was cancelled and 49019935710 is running for 4481aa8.
+Next verify instance archive, restore and purge under quota contention.

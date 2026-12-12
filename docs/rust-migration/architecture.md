@@ -696,3 +696,16 @@ the updated row. The audit writer records one entry for each distinct
 authorized project and removes sensitive data source fields. A stored
 schema read checks bb.databases.getSchema and scopes the raw_dump
 lookup to the authorized workspace, instance and project.
+
+GetDatabaseMetadata uses the same ownership check and stored schema
+lookup as the DDL endpoint. The metadata path decodes the Omni storage
+message and projects fields through the v1 descriptor. It translates
+generated column kinds, defaults and renamed fields. Equality compares
+stored names to lowercased literals and contains folds both operands.
+The table limit applies separately in each schema.
+
+Instance reads share the public data source projection with database
+reads and the grant text renderer with InstanceRoleService. Workspace
+listings exclude project-owned instances. Project listings validate the
+parent and reject conflicting project predicates. Ordering always ends
+with the unique instance resource ID.

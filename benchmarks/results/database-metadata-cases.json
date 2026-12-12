@@ -1,0 +1,989 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 31,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anon",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo/metadata",
+          "schemas": [
+            {}
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/local/databases/demo/metadata",
+          "schemas": [
+            {}
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabaseMetadata\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjAvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlTWV0YWRhdGESFmJiLmRhdGFiYXNlcy5nZXRTY2hlbWEaEXByb2plY3RzL2FyY2hpdmVk",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabaseMetadata",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\" with suffix \"/metadata\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"instances/shared/databases/demo/meta\": invalid request \"instances/shared/databases/demo/meta\" with suffix \"/metadata\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "gone",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/gone/metadata"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "retired",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"instances/retired/databases/demo/metadata\", error admin data source not found for instance \"retired\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archive",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to sync database schema for database \"instances/shared/databases/empty/metadata\", error admin data source not found for instance \"shared\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"PUBLIC\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"absent\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == \"USERS\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == \"User_Log\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table.contains(\"USER\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"public\" && table.contains(\"Log\")",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "owner": "tester"
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other == \"x\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable other"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other.contains(\"x\")",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupport variable other"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table != \"x\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _!=_"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "schema == \"x\" || table == \"users\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _||_"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table == 1",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected string but found '\\x01'"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "table.contains(1)",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expect string, got int64, hint: filter literals should be string"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "true",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected expr kind 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foo",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected expr kind 3"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "instances/shared/databases/demo/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    },
+                    {
+                      "name": "twice",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "integer",
+                      "generation": {
+                        "type": "STORED",
+                        "expression": "id * 2"
+                      }
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "pk",
+                      "expressions": [
+                        "id"
+                      ],
+                      "unique": true,
+                      "primary": true
+                    }
+                  ],
+                  "rowCount": "42",
+                  "dataSize": "100",
+                  "comment": "User table"
+                },
+                {
+                  "name": "User_Log"
+                }
+              ],
+              "externalTables": [
+                {
+                  "name": "remote"
+                }
+              ],
+              "views": [
+                {
+                  "name": "active",
+                  "definition": "SELECT id FROM users",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "hasDefault": true,
+                      "default": "1",
+                      "type": "integer",
+                      "comment": "PK"
+                    }
+                  ]
+                }
+              ],
+              "functions": [
+                {
+                  "name": "f",
+                  "definition": "select 1"
+                }
+              ],
+              "owner": "tester"
+            },
+            {
+              "name": "other",
+              "tables": [
+                {
+                  "name": "one"
+                },
+                {
+                  "name": "two"
+                }
+              ]
+            }
+          ],
+          "characterSet": "utf8",
+          "collation": "C",
+          "owner": "tester"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabaseMetadata"
+    }
+  ]
+}

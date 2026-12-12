@@ -12,7 +12,7 @@ pub(crate) struct ChangelogFilter {
     pub before: Option<String>,
     pub strictly_before: Option<String>,
 }
-fn quoted(expr: &Expr) -> String {
+pub(super) fn quoted(expr: &Expr) -> String {
     match expr {
         Expr::String(s) => format!("{s:?}"),
         Expr::Int(i) if (0..=31).contains(i) => format!("'\\x{i:02x}'"),

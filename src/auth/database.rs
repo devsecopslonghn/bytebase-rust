@@ -154,19 +154,17 @@ fn environment(id: Option<&str>) -> Option<String> {
 
 pub(super) fn instance_resource(
     name: &str,
-    metadata: &str,
+    data: &Value,
     env: Option<&str>,
     unified: bool,
-) -> Result<Value, ConnectError> {
-    let record = metadata_json::decode("bytebase.store.Instance", metadata).map_err(internal)?;
-    let data = json!(record);
+) -> Value {
     let sources = data["dataSources"]
         .as_array()
         .into_iter()
         .flatten()
         .map(data_source)
         .collect::<Vec<_>>();
-    let mut result = project(&data, &["title", "engine"]);
+    let mut result = project(data, &["title", "engine"]);
     result["name"] = json!(name);
     result["dataSources"] = Value::Array(sources);
     result["activation"] = json!(unified || data["activation"] == true);
@@ -176,7 +174,7 @@ pub(super) fn instance_resource(
     if let Some(env) = environment(env) {
         result["environment"] = json!(env);
     }
-    Ok(result)
+    result
 }
 
 fn convert(row: &tokio_postgres::Row, unified: bool) -> Result<Database, ConnectError> {
@@ -199,8 +197,10 @@ fn convert(row: &tokio_postgres::Row, unified: bool) -> Result<Database, Connect
         "ACTIVE"
     });
     database["project"] = json!(format!("projects/{}", row.get::<_, &str>("db_project")));
+    let instance_meta = metadata_json::decode("bytebase.store.Instance", row.get("instance_meta"))
+        .map_err(internal)?;
     database["instanceResource"] =
-        instance_resource(&instance, row.get("instance_meta"), instance_env, unified)?;
+        instance_resource(&instance, &json!(instance_meta), instance_env, unified);
     if let Some(v) = data.get("lastSyncTime") {
         database["successfulSyncTime"] = v.clone();
     }
@@ -615,47 +615,66 @@ impl AuthService {
                 }
                 e
             })?;
-        let sql = "SELECT s.raw_dump, i.metadata::text FROM db d
+        let schema = stored_schema(target, None).await?;
+        Ok(Response::new(DatabaseSchema {
+            schema,
+            ..Default::default()
+        }))
+    }
+}
+
+mod metadata;
+pub(super) const METADATA: &str = "/bytebase.v1.DatabaseService/GetDatabaseMetadata";
+
+async fn stored_schema(
+    target: super::database_target::DatabaseTarget,
+    metadata_name: Option<&str>,
+) -> Result<String, ConnectError> {
+    let column = if metadata_name.is_some() {
+        "s.metadata::text"
+    } else {
+        "s.raw_dump"
+    };
+    let sql = format!(
+        "SELECT {column}, i.metadata::text FROM db d
            JOIN instance i ON d.instance=i.resource_id
            LEFT JOIN db_schema s ON s.instance=d.instance AND s.db_name=d.name
            WHERE i.workspace=$1 AND i.project IS NOT DISTINCT FROM $2::text
-           AND d.instance=$3 AND d.name=$4 AND d.project=$5";
-        let row = target
-            .db
-            .query(
-                sql.into(),
-                vec![
-                    Box::new(target.access.claims.workspace_id),
-                    Box::new(target.owner),
-                    Box::new(target.instance.clone()),
-                    Box::new(target.database.clone()),
-                    Box::new(target.project),
-                ],
-            )
-            .await
-            .map_err(internal)?
-            .pop()
-            .ok_or_else(|| {
-                ConnectError::not_found(format!("database {:?} not found", target.database))
-            })?;
-        if let Some(schema) = row.get::<_, Option<String>>(0) {
-            return Ok(Response::new(DatabaseSchema {
-                schema,
-                ..Default::default()
-            }));
-        }
-        let metadata: Value = serde_json::from_str(row.get(1)).map_err(internal)?;
-        if !metadata["dataSources"]
-            .as_array()
-            .is_some_and(|sources| sources.iter().any(|s| s["type"] == "ADMIN"))
-        {
-            return Err(ConnectError::internal(format!(
-                "failed to sync database schema for database {:?}, error admin data source not found for instance {:?}",
-                target.database, target.instance
-            )));
-        }
-        Err(ConnectError::unimplemented(
-            "live database schema synchronization is unavailable",
-        ))
+           AND d.instance=$3 AND d.name=$4 AND d.project=$5"
+    );
+    let row = target
+        .db
+        .query(
+            sql,
+            vec![
+                Box::new(target.access.claims.workspace_id),
+                Box::new(target.owner),
+                Box::new(target.instance.clone()),
+                Box::new(target.database.clone()),
+                Box::new(target.project),
+            ],
+        )
+        .await
+        .map_err(internal)?
+        .pop()
+        .ok_or_else(|| {
+            ConnectError::not_found(format!("database {:?} not found", target.database))
+        })?;
+    if let Some(schema) = row.get::<_, Option<String>>(0) {
+        return Ok(schema);
     }
+    let metadata: Value = serde_json::from_str(row.get(1)).map_err(internal)?;
+    if !metadata["dataSources"]
+        .as_array()
+        .is_some_and(|sources| sources.iter().any(|s| s["type"] == "ADMIN"))
+    {
+        return Err(ConnectError::internal(format!(
+            "failed to sync database schema for database {:?}, error admin data source not found for instance {:?}",
+            metadata_name.unwrap_or(&target.database),
+            target.instance
+        )));
+    }
+    Err(ConnectError::unimplemented(
+        "live database schema synchronization is unavailable",
+    ))
 }

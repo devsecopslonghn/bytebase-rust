@@ -394,11 +394,13 @@
         "backend/api/v1/database_service.go",
         "backend/api/v1/instance_service_converter.go",
         "backend/store/database.go",
+        "backend/api/v1/database_converter.go",
         "backend/api/v1/acl.go",
         "backend/api/v1/audit.go",
         "backend/store/db_schema.go",
         "proto/v1/v1/instance_service.proto",
-        "frontend/src/stores/app/database.ts"
+        "frontend/src/stores/app/database.ts",
+        "frontend/src/stores/app/dbSchema.ts"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -421,7 +423,8 @@
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
         "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters.",
         "UpdateDatabase and BatchUpdateDatabases with transfer permissions, label and environment changes, per-project audits, rollback and stale ownership checks.",
-        "GetDatabaseSchema returns stored dumps. Live synchronization on cache miss remains open."
+        "GetDatabaseSchema returns stored dumps. Live synchronization on cache miss remains open.",
+        "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -434,7 +437,8 @@
         "src/auth/gateway.rs",
         "src/store/database_filter.rs",
         "src/store/projects.rs",
-        "src/auth/database/update.rs"
+        "src/auth/database/update.rs",
+        "src/auth/database/metadata.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -448,7 +452,10 @@
         "benchmarks/results/database-write-cases.json",
         "benchmarks/verify_database_schema.py",
         "benchmarks/connect-web-client/database-schema.mjs",
-        "benchmarks/results/database-schema-cases.json"
+        "benchmarks/results/database-schema-cases.json",
+        "benchmarks/verify_database_metadata.py",
+        "benchmarks/connect-web-client/database-metadata.mjs",
+        "benchmarks/results/database-metadata-cases.json"
       ],
       "status": "implementing"
     },
@@ -583,7 +590,11 @@
       "id": "api-instance",
       "source_paths": [
         "proto/v1/v1/instance_service.proto",
-        "backend/api/v1/instance_service.go"
+        "backend/api/v1/instance_service.go",
+        "backend/api/v1/instance_service_converter.go",
+        "backend/api/v1/read_redaction.go",
+        "backend/store/instance.go",
+        "frontend/src/stores/app/instance.ts"
       ],
       "source_symbols": [
         "InstanceService",
@@ -605,18 +616,27 @@
         "UpdateDataSource"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instances.rs",
+        "src/auth/instance_roles.rs",
+        "src/auth/database.rs",
+        "src/store/database_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_instance_read.py",
+        "benchmarks/connect-web-client/instance-read.mjs",
+        "benchmarks/results/instance-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-issue",

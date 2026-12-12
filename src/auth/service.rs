@@ -385,10 +385,12 @@ impl AuthService {
         };
         use super::wire::bytebase::v1::{
             BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchUpdateDatabasesRequest,
-            BatchUpdateDatabasesResponse, Database, DatabaseCatalog, DatabaseSchema,
-            GetDatabaseCatalogRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
-            ListDatabasesRequest, ListDatabasesResponse, SearchDatabasesRequest,
-            SearchDatabasesResponse, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            BatchUpdateDatabasesResponse, Database, DatabaseCatalog, DatabaseMetadata,
+            DatabaseSchema, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
+            GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest, Instance,
+            ListDatabasesRequest, ListDatabasesResponse, ListInstancesRequest,
+            ListInstancesResponse, SearchDatabasesRequest, SearchDatabasesResponse,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
         };
         use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
@@ -423,7 +425,10 @@ impl AuthService {
         let search_databases = self.clone();
         let update_database = self.clone();
         let batch_update_databases = self.clone();
+        let get_database_metadata = self.clone();
         let get_database_schema = self.clone();
+        let get_instance = self.clone();
+        let list_instances = self.clone();
         let get_database = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1105,12 +1110,36 @@ impl AuthService {
                     async move { service.batch_update_databases(ctx, req).await }
                 }),
             )
+            .route::<_, GetDatabaseMetadataRequest, DatabaseMetadata>(
+                "bytebase.v1.DatabaseService",
+                "GetDatabaseMetadata",
+                handler_fn(move |ctx, req| {
+                    let service = get_database_metadata.clone();
+                    async move { service.get_database_metadata(ctx, req).await }
+                }),
+            )
             .route::<_, GetDatabaseSchemaRequest, DatabaseSchema>(
                 "bytebase.v1.DatabaseService",
                 "GetDatabaseSchema",
                 handler_fn(move |ctx, req| {
                     let service = get_database_schema.clone();
                     async move { service.get_database_schema(ctx, req).await }
+                }),
+            )
+            .route::<_, GetInstanceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "GetInstance",
+                handler_fn(move |ctx, req| {
+                    let service = get_instance.clone();
+                    async move { service.get_instance(ctx, req).await }
+                }),
+            )
+            .route::<_, ListInstancesRequest, ListInstancesResponse>(
+                "bytebase.v1.InstanceService",
+                "ListInstances",
+                handler_fn(move |ctx, req| {
+                    let service = list_instances.clone();
+                    async move { service.list_instances(ctx, req).await }
                 }),
             )
             .route::<_, GetDatabaseRequest, Database>(
@@ -1802,7 +1831,10 @@ impl AuthService {
             .route_service(super::database::SEARCH, service.clone())
             .route_service(super::database::UPDATE, service.clone())
             .route_service(super::database::BATCH_UPDATE, service.clone())
+            .route_service(super::database::METADATA, service.clone())
             .route_service(super::database::SCHEMA, service.clone())
+            .route_service(super::instances::GET, service.clone())
+            .route_service(super::instances::LIST, service.clone())
             .route_service(super::database::GET, service.clone())
             .route_service(super::database::BATCH, service.clone())
             .route_service(super::database_catalog::GET, service.clone())

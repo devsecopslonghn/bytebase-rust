@@ -188,6 +188,12 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/instances/{instance}/databases:batchUpdate",any(database_resource))
         .route("/v1/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
+        .route("/v1/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
+        .route("/v1/instances",any(instance_resource))
+        .route("/v1/instances/{instance}",any(instance_resource))
+        .route("/v1/projects/{project}/instances",any(instance_resource))
+        .route("/v1/projects/{project}/instances/{instance}",any(instance_resource))
         .route("/v1/databases:search",any(session))
         .route("/v1/projects/{project}/databases",any(database_resource))
         .route("/v1/workspaces/{workspace}/databases",any(database_resource))
@@ -3592,6 +3598,36 @@ async fn database_resource(
         }
         parent.push_str(&format!("instances/{id}"));
     }
+    if let Some(id) = ids.get("metadata_database") {
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
+        let mut req = super::wire::bytebase::v1::GetDatabaseMetadataRequest {
+            name: format!("{parent}/databases/{id}/metadata"),
+            ..Default::default()
+        };
+        let query = parts.uri.query().unwrap_or_default();
+        if let Err(e) = validate_query(query) {
+            return gateway_error(ConnectError::invalid_argument(e));
+        }
+        for (key, v) in form_urlencoded::parse(query.as_bytes()) {
+            match key.as_ref() {
+                "filter" => req.filter = v.into_owned(),
+                "limit" => {
+                    req.limit = match parse_page_size(&v) {
+                        Ok(n) => n,
+                        Err(e) => {
+                            return gateway_error(ConnectError::invalid_argument(
+                                e.replace("page_size", "limit"),
+                            ));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        return gateway_response(service.get_database_metadata(ctx, req).await);
+    }
     if let Some(id) = ids.get("schema_database") {
         if parts.method != Method::GET {
             return method_error(parts.method, parts.uri);
@@ -3702,6 +3738,56 @@ async fn database_resource(
                 BatchGetDatabasesRequest {
                     names,
                     parent,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn instance_resource(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{GetInstanceRequest, ListInstancesRequest};
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let parent = ids.get("project").map(|p| format!("projects/{p}"));
+    if let Some(id) = ids.get("instance") {
+        let name = parent
+            .map(|p| format!("{p}/instances/{id}"))
+            .unwrap_or_else(|| format!("instances/{id}"));
+        return gateway_response(
+            service
+                .get_instance(
+                    ctx,
+                    GetInstanceRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(q) => q,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_instances(
+                ctx,
+                ListInstancesRequest {
+                    parent,
+                    page_token: q.page_token,
+                    page_size: q.page_size,
+                    order_by: q.order_by,
+                    filter: q.filter,
+                    show_deleted: q.show_deleted,
                     ..Default::default()
                 },
             )

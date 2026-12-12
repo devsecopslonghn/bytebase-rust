@@ -1910,3 +1910,16 @@ The m2-database-write logs cover descriptor reproduction, formatting,
 strict Clippy, 395 passing tests with five ignored and the release build.
 List, lookup, catalog and revision regressions passed 58, 43, 32 and
 36 cases respectively with 40 web calls.
+
+### Stored metadata and instance reads
+
+Against Go 746a8d4, release verification passed 31 stored metadata cases
+and four web calls. Of 67 instance cases, 65 matched and two exercised
+reviewed differences. Go returned PostgreSQL 42P18 for host and port
+equality. Rust binds text parameters and returns matching instances.
+Eight instance web calls passed. Instance roles, database listing, lookup,
+writes and stored schema passed 170 regression cases and 36 web calls.
+See benchmarks/results/{database-metadata,instance-read}-cases.json and
+m2-database-metadata logs for both descriptor checks, formatting, strict
+Clippy, 395 passing tests, five ignored tests and the release build.
+Fixtures cover stored sample schemas and selected filters only.

@@ -1079,3 +1079,17 @@ batch and concurrent instance changes need further testing.
 GetDatabaseSchema returns stored raw_dump text. A missing dump without
 an admin source returns the comparison error. When live synchronization
 is needed Rust returns Unimplemented until engine drivers are available.
+
+When a metadata filter is present, preserve external tables and schema
+attributes while omitting views and other non-table collections. This
+matches the pinned converter. The differential fixtures exercise common
+columns, views, functions, indexes and external tables. Engine-specific
+object attributes, malformed descriptors and live sync require more
+coverage before declaring metadata parity.
+
+The reference binds host and port equality operands directly into
+jsonb_build_object. PostgreSQL cannot infer their types and returns
+SQLSTATE 42P18. Rust binds text explicitly. The instance-read suite
+requires that exact Go failure and checks the Rust result against the
+seeded instance for both predicates. Other compared cases require
+matching responses. No connection attempt is made during these reads.
