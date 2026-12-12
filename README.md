@@ -1,1 +1,40 @@
-# bytebase-rust
+# Bytebase Rust migration
+
+Work in progress: full Go backend replacement of
+[devsecopslonghn/bytebase](https://github.com/devsecopslonghn/bytebase).
+React/TypeScript frontend is retained for compatibility testing.
+
+The first slice implements nonembedded HTTP health and security headers. It has
+no metadata, authentication, ConnectRPC, query execution or job runner yet.
+Do not use it as a replacement for Bytebase in production.
+
+```bash
+cargo build --locked
+BYTEBASE_LISTEN=127.0.0.1:8080 BYTEBASE_SAAS=false cargo run --locked
+curl -i http://127.0.0.1:8080/healthz
+```
+
+Defaults: loopback port 8080, self-hosted headers. BYTEBASE_SAAS accepts only true
+or false. SIGINT/SIGTERM drains requests for up to 10 seconds. TLS termination,
+development CORS and embedded frontend CSP hashes remain future work.
+
+```bash
+cargo fmt --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked
+cargo build --locked --release
+python3 benchmarks/verify_http.py --source ../bytebase-source --go /path/to/go
+```
+
+The differential harness requires Go 1.27.5 and the pinned separate source checkout;
+it extracts source functions without changing that repository. Go is a test-only
+dependency, not required to run the Rust binary. It compares headers, status and
+body, excluding transport-generated date/length headers; no performance claim.
+
+See [progress](docs/rust-migration/progress.md),
+[feature matrix](docs/rust-migration/feature-matrix.yaml) and
+[results](docs/rust-migration/results.md) for evidence and remaining scope.
+
+Translated Bytebase portions retain their notices under
+[third-party/bytebase](third-party/bytebase/LICENSE). See the source revision record
+for component licensing; there is no blanket license assertion for future ports.

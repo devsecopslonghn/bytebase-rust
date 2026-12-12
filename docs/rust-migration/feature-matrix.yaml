@@ -1,0 +1,2162 @@
+{
+  "source_revision": "746a8d401e9ecce10deec8e0069efe67660cef11",
+  "scope": "Full Go backend replacement; frontend retained",
+  "format_note": "JSON syntax is valid YAML 1.2",
+  "inventory_note": "Discovery inventory, not a parity claim; refine contracts and dependencies per slice before porting.",
+  "features": [
+    {
+      "id": "http-health-security",
+      "source_paths": [
+        "backend/server/echo_routes.go",
+        "backend/server/server_frontend_not_embed.go"
+      ],
+      "source_symbols": [
+        "configureEchoRouters",
+        "securityHeadersMiddleware",
+        "loadCSPHashes"
+      ],
+      "contracts": [
+        "GET /healthz: 200 OK text/plain UTF-8",
+        "Security headers in SaaS/self-hosted, forwarded HTTPS; no metadata access",
+        "Nonembedded HTTP pilot only; dev CORS, metrics, TLS termination and embedded frontend pending"
+      ],
+      "dependencies": [
+        "Echo source reference",
+        "Axum",
+        "Tokio"
+      ],
+      "rust_paths": [
+        "src/lib.rs",
+        "src/main.rs"
+      ],
+      "checks": [
+        "benchmarks/results/http-differential.json",
+        "benchmarks/results/http-cases.json",
+        "benchmarks/results/rust-clippy.log",
+        "benchmarks/results/rust-release.log"
+      ],
+      "status": "verified"
+    },
+    {
+      "id": "api-access-grant",
+      "source_paths": [
+        "proto/v1/v1/access_grant_service.proto",
+        "backend/api/v1/access_grant_service.go"
+      ],
+      "source_symbols": [
+        "AccessGrantService",
+        "GetAccessGrant",
+        "ListAccessGrants",
+        "CreateAccessGrant",
+        "ActivateAccessGrant",
+        "RevokeAccessGrant",
+        "SearchMyAccessGrants"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-actuator",
+      "source_paths": [
+        "proto/v1/v1/actuator_service.proto",
+        "backend/api/v1/actuator_service.go"
+      ],
+      "source_symbols": [
+        "ActuatorService",
+        "GetActuatorInfo"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-ai",
+      "source_paths": [
+        "proto/v1/v1/ai_service.proto",
+        "backend/api/v1/ai_service.go"
+      ],
+      "source_symbols": [
+        "AIService",
+        "Chat"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-audit-log",
+      "source_paths": [
+        "proto/v1/v1/audit_log_service.proto",
+        "backend/api/v1/audit_log_service.go"
+      ],
+      "source_symbols": [
+        "AuditLogService",
+        "SearchAuditLogs",
+        "ExportAuditLogs"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-auth",
+      "source_paths": [
+        "proto/v1/v1/auth_service.proto",
+        "backend/api/v1/auth_service.go"
+      ],
+      "source_symbols": [
+        "AuthService",
+        "GetAuthenticationInfo",
+        "Login",
+        "Logout",
+        "ExchangeToken",
+        "Signup",
+        "Refresh",
+        "SwitchWorkspace",
+        "RequestPasswordReset",
+        "ResetPassword",
+        "SendEmailLoginCode"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-cel",
+      "source_paths": [
+        "proto/v1/v1/cel_service.proto",
+        "backend/api/v1/cel_service.go"
+      ],
+      "source_symbols": [
+        "CelService",
+        "BatchParse",
+        "BatchDeparse"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-changelog",
+      "source_paths": [
+        "proto/v1/v1/changelog_service.proto",
+        "backend/api/v1/changelog_service.go"
+      ],
+      "source_symbols": [
+        "ChangelogService",
+        "ListChangelogs",
+        "GetChangelog"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-database-catalog",
+      "source_paths": [
+        "proto/v1/v1/database_catalog_service.proto",
+        "backend/api/v1/database_catalog_service.go"
+      ],
+      "source_symbols": [
+        "DatabaseCatalogService",
+        "GetDatabaseCatalog",
+        "UpdateDatabaseCatalog"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-database-group",
+      "source_paths": [
+        "proto/v1/v1/database_group_service.proto",
+        "backend/api/v1/database_group_service.go"
+      ],
+      "source_symbols": [
+        "DatabaseGroupService",
+        "ListDatabaseGroups",
+        "GetDatabaseGroup",
+        "CreateDatabaseGroup",
+        "UpdateDatabaseGroup",
+        "DeleteDatabaseGroup"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-database",
+      "source_paths": [
+        "proto/v1/v1/database_service.proto",
+        "backend/api/v1/database_service.go"
+      ],
+      "source_symbols": [
+        "DatabaseService",
+        "GetDatabase",
+        "BatchGetDatabases",
+        "ListDatabases",
+        "SearchDatabases",
+        "UpdateDatabase",
+        "BatchUpdateDatabases",
+        "SyncDatabase",
+        "BatchSyncDatabases",
+        "GetDatabaseMetadata",
+        "GetDatabaseSchema",
+        "GetDatabaseSDLSchema",
+        "DiffSchema",
+        "DiffMetadata",
+        "GetSchemaString"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-group",
+      "source_paths": [
+        "proto/v1/v1/group_service.proto",
+        "backend/api/v1/group_service.go"
+      ],
+      "source_symbols": [
+        "GroupService",
+        "GetGroup",
+        "BatchGetGroups",
+        "ListGroups",
+        "CreateGroup",
+        "UpdateGroup",
+        "DeleteGroup"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-idp",
+      "source_paths": [
+        "proto/v1/v1/idp_service.proto",
+        "backend/api/v1/idp_service.go"
+      ],
+      "source_symbols": [
+        "IdentityProviderService",
+        "GetIdentityProvider",
+        "ListIdentityProviders",
+        "CreateIdentityProvider",
+        "UpdateIdentityProvider",
+        "DeleteIdentityProvider",
+        "TestIdentityProvider"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-instance-role",
+      "source_paths": [
+        "proto/v1/v1/instance_role_service.proto",
+        "backend/api/v1/instance_role_service.go"
+      ],
+      "source_symbols": [
+        "InstanceRoleService",
+        "ListInstanceRoles"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-instance",
+      "source_paths": [
+        "proto/v1/v1/instance_service.proto",
+        "backend/api/v1/instance_service.go"
+      ],
+      "source_symbols": [
+        "InstanceService",
+        "GetInstance",
+        "ListInstances",
+        "CreateInstance",
+        "DiscoverNeonBranches",
+        "ImportInstances",
+        "PrepareSampleProjectInstance",
+        "UpdateInstance",
+        "DeleteInstance",
+        "UndeleteInstance",
+        "SyncInstance",
+        "ListInstanceDatabase",
+        "BatchSyncInstances",
+        "BatchUpdateInstances",
+        "AddDataSource",
+        "RemoveDataSource",
+        "UpdateDataSource"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-issue",
+      "source_paths": [
+        "proto/v1/v1/issue_service.proto",
+        "backend/api/v1/issue_service.go"
+      ],
+      "source_symbols": [
+        "IssueService",
+        "GetIssue",
+        "CreateIssue",
+        "ListIssues",
+        "SearchIssues",
+        "UpdateIssue",
+        "ListIssueComments",
+        "GetIssueComment",
+        "CreateIssueComment",
+        "UpdateIssueComment",
+        "BatchUpdateIssuesStatus",
+        "ApproveIssue",
+        "RejectIssue",
+        "RequestIssue",
+        "RetryIssueApproval",
+        "GetReviewRun",
+        "RunReview"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-org-policy",
+      "source_paths": [
+        "proto/v1/v1/org_policy_service.proto",
+        "backend/api/v1/org_policy_service.go"
+      ],
+      "source_symbols": [
+        "OrgPolicyService",
+        "GetPolicy",
+        "ListPolicies",
+        "CreatePolicy",
+        "UpdatePolicy",
+        "DeletePolicy"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-plan",
+      "source_paths": [
+        "proto/v1/v1/plan_service.proto",
+        "backend/api/v1/plan_service.go"
+      ],
+      "source_symbols": [
+        "PlanService",
+        "GetPlan",
+        "ListPlans",
+        "CreatePlan",
+        "UpdatePlan",
+        "GetPlanCheckRun",
+        "RunPlanChecks",
+        "CancelPlanCheckRun"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-project",
+      "source_paths": [
+        "proto/v1/v1/project_service.proto",
+        "backend/api/v1/project_service.go"
+      ],
+      "source_symbols": [
+        "ProjectService",
+        "GetProject",
+        "BatchGetProjects",
+        "ListProjects",
+        "SearchProjects",
+        "CreateProject",
+        "UpdateProject",
+        "DeleteProject",
+        "UndeleteProject",
+        "BatchDeleteProjects",
+        "GetIamPolicy",
+        "SetIamPolicy",
+        "AddWebhook",
+        "UpdateWebhook",
+        "RemoveWebhook",
+        "TestWebhook"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-query-history",
+      "source_paths": [
+        "proto/v1/v1/query_history_service.proto",
+        "backend/api/v1/query_history_service.go"
+      ],
+      "source_symbols": [
+        "QueryHistoryService",
+        "SearchQueryHistories",
+        "ListQueryHistories",
+        "GetQueryHistory"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-release",
+      "source_paths": [
+        "proto/v1/v1/release_service.proto",
+        "backend/api/v1/release_service.go"
+      ],
+      "source_symbols": [
+        "ReleaseService",
+        "GetRelease",
+        "ListReleases",
+        "CreateRelease",
+        "UpdateRelease",
+        "DeleteRelease",
+        "UndeleteRelease",
+        "CheckRelease",
+        "ListReleaseCategories"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-review-config",
+      "source_paths": [
+        "proto/v1/v1/review_config_service.proto",
+        "backend/api/v1/review_config_service.go"
+      ],
+      "source_symbols": [
+        "ReviewConfigService",
+        "CreateReviewConfig",
+        "ListReviewConfigs",
+        "GetReviewConfig",
+        "UpdateReviewConfig",
+        "DeleteReviewConfig"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-revision",
+      "source_paths": [
+        "proto/v1/v1/revision_service.proto",
+        "backend/api/v1/revision_service.go"
+      ],
+      "source_symbols": [
+        "RevisionService",
+        "ListRevisions",
+        "GetRevision",
+        "BatchCreateRevisions",
+        "DeleteRevision"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-role",
+      "source_paths": [
+        "proto/v1/v1/role_service.proto",
+        "backend/api/v1/role_service.go"
+      ],
+      "source_symbols": [
+        "RoleService",
+        "ListRoles",
+        "GetRole",
+        "CreateRole",
+        "UpdateRole",
+        "DeleteRole"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-rollout",
+      "source_paths": [
+        "proto/v1/v1/rollout_service.proto",
+        "backend/api/v1/rollout_service.go"
+      ],
+      "source_symbols": [
+        "RolloutService",
+        "GetRollout",
+        "ListRollouts",
+        "CreateRollout",
+        "ListTaskRuns",
+        "GetTaskRun",
+        "GetTaskRunLog",
+        "GetTaskRunSession",
+        "BatchRunTasks",
+        "BatchSkipTasks",
+        "BatchCancelTaskRuns",
+        "PreviewTaskRunRollback"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-saved-query",
+      "source_paths": [
+        "proto/v1/v1/saved_query_service.proto",
+        "backend/api/v1/saved_query_service.go"
+      ],
+      "source_symbols": [
+        "SavedQueryService",
+        "CreateSavedQuery",
+        "GetSavedQuery",
+        "ListSavedQueries",
+        "SearchSavedQueries",
+        "SearchSavedQueryFolders",
+        "UpdateSavedQuery",
+        "UpdateSavedQueryStar",
+        "MoveMySavedQueries",
+        "DeleteSavedQuery",
+        "GetSavedQueryPolicy",
+        "SetSavedQueryPolicy"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-service-account",
+      "source_paths": [
+        "proto/v1/v1/service_account_service.proto",
+        "backend/api/v1/service_account_service.go"
+      ],
+      "source_symbols": [
+        "ServiceAccountService",
+        "CreateServiceAccount",
+        "GetServiceAccount",
+        "ListServiceAccounts",
+        "UpdateServiceAccount",
+        "DeleteServiceAccount",
+        "UndeleteServiceAccount"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-setting",
+      "source_paths": [
+        "proto/v1/v1/setting_service.proto",
+        "backend/api/v1/setting_service.go"
+      ],
+      "source_symbols": [
+        "SettingService",
+        "ListSettings",
+        "GetSetting",
+        "UpdateSetting",
+        "TestEmailSetting"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-sheet",
+      "source_paths": [
+        "proto/v1/v1/sheet_service.proto",
+        "backend/api/v1/sheet_service.go"
+      ],
+      "source_symbols": [
+        "SheetService",
+        "CreateSheet",
+        "BatchCreateSheets",
+        "GetSheet"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-sql",
+      "source_paths": [
+        "proto/v1/v1/sql_service.proto",
+        "backend/api/v1/sql_service.go"
+      ],
+      "source_symbols": [
+        "SQLService",
+        "Query",
+        "AdminExecute",
+        "SearchQueryHistories",
+        "ListQueryHistories",
+        "GetQueryHistory",
+        "Export"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-subscription",
+      "source_paths": [
+        "proto/v1/v1/subscription_service.proto",
+        "backend/api/v1/subscription_service.go"
+      ],
+      "source_symbols": [
+        "SubscriptionService",
+        "GetSubscription",
+        "ExportVCSProviderUsers",
+        "UploadLicense",
+        "StartTrial",
+        "CreatePurchase",
+        "UpdatePurchase",
+        "CancelPurchase",
+        "GetPaymentInfo",
+        "VerifyCheckoutSession",
+        "ListPurchasePlans"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-user",
+      "source_paths": [
+        "proto/v1/v1/user_service.proto",
+        "backend/api/v1/user_service.go"
+      ],
+      "source_symbols": [
+        "UserService",
+        "GetUser",
+        "BatchGetUsers",
+        "GetCurrentUser",
+        "ListUsers",
+        "CreateUser",
+        "UpdateUser",
+        "DeleteUser",
+        "UndeleteUser",
+        "UpdateEmail",
+        "RequestReauthCode",
+        "ChangePassword",
+        "StartMFAEnrollment",
+        "EnableMFA",
+        "DisableMFA",
+        "RegenerateRecoveryCodes",
+        "ConfirmRecoveryCodes"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-workload-identity",
+      "source_paths": [
+        "proto/v1/v1/workload_identity_service.proto",
+        "backend/api/v1/workload_identity_service.go"
+      ],
+      "source_symbols": [
+        "WorkloadIdentityService",
+        "CreateWorkloadIdentity",
+        "GetWorkloadIdentity",
+        "ListWorkloadIdentities",
+        "UpdateWorkloadIdentity",
+        "DeleteWorkloadIdentity",
+        "UndeleteWorkloadIdentity"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "api-workspace",
+      "source_paths": [
+        "proto/v1/v1/workspace_service.proto",
+        "backend/api/v1/workspace_service.go"
+      ],
+      "source_symbols": [
+        "WorkspaceService",
+        "GetWorkspace",
+        "ListWorkspaces",
+        "UpdateWorkspace",
+        "GetIamPolicy",
+        "DeleteWorkspace",
+        "LeaveWorkspace",
+        "SetIamPolicy",
+        "RotateDirectorySyncToken"
+      ],
+      "contracts": [
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "metadata",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "transport-connect-gateway",
+      "source_paths": [
+        "backend/server/grpc_routes.go",
+        "backend/server/grpc_routes.go"
+      ],
+      "source_symbols": [
+        "configureGrpcRouters"
+      ],
+      "contracts": [
+        "ConnectRPC, gRPC gateway, protojson, validation, headers, streaming, deadlines"
+      ],
+      "dependencies": [],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "metadata",
+      "source_paths": [
+        "backend/migrator/migration/LATEST.sql",
+        "backend/migrator",
+        "backend/store"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Fresh install, upgrades, transactions, camelCase JSONB, workspace/project key isolation"
+      ],
+      "dependencies": [
+        "PostgreSQL"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "authorization",
+      "source_paths": [
+        "backend/api/auth",
+        "backend/api/v1/acl.go",
+        "backend/component/iam",
+        "backend/enterprise"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "frontend",
+      "source_paths": [
+        "frontend/package.json",
+        "frontend/src",
+        "backend/server/server_frontend_routes.go"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "React/TypeScript retained; Connect client E2E, assets, fallback, gzip, CSP hashes"
+      ],
+      "dependencies": [
+        "transport-connect-gateway",
+        "authorization"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "sql-parser-review",
+      "source_paths": [
+        "backend/plugin/parser",
+        "backend/component/review"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Per-engine AST/diff/review fidelity and golden fixtures"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "query-mask-export",
+      "source_paths": [
+        "backend/api/v1/sql_service.go",
+        "backend/api/v1/sql_service_export.go",
+        "backend/component/masker",
+        "backend/component/export"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Query access, masking, export permissions/destinations, audit, limits and cancellation"
+      ],
+      "dependencies": [
+        "metadata",
+        "authorization",
+        "target-engines"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "workflow-recovery",
+      "source_paths": [
+        "backend/api/v1/rollout_service.go",
+        "backend/runner/taskrun",
+        "backend/component/recovery"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Distinct Plan/Issue/Rollout/Stage/Task/Task Run; approval, retries, crash windows and restart recovery"
+      ],
+      "dependencies": [
+        "metadata",
+        "authorization",
+        "target-engines"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "packaging",
+      "source_paths": [
+        "backend/bin/server",
+        "backend/server",
+        "scripts/Dockerfile"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, startup/shutdown, frontend assets, no undisclosed Go runtime dependency"
+      ],
+      "dependencies": [
+        "metadata",
+        "frontend"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "observability",
+      "source_paths": [
+        "backend/component/productmetrics",
+        "backend/component/telemetry",
+        "backend/server/echo_routes.go"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Metrics access, runtime debug, audit, tracing and telemetry"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-cleaner",
+      "source_paths": [
+        "backend/runner/cleaner"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-heartbeat",
+      "source_paths": [
+        "backend/runner/heartbeat"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-monitor",
+      "source_paths": [
+        "backend/runner/monitor"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-notifylistener",
+      "source_paths": [
+        "backend/runner/notifylistener"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-plancheck",
+      "source_paths": [
+        "backend/runner/plancheck"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-reviewrun",
+      "source_paths": [
+        "backend/runner/reviewrun"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-sample",
+      "source_paths": [
+        "backend/runner/sample"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-schemasync",
+      "source_paths": [
+        "backend/runner/schemasync"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "runner-taskrun",
+      "source_paths": [
+        "backend/runner/taskrun"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Job ownership, retries, cancellation and restart behavior require tracing"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-bigquery",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_BIGQUERY"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-cassandra",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_CASSANDRA"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-clickhouse",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_CLICKHOUSE"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-cockroachdb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_COCKROACHDB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-cosmosdb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_COSMOSDB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-databricks",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_DATABRICKS"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-doris",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_DORIS"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-dynamodb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_DYNAMODB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-elasticsearch",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_ELASTICSEARCH"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-hive",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_HIVE"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-mariadb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_MARIADB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-mongodb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_MONGODB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-mssql",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_MSSQL"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-mysql",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_MYSQL"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-oceanbase",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_OCEANBASE"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-oracle",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_ORACLE"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-postgres",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_POSTGRES"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-redis",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_REDIS"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-redshift",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_REDSHIFT"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-snowflake",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_SNOWFLAKE"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-spanner",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_SPANNER"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-starrocks",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_STARROCKS"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-tidb",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_TIDB"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "engine-trino",
+      "source_paths": [
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/drivers/execute.go",
+        "backend/plugin/parser/engines.go"
+      ],
+      "source_symbols": [
+        "storepb.Engine_TRINO"
+      ],
+      "contracts": [
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+      ],
+      "dependencies": [
+        "github.com/bytebase/omni",
+        "target database"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-ai",
+      "source_paths": [
+        "backend/plugin/ai"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-aireview",
+      "source_paths": [
+        "backend/plugin/aireview"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-idp",
+      "source_paths": [
+        "backend/plugin/idp"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-mailer",
+      "source_paths": [
+        "backend/plugin/mailer"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-neon",
+      "source_paths": [
+        "backend/plugin/neon"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-sharepoint",
+      "source_paths": [
+        "backend/plugin/sharepoint"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-stripe",
+      "source_paths": [
+        "backend/plugin/stripe"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "integration-webhook",
+      "source_paths": [
+        "backend/plugin/webhook"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Configuration, authentication, failure and side effects need independent coverage"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "surface-directory-sync",
+      "source_paths": [
+        "backend/api/directory-sync"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Protocol, authentication, errors, streaming/cancellation need tracing"
+      ],
+      "dependencies": [
+        "authorization",
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "surface-lsp",
+      "source_paths": [
+        "backend/api/lsp"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Protocol, authentication, errors, streaming/cancellation need tracing"
+      ],
+      "dependencies": [
+        "authorization",
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "surface-mcp",
+      "source_paths": [
+        "backend/api/mcp"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Protocol, authentication, errors, streaming/cancellation need tracing"
+      ],
+      "dependencies": [
+        "authorization",
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "surface-oauth2",
+      "source_paths": [
+        "backend/api/oauth2"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Protocol, authentication, errors, streaming/cancellation need tracing"
+      ],
+      "dependencies": [
+        "authorization",
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    },
+    {
+      "id": "surface-stripe",
+      "source_paths": [
+        "backend/api/stripe"
+      ],
+      "source_symbols": [],
+      "contracts": [
+        "Protocol, authentication, errors, streaming/cancellation need tracing"
+      ],
+      "dependencies": [
+        "authorization",
+        "metadata"
+      ],
+      "rust_paths": [],
+      "checks": [
+        "Pending source tracing and executable acceptance fixtures"
+      ],
+      "status": "discovered"
+    }
+  ]
+}

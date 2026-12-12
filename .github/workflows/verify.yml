@@ -1,0 +1,25 @@
+name: Rust migration checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  http-slice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27.5'
+      - uses: actions/checkout@v4
+        with:
+          repository: devsecopslonghn/bytebase
+          ref: 746a8d401e9ecce10deec8e0069efe67660cef11
+          path: reference-source
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: cargo build --locked --release
+      - run: python3 benchmarks/verify_http.py --source reference-source --binary target/release/bytebase-rust
