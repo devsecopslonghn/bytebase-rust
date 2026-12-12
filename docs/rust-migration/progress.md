@@ -53,3 +53,10 @@ Next: trace/specify M2 session/bootstrap/authorization/project-listing contracts
 choose and probe Connect/protojson and PostgreSQL dependencies, then implement the
 real auth/project slice and validate it through the retained frontend. Read store
 and frontend instructions as applicable. Other 88 matrix entries are incomplete.
+
+## Published checkpoint
+
+M0/M1 implementation commit: c477813, pushed to origin/migration/m0-m1-http.
+Destination default branch is master. Local checks passed; GitHub Actions run list
+was empty immediately after push, so remote CI is not yet verified. No merge or
+deployment performed. Runtime logs have only trailing blank lines removed.
