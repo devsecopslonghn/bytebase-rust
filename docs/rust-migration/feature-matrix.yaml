@@ -592,7 +592,8 @@
         "TestWebhook"
       ],
       "contracts": [
-        "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list."
+        "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list.",
+        "SearchProjects checks bb.projects.get at workspace and project scope after pagination, retaining the continuation even for an empty page."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -609,7 +610,8 @@
       "checks": [
         "benchmarks/verify_project_list.py",
         "benchmarks/results/project-list-summary.json",
-        "benchmarks/results/project-list-web.json"
+        "benchmarks/results/project-list-web.json",
+        "benchmarks/results/project-list-search.json"
       ],
       "status": "implementing"
     },
@@ -1126,7 +1128,8 @@
       "source_symbols": [
         "CheckPermission",
         "GetRoleSnapshot",
-        "ValidateIAMBinding"
+        "ValidateIAMBinding",
+        "GetProjectIamPolicySnapshot"
       ],
       "contracts": [
         "Sessions, tokens, workspace/project RBAC, CEL, license enablement, audit; deny unsupported policies",
@@ -1147,7 +1150,8 @@
         "benchmarks/results/cel-summary.json",
         "benchmarks/results/cel-cases.json",
         "benchmarks/export_roles.py",
-        "benchmarks/results/project-list-access.json"
+        "benchmarks/results/project-list-access.json",
+        "benchmarks/results/project-list-search.json"
       ],
       "status": "implementing"
     },

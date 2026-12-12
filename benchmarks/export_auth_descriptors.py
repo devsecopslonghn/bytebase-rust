@@ -33,7 +33,7 @@ func main() {
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
         Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path()},
         MessageType:[]*d.DescriptorProto{
-            message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
+            message(&v1.SearchProjectsRequest{}),message(&v1.SearchProjectsResponse{}),message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
             message(&v1.Webhook{}),message(&v1.Activity{}),message(&v1.Label{}),message(&v1.SharePointDestination{}),
             message(&v1.PermissionDeniedDetail{}),
             message(&v1.GetActuatorInfoRequest{}), message(&v1.ActuatorInfo{}),message(&v1.SampleInfo{}),message(&v1.MCPSetting{}),

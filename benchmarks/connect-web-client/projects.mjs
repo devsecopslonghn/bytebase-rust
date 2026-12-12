@@ -30,7 +30,10 @@ for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     assert.equal(first.projects[0].webhooks[0].url,undefined);
     assert.ok(first.nextPageToken);
     if(records.length)assert.deepEqual(first,records[0].first);
-    records.push({backend,binary,first});
+    const search=toJson(registry.getMessage("bytebase.v1.SearchProjectsResponse"),
+      await client.searchProjects({pageSize:2},{headers:{Authorization:"Bearer "+token}}));
+    assert.deepEqual(search,first);
+    records.push({backend,binary,first,search});
   }
 }
 console.log(JSON.stringify(records));

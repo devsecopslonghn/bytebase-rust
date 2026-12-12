@@ -191,10 +191,12 @@ impl AuthService {
             ActuatorInfo, AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
             GetActuatorInfoRequest, GetAuthenticationInfoRequest, ListProjectsRequest,
             ListProjectsResponse, LoginRequest, LoginResponse, RequestPasswordResetRequest,
-            ResetPasswordRequest, SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
+            ResetPasswordRequest, SearchProjectsRequest, SearchProjectsResponse,
+            SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
         };
         let actuator = self.clone();
         let projects = self.clone();
+        let search = self.clone();
         let switch = self.clone();
         let request_reset = self.clone();
         let send_login_code = self.clone();
@@ -206,6 +208,14 @@ impl AuthService {
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, SearchProjectsRequest, SearchProjectsResponse>(
+                "bytebase.v1.ProjectService",
+                "SearchProjects",
+                handler_fn(move |ctx, req| {
+                    let service = search.clone();
+                    async move { service.search_projects(ctx, req).await }
+                }),
+            )
             .route::<_, ListProjectsRequest, ListProjectsResponse>(
                 "bytebase.v1.ProjectService",
                 "ListProjects",
@@ -336,6 +346,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(super::projects::SEARCH_PATH, service.clone())
             .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())

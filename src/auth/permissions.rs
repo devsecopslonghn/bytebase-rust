@@ -52,13 +52,70 @@ impl PrincipalResolver {
         saas: bool,
         permission: &str,
     ) -> Result<bool, ResolveError> {
+        let policy = self.iam_policy(ws).await?;
+        Ok(self
+            .policy_grants(ws, user, saas, permission, &policy)
+            .await)
+    }
+
+    /// Call only for projects returned by a workspace-scoped metadata read.
+    pub(super) async fn project_grants(
+        &self,
+        ws: &str,
+        user: &Principal,
+        permission: &str,
+        projects: &[crate::store::projects::Project],
+    ) -> Result<HashSet<String>, ResolveError> {
+        let mut allowed = HashSet::new();
+        if projects.is_empty() {
+            return Ok(allowed);
+        }
+        let resources: Vec<_> = projects
+            .iter()
+            .map(|p| format!("projects/{}", p.id))
+            .collect();
+        let sql="SELECT resource,payload::text FROM policy
+                 WHERE workspace=$1 AND resource_type='PROJECT' AND resource=ANY($2) AND type='IAM'";
+        let rows = self
+            .pool
+            .get()
+            .await?
+            .query(sql, &[&ws, &resources])
+            .await?;
+        for row in rows {
+            let resource: &str = row.try_get(0)?;
+            let policy = metadata_json::decode("bytebase.store.IamPolicy", row.try_get(1)?)?;
+            // Project allUsers includes all authenticated workspace members, also on SaaS.
+            if self
+                .policy_grants(ws, user, false, permission, &serde_json::to_value(policy)?)
+                .await
+            {
+                allowed.insert(
+                    resource
+                        .strip_prefix("projects/")
+                        .expect("queried project resource")
+                        .to_owned(),
+                );
+            }
+        }
+        Ok(allowed)
+    }
+
+    async fn policy_grants(
+        &self,
+        ws: &str,
+        user: &Principal,
+        skip_all_users: bool,
+        permission: &str,
+        policy: &Value,
+    ) -> bool {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
             PrincipalKind::ServiceAccount => "serviceAccounts",
             PrincipalKind::WorkloadIdentity => "workloadIdentities",
         };
         let member = format!("{prefix}/{}", user.email);
-        let policy = self.iam_policy(ws).await?;
+
         for binding in policy["bindings"].as_array().into_iter().flatten() {
             let role = binding["role"].as_str().unwrap_or_default();
             let condition = binding["condition"]["expression"]
@@ -76,18 +133,18 @@ impl PrincipalResolver {
                 .filter_map(Value::as_str)
             {
                 if name == member
-                    || (!saas && name == "allUsers")
+                    || (!skip_all_users && name == "allUsers")
                     || (name.starts_with("groups/")
                         && self
                             .group_members(ws, name)
                             .await
                             .is_ok_and(|members| members.contains(&member)))
                 {
-                    return Ok(true);
+                    return true;
                 }
             }
         }
-        Ok(false)
+        false
     }
 }
 

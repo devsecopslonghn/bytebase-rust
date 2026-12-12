@@ -494,3 +494,8 @@ second workspace. Rust deliberately returns 403 in both deployment modes.
 Keep the stricter scope and the two reviewed differences in the evidence.
 The fixture writes policies directly. It does not establish whether the
 Go policy API permits this state.
+
+For SearchProjects, batch policy reads over the exact page IDs in place of
+Go's per-project snapshot lookups. Never fill a partially visible page
+with later rows. No equivalent cache freshness or timing claim. Errors
+while decoding a policy in the batch use a shared internal failure message.

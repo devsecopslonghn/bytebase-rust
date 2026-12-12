@@ -116,3 +116,9 @@ permission granted by the role. Group lookup and custom role failures grant
 nothing. The public response is encoded with generated v1 wire types.
 Connect and GET /v1/projects share the method and typed PermissionDeniedDetail.
 Project filters run with a separate 16 MiB stack and no CEL macro expansion.
+
+SearchProjects shares the workspace query with ListProjects. It checks
+bb.projects.get after pagination, first at workspace scope. Without that
+grant, one workspace-scoped policy read covers the page. The response
+retains the original row order and token. Project-level allUsers includes
+authenticated workspace members in both deployment modes.

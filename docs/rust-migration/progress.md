@@ -910,3 +910,8 @@ differences in results.md. Regression runs retained 36 actuator cases and
 eight web calls, Login 79 Connect, 31 REST and 24 web calls, authentication
 info 54 matches and six known differences. Next implement SearchProjects
 with project grants after pagination and check empty pages with a token.
+
+ListProjects committed at 5905106. SearchProjects passed 21 additional
+comparisons and shares the existing Connect-Web checks. Next port GetProject
+and BatchGetProjects, covering archived rows, workspace boundaries, mixed
+grants, order, duplicates and empty batches. Other services remain open.

@@ -162,6 +162,49 @@ def access_tests(urls,ports,saas=False):
     return records
 
 
+def search_tests(urls,ports,saas):
+    records=[]
+    ws='search-ws'
+    for url in urls:
+        sql(url,"""INSERT INTO workspace(resource_id) VALUES ('search-ws');
+            INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES
+            ('search-ws','WORKSPACE','workspaces/search-ws','IAM','{"bindings":[{"role":"roles/workspaceMember","members":["users/a@example.com","users/b@example.com"]}]}'),
+            ('search-ws','PROJECT','projects/pr-b','IAM','{"bindings":[{"role":"roles/projectViewer","members":["users/a@example.com"]}]}'),
+            ('search-ws','PROJECT','projects/pr-c','IAM','{"bindings":[{"role":"roles/projectDeveloper","members":["allUsers"]}]}'),
+            ('search-ws','PROJECT','projects/pr-d','IAM','{"bindings":[{"role":"roles/projectViewer","members":["users/a@example.com"],"condition":{"expression":"false"}}]}'),
+            ('search-ws','PROJECT','projects/pr-e','IAM','{"bindings":[{"role":"roles/projectViewer","members":["groups/search-team"]}]}');
+            INSERT INTO user_group(id,workspace,email,name,payload) VALUES
+            ('search-team','search-ws','search@example.com','Team','{"members":[{"member":"users/b@example.com"}]}');
+            INSERT INTO project(workspace,resource_id,name,deleted) VALUES
+            ('search-ws','pr-a','A',false),('search-ws','pr-b','B',false),
+            ('search-ws','pr-c','C',false),('search-ws','pr-d','D',false),('search-ws','pr-e','E',true);""")
+    def compare(name,expected=None,*,rest=False,user='a@example.com',workspace=ws,status=200,**req):
+        headers={'Authorization':'Bearer '+jwt(user,workspace)} if user else {}
+        path='/v1/projects:search' if rest else '/bytebase.v1.ProjectService/SearchProjects'
+        results=[call(port,req,'',path,headers) for port in ports]
+        assert results[0]==results[1] and results[0]['status']==status,(name,*(str(v)[:510] for v in results))
+        body=results[0]['body']
+        if expected is not None:
+            assert [p['name'].removeprefix('projects/') for p in body.get('projects',[])]==expected,(name,body)
+        records.append(dict(name=name,saas=saas,rest=rest,status=status,matched=body))
+        return body.get('nextPageToken')
+    compare('anonymous',user='',status=401)
+    compare('all-visible',['pr-b','pr-c'])
+    token=compare('empty-first',[],pageSize=1)
+    assert token
+    token=compare('visible-second',['pr-b'],pageToken=token,pageSize=1)
+    assert token
+    compare('last',['pr-c'],pageToken=token,pageSize=2)
+    compare('group-and-all',['pr-c','pr-e'],showDeleted=True,user='b@example.com')
+    compare('rest-order',['pr-c','pr-b'],rest=True,orderBy='title desc',pageSize=4)
+    compare('rest-filter',['pr-b'],rest=True,filter='name == "B"',page_size='2')
+    compare('rest-hidden',[],rest=True,filter='resource_id == "pr-d"')
+    compare('bad-filter',status=400,filter='unsupported == "bad"')
+    if not saas:
+        compare('admin',['alpha','beta'],workspace='ws-a',pageSize=2)
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -186,17 +229,20 @@ def main():
                 finally:probe.stdin.close()
                 assert probe.wait(timeout=10)==0
             access=access_tests(urls,[port,rust])
+            search=search_tests(urls,[port,rust],False)
             desc=auth_descriptor(source,args.go,root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/projects.mjs',
                 f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc],input=jwt(),text=True))
         with tempfile.TemporaryDirectory(prefix='bb-project-saas-') as other:
             with servers(Path(other),go,args.binary.resolve(),prefix='project-saas',saas=True) as (urls,port,rust):
                 access+=access_tests(urls,[port,rust],True)
+                search+=search_tests(urls,[port,rust],True)
+    Path('benchmarks/results/project-list-search.json').write_text(json.dumps(search,indent=2)+'\n')
     Path('benchmarks/results/project-list-access.json').write_text(json.dumps(access,indent=2)+'\n')
     Path('benchmarks/results/project-list-web.json').write_text(json.dumps(web,indent=2)+'\n')
     Path('benchmarks/results/project-list-cases.json').write_text(json.dumps(records,indent=2)+'\n')
-    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='Go HA ListProjects',
-        rust='project query probe and ListProjects RPC',access=len(access),reviewed_role_differences=sum("reviewed" in a for a in access),web=len(web),services_cleaned=True,status='passed'),indent=2)
+    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='Go HA ListProjects and SearchProjects',
+        rust='project query probe, ListProjects and SearchProjects RPCs',access=len(access),search=len(search),reviewed_role_differences=sum("reviewed" in a for a in access),web_calls=len(web)*2,services_cleaned=True,status='passed'),indent=2)
     Path('benchmarks/results/project-list-summary.json').write_text(summary+'\n')
     print(summary)
 

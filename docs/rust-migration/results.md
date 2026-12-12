@@ -1006,3 +1006,14 @@ Ran python3 benchmarks/export_roles.py --source ../bytebase-source --check
 and the corresponding auth and metadata descriptor checks. Repeated the
 four Cargo gates above (387 passed, three ignored). Evidence is under
 benchmarks/results/m2-project-api-*.log and project-list-*.json.
+
+### SearchProjects
+
+The same verify_project_list.py command now exercises both project RPCs.
+All 21 additional comparisons matched, including the empty first page,
+continuation after filtering, direct and group grants, expired access,
+project allUsers on SaaS, archived rows, REST aliases and quoted page
+sizes. Eight Connect-Web calls covered both RPCs with both codecs on
+both backends. ListProjects kept the documented differences. The four
+Cargo gates passed (387 tests passed, three ignored). See project-list-
+search.json, project-list-web.json and m2-project-search-*.log.

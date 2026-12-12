@@ -1,4 +1,4 @@
-//! Strict REST JSON for the singular string, boolean and message fields in
+//! Strict REST JSON for the singular string, integer, boolean and message fields in
 //! Login, Logout and Refresh. Connect's JSON codec accepts unknown fields.
 use super::validation::POOL;
 use connectrpc::ConnectError;
@@ -141,6 +141,13 @@ fn object(
             Kind::Message(child) => Value::Message(object(source, raw, root, child)?),
             Kind::String => {
                 Value::String(serde_json::from_str(value).map_err(|_| invalid("string"))?)
+            }
+            Kind::Int32 => {
+                let obj = format!("{{{key:?}:{value}}}");
+                let mut data = serde_json::Deserializer::from_str(&obj);
+                let tmp = DynamicMessage::deserialize(desc.clone(), &mut data)
+                    .map_err(|_| invalid("int32"))?;
+                tmp.get_field(&field).into_owned()
             }
             Kind::Bool => Value::Bool(serde_json::from_str(value).map_err(|_| invalid("bool"))?),
             _ => return Err("unsupported authentication field".into()),

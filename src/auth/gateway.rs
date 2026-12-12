@@ -31,6 +31,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/auth/logout", any(session))
         .route("/v1/actuator/info", any(actuator))
         .route("/v1/projects", any(projects))
+        .route("/v1/projects:search", any(session))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces/{workspace}/auth/info", any(scoped_info))
         .with_state(service)
@@ -76,6 +77,12 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
     };
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     match parts.uri.path() {
+        "/v1/projects:search" => {
+            match gateway_json::decode("bytebase.v1.SearchProjectsRequest", &body) {
+                Ok(req) => gateway_response(service.search_projects(ctx, req).await),
+                Err(error) => gateway_error(error),
+            }
+        }
         "/v1/auth:switchWorkspace" => {
             match gateway_json::decode::<SwitchWorkspaceRequest>(
                 "bytebase.v1.SwitchWorkspaceRequest",
