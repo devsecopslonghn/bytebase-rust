@@ -1338,3 +1338,9 @@ After de7f00b, ListSettings, GetSetting and TestEmailSetting passed 37
 comparisons and 12 web calls. Next is UpdateSetting, starting with
 masked MCP, AI, email and SharePoint changes. Other APIs, database
 engines, workers, MCP sessions and browser validation remain open.
+
+After 049ab9e, masked UpdateSetting for MCP, AI, SMTP and SharePoint
+passed 47 comparisons and four Connect-Web calls. CI run 49010387097
+was in progress for 049ab9e. Next are environments and classification.
+Other setting variants, SaaS behavior, MCP sessions, browser workflows,
+workers, engines and additional APIs remain open.

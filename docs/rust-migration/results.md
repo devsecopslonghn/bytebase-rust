@@ -1802,3 +1802,14 @@ logs cover descriptor reproduction, formatting, strict Clippy, 391 tests
 passed with five ignored and the optimized build. Release regressions
 passed org_read (52), mail (66) and workspace_rotate (20), with 12
 additional Connect-Web calls.
+
+### Masked setting writes
+
+The release verifier in benchmarks/verify_setting_write.py passed 47
+Go/Rust cases and four Connect-Web calls with disposable PostgreSQL,
+synthetic credentials and local plan fixtures. The setting-write-cases.json
+evidence includes Enterprise audit history readback. No live provider
+or browser integration was exercised. The m2-setting-write logs cover
+both descriptor exports, formatting, strict Clippy, 391 tests passed,
+five ignored and the release build. Regression suites passed 37 settings
+cases and 63 additional cases with 20 web calls across the two suites.

@@ -626,3 +626,10 @@ uses dedicated permissions for environment and workspace profile. The
 projection strips API keys, chat credentials, SMTP passwords and directory
 sync hashes. TestEmailSetting shares the SMTP transport with login codes
 and can reuse a saved password without modifying the stored setting.
+
+UpdateSetting applies masks to the current workspace row. Creating a
+missing row first uses INSERT ON CONFLICT DO NOTHING inside the transaction.
+The subsequent SELECT FOR UPDATE sees any competing insert. Invalid
+updates roll back the provisional row. The audit records a projection of
+the same locked value that the update merged. Including v1.Setting in the
+metadata descriptors lets AuditLog decode this typed serviceData field.

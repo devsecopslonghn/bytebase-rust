@@ -996,3 +996,10 @@ not specify an order. Keep the console's semantic type salt behavior.
 MCP salt removal must be applied when MCP sessions are integrated. Use a
 loopback SMTP receiver and a synthetic password to exercise delivery and
 stored-password fallback without contacting external recipients.
+
+Use a single row-locking path for masked setting changes. The source
+locks AI and SharePoint rows and performs a separate read and upsert for
+email and MCP. Serializing these Rust writes also protects an omitted
+SMTP password against stale reads. Preview requests return the source
+projection and skip audit. The request audit excludes supplied credentials.
+Concurrent email and MCP update ordering remains unverified.

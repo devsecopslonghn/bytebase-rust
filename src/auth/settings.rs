@@ -1,3 +1,4 @@
+pub(super) mod update;
 use super::{
     headers, permissions,
     principal::PrincipalResolver,

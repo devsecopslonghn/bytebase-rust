@@ -3,13 +3,13 @@
 `metadata-descriptors.bin` is a deterministic FileDescriptorSet exported from the
 pinned source's generated Go descriptors. Roots include UserProfile,
 IdentityProviderConfig, MFAConfig, IamPolicy, GroupPayload, WorkloadIdentityConfig,
-SubscriptionPayload, AuditLog, v1.AuditData, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
+SubscriptionPayload, AuditLog, v1.AuditData, v1.Setting, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
 Project, ProjectWebhook and RolePermissions. The adjacent manifest lists every
 included file, including transitive imports. Runtime loads the committed
 artifact directly. Neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: cfa53e4dd206b9fcb119df67fc5b1f0e628efc29dbb1b6ba46e5e66833c95749.
+SHA256: f11e8aadaab5f35271245d943ece4cef0e8a021394354e00ef0860553154e4e5.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -23,6 +23,10 @@ Google protobuf descriptors were exported from google.golang.org/protobuf v1.36.
 and `google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71`
 (Apache license retained in `third-party/googleapis`). Go-module versions are pinned
 by the source revision, not dynamically fetched at Rust runtime.
+
+The transitive buf/validate descriptor comes from
+`buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go v1.36.12-20261204210525-474a40234d2e.2`
+with its Apache license in `third-party/protovalidate`.
 
 The protobuf JSON decoder uses DiscardUnknown matching backend/common/util.go.
 A descriptor-aware guard additionally rejects duplicate field names/aliases which
@@ -56,8 +60,8 @@ The session milestone digest is in benchmarks/results/m2-auth-rest-descriptors.l
 The current export also covers the remaining AuthService messages,
 GetActuatorInfo, the fifteen project methods, eight workspace methods,
 five role methods, sixteen user methods, six service account methods, six workload identity methods,
-six group methods, six identity provider methods, three sheet methods, three query history methods, two audit log methods, eleven saved query methods, two CEL methods, five review configuration methods, five organization policy methods, five database group methods, two database catalog methods, one instance role method, two changelog methods, four revision methods, seven release methods, five access grant methods, three subscription methods and three setting methods
+six group methods, six identity provider methods, three sheet methods, three query history methods, two audit log methods, eleven saved query methods, two CEL methods, five review configuration methods, five organization policy methods, five database group methods, two database catalog methods, one instance role method, two changelog methods, four revision methods, seven release methods, five access grant methods, three subscription methods and four setting methods
 listed in the root README.
 It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
 imported CEL syntax, Expr, Status, Any, Color, FieldMask and protobuf wrapper definitions. See
-benchmarks/results/m2-settings-auth-descriptors.log for the digest.
+benchmarks/results/m2-setting-write-auth-descriptors.log for the digest.

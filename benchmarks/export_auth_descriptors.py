@@ -135,6 +135,7 @@ func main() {
             message(&v1.ListSettingsRequest{}),
             message(&v1.ListSettingsResponse{}),
             message(&v1.GetSettingRequest{}),
+            message(&v1.UpdateSettingRequest{}),
             message(&v1.TestEmailSettingRequest{}),message(&v1.TestEmailSettingResponse{}),
             message(&v1.SettingValue{}),
             message(&v1.ExportSetting{}),

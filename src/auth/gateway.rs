@@ -3451,7 +3451,51 @@ async fn get_setting(
     Path(key): Path<String>,
     request: Request,
 ) -> Response {
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::PATCH {
+        use super::wire::bytebase::v1::{Setting, UpdateSettingRequest};
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut setting: Setting = match gateway_json::typed_body("bytebase.v1.Setting", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        setting.name = format!("settings/{key}");
+        let query = parts.uri.query().unwrap_or_default();
+        let (allow_missing, paths) = match patch_options("bytebase.v1.Setting", query, &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let mut validate_only = false;
+        for (name, value) in form_urlencoded::parse(query.as_bytes()) {
+            if matches!(name.as_ref(), "validateOnly" | "validate_only") {
+                validate_only = match parse_bool("validate_only", &value) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+                };
+            }
+        }
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_setting(
+                    ctx,
+                    UpdateSettingRequest {
+                        setting: setting.into(),
+                        allow_missing,
+                        validate_only,
+                        update_mask: mask.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }
