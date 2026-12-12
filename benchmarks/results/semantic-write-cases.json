@@ -1,0 +1,2093 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 30,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "semantic type id cannot be empty: Custom"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "semantic type id cannot be empty: Custom"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "title": "Custom"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing title",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "category title cannot be empty: custom"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "category title cannot be empty: custom"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "builtin",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "semantic type id \"bb.email\" is reserved for built-in semantic types"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "semantic type id \"bb.email\" is reserved for built-in semantic types"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "bb.email",
+                      "title": "Private",
+                      "description": "Test",
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "legacy builtin",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "semantic type id \"bb.default-partial\" is reserved for built-in semantic types"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "semantic type id \"bb.default-partial\" is reserved for built-in semantic types"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "bb.default-partial",
+                      "title": "Private",
+                      "description": "Test",
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "duplicate semantic type id: custom"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "duplicate semantic type id: custom"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "icon": "lock"
+                    },
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "empty algorithm",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {},
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "long bytes",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "fullMask.substitution exceeds the 16-byte limit"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "fullMask.substitution exceeds the 16-byte limit"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "fullMask": {
+                          "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "limit",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "fullMask": {
+                    "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                  }
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "fullMask": {
+                          "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "empty slices",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rangeMask has no slices"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rangeMask has no slices"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {}
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "range 2 2",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rangeMask slice 1 must have start (2) less than end (2)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rangeMask slice 1 must have start (2) less than end (2)"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": 2,
+                              "end": 2,
+                              "substitution": "?"
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "range -1 -2",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rangeMask slice 1 must have start (-1) less than end (-2)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rangeMask slice 1 must have start (-1) less than end (-2)"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": -1,
+                              "end": -2,
+                              "substitution": "?"
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "range -1 1",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rangeMask slice 1 cannot have negative start (-1) with non-negative end (1)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rangeMask slice 1 cannot have negative start (-1) with non-negative end (1)"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": -1,
+                              "end": 1,
+                              "substitution": "?"
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "range 1 -1",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "rangeMask": {
+                    "slices": [
+                      {
+                        "start": 1,
+                        "end": -1,
+                        "substitution": "?"
+                      }
+                    ]
+                  }
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": 1,
+                              "end": -1,
+                              "substitution": "?"
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "start": 1,
+                            "end": -1,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "range -4 -1",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "rangeMask": {
+                    "slices": [
+                      {
+                        "start": -4,
+                        "end": -1,
+                        "substitution": "?"
+                      }
+                    ]
+                  }
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": -4,
+                              "end": -1,
+                              "substitution": "?"
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "start": -4,
+                            "end": -1,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": 1,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "no type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "innerOuterMask.type must be INNER or OUTER"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "innerOuterMask.type must be INNER or OUTER"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {}
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "negative",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "innerOuterMask prefixLen and suffixLen must be non-negative"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "innerOuterMask prefixLen and suffixLen must be non-negative"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "prefixLen": 1,
+                          "suffixLen": -1,
+                          "type": "OUTER",
+                          "substitution": "*"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "zero",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "outer innerOuterMask requires prefixLen or suffixLen greater than 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "outer innerOuterMask requires prefixLen or suffixLen greater than 0"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "type": "OUTER",
+                          "substitution": "*"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "empty",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "innerOuterMask.substitution cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "innerOuterMask.substitution cannot be empty"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "prefixLen": 1,
+                          "type": "OUTER"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "long",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "innerOuterMask.substitution exceeds the 16-byte limit"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "innerOuterMask.substitution exceeds the 16-byte limit"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "prefixLen": 1,
+                          "type": "OUTER",
+                          "substitution": "xxxxxxxxxxxxxxxxx"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "outer",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "innerOuterMask": {
+                    "prefixLen": 1,
+                    "type": "OUTER",
+                    "substitution": "*"
+                  }
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "prefixLen": 1,
+                          "type": "OUTER",
+                          "substitution": "*"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "innerOuterMask": {
+                        "prefixLen": 1,
+                        "type": "OUTER",
+                        "substitution": "*"
+                      }
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "end": -1,
+                            "start": -4,
+                            "substitution": "?"
+                          }
+                        ]
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "inner",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "innerOuterMask": {
+                    "prefixLen": 1,
+                    "type": "INNER",
+                    "substitution": "*"
+                  }
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "innerOuterMask": {
+                          "prefixLen": 1,
+                          "type": "INNER",
+                          "substitution": "*"
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "innerOuterMask": {
+                        "prefixLen": 1,
+                        "type": "INNER",
+                        "substitution": "*"
+                      }
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "innerOuterMask": {
+                        "type": "OUTER",
+                        "prefixLen": 1,
+                        "substitution": "*"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "sha",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "sha256Mask": {}
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "sha256Mask": {}
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "sha256Mask": {}
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "innerOuterMask": {
+                        "type": "INNER",
+                        "prefixLen": 1,
+                        "substitution": "*"
+                      }
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "md5",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Private",
+                "description": "Test",
+                "algorithm": {
+                  "md5Mask": {}
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "md5Mask": {}
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Private",
+                    "description": "Test",
+                    "algorithm": {
+                      "md5Mask": {}
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "sha256Mask": {}
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "name,value.semanticType.types"
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "md5Mask": {}
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "legacy unchanged",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "custom",
+                "title": "Updated",
+                "description": "Test",
+                "algorithm": {
+                  "rangeMask": {}
+                },
+                "icon": "lock"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Updated",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {}
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "title": "Updated",
+                    "description": "Test",
+                    "algorithm": {
+                      "rangeMask": {}
+                    },
+                    "icon": "lock"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Private",
+                    "algorithm": {
+                      "rangeMask": {}
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "legacy edited",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rangeMask slice 1 must have start (3) less than end (1)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rangeMask slice 1 must have start (3) less than end (1)"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {
+                  "types": [
+                    {
+                      "id": "custom",
+                      "title": "Private",
+                      "description": "Test",
+                      "algorithm": {
+                        "rangeMask": {
+                          "slices": [
+                            {
+                              "start": 3,
+                              "end": 1
+                            }
+                          ]
+                        }
+                      },
+                      "icon": "lock"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Updated",
+                    "algorithm": {
+                      "rangeMask": {}
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "remove legacy",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/SEMANTIC_TYPES",
+              "value": {
+                "semanticType": {}
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/SEMANTIC_TYPES",
+          "response": {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/SEMANTIC_TYPES",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "custom",
+                    "icon": "lock",
+                    "title": "Updated",
+                    "algorithm": {
+                      "rangeMask": {}
+                    },
+                    "description": "Test"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}

@@ -649,3 +649,11 @@ policy. The directory sync token hash remains private to the store and
 the rotation RPC. Audit service data reflects the locked row before each
 write. Typed audit serialization uses the JSON writer to retain shortest
 decimal representations of float32 color channels.
+
+Semantic type writes and organization masking rules share mask validation.
+The setting path compares the previous algorithm under the row lock by
+semantic type ID. Existing legacy masks can survive unrelated edits.
+The audit path strips MD5 salt from request, response and prior state.
+Workspace approval conditions use the local CEL checker. Fallback rules
+expose only the project ID. Other rules expose typed source factors and
+check resolved references to restrict issue labels to database changes.

@@ -644,7 +644,8 @@
         "src/auth/project_create.rs",
         "src/auth/projects/iam.rs",
         "src/auth/org_policy/write.rs",
-        "src/auth/org_policy/validate.rs"
+        "src/auth/org_policy/validate.rs",
+        "src/auth/masking.rs"
       ],
       "checks": [
         "benchmarks/verify_org_read.py",
@@ -1142,7 +1143,12 @@
       "source_paths": [
         "proto/v1/v1/setting_service.proto",
         "backend/api/v1/setting_service.go",
-        "frontend/src/stores/app/workspace.ts"
+        "backend/api/v1/setting_service_converter.go",
+        "backend/common/cel.go",
+        "backend/component/masker/semantic_type.go",
+        "frontend/src/stores/app/workspace.ts",
+        "frontend/src/routes/workspace/SemanticTypesPage.tsx",
+        "frontend/src/stores/workspaceApprovalSetting.ts"
       ],
       "source_symbols": [
         "SettingService",
@@ -1155,7 +1161,9 @@
         "ListSettings and GetSetting over ten public setting types, permission-specific reads, filtered credentials and non-persisting TestEmailSetting",
         "UpdateSetting for MCP capability, AI, SMTP and SharePoint export with masks, previews, plan gates, audit snapshots and secret handling",
         "UpdateSetting for environments and data classification. Rust preserves assignments during validation. Go detaches removed environments during preview.",
-        "Workspace profile masks, plan gates, sign-in prerequisites, domain and theme validation and locked audit history. Runtime logging and SaaS parity remain open."
+        "Workspace profile masks, plan gates, sign-in prerequisites, domain and theme validation and locked audit history. Runtime logging and SaaS parity remain open.",
+        "Semantic type settings validate changed masking algorithms, preserve legacy algorithms and redact MD5 salts in audits.",
+        "Workspace approval rules validate CEL conditions by source and preserve ordered role flows. MCP confirmation and complete CEL diagnostic parity remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1170,7 +1178,10 @@
         "src/auth/settings/update.rs",
         "src/auth/settings/update/environment.rs",
         "src/auth/settings/update/classification.rs",
-        "src/auth/settings/update/profile.rs"
+        "src/auth/settings/update/profile.rs",
+        "src/auth/settings/update/semantic.rs",
+        "src/auth/masking.rs",
+        "src/auth/settings/update/approval.rs"
       ],
       "checks": [
         "benchmarks/verify_settings.py",
@@ -1184,7 +1195,13 @@
         "benchmarks/results/environment-cases.json",
         "benchmarks/verify_profile_write.py",
         "benchmarks/connect-web-client/profile-write.mjs",
-        "benchmarks/results/profile-write-cases.json"
+        "benchmarks/results/profile-write-cases.json",
+        "benchmarks/verify_semantic_write.py",
+        "benchmarks/connect-web-client/semantic-write.mjs",
+        "benchmarks/results/semantic-write-cases.json",
+        "benchmarks/verify_approval_write.py",
+        "benchmarks/connect-web-client/approval-write.mjs",
+        "benchmarks/results/approval-write-cases.json"
       ],
       "status": "implementing"
     },

@@ -1,6 +1,8 @@
+mod approval;
 mod classification;
 mod environment;
 mod profile;
+mod semantic;
 use super::{configured, mapping, render};
 use crate::auth::{
     headers, permissions,
@@ -183,6 +185,9 @@ fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
         .pointer_mut("/setting/value")
         .and_then(Value::as_object_mut)
     {
+        if let Some(data) = map.get_mut("semanticType") {
+            semantic::redact(data);
+        }
         map.retain(|k, _| {
             matches!(
                 k.as_str(),
@@ -192,6 +197,8 @@ fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
                     | "environment"
                     | "dataClassification"
                     | "workspaceProfile"
+                    | "workspaceApproval"
+                    | "semanticType"
             )
         });
     }
@@ -207,6 +214,12 @@ fn apply(
 ) -> Result<(Setting, String), ConnectError> {
     if old.is_none() && !req.allow_missing {
         return Err(ConnectError::not_found(format!("setting {name} not found")));
+    }
+    if name == "SEMANTIC_TYPES" {
+        return semantic::prepare(req, old.unwrap_or("{}"));
+    }
+    if name == "WORKSPACE_APPROVAL" {
+        return approval::prepare(req, enterprise);
     }
     if name == "ENVIRONMENT" {
         return environment::prepare(req, enterprise);
@@ -327,6 +340,8 @@ impl AuthService {
                     | "ENVIRONMENT"
                     | "DATA_CLASSIFICATION"
                     | "WORKSPACE_PROFILE"
+                    | "WORKSPACE_APPROVAL"
+                    | "SEMANTIC_TYPES"
             ) {
                 return Err(ConnectError::unimplemented(
                     "setting update is not implemented",
@@ -336,7 +351,9 @@ impl AuthService {
                 .with_deadline(ctx.deadline())
                 .effective(&ws, now_seconds())
                 .await;
-            let licensed = plan.feature_enabled(if name == "DATA_CLASSIFICATION" {
+            let licensed = plan.feature_enabled(if name == "WORKSPACE_APPROVAL" {
+                "FEATURE_APPROVAL_WORKFLOW"
+            } else if name == "DATA_CLASSIFICATION" {
                 "FEATURE_DATA_CLASSIFICATION"
             } else if name == "ENVIRONMENT" {
                 "FEATURE_ENVIRONMENT_TIERS"
@@ -364,15 +381,28 @@ impl AuthService {
         }
         .await;
         if !preview {
-            ProjectAudit {
+            let event = ProjectAudit {
                 started,
                 method: UPDATE,
                 parent: format!("workspaces/{ws}"),
                 resource,
                 request,
+            };
+            if let Ok(setting) = &result
+                && setting.name == "settings/SEMANTIC_TYPES"
+            {
+                let mut response = wire_json(setting)?;
+                if let Some(data) = response.pointer_mut("/value/semanticType") {
+                    semantic::redact(data);
+                }
+                event
+                    .write_with_data(self, &ctx, &user, claims, &Ok(response), audit)
+                    .await;
+            } else {
+                event
+                    .write_with_data(self, &ctx, &user, claims, &result, audit)
+                    .await;
             }
-            .write_with_data(self, &ctx, &user, claims, &result, audit)
-            .await;
         }
         result.map(Response::new)
     }
@@ -408,6 +438,9 @@ async fn persist(
                 .and_then(|text| render(&name, text).ok())
                 .and_then(|setting| {
                     let mut value = wire_json(&setting).ok()?;
+                    if let Some(data) = value.pointer_mut("/value/semanticType") {
+                        semantic::redact(data);
+                    }
                     value["@type"] = json!("type.googleapis.com/bytebase.v1.Setting");
                     Some(value)
                 });

@@ -26,6 +26,7 @@ pub mod login_policy;
 pub mod login_session;
 pub mod login_workspace;
 mod machine_accounts;
+mod masking;
 pub mod mfa_credentials;
 mod oauth2;
 mod oidc;

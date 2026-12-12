@@ -1017,3 +1017,13 @@ as profile data. Runtime changes to debug logging and audit stdout still
 need the corresponding process-level hooks. URL parsing uses the existing
 Rust URL library. Unusual escaping and malformed URL diagnostics require
 further comparison against Go net/url.
+
+Keep the authorization and validation order of the pinned settings API.
+Semantic type changes reject reserved IDs and enforce UTF-8 byte limits
+on substitutions. Preserve the caller-visible MD5 salt for authorized
+ordinary setting responses and remove it from stored audit events and
+test evidence. MCP-specific reads and confirmed writes remain separate
+work. Approval condition compilation follows the source's variable
+declarations without adding a boolean result requirement. The verifier
+normalizes build-dependent spaces only between protobuf template fields
+in the blank-role diagnostic.

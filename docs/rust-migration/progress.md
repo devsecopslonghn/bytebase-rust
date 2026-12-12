@@ -1358,3 +1358,9 @@ Enterprise, including concurrent edits and typed before-images. CI run
 are semantic types and workspace approval rules. APP_IM, runtime logging
 hooks, SaaS, MCP, other services, SQL engines, jobs and browser coverage
 remain open.
+
+After 7ca3c42, semantic types and approval rule writes passed 47 cases
+and eight web calls. CI run 49012991493 for 7ca3c42 was in progress.
+Next is APP_IM using loopback validation. MCP confirmation, exact CEL
+diagnostics, other APIs, workers, database engines and browser workflows
+remain open.

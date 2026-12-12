@@ -1838,3 +1838,15 @@ m2-profile-write logs cover formatting, strict Clippy, 391 tests passed
 with five ignored and a release build. This does not exercise real
 external integrations, browser workflows or runtime logging changes.
 Regression runs passed audit search (63), export (45), token rotation (20) and environment (34) with 40 web calls and two Rust rollback checks.
+
+### Semantic types and approval rules
+
+The semantic-write and approval-write release suites passed 30 and 17
+paired cases respectively, with four Connect-Web calls each. Fixtures
+exercise built-in type IDs, unchanged legacy masks, UTF-8 byte bounds,
+signed ranges, masked audit fields, approval sources, role order,
+fallback CEL scope and issue label references. Free uses release
+binaries. Enterprise uses test builds with ephemeral license keys.
+Regression suites passed organization writes (60) and settings (37)
+with 20 web calls. The m2-governance-settings logs cover formatting,
+strict Clippy, 391 tests passed with five ignored and the release build.

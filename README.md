@@ -25,7 +25,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - ReleaseService GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the Go UpdateRelease rejection. CheckRelease remains open.
 - AccessGrantService GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant.
 - SubscriptionService GetSubscription, ExportVCSProviderUsers and self-hosted UploadLicense.
-- SettingService ListSettings, GetSetting, TestEmailSetting and UpdateSetting for MCP, AI, email, SharePoint export, environments, data classification and workspace profiles.
+- SettingService ListSettings, GetSetting, TestEmailSetting and UpdateSetting for MCP, AI, email, SharePoint export, environments, data classification, workspace profiles, semantic types and workspace approval rules.
 - ReviewConfigService GetReviewConfig, ListReviewConfigs, CreateReviewConfig, UpdateReviewConfig and DeleteReviewConfig.
 - AuditLogService SearchAuditLogs and ExportAuditLogs (CSV, JSON and XLSX).
 - QueryHistoryService GetQueryHistory, SearchQueryHistories and ListQueryHistories.

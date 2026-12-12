@@ -20,9 +20,6 @@ fn entries(value: &Value) -> &[Value] {
 fn string(value: &Value) -> &str {
     value.as_str().unwrap_or_default()
 }
-fn number(value: &Value) -> i64 {
-    value.as_i64().unwrap_or_default()
-}
 fn condition(expression: &str, exemption: bool) -> Result<(), String> {
     if exemption && expression.is_empty() {
         return Ok(());
@@ -59,62 +56,6 @@ fn condition(expression: &str, exemption: bool) -> Result<(), String> {
     env.program(&ast).map_err(|e| e.to_string())?;
     Ok(())
 }
-fn algorithm(a: &Value) -> Result<(), ConnectError> {
-    if let Some(full) = a.get("fullMask") {
-        if string(&full["substitution"]).len() > 16 {
-            return Err(invalid("fullMask.substitution exceeds the 16-byte limit"));
-        }
-    } else if let Some(range) = a.get("rangeMask") {
-        let slices = entries(&range["slices"]);
-        if slices.is_empty() {
-            return Err(invalid("rangeMask has no slices"));
-        }
-        for (i, slice) in slices.iter().enumerate() {
-            let (start, end) = (number(&slice["start"]), number(&slice["end"]));
-            if (start >= 0) == (end >= 0) && start >= end {
-                return Err(invalid(format!(
-                    "rangeMask slice {} must have start ({start}) less than end ({end})",
-                    i + 1
-                )));
-            }
-            if start < 0 && end >= 0 {
-                return Err(invalid(format!(
-                    "rangeMask slice {} cannot have negative start ({start}) with non-negative end ({end})",
-                    i + 1
-                )));
-            }
-        }
-    } else if let Some(io) = a.get("innerOuterMask") {
-        let (prefix, suffix) = (number(&io["prefixLen"]), number(&io["suffixLen"]));
-        let kind = string(&io["type"]);
-        if !matches!(kind, "INNER" | "OUTER") {
-            return Err(invalid("innerOuterMask.type must be INNER or OUTER"));
-        }
-        if prefix < 0 || suffix < 0 {
-            return Err(invalid(
-                "innerOuterMask prefixLen and suffixLen must be non-negative",
-            ));
-        }
-        if kind == "OUTER" && prefix == 0 && suffix == 0 {
-            return Err(invalid(
-                "outer innerOuterMask requires prefixLen or suffixLen greater than 0",
-            ));
-        }
-        match string(&io["substitution"]).len() {
-            0 => return Err(invalid("innerOuterMask.substitution cannot be empty")),
-            17.. => {
-                return Err(invalid(
-                    "innerOuterMask.substitution exceeds the 16-byte limit",
-                ));
-            }
-            _ => {}
-        }
-    } else if a["md5Mask"].is_null() && a["sha256Mask"].is_null() {
-        return Err(invalid("has no algorithm"));
-    }
-    Ok(())
-}
-
 fn masking_rules(payload: &Value, old: &Value) -> Result<(), ConnectError> {
     let mut seen = HashSet::new();
     let previous: std::collections::HashMap<_, _> = entries(&old["rules"])
@@ -146,7 +87,7 @@ fn masking_rules(payload: &Value, old: &Value) -> Result<(), ConnectError> {
                 )));
             }
             if previous.get(id).copied() != Some(alg) {
-                algorithm(alg)?
+                crate::auth::masking::algorithm(alg).map_err(invalid)?
             }
         }
     }

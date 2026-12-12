@@ -1,0 +1,1030 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {}
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "plan",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_APPROVAL_WORKFLOW is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_APPROVAL_WORKFLOW is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {}
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.set\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.set"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.set\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {}
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "removed",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "EXPORT_DATA approval source is removed from the API"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "EXPORT_DATA approval source is removed from the API"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "true"
+                      },
+                      "source": 3
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no template",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid approval template: <nil>, err: approval template cannot be nil"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid approval template: <nil>, err: approval template cannot be nil"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "source": "REQUEST_ROLE"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no flow",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid approval template: , err: approval template flow cannot be nil"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid approval template: , err: approval template flow cannot be nil"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {}
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "blank role",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid approval template: flow:{roles:\"roles/test\" roles:\"  \"} title:\"Review\" description:\"Test\", err: approval template role at position 2 cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid approval template: flow:{roles:\"roles/test\" roles:\"  \"} title:\"Review\" description:\"Test\", err: approval template role at position 2 cannot be empty"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {
+                          "roles": [
+                            "roles/test",
+                            "  "
+                          ]
+                        },
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "true"
+                      },
+                      "source": "CHANGE_DATABASE"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "fallback invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "fallback rules can only use resource.project_id in conditions: ERROR: <input>:1:1: undeclared reference to 'resource' (in container '')\n | resource.environment_id == \"prod\"\n | ^"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "fallback rules can only use resource.project_id in conditions: ERROR: <input>:1:1: undeclared reference to 'resource' (in container '')\n | resource.environment_id == \"prod\"\n | ^"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "resource.environment_id == \"prod\""
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "unknown",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid approval rule condition: ERROR: <input>:1:1: undeclared reference to 'missing' (in container '')\n | missing == 1\n | ^"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid approval rule condition: ERROR: <input>:1:1: undeclared reference to 'missing' (in container '')\n | missing == 1\n | ^"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "missing == 1"
+                      },
+                      "source": "CHANGE_DATABASE"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "wrong scope",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "issue.labels is only supported for database change approval rules"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "issue.labels is only supported for database change approval rules"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "\"test\" in issue.labels"
+                      },
+                      "source": "REQUEST_ACCESS"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "empty",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {
+            "rules": [
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {},
+                "source": "CHANGE_DATABASE"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {},
+                      "source": "CHANGE_DATABASE"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "response": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {},
+                    "source": "CHANGE_DATABASE"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "literal",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {
+            "rules": [
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "true"
+                },
+                "source": "REQUEST_ROLE"
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "true"
+                      },
+                      "source": "REQUEST_ROLE"
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "response": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "true"
+                    },
+                    "source": "REQUEST_ROLE"
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "source": "CHANGE_DATABASE",
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {}
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {
+            "rules": [
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "resource.project_id == \"alpha\""
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "rules",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {
+            "rules": [
+              {
+                "template": {
+                  "flow": {
+                    "roles": [
+                      "roles/a",
+                      "roles/b"
+                    ]
+                  },
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "\"review\" in issue.labels && statement.affected_rows > 3"
+                },
+                "source": "CHANGE_DATABASE"
+              },
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "request.unmask || request.data_export"
+                },
+                "source": "REQUEST_ACCESS"
+              },
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "request.expiration_days > 2 && request.role == \"viewer\""
+                },
+                "source": "REQUEST_ROLE"
+              },
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "resource.environment_id == \"prod\""
+                },
+                "source": "CREATE_DATABASE"
+              },
+              {
+                "template": {
+                  "flow": {},
+                  "title": "Review",
+                  "description": "Test"
+                },
+                "condition": {
+                  "expression": "resource.project_id == \"alpha\""
+                }
+              }
+            ]
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {
+                  "rules": [
+                    {
+                      "template": {
+                        "flow": {
+                          "roles": [
+                            "roles/a",
+                            "roles/b"
+                          ]
+                        },
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "\"review\" in issue.labels && statement.affected_rows > 3"
+                      },
+                      "source": "CHANGE_DATABASE"
+                    },
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "request.unmask || request.data_export"
+                      },
+                      "source": "REQUEST_ACCESS"
+                    },
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "request.expiration_days > 2 && request.role == \"viewer\""
+                      },
+                      "source": "REQUEST_ROLE"
+                    },
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "resource.environment_id == \"prod\""
+                      },
+                      "source": "CREATE_DATABASE"
+                    },
+                    {
+                      "template": {
+                        "flow": {},
+                        "title": "Review",
+                        "description": "Test"
+                      },
+                      "condition": {
+                        "expression": "resource.project_id == \"alpha\""
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "response": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {
+                        "roles": [
+                          "roles/a",
+                          "roles/b"
+                        ]
+                      },
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "\"review\" in issue.labels && statement.affected_rows > 3"
+                    },
+                    "source": "CHANGE_DATABASE"
+                  },
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "request.unmask || request.data_export"
+                    },
+                    "source": "REQUEST_ACCESS"
+                  },
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "request.expiration_days > 2 && request.role == \"viewer\""
+                    },
+                    "source": "REQUEST_ROLE"
+                  },
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "resource.environment_id == \"prod\""
+                    },
+                    "source": "CREATE_DATABASE"
+                  },
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "resource.project_id == \"alpha\""
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "source": "REQUEST_ROLE",
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "true"
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {}
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_APPROVAL",
+              "value": {
+                "workspaceApproval": {}
+              }
+            },
+            "allowMissing": true,
+            "updateMask": "name,value.workspaceApproval.rules"
+          },
+          "resource": "settings/WORKSPACE_APPROVAL",
+          "response": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {}
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "source": "CHANGE_DATABASE",
+                    "template": {
+                      "flow": {
+                        "roles": [
+                          "roles/a",
+                          "roles/b"
+                        ]
+                      },
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "\"review\" in issue.labels && statement.affected_rows > 3"
+                    }
+                  },
+                  {
+                    "source": "REQUEST_ACCESS",
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "request.unmask || request.data_export"
+                    }
+                  },
+                  {
+                    "source": "REQUEST_ROLE",
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "request.expiration_days > 2 && request.role == \"viewer\""
+                    }
+                  },
+                  {
+                    "source": "CREATE_DATABASE",
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "resource.environment_id == \"prod\""
+                    }
+                  },
+                  {
+                    "template": {
+                      "flow": {},
+                      "title": "Review",
+                      "description": "Test"
+                    },
+                    "condition": {
+                      "expression": "resource.project_id == \"alpha\""
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}
