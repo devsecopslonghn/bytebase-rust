@@ -202,15 +202,16 @@ impl AuthService {
         let actuator = self.clone();
         use super::wire::bytebase::v1::{
             AddWebhookRequest, GetIamPolicyRequest, GetWorkspaceRequest, IamPolicy,
-            ListWorkspacesRequest, ListWorkspacesResponse, RemoveWebhookRequest,
-            RotateDirectorySyncTokenRequest, RotateDirectorySyncTokenResponse, SetIamPolicyRequest,
-            TestWebhookRequest, TestWebhookResponse, UpdateWebhookRequest, UpdateWorkspaceRequest,
-            Workspace,
+            LeaveWorkspaceRequest, ListWorkspacesRequest, ListWorkspacesResponse,
+            RemoveWebhookRequest, RotateDirectorySyncTokenRequest,
+            RotateDirectorySyncTokenResponse, SetIamPolicyRequest, TestWebhookRequest,
+            TestWebhookResponse, UpdateWebhookRequest, UpdateWorkspaceRequest, Workspace,
         };
         let test_webhook = self.clone();
         let get_workspace = self.clone();
         let list_workspaces = self.clone();
         let workspace_iam = self.clone();
+        let leave = self.clone();
         let rotate = self.clone();
         let update_workspace = self.clone();
         let add_webhook = self.clone();
@@ -341,6 +342,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = workspace_iam.clone();
                     async move { service.workspace_iam(ctx, req).await }
+                }),
+            )
+            .route::<_, LeaveWorkspaceRequest, LoginResponse>(
+                "bytebase.v1.WorkspaceService",
+                "LeaveWorkspace",
+                handler_fn(move |ctx, req| {
+                    let service = leave.clone();
+                    async move { service.leave(ctx, req).await }
                 }),
             )
             .route::<_, RotateDirectorySyncTokenRequest, RotateDirectorySyncTokenResponse>(
@@ -543,6 +552,7 @@ impl AuthService {
             .route_service(super::workspace::LIST, service.clone())
             .route_service(super::workspace::SET_IAM, service.clone())
             .route_service(super::workspace::IAM, service.clone())
+            .route_service(super::workspace::LEAVE, service.clone())
             .route_service(super::workspace::ROTATE, service.clone())
             .route_service(super::workspace::UPDATE, service.clone())
             .route_service(super::projects::IAM_PATH, service.clone())

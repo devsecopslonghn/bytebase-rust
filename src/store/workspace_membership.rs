@@ -42,12 +42,31 @@ impl WorkspaceStore {
         }))
     }
 
+    pub(crate) async fn remove_member(
+        &self,
+        workspace: &str,
+        email: &str,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<(), String> {
+        let db = RequestDb::new(self.pool.clone(), deadline);
+        let workspace = workspace.to_owned();
+        let member = format!("users/{email}");
+        db.query("UPDATE user_group SET payload=jsonb_set(payload,'{members}',COALESCE(
+            (SELECT jsonb_agg(m) FROM jsonb_array_elements(payload->'members') m WHERE m->>'member' != $1),'[]'::jsonb))
+            WHERE workspace=$2 AND EXISTS (SELECT 1 FROM jsonb_array_elements(payload->'members') m WHERE m->>'member'=$1)".into(),
+            vec![Box::new(member.clone()),Box::new(workspace.clone())]).await
+            .map_err(|e|format!("failed to remove user from groups: failed to remove member {member:?} from groups in workspace {workspace:?}: {e}"))?;
+        db.run(move |client| Box::pin(write_membership(client, workspace, member, false)))
+            .await
+            .map_err(|e| format!("failed to update IAM policy: {e}"))
+    }
+
     /// Only for a verified nonmember. Replacing an invitee's roles would revoke grants.
     pub async fn grant_workspace_member(&self, workspace: &str, email: &str) -> Result<(), Error> {
         let workspace = workspace.to_owned();
         let member = format!("users/{email}");
         RequestDb::new(self.pool.clone(), None)
-            .run(move |client| Box::pin(write_membership(client, workspace, member)))
+            .run(move |client| Box::pin(write_membership(client, workspace, member, true)))
             .await
     }
 }
@@ -56,6 +75,7 @@ async fn write_membership(
     client: &mut deadpool_postgres::Object,
     workspace: String,
     member: String,
+    grant: bool,
 ) -> Result<(), Error> {
     let resource = format!("workspaces/{workspace}");
     let key = format!("{workspace}/WORKSPACE/{resource}");
@@ -72,7 +92,7 @@ async fn write_membership(
                 WHERE workspace=$1 AND resource_type='WORKSPACE' AND resource=$2 AND type='IAM' FOR UPDATE",
                 &[&workspace,&resource]).await.map_err(|e|Error::Other(format!("failed to lock iam policy for {resource}: {}",Error::Database(e))))?;
     let raw = current.as_ref().map_or("{}", |r| r.get(0));
-    let encoded = replace_with_member(raw, &member).map_err(|e| {
+    let encoded = patch_member(raw, &member, grant).map_err(|e| {
         Error::Other(format!(
             "failed to unmarshal iam policy for {resource}: {e}"
         ))
@@ -90,7 +110,7 @@ async fn write_membership(
     })
 }
 
-fn replace_with_member(raw: &str, member: &str) -> Result<String, serde_json::Error> {
+fn patch_member(raw: &str, member: &str, grant: bool) -> Result<String, serde_json::Error> {
     let policy = metadata_json::decode("bytebase.store.IamPolicy", raw)?;
     let mut value = serde_json::to_value(policy)?;
     let bindings = value
@@ -101,7 +121,7 @@ fn replace_with_member(raw: &str, member: &str) -> Result<String, serde_json::Er
         .as_array_mut()
         .unwrap();
     let role = "roles/workspaceMember";
-    let mut pending = true;
+    let mut pending = grant;
     for binding in bindings.iter_mut() {
         let target = pending && binding["role"] == role;
         let members = binding

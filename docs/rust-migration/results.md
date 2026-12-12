@@ -1228,3 +1228,19 @@ link. See benchmarks/results/workspace-iam-cases.json.
 The project replacement regression passed 27 cases and eight Connect-Web
 calls. Formatting, locked Clippy with warnings denied, 388 tests with five
 ignored and the release build passed. See benchmarks/results/m2-workspace-iam-*.log.
+
+### Leaving a workspace
+
+Both deployment modes passed 34 Go/Rust comparisons and eight Connect-Web
+JSON and binary calls. Checks cover last admin protection, group admins,
+leaving a different workspace, native and web switching, unknown or
+mismatched refresh tokens, logout, REST path precedence and injected group
+or policy failures. The verifier checks the database state and normalized
+audit after each call. See benchmarks/results/workspace-leave-cases.json.
+
+The shared session regression passed 100 SwitchWorkspace cases with 64
+browser calls. IAM replacement passed 64 comparisons with 16 browser
+calls and three loopback invitations per server. Descriptor regeneration,
+formatting, locked Clippy with warnings denied, 388 tests (five ignored)
+and the release build passed. See benchmarks/results/m2-workspace-leave-*.log.
+CI run 48958321678 passed for 80370ac.

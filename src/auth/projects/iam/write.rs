@@ -138,7 +138,7 @@ impl AuthService {
         let check = payload.clone();
         let seats = if workspace {
             let resolver = PrincipalResolver::new(self.pool.clone());
-            if !has_admin(&resolver, ws, saas, &payload).await? {
+            if !has_admin(&resolver, ws, saas, &payload, None).await? {
                 return Err(ConnectError::invalid_argument(
                     "workspace must have at least one admin",
                 ));
@@ -426,11 +426,12 @@ fn deltas(previous: &Value, policy: &Value) -> Value {
     json!({"@type":"type.googleapis.com/bytebase.v1.AuditData","policyDelta":delta})
 }
 
-async fn has_admin(
+pub(in crate::auth) async fn has_admin(
     resolver: &PrincipalResolver,
     ws: &str,
     saas: bool,
     policy: &Value,
+    exclude: Option<&str>,
 ) -> Result<bool, ConnectError> {
     for binding in rows(policy).filter(|b| b["role"] == "roles/workspaceAdmin") {
         let expr = binding["condition"]["expression"]
@@ -448,8 +449,8 @@ async fn has_admin(
                     .map_err(|e| ConnectError::internal(e.to_string()))?;
                 let row = client
                     .query_one(
-                        "SELECT EXISTS (SELECT FROM principal WHERE deleted=FALSE)",
-                        &[],
+                        "SELECT EXISTS (SELECT FROM principal WHERE deleted=FALSE AND email<>$1)",
+                        &[&exclude.unwrap_or_default()],
                     )
                     .await
                     .map_err(|e| ConnectError::internal(e.to_string()))?;
@@ -464,6 +465,7 @@ async fn has_admin(
             };
             for name in names {
                 if let Some(email) = name.strip_prefix("users/")
+                    && Some(email) != exclude
                     && let Ok(Some(account)) = resolver.account(email).await
                     && account.kind == PrincipalKind::EndUser
                     && !account.deleted

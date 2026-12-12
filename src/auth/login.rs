@@ -69,7 +69,7 @@ impl LoginRequest {
     }
 }
 
-fn audit_response(response: &Value) -> Value {
+pub(super) fn audit_response(response: &Value) -> Value {
     let mut result = json!({});
     if response.get("mfaTempToken").is_some() {
         result["mfaTempToken"] = json!("");

@@ -1,0 +1,231 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 34,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "status": 401,
+      "saas": false
+    },
+    {
+      "label": "missing",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "bad prefix",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "wildcard",
+      "status": 404,
+      "saas": false
+    },
+    {
+      "label": "not member",
+      "status": 404,
+      "saas": false
+    },
+    {
+      "label": "last admin",
+      "status": 400,
+      "saas": false
+    },
+    {
+      "label": "group admin",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "other workspace",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "native switch",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "REST path wins",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "web switch",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "unknown session",
+      "status": 401,
+      "saas": false
+    },
+    {
+      "label": "wrong session",
+      "status": 401,
+      "saas": false
+    },
+    {
+      "label": "no workspace left",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "clear refresh",
+      "status": 200,
+      "saas": false
+    },
+    {
+      "label": "group failure",
+      "status": 500,
+      "saas": false
+    },
+    {
+      "label": "policy failure after groups",
+      "status": 500,
+      "saas": false
+    },
+    {
+      "label": "anonymous",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "missing",
+      "status": 400,
+      "saas": true
+    },
+    {
+      "label": "bad prefix",
+      "status": 400,
+      "saas": true
+    },
+    {
+      "label": "wildcard",
+      "status": 404,
+      "saas": true
+    },
+    {
+      "label": "not member",
+      "status": 404,
+      "saas": true
+    },
+    {
+      "label": "last admin",
+      "status": 400,
+      "saas": true
+    },
+    {
+      "label": "group admin",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "other workspace",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "native switch",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "REST path wins",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "web switch",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "unknown session",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "wrong session",
+      "status": 401,
+      "saas": true
+    },
+    {
+      "label": "no workspace left",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "clear refresh",
+      "status": 200,
+      "saas": true
+    },
+    {
+      "label": "group failure",
+      "status": 500,
+      "saas": true
+    },
+    {
+      "label": "policy failure after groups",
+      "status": 500,
+      "saas": true
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "workspace": "workspaces/ws-b"
+    }
+  ]
+}

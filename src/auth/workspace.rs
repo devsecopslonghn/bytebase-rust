@@ -40,6 +40,8 @@ fn parse_workspace_name(name: &str) -> Result<&str, String> {
 }
 
 mod invite;
+mod leave;
+pub(super) const LEAVE: &str = "/bytebase.v1.WorkspaceService/LeaveWorkspace";
 mod rotate;
 pub(super) const ROTATE: &str = "/bytebase.v1.WorkspaceService/RotateDirectorySyncToken";
 

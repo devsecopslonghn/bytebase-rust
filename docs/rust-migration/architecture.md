@@ -255,3 +255,10 @@ and advisory lock protocol. The workspace path also checks active admins
 and seats. The previous policy and seat lookup use the writer's transaction
 so competing replacements cannot race the limit check. SMTP invites expand
 groups and exclude existing members after a successful commit.
+
+LeaveWorkspace validates membership in the requested workspace independently
+of current session membership. It excludes the caller when resolving active
+admins through users, groups and allUsers. Removing group membership precedes
+the advisory-locked IAM patch. Leaving the current workspace reuses the
+SwitchWorkspace session issuer, including refresh ownership checks and
+absolute expiry. Audit serialization uses the Login response allowlist.

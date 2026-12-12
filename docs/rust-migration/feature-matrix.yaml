@@ -1091,6 +1091,8 @@
         "proto/v1/v1/workspace_service.proto",
         "backend/common/directory_sync.go",
         "backend/store/setting.go",
+        "backend/store/group.go",
+        "backend/api/v1/auth_service.go",
         "backend/api/v1/user_service.go",
         "backend/api/v1/project_service.go",
         "backend/utils/member.go",
@@ -1115,7 +1117,8 @@
         "UpdateWorkspace requires bb.workspaces.update. Patch title or licensed logo in the authenticated workspace and audit the outcome.",
         "RotateDirectorySyncToken requires workspace permission, an exact name and FEATURE_DIRECTORY_SYNC. Lock WORKSPACE_PROFILE, replace the SHA-256 digest, redact audit and return a UUID once.",
         "SetIamPolicy checks for an active admin, compares etags and seats against the locked policy, records deltas and sends SMTP invitations after commit.",
-        "Deletion and leave require additional acceptance coverage."
+        "LeaveWorkspace excludes the caller when checking remaining administrators, removes group and direct membership, then switches or clears the session when leaving the current workspace.",
+        "Deletion requires additional acceptance coverage."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1125,6 +1128,8 @@
       "rust_paths": [
         "src/auth/workspace.rs",
         "src/auth/workspace/rotate.rs",
+        "src/auth/workspace/leave.rs",
+        "src/auth/switch.rs",
         "src/auth/workspace/invite.rs",
         "src/auth/projects/iam/write.rs",
         "src/auth/principal.rs",
@@ -1137,6 +1142,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_workspace_leave.py",
+        "benchmarks/connect-web-client/workspace-leave.mjs",
+        "benchmarks/results/workspace-leave-cases.json",
         "benchmarks/verify_workspace_iam.py",
         "benchmarks/connect-web-client/workspace-iam.mjs",
         "benchmarks/results/workspace-iam-cases.json",

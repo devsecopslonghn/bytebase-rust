@@ -1021,3 +1021,11 @@ six of eight routed methods. Evidence covers 64 comparisons, 16 browser
 calls and local SMTP invitation delivery. Continue with LeaveWorkspace
 and DeleteWorkspace, including refresh rotation or logout when membership
 ends. External billing and live notification providers remain unverified.
+
+### Leaving a workspace
+
+Workspace IAM committed at 5c291f1. LeaveWorkspace brings the routed count
+to seven of eight. Both modes passed 34 comparisons and eight browser
+calls. DeleteWorkspace remains, including SaaS subscription lookup,
+billing cancellation and the same post-membership session handling.
+CI passed 80370ac. The 18b4b1c run was superseded by the IAM push.

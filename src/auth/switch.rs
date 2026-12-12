@@ -64,7 +64,7 @@ impl AuthService {
             return Err(ConnectError::unauthenticated("user has been deactivated"));
         }
         let session = SessionPolicy::new(self.pool.clone(), self.license.clone());
-        let policy = LoginPolicy::new(session.clone(), self.saas);
+        let policy = LoginPolicy::new(session, self.saas);
         policy.validate_email(&user.email, workspace).await?;
         let secret = self.secret.as_bytes();
         if let Some(temp) = input.mfa_temp_token.as_deref().filter(|v| !v.is_empty()) {
@@ -104,8 +104,25 @@ impl AuthService {
                 });
             }
         }
+        let session = self
+            .switch_session(&ctx, &user, &claims.workspace_id, workspace, input.web)
+            .await?;
+        Self::session_response(session)
+    }
+
+    pub(super) async fn switch_session(
+        &self,
+        ctx: &RequestContext,
+        user: &super::principal::Principal,
+        current: &str,
+        workspace: &str,
+        web: bool,
+    ) -> Result<LoginSession, ConnectError> {
+        let session = SessionPolicy::new(self.pool.clone(), self.license.clone());
+        let policy = LoginPolicy::new(session.clone(), self.saas);
+        let secret = self.secret.as_bytes();
         let token = policy
-            .generate_login_token(&user, workspace, secret)
+            .generate_login_token(user, workspace, secret)
             .await
             .map_err(|e| ConnectError::internal(format!("failed to generate token: {e}")))?;
         let mut profile = user.profile.clone();
@@ -114,13 +131,13 @@ impl AuthService {
             prost_reflect::Value::String(workspace.to_owned()),
         );
         if let Err(e) = PrincipalResolver::new(self.pool.clone())
-            .update_login_profile(&user, &profile)
+            .update_login_profile(user, &profile)
             .await
         {
             eprintln!("failed to update user profile: {e}");
         }
         let mut response = json!({});
-        let cookies = if input.web {
+        let cookies = if web {
             let old = headers::refresh_token(ctx.headers());
             if old.is_empty() {
                 return Err(ConnectError::invalid_argument(
@@ -157,9 +174,9 @@ impl AuthService {
             vec![]
         };
         response["user"] = session
-            .login_user(&user, &claims.workspace_id, workspace)
+            .login_user(user, current, workspace)
             .await
             .map_err(|e| ConnectError::internal(format!("failed to convert user: {e}")))?;
-        Self::session_response(LoginSession { response, cookies })
+        Ok(LoginSession { response, cookies })
     }
 }

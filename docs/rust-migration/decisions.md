@@ -630,3 +630,10 @@ committed policy found after acquiring the Go advisory lock. Use the same
 database connection for the previous membership lookup to avoid exhausting
 the pool with waiting writers. Keep notification failures independent of
 the committed mutation.
+
+### Preserve the order of membership changes on leave
+
+The Go handler commits group removal before the IAM patch. An IAM write
+failure can therefore leave the group change in place. Keep this observable
+behavior and cover both failure points separately. A successful leave of a
+different workspace preserves the caller's current session.
