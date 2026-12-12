@@ -166,3 +166,24 @@ impl PasswordCredentials {
         Ok(user)
     }
 }
+
+/// Email-code onboarding creates a password that is never disclosed to the user.
+pub(super) async fn random_password_hash() -> Result<String, ConnectError> {
+    let permit = PASSWORD_WORKERS
+        .clone()
+        .acquire_owned()
+        .await
+        .map_err(|e| ConnectError::internal(e.to_string()))?;
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        let mut bytes = [0u8; 32];
+        getrandom::fill(&mut bytes).map_err(|e| {
+            ConnectError::internal(format!("failed to generate random password: {e}"))
+        })?;
+        bcrypt::hash_with_result(bytes, 10)
+            .map(|hash| hash.format_for_version(bcrypt::Version::TwoA))
+            .map_err(|e| ConnectError::internal(format!("failed to hash password: {e}")))
+    })
+    .await
+    .map_err(|e| ConnectError::internal(e.to_string()))?
+}

@@ -1,4 +1,4 @@
-//! Handler core for the password and MFA-completion branches of Login.
+//! Handler core for the password, email-code and MFA-completion branches of Login.
 use super::{
     login_policy::{LoginFactors, LoginPolicy},
     login_session::{FinalizeLogin, LoginSession},
@@ -20,11 +20,12 @@ pub const LOGIN_PATH: &str = "/bytebase.v1.AuthService/Login";
 /// Credential material must never be logged. External methods have separate authentication flows.
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase", deny_unknown_fields)]
-pub struct PasswordOrMfaLogin {
+pub struct LocalLoginRequest {
     pub email: String,
     pub password: String,
     pub web: bool,
     pub workspace: Option<String>,
+    pub email_code: Option<String>,
     pub otp_code: Option<String>,
     pub recovery_code: Option<String>,
     pub mfa_temp_token: Option<String>,
@@ -38,7 +39,7 @@ pub struct LoginContext<'a> {
     pub origin: &'a str,
 }
 
-impl PasswordOrMfaLogin {
+impl LocalLoginRequest {
     fn audit_request(&self) -> Value {
         let mut request = json!({});
         if !self.email.is_empty() {
@@ -51,6 +52,7 @@ impl PasswordOrMfaLogin {
             request["workspace"] = json!(name);
         }
         for (key, present) in [
+            ("emailCode", self.email_code.is_some()),
             ("otpCode", self.otp_code.is_some()),
             ("recoveryCode", self.recovery_code.is_some()),
             ("mfaTempToken", self.mfa_temp_token.is_some()),
@@ -121,10 +123,10 @@ impl AuthService {
         Ok((id, workspace))
     }
 
-    pub async fn password_or_mfa_login(
+    pub async fn local_login(
         &self,
         ctx: LoginContext<'_>,
-        input: PasswordOrMfaLogin,
+        input: LocalLoginRequest,
     ) -> Result<LoginSession, ConnectError> {
         let start = Instant::now();
         let (preferred, mut workspace) = self
@@ -165,11 +167,13 @@ impl AuthService {
     async fn login_inner(
         &self,
         ctx: &LoginContext<'_>,
-        input: &PasswordOrMfaLogin,
+        input: &LocalLoginRequest,
         preferred: &str,
         audit_workspace: &mut String,
     ) -> Result<LoginSession, ConnectError> {
         let mfa = input.mfa_temp_token.as_deref().filter(|v| !v.is_empty());
+        let code = input.email_code.as_deref().filter(|v| !v.is_empty());
+        let settings = ProvisionSettings::from_env();
         let (user, method) = if let Some(token) = mfa {
             MfaCredentials::new(self.pool.clone())
                 .complete(
@@ -179,6 +183,17 @@ impl AuthService {
                     input.recovery_code.as_deref(),
                 )
                 .await?
+        } else if let Some(code) = code {
+            if !input.password.is_empty() {
+                return Err(ConnectError::invalid_argument(
+                    "email_code is mutually exclusive with password and idp_name",
+                ));
+            }
+            (
+                self.authenticate_email_code(&input.email, code, preferred, &settings)
+                    .await?,
+                LoginMethod::EmailCode,
+            )
         } else {
             (
                 PasswordCredentials::new(self.pool.clone())
@@ -187,7 +202,6 @@ impl AuthService {
                 LoginMethod::Password,
             )
         };
-        let settings = ProvisionSettings::from_env();
         let workspace = LoginWorkspaceResolver::new(self.pool.clone(), self.saas)
             .for_login(&user, preferred, input.web, &settings)
             .await?;
@@ -196,7 +210,7 @@ impl AuthService {
         let policy = LoginPolicy::new(session.clone(), self.saas);
         let factors = LoginFactors {
             has_password: !input.password.is_empty(),
-            has_email_code: false,
+            has_email_code: code.is_some(),
             has_idp: false,
             mfa_completion: mfa.is_some(),
         };

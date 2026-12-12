@@ -185,7 +185,11 @@ impl LoginWorkspaceResolver {
     }
 
     // Repeat membership discovery as Go does, preserving invitations made since selection.
-    async fn target(&self, email: &str, preferred: &str) -> Result<(String, bool), String> {
+    pub(super) async fn target(
+        &self,
+        email: &str,
+        preferred: &str,
+    ) -> Result<(String, bool), String> {
         let store = WorkspaceStore::new(self.pool.clone());
         if !preferred.is_empty()
             && let Some(ws) = store
@@ -212,7 +216,7 @@ impl LoginWorkspaceResolver {
         Ok((singleton, false))
     }
 
-    async fn provision(
+    pub(super) async fn provision(
         &self,
         email: &str,
         target: String,

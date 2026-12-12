@@ -604,3 +604,17 @@ of submitted secrets, and bound latency and new login timestamps by the call.
 Fixtures use synthetic credentials only. The Rust adapter bypasses the RPC codec,
 validation and middleware. Public transport, existing bearer identity, IDP,
 email code, audit streaming, SaaS integration and browser flows remain open.
+
+### Email code Login and onboarding, 2026-12-12
+
+Extended verify_login.py and reran the handler integration commands above with
+the same pinned Go server build. The new path receives synthetic email codes
+seeded in a disposable DB. It tests expiry and purpose isolation, syntax,
+lockout, password conflict, admission with and without email settings, consumed
+code replay, disabled and deleted users, existing accounts, anonymous
+onboarding, preserved invitations and recovery from a principal INSERT fault.
+The code store SELECT fault compares error response only. The remaining calls
+compare code rows, attempts, user state, IAM, audit, session effects and response.
+New account hashes use independent random inputs and salts. Check their bcrypt
+version, cost, length and inequality. No mail delivery or concurrent single-use
+guarantee is claimed. See decisions.md for conditional delete semantics.

@@ -232,3 +232,16 @@ no Go runtime helper or user-identity success stub was added to the application.
   credential rejection belongs before this helper in actual Login. Source creation-
   timestamp tie ordering and read snapshots are not silently strengthened. One
   measured malformed-workspace diagnostic remains a documented parser difference.
+
+### Login verification codes, 2026-12-12
+
+At 746a8d4 the executable authenticateEmailCodeLogin checks DisallowSignup for
+self-hosted onboarding even though the comment above says only AllowEmailCodeSignin
+matters. Follow the executable branch. The same source verifies a login code
+by reading it, checking expiry and HMAC, and conditionally deleting the matching
+row. Deletion failure is ignored. This preserves the Go behavior and does not
+guarantee single consumption under overlap or a storage failure. Credential
+changes have a distinct atomic ConsumeEmailVerificationCode path. Do not reuse
+the Login helper to authorize credential changes. The onboarding password is
+32 random bytes, hashed by a bounded blocking worker using cost 10 and Go's
+bcrypt 2a serialization. It is never sent to the user or logged.

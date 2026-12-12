@@ -21,7 +21,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             origin: v["origin"].as_str().unwrap_or_default(),
         };
         let result = service
-            .password_or_mfa_login(ctx, serde_json::from_value(v["request"].clone())?)
+            .local_login(ctx, serde_json::from_value(v["request"].clone())?)
             .await;
         let output = match result {
             Ok(session) => json!({"status":200,"body":session.response,"cookies":session.cookies}),

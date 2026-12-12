@@ -163,7 +163,15 @@ impl LoginPolicy {
                 ));
             }
         }
-        let email = &user.email;
+        self.validate_email(&user.email, workspace).await?;
+        Ok(Some(restriction))
+    }
+
+    pub(super) async fn validate_email(
+        &self,
+        email: &str,
+        workspace: &str,
+    ) -> Result<(), ConnectError> {
         for suffix in ["service.bytebase.com", "workload.bytebase.com"] {
             if machine_email(email, suffix) {
                 return Err(ConnectError::invalid_argument(format!(
@@ -200,7 +208,7 @@ impl LoginPolicy {
                 )));
             }
         }
-        Ok(Some(restriction))
+        Ok(())
     }
 
     pub async fn challenge(

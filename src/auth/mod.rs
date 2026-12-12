@@ -1,4 +1,5 @@
 //! Authentication credentials and session services; protected APIs still require authorization.
+mod email_login;
 pub mod headers;
 pub mod iam_condition;
 pub mod login;

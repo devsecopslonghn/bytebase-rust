@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full Go Login endpoint vs Rust password/MFA handler core on cloned metadata."""
+"""Full Go Login endpoint vs Rust password, email and MFA handler core on cloned metadata."""
 import argparse
 import base64
 from contextlib import contextmanager
@@ -77,8 +77,9 @@ def call(port,request,origin):
 
 def snapshot(url):
     return json.loads(sql(url,"""SELECT json_build_object(
+      'codes',(SELECT json_agg(json_build_array(email,purpose,code_hash) ORDER BY email,purpose) FROM email_verification_code),
       'attempts',(SELECT json_agg(json_build_array(identity,kind,attempts) ORDER BY identity,kind) FROM login_attempt),
-      'users',(SELECT json_object_agg(email,json_build_object('profile',profile,'mfa',mfa_config)) FROM principal),
+      'users',(SELECT json_object_agg(email,json_build_object('profile',profile,'mfa',mfa_config,'name',name,'deleted',deleted)) FROM principal),
       'iam',(SELECT json_object_agg(workspace,payload) FROM policy WHERE type='IAM'),
       'audit',(SELECT json_agg(json_build_object('workspace',workspace,'payload',payload) ORDER BY created_at) FROM audit_log))"""))
 
@@ -123,9 +124,9 @@ def observe(url,response,request,origin,start,end):
         assert audit['method']==PATH
         latency=float(audit.pop('latency').removesuffix('s'))
         assert 0<=latency<=end-start+.01
-        for key in ['password','mfaTempToken','otpCode','recoveryCode']:
-            if request.get(key):assert request[key] not in json.dumps(audit)
-        if access:assert access not in json.dumps(audit)
+        for key in ['password','mfaTempToken','otpCode','recoveryCode','emailCode']:
+            if request.get(key):assert request[key] not in json.dumps({k:v for k,v in audit.items() if k!='latency'})
+        if access:assert access not in json.dumps({k:v for k,v in audit.items() if k!='latency'})
         for key in ['request','response']:
             if key in audit:audit[key]=json.loads(audit[key])
     return raw,value
@@ -174,6 +175,72 @@ def verify(urls,port,probe):
     compare('recovery',200,dict(second,recoveryCode='recovery-synthetic'))
     compare('recovery-replay',401,dict(second,recoveryCode='recovery-synthetic'))
     compare('otp',200,dict(second,otpCode=otp(OTP,int(time.time()))))
+    def seed_code(email,expires='2100-01-01',purpose='LOGIN'):
+        digest=hmac.new(SECRET.encode(),b'859271',hashlib.sha256).hexdigest()
+        mutate(f"""INSERT INTO email_verification_code(email,purpose,code_hash,expires_at,last_sent_at)
+            VALUES ('{email}','{purpose}','{digest}','{expires}','2024-01-01')
+            ON CONFLICT(email,purpose) DO UPDATE SET code_hash=excluded.code_hash,expires_at=excluded.expires_at""")
+    def code_login(email='a@example.com',**options):
+        return dict(dict(email=email,emailCode='859271',web=True),**options)
+    compare('email-missing',400,code_login(''))
+    compare('email-invalid',401,code_login('broken'))
+    compare('email-conflict',400,code_login(password=PASSWORD))
+    compare('email-absent-code',401,code_login())
+    seed_code('a@example.com',purpose='PASSWORD_RESET')
+    compare('email-purpose-isolation',401,code_login())
+    seed_code('a@example.com','2001-01-01')
+    compare('email-expired',401,code_login())
+    seed_code('a@example.com')
+    compare('email-wrong-keeps-row',401,code_login(emailCode='wrong-fixture'))
+    compare('email-disabled-after-verification',400,code_login())
+    mutate("""UPDATE setting SET value='{"allowEmailCodeSignin":true}' WHERE name='WORKSPACE_PROFILE'""")
+    seed_code('denied@example.com')
+    compare('email-disabled-onboarding',400,code_login('denied@example.com'))
+    for u in urls:
+        assert 'denied@example.com' not in snapshot(u)['users']
+        assert 'users/denied@example.com' not in json.dumps(snapshot(u)['iam'])
+    seed_code('a@example.com')
+    compare('email-no-smtp',400,code_login())
+    mutate("""INSERT INTO setting(workspace,name,value) VALUES ('ws-a','EMAIL','{}')""")
+    seed_code('a@example.com')
+    compare('email-existing',200,code_login(' A@example.com '))
+    compare('email-replay',401,code_login())
+    seed_code('deleted@example.com')
+    compare('email-deleted',401,code_login('deleted@example.com'))
+    mutate('ALTER TABLE email_verification_code RENAME TO unavailable_codes')
+    try:
+        # The snapshot query also requires the table. Call directly for this fault.
+        request=code_login()
+        offline=[call(port,request,''),probe.call(dict(request=request))]
+        assert offline[0]==offline[1] and offline[0]['status']==500,offline
+        records.append(dict(name='email-read-fault',request=request,go=offline[0],rust=offline[1]))
+    finally:
+        mutate('ALTER TABLE unavailable_codes RENAME TO email_verification_code')
+    seed_code('fresh@example.com')
+    compare('email-onboarding',200,code_login('fresh@example.com'))
+    hashes=[sql(u,"SELECT password_hash FROM principal WHERE email='fresh@example.com'") for u in urls]
+    assert hashes[0]!=hashes[1] and all(len(h)==60 and h.startswith('$2a$10$') for h in hashes)
+    mutate("""UPDATE policy SET payload=jsonb_set(payload,'{bindings,0,members}',(payload->'bindings'->0->'members') || '["users/invited@example.com"]'::jsonb) WHERE type='IAM' AND workspace='ws-a'""")
+    seed_code('invited@example.com')
+    compare('email-invited-admin',200,code_login('invited@example.com'))
+    for u in urls:
+        assert 'users/invited@example.com' in snapshot(u)['iam']['ws-a']['bindings'][0]['members']
+    seed_code('robot@service.bytebase.com')
+    compare('email-reserved',400,code_login('robot@service.bytebase.com'))
+    mutate("""CREATE FUNCTION reject_new() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic principal failure'; END $$;
+      CREATE TRIGGER fail_new BEFORE INSERT ON principal FOR EACH ROW EXECUTE FUNCTION reject_new()""")
+    seed_code('retry@example.com')
+    compare('provision-before-principal-failure',500,code_login('retry@example.com'))
+    for u in urls:
+        assert 'users/retry@example.com' in json.dumps(snapshot(u)['iam'])
+        assert 'retry@example.com' not in snapshot(u)['users']
+    mutate('DROP TRIGGER fail_new ON principal')
+    seed_code('retry@example.com')
+    compare('email-retry',200,code_login('retry@example.com'))
+    seed_code('locked@example.com')
+    for i in range(5):
+        compare('email-lockout-'+str(i),401,code_login('locked@example.com',emailCode='wrong-fixture'))
+    compare('email-locked-correct',429,code_login('locked@example.com'))
     mutate("""CREATE FUNCTION reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'synthetic audit failure'; END $$;
       CREATE TRIGGER fail_audit BEFORE INSERT ON audit_log FOR EACH ROW EXECUTE FUNCTION reject_audit()""")
     compare('audit-error-is-nonfatal',200,valid)

@@ -161,7 +161,7 @@
       "contracts": [
         "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
         "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
-        "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration",
+        "Password credential stage now uses real account/bcrypt/atomic lockout; Login core now integrates workspace/restriction/MFA/finalization and anonymous audit. Public Login and external providers remain incomplete",
         "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete",
         "Real Login workspace selection validates preferred/last/conditional membership or SA ownership; no-member provisioning now joins a singleton or creates an admin workspace; public Login remains incomplete"
       ],
@@ -2918,18 +2918,27 @@
         "backend/api/v1/auth_service.go",
         "backend/api/v1/audit.go",
         "backend/api/v1/audit_redact.go",
-        "backend/store/workspace.go"
+        "backend/store/workspace.go",
+        "backend/api/v1/auth_service_email_code.go",
+        "backend/store/email_verification_code.go",
+        "backend/store/principal.go"
       ],
       "source_symbols": [
         "Login",
         "resolveAuthenticationWorkspaceID",
         "buildAuditRows",
-        "marshalAuditPayload"
+        "marshalAuditPayload",
+        "authenticateEmailCodeLogin",
+        "verifyEmailCode",
+        "hashEmailCode",
+        "DeleteEmailVerificationCodeIfMatch",
+        "Store.CreateUser"
       ],
       "contracts": [
         "Validate explicit workspace before authentication, preserving a separate singleton audit fallback. Authenticate password or MFA, resolve and provision, enforce policy, finalize and audit.",
         "Audit only the known workspace, normalize resource identity, redact credentials and user metadata, preserve optional challenge field presence and tolerate audit storage errors.",
-        "Anonymous handler context tested. Missing external authentication branches, transport, full validation, authenticated callers and audit streaming remain open."
+        "Anonymous handler context tested. Missing external authentication branches, transport, full validation, authenticated callers and audit streaming remain open.",
+        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP and external providers remain open."
       ],
       "dependencies": [
         "auth-login-workspace-provision",
@@ -2939,7 +2948,9 @@
       "rust_paths": [
         "src/auth/login.rs",
         "src/auth/service.rs",
-        "src/store/workspace_membership.rs"
+        "src/store/workspace_membership.rs",
+        "src/auth/email_login.rs",
+        "src/auth/password_credentials.rs"
       ],
       "checks": [
         "benchmarks/verify_login.py",

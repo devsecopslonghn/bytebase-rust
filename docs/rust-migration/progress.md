@@ -742,3 +742,18 @@ Next authenticateEmailCodeLogin must preserve the source ordering around
 verification, workspace admission, provisioning and creation. Also pending
 external identity providers, public Connect transport, validation, authenticated
 context, audit streaming and the wider backend matrix. No React changes.
+
+### Email code Login after e2ae016
+
+Pushed e2ae016 (handler integration). Run 48939220326 reached release build.
+Expanded the full-Go-app versus Rust handler comparison to 54 cases. All passed
+with the email code branch and onboarding. Verified credential regression (123),
+policy (111), provisioning (24), fmt/clippy/371 workspace tests/release. See
+benchmarks/results/m2-login-email-* and decisions.md for source limitations.
+The reference and probe use only synthetic data. Email sending is still pending.
+Next read backend/store/idp.go, backend/api/v1/auth_service_idp.go and
+backend/plugin/idp/oidc/oidc.go. Extend pinned metadata descriptors for IDP.
+Global provider lookup differs from scoped listing. Browser-facing provider
+config must expose only the allowed fields. Continue handling public Login,
+GetAuthenticationInfo, credential validation, external providers and audit.
+The rest of the backend matrix and frontend interoperability remain open.
