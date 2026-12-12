@@ -829,3 +829,12 @@ before pagination. A current approver filter matches the next flow
 role against the requested account's workspace and project bindings.
 Rank takes precedence over requested sorting for full-text searches.
 Issue ID and project ID break ties across project counters.
+
+### Issue metadata writes
+
+UpdateIssue checks the mask and original draft state, then locks the
+workspace-scoped issue and verifies the state again. Compare changes
+against that locked row. Canonicalize labels, skip no-op writes and
+update the search vector when title or description changes. Activity
+events for title, description and labels are inserted as a single batch
+after commit, offset by microseconds to preserve their order.

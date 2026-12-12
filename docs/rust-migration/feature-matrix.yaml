@@ -674,6 +674,7 @@
     {
       "id": "api-issue",
       "source_paths": [
+        "backend/component/review/metadata.go",
         "backend/store/issue.go",
         "proto/store/store/issue.proto",
         "proto/store/store/approval.proto",
@@ -712,6 +713,7 @@
         "RunReview"
       ],
       "contracts": [
+        "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Approval resets and submission pending.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
@@ -725,6 +727,7 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/auth/issues/update.rs",
         "src/auth/issues/list.rs",
         "src/store/issue_filter.rs",
         "src/auth/permissions.rs",
@@ -739,6 +742,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_issue_edit.py",
+        "benchmarks/connect-web-client/issue-edit.mjs",
+        "benchmarks/results/issue-edit-cases.json",
         "benchmarks/verify_issue_list.py",
         "benchmarks/connect-web-client/issue-list.mjs",
         "benchmarks/results/issue-list-cases.json",

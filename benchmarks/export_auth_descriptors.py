@@ -173,6 +173,7 @@ func main() {
             message(&v1.ListIssuesResponse{}),
             message(&v1.SearchIssuesRequest{}),
             message(&v1.SearchIssuesResponse{}),
+            message(&v1.UpdateIssueRequest{}),
             message(&v1.GetIssueRequest{}),
             message(&v1.Issue{}),
             message(&v1.RoleGrant{}),

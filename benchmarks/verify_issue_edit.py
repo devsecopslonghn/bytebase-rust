@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Compare issue metadata edits, ordered activity and audit."""
+import argparse
+import json
+import subprocess
+import tempfile
+from pathlib import Path
+from verify_login import PIN,call,jwt,servers,sql
+from verify_logout import auth_descriptor
+from verify_roles import rest_call
+from verify_org_read import OWNER,USER
+from verify_org_read import seed
+from verify_project_create import snapshot
+
+
+def verify(urls,ports):
+    seed(urls)
+    for url in urls:
+        sql(url,"""INSERT INTO plan(project,id,creator,name,description,config)
+           VALUES ('alpha',1,'a@example.com','test','','{"specs":[{"id":"spec","changeDatabaseConfig":{}}]}');
+           INSERT INTO issue(project,id,creator,name,status,type,plan_id)
+           SELECT 'alpha',id,'a@example.com','Initial','OPEN','DATABASE_CHANGE',CASE WHEN id=3 THEN 1 END
+           FROM generate_series(1,3) id;""")
+    records=[]
+
+    def check(label,i=1,*,subject=OWNER,rest=False,mask='title',title='  Updated title ',**fields):
+        name=f'projects/alpha/issues/{i}'
+        headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+        body=dict(name=name,title=title,**fields)
+        req=dict(issue=body)
+        if mask is not None:req['updateMask']=mask
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,"""DELETE FROM audit_log; DELETE FROM issue_comment;
+            UPDATE issue SET name='Initial',description='before',created_at='2025-01-01T00:00:00Z',
+            updated_at='2025-01-01T00:00:00Z',ts_vector=NULL,
+            payload=jsonb_build_object('labels',jsonb_build_array('old'),'draft',id=2,'riskLevel','LOW')""")
+            path='/v1/'+name+('?updateMask='+mask if mask else '')
+            reply=rest_call(port,'PATCH',path,body,headers) if rest else call(port,req,'','/bytebase.v1.IssueService/UpdateIssue',headers)
+            audit=snapshot(url)['audit']
+            rows=json.loads(sql(url,"""SELECT json_agg(json_build_array(name,description,payload,created_at=updated_at,ts_vector::text) ORDER BY id) FROM issue"""))
+            events=json.loads(sql(url,"""SELECT COALESCE(json_agg(json_build_array(project,issue_id,creator,payload,created_at=updated_at) ORDER BY created_at,resource_id),'[]') FROM issue_comment"""))
+            if reply['status']==200:
+                result=reply['body']
+                for entry in audit or []:
+                    assert entry['response']==result
+                for r in [result]+[e['response'] for e in audit or []]:
+                    if r.get('updateTime')!=r.get('createTime'):
+                        r['updateTime']='<updated>'
+            else:
+                assert not events and all(r[3] for r in rows)
+            answers.append(dict(reply=reply,audit=audit,rows=rows,events=events))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name=label,**answers[0]))
+        return answers[0]['reply']['status']
+
+    assert check('title')==200
+    check('REST',rest=True)
+    check('unchanged',title=' Initial ')
+    check('description',mask='description',description='new body')
+    check('clear description',mask='description')
+    check('labels',mask='labels',labels=[' zz ','aa','zz','  '])
+    check('same labels',mask='labels',labels=[' old','old'])
+    check('clear labels',mask='labels')
+    assert check('batch',mask='labels,description,title',labels=['tag'],description='new')==200
+    check('duplicate',mask='title,title')
+    check('draft title',2)
+    check('draft description',2,mask='description')
+    check('draft labels',2,mask='labels',labels=['new'])
+    check('still draft',2,mask='draft',draft=True)
+    check('revert',mask='draft',draft=True)
+    check('plan title',3)
+    check('invalid mask',mask='title,status')
+    check('missing mask',mask=None)
+    check('empty mask',mask='')
+    check('empty title',title='  ')
+    check('long title',title='a'*201)
+    check('missing issue',99)
+    check('bad id','bad')
+    check('project member',subject=USER)
+    check('anonymous',subject=None)
+    return records
+
+
+def contention(url,port):
+    from concurrent.futures import ThreadPoolExecutor
+    from verify_sessions import pg_tool
+    from verify_refresh import blocked
+    condition=" WHERE project='alpha' AND id=1"
+    with ThreadPoolExecutor(1) as pool, subprocess.Popen(
+        [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+        stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
+    ) as writer:
+        try:
+            writer.stdin.write("""BEGIN; UPDATE issue SET payload=payload||'{"draft":true}'"""+condition+"; SELECT pg_backend_pid();\n")
+            writer.stdin.flush()
+            pid=int(writer.stdout.readline())
+            req=dict(issue=dict(name='projects/alpha/issues/1',title='stale'),updateMask='title')
+            future=pool.submit(call,port,req,'','/bytebase.v1.IssueService/UpdateIssue',{'Authorization':'Bearer '+jwt(OWNER)})
+            blocked(url,pid)
+            writer.stdin.write("COMMIT;\n")
+            writer.stdin.flush()
+            answer=future.result(timeout=10)
+            assert answer['body']['code']=='aborted',answer
+            assert sql(url,"SELECT name FROM issue"+condition)=='Initial'
+            assert sql(url,'SELECT count(*) FROM issue_comment')=='0'
+            return answer['body']
+        finally:
+            writer.stdin.close()
+            writer.wait(timeout=5)
+            sql(url,"""UPDATE issue SET payload=payload||'{"draft":false}'"""+condition)
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--source',required=True,type=Path)
+    parser.add_argument('--go',default='go')
+    parser.add_argument('--go-binary',type=Path)
+    parser.add_argument('--binary',type=Path,default=Path('target/release/bytebase-rust'))
+    args=parser.parse_args()
+    source=args.source.resolve()
+    assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
+    subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-issue-edit-') as tmp:
+        root=Path(tmp)
+        go=args.go_binary or root/'go'
+        if not args.go_binary:
+            subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
+        with servers(root,go,args.binary.resolve(),prefix='issue-edit') as (urls,port,rust):
+            records=verify(urls,[port,rust])
+            races=[contention(url,p) for url,p in zip(urls,[port,rust])]
+            assert races[0]==races[1],races
+            desc = auth_descriptor(source, args.go, root)
+            web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-edit.mjs',
+                f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
+
+
+    summary=dict(contention=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    Path('benchmarks/results/issue-edit-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
+    print(summary)
+
+
+if __name__ == '__main__':
+    main()

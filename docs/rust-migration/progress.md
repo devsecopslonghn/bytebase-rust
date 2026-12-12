@@ -1497,3 +1497,9 @@ resolution and metadata edits. Other issue transitions remain open.
 ListIssues and SearchIssues passed 60 comparisons and eight web calls
 on release. Complex text segmentation remains open. Continue metadata
 edits, draft allocation and the SQL review lifecycle.
+
+### Issue metadata updates
+
+UpdateIssue passed 25 comparisons, four web calls and a draft conflict
+check. Submission and approval resets remain pending. Continue with
+draft creation and plan reads.

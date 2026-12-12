@@ -105,6 +105,8 @@ const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status
  i.payload::text,i.plan_id FROM issue i JOIN project p ON p.resource_id=i.project
 ";
 mod list;
+mod update;
+pub(super) const UPDATE: &str = "/bytebase.v1.IssueService/UpdateIssue";
 pub(super) const LIST: &str = "/bytebase.v1.IssueService/ListIssues";
 pub(super) const SEARCH: &str = "/bytebase.v1.IssueService/SearchIssues";
 

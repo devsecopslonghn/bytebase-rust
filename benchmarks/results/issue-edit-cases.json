@@ -1,0 +1,2401 @@
+{
+  "summary": {
+    "contention": [
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      },
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      }
+    ],
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 25,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Updated title",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Updated title",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Updated title",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'before':3 'title':2 'updated':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Updated title",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Updated title",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Updated title",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'before':3 'title':2 'updated':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "unchanged",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-01T00:00:00Z",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": " Initial "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "2025-01-01T00:00:00Z",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "description",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "new body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title ",
+              "description": "new body"
+            },
+            "updateMask": "description"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "new body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "new body",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'body':3 'initial':1 'new':2"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toDescription": "new body",
+              "fromDescription": "before"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "clear description",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "description"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'initial':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toDescription": "",
+              "fromDescription": "before"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "aa",
+            "zz"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title ",
+              "labels": [
+                " zz ",
+                "aa",
+                "zz",
+                "  "
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "aa",
+              "zz"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "aa",
+              "zz"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "aa",
+                "zz"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "same labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-01T00:00:00Z",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title ",
+              "labels": [
+                " old",
+                "old"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "2025-01-01T00:00:00Z",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "clear labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": null,
+            "riskLevel": "LOW"
+          },
+          false,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Updated title",
+          "description": "new",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "tag"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title ",
+              "description": "new",
+              "labels": [
+                "tag"
+              ]
+            },
+            "updateMask": "labels,description,title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Updated title",
+            "description": "new",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "tag"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Updated title",
+          "new",
+          {
+            "draft": false,
+            "labels": [
+              "tag"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'new':3 'title':2 'updated':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ],
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toDescription": "new",
+              "fromDescription": "before"
+            }
+          },
+          true
+        ],
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "tag"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "duplicate",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Updated title",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "title,title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Updated title",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Updated title",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'before':3 'title':2 'updated':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "draft title",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issue projects/alpha/issues/2 metadata must be updated through its Plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issue projects/alpha/issues/2 metadata must be updated through its Plan"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/2",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/2",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "draft description",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issue projects/alpha/issues/2 metadata must be updated through its Plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issue projects/alpha/issues/2 metadata must be updated through its Plan"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/2",
+              "title": "  Updated title "
+            },
+            "updateMask": "description"
+          },
+          "resource": "projects/alpha/issues/2",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "draft labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "new"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/2",
+              "title": "  Updated title ",
+              "labels": [
+                "new"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/2",
+          "response": {
+            "name": "projects/alpha/issues/2",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "new"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "new"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          2,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "new"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "still draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-01T00:00:00Z",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/2",
+              "title": "  Updated title ",
+              "draft": true
+            },
+            "updateMask": "draft"
+          },
+          "resource": "projects/alpha/issues/2",
+          "response": {
+            "name": "projects/alpha/issues/2",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "2025-01-01T00:00:00Z",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "revert",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "a submitted issue cannot be changed back to draft"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "a submitted issue cannot be changed back to draft"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title ",
+              "draft": true
+            },
+            "updateMask": "draft"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "plan title",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/3",
+          "title": "Updated title",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/1",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/3",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/3",
+          "response": {
+            "name": "projects/alpha/issues/3",
+            "title": "Updated title",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/1",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Updated title",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'before':3 'title':2 'updated':1"
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          3,
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "invalid mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported update_mask \"status\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported update_mask \"status\""
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "title,status"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "missing mask",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "update_mask must be set"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            }
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "empty mask",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Initial",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-01T00:00:00Z",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": ""
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Initial",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "2025-01-01T00:00:00Z",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "empty title",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "title cannot be empty"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "title cannot be empty"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "long title",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: issue.title: must be at most 200 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmsSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqGgoLCAESBWlzc3VlGAsKCwgCEgV0aXRsZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 1,
+                          "fieldName": "issue",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "title",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 200 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "missing issue",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 99 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "issue 99 not found in project alpha"
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/99",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/99",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "bad id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid issue ID \"bad\""
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/bad",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/bad",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    },
+    {
+      "name": "project member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Updated title",
+          "description": "before",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/1",
+              "title": "  Updated title "
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Updated title",
+            "description": "before",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "Updated title",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          false,
+          "'before':3 'title':2 'updated':1"
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": [
+        [
+          "alpha",
+          1,
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toTitle": "Updated title",
+              "fromTitle": "Initial"
+            }
+          },
+          true
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "rows": [
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": true,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ],
+        [
+          "Initial",
+          "before",
+          {
+            "draft": false,
+            "labels": [
+              "old"
+            ],
+            "riskLevel": "LOW"
+          },
+          true,
+          null
+        ]
+      ],
+      "events": []
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateIssue"
+    }
+  ]
+}

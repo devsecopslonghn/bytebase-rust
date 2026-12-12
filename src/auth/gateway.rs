@@ -4102,6 +4102,43 @@ async fn comment_action(
                 .await,
         );
     }
+    if parts.method == Method::PATCH && !action.contains(':') {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut issue: super::wire::bytebase::v1::Issue =
+            match gateway_json::typed_body("bytebase.v1.Issue", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        issue.name = format!("projects/{project}/issues/{action}");
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.Issue",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .update_issue(
+                    ctx,
+                    super::wire::bytebase::v1::UpdateIssueRequest {
+                        issue: issue.into(),
+                        allow_missing,
+                        update_mask: buffa_types::google::protobuf::FieldMask {
+                            paths,
+                            ..Default::default()
+                        }
+                        .into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     let Some(issue) = action.strip_suffix(":comment") else {
         return StatusCode::NOT_FOUND.into_response();
     };

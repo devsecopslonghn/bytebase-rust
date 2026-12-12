@@ -21,6 +21,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - DatabaseGroupService ListDatabaseGroups, GetDatabaseGroup, CreateDatabaseGroup, UpdateDatabaseGroup and DeleteDatabaseGroup.
 - InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance. CreateInstance, UpdateInstance, BatchUpdateInstances, AddDataSource, UpdateDataSource and RemoveDataSource support stored metadata and basic password data sources for PostgreSQL and MySQL. ListInstanceDatabase and CreateInstance validation support PostgreSQL password connections with verified TLS and plaintext on literal loopback IPs. Inline certificates support full configuration and masked rotation. Initial sync remains pending.
 - IssueService GetIssue with approval status, role grants and plan references.
+- IssueService UpdateIssue for title, description and labels, excluding draft submission and approval resets.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.
 - IssueService CreateIssueComment for plain comments, threads, replies and SQL statement anchors.

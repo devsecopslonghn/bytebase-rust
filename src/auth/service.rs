@@ -393,7 +393,7 @@ impl AuthService {
             RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest, SearchDatabasesResponse,
             SearchIssuesRequest, SearchIssuesResponse, UndeleteInstanceRequest,
             UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest,
+            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -448,6 +448,7 @@ impl AuthService {
         let get_database = self.clone();
         let get_comment = self.clone();
         let get_issue = self.clone();
+        let update_issue = self.clone();
         let list_issues = self.clone();
         let search_issues = self.clone();
         let create_comment = self.clone();
@@ -1278,6 +1279,14 @@ impl AuthService {
                     async move { service.search_issues(ctx, req).await }
                 }),
             )
+            .route::<_, UpdateIssueRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "UpdateIssue",
+                handler_fn(move |ctx, req| {
+                    let service = update_issue.clone();
+                    async move { service.update_issue(ctx, req).await }
+                }),
+            )
             .route::<_, GetIssueRequest, Issue>(
                 "bytebase.v1.IssueService",
                 "GetIssue",
@@ -2009,6 +2018,7 @@ impl AuthService {
             .route_service(super::issue_comments::CREATE, service.clone())
             .route_service(super::issues::LIST, service.clone())
             .route_service(super::issues::SEARCH, service.clone())
+            .route_service(super::issues::UPDATE, service.clone())
             .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())

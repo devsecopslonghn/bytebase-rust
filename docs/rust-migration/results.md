@@ -2079,3 +2079,12 @@ diagnostics. All five matched on rerun. Other issue suites passed 137
 regression cases and 24 web calls. See issue-list-cases.json and
 m2-issue-list logs for descriptor checks, formatting, strict Clippy,
 404 tests passed, five ignored and release compilation.
+
+### Issue metadata updates
+
+Release Go/Rust comparison passed 25 cases and four web calls. Changed
+update timestamps were normalized. A separate concurrent draft change
+aborted both writes without a title or activity change. Regression suites
+passed 197 cases and 32 web calls. See issue-edit-cases.json and
+m2-issue-edit logs for descriptors, formatting, strict Clippy, 405 tests
+passed, five ignored and the release build.

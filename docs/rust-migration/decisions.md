@@ -1199,3 +1199,11 @@ Use bound PostgreSQL prefix terms and an escaped title substring.
 The local tokenizer splits on non-alphanumeric characters. Go uses
 a separate segmenter. Complex multilingual terms and punctuation
 combinations need further comparison before claiming search parity.
+
+### Review workflow boundaries
+
+An edit that needs submission or approval reevaluation must wait for the
+workflow implementation. Reject it before changing any fields. Preserve
+Go's separate best-effort activity write after a successful transaction.
+The search vector uses PostgreSQL simple text processing and needs
+broader comparison with the Go segmenter on multilingual SQL projects.
