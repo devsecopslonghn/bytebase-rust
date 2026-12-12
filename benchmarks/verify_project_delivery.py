@@ -40,13 +40,17 @@ def binaries(root,source):
     go=root/'go'
     subprocess.run(['go','build','-p=4','-overlay',overlay,'-ldflags=-w -s','-o',go,
                     './backend/bin/server/main.go'],cwd=source,check=True)
+    return go,test_server(root)
+
+
+def test_server(root):
     output=subprocess.check_output(['cargo','test','--locked','--lib','--no-run','--message-format=json'],
                                    cwd=HERE.parent,text=True)
     binary=next(msg['executable'] for msg in map(json.loads,output.splitlines()) if msg.get('executable'))
     rust=root/'test-server'
-    rust.write_text('#!/bin/sh\nexec '+shlex.quote(binary)+' --ignored --exact auth::projects::webhook::delivery::loopback_server\n')
+    rust.write_text('#!/bin/sh\nexec '+shlex.quote(binary)+' --ignored --exact auth::service::loopback_server\n')
     rust.chmod(0o700)
-    return go,rust
+    return rust
 
 
 def verify(sink,urls,ports):

@@ -243,3 +243,9 @@ Workspace IAM reads use the same policy projection as project reads after
 workspace authorization. UpdateWorkspace merges the selected fields into
 the active row, preserves other settings and reloads it before auditing.
 The custom logo field requires the enterprise feature.
+
+Workspace token rotation authorizes the named workspace, parses the exact
+resource again and checks FEATURE_DIRECTORY_SYNC before creating a UUIDv4.
+Only its SHA-256 digest enters the store. PostgreSQL locks WORKSPACE_PROFILE
+through decode, replacement and commit. The RPC constructs its response
+after the audit writer serializes the redacted outcome.

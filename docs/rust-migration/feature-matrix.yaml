@@ -1089,6 +1089,8 @@
       "id": "api-workspace",
       "source_paths": [
         "proto/v1/v1/workspace_service.proto",
+        "backend/common/directory_sync.go",
+        "backend/store/setting.go",
         "backend/api/v1/workspace_service.go",
         "backend/store/workspace.go",
         "backend/store/policy.go"
@@ -1108,7 +1110,8 @@
         "GetWorkspace exposes login branding for the default workspace. SaaS named reads require membership. ListWorkspaces returns active memberships in creation order.",
         "GetIamPolicy requires bb.workspaces.getIamPolicy and returns the authenticated workspace policy with an etag.",
         "UpdateWorkspace requires bb.workspaces.update. Patch title or licensed logo in the authenticated workspace and audit the outcome.",
-        "Deletion, leave, IAM replacement and directory token rotation require additional acceptance coverage."
+        "RotateDirectorySyncToken requires workspace permission, an exact name and FEATURE_DIRECTORY_SYNC. Lock WORKSPACE_PROFILE, replace the SHA-256 digest, redact audit and return a UUID once.",
+        "Deletion, leave and IAM replacement require additional acceptance coverage."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1117,6 +1120,8 @@
       ],
       "rust_paths": [
         "src/auth/workspace.rs",
+        "src/auth/workspace/rotate.rs",
+        "src/store/directory_sync.rs",
         "src/auth/projects/iam.rs",
         "src/store/workspaces.rs",
         "src/store/workspace_membership.rs",
@@ -1124,6 +1129,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_workspace_rotate.py",
+        "benchmarks/connect-web-client/workspace-rotate.mjs",
+        "benchmarks/results/workspace-rotate-cases.json",
         "benchmarks/verify_workspace_read.py",
         "benchmarks/connect-web-client/workspace-read.mjs",
         "benchmarks/results/workspace-read-cases.json"

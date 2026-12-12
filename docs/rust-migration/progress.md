@@ -1005,3 +1005,11 @@ GetIamPolicy and UpdateWorkspace cover four of eight WorkspaceService RPCs.
 Continue with directory sync token rotation, workspace IAM replacement,
 leave and deletion. Paid custom logo writes and real provider integrations
 remain unverified.
+
+### Workspace directory sync
+
+Workspace reads and title updates landed in 80370ac. RotateDirectorySyncToken
+brings WorkspaceService to five of eight routed methods. The paired suite
+passed 20 comparisons and four browser calls, including a licensed logo
+update. Live SCIM middleware and production licensing remain outside these
+fixtures. Next work covers workspace IAM replacement, leave and deletion.

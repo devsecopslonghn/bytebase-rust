@@ -1195,3 +1195,20 @@ with warnings denied, descriptor regeneration, 388 workspace tests
 workspace selections, 47 workspace membership comparisons, 100 workspace
 switch cases, 12 project IAM reads and 50 webhook cases with 80 additional
 browser calls. CI run 48956367286 passed on cd50605.
+
+### Workspace directory sync token rotation
+
+The paired PostgreSQL fixture passed 20 cases and four Connect-Web calls
+(JSON and binary across both servers). Eleven cases ran against the ordinary
+release servers. The test-key servers exercised paid logo writes, permission
+denials, exact name checks, REST path precedence, token replacement,
+contention, trigger rollback and missing settings. Both rotations waited
+on an uncommitted edit. Both returned distinct UUIDv4 values, one digest
+survived, the edit survived and the other workspace stayed unchanged.
+Successful rotation audits contained an empty response object.
+See benchmarks/results/workspace-rotate-cases.json.
+
+The shared loopback harness also passed the webhook regression suite
+(39 cases, four browser calls and 30 deliveries per server). Formatting,
+locked Clippy with warnings denied, 388 tests (five ignored) and the release
+build are recorded in benchmarks/results/m2-workspace-rotate-*.log.

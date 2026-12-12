@@ -721,6 +721,27 @@ async fn get_workspace(
     let (parts, body) = request.into_parts();
     let method = parts.method;
     let headers = parts.headers;
+    if method == Method::POST
+        && let Some(id) = id.strip_suffix(":rotateDirectorySyncToken")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::RotateDirectorySyncTokenRequest =
+            match gateway_json::decode("bytebase.v1.RotateDirectorySyncTokenRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.name = format!("workspaces/{id}");
+        return gateway_response(
+            service
+                .rotate(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method == Method::PATCH {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
             return StatusCode::PAYLOAD_TOO_LARGE.into_response();

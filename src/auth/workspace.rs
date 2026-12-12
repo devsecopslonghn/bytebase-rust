@@ -27,19 +27,20 @@ fn public(row: Row) -> Workspace {
 }
 
 fn workspace_id(name: &str) -> Result<&str, ConnectError> {
+    parse_workspace_name(name)
+        .map_err(|e| ConnectError::invalid_argument(format!("invalid workspace name: {e}")))
+}
+fn parse_workspace_name(name: &str) -> Result<&str, String> {
     if name.split('/').count() != 2 {
-        return Err(ConnectError::invalid_argument(format!(
-            "invalid workspace name: invalid request {name:?}"
-        )));
+        return Err(format!("invalid request {name:?}"));
     }
     name.strip_prefix("workspaces/")
         .filter(|id| !id.is_empty())
-        .ok_or_else(|| {
-            ConnectError::invalid_argument(format!(
-                "invalid workspace name: invalid prefix \"workspaces/\" in request {name:?}"
-            ))
-        })
+        .ok_or_else(|| format!(r#"invalid prefix "workspaces/" in request {name:?}"#))
 }
+
+mod rotate;
+pub(super) const ROTATE: &str = "/bytebase.v1.WorkspaceService/RotateDirectorySyncToken";
 
 impl AuthService {
     pub(super) async fn get_workspace(

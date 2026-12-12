@@ -612,3 +612,12 @@ self-hosted GetWorkspace is public, including for callers outside the named
 workspace. The response exposes branding only. GetIamPolicy rejects an
 explicit workspace mismatch. A project role alone never grants a workspace
 permission in Rust.
+
+### Exercise licensed writes with disposable signing keys
+
+For the directory sync fixture, generate a fresh key pair in the Go oracle
+and use its public key in a Go build overlay and a Rust unit-test server
+bound to loopback. Both routers still verify the signature and plan.
+Production binaries use their embedded keys. Check free-plan failures
+against both release servers. Save only case labels, status and audit
+presence for this suite. The digest comparisons run in memory.

@@ -203,13 +203,15 @@ impl AuthService {
         use super::wire::bytebase::v1::{
             AddWebhookRequest, GetIamPolicyRequest, GetWorkspaceRequest, IamPolicy,
             ListWorkspacesRequest, ListWorkspacesResponse, RemoveWebhookRequest,
-            SetIamPolicyRequest, TestWebhookRequest, TestWebhookResponse, UpdateWebhookRequest,
-            UpdateWorkspaceRequest, Workspace,
+            RotateDirectorySyncTokenRequest, RotateDirectorySyncTokenResponse, SetIamPolicyRequest,
+            TestWebhookRequest, TestWebhookResponse, UpdateWebhookRequest, UpdateWorkspaceRequest,
+            Workspace,
         };
         let test_webhook = self.clone();
         let get_workspace = self.clone();
         let list_workspaces = self.clone();
         let workspace_iam = self.clone();
+        let rotate = self.clone();
         let update_workspace = self.clone();
         let add_webhook = self.clone();
         let update_webhook = self.clone();
@@ -330,6 +332,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = workspace_iam.clone();
                     async move { service.workspace_iam(ctx, req).await }
+                }),
+            )
+            .route::<_, RotateDirectorySyncTokenRequest, RotateDirectorySyncTokenResponse>(
+                "bytebase.v1.WorkspaceService",
+                "RotateDirectorySyncToken",
+                handler_fn(move |ctx, req| {
+                    let service = rotate.clone();
+                    async move { service.rotate(ctx, req).await }
                 }),
             )
             .route::<_, UpdateWorkspaceRequest, Workspace>(
@@ -523,6 +533,7 @@ impl AuthService {
             .route_service(super::workspace::GET, service.clone())
             .route_service(super::workspace::LIST, service.clone())
             .route_service(super::workspace::IAM, service.clone())
+            .route_service(super::workspace::ROTATE, service.clone())
             .route_service(super::workspace::UPDATE, service.clone())
             .route_service(super::projects::IAM_PATH, service.clone())
             .route_service(super::projects::DELETE_PATH, service.clone())
@@ -592,4 +603,49 @@ async fn compat(mut request: Request, next: Next) -> HttpResponse {
         response.headers_mut().insert("content-type", content_type);
     }
     response
+}
+
+// This harness exists only in the unit test executable. Production has no
+// configurable endpoint override.
+#[cfg(test)]
+#[tokio::test]
+#[ignore = "started by loopback integration fixtures"]
+async fn loopback_server() {
+    let addr = std::env::var("BYTEBASE_LISTEN")
+        .unwrap()
+        .parse::<std::net::SocketAddr>()
+        .unwrap();
+    assert!(addr.ip().is_loopback());
+    let config = std::env::var("BYTEBASE_METADATA_URL")
+        .unwrap()
+        .parse::<tokio_postgres::Config>()
+        .unwrap();
+    let pool = deadpool_postgres::Pool::builder(deadpool_postgres::Manager::new(
+        config,
+        tokio_postgres::NoTls,
+    ))
+    .max_size(4)
+    .build()
+    .unwrap();
+    let mut auth = AuthService::load(
+        pool,
+        false,
+        crate::auth::session_policy::LicenseMode::Development,
+    )
+    .await
+    .unwrap();
+    if let Ok(key) = std::env::var("BB_TEST_PUBLIC_KEY") {
+        auth.license = super::session_policy::LicenseVerifier::from_public_key_pem(
+            &std::fs::read_to_string(key).unwrap(),
+        )
+        .unwrap();
+    }
+    let app = crate::router_with_auth(crate::Config { saas: false }, auth);
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .unwrap();
 }
