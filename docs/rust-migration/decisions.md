@@ -1037,3 +1037,13 @@ different query strings. DingTalk validation sends a test message as
 in the source. Only loopback fixtures received messages during tests.
 Provider caches, retry behavior, unusual failures and real integrations
 are outside this evidence. Rust bounds network waits and response bodies.
+
+Exercise AI adapters against a synthetic HTTP receiver that records the
+provider request without credentials. Verify both possible wire orders
+for the two ErrorInfo metadata map entries and validate generated Gemini
+UUIDs before comparison. Disable redirects to avoid forwarding configured
+provider credentials. The Rust client bounds calls at 120 seconds and
+responses and expanded Claude tool metadata at 16 MiB. The pinned Go
+client has different redirect and size behavior. Malformed provider
+responses, transport diagnostic strings, large payloads, exact opaque
+metadata formatting and live provider compatibility remain unverified.

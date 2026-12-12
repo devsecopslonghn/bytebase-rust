@@ -10,6 +10,7 @@ from verify_http import PIN
 PROGRAM = r'''package main
 import (
     "os"
+    "google.golang.org/genproto/googleapis/rpc/errdetails"
     validate "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
     "google.golang.org/protobuf/types/known/timestamppb"
     "google.golang.org/protobuf/reflect/protoreflect"
@@ -134,6 +135,12 @@ func main() {
             message(&v1.ExportVCSProviderUsersResponse{}),
             message(&v1.ListSettingsRequest{}),
             message(&v1.ListSettingsResponse{}),
+            message(&v1.AIChatMessage{}),
+            message(&v1.AIChatToolDefinition{}),
+            message(&v1.AIChatToolCall{}),
+            message(&v1.AIChatRequest{}),
+            message(&v1.AIChatUsage{}),
+            message(&v1.AIChatResponse{}),
             message(&v1.GetSettingRequest{}),
             message(&v1.UpdateSettingRequest{}),
             message(&v1.TestEmailSettingRequest{}),message(&v1.TestEmailSettingResponse{}),
@@ -179,7 +186,7 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseChangeMode(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.AIChatMessageRole(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseChangeMode(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
     }
     set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.
@@ -197,6 +204,7 @@ func main() {
     visit(expr)
     visit(syntax)
     visit(statusFile)
+    visit((&errdetails.ErrorInfo{}).ProtoReflect().Descriptor().ParentFile())
     visit((&validate.Violations{}).ProtoReflect().Descriptor().ParentFile())
     if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
     data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)

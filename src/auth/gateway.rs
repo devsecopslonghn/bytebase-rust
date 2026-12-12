@@ -22,6 +22,7 @@ pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route("/v1/workspaces/{workspace}/settings/EMAIL:test",any(test_email_setting))
         .route("/v1/settings",any(list_settings))
+        .route("/v1/ai/chat",any(ai_chat))
         .route("/v1/settings/{setting}",any(get_setting))
         .route("/v1/subscription",any(subscription))
         .route("/v1/subscription/license",any(subscription))
@@ -3533,4 +3534,20 @@ async fn test_email_setting(
         };
     req.parent = format!("workspaces/{workspace}");
     gateway_response(service.test_email_setting(ctx, req).await)
+}
+async fn ai_chat(State(service): State<AuthService>, request: Request) -> Response {
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let req: super::wire::bytebase::v1::AIChatRequest =
+        match gateway_json::typed_body("bytebase.v1.AIChatRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    gateway_response(service.ai_chat(ctx, req).await)
 }

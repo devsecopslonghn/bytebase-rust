@@ -1862,3 +1862,14 @@ No live provider was contacted. The m2-im-write logs cover formatting,
 strict Clippy, 391 tests passed, five ignored and the optimized build.
 Regression suites passed 47 setting writes and 68 profile writes
 with eight web calls.
+
+### AI chat
+
+The release suite compared 44 cases and four Connect-Web calls using
+local OpenAI Chat Completions and Responses, Azure OpenAI, Claude and
+Gemini fixtures. It checked outbound payloads, tool calls and typed
+retry details. See ai-chat-cases.json and the m2-ai-chat logs for
+descriptor reproduction, formatting, strict Clippy, 393 tests passed
+with five ignored and the optimized build. Regressions passed 37
+settings reads, 47 writes and 79 Login cases plus 31 Login REST cases
+and 40 web calls. Live model behavior was outside this test.

@@ -123,25 +123,42 @@
       "id": "api-ai",
       "source_paths": [
         "proto/v1/v1/ai_service.proto",
-        "backend/api/v1/ai_service.go"
+        "backend/plugin/ai/ai.go",
+        "backend/plugin/ai/openai.go",
+        "backend/plugin/ai/claude.go",
+        "backend/plugin/ai/gemini.go",
+        "backend/plugin/ai/stop_reason.go",
+        "backend/plugin/ai/http_error.go",
+        "backend/plugin/ai/shared.go",
+        "backend/api/v1/ai_service.go",
+        "frontend/src/modules/agent/logic/agentLoop.ts"
       ],
       "source_symbols": [
         "AIService",
         "Chat"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Chat on authenticated Connect and REST requests, provider request mapping, usage, tool metadata and retry details using local test endpoints."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/ai.rs",
+        "src/auth/ai/claude.rs",
+        "src/auth/ai/gemini.rs",
+        "src/auth/ai/responses.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_ai_chat.py",
+        "benchmarks/connect-web-client/ai-chat.mjs",
+        "benchmarks/results/ai-chat-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-audit-log",

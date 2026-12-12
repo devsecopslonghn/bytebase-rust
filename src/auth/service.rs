@@ -370,6 +370,11 @@ impl AuthService {
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
         use super::wire::bytebase::v1::{
+            AIChatRequest, AIChatResponse, GetSettingRequest, ListSettingsRequest,
+            ListSettingsResponse, Setting, TestEmailSettingRequest, TestEmailSettingResponse,
+            UpdateSettingRequest,
+        };
+        use super::wire::bytebase::v1::{
             AccessGrant, ActivateAccessGrantRequest, GetAccessGrantRequest,
             ListAccessGrantsRequest, ListAccessGrantsResponse, RevokeAccessGrantRequest,
             SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
@@ -402,10 +407,6 @@ impl AuthService {
             Subscription, UploadLicenseRequest,
         };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
-        use super::wire::bytebase::v1::{
-            GetSettingRequest, ListSettingsRequest, ListSettingsResponse, Setting,
-            TestEmailSettingRequest, TestEmailSettingResponse, UpdateSettingRequest,
-        };
         use super::wire::bytebase::v1::{ListInstanceRolesRequest, ListInstanceRolesResponse};
         let org_create_policy = self.clone();
         let org_update_policy = self.clone();
@@ -438,6 +439,7 @@ impl AuthService {
         let upload_license = self.clone();
         let get_subscription = self.clone();
         let export_vcs_users = self.clone();
+        let ai_chat = self.clone();
         let update_setting = self.clone();
         let get_setting = self.clone();
         let test_email_setting = self.clone();
@@ -1252,6 +1254,14 @@ impl AuthService {
                     async move { service.export_vcs_users(ctx, req).await }
                 }),
             )
+            .route::<_, AIChatRequest, AIChatResponse>(
+                "bytebase.v1.AIService",
+                "Chat",
+                handler_fn(move |ctx, req| {
+                    let service = ai_chat.clone();
+                    async move { service.ai_chat(ctx, req).await }
+                }),
+            )
             .route::<_, UpdateSettingRequest, Setting>(
                 "bytebase.v1.SettingService",
                 "UpdateSetting",
@@ -1746,6 +1756,7 @@ impl AuthService {
             .route_service(super::subscription::GET, service.clone())
             .route_service(super::subscription::EXPORT, service.clone())
             .route_service(super::settings::GET, service.clone())
+            .route_service(super::ai::CHAT, service.clone())
             .route_service(super::settings::update::UPDATE, service.clone())
             .route_service(super::settings::LIST, service.clone())
             .route_service(super::settings::TEST_EMAIL, service.clone())

@@ -1370,3 +1370,9 @@ CI run 49013729184 for b9279f9 was still running. All ten public setting
 types now have Rust write paths. External provider behavior, runtime
 hooks, SaaS, MCP, browser validation and broader backend parity remain
 open. Next is AIService.Chat with local provider fixtures.
+
+After e0fea65, AIService.Chat passed 44 differential cases and four
+Connect-Web calls with loopback providers. CI 49014563048 for e0fea65
+was still running at the project webhook suite. Next are GetDatabase
+and BatchGetDatabases. Live AI integrations, browser workflows, SaaS,
+MCP, workers, engines and the rest of the API remain open.

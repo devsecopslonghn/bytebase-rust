@@ -666,3 +666,10 @@ merged state. The production client uses fixed HTTPS provider hosts,
 a 15-second timeout per call, no redirects and a 1 MiB response limit.
 The Rust test binary uses a loopback port. The Go fixture overlays only
 provider endpoints and routing for the shared local HTTP server.
+
+AIService.Chat authenticates the session and reads the AI setting for
+the claimed workspace. Provider adapters map tool definitions, tool
+history and provider-specific metadata to the configured endpoint.
+OpenAI and Azure use Responses for paths ending in /responses and Chat
+Completions otherwise. The transport returns retry metadata through
+google.rpc.ErrorInfo and RetryInfo. The server never executes tools.

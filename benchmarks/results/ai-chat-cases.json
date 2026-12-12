@@ -1,0 +1,1575 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 44,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "providerRequests": []
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "AI is not enabled"
+        },
+        "cookies": []
+      },
+      "providerRequests": []
+    },
+    {
+      "name": "REST disabled",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": 9,
+          "message": "AI is not enabled"
+        },
+        "cookies": []
+      },
+      "providerRequests": []
+    },
+    {
+      "name": "anonymous enabled",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "providerRequests": []
+    },
+    {
+      "name": "user",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "Hi",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "Hi",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": null
+          }
+        ]
+      ]
+    },
+    {
+      "name": "reason stop",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "answer",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "reason length",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "answer",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TOKEN_LIMIT"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "reason content_filter",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "answer",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "reason extra",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "answer",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "OTHER"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "reason ",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "answer",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          }
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "refusal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "tools",
+      "reply": {
+        "status": 200,
+        "body": {
+          "toolCalls": [
+            {
+              "id": "t1",
+              "name": "read",
+              "arguments": "{}",
+              "metadata": "{\"openAIToolCall\":{\"id\":\"t1\",\"type\":\"function\",\"function\":{\"name\":\"read\",\"arguments\":\"{}\"}}}"
+            }
+          ],
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "function": {
+                  "name": "read",
+                  "description": "Read",
+                  "parameters": {
+                    "type": "object"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "continuation",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "ok",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "assistant",
+                "content": null,
+                "tool_calls": [
+                  {
+                    "id": "t1",
+                    "type": "function",
+                    "function": {
+                      "name": "read",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "tool",
+                "content": "done",
+                "tool_call_id": "t1"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "no choices",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "busy",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI API returned status 429: {\"error\":{\"code\":\"busy\",\"param\":\"tools\"}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "429",
+                  "retryable": "true"
+                }
+              }
+            },
+            {
+              "type": "google.rpc.RetryInfo",
+              "value": "CgcIARCA5Zp3",
+              "debug": {
+                "retryDelay": "1.250s"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "down",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI API returned status 503: {\"error\":{\"code\":\"down\",\"param\":\"tools\"}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "503",
+                  "retryable": "false"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "invalid_value",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI API returned status 400: {\"error\":{\"code\":\"invalid_value\",\"param\":\"tools\"}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "400",
+                  "retryable": "false"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "insufficient_quota",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI API returned status 429: {\"error\":{\"code\":\"insufficient_quota\",\"param\":\"tools\"}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "429",
+                  "retryable": "false"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/chat",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "responses text",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abc def",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 5,
+            "outputTokens": 3,
+            "cachedInputTokens": 1
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": "system",
+                "role": "developer"
+              },
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ],
+            "tools": [
+              {
+                "type": "function",
+                "name": "read",
+                "description": "Read",
+                "parameters": {
+                  "type": "object"
+                },
+                "strict": false
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "responses tools",
+      "reply": {
+        "status": 200,
+        "body": {
+          "toolCalls": [
+            {
+              "id": "t1",
+              "name": "read",
+              "arguments": "{}",
+              "metadata": "{\"responsesOutput\":[{\"type\":\"reasoning\",\"encrypted_content\":\"synthetic\"},{\"type\":\"function_call\",\"call_id\":\"t1\",\"name\":\"read\",\"arguments\":\"{}\"}]}"
+            }
+          ],
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "replay",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abc def",
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "type": "reasoning",
+                "encrypted_content": "synthetic"
+              },
+              {
+                "type": "function_call",
+                "call_id": "t1",
+                "name": "read",
+                "arguments": "{}"
+              },
+              {
+                "call_id": "t1",
+                "output": "done",
+                "type": "function_call_output"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "manual tool input",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abc def",
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": [
+                  {
+                    "text": "tool",
+                    "type": "output_text"
+                  }
+                ],
+                "role": "assistant",
+                "status": "completed",
+                "type": "message"
+              },
+              {
+                "arguments": "{}",
+                "call_id": "t1",
+                "name": "read",
+                "type": "function_call"
+              },
+              {
+                "call_id": "t1",
+                "output": "done",
+                "type": "function_call_output"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "responses refusal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "declined",
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "incomplete",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI Responses API returned an incomplete response: max_output_tokens"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "responses error",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "OpenAI Responses API returned error: failed"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/v1/responses",
+          {
+            "model": "local",
+            "input": [
+              {
+                "content": "hello",
+                "role": "user"
+              }
+            ],
+            "store": false,
+            "include": [
+              "reasoning.encrypted_content"
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude end_turn",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "usage": {
+            "totalTokens": 10,
+            "inputTokens": 7,
+            "outputTokens": 3,
+            "cachedInputTokens": 1
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude max_tokens",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "usage": {
+            "totalTokens": 10,
+            "inputTokens": 7,
+            "outputTokens": 3,
+            "cachedInputTokens": 1
+          },
+          "stopReason": "TOKEN_LIMIT"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude refusal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "usage": {
+            "totalTokens": 10,
+            "inputTokens": 7,
+            "outputTokens": 3,
+            "cachedInputTokens": 1
+          },
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude other",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "usage": {
+            "totalTokens": 10,
+            "inputTokens": 7,
+            "outputTokens": 3,
+            "cachedInputTokens": 1
+          },
+          "stopReason": "OTHER"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude tool",
+      "reply": {
+        "status": 200,
+        "body": {
+          "toolCalls": [
+            {
+              "id": "t1",
+              "name": "read",
+              "arguments": "{\"key\":1}",
+              "metadata": "{\"claudeContent\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"read\",\"input\":{\"key\":1}}]}"
+            }
+          ],
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "system": [
+              {
+                "type": "text",
+                "text": "system",
+                "cache_control": {
+                  "type": "ephemeral"
+                }
+              }
+            ],
+            "messages": [
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "hello",
+                    "cache_control": {
+                      "type": "ephemeral"
+                    }
+                  }
+                ]
+              }
+            ],
+            "tools": [
+              {
+                "name": "read",
+                "description": "Read",
+                "input_schema": {
+                  "type": "object"
+                }
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude results",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "tool_use",
+                    "id": "t1",
+                    "name": "read",
+                    "input": {}
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "t1",
+                    "content": "done"
+                  },
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "t1",
+                    "content": "done",
+                    "cache_control": {
+                      "type": "ephemeral"
+                    }
+                  }
+                ]
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude metadata",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "abcdef",
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "assistant",
+                "content": [
+                  {
+                    "type": "tool_use",
+                    "id": "t1",
+                    "name": "read",
+                    "input": {
+                      "key": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "content": [
+                  {
+                    "type": "tool_result",
+                    "tool_use_id": "t1",
+                    "content": "done",
+                    "cache_control": {
+                      "type": "ephemeral"
+                    }
+                  }
+                ]
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "claude quota",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "Claude API returned status 429: {\"error\":{\"details\":{\"error_code\":\"enforced_spend_limit_reached\"}}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "429",
+                  "retryable": "false"
+                }
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/claude",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ],
+            "max_tokens": 4096
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini STOP",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "hi",
+          "usage": {
+            "totalTokens": 13,
+            "inputTokens": 8,
+            "outputTokens": 5,
+            "cachedInputTokens": 2
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini MAX_TOKENS",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "hi",
+          "usage": {
+            "totalTokens": 13,
+            "inputTokens": 8,
+            "outputTokens": 5,
+            "cachedInputTokens": 2
+          },
+          "stopReason": "TOKEN_LIMIT"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini MALFORMED_FUNCTION_CALL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "hi",
+          "usage": {
+            "totalTokens": 13,
+            "inputTokens": 8,
+            "outputTokens": 5,
+            "cachedInputTokens": 2
+          },
+          "stopReason": "MALFORMED_TOOL_CALL"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini SAFETY",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "hi",
+          "usage": {
+            "totalTokens": 13,
+            "inputTokens": 8,
+            "outputTokens": 5,
+            "cachedInputTokens": 2
+          },
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini UNKNOWN",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "hi",
+          "usage": {
+            "totalTokens": 13,
+            "inputTokens": 8,
+            "outputTokens": 5,
+            "cachedInputTokens": 2
+          },
+          "stopReason": "OTHER"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini blocked",
+      "reply": {
+        "status": 200,
+        "body": {
+          "stopReason": "BLOCKED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "system"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini tool",
+      "reply": {
+        "status": 200,
+        "body": {
+          "toolCalls": [
+            {
+              "id": "call_read_<uuid>",
+              "name": "read",
+              "arguments": "{\"a\":1}",
+              "metadata": "{\"geminiThoughtSignature\":\"sig\"}"
+            }
+          ],
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "systemInstruction": {
+              "parts": [
+                {
+                  "text": "system"
+                }
+              ]
+            },
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ],
+            "tools": [
+              {
+                "functionDeclarations": [
+                  {
+                    "name": "read",
+                    "description": "Read",
+                    "parametersJsonSchema": {
+                      "type": "object"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini replay",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "model",
+                "parts": [
+                  {
+                    "functionCall": {
+                      "name": "read",
+                      "args": {}
+                    },
+                    "thoughtSignature": "sig"
+                  }
+                ]
+              },
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "functionResponse": {
+                      "name": "read",
+                      "response": {
+                        "result": "done"
+                      }
+                    }
+                  },
+                  {
+                    "functionResponse": {
+                      "name": "read",
+                      "response": {
+                        "result": [
+                          1
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "functionResponse": {
+                      "name": "read",
+                      "response": {
+                        "data": 1
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "gemini retry",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "Gemini API returned status 429: {\"error\":{\"details\":[{\"@type\":\"type.googleapis.com/google.rpc.RetryInfo\",\"retryDelay\":\"2.5s\"}]}}",
+          "details": [
+            {
+              "type": "google.rpc.ErrorInfo",
+              "debug": {
+                "reason": "AI_PROVIDER_ERROR",
+                "domain": "bytebase.com",
+                "metadata": {
+                  "httpStatus": "429",
+                  "retryable": "true"
+                }
+              }
+            },
+            {
+              "type": "google.rpc.RetryInfo",
+              "value": "CggIAhCAyrXuAQ",
+              "debug": {
+                "retryDelay": "2.500s"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/gemini/models/local:generateContent",
+          {
+            "contents": [
+              {
+                "role": "user",
+                "parts": [
+                  {
+                    "text": "hello"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "name": "azure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "content": "azure",
+          "usage": {
+            "totalTokens": 8,
+            "inputTokens": 6,
+            "outputTokens": 2,
+            "cachedInputTokens": 0
+          },
+          "stopReason": "TURN_COMPLETED"
+        },
+        "cookies": []
+      },
+      "providerRequests": [
+        [
+          "/azure",
+          {
+            "model": "local",
+            "messages": [
+              {
+                "role": "user",
+                "content": "hello"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "Chat"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "Chat"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "Chat"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "Chat"
+    }
+  ]
+}

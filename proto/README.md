@@ -65,3 +65,7 @@ listed in the root README.
 It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
 imported CEL syntax, Expr, Status, Any, Color, FieldMask and protobuf wrapper definitions. See
 benchmarks/results/m2-setting-write-auth-descriptors.log for the digest.
+
+The AI chat slice adds the pinned Chat messages and role enum. The
+ErrorInfo and RetryInfo descriptors support typed upstream error details.
+See benchmarks/results/m2-ai-chat-descriptors.log for the descriptor hash.
