@@ -17,9 +17,10 @@ probe is a development-only oracle. No scheduler or database is touched in M1.
 
 ### Observed M2 runtime
 
-Axum mounts Login, Logout, Refresh and GetAuthenticationInfo via connectrpc when
+Axum mounts Signup, Login, Logout, Refresh and GetAuthenticationInfo via connectrpc when
 the metadata pool is configured. GetAuthenticationInfo also serves its two
-REST GET bindings. The session methods also expose REST POST endpoints.
+REST GET bindings. The session methods also expose REST POST endpoints. Signup shares the
+Login session and audit paths and always issues web cookies.
 The v1 message types are generated at build time from
 pinned descriptors. Connect Login handles password, MFA and email-code flows with
 optional caller identity and database audit. OAuth2 and OIDC exchange

@@ -1,7 +1,7 @@
 use super::{
     login_policy::LoginPolicy,
     login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
-    password_credentials::{Onboarding, normalize_email, random_password_hash, valid_email},
+    password_credentials::{Onboarding, normalize_email, onboarding_hash, valid_email},
     principal::{Principal, PrincipalKind, PrincipalResolver},
     service::AuthService,
     session_policy::SessionPolicy,
@@ -129,7 +129,7 @@ impl AuthService {
         phone: String,
         source: Onboarding,
     ) -> Result<Principal, ConnectError> {
-        let password_hash = random_password_hash(source).await?;
+        let password_hash = onboarding_hash(source).await?;
         let insert = "INSERT INTO principal(email,name,password_hash,phone,profile)
                     VALUES($1,$2,$3,$4,'{}') RETURNING id,created_at";
         let rows = RequestDb::new(self.pool.clone(), None)

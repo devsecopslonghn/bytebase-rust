@@ -159,22 +159,27 @@
         "SendEmailLoginCode"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
-        "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
-        "Password credential stage now uses real account/bcrypt/atomic lockout; Login core now integrates workspace/restriction/MFA/finalization and anonymous audit. Public Login and external providers remain incomplete",
-        "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete",
-        "Real Login workspace selection validates preferred/last/conditional membership or SA ownership; no-member provisioning now joins a singleton or creates an admin workspace; public Login remains incomplete"
+        "Preserve all AuthService transports, gates, audit, sessions and storage effects. See individual slices for evidence and exceptions.",
+        "GetAuthenticationInfo, Login, Refresh, Logout and Signup have public handlers. ExchangeToken, SwitchWorkspace, RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
+      "rust_paths": [
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
+      ],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures",
-        "docs/rust-migration/m2-contract-notes.md; token dependency only; live API and PostgreSQL checks pending",
-        "Actual Logout slice: api-auth-logout; Login/Refresh/signup and remaining methods pending"
+        "benchmarks/verify_auth_info.py",
+        "benchmarks/verify_login.py",
+        "benchmarks/verify_oauth_login.py",
+        "benchmarks/verify_oidc_login.py",
+        "benchmarks/verify_ldap_login.py",
+        "benchmarks/verify_signup.py",
+        "benchmarks/verify_logout.py",
+        "benchmarks/verify_refresh.py"
       ],
       "status": "implementing"
     },
@@ -3274,6 +3279,59 @@
         "benchmarks/verify_ldap_login.py",
         "benchmarks/results/ldap-login-summary.json",
         "benchmarks/results/ldap-login-cases.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-signup",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/user_service.go",
+        "backend/api/v1/audit.go",
+        "backend/common/password.go",
+        "backend/store/principal.go",
+        "proto/v1/v1/auth_service.proto",
+        "frontend/src/stores/app/auth.ts"
+      ],
+      "source_symbols": [
+        "Signup",
+        "validateEndUserEmail",
+        "getAccountRestriction",
+        "resolveWorkspaceIDByEmail",
+        "ValidatePassword",
+        "provisionResolvedWorkspace",
+        "CreateUser",
+        "generateLoginToken",
+        "finalizeLogin",
+        "getRequestResource"
+      ],
+      "contracts": [
+        "Validate email, title and password. Apply SaaS and singleton rejection before looking up a principal. Check existing users before the password policy.",
+        "Provision workspace before inserting the principal. Preserve earlier writes on later failures. Issue web cookies and audit the original email with password redacted."
+      ],
+      "dependencies": [
+        "auth-login-connect",
+        "auth-login-workspace-provision",
+        "auth-login-finalize",
+        "auth-login-policy"
+      ],
+      "rust_paths": [
+        "src/auth/signup.rs",
+        "src/auth/validation.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/login.rs",
+        "src/auth/email_login.rs",
+        "src/auth/password_credentials.rs",
+        "src/auth/login_policy.rs",
+        "proto/auth-descriptors.bin"
+      ],
+      "checks": [
+        "benchmarks/verify_signup.py",
+        "benchmarks/connect-web-client/login.mjs",
+        "benchmarks/results/signup-summary.json",
+        "benchmarks/results/signup-cases.json",
+        "benchmarks/results/signup-web.json"
       ],
       "status": "implemented"
     }

@@ -1,5 +1,7 @@
-//! Handler core for the password, email-code and MFA-completion branches of Login.
-use super::wire::bytebase::v1::{LoginRequest, LoginResponse, identity_provider_context::Context};
+//! Login and Signup share session responses and audit metadata.
+use super::wire::bytebase::v1::{
+    LoginRequest, LoginResponse, SignupRequest, identity_provider_context::Context,
+};
 use super::{
     login_policy::{LoginFactors, LoginPolicy},
     login_session::{FinalizeLogin, LoginSession},
@@ -19,11 +21,16 @@ use std::time::Instant;
 pub const LOGIN_PATH: &str = "/bytebase.v1.AuthService/Login";
 
 #[derive(Default)]
-struct LoginContext<'a> {
-    caller: Option<super::service::Caller>,
+pub(super) struct LoginContext<'a> {
+    pub caller: Option<super::service::Caller>,
     pub caller_ip: &'a str,
     pub user_agent: &'a str,
     pub origin: &'a str,
+}
+
+enum SessionRequest<'a> {
+    Login(&'a LoginRequest),
+    Signup(&'a SignupRequest),
 }
 
 impl LoginRequest {
@@ -126,6 +133,25 @@ impl AuthService {
         request: LoginRequest,
     ) -> ServiceResult<LoginResponse> {
         super::validation::login(&request)?;
+        self.session_request(ctx, SessionRequest::Login(&request))
+            .await
+    }
+
+    pub(super) async fn signup(
+        &self,
+        ctx: RequestContext,
+        request: SignupRequest,
+    ) -> ServiceResult<LoginResponse> {
+        super::validation::signup(&request)?;
+        self.session_request(ctx, SessionRequest::Signup(&request))
+            .await
+    }
+
+    async fn session_request(
+        &self,
+        ctx: RequestContext,
+        request: SessionRequest<'_>,
+    ) -> ServiceResult<LoginResponse> {
         let caller = self.optional_caller(ctx.headers()).await?;
         let caller_ip = super::service::caller_ip(&ctx);
         let context = LoginContext {
@@ -155,21 +181,34 @@ impl AuthService {
     async fn local_login(
         &self,
         ctx: LoginContext<'_>,
-        input: LoginRequest,
+        input: SessionRequest<'_>,
     ) -> Result<LoginSession, ConnectError> {
         let start = Instant::now();
         let mut workspace = String::new();
-        let result = match self
-            .authentication_workspace(input.workspace.as_deref())
-            .await
-        {
-            Ok((preferred, resolved)) => {
-                workspace = resolved;
-                self.login_inner(&ctx, &input, preferred, &mut workspace)
-                    .await
-            }
-            Err(error) => Err(error),
+        let result = match input {
+            SessionRequest::Login(input) => match self
+                .authentication_workspace(input.workspace.as_deref())
+                .await
+            {
+                Ok((preferred, resolved)) => {
+                    workspace = resolved;
+                    self.login_inner(&ctx, input, preferred, &mut workspace)
+                        .await
+                }
+                Err(error) => Err(error),
+            },
+            SessionRequest::Signup(input) => self.signup_inner(&ctx, input, &mut workspace).await,
         };
+        // First Signup can create the workspace after the initial audit lookup.
+        if workspace.is_empty()
+            && let Ok(session) = &result
+            && let Some(id) = session.response["user"]["workspace"]
+                .as_str()
+                .and_then(|name| name.strip_prefix("workspaces/"))
+                .filter(|id| !id.is_empty() && !id.contains('/'))
+        {
+            workspace = id.to_owned();
+        }
         if workspace.is_empty()
             && let Some(caller) = &ctx.caller
         {
@@ -177,21 +216,43 @@ impl AuthService {
         }
         if !workspace.is_empty() {
             let elapsed = start.elapsed();
-            let mut resource = normalize_email(&input.email);
+            let (method, request, mut resource, mfa) = match input {
+                SessionRequest::Login(input) => (
+                    LOGIN_PATH,
+                    input.audit_request(),
+                    normalize_email(&input.email),
+                    input.mfa_temp_token.as_ref(),
+                ),
+                SessionRequest::Signup(input) => {
+                    let mut request = json!({});
+                    if !input.email.is_empty() {
+                        request["email"] = json!(input.email);
+                    }
+                    if !input.title.is_empty() {
+                        request["title"] = json!(input.title);
+                    }
+                    (
+                        super::signup::SIGNUP_PATH,
+                        request,
+                        input.email.clone(),
+                        None,
+                    )
+                }
+            };
             if resource.is_empty()
                 && let Some(caller) = &ctx.caller
             {
                 resource.clone_from(&caller.email);
             }
             if resource.is_empty()
-                && let Some(token) = &input.mfa_temp_token
+                && let Some(token) = mfa
                 && let Ok((email, _)) =
                     tokens::verify_mfa(token, self.secret.as_bytes(), now_seconds())
             {
                 resource = email;
             }
-            let mut payload = json!({"parent":format!("workspaces/{workspace}"),"resource":resource,"method":LOGIN_PATH,
-            "severity":"INFO","request":input.audit_request().to_string(),"latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
+            let mut payload = json!({"parent":format!("workspaces/{workspace}"),"resource":resource,"method":method,
+            "severity":"INFO","request":request.to_string(),"latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
             "requestMetadata":{"callerIp":ctx.caller_ip,"callerSuppliedUserAgent":ctx.user_agent}});
             match &result {
                 Ok(session) => {

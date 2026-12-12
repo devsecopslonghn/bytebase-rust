@@ -166,12 +166,22 @@ impl AuthService {
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
             AuthenticationInfo, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
+            SignupRequest,
         };
+        let signup = self.clone();
         let login = self.clone();
         let info = self.clone();
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, SignupRequest, LoginResponse>(
+                "bytebase.v1.AuthService",
+                "Signup",
+                handler_fn(move |ctx, request| {
+                    let service = signup.clone();
+                    async move { service.signup(ctx, request).await }
+                }),
+            )
             .route::<_, LoginRequest, LoginResponse>(
                 "bytebase.v1.AuthService",
                 "Login",
@@ -220,6 +230,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(super::signup::SIGNUP_PATH, service.clone())
             .route_service(super::login::LOGIN_PATH, service.clone())
             .route_service(LOGOUT_PATH, service.clone())
             .route_service(super::refresh::REFRESH_PATH, service)

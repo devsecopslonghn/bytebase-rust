@@ -172,18 +172,7 @@ impl LoginPolicy {
         email: &str,
         workspace: &str,
     ) -> Result<(), ConnectError> {
-        for suffix in ["service.bytebase.com", "workload.bytebase.com"] {
-            if machine_email(email, suffix) {
-                return Err(ConnectError::invalid_argument(format!(
-                    "email for end users cannot end with {suffix}"
-                )));
-            }
-        }
-        if !valid_email(email) {
-            return Err(ConnectError::invalid_argument(
-                "invalid email: invalid email address",
-            ));
-        }
+        validate_end_user_email(email)?;
         if self
             .session
             .effective(workspace, now_seconds())
@@ -373,4 +362,20 @@ impl LoginPolicy {
         )
         .map_err(|e| ConnectError::internal(format!("failed to generate access token: {e}")))
     }
+}
+
+pub(super) fn validate_end_user_email(email: &str) -> Result<(), ConnectError> {
+    for suffix in ["service.bytebase.com", "workload.bytebase.com"] {
+        if machine_email(email, suffix) {
+            return Err(ConnectError::invalid_argument(format!(
+                "email for end users cannot end with {suffix}"
+            )));
+        }
+    }
+    if !valid_email(email) {
+        return Err(ConnectError::invalid_argument(
+            "invalid email: invalid email address",
+        ));
+    }
+    Ok(())
 }

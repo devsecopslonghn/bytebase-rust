@@ -368,3 +368,19 @@ as invalid credentials, while service credentials and search failures are
 internal. Connection and TLS diagnostics are shorter than Go's. Uncommon
 LDAP result descriptions, malformed entries and non-UTF-8 mappings have
 limited coverage. No external directory or production credentials are used.
+
+## Password Signup
+
+Preserve the order in AuthService.Signup. Reject SaaS before workspace and
+account lookup. A self-hosted deployment announces its singleton workspace
+before evaluating policy. If the first successful signup creates a workspace,
+the audit interceptor falls back to the workspace in LoginResponse. The
+resource field keeps the submitted email while the account uses the normalized
+address. Signup never returns the access token in the body.
+
+Read string limits from the pinned descriptor. Password maximum and policy
+minimum both count UTF-8 bytes. Email and title maxima count code points.
+Use the existing bounded bcrypt workers and Go-compatible cost 10, version
+2a. Membership, principal and refresh session writes commit in that order.
+A subsequent failure can leave the earlier writes in place, as observed in
+the Go server. Keep those effects visible in the regression suite.

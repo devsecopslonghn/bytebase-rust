@@ -80,7 +80,7 @@ def snapshot(url):
       'audit',(SELECT json_agg(json_build_object('workspace',workspace,'payload',payload) ORDER BY created_at) FROM audit_log))"""))
 
 
-def observe(url,response,request,origin,start,end,workspace='ws-a'):
+def observe(url,response,request,origin,start,end,workspace='ws-a',audit_path=PATH):
     state=snapshot(url)
     sessions=rows(url)
     raw=dict(response=response,state=state,sessions=sessions)
@@ -117,7 +117,7 @@ def observe(url,response,request,origin,start,end,workspace='ws-a'):
             profile['lastLoginTime']='<checked>'
     for row in value['state']['audit'] or []:
         audit=row['payload']
-        assert audit['method']==PATH
+        assert audit['method']==audit_path
         latency=float(audit.pop('latency').removesuffix('s'))
         assert 0<=latency<=end-start+.01
         for key in ['password','mfaTempToken','otpCode','recoveryCode','emailCode']:
@@ -379,21 +379,24 @@ def verify_rest(urls,go_port,rust_port):
     return len(records)
 
 
-def verify_web(urls,go_port,rust_port,node,descriptor):
+def verify_web(urls,go_port,rust_port,node,descriptor,method="login"):
+    rpc=PATH.replace("/Login","/"+method.capitalize())
     script=Path(__file__).parent/'connect-web-client/login.mjs'
     records=[]
     for codec in ['json','proto']:
         for url in urls:
             sql(url,"DELETE FROM audit_log;UPDATE principal SET profile='{}'")
-        records.extend(json.loads(subprocess.check_output([node,script,f'http://127.0.0.1:{go_port}',f'http://127.0.0.1:{rust_port}',descriptor,codec])))
+        records.extend(json.loads(subprocess.check_output([node,script,f'http://127.0.0.1:{go_port}',f'http://127.0.0.1:{rust_port}',descriptor,codec,method])))
         for url in urls:
             assert not rows(url)
             state=snapshot(url)
             assert not state['attempts']
-            assert [r['payload']['method'] for r in state['audit']]==[PATH,PATH.replace('/Login','/Logout')]
+            assert [r['payload']['method'] for r in state['audit']]==[rpc,PATH.replace('/Login','/Logout')]
             assert PASSWORD not in json.dumps(state['audit'])
-            assert 'lastLoginTime' in state['users']['a@example.com']['profile']
-    Path('benchmarks/results/login-core-web.json').write_text(json.dumps(records,indent=2)+'\n')
+            email='a@example.com' if method=='login' else f'signup-{codec}@example.com'
+            assert 'lastLoginTime' in state['users'][email]['profile']
+    prefix='login-core' if method=='login' else 'signup'
+    Path(f'benchmarks/results/{prefix}-web.json').write_text(json.dumps(records,indent=2)+'\n')
 
 
 def main():

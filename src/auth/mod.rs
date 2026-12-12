@@ -23,6 +23,7 @@ pub mod principal;
 pub mod refresh;
 pub mod service;
 pub mod session_policy;
+mod signup;
 pub mod tokens;
 mod validation;
 

@@ -838,3 +838,13 @@ GetAuthenticationInfo and Cargo checks. See results.md and decisions.md.
 Next port Signup including gates, password policy, workspace provisioning,
 audit and web cookies. Other AuthService RPCs, wider Go backend functionality
 and performance verification remain in scope.
+
+Pushed LDAP at 2b19efd. The combined branch includes OIDC at 829976a.
+Signup now serves Connect and POST /v1/auth/signup with shared Login cookies,
+audit fallback and pinned validation. See results.md for 39 comparisons and
+24 connect-web calls. The frontend remains unchanged.
+
+Next trace protected auth middleware and SwitchWorkspace, including source
+principal admission, MCP restrictions, MFA, target membership and session
+changes. ExchangeToken and email delivery/reset RPCs are still open, as are
+the other backend services and full performance work.

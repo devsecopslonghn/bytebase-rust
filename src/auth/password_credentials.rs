@@ -185,14 +185,14 @@ pub(super) fn random_string(length: usize) -> Result<String, getrandom::Error> {
     Ok(id)
 }
 
-/// Non-password onboarding creates a credential that is never disclosed.
-#[derive(Clone, Copy)]
+/// Passwordless onboarding generates a credential that is never disclosed.
 pub(super) enum Onboarding {
+    Signup(String),
     EmailCode,
     Provider,
 }
 
-pub(super) async fn random_password_hash(source: Onboarding) -> Result<String, ConnectError> {
+pub(super) async fn onboarding_hash(source: Onboarding) -> Result<String, ConnectError> {
     let permit = PASSWORD_WORKERS
         .clone()
         .acquire_owned()
@@ -200,7 +200,9 @@ pub(super) async fn random_password_hash(source: Onboarding) -> Result<String, C
         .map_err(|e| ConnectError::internal(e.to_string()))?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
+        let email_code = matches!(source, Onboarding::EmailCode);
         let bytes = match source {
+            Onboarding::Signup(password) => password.into_bytes(),
             Onboarding::EmailCode => {
                 let mut bytes = vec![0u8; 32];
                 getrandom::fill(&mut bytes).map_err(|e| {
@@ -214,11 +216,9 @@ pub(super) async fn random_password_hash(source: Onboarding) -> Result<String, C
         };
         bcrypt::hash_with_result(bytes, 10)
             .map(|hash| hash.format_for_version(bcrypt::Version::TwoA))
-            .map_err(|e| match source {
-                Onboarding::EmailCode => {
-                    ConnectError::internal(format!("failed to hash password: {e}"))
-                }
-                Onboarding::Provider => ConnectError::internal("failed to generate password hash"),
+            .map_err(|e| match email_code {
+                true => ConnectError::internal(format!("failed to hash password: {e}")),
+                false => ConnectError::internal("failed to generate password hash"),
             })
     })
     .await

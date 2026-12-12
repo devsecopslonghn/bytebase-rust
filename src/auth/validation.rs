@@ -1,5 +1,5 @@
-//! The pinned Login request only uses protovalidate string length and byte limits.
-use super::wire::bytebase::v1::{LoginRequest, identity_provider_context::Context};
+//! The pinned Login and Signup request set only uses protovalidate string length and byte limits.
+use super::wire::bytebase::v1::{LoginRequest, SignupRequest, identity_provider_context::Context};
 use base64::{Engine, engine::general_purpose::STANDARD_NO_PAD};
 use connectrpc::{ConnectError, ErrorDetail};
 use prost_reflect::{DescriptorPool, DynamicMessage, MessageDescriptor, prost::Message};
@@ -93,10 +93,40 @@ fn login_value<'a>(input: &'a LoginRequest, path: &str) -> Option<&'a str> {
 }
 
 pub(super) fn login(input: &LoginRequest) -> Result<(), ConnectError> {
+    validate(&LOGIN_LIMITS, |path| login_value(input, path))
+}
+
+pub(super) fn signup(input: &SignupRequest) -> Result<(), ConnectError> {
+    static SIGNUP: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.SignupRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        assert_eq!(out.len(), 3);
+        out
+    });
+    validate(&SIGNUP, |path| {
+        Some(match path {
+            "email" => input.email.as_str(),
+            "password" => input.password.as_str(),
+            "title" => input.title.as_str(),
+            _ => unreachable!("unmapped Signup validation path"),
+        })
+    })
+}
+
+fn validate<'a>(
+    limits: &[Limit],
+    field: impl Fn(&str) -> Option<&'a str>,
+) -> Result<(), ConnectError> {
     let mut violations = Vec::new();
     let mut messages = Vec::new();
-    for limit in LOGIN_LIMITS.iter() {
-        let Some(value) = login_value(input, &limit.path) else {
+    for limit in limits {
+        let Some(value) = field(&limit.path) else {
             continue;
         };
         if value.len() <= limit.max || (!limit.bytes && value.chars().nth(limit.max).is_none()) {

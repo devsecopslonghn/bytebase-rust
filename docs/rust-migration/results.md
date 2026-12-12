@@ -813,3 +813,27 @@ verify_oauth_login.py (22), verify_oidc_login.py (33), and verify_auth_info.py
 --check, clippy --locked --all-targets -- -D warnings, test --locked --workspace
 (378 passed, two ignored) and build --locked --release --bins --examples passed.
 See benchmarks/results/m2-ldap-login-*.log.
+
+## Signup
+
+Regenerate and check with python3 benchmarks/export_auth_descriptors.py
+--source reference-source, then repeat with --check. Run python3
+benchmarks/verify_signup.py --source reference-source --binary
+target/release/bytebase-rust after the workflow's Node install. Local runs
+reused the pinned Go binary with --go-binary. Compared real servers on
+separate PostgreSQL databases. All 39 Signup cases passed, including
+SaaS rejection, existing and deleted accounts, limits, invitation, first
+workspace, subsequent credential checks, and independent failures writing
+membership, principal and refresh token. First workspace creation initially
+missed Rust audit. The response-based fallback now matches Go. REST checks
+assert the known user-agent difference. No signed paid-plan configuration
+was exercised. Password policy ordering has separate Rust unit coverage.
+
+The connect-web harness made 24 calls across four JSON and binary flows,
+including refresh, logout and rejected reuse. See benchmarks/results/signup-*.json.
+Repeated verify_login.py (79 Connect, 31 REST, 24 web calls) and the OAuth2,
+OIDC and LDAP comparisons (22, 33 and 28). Existing diagnostic differences
+remain. See benchmarks/results/m2-signup-*.log for regressions, descriptor
+digest, cargo fmt --all --check, clippy --locked --all-targets -- -D warnings,
+test --locked --workspace (379 passed, two ignored) and build --locked
+--release --bins --examples.

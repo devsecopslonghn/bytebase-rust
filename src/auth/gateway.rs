@@ -1,5 +1,9 @@
 //! REST bindings from the v1 AuthService HTTP annotations.
-use super::{gateway_json, service::AuthService, wire::bytebase::v1::LoginRequest};
+use super::{
+    gateway_json,
+    service::AuthService,
+    wire::bytebase::v1::{LoginRequest, SignupRequest},
+};
 use axum::{
     Json, Router,
     extract::{Path, Request, State},
@@ -13,6 +17,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/auth/signup", any(session))
         .route("/v1/auth/login", any(session))
         .route("/v1/auth/refresh", any(session))
         .route("/v1/auth/logout", any(session))
@@ -61,6 +66,12 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
     };
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     match parts.uri.path() {
+        "/v1/auth/signup" => {
+            match gateway_json::decode::<SignupRequest>("bytebase.v1.SignupRequest", &body) {
+                Ok(input) => gateway_response(service.signup(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
         "/v1/auth/login" => {
             match gateway_json::decode::<LoginRequest>("bytebase.v1.LoginRequest", &body) {
                 Ok(input) => gateway_response(service.login(ctx, input).await),
