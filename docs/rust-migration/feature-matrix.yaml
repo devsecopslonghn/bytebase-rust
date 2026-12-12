@@ -2874,6 +2874,43 @@
         "benchmarks/results/login-policy-cases.json"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-login-finalize",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/user_service.go",
+        "backend/api/auth/header.go",
+        "backend/store/group.go",
+        "backend/store/principal.go"
+      ],
+      "source_symbols": [
+        "finalizeLogin",
+        "issueSessionCookies",
+        "convertToUser",
+        "GetUserGroupsSnapshot",
+        "UpdateUser"
+      ],
+      "contracts": [
+        "CLI returns token in body. Web stores refresh token hash with fresh expiry and returns two HTTP-only cookies. Refresh shares cookie issuance and retains absolute expiry.",
+        "End-user last login profile update is best effort and response conversion reads the pre-update snapshot. Groups use the context workspace. Conversion failure does not undo committed writes.",
+        "Two malformed group payload diagnostics differ. Public API integration and warm caches remain open."
+      ],
+      "dependencies": [
+        "auth-login-policy",
+        "metadata"
+      ],
+      "rust_paths": [
+        "src/auth/login_session.rs",
+        "src/auth/principal.rs",
+        "src/auth/refresh.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_login_finalize.py",
+        "benchmarks/results/login-finalize-summary.json",
+        "benchmarks/results/login-finalize-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

@@ -2,6 +2,7 @@
 pub mod headers;
 pub mod iam_condition;
 pub mod login_policy;
+pub mod login_session;
 pub mod login_workspace;
 pub mod mfa_credentials;
 pub mod password_credentials;

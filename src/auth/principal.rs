@@ -228,6 +228,21 @@ impl PrincipalResolver {
         user: &Principal,
         config: &DynamicMessage,
     ) -> Result<(), crate::store::request::Error> {
+        self.patch_principal(user, config, "mfa_config").await
+    }
+    pub(super) async fn update_login_profile(
+        &self,
+        user: &Principal,
+        profile: &DynamicMessage,
+    ) -> Result<(), crate::store::request::Error> {
+        self.patch_principal(user, profile, "profile").await
+    }
+    async fn patch_principal(
+        &self,
+        user: &Principal,
+        config: &DynamicMessage,
+        column: &'static str,
+    ) -> Result<(), crate::store::request::Error> {
         use crate::store::request::{Error, RequestDb};
         let id = user.id;
         let email = user.email.clone();
@@ -235,7 +250,7 @@ impl PrincipalResolver {
         RequestDb::new(self.pool.clone(), None).run(move |client| Box::pin(async move {
             let transaction = client.transaction().await?;
             let row = transaction.query_opt(
-                "UPDATE principal SET mfa_config=$1::text::jsonb WHERE id=$2 RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at",
+                &format!("UPDATE principal SET {column}=$1::text::jsonb WHERE id=$2 RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at"),
                 &[&config, &id],
             ).await?.ok_or_else(|| Error::Other("sql: no rows in result set".into()))?;
             decode_users(vec![row], &email).map_err(|e| Error::Other(e.to_string()))?;

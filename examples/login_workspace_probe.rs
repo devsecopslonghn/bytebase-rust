@@ -1,11 +1,12 @@
 use bytebase_rust::{
     auth::{
         login_policy::{LoginFactors, LoginPolicy},
+        login_session::FinalizeLogin,
         login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
         mfa_credentials::LoginMethod,
         password_credentials::PasswordCredentials,
         principal::{Principal, PrincipalKind},
-        session_policy::{LicenseVerifier, SessionPolicy},
+        session_policy::{LicenseMode, LicenseVerifier, SessionPolicy},
     },
     store::metadata_json,
 };
@@ -36,15 +37,15 @@ async fn run(v: Value, pool: &Pool) -> Value {
         };
         let profile = metadata_json::decode(
             "bytebase.store.UserProfile",
-            &json!({"lastLoginWorkspace":v["last_workspace"].as_str().unwrap_or(""),"lastLoginTime":v["last"],"lastChangePasswordTime":v["changed"]}).to_string(),
+            &json!({"lastLoginWorkspace":v["last_workspace"].as_str().unwrap_or(""),"lastLoginTime":v["last"],"lastChangePasswordTime":v["changed"],"source":v["source"]}).to_string(),
         )
         .unwrap();
         Principal {
-            id: 0,
+            id: v["id"].as_i64().unwrap_or_default() as i32,
             email: email.into(),
-            name: String::new(),
+            name: v["name"].as_str().unwrap_or_default().into(),
             kind,
-            phone: String::new(),
+            phone: v["phone"].as_str().unwrap_or_default().into(),
             password_hash: String::new(),
             deleted: v["deleted"] == true,
             profile,
@@ -57,6 +58,26 @@ async fn run(v: Value, pool: &Pool) -> Value {
                 + std::time::Duration::from_secs(v["created"].as_u64().unwrap_or_default()),
         }
     };
+    if v["op"] == "finalize" {
+        let policy = SessionPolicy::new(
+            pool.clone(),
+            LicenseVerifier::source(LicenseMode::Development),
+        );
+        let get = |key: &str| v[key].as_str().unwrap_or_default();
+        let login = FinalizeLogin {
+            user: &user,
+            workspace: get("workspace"),
+            context_workspace: get("context"),
+            web: v["web"] == true,
+            origin: get("origin"),
+            token: get("token").into(),
+            require_reset_password: v["reset"] == true,
+        };
+        return match policy.finalize_login(login).await {
+            Ok(result) => json!(result),
+            Err(e) => json!({"code":e.code.as_str(),"error":e.message}),
+        };
+    }
     if v["op"] == "policy" {
         let key =
             std::fs::read_to_string(std::env::var("TEST_LICENSE_PUBLIC_KEY").unwrap()).unwrap();

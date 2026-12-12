@@ -711,3 +711,21 @@ Next finalizeLogin uses the authenticated snapshot for the response even after
 writing last login fields. GetUserGroupsSnapshot uses the context workspace,
 which can differ from the selected workspace. Test cookies, refresh rows,
 nonfatal profile errors and post-write conversion errors before public wiring.
+
+### Session finalization after 6bbe371
+
+Pushed 6bbe371. Its PR run 48938580945 reached release build. Observe current
+head after push. The new finalization gate passed all 12 cases, with two parser
+diagnostic differences. Local fmt, clippy, 371 workspace tests and release passed.
+Shared Refresh cookie issuance was retested using the full Go app, 105 cases and
+12 Connect-Web calls (four existing reviewed parser differences). MFA 214,
+Login policy 111, provisioning 24 and workspace selection 55 regressions passed.
+See m2-login-finalize-* logs. The current draft PR is #1.
+
+Next integrate pre-auth workspace resolution, credential dispatch, audit and
+public Connect Login. The retained frontend/src/stores/app/auth.ts forces web
+mode and follows Login with fetchCurrentUser, fetchServerInfo, loadWorkspace
+and loadWorkspaceProfile. It uses the original user snapshot for isFirstLogin.
+MultiFactorPage.tsx sends the preferred workspace, temporary token and either
+OTP or recovery. Verify those follow-up APIs before claiming browser parity.
+Full backend replacement remains active.

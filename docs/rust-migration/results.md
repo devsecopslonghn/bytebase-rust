@@ -543,3 +543,39 @@ allUsers, deleted principals, broken metadata, nil profile setting after MFA, ze
 rotation, creation-time fallback and last-change override. Source count/reload errors
 log and return false for the reset flag. The access token and reset flag precede
 session cookies and profile updates, which are still pending.
+
+### Finalize Login, 2026-12-12
+
+```sh
+GO=$HOME/.local/share/bytebase-toolchains/go/bin/go
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_login_finalize.py --source ../bytebase-source --go "$GO" --binary target/release/examples/login_workspace_probe
+```
+
+12 cases compare the pinned finalizeLogin and issueSessionCookies bodies with
+real IAM, license, token and store dependencies against SessionPolicy::finalize_login.
+See benchmarks/results/login-finalize-cases.json. Each adapter receives an authenticated
+snapshot and a synthetic access token. Verify returned protojson fields, group order
+and duplicate handling, context versus selected workspace, profile state before
+and after the update, CLI and service-account behavior, and HTTP/HTTPS cookie
+attributes, random token length, digest and expiry bounds on disposable PostgreSQL.
+A refresh insert failure prevents profile writes. A missing principal or failed
+profile UPDATE still permits a successful login. Two malformed group payloads
+compare error code and prefix because the parser diagnostics differ. Conversion
+fails after the committed profile and any web session insert. Those rows remain.
+This stage alone does not verify the public HTTP handler or its audit records.
+
+Release regressions from a temporary output directory with benchmarks/fixtures
+and benchmarks/connect-web-client linked to this checkout, using the same Go
+path and absolute checkout, source and release binary paths:
+
+```sh
+python3 benchmarks/verify_refresh.py --source ../bytebase-source --go "$GO" --node /tmp/node-v22.16.0-linux-x64/bin/node --binary target/release/bytebase-rust
+python3 benchmarks/verify_mfa.py --source ../bytebase-source --go "$GO" --binary target/release/examples/mfa_probe
+for name in login_policy login_provision login_workspace; do
+  python3 "benchmarks/verify_$name.py" --source ../bytebase-source --go "$GO" --binary target/release/examples/login_workspace_probe
+done
+```

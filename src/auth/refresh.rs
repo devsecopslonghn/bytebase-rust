@@ -119,26 +119,42 @@ impl AuthService {
             .header("origin")
             .and_then(|v| v.to_str().ok())
             .unwrap_or("");
-        let cookie_duration = policy
-            .durations(&workspace, session_policy::now_seconds())
+        let [access_cookie, refresh_cookie] = policy
+            .issue_session_cookies(origin, &email, &workspace, &access, expires)
+            .await?;
+        Ok(Response::new(Empty::default())
+            .with_header("set-cookie", access_cookie)
+            .with_header("set-cookie", refresh_cookie))
+    }
+}
+
+impl SessionPolicy {
+    pub(super) async fn issue_session_cookies(
+        &self,
+        origin: &str,
+        email: &str,
+        workspace: &str,
+        access: &str,
+        expires: SystemTime,
+    ) -> Result<[String; 2], ConnectError> {
+        let cookie_duration = self
+            .durations(workspace, session_policy::now_seconds())
             .await
             .refresh_ns;
         let access_cookie =
-            session_policy::access_cookie(origin, &access, SystemTime::now(), cookie_duration);
+            session_policy::access_cookie(origin, access, SystemTime::now(), cookie_duration);
         let new_refresh = tokens::generate_opaque_token().map_err(|e| {
             ConnectError::internal(format!("failed to generate refresh token: {e}"))
         })?;
-        db.query("INSERT INTO web_refresh_token (token_hash,user_email,expires_at) VALUES ($1,$2,$3) RETURNING token_hash".into(),vec![Box::new(tokens::hash_token(&new_refresh)),Box::new(email),Box::new(expires)]).await
+        RequestDb::new(self.pool.clone(), self.deadline).query("INSERT INTO web_refresh_token (token_hash,user_email,expires_at) VALUES ($1,$2,$3) RETURNING token_hash".into(),vec![Box::new(tokens::hash_token(&new_refresh)),Box::new(email.to_owned()),Box::new(expires)]).await
             .map_err(|e|ConnectError::internal(format!("failed to create refresh token: failed to create web refresh token: {e}")))?;
         let remaining = match expires.duration_since(SystemTime::now()) {
             Ok(d) => d.as_nanos().min(i64::MAX as u128) as i64,
             Err(e) => -(e.duration().as_nanos().min(i64::MAX as u128) as i64),
         };
-        Ok(Response::new(Empty::default())
-            .with_header("set-cookie", access_cookie)
-            .with_header(
-                "set-cookie",
-                session_policy::refresh_cookie(origin, &new_refresh, remaining),
-            ))
+        Ok([
+            access_cookie,
+            session_policy::refresh_cookie(origin, &new_refresh, remaining),
+        ])
     }
 }

@@ -213,7 +213,7 @@ impl Default for SessionDurations {
 pub struct SessionPolicy {
     pub(super) pool: Pool,
     verifier: LicenseVerifier,
-    deadline: Option<std::time::Instant>,
+    pub(super) deadline: Option<std::time::Instant>,
 }
 impl SessionPolicy {
     pub fn new(pool: Pool, verifier: LicenseVerifier) -> Self {
