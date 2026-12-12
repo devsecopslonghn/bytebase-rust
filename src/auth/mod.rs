@@ -8,6 +8,8 @@ pub mod headers;
 pub mod iam_condition;
 mod idp_groups;
 mod idp_login;
+mod ldap;
+mod ldap_tls;
 pub mod login;
 pub mod login_policy;
 pub mod login_session;

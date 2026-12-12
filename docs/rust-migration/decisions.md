@@ -348,3 +348,23 @@ optimization. Distributed claims and live-provider behavior are unverified.
 The source performs independent payload updates per group. Preserve order
 and partial writes on failure. Rust reads memberships from PostgreSQL without
 a process-local IAM cache. Go's ReloadCache error path remains unverified.
+
+## LDAP Login
+
+Use [ldap3 0.12.1](https://docs.rs/ldap3/0.12.1/ldap3/) asynchronously
+with tls-rustls-ring. Retain the source's plaintext mode for unspecified
+security protocol, StartTLS on port 389 and LDAPS on 636. Custom ports
+take precedence. Use the system trust store by default. The library's
+built-in verification bypass lacks Ed25519 in its advertised schemes.
+Only for the persisted skipTlsVerify option, bypass certificate chain and
+hostname checks while verifying handshake signatures with the same Rustls
+ring provider. Rustls 0.23.49 marks that provider deprecated because it
+lacks post-quantum key exchange. The local allowance is scoped to its
+constructor. Revisit provider choice together with reqwest and ldap3.
+
+Keep a 30-second bound over LDAP operations. Reject empty user passwords
+before submitting a user bind. Treat zero entries and rejected user binds
+as invalid credentials, while service credentials and search failures are
+internal. Connection and TLS diagnostics are shorter than Go's. Uncommon
+LDAP result descriptions, malformed entries and non-UTF-8 mappings have
+limited coverage. No external directory or production credentials are used.

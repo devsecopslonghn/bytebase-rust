@@ -790,3 +790,26 @@ differences remain. Cargo fmt --all --check, clippy --locked --all-targets
 -- -D warnings, test --locked --workspace (377 passed, two ignored) and
 build --locked --release --bins --examples passed. See
 benchmarks/results/m2-oidc-login-*.log.
+
+## LDAP Login
+
+Run python3 benchmarks/verify_ldap_login.py --source reference-source --binary
+target/release/bytebase-rust. The local comparison reused the pinned server
+via --go-binary. All 28 cases passed against the full Go server, Rust release
+server and a loopback directory using actual LDAP messages. Checked bind and
+search ordering, filter escaping, zero and multiple results, missing mapping,
+empty password, domain fallback, rejected credentials, directory failures,
+five-attempt lockout, isolation by provider and username case, expiry, reset,
+web sessions, audit, and SaaS creation with valid and invalid phone numbers.
+StartTLS and LDAPS each reject the untrusted certificate by default, then
+succeed when the stored setting explicitly permits it. Those two rejection
+cases check both diagnostics independently, including their audit copies.
+See benchmarks/results/ldap-login-{cases,summary}.json and decisions.md.
+
+Repeated verify_login.py (79 Connect, 31 REST, 24 web calls),
+verify_oauth_login.py (22), verify_oidc_login.py (33), and verify_auth_info.py
+(54 of 60 matched, the same five parser and one abrupt TLS close differences,
+16 web calls). The recorded REST audit difference remains. Cargo fmt --all
+--check, clippy --locked --all-targets -- -D warnings, test --locked --workspace
+(378 passed, two ignored) and build --locked --release --bins --examples passed.
+See benchmarks/results/m2-ldap-login-*.log.

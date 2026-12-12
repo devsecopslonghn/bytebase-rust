@@ -831,3 +831,10 @@ suites passed with the differences recorded in results.md and decisions.md.
 Next implement LDAP provider configuration, TLS, search and bind, with
 provider-scoped PASSWORD lockout. Continue remaining backend services and
 end-to-end checks. Full migration remains active.
+
+Run 48943612749 passed on a9fdc62. Pushed OIDC at 829976a.
+LDAP Login passed 28 local comparisons. Repeated local, OAuth2 and OIDC Login,
+GetAuthenticationInfo and Cargo checks. See results.md and decisions.md.
+Next port Signup including gates, password policy, workspace provisioning,
+audit and web cookies. Other AuthService RPCs, wider Go backend functionality
+and performance verification remain in scope.

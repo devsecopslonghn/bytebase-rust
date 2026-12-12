@@ -117,30 +117,27 @@ impl AuthService {
                 "external URL isn't setup yet, see https://docs.bytebase.com/get-started/self-host/external-url",
             ));
         }
+        let selected_config = |kind: &str| {
+            provider
+                .config
+                .as_ref()
+                .and_then(|v| v.fields().next())
+                .and_then(|(_, v)| v.as_message())
+                .ok_or_else(|| ConnectError::internal(format!("invalid {kind} configuration")))
+        };
         let info = match (provider.kind.as_str(), input.idp_context.context.as_ref()) {
             ("OAUTH2", Some(Context::Oauth2Context(ctx))) => {
-                let config = provider
-                    .config
-                    .as_ref()
-                    .and_then(|v| v.fields().next())
-                    .and_then(|(_, v)| v.as_message())
-                    .ok_or_else(|| ConnectError::internal("invalid OAuth2 configuration"))?;
+                let config = selected_config("OAuth2")?;
                 super::oauth2::authenticate(config, &external, &ctx.code).await?
             }
             ("OAUTH2", _) => return Err(ConnectError::invalid_argument("missing OAuth2 context")),
             ("OIDC", Some(Context::OidcContext(ctx))) => {
-                let config = provider
-                    .config
-                    .as_ref()
-                    .and_then(|v| v.fields().next())
-                    .and_then(|(_, v)| v.as_message())
-                    .ok_or_else(|| ConnectError::internal("invalid OIDC configuration"))?;
+                let config = selected_config("OIDC")?;
                 super::oidc::authenticate(config, &external, &ctx.code).await?
             }
             ("LDAP", _) => {
-                return Err(ConnectError::unimplemented(
-                    "external identity provider login is unavailable",
-                ));
+                let config = selected_config("LDAP")?;
+                super::ldap::authenticate(self.pool.clone(), id, config, input).await?
             }
             ("OIDC", _) => return Err(ConnectError::invalid_argument("missing OIDC context")),
             (kind, _) => {

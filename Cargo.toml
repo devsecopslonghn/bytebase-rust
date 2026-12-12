@@ -31,6 +31,8 @@ buffa = { version = "=0.9.2", features = ["json"] }
 form_urlencoded = "1.2.2"
 phonenumber = "=0.3.10"
 p521 = { version = "=0.14.1", default-features = false, features = ["ecdsa"] }
+ldap3 = { version = "=0.12.1", default-features = false, features = ["tls-rustls-ring"] }
+rustls = { version = "=0.23.49", default-features = false, features = ["ring", "tls12", "std"] }
 
 [dev-dependencies]
 cel-core = "=0.5.1"

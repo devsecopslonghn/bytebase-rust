@@ -2937,8 +2937,8 @@
       "contracts": [
         "Validate explicit workspace before authentication, preserving a separate singleton audit fallback. Authenticate password or MFA, resolve and provision, enforce policy, finalize and audit.",
         "Audit only the known workspace, normalize resource identity, redact credentials and user metadata, preserve optional challenge field presence and tolerate audit storage errors.",
-        "Connect Login now supplies optional caller context and validates before invoking authentication. LDAP and audit streaming remain open.",
-        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP and LDAP remain open."
+        "Connect Login now supplies optional caller context and validates before invoking authentication. Audit streaming remains open.",
+        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode and SMTP remain open."
       ],
       "dependencies": [
         "auth-login-workspace-provision",
@@ -3090,7 +3090,7 @@
       "contracts": [
         "Accept generated LoginRequest over Connect JSON and protobuf. Apply the ten pinned string limits, including nested provider codes, before authentication and audit. Return buf.validate.Violations details.",
         "Resolve optional caller identity, preserve caller and actor in audit and use the context workspace for groups. Return token or two cookies and preserve the pre-update user snapshot.",
-        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. OAuth2 and OIDC use the deployment URL override or workspace setting. LDAP and full middleware remain open."
+        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. OAuth2 and OIDC use the deployment URL override or workspace setting. LDAP binds against the configured directory. Full middleware remains open."
       ],
       "dependencies": [
         "auth-login-core",
@@ -3234,6 +3234,46 @@
         "benchmarks/results/oidc-login-summary.json",
         "benchmarks/results/oidc-login-cases.json",
         "benchmarks/verify_oauth_login.py"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-ldap",
+      "source_paths": [
+        "backend/api/v1/auth_service_idp.go",
+        "backend/api/v1/auth_service_lockout.go",
+        "backend/plugin/idp/ldap/ldap.go",
+        "backend/store/login_attempt.go",
+        "proto/store/store/idp.proto"
+      ],
+      "source_symbols": [
+        "ldapUserInfo",
+        "ldapLoginIdentity",
+        "NewIdentityProvider",
+        "Authenticate",
+        "searchAndBind",
+        "bindError",
+        "userInfoFromEntry"
+      ],
+      "contracts": [
+        "Resolve directory configuration before claiming a PASSWORD slot with the provider ID and verbatim username. Require successful user bind before clearing it.",
+        "Support LDAP, LDAPS and StartTLS. Search a subtree with escaped usernames, require a single entry and map only configured attributes. Use the shared provider account and workspace flow."
+      ],
+      "dependencies": [
+        "auth-login-oauth2",
+        "auth-login-attempt-store",
+        "metadata-identity-providers"
+      ],
+      "rust_paths": [
+        "src/auth/ldap.rs",
+        "src/auth/ldap_tls.rs",
+        "src/auth/idp_login.rs",
+        "src/store/login_attempts.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_ldap_login.py",
+        "benchmarks/results/ldap-login-summary.json",
+        "benchmarks/results/ldap-login-cases.json"
       ],
       "status": "implemented"
     }

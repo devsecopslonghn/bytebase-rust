@@ -43,7 +43,7 @@ class Discovery(BaseHTTPRequestHandler):
             pass
 
 
-def wrap_tls(server, root, go):
+def fixture_tls(root, go):
     generator = root/'fixture.go'
     generator.write_text("""package main
 import ("crypto/ed25519"; "crypto/rand"; "crypto/x509"; "encoding/pem"; "math/big"; "net"; "os"; "time")
@@ -63,7 +63,11 @@ func main() {
         subprocess.run([go,'run',generator],stdout=f,check=True)
         ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
         ctx.load_cert_chain(f.name)
-    server.socket=ctx.wrap_socket(server.socket,server_side=True)
+    return ctx
+
+
+def wrap_tls(server, root, go):
+    server.socket=fixture_tls(root,go).wrap_socket(server.socket,server_side=True)
 
 
 def http_result(port, method, path, body=None, content_type='application/json', compress=False):

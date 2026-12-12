@@ -25,7 +25,9 @@ pinned descriptors. Connect Login handles password, MFA and email-code flows wit
 optional caller identity and database audit. OAuth2 and OIDC exchange
 authorization codes and map claims before shared account provisioning.
 OIDC Login performs fresh discovery and JWKS verification and can update
-local group memberships. LDAP and audit streaming remain open.
+local group memberships. LDAP uses ldap3 with Rustls for TLS connections,
+shares the password attempt store and supplies mapped user data to the same
+provider account flow. Audit streaming remains open.
 GetAuthenticationInfo selects public fields explicitly and uses reqwest for
 OIDC discovery. Go runs only in development comparisons and fixture generation.
 See logout-slice.md, connect-runtime-evaluation.md and results.md for limits.
