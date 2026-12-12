@@ -143,3 +143,31 @@ and deadline/cancellation, profile/license duration behavior, role/CEL authoriza
 API transports/audit, live session rotation/login/project/frontend are still pending.
 No full principal/auth/metadata or memory parity claim. Test services and private
 PostgreSQL clusters were removed by the harness; source checkout remains unchanged.
+
+
+## M2 Connect runtime evaluation checkpoint
+
+Previous 9254b89 remote CI completed successfully (48927575924).
+Candidate connectrpc 0.10.0/buffa-types 0.9.2 is tested only as a development example.
+The runtime is not adopted for production Bytebase RPCs yet.
+
+44 wire comparisons (22 requests times default/source-settings configurations):
+12/22 defaults and 16/22 source-settings match. The latter has six remaining error
+message discrepancies. Summary intentionally reports `candidate has known compatibility
+gaps`. Full observations and explicit known differences are in connect-cases.json,
+connect-summary.json and fixtures/connect-runtime-differences.json. Eight real
+Connect-web scenarios (24 RPC calls) pass for JSON/binary echo, max int64 and denial.
+Client package versions match pinned frontend pnpm-lock.yaml. No browser E2E claim.
+
+Prototype aligns source payload/compression/GET/charset behavior; source settings are
+isolated to this probe, including the >4 MiB/unlimited-body experiment. Runtime
+version/decode/compression/deadline error text still differs. No permission/ordering
+or body-data mismatch is normalized away. Reproduction commands, exact scope and
+normalization/gate semantics: connect-runtime-evaluation.md.
+
+Formatting, clippy, four Rust tests and release binaries/examples are checked in
+m2-connect-{fmt,clippy,tests,release}.log. `verify_connect.py` against the release
+example asserts the reviewed difference fixture, not full equality. Go protobuf's
+random error-prefix whitespace is normalized only in expectations, retaining raw
+messages. The candidate servers use ephemeral ports and are stopped after testing;
+there are no Go runtime dependencies added to the application.

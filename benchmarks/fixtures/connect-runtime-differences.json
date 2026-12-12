@@ -1,0 +1,447 @@
+{
+  "default/wrong-version": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "Connect-Protocol-Version must be \"1\": got \"2\""
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported protocol version"
+      }
+    }
+  },
+  "default/json-charset": {
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json; charset=utf-8"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {}
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {}
+    }
+  },
+  "default/malformed-json": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: unexpected EOF"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+      }
+    }
+  },
+  "default/json-null": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: syntax error (line 1:1): unexpected token null"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: invalid type: null, expected a JSON object at line 1 column 4"
+      }
+    }
+  },
+  "default/malformed-proto": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: cannot parse invalid wire-format data"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode proto: unexpected end of buffer"
+      }
+    }
+  },
+  "default/get-non-idempotent": {
+    "go": {
+      "status": 405,
+      "headers": {
+        "allow": [
+          "POST"
+        ]
+      },
+      "body": {
+        "base64": ""
+      }
+    },
+    "rust": {
+      "status": 405,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unknown",
+        "message": "GET requests are only supported for idempotent methods"
+      }
+    }
+  },
+  "default/gzip-request": {
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "content-encoding": [
+          "gzip"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      }
+    },
+    "rust": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "name": "gzip"
+      }
+    }
+  },
+  "default/unknown-encoding": {
+    "go": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unknown compression \"br\": supported encodings are gzip"
+      }
+    },
+    "rust": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unsupported compression encoding: br"
+      }
+    }
+  },
+  "default/deadline": {
+    "go": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "context deadline exceeded"
+      }
+    },
+    "rust": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "request timeout"
+      }
+    }
+  },
+  "default/large-message": {
+    "go": {
+      "status": 200,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ],
+        "set-cookie": [
+          "access-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT",
+          "refresh-token=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT"
+        ],
+        "echo-auth": [
+          ""
+        ]
+      },
+      "body": {
+        "semantic_bytes": 4194316,
+        "semantic_sha256": "085ca174bfa2e26938419eb68d27ec9fa8538cd68f19adf3751ad72c5952d3fc"
+      }
+    },
+    "rust": {
+      "status": 429,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "resource_exhausted",
+        "message": "request body size exceeds limit 4194304"
+      }
+    }
+  },
+  "source-settings/wrong-version": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "Connect-Protocol-Version must be \"1\": got \"2\""
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported protocol version"
+      }
+    }
+  },
+  "source-settings/malformed-json": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: unexpected EOF"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+      }
+    }
+  },
+  "source-settings/json-null": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: syntax error (line 1:1): unexpected token null"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode JSON: invalid type: null, expected a JSON object at line 1 column 4"
+      }
+    }
+  },
+  "source-settings/malformed-proto": {
+    "go": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *structpb.Struct: proto: cannot parse invalid wire-format data"
+      }
+    },
+    "rust": {
+      "status": 400,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to decode proto: unexpected end of buffer"
+      }
+    }
+  },
+  "source-settings/unknown-encoding": {
+    "go": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unknown compression \"br\": supported encodings are gzip"
+      }
+    },
+    "rust": {
+      "status": 501,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "unimplemented",
+        "message": "unsupported compression encoding: br"
+      }
+    }
+  },
+  "source-settings/deadline": {
+    "go": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "context deadline exceeded"
+      }
+    },
+    "rust": {
+      "status": 504,
+      "headers": {
+        "content-type": [
+          "application/json"
+        ]
+      },
+      "body": {
+        "code": "deadline_exceeded",
+        "message": "request timeout"
+      }
+    }
+  }
+}

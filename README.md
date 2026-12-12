@@ -66,3 +66,12 @@ cache parity, role authorization and live auth RPC wiring remain pending.
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 ```
+
+Connect runtime selection has a separate dev-only interoperability probe. Its normal
+regression gate preserves known discrepancies; it does **not** certify Connect or
+Bytebase API parity. See [evaluation](docs/rust-migration/connect-runtime-evaluation.md).
+
+```bash
+npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
+python3 benchmarks/verify_connect.py --source ../bytebase-source --go /path/to/go --node /path/to/node --binary target/release/examples/connect_probe
+```

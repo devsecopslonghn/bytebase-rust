@@ -1024,20 +1024,29 @@
       "id": "transport-connect-gateway",
       "source_paths": [
         "backend/server/grpc_routes.go",
-        "backend/server/grpc_routes.go"
+        "backend/server/grpc_routes.go",
+        "frontend/src/api/index.ts",
+        "frontend/pnpm-lock.yaml"
       ],
       "source_symbols": [
         "configureGrpcRouters"
       ],
       "contracts": [
-        "ConnectRPC, gRPC gateway, protojson, validation, headers, streaming, deadlines"
+        "ConnectRPC, gRPC gateway, protojson, validation, headers, streaming, deadlines",
+        "Runtime candidate evaluation only: 44 wire comparisons, 8 Connect-web scenarios; known error/default mismatches remain open; no real Bytebase RPC wired"
       ],
       "dependencies": [],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "examples/connect_probe.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "docs/rust-migration/connect-runtime-evaluation.md",
+        "benchmarks/results/connect-summary.json",
+        "benchmarks/results/connect-cases.json",
+        "benchmarks/results/connect-web-cases.json",
+        "benchmarks/fixtures/connect-runtime-differences.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "metadata",

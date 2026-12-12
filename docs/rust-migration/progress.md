@@ -179,3 +179,39 @@ absolute refresh expiry and subject/workspace binding. Port cached reads/invalid
 request cancellation and remaining token decoder gaps before declaring auth verified.
 Then complete signup/login, project listing and retained-frontend E2E. Full backend,
 engines/jobs/integrations and performance parity remain active requirements.
+
+## M2 Connect runtime probe acceptance (before implementation)
+
+Evaluate the actual connectrpc Rust runtime against pinned Connect-Go using isolated
+synthetic transport-only methods (not fake Bytebase business endpoints). Exercise
+JSON and protobuf unary messages, headers/multiple cookies, errors, invalid requests,
+version/method behavior and deadlines. Invoke through the same Connect-web library
+versions used by the retained frontend when available. Keep every wire discrepancy
+visible; do not claim this probe implements auth/audit or universal protocol parity.
+Candidate code is development-only until its compatibility/gaps are evaluated.
+
+
+## M2 Connect runtime evaluation implemented (2026-12-12)
+
+Previous turn was progress: principal/database/descriptor code and verification were
+published. Resumed from clean worktree and revalidated CI 9254b89: run 48927575924
+completed successfully. Source revision remains fixed.
+
+Added connectrpc 0.10.0/buffa-types 0.9.2 as dev-only candidates, an isolated synthetic
+server, actual Go runtime reference and exact-version Connect-web client probe.
+44 wire comparisons show default 12/22 equality and source-settings/adapter 16/22;
+eight real Connect-web scenarios pass. Six source-settings error-message differences
+remain OPEN. The production Rust server still has no fake Bytebase RPC implementations.
+Known differences are explicit data and checked by the regression gate; a passing
+probe gate is not a Connect parity claim. Details in connect-runtime-evaluation.md.
+
+Prototype source settings resolved observed body-size, gzip, GET and charset
+mismatches in this fixture. This evidence supports continued candidate integration
+work, not final adoption or backend completion. Matrix transport remains implementing;
+all broader auth, authorization, frontend, engine/job and performance requirements
+remain active. No test servers remain.
+
+Next: address remaining Connect error shapes/messages and real v1 message generation,
+then integrate actual auth handlers with the already ported token/session/principal
+components and real profile/license/cookie/audit dependencies. Keep cache, request
+cancellation, token parser gaps and full frontend workflows in the acceptance scope.

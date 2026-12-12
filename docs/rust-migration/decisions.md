@@ -71,3 +71,17 @@
 - Source license exceptions for permission-related code continue to apply to
   principal resolution. Google protobuf and Google API/type descriptor notices
   are retained under third-party/protobuf and third-party/googleapis.
+
+- Connect runtime selection now has executable evidence. Consulted official Rust
+  getting-started/protocol docs (https://connectrpc.com/docs/rust/getting-started/,
+  https://connectrpc.com/docs/protocol/) and inspected downloaded connectrpc 0.10.0
+  source/Cargo metadata. connectrpc/buffa-types remain dev dependencies while
+  differences are resolved. Metadata prost-reflect decoding is not assumed to prove
+  buffa API serialization compatibility. No gRPC-only framework substitution.
+- Prototype settings/adapter align four observed default mismatches (payload limit,
+  compression, GET and charset). Unlimited probe limits reproduce Go defaults on a
+  controlled fixture; no production limit policy is changed. Six error-message
+  classes remain incompatible under source settings; none are silently accepted as
+  final parity. Detailed evidence/gate semantics in connect-runtime-evaluation.md.
+- The Connect-web smoke uses exact source lockfile package versions. Node validates
+  client/protocol interaction only, not browser CORS/cookies or product workflows.
