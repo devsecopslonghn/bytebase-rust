@@ -384,6 +384,18 @@
         false
       ],
       [
+        "restore-binary",
+        "Archived",
+        {},
+        false
+      ],
+      [
+        "restore-json",
+        "Archived",
+        {},
+        false
+      ],
+      [
         "shared",
         "Shared",
         {},
@@ -554,6 +566,22 @@
       },
       {
         "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/UndeleteProject",
+        "parent": "projects/restore-json",
+        "request": {
+          "name": "projects/restore-json"
+        },
+        "resource": "projects/restore-json",
+        "response": {
+          "name": "projects/restore-json",
+          "state": "ACTIVE",
+          "title": "Archived",
+          "executionRetryPolicy": {}
+        },
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
         "method": "/bytebase.v1.ProjectService/CreateProject",
         "parent": "workspaces/ws-a",
         "request": {
@@ -579,6 +607,22 @@
           "allowRequestRole": true
         },
         "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.ProjectService/UndeleteProject",
+        "parent": "projects/restore-binary",
+        "request": {
+          "name": "projects/restore-binary"
+        },
+        "resource": "projects/restore-binary",
+        "response": {
+          "name": "projects/restore-binary",
+          "state": "ACTIVE",
+          "title": "Archived",
+          "executionRetryPolicy": {}
+        },
+        "severity": "INFO"
       }
     ]
   },
@@ -586,22 +630,26 @@
     {
       "backend": "go",
       "binary": false,
-      "name": "projects/json-project"
+      "name": "projects/json-project",
+      "restored": "projects/restore-json"
     },
     {
       "backend": "rust",
       "binary": false,
-      "name": "projects/json-project"
+      "name": "projects/json-project",
+      "restored": "projects/restore-json"
     },
     {
       "backend": "go",
       "binary": true,
-      "name": "projects/binary-project"
+      "name": "projects/binary-project",
+      "restored": "projects/restore-binary"
     },
     {
       "backend": "rust",
       "binary": true,
-      "name": "projects/binary-project"
+      "name": "projects/binary-project",
+      "restored": "projects/restore-binary"
     }
   ]
 }

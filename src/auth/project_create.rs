@@ -85,7 +85,7 @@ impl AuthService {
         super::validation::create_project(&req)?;
         let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
         let (user, claims) = self.authenticate_access(&access).await?;
-        let ws = claims.workspace_id;
+        let ws = claims.workspace_id.clone();
         let started = Instant::now();
         let allowed = PrincipalResolver::new(self.pool.clone())
             .check_workspace_permission(&ws, &user, self.saas, CREATE)
@@ -143,26 +143,55 @@ impl AuthService {
             .map_err(|e| ConnectError::internal(e.to_string()))
         }
         .await;
+        ProjectAudit {
+            started,
+            method: PATH,
+            parent: format!("workspaces/{ws}"),
+            resource: format!("projects/{id}"),
+            request,
+        }
+        .write(self, &ctx, &user, claims, &outcome)
+        .await;
+        outcome.map(Response::new)
+    }
+}
+
+pub(super) struct ProjectAudit {
+    pub started: Instant,
+    pub method: &'static str,
+    pub parent: String,
+    pub resource: String,
+    pub request: serde_json::Value,
+}
+
+impl ProjectAudit {
+    pub(super) async fn write(
+        self,
+        service: &AuthService,
+        ctx: &RequestContext,
+        user: &super::principal::Principal,
+        claims: super::tokens::VerifiedClaims,
+        outcome: &Result<Project, ConnectError>,
+    ) {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
             PrincipalKind::ServiceAccount => "serviceAccounts",
             PrincipalKind::WorkloadIdentity => "workloadIdentities",
         };
-        let elapsed = started.elapsed();
-        let mut payload = json!({"parent":format!("workspaces/{ws}"),"method":PATH,"user":format!("{prefix}/{}",user.email),
-            "severity":"INFO","request":request.to_string(),"resource":format!("projects/{id}"),
+        let elapsed = self.started.elapsed();
+        let mut payload = json!({"parent":self.parent,"method":self.method,"user":format!("{prefix}/{}",user.email),
+            "severity":"INFO","request":self.request.to_string(),"resource":self.resource,
             "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
-            "requestMetadata":{"callerIp":caller_ip(&ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+            "requestMetadata":{"callerIp":caller_ip(ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
         if let Some(actor) = claims.actor {
             payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
         }
-        match &outcome {
+        match outcome {
             Ok(project) => {
                 payload["response"] = json!(serde_json::to_string(project).unwrap_or_default())
             }
             Err(e) => payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message}),
         }
-        self.write_audit(ws, payload).await;
-        outcome.map(Response::new)
+        service.write_audit(claims.workspace_id, payload).await;
     }
 }

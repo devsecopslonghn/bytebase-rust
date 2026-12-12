@@ -518,3 +518,8 @@ row. Optional stdout streaming is still open. The differential excludes
 latency, generated IDs, timestamps and request metadata from comparison.
 Malformed REST JSON diagnostics, multiple simultaneous label errors and
 non-user ownership have no parity claim.
+
+For restoration, mirror the separate update and reload in the Go service.
+A read failure after a successful write can still fail the RPC. No claim is
+made about concurrent archive or purge operations racing with restoration.
+Keep failed permission checks outside stored handler audits.

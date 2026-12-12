@@ -927,3 +927,12 @@ Five of fifteen ProjectService methods have transport bindings. Next cover
 UndeleteProject, update masks and SharePoint destination resolution, project
 archive and purge with related resources, policies and webhook management.
 The backend migration and full parity checks remain open.
+
+Pushed the read commits 5905106, 977c45d and 508bf90, followed by
+CreateProject at d0115bb. UndeleteProject brings public ProjectService
+coverage to six of fifteen methods. Remaining project work includes
+UpdateProject with field masks, permission checks for allow_missing,
+SharePoint resolution, archive and purge, IAM policy reads and writes,
+and four webhook operations. The remaining service, engine, job, full
+frontend and performance gates are still open. See results.md for the
+most recent full CI pass and local evidence.

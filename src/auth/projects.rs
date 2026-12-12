@@ -119,6 +119,7 @@ fn project_fields(
         .map_err(|e| ConnectError::internal(e.to_string()))
 }
 
+pub(super) const RESTORE_PATH: &str = "/bytebase.v1.ProjectService/UndeleteProject";
 pub(super) const GET_PATH: &str = "/bytebase.v1.ProjectService/GetProject";
 pub(super) const BATCH_PATH: &str = "/bytebase.v1.ProjectService/BatchGetProjects";
 
@@ -153,15 +154,26 @@ impl AuthService {
         method: &str,
         names: Vec<String>,
     ) -> Result<Vec<Project>, ConnectError> {
-        use std::collections::{BTreeSet, HashMap};
+        let resolved = self.authorize_projects(&ctx, method, GET, &names).await?;
+        ordered(resolved.rows, names)
+    }
+
+    async fn authorize_projects(
+        &self,
+        ctx: &RequestContext,
+        method: &str,
+        permission: &str,
+        names: &[String],
+    ) -> Result<ResolvedProjects, ConnectError> {
+        use std::collections::BTreeSet;
         let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
         let (user, claims) = self.authenticate_access(&access).await?;
-        let ws = claims.workspace_id;
+        let ws = claims.workspace_id.clone();
         // Resolve the resource prefix before IAM. Full name validation runs
         // after authorization, as it does in the Go service handler.
         let mut workspace_required = names.is_empty();
         let mut ids = BTreeSet::new();
-        for name in &names {
+        for name in names {
             let mut parts = name.split('/');
             match parts.next() {
                 Some("projects") if name != "projects/-" => {
@@ -198,7 +210,7 @@ impl AuthService {
         };
         if rows.len() != ids.len() {
             let found: std::collections::HashSet<_> = rows.iter().map(|p| p.id.as_str()).collect();
-            for name in &names {
+            for name in names {
                 if let Some(id) = name
                     .strip_prefix("projects/")
                     .and_then(|path| path.split('/').next())
@@ -216,15 +228,15 @@ impl AuthService {
             ))
         };
         if !resolver
-            .check_workspace_permission(&ws, &user, self.saas, GET)
+            .check_workspace_permission(&ws, &user, self.saas, permission)
             .await
             .map_err(internal)?
         {
             if workspace_required {
-                return Err(permissions::denied(method, GET));
+                return Err(permissions::denied(method, permission));
             }
             let allowed = resolver
-                .project_grants(&ws, &user, GET, &rows)
+                .project_grants(&ws, &user, permission, &rows)
                 .await
                 .map_err(internal)?;
             if ids.iter().any(|id| !allowed.contains(id)) {
@@ -232,34 +244,101 @@ impl AuthService {
                     .iter()
                     .map(|id| format!("projects/{id}"))
                     .collect::<Vec<_>>();
-                return Err(permissions::denied_resources(method, GET, &resources));
+                return Err(permissions::denied_resources(
+                    method, permission, &resources,
+                ));
             }
         }
-        let mut indexed: HashMap<_, _> = project_fields(rows)?
-            .into_iter()
-            .map(|p| (p.name.clone(), p))
-            .collect();
-        let single = names.len() == 1;
-        names
-            .into_iter()
-            .map(|name| {
-                if name.split('/').count() != 2 {
-                    return Err(ConnectError::invalid_argument(format!(
-                        "invalid request {name:?}"
-                    )));
-                }
-                if !name.starts_with("projects/") {
-                    return Err(ConnectError::invalid_argument(format!(
-                        "invalid prefix \"projects/\" in request {name:?}"
-                    )));
-                }
-                let row = if single {
-                    indexed.remove(&name)
-                } else {
-                    indexed.get(&name).cloned()
-                };
-                row.ok_or_else(|| ConnectError::not_found(format!("project {name:?} not found")))
-            })
-            .collect()
+        Ok(ResolvedProjects { user, claims, rows })
     }
+
+    pub(super) async fn undelete_project(
+        &self,
+        ctx: RequestContext,
+        req: super::wire::bytebase::v1::UndeleteProjectRequest,
+    ) -> ServiceResult<Project> {
+        let started = std::time::Instant::now();
+        let name = req.name;
+        let mut resolved = self
+            .authorize_projects(
+                &ctx,
+                RESTORE_PATH,
+                "bb.projects.undelete",
+                std::slice::from_ref(&name),
+            )
+            .await?;
+        let ws = &resolved.claims.workspace_id;
+        let parent = resolved
+            .rows
+            .first()
+            .map(|r| format!("projects/{}", r.id))
+            .unwrap_or_else(|| format!("workspaces/{ws}"));
+        let outcome = async {
+            let rows = std::mem::take(&mut resolved.rows);
+            let mut project = ordered(rows, vec![name.clone()])?
+                .pop()
+                .ok_or_else(|| ConnectError::internal("missing project"))?;
+            if project.state == super::wire::bytebase::v1::State::DELETED {
+                let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+                let id = name.trim_start_matches("projects/").to_owned();
+                let refreshed = crate::store::projects::restore(&db, ws, id)
+                    .await
+                    .map_err(|e| ConnectError::internal(e.to_string()))?;
+                project = project_fields(refreshed)?.pop().ok_or_else(|| {
+                    ConnectError::not_found(format!("project {name:?} not found"))
+                })?;
+            }
+            Ok(project)
+        }
+        .await;
+        super::project_create::ProjectAudit {
+            started,
+            method: RESTORE_PATH,
+            parent,
+            resource: name.clone(),
+            request: serde_json::json!({"name":name}),
+        }
+        .write(self, &ctx, &resolved.user, resolved.claims, &outcome)
+        .await;
+        outcome.map(Response::new)
+    }
+}
+
+struct ResolvedProjects {
+    user: super::principal::Principal,
+    claims: super::tokens::VerifiedClaims,
+    rows: Vec<crate::store::projects::Project>,
+}
+
+fn ordered(
+    rows: Vec<crate::store::projects::Project>,
+    names: Vec<String>,
+) -> Result<Vec<Project>, ConnectError> {
+    use std::collections::HashMap;
+    let mut indexed: HashMap<_, _> = project_fields(rows)?
+        .into_iter()
+        .map(|p| (p.name.clone(), p))
+        .collect();
+    let single = names.len() == 1;
+    names
+        .into_iter()
+        .map(|name| {
+            if name.split('/').count() != 2 {
+                return Err(ConnectError::invalid_argument(format!(
+                    "invalid request {name:?}"
+                )));
+            }
+            if !name.starts_with("projects/") {
+                return Err(ConnectError::invalid_argument(format!(
+                    "invalid prefix \"projects/\" in request {name:?}"
+                )));
+            }
+            let row = if single {
+                indexed.remove(&name)
+            } else {
+                indexed.get(&name).cloned()
+            };
+            row.ok_or_else(|| ConnectError::not_found(format!("project {name:?} not found")))
+        })
+        .collect()
 }

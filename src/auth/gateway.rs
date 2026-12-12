@@ -385,11 +385,36 @@ async fn projects(State(service): State<AuthService>, request: Request) -> Respo
 
 async fn get_project(
     State(service): State<AuthService>,
-    method: Method,
-    uri: Uri,
-    headers: HeaderMap,
     Path(id): Path<String>,
+    request: Request,
 ) -> Response {
+    let (parts, body) = request.into_parts();
+    let method = parts.method;
+    let uri = parts.uri;
+    let headers = parts.headers;
+    if method == Method::POST
+        && let Some(id) = id.strip_suffix(":undelete")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::UndeleteProjectRequest>(
+            "bytebase.v1.UndeleteProjectRequest",
+            &bytes,
+        ) {
+            Ok(req) => req,
+            Err(error) => return gateway_error(error),
+        };
+        req.name = format!("projects/{id}");
+        return gateway_response(
+            service
+                .undelete_project(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method != Method::GET {
         return method_error(method, uri);
     }

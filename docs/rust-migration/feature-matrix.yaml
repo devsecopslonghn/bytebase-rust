@@ -595,13 +595,15 @@
         "RemoveWebhook",
         "TestWebhook",
         "convertToProjectMessage",
-        "upsertPolicyImpl"
+        "upsertPolicyImpl",
+        "UpdateProjects"
       ],
       "contracts": [
         "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list.",
         "SearchProjects checks bb.projects.get at workspace and project scope after pagination, retaining the continuation even for an empty page.",
         "GetProject and BatchGetProjects include archived rows, require access to every requested project and preserve duplicates and order.",
-        "CreateProject checks bb.projects.create, applies classification defaults, writes project and owner atomically, and suppresses webhook URLs in audit records."
+        "CreateProject checks bb.projects.create, applies classification defaults, writes project and owner atomically, and suppresses webhook URLs in audit records.",
+        "UndeleteProject checks bb.projects.undelete, restores archived rows, leaves active projects unchanged and audits successful handler admission."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -624,7 +626,8 @@
         "benchmarks/results/project-list-search.json",
         "benchmarks/results/project-list-get.json",
         "benchmarks/verify_project_create.py",
-        "benchmarks/results/project-create-cases.json"
+        "benchmarks/results/project-create-cases.json",
+        "benchmarks/results/project-create-restore.json"
       ],
       "status": "implementing"
     },

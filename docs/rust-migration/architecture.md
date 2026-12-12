@@ -136,3 +136,12 @@ the resource ID, labels and opaque colors. It selects writable settings
 explicitly and applies the first workspace classification when available.
 The project and initial projectOwner binding commit together. The common
 audit writer receives a redacted request and the handler result separately.
+
+### Project restoration
+
+UndeleteProject reuses the workspace-scoped resolution path with the
+bb.projects.undelete permission. Active projects skip the update. Archived
+projects update only the deleted flag and then reload settings and webhooks.
+The REST path takes precedence over the body's project name. Project audit
+entries use the resolved project as parent for restoration, while creation
+uses the workspace.

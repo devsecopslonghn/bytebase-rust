@@ -1,13 +1,15 @@
 # Pinned metadata descriptors
 
 `metadata-descriptors.bin` is a deterministic FileDescriptorSet exported from the
-pinned source's generated Go UserProfile, IdentityProviderConfig, MFAConfig, IamPolicy, GroupPayload and
-WorkloadIdentityConfig, AuditLog, ServerConfigPayload and WorkspacePayload descriptors plus their transitive imports. The adjacent
-manifest lists every included file. Runtime loads the committed artifact directly;
-neither protoc nor Go is required to run the Rust application.
+pinned source's generated Go descriptors. Roots include UserProfile,
+IdentityProviderConfig, MFAConfig, IamPolicy, GroupPayload, WorkloadIdentityConfig,
+AuditLog, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
+Project, ProjectWebhook and RolePermissions. The adjacent manifest lists every
+included file, including transitive imports. Runtime loads the committed
+artifact directly. Neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: 137f30d08f5aca62ecc4c1fdb0c8af8fd555298c85650155a8106b5cd6e40e5d.
+SHA256: e86f19f105d07a03decec179c91ff7d9b67d654c0b9ace92593647a8914e7cc9.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -28,7 +30,7 @@ prost-reflect otherwise accepts. Current behavior coverage is scoped to the meta
 types used by principal resolution; full API/Connect and all WKT/oneof corner cases
 still require interoperability tests before claiming general protobuf JSON parity.
 
-## Public authentication messages
+## Public service messages
 
 `auth-descriptors.bin` contains the pinned v1 GetAuthenticationInfo request and
 response messages, IdentityProviderType, the nested PasswordRestriction with
@@ -44,10 +46,15 @@ for the digest at this milestone.
 
 The Login transport extends this set with LoginRequest, LoginResponse, User,
 State, provider contexts, Timestamp and the transitive buf.validate descriptors.
-The Rust validator reads the original field options. Only Login's string length
-and byte rules are implemented. The generated enums preserve their proto names.
+The Rust validator reads the original field options. The validator implements selected string length and byte rules. The generated enums preserve their proto names.
 See benchmarks/results/m2-login-wire-descriptors.log for the extended digest.
 
 The REST session gateway also exports LogoutRequest and RefreshRequest.
 Their empty field sets drive strict REST parsing and unknown-field errors.
-The current digest is in benchmarks/results/m2-auth-rest-descriptors.log.
+The session milestone digest is in benchmarks/results/m2-auth-rest-descriptors.log.
+
+The current export also covers the remaining AuthService messages,
+GetActuatorInfo and the six project methods listed in the root README.
+It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
+imported Color and protobuf wrapper definitions. See
+benchmarks/results/m2-project-restore-auth-descriptors.log for the digest.

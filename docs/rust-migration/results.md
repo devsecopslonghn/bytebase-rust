@@ -1044,3 +1044,18 @@ Repeated the four Cargo gates (387 passed, three ignored), the project
 read suite and verify_login.py against the release binary. See
 m2-project-create-*.log. The project read differences described above
 remain. CI run 48950137716 passed for the earlier storage commit 14ef97e.
+
+### UndeleteProject
+
+Re-ran verify_project_create.py with restoration on the same isolated
+servers. The 11 restoration cases make 16 requests per server and compare
+responses, resulting project and policy records, and normalized audit
+entries. They cover service-account grants, no access, missing projects,
+cross-workspace exclusion, idempotence, a forced update error, REST path
+precedence, and six concurrent calls. See project-create-restore.json.
+The two descriptor exports passed --check. Cargo fmt, Clippy and workspace
+tests passed (387 passed, three ignored).
+The release build and rerun of both project suites passed, including
+16 Connect-Web read calls and eight creation and restoration calls across
+Go and Rust. The previously documented role and token differences remain.
+See benchmarks/results/m2-project-restore-*.log and project-create-summary.json.

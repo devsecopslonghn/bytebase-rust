@@ -483,6 +483,22 @@ pub(crate) async fn create(
     })).await
 }
 
+pub(crate) async fn restore(
+    db: &RequestDb,
+    workspace: &str,
+    id: String,
+) -> Result<Vec<Project>, Error> {
+    db.query(
+        "UPDATE project SET deleted=FALSE WHERE workspace=$1 AND resource_id=$2".into(),
+        vec![Box::new(workspace.to_owned()), Box::new(id.clone())],
+    )
+    .await?;
+    Ok(ProjectQuery::by_ids(workspace, vec![id])
+        .execute(db)
+        .await?
+        .projects)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

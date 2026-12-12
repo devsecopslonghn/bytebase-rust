@@ -1,0 +1,139 @@
+[
+  {
+    "name": "anonymous",
+    "status": 401,
+    "calls": 1,
+    "audits": 0,
+    "body": {
+      "code": "unauthenticated",
+      "message": "access token not found"
+    }
+  },
+  {
+    "name": "denied",
+    "status": 403,
+    "calls": 1,
+    "audits": 0,
+    "body": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/UndeleteProject\", user does not have permission \"bb.projects.undelete\", extra [projects/archived]",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CisvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvVW5kZWxldGVQcm9qZWN0EhRiYi5wcm9qZWN0cy51bmRlbGV0ZRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/UndeleteProject",
+            "requiredPermissions": [
+              "bb.projects.undelete"
+            ],
+            "resources": [
+              "projects/archived"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "project-grant",
+    "status": 200,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "name": "projects/limited",
+      "state": "ACTIVE",
+      "title": "Granted",
+      "executionRetryPolicy": {}
+    }
+  },
+  {
+    "name": "workspace-isolation",
+    "status": 404,
+    "calls": 1,
+    "audits": 0,
+    "body": {
+      "code": "not_found",
+      "message": "project \"outside\" not found"
+    }
+  },
+  {
+    "name": "missing",
+    "status": 404,
+    "calls": 1,
+    "audits": 0,
+    "body": {
+      "code": "not_found",
+      "message": "project \"missing\" not found"
+    }
+  },
+  {
+    "name": "malformed",
+    "status": 400,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "code": "invalid_argument",
+      "message": "invalid request \"bad\""
+    }
+  },
+  {
+    "name": "archived",
+    "status": 200,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "name": "projects/archived",
+      "state": "ACTIVE",
+      "title": "Archived",
+      "executionRetryPolicy": {},
+      "allowRequestRole": true
+    }
+  },
+  {
+    "name": "active",
+    "status": 200,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "name": "projects/archived",
+      "state": "ACTIVE",
+      "title": "Archived",
+      "executionRetryPolicy": {},
+      "allowRequestRole": true
+    }
+  },
+  {
+    "name": "rest-path-wins",
+    "status": 200,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "name": "projects/restored",
+      "state": "ACTIVE",
+      "title": "Rest",
+      "executionRetryPolicy": {}
+    }
+  },
+  {
+    "name": "failure",
+    "status": 500,
+    "calls": 1,
+    "audits": 1,
+    "body": {
+      "code": "internal",
+      "message": "ERROR: fixture update failure (SQLSTATE P0001)"
+    }
+  },
+  {
+    "name": "contention",
+    "status": 200,
+    "calls": 6,
+    "audits": 6,
+    "body": {
+      "name": "projects/busy",
+      "state": "ACTIVE",
+      "title": "Concurrent",
+      "executionRetryPolicy": {}
+    }
+  }
+]

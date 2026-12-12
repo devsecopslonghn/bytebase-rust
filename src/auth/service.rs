@@ -194,9 +194,10 @@ impl AuthService {
             ListProjectsRequest, ListProjectsResponse, LoginRequest, LoginResponse, Project,
             RequestPasswordResetRequest, ResetPasswordRequest, SearchProjectsRequest,
             SearchProjectsResponse, SendEmailLoginCodeRequest, SignupRequest,
-            SwitchWorkspaceRequest,
+            SwitchWorkspaceRequest, UndeleteProjectRequest,
         };
         let actuator = self.clone();
+        let restore = self.clone();
         let create = self.clone();
         let projects = self.clone();
         let get = self.clone();
@@ -243,6 +244,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = create.clone();
                     async move { service.create_project(ctx, req).await }
+                }),
+            )
+            .route::<_, UndeleteProjectRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "UndeleteProject",
+                handler_fn(move |ctx, req| {
+                    let service = restore.clone();
+                    async move { service.undelete_project(ctx, req).await }
                 }),
             )
             .route::<_, ListProjectsRequest, ListProjectsResponse>(
@@ -379,6 +388,7 @@ impl AuthService {
             .route_service(super::projects::GET_PATH, service.clone())
             .route_service(super::projects::BATCH_PATH, service.clone())
             .route_service(super::project_create::PATH, service.clone())
+            .route_service(super::projects::RESTORE_PATH, service.clone())
             .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())

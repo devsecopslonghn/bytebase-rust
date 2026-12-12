@@ -94,6 +94,63 @@ def verify(urls,ports):
     return records,state
 
 
+def restore_tests(urls,ports):
+    records=[]
+    def mutate(statement):
+        for url in urls:
+            sql(url,statement)
+
+    mutate("""INSERT INTO workspace(resource_id) VALUES ('restore-outside');
+        INSERT INTO project(resource_id,name,workspace,deleted,setting) VALUES
+        ('outside','Outside','restore-outside',true,'{}'),
+        ('archived','Archived','ws-a',true,'{"allowRequestRole":true}'),
+        ('restored','Rest','ws-a',true,'{}'),('failure','Error','ws-a',true,'{}'),
+        ('busy','Concurrent','ws-a',true,'{}'),('limited','Granted','ws-a',true,'{}');
+        INSERT INTO role(workspace,resource_id,name,description,permissions) VALUES
+        ('ws-a','restore-role','Restore','','{"permissions":["bb.projects.undelete"]}');
+        INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES
+        ('ws-a','PROJECT','projects/limited','IAM','{"bindings":[{"role":"roles/restore-role","members":["serviceAccounts/robot@service.bytebase.com"]}]}');
+        CREATE FUNCTION fail_restore() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN IF NEW.resource_id='failure' THEN RAISE EXCEPTION 'fixture update failure'; END IF; RETURN NEW; END $$;
+        CREATE TRIGGER fail_restore BEFORE UPDATE ON project FOR EACH ROW EXECUTE FUNCTION fail_restore()""")
+
+    def compare(name,resource,status=200,rest=False,subject='a@example.com',count=1):
+        mutate("DELETE FROM audit_log")
+        def request(port):
+            headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+            path='/v1/'+resource+':undelete' if rest else '/bytebase.v1.ProjectService/UndeleteProject'
+            body={'name':'projects/outside' if rest else resource}
+            return call(port,body,'',path,headers)
+        results=[]
+        for port in ports:
+            with ThreadPoolExecutor(max_workers=count) as executor:
+                results.append(list(executor.map(request,[port]*count)))
+        assert results[0]==results[1] and all(r['status']==status for r in results[0]),(name,*(str(v)[:520] for v in results))
+        left,right=map(snapshot,urls)
+        for key in left:
+            assert left[key]==right[key],(name,key,str(left[key])[-620:],str(right[key])[-620:])
+        if status==200:
+            assert results[0][0]['body']['state']=='ACTIVE'
+            assert results[0][0]['body']['name']==resource
+            assert len(left['audit'])==count
+        for url in urls:
+            assert sql(url,"SELECT deleted FROM project WHERE resource_id='outside'")=='t'
+        records.append(dict(name=name,status=status,calls=count,audits=len(left['audit'] or []),body=results[0][0]['body']))
+
+    compare('anonymous','projects/archived',401,subject='')
+    compare('denied','projects/archived',403,subject='robot@service.bytebase.com')
+    compare('project-grant','projects/limited',subject='robot@service.bytebase.com')
+    compare('workspace-isolation','projects/outside',404)
+    compare('missing','projects/missing',404)
+    compare('malformed','bad',400)
+    compare('archived','projects/archived')
+    compare('active','projects/archived')
+    compare('rest-path-wins','projects/restored',rest=True)
+    compare('failure','projects/failure',500)
+    compare('contention','projects/busy',count=6)
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -111,15 +168,20 @@ def main():
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
         with servers(root,go,args.binary.resolve(),prefix='project-create') as (urls,port,rust):
             records,state=verify(urls,[port,rust])
+            for url in urls:
+                sql(url,"""INSERT INTO project(workspace,resource_id,name,deleted) VALUES
+                    ('ws-a','restore-json','Archived',true),('ws-a','restore-binary','Archived',true)""")
             desc=auth_descriptor(source,args.go,root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/project-create.mjs',
                 f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc],input=jwt(),text=True))
             left,right=map(snapshot,urls)
             assert left==right
             state=left
+            restore=restore_tests(urls,[port,rust])
     dest=Path('benchmarks/results')
     (dest/'project-create-cases.json').write_text(json.dumps(dict(cases=records,state=state,web=web),indent=2)+'\n')
-    summary=dict(source=PIN,web_calls=len(web),cases=len(records),calls=sum(r['calls'] for r in records),status='passed',services_cleaned=True)
+    (dest/'project-create-restore.json').write_text(json.dumps(restore,indent=2)+'\n')
+    summary=dict(restore_cases=len(restore),restore_calls=sum(r['calls'] for r in restore),source=PIN,web_calls=len(web)*2,cases=len(records),calls=sum(r['calls'] for r in records),status='passed',services_cleaned=True)
     (dest/'project-create-summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     print(summary)
 

@@ -4,13 +4,19 @@ Work in progress: full backend replacement of
 [devsecopslonghn/bytebase](https://github.com/devsecopslonghn/bytebase), retaining
 React/TypeScript as the compatibility client.
 
-Current server behavior: nonembedded HTTP health/security headers, plus actual Connect
-`AuthService/Logout` and `AuthService/Refresh` when existing PostgreSQL metadata is configured. Logout revokes
-refresh sessions, clears cookies and writes workspace audits using real token/principal/
-membership checks. Refresh consumes and rotates real sessions, checks conditional workspace
-membership and preserves absolute session expiry. Login/signup, project APIs, role/CEL authorization, query
-execution, engines/jobs, metadata migration and full frontend flows remain incomplete.
-This is not yet a production replacement for Bytebase.
+The nonembedded server exposes health and security headers. With initialized
+PostgreSQL metadata it serves these Connect and REST methods.
+
+- All ten AuthService methods, including Login, Signup, Refresh and Logout.
+- ActuatorService.GetActuatorInfo for authenticated workspace bootstrap.
+- ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
+  CreateProject and UndeleteProject. Custom roles are scoped to their
+  owning workspace. See [reviewed differences](docs/rust-migration/decisions.md).
+
+The backend is under development. Remaining work includes other project
+methods, query execution, engines, jobs, metadata migration, full frontend
+workflows and [other services](docs/rust-migration/feature-matrix.yaml).
+Use disposable environments for testing.
 
 ```bash
 cargo build --locked
@@ -20,7 +26,7 @@ curl -i http://127.0.0.1:8080/healthz
 
 Defaults: loopback port 8080, self-hosted headers. BYTEBASE_SAAS accepts true/false.
 SIGINT/SIGTERM drains for up to 10 seconds. Optional BYTEBASE_METADATA_URL enables
-these auth routes against an already initialized disposable/local schema, with explicit
+these routes against an already initialized disposable/local schema, with explicit
 `sslmode=disable`. Startup reads its existing global auth secret; it does not create
 or migrate metadata. Metadata TLS, source CLI/config compatibility, development CORS,
 embedded frontend assets and remaining protocol/config behavior are unfinished.
@@ -75,17 +81,22 @@ workspace discovery passes 47 real-Store comparisons. See [scope and remaining g
 Refresh uses this workspace read. Fork provenance, licenses and reviewable source
 patch are in crates/bytebase-cel. See [Refresh scope and known diagnostic gaps](docs/rust-migration/refresh-slice.md)
 for full-app session rotation and cancellation evidence.
-The password credential stage and atomic login-attempt store are implemented and
-compared with actual Go Store/auth functions. This dependency does not expose Login;
-workspace provisioning, restrictions, response/profile and audit integration remain
-required. See [credential scope](docs/rust-migration/password-credentials.md).
-MFA completion now uses signed identity, real OTP/recovery checks and metadata writes
-with shared lockout. Its 214 comparisons preserve measured source recovery overlap
-limits; challenge issuance and full Login integration remain pending. See
-[MFA scope and overlap evidence](docs/rust-migration/mfa-credentials.md).
-Login workspace preference/last/conditional membership selection passes 55 source
-comparisons, including real password->selection composition. Provisioning and full
-Login remain incomplete. See [selection scope](docs/rust-migration/login-workspace.md).
+Login integrates [password checks](docs/rust-migration/password-credentials.md),
+[MFA](docs/rust-migration/mfa-credentials.md), [workspace selection](docs/rust-migration/login-workspace.md),
+workspace provisioning and session issuance. The milestone reports above
+describe their original test boundaries. Current full-app evidence and
+unresolved differences are tracked in the migration results.
+
+Additional local comparisons with the pinned server use the release
+build and Node dependencies installed above.
+
+```bash
+python3 benchmarks/export_roles.py --source ../bytebase-source --check
+python3 benchmarks/verify_login.py --source ../bytebase-source
+python3 benchmarks/verify_actuator.py --source ../bytebase-source
+python3 benchmarks/verify_project_list.py --source ../bytebase-source
+python3 benchmarks/verify_project_create.py --source ../bytebase-source
+```
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

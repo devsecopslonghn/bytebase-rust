@@ -30,7 +30,10 @@ for (const binary of [false,true]) {
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const response=await client.createProject({projectId,project},{headers:{Authorization:"Bearer "+token}});
     assert.deepEqual(toJson(schema,response),expected);
-    records.push({backend,binary,name:response.name});
+    const name=binary?"projects/restore-binary":"projects/restore-json";
+    const restored=await client.undeleteProject({name},{headers:{Authorization:"Bearer "+token}});
+    assert.deepEqual(toJson(schema,restored),{name,title:"Archived",state:"ACTIVE",executionRetryPolicy:{}});
+    records.push({backend,binary,name:response.name,restored:restored.name});
   }
 }
 console.log(JSON.stringify(records));
