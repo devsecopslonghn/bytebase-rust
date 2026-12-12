@@ -260,9 +260,9 @@ def main():
         descriptor=auth_descriptor(source,args.go,root)
         saas=root/'saas'
         saas.mkdir()
-        with servers(saas,go,args.binary.resolve(),http=True,saas=True) as params:
+        with servers(saas,go,args.binary.resolve(),info=True,saas=True) as params:
             records=verify_saas(*params)
-        with servers(root,go,args.binary.resolve(),http=True) as params, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as server, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as tls:
+        with servers(root,go,args.binary.resolve(),info=True) as params, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as server, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as tls:
             wrap_tls(tls,root,args.go)
             server.requests=tls.requests=Counter()
             tls_thread=Thread(target=tls.serve_forever)

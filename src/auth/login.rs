@@ -1,4 +1,5 @@
 //! Handler core for the password, email-code and MFA-completion branches of Login.
+use super::wire::bytebase::v1::{LoginRequest, LoginResponse, identity_provider_context::Context};
 use super::{
     login_policy::{LoginFactors, LoginPolicy},
     login_session::{FinalizeLogin, LoginSession},
@@ -11,39 +12,35 @@ use super::{
 };
 use crate::store::workspaces::WorkspaceStore;
 use connectrpc::ConnectError;
-use serde::Deserialize;
+use connectrpc::{RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
 
 pub const LOGIN_PATH: &str = "/bytebase.v1.AuthService/Login";
 
-/// Credential material must never be logged. External methods have separate authentication flows.
-#[derive(Default, Deserialize)]
-#[serde(default, rename_all = "camelCase", deny_unknown_fields)]
-pub struct LocalLoginRequest {
-    pub email: String,
-    pub password: String,
-    pub web: bool,
-    pub workspace: Option<String>,
-    pub email_code: Option<String>,
-    pub otp_code: Option<String>,
-    pub recovery_code: Option<String>,
-    pub mfa_temp_token: Option<String>,
-}
-
 #[derive(Default)]
-pub struct LoginContext<'a> {
-    pub workspace: &'a str,
+struct LoginContext<'a> {
+    caller: Option<super::service::Caller>,
     pub caller_ip: &'a str,
     pub user_agent: &'a str,
     pub origin: &'a str,
 }
 
-impl LocalLoginRequest {
+impl LoginRequest {
     fn audit_request(&self) -> Value {
         let mut request = json!({});
         if !self.email.is_empty() {
             request["email"] = json!(self.email);
+        }
+        if !self.idp_name.is_empty() {
+            request["idpName"] = json!(self.idp_name);
+        }
+        if let Some(context) = self.idp_context.as_option() {
+            request["idpContext"] = match &context.context {
+                Some(Context::Oauth2Context(_)) => json!({"oauth2Context":{}}),
+                Some(Context::OidcContext(_)) => json!({"oidcContext":{}}),
+                None => json!({}),
+            };
         }
         if self.web {
             request["web"] = json!(true);
@@ -123,21 +120,69 @@ impl AuthService {
         Ok((id, workspace))
     }
 
-    pub async fn local_login(
+    pub(super) async fn login(
+        &self,
+        ctx: RequestContext,
+        request: LoginRequest,
+    ) -> ServiceResult<LoginResponse> {
+        super::validation::login(&request)?;
+        let caller = self.optional_caller(ctx.headers()).await?;
+        let caller_ip = super::service::caller_ip(&ctx);
+        let context = LoginContext {
+            caller_ip: &caller_ip,
+            user_agent: ctx
+                .header("user-agent")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default(),
+            origin: ctx
+                .header("origin")
+                .and_then(|v| v.to_str().ok())
+                .unwrap_or_default(),
+            caller,
+        };
+        let session = self.local_login(context, request).await?;
+        let body = serde_json::from_value(session.response)
+            .map_err(|_| ConnectError::internal("failed to encode login response"))?;
+        let mut response = Response::new(body);
+        for cookie in session.cookies {
+            response = response
+                .try_with_header("set-cookie", cookie)
+                .map_err(|_| ConnectError::internal("invalid session cookie"))?;
+        }
+        Ok(response)
+    }
+
+    async fn local_login(
         &self,
         ctx: LoginContext<'_>,
-        input: LocalLoginRequest,
+        input: LoginRequest,
     ) -> Result<LoginSession, ConnectError> {
         let start = Instant::now();
-        let (preferred, mut workspace) = self
+        let mut workspace = String::new();
+        let result = match self
             .authentication_workspace(input.workspace.as_deref())
-            .await?;
-        let result = self
-            .login_inner(&ctx, &input, preferred, &mut workspace)
-            .await;
+            .await
+        {
+            Ok((preferred, resolved)) => {
+                workspace = resolved;
+                self.login_inner(&ctx, &input, preferred, &mut workspace)
+                    .await
+            }
+            Err(error) => Err(error),
+        };
+        if workspace.is_empty()
+            && let Some(caller) = &ctx.caller
+        {
+            workspace.clone_from(&caller.workspace);
+        }
         if !workspace.is_empty() {
             let elapsed = start.elapsed();
             let mut resource = normalize_email(&input.email);
+            if resource.is_empty()
+                && let Some(caller) = &ctx.caller
+            {
+                resource.clone_from(&caller.email);
+            }
             if resource.is_empty()
                 && let Some(token) = &input.mfa_temp_token
                 && let Ok((email, _)) =
@@ -159,6 +204,12 @@ impl AuthService {
                     payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message})
                 }
             }
+            if let Some(caller) = ctx.caller {
+                payload["user"] = json!(caller.name);
+                if let Some(actor) = caller.actor {
+                    payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
+                }
+            }
             self.write_audit(workspace, payload).await;
         }
         result
@@ -167,7 +218,7 @@ impl AuthService {
     async fn login_inner(
         &self,
         ctx: &LoginContext<'_>,
-        input: &LocalLoginRequest,
+        input: &LoginRequest,
         preferred: &str,
         audit_workspace: &mut String,
     ) -> Result<LoginSession, ConnectError> {
@@ -183,6 +234,58 @@ impl AuthService {
                     input.recovery_code.as_deref(),
                 )
                 .await?
+        } else if !input.idp_name.is_empty() {
+            // Never use local credentials for a provider request, even with a password.
+            let name = &input.idp_name;
+            let mut parts = name.split('/');
+            let (Some(prefix), Some(id), None) = (parts.next(), parts.next(), parts.next()) else {
+                return Err(ConnectError::invalid_argument(format!(
+                    "failed to get identity provider ID: invalid request {name:?}"
+                )));
+            };
+            if prefix != "idps" || id.is_empty() {
+                return Err(ConnectError::invalid_argument(format!(
+                    "failed to get identity provider ID: invalid prefix \"idps/\" in request {name:?}"
+                )));
+            }
+            let provider =
+                crate::store::identity_provider::IdentityProviders::new(self.pool.clone())
+                    .by_id(id)
+                    .await
+                    .map_err(|e| {
+                        ConnectError::internal(format!("failed to get identity provider: {e}"))
+                    })?
+                    .ok_or_else(|| ConnectError::not_found("identity provider not found"))?;
+            let session = SessionPolicy::new(self.pool.clone(), self.license.clone());
+            let profile = LoginPolicy::new(session, self.saas)
+                .profile(&provider.workspace)
+                .await
+                .map_err(|e| {
+                    ConnectError::internal(format!("failed to get workspace setting: {e}"))
+                })?;
+            if profile.get_field_by_name("external_url").unwrap().as_str() == Some("") {
+                return Err(ConnectError::failed_precondition(
+                    "external URL isn't setup yet, see https://docs.bytebase.com/get-started/self-host/external-url",
+                ));
+            }
+            match (provider.kind.as_str(), input.idp_context.context.as_ref()) {
+                ("OAUTH2", Some(Context::Oauth2Context(_)))
+                | ("OIDC", Some(Context::OidcContext(_)))
+                | ("LDAP", _) => {
+                    return Err(ConnectError::unimplemented(
+                        "external identity provider login is unavailable",
+                    ));
+                }
+                ("OAUTH2", _) => {
+                    return Err(ConnectError::invalid_argument("missing OAuth2 context"));
+                }
+                ("OIDC", _) => return Err(ConnectError::invalid_argument("missing OIDC context")),
+                (kind, _) => {
+                    return Err(ConnectError::invalid_argument(format!(
+                        "identity provider type {kind} not supported"
+                    )));
+                }
+            }
         } else if let Some(code) = code {
             if !input.password.is_empty() {
                 return Err(ConnectError::invalid_argument(
@@ -211,7 +314,7 @@ impl AuthService {
         let factors = LoginFactors {
             has_password: !input.password.is_empty(),
             has_email_code: code.is_some(),
-            has_idp: false,
+            has_idp: !input.idp_name.is_empty(),
             mfa_completion: mfa.is_some(),
         };
         let restriction = policy
@@ -242,7 +345,7 @@ impl AuthService {
             .finalize_login(FinalizeLogin {
                 user: &user,
                 workspace: &workspace,
-                context_workspace: ctx.workspace,
+                context_workspace: ctx.caller.as_ref().map_or("", |c| c.workspace.as_str()),
                 origin: ctx.origin,
                 web: input.web,
                 token,

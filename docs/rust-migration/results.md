@@ -689,3 +689,35 @@ The suite covers anonymous requests and excludes UI mounting, full credential
 interception and untested edge cases such as non-UTF8 query parameters.
 Regressions passed for Logout (42 plus 8 web), Refresh (105 plus 12 web,
 four reviewed parser differences) and the Login handler (54).
+
+### Login over Connect, including optional callers
+
+Ran the same Cargo gates and descriptor drift check as GetAuthenticationInfo
+with the extended auth descriptors. All passed, 373 tests passed and two
+were ignored. Replaced the example probe with the real release server.
+
+```bash
+python3 benchmarks/verify_login.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_auth_info.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_logout.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_refresh.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+```
+
+The first two commands locally reused the pinned Go executable via --go-binary.
+See benchmarks/results/login-core-{cases,summary,web}.json and m2-login-wire-*.
+All 79 Login comparisons passed on separate PostgreSQL databases. Compared
+validation detail bytes and debug JSON, absence of audit and attempts on invalid
+inputs, authenticated and anonymous audit identity, redaction, credentials,
+provisioning, returned user snapshots, token signatures, cookies and sessions.
+JSON and binary connect-web each executed against both servers. All four flows
+(24 calls) fetched sign-in info, logged in, rotated cookies, logged out,
+verified revocation and rejected an oversized password. No browser UI was mounted.
+Logout matched 42 plus 8 web calls. Refresh ran 105 plus 12 web calls with
+four known parser diagnostics. GetAuthenticationInfo reproduced the same
+six reviewed differences across 60 scenarios and passed all 16 web calls.
+
+Provider cases cover malformed and absent IDs, precedence, missing external
+URL and missing or wrong provider context. Configured provider exchange/bind
+remains unimplemented. No positive provider sign-in is claimed. REST Login,
+deployment URL override, audit streaming, full middleware and cancellation
+remain open.

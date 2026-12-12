@@ -65,7 +65,11 @@ jobs:
       - run: python3 benchmarks/verify_login_provision.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login_policy.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login_finalize.py --source reference-source --binary target/release/examples/login_workspace_probe
-      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/examples/login_probe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
+      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/bytebase-rust
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -96,10 +100,6 @@ jobs:
         with:
           name: session-policy-differential
           path: benchmarks/results/session-policy-*
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '22'
-      - run: npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
       - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node
       - uses: actions/upload-artifact@v4
         if: always()

@@ -792,3 +792,19 @@ Next extend the pinned v1 export for Login, verify request validation before
 credential handling and preserve IDP branch precedence. External sign-in,
 public Login, broader authentication middleware, UI and remaining backend
 features are still open. Source and React/TypeScript remain unchanged.
+
+### Connect Login after 0656682
+
+Pushed 0656682 for public GetAuthenticationInfo. CI run 48940869869 reached
+the MFA checks. Replaced the Login probe with the Rust release HTTP server.
+All 79 Login comparisons and four real connect-web flows passed. Added
+validation before authentication, optional caller resolution and audit
+attribution. The Cargo gates passed with 373 tests and two ignored.
+See results.md and m2-login-wire-* for regressions and known gaps.
+
+Next handle POST /v1/auth/login and provider sign-in. The Go gateway uses
+numeric error codes and typed validation details. Its internal gRPC hop changes
+the audit user agent. Trace backend/server/grpc_routes.go, generated-go/v1
+auth_service.pb.gw.go and backend/api/v1/auth_service_idp.go. Configured
+provider operations currently return unimplemented. Continue migration of the
+backend matrix. Neither checkout requires frontend changes for this milestone.

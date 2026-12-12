@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full Go Login endpoint vs Rust password, email and MFA handler core on cloned metadata."""
+"""Full Go Login endpoint vs Rust Connect endpoint on cloned metadata."""
 import argparse
 import base64
 from contextlib import contextmanager
@@ -9,19 +9,17 @@ import hmac
 import http.client
 from http.cookies import SimpleCookie
 import json
-import os
 from pathlib import Path
 import subprocess
 import tempfile
 import time
-from unittest.mock import patch
 
 from verify_http import PIN
 from verify_login_finalize import check_cookies
-from verify_logout import app, SECRET
+from verify_logout import app, SECRET, auth_descriptor, jwt
 from verify_mfa import otp,token
 from verify_refresh import rows
-from verify_sessions import sql,pg_tool,Probe
+from verify_sessions import sql,pg_tool
 from verify_tokens import decoded
 
 PATH='/bytebase.v1.AuthService/Login'
@@ -31,8 +29,8 @@ OTP='JBSWY3DPEHPK3PXP'
 
 
 @contextmanager
-def servers(root,go,rust,*,http=False,saas=False):
-    prefix = ('auth-info-saas' if saas else 'auth-info') if http else 'login-core'
+def servers(root,go,rust,*,info=False,saas=False):
+    prefix = ('auth-info-saas' if saas else 'auth-info') if info else 'login-core'
     pg=root/'pg'
     subprocess.run([pg_tool('initdb'),'-D',pg,'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-l',root/'postgres.log','-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
@@ -56,24 +54,16 @@ def servers(root,go,rust,*,http=False,saas=False):
         dump=subprocess.check_output([pg_tool('pg_dump'),'-Fp','--no-owner','--no-acl',urls[0]])
         subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',urls[1]],input=dump,check=True,stdout=subprocess.DEVNULL)
         with app(go,urls[0],root,go=True,prefix=prefix,go_args=['--ha','--saas'] if saas else ['--ha']) as port:
-            if http:
-                with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower()}) as rust_port:
-                    yield urls,port,rust_port
-                return
-            with patch.dict(os.environ,{'EMAIL_CONFIG':'','GEMINI_API_KEY':''}):
-                probe=Probe(rust,urls[1])
-            try:
-                yield urls,port,probe
-            finally:
-                assert probe.close()==0
+            with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower()}) as rust_port:
+                yield urls,port,rust_port
     finally:
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 
 
-def call(port,request,origin,path=PATH):
+def call(port,request,origin,path=PATH,headers=None):
     conn=http.client.HTTPConnection('127.0.0.1',port,timeout=15)
     try:
-        conn.request('POST',path,body=json.dumps(request),headers={'Content-Type':'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture','Origin':origin})
+        conn.request('POST',path,body=json.dumps(request),headers={'Content-Type':'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture','Origin':origin,**(headers or {})})
         response=conn.getresponse()
         return dict(status=response.status,body=json.loads(response.read()),cookies=response.headers.get_all('Set-Cookie',[]))
     finally:
@@ -137,18 +127,18 @@ def observe(url,response,request,origin,start,end):
     return raw,value
 
 
-def verify(urls,port,probe):
+def verify(urls,port,rust_port):
     records=[]
     def mutate(statement):
         for url in urls:
             sql(url,statement)
-    def compare(name,expected,request,origin=''):
+    def compare(name,expected,request,origin='',headers=None):
         mutate("""DELETE FROM audit_log;DELETE FROM web_refresh_token;UPDATE principal SET profile='{}'""")
         outputs=[]
         observations=[]
         for i,url in enumerate(urls):
             start=time.time()
-            response=call(port,request,origin) if i==0 else probe.call(dict(request=request,origin=origin))
+            response=call([port,rust_port][i],request,origin,headers=headers)
             end=time.time()
             raw,value=observe(url,response,request,origin,start,end)
             outputs.append(raw)
@@ -158,6 +148,40 @@ def verify(urls,port,probe):
         assert left['response']['status']==expected,(name,left['response'])
         records.append(dict(name=name,request=request,go=outputs[0],rust=outputs[1]))
     valid=dict(email='a@example.com',password=PASSWORD)
+    for name,request in [
+        ('unicode-email',dict(email='é'*255)),
+        ('password-bytes',dict(password='é'*256+'x')),
+        ('idp-name',dict(idpName='x'*257)),
+        ('otp',dict(otpCode='x'*65)),
+        ('recovery',dict(recoveryCode='x'*65)),
+        ('mfa',dict(mfaTempToken='x'*4097)),
+        ('workspace',dict(workspace='x'*257)),
+        ('email-code',dict(emailCode='x'*65)),
+        ('oauth2',dict(idpContext={'oauth2Context':{'code':'x'*4097}})),
+        ('oidc',dict(idpContext={'oidcContext':{'code':'x'*4097}})),
+        ('multiple',dict(otpCode='x'*65,workspace='x'*257,emailCode='x'*65)),
+    ]:
+        compare('validation-'+name,400,request)
+        for url in urls:
+            state=snapshot(url)
+            assert not state['audit'] and not state['attempts']
+    compare('malformed-auth-header',401,valid,headers={'Authorization':'Basic synthetic'})
+    compare('validation-before-auth-header',400,dict(password='a'*513),headers={'Authorization':'Basic synthetic'})
+    compare('invalid-token-ignored',200,valid,headers={'Authorization':'Bearer synthetic'})
+    caller={'Authorization':'Bearer '+jwt(),'X-Real-Ip':'192.0.2.77'}
+    compare('caller-invalid-workspace',400,dict(valid,workspace='bad'),headers=caller)
+    compare('caller-auth-error',401,dict(email='missing@example.com',password='synthetic'),headers=caller)
+    compare('caller-empty-identity',401,{},headers=caller)
+    compare('caller-federation',200,valid,headers={'Authorization':'Bearer '+jwt(act={'iss':'fixture','sub':'sample'})})
+    compare('idp-invalid-name',400,dict(valid,idpName='bad'))
+    compare('idp-empty',400,dict(valid,idpName='idps/'))
+    compare('idp-unknown',404,dict(valid,idpName='idps/missing',idpContext={'oauth2Context':{'code':'synthetic-redirect'}}))
+    mutate("""INSERT INTO idp(resource_id,workspace,name,domain,type,config) VALUES
+        ('provider','ws-a','Provider','','OAUTH2','{}'),('issuer','ws-a','Issuer','','OIDC','{}')""")
+    compare('provider-no-external-url',400,dict(valid,idpName='idps/provider'))
+    mutate("""UPDATE setting SET value='{"externalUrl":"https://auth.example.com"}' WHERE name='WORKSPACE_PROFILE'""")
+    compare('oauth2-requires-context',400,dict(valid,idpName='idps/provider'))
+    compare('oidc-wrong-context',400,dict(valid,idpName='idps/issuer',idpContext={'oauth2Context':{'code':'synthetic-redirect'}}))
     for hint in ['bad','workspaces/','projects/ws-a','workspaces/a/b','workspaces/missing','workspaces/old']:
         compare('malformed-or-missing-workspace',400,dict(valid,workspace=hint))
     compare('malformed-email',401,dict(valid,email='invalid address'))
@@ -170,6 +194,7 @@ def verify(urls,port,probe):
     compare('sa-cli',200,dict(valid,email='robot@service.bytebase.com'))
     compare('sa-web',403,dict(valid,email='robot@service.bytebase.com',web=True))
     compare('join-singleton',200,dict(valid,email='b@example.com',web=True))
+    compare('caller-login-other-user',200,dict(valid,email='b@example.com'),headers={'Cookie':'access-token='+jwt()})
     for i in range(6):
         compare('lockout-'+str(i),401 if i<5 else 429,dict(valid,password='fixture-wrong'))
     compare('locked',429,valid)
@@ -216,7 +241,7 @@ def verify(urls,port,probe):
     try:
         # The snapshot query also requires the table. Call directly for this fault.
         request=code_login()
-        offline=[call(port,request,''),probe.call(dict(request=request))]
+        offline=[call(port,request,''),call(rust_port,request,'')]
         assert offline[0]==offline[1] and offline[0]['status']==500,offline
         records.append(dict(name='email-read-fault',request=request,go=offline[0],rust=offline[1]))
     finally:
@@ -252,12 +277,30 @@ def verify(urls,port,probe):
     return records
 
 
+def verify_web(urls,go_port,rust_port,node,descriptor):
+    script=Path(__file__).parent/'connect-web-client/login.mjs'
+    records=[]
+    for codec in ['json','proto']:
+        for url in urls:
+            sql(url,"DELETE FROM audit_log;UPDATE principal SET profile='{}'")
+        records.extend(json.loads(subprocess.check_output([node,script,f'http://127.0.0.1:{go_port}',f'http://127.0.0.1:{rust_port}',descriptor,codec])))
+        for url in urls:
+            assert not rows(url)
+            state=snapshot(url)
+            assert not state['attempts']
+            assert [r['payload']['method'] for r in state['audit']]==[PATH,PATH.replace('/Login','/Logout')]
+            assert PASSWORD not in json.dumps(state['audit'])
+            assert 'lastLoginTime' in state['users']['a@example.com']['profile']
+    Path('benchmarks/results/login-core-web.json').write_text(json.dumps(records,indent=2)+'\n')
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
     parser.add_argument('--go',default='go')
+    parser.add_argument('--node',default='node')
     parser.add_argument('--go-binary',type=Path)
-    parser.add_argument('--binary',type=Path,default=Path('target/release/examples/login_probe'))
+    parser.add_argument('--binary',type=Path,default=Path('target/release/bytebase-rust'))
     args=parser.parse_args()
     source=args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -267,10 +310,14 @@ def main():
         go=args.go_binary or root/'go'
         if not args.go_binary:
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
+        descriptor=auth_descriptor(source,args.go,root)
         with servers(root,go,args.binary.resolve()) as params:
+            verify_web(*params,args.node,descriptor)
             records=verify(*params)
     Path('benchmarks/results/login-core-cases.json').write_text(json.dumps(records,indent=2)+'\n')
-    print(json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha',rust='handler core, no HTTP transport',status='passed',services_cleaned=True),indent=2))
+    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha',rust='release Connect server',web_flows=4,web_calls=24,status='passed',services_cleaned=True),indent=2)
+    Path('benchmarks/results/login-core-summary.json').write_text(summary+'\n')
+    print(summary)
 
 
 if __name__=='__main__':

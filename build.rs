@@ -9,6 +9,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ".bytebase.v1.IdentityProviderType",
             "#[allow(clippy::upper_case_acronyms)]",
         )
+        .enum_attribute(
+            ".bytebase.v1.State",
+            "#[allow(clippy::upper_case_acronyms)]",
+        )
         .include_file("wire_modules.rs")
         .compile()
 }

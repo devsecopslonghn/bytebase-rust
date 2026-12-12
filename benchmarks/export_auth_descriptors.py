@@ -10,6 +10,9 @@ from verify_http import PIN
 PROGRAM = r'''package main
 import (
     "os"
+    validate "buf.build/gen/go/bufbuild/protovalidate/protocolbuffers/go/buf/validate"
+    "google.golang.org/protobuf/types/known/timestamppb"
+    "google.golang.org/protobuf/reflect/protoreflect"
     v1 "github.com/bytebase/bytebase/backend/generated-go/v1"
     "google.golang.org/protobuf/proto"
     "google.golang.org/protobuf/reflect/protodesc"
@@ -23,17 +26,33 @@ func main() {
     profile := &d.DescriptorProto{Name:proto.String("WorkspaceProfileSetting"),
         NestedType:[]*d.DescriptorProto{message(&v1.WorkspaceProfileSetting_PasswordRestriction{})}}
     duration := protodesc.ToFileDescriptorProto(durationpb.File_google_protobuf_duration_proto)
+    timestamp := protodesc.ToFileDescriptorProto(timestamppb.File_google_protobuf_timestamp_proto)
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName()},
+        Dependency:[]string{duration.GetName(),timestamp.GetName()},
         MessageType:[]*d.DescriptorProto{
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
+            message(&v1.LoginRequest{}),message(&v1.LoginResponse{}),message(&v1.User{}),
+            message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
+            message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
     }
-    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,file}}
+    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,file}}
+    // The validation detail uses the real buf.validate wire format and enums.
+    seen := map[string]bool{}
+    var visit func(protoreflect.FileDescriptor)
+    visit = func(f protoreflect.FileDescriptor) {
+        if seen[f.Path()] {return}
+        seen[f.Path()]=true
+        for i:=0;i<f.Imports().Len();i++ { visit(f.Imports().Get(i).FileDescriptor) }
+        set.File=append(set.File,protodesc.ToFileDescriptorProto(f))
+    }
+    seen[duration.GetName()]=true
+    seen[timestamp.GetName()]=true
+    visit((&validate.Violations{}).ProtoReflect().Descriptor().ParentFile())
     if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
     data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)
     if err!=nil{panic(err)}

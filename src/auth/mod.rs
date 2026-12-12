@@ -16,6 +16,7 @@ pub mod refresh;
 pub mod service;
 pub mod session_policy;
 pub mod tokens;
+mod validation;
 
 mod wire {
     include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));

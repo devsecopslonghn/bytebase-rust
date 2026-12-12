@@ -274,3 +274,19 @@ REST calls use the same service method. Parse query pairs with
 after validating escapes and semicolon separators. The generated Go scoped
 binding uses the path parameter alone. Keep REST numeric errors separate from
 Connect string codes and its POST-only middleware.
+
+### Login request validation and caller identity
+
+Read the ten string constraints from the pinned descriptor options once.
+Check password bytes separately from Unicode scalar counts. Generate the
+structured error using the source buf.validate.Violations descriptor and
+compare both debug JSON and encoded detail. The generated State enum keeps
+the protobuf spelling with the same narrow acronym exception as provider type.
+The validator is specific to Login. Other rule families still require work.
+
+A malformed authorization header is rejected before Login audit. Invalid
+credentials in a well-formed header on this public RPC leave the caller
+anonymous. A verified caller supplies the workspace context, original audit
+identity and optional federated actor. Preserve IDP precedence and reject
+unavailable provider operations explicitly to prevent a fallback to a local
+password. Actual OAuth2, OIDC and LDAP sign-in are outstanding.

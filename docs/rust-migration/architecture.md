@@ -17,11 +17,12 @@ probe is a development-only oracle. No scheduler or database is touched in M1.
 
 ### Observed M2 runtime
 
-Axum mounts Logout, Refresh and GetAuthenticationInfo via connectrpc when
+Axum mounts Login, Logout, Refresh and GetAuthenticationInfo via connectrpc when
 the metadata pool is configured. GetAuthenticationInfo also serves its two
 REST GET bindings. The v1 message types are generated at build time from
-pinned descriptors. Local Login runs as a Rust handler core in differential
-probes. Login transport, caller context and full audit integration remain open.
+pinned descriptors. Connect Login handles password, MFA and email-code flows with
+optional caller identity and database audit. Configured external provider
+authentication, REST Login and audit streaming remain open.
 GetAuthenticationInfo selects public fields explicitly and uses reqwest for
 OIDC discovery. Go runs only in development comparisons and fixture generation.
 See logout-slice.md, connect-runtime-evaluation.md and results.md for limits.

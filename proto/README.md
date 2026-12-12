@@ -41,3 +41,9 @@ source service descriptors.
 Regenerate with `python3 benchmarks/export_auth_descriptors.py --source ../bytebase-source`.
 Add `--check` for byte comparison. See benchmarks/results/m2-auth-wire-descriptors.log
 for the digest at this milestone.
+
+The Login transport extends this set with LoginRequest, LoginResponse, User,
+State, provider contexts, Timestamp and the transitive buf.validate descriptors.
+The Rust validator reads the original field options. Only Login's string length
+and byte rules are implemented. The generated enums preserve their proto names.
+See benchmarks/results/m2-login-wire-descriptors.log for the extended digest.

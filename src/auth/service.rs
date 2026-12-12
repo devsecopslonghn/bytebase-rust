@@ -28,6 +28,30 @@ pub struct AuthService {
     pub(super) saas: bool,
     pub(super) license: super::session_policy::LicenseVerifier,
 }
+pub(super) struct Caller {
+    pub email: String,
+    pub name: String,
+    pub workspace: String,
+    pub actor: Option<tokens::Actor>,
+}
+
+pub(super) fn caller_ip(ctx: &RequestContext) -> String {
+    ctx.header("x-real-ip")
+        .and_then(|v| v.to_str().ok())
+        .filter(|v| !v.is_empty())
+        .or_else(|| {
+            ctx.header("x-forwarded-for")
+                .and_then(|v| v.to_str().ok())
+                .filter(|v| !v.is_empty())
+        })
+        .map(str::to_owned)
+        .unwrap_or_else(|| {
+            ctx.extensions()
+                .get::<ConnectInfo<SocketAddr>>()
+                .map(|v| v.0.ip().to_string())
+                .unwrap_or_default()
+        })
+}
 impl AuthService {
     pub async fn load(
         pool: Pool,
@@ -54,23 +78,44 @@ impl AuthService {
             license: super::session_policy::LicenseVerifier::source(mode),
         })
     }
-    async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
-        let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+    // Public methods reject malformed headers. Invalid or expired tokens allow
+    // anonymous access, while a verified principal supplies the audit identity.
+    pub(super) async fn optional_caller(
+        &self,
+        headers: &axum::http::HeaderMap,
+    ) -> Result<Option<Caller>, ConnectError> {
+        let access = headers::access_token(headers).map_err(ConnectError::unauthenticated)?;
+        if access.is_empty() {
+            return Ok(None);
+        }
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_secs_f64();
-        let identity = if let Ok(claims) =
-            tokens::verify_for_general_api(&access, self.secret.as_bytes(), now)
-        {
-            PrincipalResolver::new(self.pool.clone())
-                .resolve(&claims.subject, &claims.workspace_id, self.saas)
-                .await
-                .ok()
-                .map(|principal| (principal, claims))
-        } else {
-            None
+        let Ok(claims) = tokens::verify_for_general_api(&access, self.secret.as_bytes(), now)
+        else {
+            return Ok(None);
         };
+        let Ok(principal) = PrincipalResolver::new(self.pool.clone())
+            .resolve(&claims.subject, &claims.workspace_id, self.saas)
+            .await
+        else {
+            return Ok(None);
+        };
+        let prefix = match principal.kind {
+            PrincipalKind::EndUser => "users/",
+            PrincipalKind::ServiceAccount => "serviceAccounts/",
+            PrincipalKind::WorkloadIdentity => "workloadIdentities/",
+        };
+        Ok(Some(Caller {
+            name: format!("{prefix}{}", principal.email),
+            email: principal.email,
+            workspace: claims.workspace_id,
+            actor: claims.actor,
+        }))
+    }
+    async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
+        let identity = self.optional_caller(ctx.headers()).await?;
         let start = Instant::now();
         let token = headers::refresh_token(ctx.headers());
         if !token.is_empty()
@@ -83,34 +128,14 @@ impl AuthService {
         let response = Response::new(Empty::default())
             .with_header("set-cookie", headers::CLEAR_ACCESS)
             .with_header("set-cookie", headers::CLEAR_REFRESH);
-        if let Some((principal, claims)) = identity {
-            let prefix = match principal.kind {
-                PrincipalKind::EndUser => "users/",
-                PrincipalKind::ServiceAccount => "serviceAccounts/",
-                PrincipalKind::WorkloadIdentity => "workloadIdentities/",
-            };
-            let caller = ctx
-                .header("x-real-ip")
-                .and_then(|v| v.to_str().ok())
-                .filter(|v| !v.is_empty())
-                .or_else(|| {
-                    ctx.header("x-forwarded-for")
-                        .and_then(|v| v.to_str().ok())
-                        .filter(|v| !v.is_empty())
-                })
-                .map(str::to_owned)
-                .unwrap_or_else(|| {
-                    ctx.extensions()
-                        .get::<ConnectInfo<SocketAddr>>()
-                        .map(|v| v.0.ip().to_string())
-                        .unwrap_or_default()
-                });
+        if let Some(identity) = identity {
+            let caller = caller_ip(&ctx);
             let elapsed = start.elapsed();
-            let mut payload = json!({"parent":format!("workspaces/{}",claims.workspace_id),"method":LOGOUT_PATH,"user":format!("{prefix}{}",principal.email),"severity":"INFO","request":"{}","response":"{}","latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),"requestMetadata":{"callerIp":caller,"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
-            if let Some(actor) = claims.actor {
+            let mut payload = json!({"parent":format!("workspaces/{}",identity.workspace),"method":LOGOUT_PATH,"user":identity.name,"severity":"INFO","request":"{}","response":"{}","latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),"requestMetadata":{"callerIp":caller,"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+            if let Some(actor) = identity.actor {
                 payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
             }
-            self.write_audit(claims.workspace_id, payload).await;
+            self.write_audit(identity.workspace, payload).await;
         }
         Ok(response)
     }
@@ -137,23 +162,37 @@ impl AuthService {
         }
     }
     pub fn routes(self) -> axum::Router {
-        use super::wire::bytebase::v1::{AuthenticationInfo, GetAuthenticationInfoRequest};
+        use super::wire::bytebase::v1::{
+            AuthenticationInfo, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
+        };
+        let login = self.clone();
         let info = self.clone();
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, LoginRequest, LoginResponse>(
+                "bytebase.v1.AuthService",
+                "Login",
+                handler_fn(move |ctx, request| {
+                    let service = login.clone();
+                    async move { service.login(ctx, request).await }
+                }),
+            )
             .route::<_, GetAuthenticationInfoRequest, AuthenticationInfo>(
                 "bytebase.v1.AuthService",
                 "GetAuthenticationInfo",
-                handler_fn(move |_, request: GetAuthenticationInfoRequest| {
-                    let service = info.clone();
-                    async move {
-                        service
-                            .authentication_info(&request.workspace)
-                            .await
-                            .map(Response::new)
-                    }
-                }),
+                handler_fn(
+                    move |ctx: RequestContext, request: GetAuthenticationInfoRequest| {
+                        let service = info.clone();
+                        async move {
+                            service.optional_caller(ctx.headers()).await?;
+                            service
+                                .authentication_info(&request.workspace)
+                                .await
+                                .map(Response::new)
+                        }
+                    },
+                ),
             )
             .route::<_, Empty, Empty>(
                 "bytebase.v1.AuthService",
@@ -179,6 +218,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(super::login::LOGIN_PATH, service.clone())
             .route_service(LOGOUT_PATH, service.clone())
             .route_service(super::refresh::REFRESH_PATH, service)
             .layer(axum::middleware::from_fn(compat))

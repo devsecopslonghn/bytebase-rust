@@ -1,0 +1,164 @@
+//! The pinned Login request only uses protovalidate string length and byte limits.
+use super::wire::bytebase::v1::{LoginRequest, identity_provider_context::Context};
+use base64::{Engine, engine::general_purpose::STANDARD_NO_PAD};
+use connectrpc::{ConnectError, ErrorDetail};
+use prost_reflect::{DescriptorPool, DynamicMessage, MessageDescriptor, prost::Message};
+use serde_json::{Value, json};
+use std::sync::LazyLock;
+
+static POOL: LazyLock<DescriptorPool> = LazyLock::new(|| {
+    DescriptorPool::decode(include_bytes!("../../proto/auth-descriptors.bin").as_ref())
+        .expect("pinned authentication descriptors")
+});
+
+struct Limit {
+    path: String,
+    elements: Vec<Value>,
+    max: usize,
+    bytes: bool,
+}
+
+fn limits(message: MessageDescriptor, prefix: &str, parents: &[Value], out: &mut Vec<Limit>) {
+    let extension = POOL.get_extension_by_name("buf.validate.field").unwrap();
+    for field in message.fields() {
+        let mut elements = parents.to_vec();
+        let path = format!("{prefix}{}", field.name());
+        let nested = field.kind().as_message().cloned();
+        elements.push(
+            json!({"fieldNumber":field.number(),"fieldName":field.name(),
+            "fieldType":if nested.is_some() {"TYPE_MESSAGE"} else {"TYPE_STRING"}}),
+        );
+        if let Some(child) = nested {
+            limits(child, &format!("{path}."), &elements, out);
+            continue;
+        }
+        let options = field.options();
+        if !options.has_extension(&extension) {
+            continue;
+        }
+        let rules = options.get_extension(&extension);
+        let string = rules
+            .as_message()
+            .unwrap()
+            .get_field_by_name("string")
+            .unwrap();
+        let string = string.as_message().unwrap();
+        let bytes = string.has_field_by_name("max_bytes");
+        let name = if bytes { "max_bytes" } else { "max_len" };
+        assert!(string.has_field_by_name(name), "unexpected rule on {path}");
+        let max = string.get_field_by_name(name).unwrap().as_u64().unwrap() as usize;
+        out.push(Limit {
+            path,
+            elements,
+            max,
+            bytes,
+        });
+    }
+}
+
+static LOGIN_LIMITS: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+    let mut out = Vec::new();
+    limits(
+        POOL.get_message_by_name("bytebase.v1.LoginRequest")
+            .unwrap(),
+        "",
+        &[],
+        &mut out,
+    );
+    assert_eq!(out.len(), 10);
+    out
+});
+
+fn login_value<'a>(input: &'a LoginRequest, path: &str) -> Option<&'a str> {
+    match path {
+        "email" => Some(&input.email),
+        "password" => Some(&input.password),
+        "idp_name" => Some(&input.idp_name),
+        "otp_code" => input.otp_code.as_deref(),
+        "recovery_code" => input.recovery_code.as_deref(),
+        "mfa_temp_token" => input.mfa_temp_token.as_deref(),
+        "email_code" => input.email_code.as_deref(),
+        "workspace" => input.workspace.as_deref(),
+        "idp_context.oauth2_context.code" | "idp_context.oidc_context.code" => {
+            match input.idp_context.context.as_ref()? {
+                Context::Oauth2Context(v) if path == "idp_context.oauth2_context.code" => {
+                    Some(&v.code)
+                }
+                Context::OidcContext(v) if path == "idp_context.oidc_context.code" => Some(&v.code),
+                _ => None,
+            }
+        }
+        _ => unreachable!("unmapped Login validation path"),
+    }
+}
+
+pub(super) fn login(input: &LoginRequest) -> Result<(), ConnectError> {
+    let mut violations = Vec::new();
+    let mut messages = Vec::new();
+    for limit in LOGIN_LIMITS.iter() {
+        let Some(value) = login_value(input, &limit.path) else {
+            continue;
+        };
+        if value.len() <= limit.max || (!limit.bytes && value.chars().nth(limit.max).is_none()) {
+            continue;
+        }
+        let (number, rule, unit) = if limit.bytes {
+            (5, "max_bytes", "bytes")
+        } else {
+            (3, "max_len", "characters")
+        };
+        let message = format!("must be at most {} {unit}", limit.max);
+        messages.push(format!("{}: {message}", limit.path));
+        violations.push(json!({
+            "field":{"elements":limit.elements},
+            "rule":{"elements":[
+                {"fieldNumber":14,"fieldName":"string","fieldType":"TYPE_MESSAGE"},
+                {"fieldNumber":number,"fieldName":rule,"fieldType":"TYPE_UINT64"}
+            ]},
+            "ruleId":format!("string.{rule}"),"message":message
+        }));
+    }
+    if messages.is_empty() {
+        return Ok(());
+    }
+    let message = if messages.len() == 1 {
+        format!("validation error: {}", messages[0])
+    } else {
+        format!("validation errors:\n - {}", messages.join("\n - "))
+    };
+    let debug = json!({"violations":violations});
+    let name = "buf.validate.Violations";
+    let detail = DynamicMessage::deserialize(POOL.get_message_by_name(name).unwrap(), &debug)
+        .map_err(|_| ConnectError::internal("failed to encode validation details"))?;
+    Err(
+        ConnectError::invalid_argument(message).with_detail(ErrorDetail {
+            type_url: name.into(),
+            value: Some(STANDARD_NO_PAD.encode(detail.encode_to_vec())),
+            debug: Some(debug),
+        }),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn pinned_login_limits() {
+        let mut input = LoginRequest {
+            password: "é".repeat(256),
+            email: "é".repeat(254),
+            ..Default::default()
+        };
+        assert!(login(&input).is_ok());
+        input.password.push('x');
+        input.email.push('x');
+        let error = login(&input).unwrap_err();
+        assert_eq!(
+            error.details[0].debug.as_ref().unwrap()["violations"]
+                .as_array()
+                .unwrap()
+                .len(),
+            2
+        );
+    }
+}
