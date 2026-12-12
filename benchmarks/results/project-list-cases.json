@@ -1,0 +1,2089 @@
+[
+  {
+    "name": "default",
+    "rows": 10,
+    "sha256": "a348bd4df63a9445319b4e4ff034e93002280d2c6a419229bdb5aeb5bdce77b1",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "changed-size",
+    "rows": 3,
+    "sha256": "e1b445edf64ff7f4925d74344fe97eae4006a76c5297ab1a7d32b3cc8d721e3a",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0008",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAMQDQ=="
+    }
+  },
+  {
+    "name": "negative-size",
+    "rows": 10,
+    "sha256": "a348bd4df63a9445319b4e4ff034e93002280d2c6a419229bdb5aeb5bdce77b1",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "cap",
+    "rows": 1000,
+    "sha256": "2277c67f8b892a7542e8842d1267d474f307d4b0d35d6979dd1706bbb41c0707"
+  },
+  {
+    "name": "last",
+    "rows": 6,
+    "sha256": "29684ab9e839a205a4a74843e572f16d49f12cb9866ef3d48940b0117834539e",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/p-0996",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0997",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0998",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0999",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-1000",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-1001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "archived",
+    "rows": 10,
+    "sha256": "df3578f3e249705ed5a5a8890cda87524dabecc783510b6859069c7cefabcbf4",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "upper-bound",
+    "rows": 3,
+    "sha256": "fb82f57f2376d36b94c51889f30474dfe4bb2221d8ec7f249e2bd3c4aa116097",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAMQBxoCCAE="
+    }
+  },
+  {
+    "name": "bad-base64",
+    "rows": 0,
+    "sha256": "189319bb0c31b266fd28d5887fb6daa07dcd2c1c67ed244d62ff239a8d73c456",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid page token: failed to decode page token"
+    },
+    "diagnostics": {
+      "go": "invalid page token: failed to decode page token: illegal base64 data at input byte 0",
+      "rust": "invalid page token: failed to decode page token: Invalid symbol 63, offset 0."
+    }
+  },
+  {
+    "name": "bad-wire",
+    "rows": 0,
+    "sha256": "9e190aa0c8cdaa73e0a203e6ff7f0971820ca240b637a538e09f05f999cd062c",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid page token: failed to unmarshal page token"
+    },
+    "diagnostics": {
+      "go": "invalid page token: failed to unmarshal page token: proto:\u00a0cannot parse invalid wire-format data",
+      "rust": "invalid page token: failed to unmarshal page token: proto: cannot parse invalid wire-format data"
+    }
+  },
+  {
+    "name": "negative-limit",
+    "rows": 0,
+    "sha256": "9886f0c07bc72c20c472c98392a681334e2b874b5d27ea23c37fdde958deabc1",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "page size cannot be negative"
+    }
+  },
+  {
+    "name": "repeated-offset",
+    "rows": 10,
+    "sha256": "c42af143b76117b821deb1cf6e30b3d05460db7b41ade7ff7d5d22a14fa122ab",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQDA=="
+    }
+  },
+  {
+    "name": "unknown-field",
+    "rows": 10,
+    "sha256": "c42af143b76117b821deb1cf6e30b3d05460db7b41ade7ff7d5d22a14fa122ab",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQDA=="
+    }
+  },
+  {
+    "name": "negative-offset",
+    "rows": 0,
+    "sha256": "10e7520723936d80c1eaf462fd129ec001d43b2355d6c70fe2bbed58c7e5280e",
+    "matched": {
+      "code": "internal",
+      "message": "ERROR: OFFSET must not be negative (SQLSTATE 2201X)"
+    },
+    "diagnostics": {
+      "go": "ERROR: OFFSET must not be negative (SQLSTATE 2201X)",
+      "rust": "ERROR: OFFSET must not be negative (SQLSTATE 2201X)"
+    }
+  },
+  {
+    "name": "order-title",
+    "rows": 10,
+    "sha256": "605ab0e6b64ce40f20bd225b5d23d6ee2befad2de2b6c2b66bedd7ce47428dfd",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "order-title asc",
+    "rows": 10,
+    "sha256": "605ab0e6b64ce40f20bd225b5d23d6ee2befad2de2b6c2b66bedd7ce47428dfd",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "order-title desc",
+    "rows": 10,
+    "sha256": "8778e85aa0b9bf37d1168d1870b08dd29e1edd02cc478e8a8b273325d3d9c98c",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0008",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "order- title  desc ",
+    "rows": 10,
+    "sha256": "8778e85aa0b9bf37d1168d1870b08dd29e1edd02cc478e8a8b273325d3d9c98c",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0007",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0008",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "order-title DESC",
+    "rows": 0,
+    "sha256": "db19883b8c31fcfb05041628d7497c0f9d73cba29470b136da25bcc3718fd101",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "only support order by \"title\""
+    }
+  },
+  {
+    "name": "order-title, name",
+    "rows": 0,
+    "sha256": "db19883b8c31fcfb05041628d7497c0f9d73cba29470b136da25bcc3718fd101",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "only support order by \"title\""
+    }
+  },
+  {
+    "name": "order-id",
+    "rows": 0,
+    "sha256": "db19883b8c31fcfb05041628d7497c0f9d73cba29470b136da25bcc3718fd101",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "only support order by \"title\""
+    }
+  },
+  {
+    "name": "order- , ",
+    "rows": 10,
+    "sha256": "a348bd4df63a9445319b4e4ff034e93002280d2c6a419229bdb5aeb5bdce77b1",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "filter-name == \"Shared\"",
+    "rows": 2,
+    "sha256": "0075eabd61c4070165597eb0acf8264f5e2d4f92668ca4519da4e9701d092301",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-\"Shared\" == name",
+    "rows": 2,
+    "sha256": "0075eabd61c4070165597eb0acf8264f5e2d4f92668ca4519da4e9701d092301",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-resource_id == \"alpha\"",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-exclude_default == true",
+    "rows": 10,
+    "sha256": "b03a617642de2e4846066bf73cbbac9e7f9043ea1c8e578c8406b9bd199e707c",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0006",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "filter-exclude_default == false",
+    "rows": 10,
+    "sha256": "df3578f3e249705ed5a5a8890cda87524dabecc783510b6859069c7cefabcbf4",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "filter-state == \"ACTIVE\"",
+    "rows": 10,
+    "sha256": "a348bd4df63a9445319b4e4ff034e93002280d2c6a419229bdb5aeb5bdce77b1",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/default",
+          "state": "ACTIVE",
+          "title": "Legacy",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/default-ws-a",
+          "state": "ACTIVE",
+          "title": "Default",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0001",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0002",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0003",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0004",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/p-0005",
+          "state": "ACTIVE",
+          "title": "Repeated",
+          "executionRetryPolicy": {}
+        }
+      ],
+      "nextPageToken": "CAoQCg=="
+    }
+  },
+  {
+    "name": "filter-state == \"STATE_DELETED\"",
+    "rows": 1,
+    "sha256": "cc96fe022d6e779dddcebcb00797e86f089358997185d084eaed1ef43afd9316",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-state == \"DELETED\"",
+    "rows": 1,
+    "sha256": "cc96fe022d6e779dddcebcb00797e86f089358997185d084eaed1ef43afd9316",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-state == \"UNKNOWN\"",
+    "rows": 0,
+    "sha256": "c6782120a88ad3e0e50cee7eb1ebdc4c20bd2a56a029756e7741ae120c45ad4a",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid state filter \"UNKNOWN\""
+    }
+  },
+  {
+    "name": "filter-state == 1",
+    "rows": 0,
+    "sha256": "d8e3cd2a54b7c2f64d0eb9768bfdcb05219a6f663d0f564892a7ada238d341d0",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "state value must be string, got int64"
+    }
+  },
+  {
+    "name": "filter-name.contains(\"MiXed\")",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-name.contains(\"_%\")",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-resource_id.contains(\"ALP\")",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-labels.env == \"prod\"",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-labels[\"cost-center\"] == \"finance\"",
+    "rows": 1,
+    "sha256": "3afab09cbe21a028ddab503fa4fd0d740b66168a1831417ca6ce136606915a85",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-labels.env in [\"prod\",\"test\"]",
+    "rows": 2,
+    "sha256": "1ac8d7433f59e15ef18256b428ca24a46d7c86ce1b2ebf63dac0a24fce92030c",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-labels.env in []",
+    "rows": 0,
+    "sha256": "173d5facf6be2c1b701c57f19958cb7a29716e02888032c9aaf285bb69bde375",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "empty label filter"
+    }
+  },
+  {
+    "name": "filter-labels.env in [1]",
+    "rows": 0,
+    "sha256": "8cd81b1858eb330c079a13be50b77b09858fab7b941cd5d336602e4f2401ef76",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "label value must be string, got int64"
+    }
+  },
+  {
+    "name": "filter-name in [\"Shared\"]",
+    "rows": 0,
+    "sha256": "4c5f288deff121a1061c2c10f000c36ee9d975b8fe309dee010008139fe5f0bc",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unexpected @in operator for name"
+    }
+  },
+  {
+    "name": "filter-name != \"a\"",
+    "rows": 0,
+    "sha256": "6649e3fe6de72c50f83a8cad4c6d7bd75f5b503645531b0dadd7f891ba2bacaf",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unexpected function _!=_"
+    }
+  },
+  {
+    "name": "filter-(name == \"Shared\" || resource_id == \"alpha\") && exclude_default == true",
+    "rows": 3,
+    "sha256": "b6cf10c5cff400c8098a44fa5279479d3d86ddd626a9c8bacad4ad892d797231",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        },
+        {
+          "name": "projects/gamma",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-invalid syntax {{",
+    "rows": 0,
+    "sha256": "c3020a1d5597393aa10c72d23037bb83fc420566232b3b7dbb2ea05f434580bb",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid filter expression"
+    }
+  },
+  {
+    "name": "filter-unsupported == \"foo\"",
+    "rows": 0,
+    "sha256": "7c864592623f5bbd608aa6a42b191fec96a32030a9ff315f14763180857bd493",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unsupport variable \"unsupported\""
+    }
+  },
+  {
+    "name": "filter-name.matches(\"abc\")",
+    "rows": 0,
+    "sha256": "3d7662812b163d82397199f463ddd1eed8d17e7d83cec56ef1423e624ed3e4f4",
+    "matched": {
+      "code": "invalid_argument",
+      "message": "unexpected function matches"
+    }
+  },
+  {
+    "name": "filter-name.contains(\"a%\")",
+    "rows": 0,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "matched": {}
+  },
+  {
+    "name": "filter-labels.env == \"test\"",
+    "rows": 1,
+    "sha256": "b62ff101a806e61a2848425006f91a7692cc8afee135758c2f300db9799c6381",
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/beta",
+          "state": "ACTIVE",
+          "title": "Shared",
+          "webhooks": [
+            {
+              "name": "projects/beta/webhooks/hook-b",
+              "type": "SLACK",
+              "title": "room",
+              "urlSupportsDirectMessage": true,
+              "directMessage": true
+            }
+          ],
+          "executionRetryPolicy": {},
+          "labels": {
+            "env": "test"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "filter-name == \"O'Connor\"",
+    "rows": 0,
+    "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+    "matched": {}
+  }
+]

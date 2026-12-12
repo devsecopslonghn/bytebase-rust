@@ -896,3 +896,9 @@ browser calls. The active sample manager and paid-plan gaps are listed in
 results.md. Next tackle project listing, starting with the shared pagination
 contract, filters, order, authorization and conversion. SearchProjects needs
 separate permission filtering. Keep all other discovered services in scope.
+
+GetActuatorInfo committed at dbdfd4f. The project read probe passed 48
+comparisons after preserving runtime-specific malformed token diagnostics.
+Next load predefined and workspace-specific role permissions, verify
+bb.projects.list against Go, then expose the authorized RPC and REST route.
+No public ProjectService route exists at this checkpoint.

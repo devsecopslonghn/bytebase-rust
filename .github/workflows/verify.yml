@@ -82,6 +82,7 @@ jobs:
       - run: python3 benchmarks/verify_reset.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_mail.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_actuator.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_project_list.py --source reference-source --binary target/release/bytebase-rust --probe target/release/examples/project_probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -102,6 +103,7 @@ jobs:
             benchmarks/results/reset-*.json
             benchmarks/results/mail-*.json
             benchmarks/results/actuator-*.json
+            benchmarks/results/project-list-*.json
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

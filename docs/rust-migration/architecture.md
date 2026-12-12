@@ -96,3 +96,13 @@ seats, current AI and MCP settings, sample setup, and configuration features
 outside the effective license. VCS counts use a 90-day window and 1,024
 workspace entries cached for a minute. Replica count uses a shared 30-second
 snapshot with a floor of one. The local Rust server uses external PostgreSQL.
+
+### Project reads
+
+ProjectQuery binds the workspace and filter values as PostgreSQL parameters.
+Only allowlisted identifiers and ordering clauses enter SQL. One extra row
+determines continuation. Webhooks are fetched in a second batched read and
+projected without the delivery URL. Page uses the pinned store PageToken
+descriptor and carries the optional timestamp through the next token.
+The example calls this layer on a fixture workspace. Public access requires
+a separate authorization check before executing the query.

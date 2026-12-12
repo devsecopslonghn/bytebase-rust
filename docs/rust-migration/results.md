@@ -973,3 +973,20 @@ See benchmarks/results/m2-actuator-*.log for both descriptor exports, format,
 strict Clippy, locked workspace tests (384 passed, three ignored), release
 builds, Login (79 Connect, 31 REST, 24 browser calls) and GetAuthenticationInfo
 (54 matches, six previously reviewed differences and 16 browser calls).
+
+### Project list storage and projection
+
+Ran python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source
+and python3 benchmarks/verify_project_list.py --source ../bytebase-source
+--go-binary /tmp/tmp.RAcosBCc1M/go --binary target/release/bytebase-rust
+--probe target/release/examples/project_probe. CI builds the pinned Go binary
+from source. See benchmarks/results/project-list-{summary,cases}.json.
+48 comparisons include 46 exact bodies and two token diagnostics compared
+by code and stage. Fixtures cover a 1000-row cap, tied titles, negative
+offset SQLSTATE, changed limits, archived and default projects, labels,
+escaped wildcards, cross-workspace exclusion and webhook URL suppression.
+The probe only exercises metadata and projection. IAM and browser transport
+remain unverified. See m2-project-list-*.log for cargo fmt --all --check,
+cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
+--workspace (385 passed, three ignored) and cargo build --locked --release
+--bins --examples.

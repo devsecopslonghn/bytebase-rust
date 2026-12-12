@@ -473,3 +473,11 @@ Build metadata uses BYTEBASE_VERSION and BYTEBASE_GIT_COMMIT at compile time
 with development and unknown defaults matching an untagged Go build.
 Self-hosted sample references support stored setups and legacy instances.
 Embedded sample creation and the configured SaaS sample manager are pending.
+
+### Project list comparison boundary
+
+Use the authorized Go HA RPC as the oracle for a Rust read path against a
+separate clone. Keep the Rust route closed pending workspace permission
+checks. Compare malformed token failures by status and decoding stage,
+retaining both diagnostics because Base64 errors and protobuf whitespace
+vary by runtime. No equivalence claim for arbitrary CEL or corrupt metadata.

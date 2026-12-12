@@ -592,18 +592,21 @@
         "TestWebhook"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
-        "authorization"
+        "authorization",
+        "project-list-store"
       ],
-      "rust_paths": [],
+      "rust_paths": [
+        "src/store/projects.rs"
+      ],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Storage only via benchmarks/verify_project_list.py. Public RPC pending."
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "api-query-history",
@@ -3588,6 +3591,39 @@
       ],
       "checks": [
         "benchmarks/verify_mail.py"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "project-list-store",
+      "source_paths": [
+        "backend/store/project.go",
+        "backend/api/v1/project_service.go",
+        "backend/api/v1/common.go",
+        "backend/api/v1/project_service_converter.go"
+      ],
+      "source_symbols": [
+        "ListProjects",
+        "GetProjectOrders",
+        "GetListProjectFilter",
+        "parseLimitAndOffset",
+        "convertToProject"
+      ],
+      "contracts": [
+        "Workspace scope, stable paging, CEL selection and redacted webhook projection"
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [
+        "src/store/projects.rs",
+        "src/store/pagination.rs",
+        "examples/project_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_project_list.py",
+        "benchmarks/results/project-list-cases.json",
+        "benchmarks/results/m2-project-list-tests.log"
       ],
       "status": "implemented"
     }
