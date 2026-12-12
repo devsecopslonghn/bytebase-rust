@@ -30,9 +30,13 @@ pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, Connec
             | "useSsl"
             | "verifyTlsCertificate" => stored[key] = value.clone(),
             "authenticationType" if value == "PASSWORD" => {}
-            "password" => {
+            "sslCa" if source["useSsl"] != true => {}
+            "password" | "sslCa" => {
                 let password = value.as_str().unwrap_or_default();
                 if !password.is_empty() {
+                    if key == "sslCa" {
+                        super::preview::roots(password.as_bytes())?;
+                    }
                     if secret.is_empty() {
                         return Err(ConnectError::internal("server auth secret is missing"));
                     }
@@ -42,7 +46,11 @@ pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, Connec
                         .zip(secret.bytes().cycle())
                         .map(|(b, k)| b ^ k)
                         .collect();
-                    stored["obfuscatedPassword"] = json!(STANDARD.encode(bytes));
+                    stored[if key == "sslCa" {
+                        "obfuscatedSslCa"
+                    } else {
+                        "obfuscatedPassword"
+                    }] = json!(STANDARD.encode(bytes));
                 }
             }
             _ => {

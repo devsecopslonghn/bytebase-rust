@@ -756,3 +756,13 @@ The list is transient. The handler never populates metadata tables.
 CreateInstance validation releases the workspace transaction before
 connecting to the target. A request-scoped future drives the connection
 so cancellation also drops the socket.
+
+### Verified PostgreSQL TLS
+
+PostgreSQL previews and connection checks accept TLS with certificate
+verification. The connector requires TLS and validates the server name.
+Custom CA material replaces native roots. The driver loads native roots
+away from the async executor. The metadata converter stores the inline
+CA using the pinned Bytebase obfuscation format. Plaintext remains
+limited to loopback IP literals. The Go helper in benchmarks/fixtures
+generates short-lived certificates solely for the disposable test server.

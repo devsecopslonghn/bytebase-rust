@@ -1,0 +1,67 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 6,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "inline",
+      "status": 200,
+      "method": "ListInstanceDatabase"
+    },
+    {
+      "name": "trusted",
+      "status": 200,
+      "method": "CreateInstance"
+    },
+    {
+      "name": "invalid PEM",
+      "status": 400,
+      "method": "CreateInstance"
+    },
+    {
+      "name": "untrusted",
+      "status": 400,
+      "method": "CreateInstance"
+    },
+    {
+      "name": "write",
+      "status": 200,
+      "method": "UpdateInstance"
+    },
+    {
+      "name": "stored",
+      "status": 200,
+      "method": "ListInstanceDatabase"
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListInstanceDatabase",
+      "name": "instances/shared"
+    }
+  ]
+}

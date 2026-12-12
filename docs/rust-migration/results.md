@@ -1982,3 +1982,16 @@ The m2-pg-preview logs cover descriptor generation, formatting, strict
 Clippy, 397 passing tests, five ignored and the release build. Creation,
 updates, reads and data source regressions passed 210 cases and 36 web
 calls including the two documented instance filter differences.
+
+### PostgreSQL TLS
+
+The Rust release and Go 746a8d4 passed six verify_pg_tls.py cases and
+four Connect-Web calls against a loopback PostgreSQL server requiring
+TLS and SCRAM. A disposable CA signed the server certificate. Tests
+covered trusted and unrelated roots, malformed PEM, inline preview,
+storage and reuse. For an untrusted root the harness checked status,
+audit failure and redaction, normalizing driver diagnostics. Header
+parity requires a separate check. See pg-tls-cases.json and m2-pg-tls
+logs for formatting, strict Clippy, 397 passing tests, five ignored
+and the release build. The preview, creation, update and data source
+suites passed 164 regression cases and 36 web calls.

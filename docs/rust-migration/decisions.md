@@ -1131,3 +1131,11 @@ IPs. Remote addresses, tunnels and TLS configurations return Unimplemented
 until supported. Driver errors use a category and a generic description
 to keep connection parameters out of client messages and audit entries.
 The full Go connection diagnostic text is outside this comparison.
+
+### PostgreSQL trust policy
+
+A request with useSsl enabled and verifyTlsCertificate disabled remains
+unsupported. The Go driver accepts that combination without verifying
+the server. Rust currently supports verified TLS and rejects unsupported
+configurations before dialing. Client certificates, filesystem paths,
+tunnels and a live external server remain unverified.

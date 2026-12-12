@@ -1435,3 +1435,10 @@ ListInstanceDatabase and PostgreSQL validation on literal loopback
 addresses passed 21 cases and eight web calls. Go skips successful
 validateOnly audit entries and retains failures. The preview driver
 does not synchronize schemas. Next record the verified TLS checks.
+
+### Verified TLS
+
+PostgreSQL TLS with verified certificates passed six paired cases,
+four web calls and 164 regression cases. Only loopback targets were
+used. Continue with connection failure metadata, client certificate
+support and the remaining engine and backend methods.

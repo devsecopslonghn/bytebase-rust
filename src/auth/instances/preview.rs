@@ -10,11 +10,12 @@ use tokio_postgres::{Config, NoTls, config::SslMode};
 fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
     let unsupported = || {
         ConnectError::unimplemented(
-            "only loopback PostgreSQL password connections without TLS or tunnels are supported",
+            "expected verified PostgreSQL TLS or a plaintext loopback address",
         )
     };
-    if source["useSsl"] == true
-        || source["verifyTlsCertificate"] == true
+    let tls = source["useSsl"] == true;
+    if tls != (source["verifyTlsCertificate"] == true)
+        || (!tls && source.get("obfuscatedSslCa").is_some())
         || !matches!(
             source["authenticationType"].as_str(),
             None | Some("PASSWORD")
@@ -32,6 +33,7 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
                         | "useSsl"
                         | "verifyTlsCertificate"
                         | "obfuscatedPassword"
+                        | "obfuscatedSslCa"
                 )
             })
         })
@@ -41,9 +43,14 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
     let mut config = Config::new();
     let host = source["host"]
         .as_str()
-        .and_then(|host| host.parse::<std::net::IpAddr>().ok())
-        // Go prefers TLS for remote hosts. Do not silently replace that with plaintext.
-        .filter(std::net::IpAddr::is_loopback)
+        .filter(|host| {
+            if tls {
+                rustls::pki_types::ServerName::try_from(*host).is_ok()
+            } else {
+                host.parse::<std::net::IpAddr>()
+                    .is_ok_and(|ip| ip.is_loopback())
+            }
+        })
         .ok_or_else(unsupported)?;
     let port = source["port"]
         .as_str()
@@ -60,25 +67,70 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
         .filter(|s| !s.is_empty())
         .ok_or_else(unsupported)?;
     config
-        .host(host.to_string())
+        .host(host)
         .port(port)
         .user(username)
         .dbname(database)
-        .ssl_mode(SslMode::Disable)
+        .ssl_mode(if tls {
+            SslMode::Require
+        } else {
+            SslMode::Disable
+        })
         .connect_timeout(Duration::from_secs(5));
     if let Some(encoded) = source["obfuscatedPassword"].as_str() {
-        if secret.is_empty() {
-            return Err(ConnectError::internal("server auth secret is missing"));
-        }
-        let mut password = STANDARD
-            .decode(encoded)
-            .map_err(|_| ConnectError::internal("invalid stored credential"))?;
-        for (b, k) in password.iter_mut().zip(secret.bytes().cycle()) {
-            *b ^= k
-        }
-        config.password(password);
+        config.password(decode(encoded, secret)?);
     }
     Ok(config)
+}
+
+fn decode(encoded: &str, secret: &str) -> Result<Vec<u8>, ConnectError> {
+    if secret.is_empty() {
+        return Err(ConnectError::internal("server auth secret is missing"));
+    }
+    let mut password = STANDARD
+        .decode(encoded)
+        .map_err(|_| ConnectError::internal("invalid stored credential"))?;
+    for (b, k) in password.iter_mut().zip(secret.bytes().cycle()) {
+        *b ^= k
+    }
+    Ok(password)
+}
+
+pub(super) fn roots(pem: &[u8]) -> Result<rustls::RootCertStore, ConnectError> {
+    use rustls::pki_types::{CertificateDer, pem::PemObject};
+    let mut roots = rustls::RootCertStore::empty();
+    let (count, _) = roots.add_parsable_certificates(CertificateDer::pem_slice_iter(pem).flatten());
+    if count == 0 {
+        return Err(ConnectError::invalid_argument(
+            "invalid ssl_ca PEM: no valid CERTIFICATE PEM block found",
+        ));
+    }
+    Ok(roots)
+}
+
+async fn connector(
+    source: &Value,
+    secret: &str,
+) -> Result<tokio_postgres_rustls::MakeRustlsConnect, ConnectError> {
+    let roots = if let Some(ca) = source["obfuscatedSslCa"].as_str() {
+        roots(&decode(ca, secret)?)?
+    } else {
+        tokio::task::spawn_blocking(|| {
+            let mut roots = rustls::RootCertStore::empty();
+            roots.add_parsable_certificates(rustls_native_certs::load_native_certs().certs);
+            roots
+        })
+        .await
+        .map_err(|_| ConnectError::internal("failed to load TLS roots"))?
+    };
+    #[allow(deprecated, reason = "use the same ring provider as SMTP")]
+    let provider = rustls::crypto::ring::default_provider();
+    let config = rustls::ClientConfig::builder_with_provider(provider.into())
+        .with_safe_default_protocol_versions()
+        .map_err(|_| ConnectError::internal("invalid TLS configuration"))?
+        .with_root_certificates(roots)
+        .with_no_client_auth();
+    Ok(tokio_postgres_rustls::MakeRustlsConnect::new(config))
 }
 
 fn failure(error: tokio_postgres::Error, ping: bool) -> ConnectError {
@@ -100,8 +152,12 @@ fn failure(error: tokio_postgres::Error, ping: bool) -> ConnectError {
     result
 }
 
-async fn query(config: Config, ping: bool) -> Result<Vec<String>, ConnectError> {
-    let (client, connection) = config.connect(NoTls).await.map_err(|e| failure(e, ping))?;
+async fn query<T: tokio_postgres::tls::MakeTlsConnect<tokio_postgres::Socket>>(
+    config: Config,
+    ping: bool,
+    tls: T,
+) -> Result<Vec<String>, ConnectError> {
+    let (client, connection) = config.connect(tls).await.map_err(|e| failure(e, ping))?;
     // Poll the connection only while the request is alive.
     let work = async {
         if ping {
@@ -147,9 +203,15 @@ pub(super) async fn inspect(
     ping: bool,
 ) -> Result<Vec<String>, ConnectError> {
     let config = connection(source, secret)?;
-    tokio::time::timeout(Duration::from_secs(10), query(config, ping))
-        .await
-        .map_err(|_| ConnectError::deadline_exceeded("PostgreSQL connection timed out"))?
+    tokio::time::timeout(Duration::from_secs(10), async {
+        if config.get_ssl_mode() == SslMode::Require {
+            query(config, ping, connector(source, secret).await?).await
+        } else {
+            query(config, ping, NoTls).await
+        }
+    })
+    .await
+    .map_err(|_| ConnectError::deadline_exceeded("PostgreSQL connection timed out"))?
 }
 
 impl AuthService {

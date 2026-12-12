@@ -624,9 +624,9 @@
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
         "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks.",
         "UpdateInstance and BatchUpdateInstances with masked metadata changes, basic password data sources, batch preflight, partial commits and audit redaction.",
-        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Remote validation and background sync remain pending.",
+        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Background sync remains pending.",
         "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources.",
-        "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Remote connections and TLS are pending."
+        "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2396,7 +2396,10 @@
         "backend/plugin/parser/engines.go",
         "backend/component/dbfactory/dbfactory.go",
         "backend/runner/schemasync/syncer.go",
-        "backend/api/v1/instance_service.go"
+        "backend/api/v1/instance_service.go",
+        "frontend/src/stores/app/instance.ts",
+        "backend/plugin/db/ssl.go",
+        "backend/store/credential.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -2405,7 +2408,8 @@
         "checkAndLogInstanceConnection"
       ],
       "contracts": [
-        "PostgreSQL loopback password connection tests and ordered database previews. TLS, remote hosts, execution, schema introspection, diff and review remain open."
+        "PostgreSQL loopback password connection tests and ordered database previews. Client certificates, execution, schema introspection, diff and review remain open.",
+        "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots. Tested against a disposable loopback server with mandatory TLS and SCRAM."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -2413,12 +2417,17 @@
       ],
       "rust_paths": [
         "src/auth/instances/preview.rs",
-        "src/auth/instances/create.rs"
+        "src/auth/instances/create.rs",
+        "src/auth/instances/sources.rs"
       ],
       "checks": [
         "benchmarks/verify_pg_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/pg-preview-cases.json"
+        "benchmarks/results/pg-preview-cases.json",
+        "benchmarks/verify_pg_tls.py",
+        "benchmarks/connect-web-client/pg-tls.mjs",
+        "benchmarks/results/pg-tls-cases.json",
+        "benchmarks/fixtures/pg-tls/main.go"
       ],
       "status": "implementing"
     },
