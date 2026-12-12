@@ -21,6 +21,23 @@ pub(super) struct Signed<'a> {
 
 impl<'a> Signed<'a> {
     pub(super) fn parse(raw: &'a str, algorithms: &[String]) -> Result<Self, String> {
+        Self::parse_with(raw, algorithms, |alg| {
+            format!(
+                "oidc: id token signed with unsupported algorithm, expected [{}] got {alg:?}",
+                algorithms
+                    .iter()
+                    .map(|a| format!("{a:?}"))
+                    .collect::<Vec<_>>()
+                    .join(" ")
+            )
+        })
+    }
+
+    pub(super) fn parse_with(
+        raw: &'a str,
+        algorithms: &[String],
+        unsupported: impl FnOnce(&str) -> String,
+    ) -> Result<Self, String> {
         let malformed = || "oidc: malformed jwt".to_string();
         let (input, sig) = raw.rsplit_once('.').ok_or_else(malformed)?;
         let (encoded, payload) = input.split_once('.').ok_or_else(malformed)?;
@@ -30,15 +47,7 @@ impl<'a> Signed<'a> {
             return Err(malformed());
         }
         if !algorithms.contains(&header.alg) {
-            return Err(format!(
-                "oidc: id token signed with unsupported algorithm, expected [{}] got {:?}",
-                algorithms
-                    .iter()
-                    .map(|a| format!("{a:?}"))
-                    .collect::<Vec<_>>()
-                    .join(" "),
-                header.alg
-            ));
+            return Err(unsupported(&header.alg));
         }
         Ok(Self {
             header,

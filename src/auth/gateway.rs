@@ -2,7 +2,9 @@
 use super::{
     gateway_json,
     service::AuthService,
-    wire::bytebase::v1::{LoginRequest, SignupRequest, SwitchWorkspaceRequest},
+    wire::bytebase::v1::{
+        ExchangeTokenRequest, LoginRequest, SignupRequest, SwitchWorkspaceRequest,
+    },
 };
 use axum::{
     Json, Router,
@@ -18,6 +20,7 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route("/v1/auth:switchWorkspace", any(session))
+        .route("/v1/auth:exchangeToken", any(session))
         .route("/v1/auth/signup", any(session))
         .route("/v1/auth/login", any(session))
         .route("/v1/auth/refresh", any(session))
@@ -73,6 +76,15 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
                 &body,
             ) {
                 Ok(input) => gateway_response(service.switch_workspace(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/auth:exchangeToken" => {
+            match gateway_json::decode::<ExchangeTokenRequest>(
+                "bytebase.v1.ExchangeTokenRequest",
+                &body,
+            ) {
+                Ok(input) => gateway_response(service.exchange(ctx, input).await),
                 Err(error) => gateway_error(error),
             }
         }

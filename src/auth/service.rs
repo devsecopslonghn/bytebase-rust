@@ -20,6 +20,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
 pub struct AuthService {
     pub(super) pool: Pool,
+    pub(super) keys: Arc<super::wif_keys::KeyCache>,
     pub(super) secret: Arc<str>,
     pub(super) saas: bool,
     pub(super) external_url: Option<Arc<str>>,
@@ -70,6 +71,7 @@ impl AuthService {
             .to_owned();
         Ok(Self {
             pool,
+            keys: Arc::default(),
             secret: secret.into(),
             external_url: super::idp_login::deployment_url()?.map(Into::into),
             saas,
@@ -167,10 +169,12 @@ impl AuthService {
     }
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
-            AuthenticationInfo, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
-            SignupRequest, SwitchWorkspaceRequest,
+            AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
+            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, SignupRequest,
+            SwitchWorkspaceRequest,
         };
         let switch = self.clone();
+        let exchange = self.clone();
         let signup = self.clone();
         let login = self.clone();
         let info = self.clone();
@@ -183,6 +187,14 @@ impl AuthService {
                 handler_fn(move |ctx, request| {
                     let service = switch.clone();
                     async move { service.switch_workspace(ctx, request).await }
+                }),
+            )
+            .route::<_, ExchangeTokenRequest, ExchangeTokenResponse>(
+                "bytebase.v1.AuthService",
+                "ExchangeToken",
+                handler_fn(move |ctx, request| {
+                    let service = exchange.clone();
+                    async move { service.exchange(ctx, request).await }
                 }),
             )
             .route::<_, SignupRequest, LoginResponse>(
@@ -242,6 +254,7 @@ impl AuthService {
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())
+            .route_service(super::exchange::PATH, service.clone())
             .route_service(super::signup::SIGNUP_PATH, service.clone())
             .route_service(super::login::LOGIN_PATH, service.clone())
             .route_service(LOGOUT_PATH, service.clone())

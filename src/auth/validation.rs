@@ -1,6 +1,7 @@
 //! The pinned authentication request set only uses protovalidate string length and byte limits.
 use super::wire::bytebase::v1::{
-    LoginRequest, SignupRequest, SwitchWorkspaceRequest, identity_provider_context::Context,
+    ExchangeTokenRequest, LoginRequest, SignupRequest, SwitchWorkspaceRequest,
+    identity_provider_context::Context,
 };
 use base64::{Engine, engine::general_purpose::STANDARD_NO_PAD};
 use connectrpc::{ConnectError, ErrorDetail};
@@ -96,6 +97,28 @@ fn login_value<'a>(input: &'a LoginRequest, path: &str) -> Option<&'a str> {
 
 pub(super) fn login(input: &LoginRequest) -> Result<(), ConnectError> {
     validate(&LOGIN_LIMITS, |path| login_value(input, path))
+}
+
+pub(super) fn exchange(input: &ExchangeTokenRequest) -> Result<(), ConnectError> {
+    static EXCHANGE: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.ExchangeTokenRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        assert_eq!(out.len(), 2);
+        out
+    });
+    validate(&EXCHANGE, |path| {
+        Some(match path {
+            "email" => input.email.as_str(),
+            "token" => input.token.as_str(),
+            _ => unreachable!("unmapped ExchangeToken validation path"),
+        })
+    })
 }
 
 pub(super) fn signup(input: &SignupRequest) -> Result<(), ConnectError> {

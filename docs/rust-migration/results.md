@@ -892,3 +892,28 @@ tests inject a downloader to exercise shared cache entries, expiry, rejected
 URLs, invalid key retries and mixed sets. The initial URL assertion omitted
 the canonical root slash. Corrected it and reran all gates. Repeated the
 63 signed-token comparisons. Live issuer networking remains unverified.
+
+## ExchangeToken
+
+Ran python3 benchmarks/verify_exchange.py --source ../bytebase-source
+--binary target/release/bytebase-rust with --go-binary pointing to the
+pinned HA build. All 54 self-hosted and SaaS Connect and REST admission,
+validation, disabled account, URL restriction and audit cases passed after
+matching compact-token and algorithm errors and correcting the uppercase
+email fixture. See benchmarks/results/exchange-{cases,summary}.json.
+
+Ran python3 benchmarks/verify_exchange_cached.py --source ../bytebase-source
+with --go-binary pointing to the pinned build with the wif_cache.go overlay.
+The default command builds that overlay automatically. The Rust test server
+is compiled by cargo test --locked --lib --no-run. The harness starts the
+ignored fixture explicitly. Both servers used identical ephemeral public
+keys with isolated PostgreSQL. All 28 Connect and REST comparisons passed
+including eight successful exchanges with signature, expiry, identity and
+redaction checks. See exchange-cached.json. REST audit agents retain the
+known gateway difference. No live issuer, audit streaming or exhaustive
+malformed JWT diagnostic coverage.
+
+See benchmarks/results/m2-exchange-*.log for pinned descriptor export,
+format, strict Clippy, locked workspace tests (384 passed and three ignored
+including the separately launched fixture), release build, 33 OIDC Login
+and 100 SwitchWorkspace cases plus 64 browser calls.

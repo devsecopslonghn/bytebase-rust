@@ -424,3 +424,13 @@ length) and P-256 for the supported algorithms. Signature verification checks
 the actual key. Rust also checks resolved addresses, disables proxies and
 redirects and applies a 30-second total timeout. These stricter limits can
 reject configurations accepted by Go.
+
+## Exchange audit
+
+Announce the stored workspace before testing whether the workload is active.
+Preserve the original request email as the audit resource. A successful
+exchange attributes the event to the workload and its verified issuer and
+subject, even if a user credential accompanies the request. Failures retain
+the optional caller. Construct audit request and response from allowed fields
+to exclude both tokens. The cached issuer test uses a Go source overlay and
+a Rust test-only server. Neither production binary exposes key injection.

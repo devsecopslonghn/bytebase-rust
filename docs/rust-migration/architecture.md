@@ -59,3 +59,11 @@ KeyCache keeps distinct issuer and direct JWKS entries sharing immutable
 key sets and their original fetch timestamp. Discovery checks the returned
 endpoint separately. The downloader pins DNS answers for one HTTPS request
 and limits each decoded response to one MiB.
+
+## ExchangeToken
+
+Connect and POST /v1/auth:exchangeToken share validation, workload lookup
+and credential issuance. AuthService clones share a KeyCache. The lookup
+decodes the stored protobuf configuration and releases the database
+connection before issuer discovery. A successful exchange returns a one-hour
+access token with a federated actor. It creates no browser session.

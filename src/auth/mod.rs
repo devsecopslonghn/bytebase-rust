@@ -2,6 +2,7 @@
 pub mod authentication_info;
 mod discovery;
 mod email_login;
+mod exchange;
 mod gateway;
 mod gateway_json;
 pub mod headers;

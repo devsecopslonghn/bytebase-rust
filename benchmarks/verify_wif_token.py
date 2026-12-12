@@ -10,15 +10,7 @@ import tempfile
 from verify_http import PIN
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--source', type=Path, required=True)
-    parser.add_argument('--binary', type=Path, required=True)
-    args = parser.parse_args()
-    source = args.source.resolve()
-    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip()
-    if revision != PIN:
-        raise RuntimeError(revision)
+def signed_cases(source):
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
         oracle = Path(__file__).resolve().parent / 'oracles/wif_token.go'
@@ -30,6 +22,19 @@ def main():
                         './' + package], cwd=source, check=True,
                        env=dict(os.environ, TOKEN_OUTPUT=str(outputs)))
         cases = [json.loads(line) for line in outputs.read_text().splitlines()]
+    return cases
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--source', type=Path, required=True)
+    parser.add_argument('--binary', type=Path, required=True)
+    args = parser.parse_args()
+    source = args.source.resolve()
+    revision = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip()
+    if revision != PIN:
+        raise RuntimeError(revision)
+    cases = signed_cases(source)
     expected = [case.pop('expected') for case in cases]
     actual = subprocess.check_output([args.binary], text=True, input=json.dumps(cases)).splitlines()
     accepted = []

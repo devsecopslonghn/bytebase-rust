@@ -104,9 +104,17 @@ fn numeric_date(payload: &Value, name: &str) -> Result<i64, String> {
 
 impl<'a> WorkloadToken<'a> {
     pub fn parse(raw: &'a str) -> Result<Self, String> {
-        Signed::parse(raw, &["RS256".into(), "ES256".into()])
-            .map(Self)
-            .map_err(|e| format!("failed to parse token: {e}"))
+        if raw.bytes().filter(|b| *b == b'.').count() != 2 {
+            return Err(
+                "failed to parse token: go-jose/go-jose: compact JWS format must have three parts"
+                    .into(),
+            );
+        }
+        Signed::parse_with(raw, &["RS256".into(), "ES256".into()], |alg| {
+            format!(r#"unexpected signature algorithm {alg:?}; expected ["RS256" "ES256"]"#)
+        })
+        .map(Self)
+        .map_err(|e| format!("failed to parse token: {e}"))
     }
     pub fn verify(
         &self,

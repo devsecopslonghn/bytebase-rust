@@ -1,0 +1,954 @@
+[
+  {
+    "name": "RS256/ok",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/ok",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/wrong-issuer",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/wrong-issuer",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/array",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/array",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/empty",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/empty",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/wrong-sub",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/wrong-sub",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/expired",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: token has expired"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/expired",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/long",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "RS256/long",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/ok",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/ok",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/wrong-issuer",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/wrong-issuer",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: issuer mismatch: expected \"https://issuer.example.invalid\", got \"https://issuer.example.invalid/\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/array",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/array",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 200,
+        "body": {},
+        "cookies": [],
+        "verified": {
+          "iss": "bytebase",
+          "sub": "job@workload.bytebase.com",
+          "aud": [
+            "bb.user.access"
+          ],
+          "workspace_id": "ws-a",
+          "act": {
+            "iss": "https://issuer.example.invalid",
+            "sub": "repo:org/app"
+          }
+        }
+      },
+      "audit": {
+        "user": "workloadIdentities/job@workload.bytebase.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "response": {},
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        },
+        "federatedIdentity": {
+          "issuer": "https://issuer.example.invalid",
+          "subject": "repo:org/app"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/empty",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/empty",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: audience mismatch: token has [], allowed [api]"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/wrong-sub",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/wrong-sub",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject mismatch: expected pattern \"repo:org/*\", got \"repo:other/app\""
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/expired",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: token has expired"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/expired",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: token has expired"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/long",
+    "rest": false,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1",
+          "callerSuppliedUserAgent": "migration-fixture"
+        }
+      }
+    }
+  },
+  {
+    "name": "ES256/long",
+    "rest": true,
+    "matched": {
+      "result": {
+        "status": 401,
+        "body": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "cookies": []
+      },
+      "audit": {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.AuthService/ExchangeToken",
+        "parent": "workspaces/ws-a",
+        "status": {
+          "code": 16,
+          "message": "token validation failed: subject is 1025 bytes, longer than the 1024 allowed"
+        },
+        "request": {
+          "email": "job@workload.bytebase.com"
+        },
+        "resource": "job@workload.bytebase.com",
+        "severity": "INFO",
+        "requestMetadata": {
+          "callerIp": "127.0.0.1"
+        }
+      }
+    }
+  }
+]

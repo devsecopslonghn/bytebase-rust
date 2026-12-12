@@ -160,7 +160,7 @@
       ],
       "contracts": [
         "Preserve all AuthService transports, gates, audit, sessions and storage effects. See individual slices for evidence and exceptions.",
-        "GetAuthenticationInfo, Login, Refresh, Logout, Signup and SwitchWorkspace have handlers. ExchangeToken, RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
+        "GetAuthenticationInfo, Login, Refresh, Logout, Signup, SwitchWorkspace and ExchangeToken have handlers. RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -180,7 +180,9 @@
         "benchmarks/verify_signup.py",
         "benchmarks/verify_logout.py",
         "benchmarks/verify_refresh.py",
-        "benchmarks/verify_switch.py"
+        "benchmarks/verify_switch.py",
+        "benchmarks/verify_exchange.py",
+        "benchmarks/verify_exchange_cached.py"
       ],
       "status": "implementing"
     },
@@ -3451,6 +3453,42 @@
       "checks": [
         "cargo test --locked wif_keys",
         "benchmarks/results/m2-wif-keys-go.log"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-exchange-token",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/audit.go",
+        "backend/api/v1/account_email_validation.go",
+        "backend/store/workload_identity.go",
+        "proto/v1/v1/auth_service.proto"
+      ],
+      "source_symbols": [
+        "ExchangeToken",
+        "GetWorkloadIdentityByEmail",
+        "validateWorkloadIdentityEmail",
+        "GenerateWorkloadIdentityToken"
+      ],
+      "contracts": [
+        "Resolve the workload by email, validate issuer credentials, mint an actor-bound token and audit without disclosing either credential."
+      ],
+      "dependencies": [
+        "auth-token-primitives",
+        "auth-wif-policy",
+        "auth-wif-keys",
+        "auth-wif-signed-token"
+      ],
+      "rust_paths": [
+        "src/auth/exchange.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_exchange.py",
+        "benchmarks/verify_exchange_cached.py"
       ],
       "status": "implemented"
     }

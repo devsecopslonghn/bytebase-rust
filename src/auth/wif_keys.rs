@@ -306,3 +306,45 @@ mod tests {
         ));
     }
 }
+
+/// Serve only the isolated ExchangeToken fixture, with ephemeral issuer keys.
+/// This entry point does not exist in release binaries.
+#[cfg(test)]
+#[tokio::test]
+#[ignore = "launched by benchmarks/verify_exchange_cached.py with disposable PostgreSQL"]
+async fn cached_exchange_server() {
+    use super::{service::AuthService, session_policy::LicenseMode};
+    let config = std::env::var("BYTEBASE_METADATA_URL")
+        .unwrap()
+        .parse()
+        .unwrap();
+    let pool = deadpool_postgres::Pool::builder(deadpool_postgres::Manager::new(
+        config,
+        tokio_postgres::NoTls,
+    ))
+    .build()
+    .unwrap();
+    let service = AuthService::load(pool, false, LicenseMode::Development)
+        .await
+        .unwrap();
+    let mut jwks: Value =
+        serde_json::from_slice(&std::fs::read(std::env::var("FIXTURE_KEYS").unwrap()).unwrap())
+            .unwrap();
+    service.keys.save(
+        "issuer:https://issuer.example.invalid".into(),
+        Entry {
+            keys: std::mem::take(jwks["keys"].as_array_mut().unwrap()).into(),
+            fetched: Instant::now(),
+        },
+    );
+    let addr: std::net::SocketAddr = std::env::var("BYTEBASE_LISTEN").unwrap().parse().unwrap();
+    assert!(addr.ip().is_loopback());
+    let app = crate::router_with_auth(crate::Config { saas: false }, service);
+    let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+    )
+    .await
+    .unwrap();
+}

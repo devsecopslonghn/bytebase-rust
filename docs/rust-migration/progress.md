@@ -868,3 +868,10 @@ Signed tokens pushed at 02e18e5. Signup CI run 48945335460 passed.
 Implemented HTTPS key retrieval and a 15-minute JWKS cache. Local policy
 and cache tests passed. Next exercise ExchangeToken over Connect and REST
 including workspace attribution, disabled identities and redacted audit.
+
+JWKS pushed at 5cde6ef. ExchangeToken now serves Connect and REST with
+workspace audit and signed actor claims. Local checks passed 54 release
+and 28 cached-key cases. Next implement ResetPassword using purpose-bound
+verification codes, membership-based policy, password updates, session
+revocation and lockout clearing. RequestPasswordReset and SendEmailLoginCode
+still require mail and sender budgets. Other services and benchmarks remain.
