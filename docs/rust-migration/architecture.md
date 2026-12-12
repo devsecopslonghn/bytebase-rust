@@ -184,3 +184,13 @@ workspace default, and retains shared sheet content. The final DELETE must
 return every requested ID under the workspace and archived predicates.
 A missing ID rolls back all preceding changes. Each distinct resolved
 project receives an audit entry, including on handler errors.
+
+### Reading project IAM policies
+
+GetIamPolicy authorizes the requested project, including archived projects,
+and reads the IAM payload and update timestamp from the same row. It
+converts stored principal names to API members, skips bindings left with no
+members and preserves condition metadata. The CEL parser produces the
+expression tree for the response independently of permission evaluation.
+The encoder assigns comparison IDs before the right operand and logical
+operator IDs after both operands to match the Go parser.

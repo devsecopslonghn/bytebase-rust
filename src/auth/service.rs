@@ -200,6 +200,8 @@ impl AuthService {
             SwitchWorkspaceRequest, UndeleteProjectRequest, UpdateProjectRequest,
         };
         let actuator = self.clone();
+        use super::wire::bytebase::v1::{GetIamPolicyRequest, IamPolicy};
+        let get_policy = self.clone();
         let delete_project = self.clone();
         let batch_delete_projects = self.clone();
         let restore = self.clone();
@@ -250,6 +252,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = create.clone();
                     async move { service.create_project(ctx, req).await }
+                }),
+            )
+            .route::<_, GetIamPolicyRequest, IamPolicy>(
+                "bytebase.v1.ProjectService",
+                "GetIamPolicy",
+                handler_fn(move |ctx, req| {
+                    let service = get_policy.clone();
+                    async move { service.get_project_iam(ctx, req).await }
                 }),
             )
             .route::<_, DeleteProjectRequest, Empty>(
@@ -419,6 +429,7 @@ impl AuthService {
             .route_service(super::projects::BATCH_PATH, service.clone())
             .route_service(super::project_create::PATH, service.clone())
             .route_service(super::projects::RESTORE_PATH, service.clone())
+            .route_service(super::projects::IAM_PATH, service.clone())
             .route_service(super::projects::DELETE_PATH, service.clone())
             .route_service(super::projects::BATCH_DELETE_PATH, service.clone())
             .route_service(super::projects::UPDATE_PATH, service.clone())

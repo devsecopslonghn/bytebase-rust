@@ -1,3 +1,5 @@
+mod iam;
+pub(super) const IAM_PATH: &str = "/bytebase.v1.ProjectService/GetIamPolicy";
 mod delete;
 mod update;
 pub(super) const DELETE_PATH: &str = "/bytebase.v1.ProjectService/DeleteProject";

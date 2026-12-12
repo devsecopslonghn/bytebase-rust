@@ -30,10 +30,14 @@ func main() {
     mask := protodesc.ToFileDescriptorProto((&v1.UpdateProjectRequest{}).ProtoReflect().Descriptor().Fields().ByName("update_mask").Message().ParentFile())
     color := (&v1.Label{}).ProtoReflect().Descriptor().Fields().ByName("color").Message().ParentFile()
     wrappers := color.Imports().Get(0).FileDescriptor
+    binding := (&v1.Binding{}).ProtoReflect().Descriptor().Fields()
+    expr := binding.ByName("condition").Message().ParentFile()
+    syntax := binding.ByName("parsed_expr").Message().ParentFile()
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName()},
+        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path()},
         MessageType:[]*d.DescriptorProto{
+            message(&v1.GetIamPolicyRequest{}),message(&v1.IamPolicy{}),message(&v1.Binding{}),
             message(&v1.DeleteProjectRequest{}),message(&v1.BatchDeleteProjectsRequest{}),message(&v1.UpdateProjectRequest{}),message(&v1.UndeleteProjectRequest{}),message(&v1.CreateProjectRequest{}),message(&v1.GetProjectRequest{}),message(&v1.BatchGetProjectsRequest{}),message(&v1.BatchGetProjectsResponse{}),message(&v1.SearchProjectsRequest{}),message(&v1.SearchProjectsResponse{}),message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
             message(&v1.Webhook{}),message(&v1.Activity{}),message(&v1.Label{}),message(&v1.SharePointDestination{}),
             message(&v1.PermissionDeniedDetail{}),
@@ -65,6 +69,8 @@ func main() {
     seen[duration.GetName()]=true
     seen[timestamp.GetName()]=true
     seen[mask.GetName()]=true
+    visit(expr)
+    visit(syntax)
     visit((&validate.Violations{}).ProtoReflect().Descriptor().ParentFile())
     if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
     data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)

@@ -459,6 +459,17 @@ async fn get_project(
     if method != Method::GET {
         return method_error(method, uri);
     }
+    if let Some(id) = id.strip_suffix(":getIamPolicy") {
+        let req = super::wire::bytebase::v1::GetIamPolicyRequest {
+            resource: format!("projects/{id}"),
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .get_project_iam(RequestContext::new(headers), req)
+                .await,
+        );
+    }
     let req = super::wire::bytebase::v1::GetProjectRequest {
         name: format!("projects/{id}"),
         ..Default::default()

@@ -562,3 +562,13 @@ Until Rust implements that lifecycle, it rejects purge of projects referenced
 by an undeleted sample setup. The guard checks the self-hosted instance list
 and the SaaS project field before deleting any descendants. Ordinary archived
 projects use the same transaction order as backend/store/project.go.
+
+### CEL in project IAM responses
+
+Use the pinned google.type.Expr and google.api.expr.v1alpha1 syntax messages
+for Connect JSON and binary responses. Keep the generated oneof names
+unchanged. The encoder covers the documented project member predicates.
+General CEL constructs including comprehensions, map literals, optional
+selection, indexing and ternaries remain incomplete. Unsupported trees
+return an error. Invalid expression diagnostics and deep trees still need
+differential checks. This conversion does not grant permissions.

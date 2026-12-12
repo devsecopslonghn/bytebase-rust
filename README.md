@@ -11,7 +11,8 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - ActuatorService.GetActuatorInfo for authenticated workspace bootstrap.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
   CreateProject, UpdateProject, DeleteProject, BatchDeleteProjects and
-  UndeleteProject. Managed sample cleanup remains open. Custom roles are scoped to their
+  UndeleteProject and GetIamPolicy. Managed sample cleanup and full CEL
+  conversion remain open. Custom roles are scoped to their
   owning workspace. See [reviewed differences](docs/rust-migration/decisions.md).
 
 The backend is under development. Remaining work includes other project
@@ -99,6 +100,7 @@ python3 benchmarks/verify_project_list.py --source ../bytebase-source
 python3 benchmarks/verify_project_create.py --source ../bytebase-source
 python3 benchmarks/verify_project_update.py --source ../bytebase-source
 python3 benchmarks/verify_project_delete.py --source ../bytebase-source
+python3 benchmarks/verify_project_iam.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_url.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_graph.py --source ../bytebase-source
 ```

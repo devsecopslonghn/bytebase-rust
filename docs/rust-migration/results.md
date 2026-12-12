@@ -1116,3 +1116,16 @@ unchanged project data. See benchmarks/results/project-delete-cases.json.
 Formatting, locked Clippy with warnings denied, 388 workspace tests
 (4 ignored) and the locked release build passed. The same build also
 passed 32 update, 19 create and 11 restore cases with 12 browser calls.
+
+### GetIamPolicy
+
+The two isolated servers matched in 12 cases and four Connect-Web calls.
+The suite fixes policy timestamps to compare millisecond etags exactly.
+It compares empty and missing policies, archived projects, missing and
+cross-workspace resources, permission failures, member conversion and
+parsed CEL trees for seven conditions. It checks project, policy and audit
+snapshots for changes. See benchmarks/results/project-iam-cases.json.
+
+Formatting, locked Clippy with warnings denied, 388 workspace tests
+(4 ignored) and the locked release build passed. The same build passed
+the 20 deletion and 32 update cases with 12 additional browser calls.

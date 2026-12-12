@@ -964,3 +964,13 @@ now have Connect and REST handlers. DeleteProject and BatchDeleteProjects
 cover ordinary project metadata. Managed sample cleanup remains open.
 Next trace IAM policy read and write, including etags and CEL expressions,
 then the four project webhook methods.
+
+### Project IAM reads
+
+Archive and purge committed at 6f633ce. GetIamPolicy brings coverage to
+ten of fifteen project methods. CI passed fd63034 in run 48952434661.
+The workflow now uses the reference checkout's go.sum for the Go cache
+and builds one pinned reference executable for compatible test suites.
+Overlay-based comparisons keep their own binaries. Next cover conditional
+SetIamPolicy writes, role and expiration validation, audit deltas and
+concurrent writes, followed by the four webhook methods.
