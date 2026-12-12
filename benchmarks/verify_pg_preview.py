@@ -17,7 +17,7 @@ from verify_login import pg_tool
 from contextlib import contextmanager
 import socket
 @contextmanager
-def target(root,tls=False):
+def target(root,tls=False,client_cert=False):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         number=str(sock.getsockname()[1])
@@ -28,9 +28,12 @@ def target(root,tls=False):
     subprocess.run([pg_tool('initdb'),'-D',pg,'-U','preview','--pwfile',key,'--auth-local=trust','--auth-host=scram-sha-256','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
     if tls:
         subprocess.run(['go','run',Path(__file__).parent/'fixtures/pg-tls/main.go',pg],check=True)
-        (pg/'pg_hba.conf').write_text("local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256\n")
+        policy=" clientcert=verify-full" if client_cert else ""
+        (pg/'pg_hba.conf').write_text(f"local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256{policy}\n")
         with (pg/'postgresql.conf').open('a') as config:
             config.write("\nssl=on\n")
+            if client_cert:
+                config.write("ssl_ca_file='ca.pem'\n")
     subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-l',root/'target.log','-o',f'-h 127.0.0.1 -k {root} -p {number}','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
         for db in ['zulu','alpha','team db','rdsadmin','cloudsqladmin','alloydbmetadata']:

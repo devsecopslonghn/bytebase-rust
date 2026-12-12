@@ -766,3 +766,11 @@ away from the async executor. The metadata converter stores the inline
 CA using the pinned Bytebase obfuscation format. Plaintext remains
 limited to loopback IP literals. The Go helper in benchmarks/fixtures
 generates short-lived certificates solely for the disposable test server.
+
+### PostgreSQL client identity
+
+For a full source configuration the connector validates the client chain
+and private key as a pair before saving it. It stores each in the
+corresponding obfuscated metadata field. When connecting, Rust verifies
+the server certificate and supplies the stored client identity during
+the handshake. The public response exposes presence flags only.

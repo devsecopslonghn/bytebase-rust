@@ -15,7 +15,10 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
     };
     let tls = source["useSsl"] == true;
     if tls != (source["verifyTlsCertificate"] == true)
-        || (!tls && source.get("obfuscatedSslCa").is_some())
+        || (!tls
+            && ["obfuscatedSslCa", "obfuscatedSslCert", "obfuscatedSslKey"]
+                .iter()
+                .any(|key| source.get(*key).is_some()))
         || !matches!(
             source["authenticationType"].as_str(),
             None | Some("PASSWORD")
@@ -34,6 +37,8 @@ fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
                         | "verifyTlsCertificate"
                         | "obfuscatedPassword"
                         | "obfuscatedSslCa"
+                        | "obfuscatedSslCert"
+                        | "obfuscatedSslKey"
                 )
             })
         })
@@ -108,6 +113,32 @@ pub(super) fn roots(pem: &[u8]) -> Result<rustls::RootCertStore, ConnectError> {
     Ok(roots)
 }
 
+pub(super) fn client_identity(
+    cert: &[u8],
+    key: &[u8],
+) -> Result<Option<rustls::sign::CertifiedKey>, ConnectError> {
+    use rustls::pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject};
+    if cert.is_empty() && key.is_empty() {
+        return Ok(None);
+    }
+    if cert.is_empty() || key.is_empty() {
+        return Err(ConnectError::invalid_argument(
+            "ssl_cert and ssl_key must be both set or unset",
+        ));
+    }
+    let invalid = || ConnectError::invalid_argument("invalid ssl_cert or ssl_key PEM");
+    let chain = CertificateDer::pem_slice_iter(cert)
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|_| invalid())?;
+    let private = PrivateKeyDer::from_pem_slice(key).map_err(|_| invalid())?;
+    #[allow(deprecated, reason = "use the same ring provider as the connector")]
+    let provider = rustls::crypto::ring::default_provider();
+    let identity =
+        rustls::sign::CertifiedKey::from_der(chain, private, &provider).map_err(|_| invalid())?;
+    identity.keys_match().map_err(|_| invalid())?;
+    Ok(Some(identity))
+}
+
 async fn connector(
     source: &Value,
     secret: &str,
@@ -128,16 +159,41 @@ async fn connector(
     let config = rustls::ClientConfig::builder_with_provider(provider.into())
         .with_safe_default_protocol_versions()
         .map_err(|_| ConnectError::internal("invalid TLS configuration"))?
-        .with_root_certificates(roots)
-        .with_no_client_auth();
+        .with_root_certificates(roots);
+    let cert = decode(
+        source["obfuscatedSslCert"].as_str().unwrap_or_default(),
+        secret,
+    )?;
+    let key = decode(
+        source["obfuscatedSslKey"].as_str().unwrap_or_default(),
+        secret,
+    )?;
+    let config = match client_identity(&cert, &key)? {
+        Some(identity) => config.with_client_cert_resolver(std::sync::Arc::new(
+            rustls::sign::SingleCertAndKey::from(identity),
+        )),
+        None => config.with_no_client_auth(),
+    };
     Ok(tokio_postgres_rustls::MakeRustlsConnect::new(config))
 }
 
 fn failure(error: tokio_postgres::Error, ping: bool) -> ConnectError {
     let category = match error.code().map(|c| c.code()) {
+        // PostgreSQL also uses invalid_authorization_specification when
+        // the server requires a client certificate and none was provided.
+        Some("28000")
+            if error
+                .as_db_error()
+                .is_some_and(|db| db.message().to_ascii_lowercase().contains("certificate")) =>
+        {
+            "ssl_tls_failed"
+        }
         Some("28P01" | "28000") => "auth_failed",
         Some("42501") => "permission_denied",
         Some(_) => "unknown",
+        // tokio-postgres exposes no public TLS error kind. Its outer Display
+        // string describes the phase and contains no server diagnostics.
+        None if error.to_string() == "error performing TLS handshake" => "ssl_tls_failed",
         None => "network_unreachable",
     };
     let mut result = if ping {

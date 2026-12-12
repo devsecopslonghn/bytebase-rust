@@ -15,6 +15,11 @@ pub(super) fn convert(sources: &[Value], secret: &str) -> Result<Value, ConnectE
 }
 
 pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, ConnectError> {
+    if source["useSsl"] == true {
+        let cert = source["sslCert"].as_str().unwrap_or_default();
+        let key = source["sslKey"].as_str().unwrap_or_default();
+        super::preview::client_identity(cert.as_bytes(), key.as_bytes())?;
+    }
     let mut stored = json!({"authenticationType":"PASSWORD"});
     let fields = source
         .as_object()
@@ -30,8 +35,8 @@ pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, Connec
             | "useSsl"
             | "verifyTlsCertificate" => stored[key] = value.clone(),
             "authenticationType" if value == "PASSWORD" => {}
-            "sslCa" if source["useSsl"] != true => {}
-            "password" | "sslCa" => {
+            "sslCa" | "sslCert" | "sslKey" if source["useSsl"] != true => {}
+            "password" | "sslCa" | "sslCert" | "sslKey" => {
                 let password = value.as_str().unwrap_or_default();
                 if !password.is_empty() {
                     if key == "sslCa" {
@@ -46,10 +51,11 @@ pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, Connec
                         .zip(secret.bytes().cycle())
                         .map(|(b, k)| b ^ k)
                         .collect();
-                    stored[if key == "sslCa" {
-                        "obfuscatedSslCa"
-                    } else {
-                        "obfuscatedPassword"
+                    stored[match key.as_str() {
+                        "sslCa" => "obfuscatedSslCa",
+                        "sslCert" => "obfuscatedSslCert",
+                        "sslKey" => "obfuscatedSslKey",
+                        _ => "obfuscatedPassword",
                     }] = json!(STANDARD.encode(bytes));
                 }
             }

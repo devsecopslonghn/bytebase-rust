@@ -19,7 +19,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - CelService BatchParse and BatchDeparse.
 - OrgPolicyService GetPolicy, ListPolicies, CreatePolicy, UpdatePolicy and DeletePolicy.
 - DatabaseGroupService ListDatabaseGroups, GetDatabaseGroup, CreateDatabaseGroup, UpdateDatabaseGroup and DeleteDatabaseGroup.
-- InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance. CreateInstance, UpdateInstance, BatchUpdateInstances, AddDataSource, UpdateDataSource and RemoveDataSource support stored metadata and basic password data sources for PostgreSQL and MySQL. ListInstanceDatabase and CreateInstance validation support PostgreSQL password connections with verified TLS and plaintext on literal loopback IPs. Client certificates and initial sync remain pending.
+- InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance. CreateInstance, UpdateInstance, BatchUpdateInstances, AddDataSource, UpdateDataSource and RemoveDataSource support stored metadata and basic password data sources for PostgreSQL and MySQL. ListInstanceDatabase and CreateInstance validation support PostgreSQL password connections with verified TLS and plaintext on literal loopback IPs. Inline client certificates are supported for full data source configurations. Initial sync and masked certificate rotation remain pending.
 - DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. Live schema sync is pending.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.

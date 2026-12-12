@@ -1442,3 +1442,12 @@ PostgreSQL TLS with verified certificates passed six paired cases,
 four web calls and 164 regression cases. Only loopback targets were
 used. Continue with connection failure metadata, client certificate
 support and the remaining engine and backend methods.
+
+### PostgreSQL client authentication
+
+CI 49024840403 passed for f4bd8bb. Pushed d8ca2c6, 54fe520 and 351e121
+together and started run 49028500524. Verified certificate pairs for
+full inputs and distinguished connection failures with the Go server
+on disposable loopback targets. Passed 18 paired cases, eight web calls
+and 164 regressions. The next checks cover partial certificate updates
+and thread reads in IssueService. Sync and remaining engines are open.

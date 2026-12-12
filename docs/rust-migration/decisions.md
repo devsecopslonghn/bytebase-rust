@@ -1139,3 +1139,13 @@ unsupported. The Go driver accepts that combination without verifying
 the server. Rust currently supports verified TLS and rejects unsupported
 configurations before dialing. Client certificates, filesystem paths,
 tunnels and a live external server remain unverified.
+
+### Connection failure categories
+
+For Connect validation calls, keep the failure category in the
+bytebase-connection-failure-category response header. PostgreSQL can
+report a missing required client certificate under SQLSTATE 28000.
+Match its certificate diagnostic before classifying other authorization
+failures. For handshake failures tokio-postgres 0.7.19 exposes the phase
+through its outer error text. Keep the category regression test when
+upgrading the driver. REST omits the header as in Go.

@@ -1995,3 +1995,15 @@ parity requires a separate check. See pg-tls-cases.json and m2-pg-tls
 logs for formatting, strict Clippy, 397 passing tests, five ignored
 and the release build. The preview, creation, update and data source
 suites passed 164 regression cases and 36 web calls.
+
+### PostgreSQL client authentication
+
+The release passed 18 Go/Rust comparisons and eight Connect-Web calls
+against loopback PostgreSQL with disposable certificates. The expanded
+pg-tls-cases.json covers client authentication, stored credential reuse,
+redaction, failure classification and REST versus Connect headers.
+Driver diagnostics are normalized. Checks retain the audit result,
+status and public error category. The preview, create, update and source
+suites passed another 164 cases and 36 web calls, including paid test
+fixtures. See m2-pg-mtls logs for formatting, strict Clippy, 397 tests
+passed, five ignored and the release build.

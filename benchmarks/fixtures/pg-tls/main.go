@@ -40,4 +40,19 @@ func main() {
 	key, err := x509.MarshalPKCS8PrivateKey(serverKey)
 	check(err)
 	save("server.key", "PRIVATE KEY", key)
+
+	clientKey, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	check(err)
+	client := &x509.Certificate{
+		SerialNumber: big.NewInt(3), Subject: pkix.Name{CommonName: "preview"},
+		NotBefore: ca.NotBefore, NotAfter: ca.NotAfter,
+		ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageClientAuth},
+		KeyUsage:    x509.KeyUsageDigitalSignature,
+	}
+	der, err = x509.CreateCertificate(rand.Reader, client, ca, &clientKey.PublicKey, caKey)
+	check(err)
+	save("client.crt", "CERTIFICATE", der)
+	key, err = x509.MarshalPKCS8PrivateKey(clientKey)
+	check(err)
+	save("client.key", "PRIVATE KEY", key)
 }
