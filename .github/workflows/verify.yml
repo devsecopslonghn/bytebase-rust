@@ -84,6 +84,7 @@ jobs:
       - run: python3 benchmarks/verify_actuator.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_project_list.py --source reference-source --binary target/release/bytebase-rust --probe target/release/examples/project_probe
       - run: python3 benchmarks/verify_project_create.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_project_update.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
       - uses: actions/upload-artifact@v4
@@ -108,6 +109,7 @@ jobs:
             benchmarks/results/actuator-*.json
             benchmarks/results/project-list-*.json
             benchmarks/results/project-create-*.json
+            benchmarks/results/project-update-*.json
             benchmarks/results/sharepoint-url.json
             benchmarks/results/sharepoint-graph.json
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe

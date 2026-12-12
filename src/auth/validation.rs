@@ -170,6 +170,26 @@ pub(super) fn reset(input: &ResetPasswordRequest) -> Result<(), ConnectError> {
     })
 }
 
+pub(super) fn update_project(
+    input: &super::wire::bytebase::v1::UpdateProjectRequest,
+) -> Result<(), ConnectError> {
+    static LIMITS: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.UpdateProjectRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        out
+    });
+    validate(&LIMITS, |path| match path {
+        "project.title" => input.project.as_option().map(|p| p.title.as_str()),
+        _ => None,
+    })
+}
+
 pub(super) fn create_project(
     input: &super::wire::bytebase::v1::CreateProjectRequest,
 ) -> Result<(), ConnectError> {

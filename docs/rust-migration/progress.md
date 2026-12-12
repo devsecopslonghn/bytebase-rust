@@ -949,3 +949,10 @@ local transport scenarios. The next step is connecting it to UpdateProject
 with workspace licensing, classification settings, field masks and both
 ACL checks. The local Go oracle returned 404 before handler dispatch for a
 missing target even with allow_missing enabled. Keep this behavior tested.
+
+Graph resolution committed at b721e61. UpdateProject brings ProjectService
+to seven methods with Connect and REST bindings. The API suite covers the
+free-plan SharePoint gate. Paid end-to-end resolution and live uploads remain
+open. Next cover archive, purge and batch deletion, including policy cleanup,
+shared database reassignment, archived guards, transaction rollback and
+audit entries for distinct parents.

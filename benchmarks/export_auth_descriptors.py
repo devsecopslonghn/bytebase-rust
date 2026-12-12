@@ -27,13 +27,14 @@ func main() {
         NestedType:[]*d.DescriptorProto{message(&v1.WorkspaceProfileSetting_PasswordRestriction{})}}
     duration := protodesc.ToFileDescriptorProto(durationpb.File_google_protobuf_duration_proto)
     timestamp := protodesc.ToFileDescriptorProto(timestamppb.File_google_protobuf_timestamp_proto)
+    mask := protodesc.ToFileDescriptorProto((&v1.UpdateProjectRequest{}).ProtoReflect().Descriptor().Fields().ByName("update_mask").Message().ParentFile())
     color := (&v1.Label{}).ProtoReflect().Descriptor().Fields().ByName("color").Message().ParentFile()
     wrappers := color.Imports().Get(0).FileDescriptor
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path()},
+        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName()},
         MessageType:[]*d.DescriptorProto{
-            message(&v1.UndeleteProjectRequest{}),message(&v1.CreateProjectRequest{}),message(&v1.GetProjectRequest{}),message(&v1.BatchGetProjectsRequest{}),message(&v1.BatchGetProjectsResponse{}),message(&v1.SearchProjectsRequest{}),message(&v1.SearchProjectsResponse{}),message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
+            message(&v1.UpdateProjectRequest{}),message(&v1.UndeleteProjectRequest{}),message(&v1.CreateProjectRequest{}),message(&v1.GetProjectRequest{}),message(&v1.BatchGetProjectsRequest{}),message(&v1.BatchGetProjectsResponse{}),message(&v1.SearchProjectsRequest{}),message(&v1.SearchProjectsResponse{}),message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),
             message(&v1.Webhook{}),message(&v1.Activity{}),message(&v1.Label{}),message(&v1.SharePointDestination{}),
             message(&v1.PermissionDeniedDetail{}),
             message(&v1.GetActuatorInfoRequest{}), message(&v1.ActuatorInfo{}),message(&v1.SampleInfo{}),message(&v1.MCPSetting{}),
@@ -51,7 +52,7 @@ func main() {
         },
         EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
     }
-    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
+    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.
     seen := map[string]bool{}
     var visit func(protoreflect.FileDescriptor)
@@ -63,6 +64,7 @@ func main() {
     }
     seen[duration.GetName()]=true
     seen[timestamp.GetName()]=true
+    seen[mask.GetName()]=true
     visit((&validate.Violations{}).ProtoReflect().Descriptor().ParentFile())
     if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
     data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)

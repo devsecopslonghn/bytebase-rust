@@ -162,3 +162,14 @@ sends the decoded destination as a base64url share identifier. Only a folder
 or drive root with both item and drive IDs is usable. Each application has
 its own token and one-minute resolution cache. A configuration change replaces
 the cached client. An explicit refresh failure removes the corresponding entry.
+
+### Project updates
+
+UpdateProject resolves the project in the authenticated workspace before
+authorization. With allow_missing set, the same caller must also hold the
+create permission. REST PATCH infers sorted protobuf paths from the request
+body when a mask is absent. Explicit masks take precedence. The handler
+validates only selected settings, preserves other fields, applies one
+workspace-scoped update, reloads the project and records a redacted audit.
+Nonempty SharePoint destinations require the export entitlement, workspace
+application settings and successful Graph resolution before storage.

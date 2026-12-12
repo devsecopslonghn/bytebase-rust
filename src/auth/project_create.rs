@@ -32,7 +32,7 @@ fn validate_id(id: &str) -> Result<(), ConnectError> {
     Ok(())
 }
 
-fn validate(project: &Project) -> Result<(), ConnectError> {
+pub(super) fn validate_labels(project: &Project) -> Result<(), ConnectError> {
     if project.labels.len() > 64 {
         return Err(ConnectError::invalid_argument(format!(
             "maximum 64 labels allowed, got {}",
@@ -60,6 +60,9 @@ fn validate(project: &Project) -> Result<(), ConnectError> {
             )));
         }
     }
+    Ok(())
+}
+pub(super) fn validate_issue_labels(project: &Project) -> Result<(), ConnectError> {
     for label in &project.issue_labels {
         if let Some(c) = label.color.as_option()
             && (![c.red, c.green, c.blue]
@@ -101,16 +104,9 @@ impl AuthService {
         if req.project.as_option().is_none() && validate_id(&req.project_id).is_ok() {
             return Err(ConnectError::internal("internal error"));
         }
-        let mut request =
-            serde_json::to_value(&req).map_err(|e| ConnectError::internal(e.to_string()))?;
-        if let Some(hooks) = request
-            .pointer_mut("/project/webhooks")
-            .and_then(|v| v.as_array_mut())
-        {
-            for hook in hooks.iter_mut().filter_map(|v| v.as_object_mut()) {
-                hook.remove("url");
-            }
-        }
+        let request = redact_project(
+            serde_json::to_value(&req).map_err(|e| ConnectError::internal(e.to_string()))?,
+        );
         let id = &req.project_id;
         let outcome = async {
             validate_id(id)?;
@@ -118,7 +114,8 @@ impl AuthService {
                 .project
                 .as_option()
                 .ok_or_else(|| ConnectError::internal("internal error"))?;
-            validate(project)?;
+            validate_labels(project)?;
+            validate_issue_labels(project)?;
             let db = RequestDb::new(self.pool.clone(), ctx.deadline());
             let row = projects::create(
                 &db,
@@ -154,6 +151,18 @@ impl AuthService {
         .await;
         outcome.map(Response::new)
     }
+}
+
+pub(super) fn redact_project(mut request: serde_json::Value) -> serde_json::Value {
+    if let Some(hooks) = request
+        .pointer_mut("/project/webhooks")
+        .and_then(|v| v.as_array_mut())
+    {
+        for hook in hooks.iter_mut().filter_map(|v| v.as_object_mut()) {
+            hook.remove("url");
+        }
+    }
+    request
 }
 
 pub(super) struct ProjectAudit {

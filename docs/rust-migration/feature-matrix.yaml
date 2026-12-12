@@ -596,20 +596,24 @@
         "TestWebhook",
         "convertToProjectMessage",
         "upsertPolicyImpl",
-        "UpdateProjects"
+        "UpdateProjects",
+        "resolveSharePointDestination",
+        "resolveSharePointURL"
       ],
       "contracts": [
         "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list.",
         "SearchProjects checks bb.projects.get at workspace and project scope after pagination, retaining the continuation even for an empty page.",
         "GetProject and BatchGetProjects include archived rows, require access to every requested project and preserve duplicates and order.",
         "CreateProject checks bb.projects.create, applies classification defaults, writes project and owner atomically, and suppresses webhook URLs in audit records.",
-        "UndeleteProject checks bb.projects.undelete, restores archived rows, leaves active projects unchanged and audits successful handler admission."
+        "UndeleteProject checks bb.projects.undelete, restores archived rows, leaves active projects unchanged and audits successful handler admission.",
+        "UpdateProject requires bb.projects.update and, for allow_missing, bb.projects.create. Preserve field masks, workspace classification, export licensing, audit and reload semantics."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization",
-        "project-list-store"
+        "project-list-store",
+        "integration-sharepoint"
       ],
       "rust_paths": [
         "src/store/projects.rs",
@@ -617,7 +621,9 @@
         "src/auth/gateway.rs",
         "src/auth/service.rs",
         "src/auth/project_create.rs",
-        "src/auth/validation.rs"
+        "src/auth/validation.rs",
+        "src/auth/projects/update.rs",
+        "src/auth/gateway_json.rs"
       ],
       "checks": [
         "benchmarks/verify_project_list.py",
@@ -627,7 +633,9 @@
         "benchmarks/results/project-list-get.json",
         "benchmarks/verify_project_create.py",
         "benchmarks/results/project-create-cases.json",
-        "benchmarks/results/project-create-restore.json"
+        "benchmarks/results/project-create-restore.json",
+        "benchmarks/verify_project_update.py",
+        "benchmarks/results/project-update-cases.json"
       ],
       "status": "implementing"
     },

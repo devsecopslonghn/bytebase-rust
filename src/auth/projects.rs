@@ -1,3 +1,5 @@
+mod update;
+pub(super) const UPDATE_PATH: &str = "/bytebase.v1.ProjectService/UpdateProject";
 use super::{
     headers, permissions,
     principal::PrincipalResolver,

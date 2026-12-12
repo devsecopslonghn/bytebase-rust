@@ -1,0 +1,1142 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "archived",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"projects/archive\" has been deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/archive",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archive\" has been deleted"
+          },
+          "request": {
+            "project": {
+              "name": "projects/archive"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "legacy-default",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "default project cannot be updated"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/default",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be updated"
+          },
+          "request": {
+            "project": {
+              "name": "projects/default"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/default",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "default",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "default project cannot be updated"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/default-ws-a",
+          "status": {
+            "code": 3,
+            "message": "default project cannot be updated"
+          },
+          "request": {
+            "project": {
+              "name": "projects/default-ws-a"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/default-ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project-required",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "project must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "project must be set"
+          },
+          "request": {
+            "updateMask": "title"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "mask-required",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "update_mask must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "permission",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/UpdateProject\", user does not have permission \"bb.projects.update\", extra [projects/beta]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvVXBkYXRlUHJvamVjdBISYmIucHJvamVjdHMudXBkYXRlGg1wcm9qZWN0cy9iZXRh",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/UpdateProject",
+              "requiredPermissions": [
+                "bb.projects.update"
+              ],
+              "resources": [
+                "projects/beta"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "create-required",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied: allow_missing=true requires both bb.projects.update and bb.projects.create, extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvVXBkYXRlUHJvamVjdBISYmIucHJvamVjdHMudXBkYXRlEhJiYi5wcm9qZWN0cy5jcmVhdGUaDnByb2plY3RzL2FscGhh",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/UpdateProject",
+              "requiredPermissions": [
+                "bb.projects.update",
+                "bb.projects.create"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "owner",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Updated",
+        "executionRetryPolicy": {},
+        "labels": {
+          "team": "blue"
+        },
+        "exportSetting": {
+          "sharepoint": {
+            "url": "https://demo.example.invalid/lib"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "serviceAccounts/robot@service.bytebase.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "Updated"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Updated",
+            "executionRetryPolicy": {},
+            "labels": {
+              "team": "blue"
+            },
+            "exportSetting": {
+              "sharepoint": {
+                "url": "https://demo.example.invalid/lib"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "workspace-both",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "executionRetryPolicy": {},
+        "labels": {
+          "team": "blue"
+        },
+        "exportSetting": {
+          "sharepoint": {
+            "url": "https://demo.example.invalid/lib"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "Both"
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "executionRetryPolicy": {},
+            "labels": {
+              "team": "blue"
+            },
+            "exportSetting": {
+              "sharepoint": {
+                "url": "https://demo.example.invalid/lib"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unsupport update_mask \"unknown\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask \"unknown\""
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "ignored"
+            },
+            "updateMask": "title,unknown"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "long-title",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "validation error: project.title: must be at most 200 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "Cm0SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqHAoNCAESB3Byb2plY3QYCwoLCAMSBXRpdGxlGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "project",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "title",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 200 characters"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "bad-label",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid label key \"bad key\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid label key \"bad key\": must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "labels": {
+                "bad key": "value"
+              }
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad-color",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "issue label \"\" color invalid"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "issue label \"\" color invalid"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "issueLabels": [
+                {
+                  "color": {
+                    "red": 1.5
+                  }
+                }
+              ]
+            },
+            "updateMask": "issueLabels"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "classification-missing",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "data classification bad not exists"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "data classification bad not exists"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "dataClassificationConfigId": "bad"
+            },
+            "updateMask": "dataClassificationConfigId"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "classification",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {},
+        "labels": {
+          "team": "blue"
+        },
+        "exportSetting": {
+          "sharepoint": {
+            "url": "https://demo.example.invalid/lib"
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "dataClassificationConfigId": "second"
+            },
+            "updateMask": "dataClassificationConfigId"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {},
+            "labels": {
+              "team": "blue"
+            },
+            "exportSetting": {
+              "sharepoint": {
+                "url": "https://demo.example.invalid/lib"
+              }
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "license",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_SHAREPOINT_EXPORT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_SHAREPOINT_EXPORT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "exportSetting": {
+                "sharepoint": {
+                  "url": "https://demo.example.invalid/lib"
+                }
+              }
+            },
+            "updateMask": "exportSetting"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "clear-export",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {},
+        "labels": {
+          "team": "blue"
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha"
+            },
+            "updateMask": "exportSetting"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {},
+            "labels": {
+              "team": "blue"
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "retry-default",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {},
+        "labels": {
+          "team": "blue"
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha"
+            },
+            "updateMask": "executionRetryPolicy"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {},
+            "labels": {
+              "team": "blue"
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "settings",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "dataClassificationConfigId": "second",
+        "issueLabels": [
+          {
+            "value": "one",
+            "color": {
+              "blue": 1,
+              "alpha": 1
+            },
+            "group": "team"
+          }
+        ],
+        "forceIssueLabels": true,
+        "enforceIssueTitle": true,
+        "postgresDatabaseTenantMode": true,
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {
+          "maximumRetries": 3
+        },
+        "ciSamplingSize": 5,
+        "parallelTasksPerRollout": 2,
+        "labels": {
+          "tier": "test"
+        },
+        "enforceSqlReview": true,
+        "requireIssueApproval": true,
+        "requirePlanCheckNoError": true,
+        "allowRequestRole": true,
+        "allowJustInTimeAccess": true,
+        "allowLastPlanEditorApproval": true
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "issueLabels": [
+                {
+                  "value": "one",
+                  "color": {
+                    "blue": 1,
+                    "alpha": 1
+                  },
+                  "group": "team"
+                }
+              ],
+              "forceIssueLabels": true,
+              "enforceIssueTitle": true,
+              "postgresDatabaseTenantMode": true,
+              "allowSelfApproval": true,
+              "executionRetryPolicy": {
+                "maximumRetries": 3
+              },
+              "ciSamplingSize": 5,
+              "parallelTasksPerRollout": 2,
+              "labels": {
+                "tier": "test"
+              },
+              "enforceSqlReview": true,
+              "requireIssueApproval": true,
+              "requirePlanCheckNoError": true,
+              "allowRequestRole": true,
+              "allowJustInTimeAccess": true,
+              "allowLastPlanEditorApproval": true
+            },
+            "updateMask": "issueLabels,forceIssueLabels,enforceIssueTitle,enforceSqlReview,postgresDatabaseTenantMode,allowSelfApproval,executionRetryPolicy,ciSamplingSize,parallelTasksPerRollout,requireIssueApproval,requirePlanCheckNoError,allowRequestRole,allowJustInTimeAccess,allowLastPlanEditorApproval,labels"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "dataClassificationConfigId": "second",
+            "issueLabels": [
+              {
+                "value": "one",
+                "color": {
+                  "blue": 1,
+                  "alpha": 1
+                },
+                "group": "team"
+              }
+            ],
+            "forceIssueLabels": true,
+            "enforceIssueTitle": true,
+            "postgresDatabaseTenantMode": true,
+            "allowSelfApproval": true,
+            "executionRetryPolicy": {
+              "maximumRetries": 3
+            },
+            "ciSamplingSize": 5,
+            "parallelTasksPerRollout": 2,
+            "labels": {
+              "tier": "test"
+            },
+            "enforceSqlReview": true,
+            "requireIssueApproval": true,
+            "requirePlanCheckNoError": true,
+            "allowRequestRole": true,
+            "allowJustInTimeAccess": true,
+            "allowLastPlanEditorApproval": true
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "defaults",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Both",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha"
+            },
+            "updateMask": "issueLabels,forceIssueLabels,enforceIssueTitle,enforceSqlReview,postgresDatabaseTenantMode,allowSelfApproval,executionRetryPolicy,ciSamplingSize,parallelTasksPerRollout,requireIssueApproval,requirePlanCheckNoError,allowRequestRole,allowJustInTimeAccess,allowLastPlanEditorApproval,labels"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Both",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "redacted",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Clean",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "Clean",
+              "webhooks": [
+                {}
+              ]
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Clean",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "failed-write",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "ERROR: fixture update failure (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture update failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "failure"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-inferred",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "REST",
+        "dataClassificationConfigId": "second",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "labels": {
+          "tier": "prod"
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "REST",
+              "allowSelfApproval": true,
+              "labels": {
+                "tier": "prod"
+              }
+            },
+            "updateMask": "allowSelfApproval,labels,title"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "REST",
+            "dataClassificationConfigId": "second",
+            "allowSelfApproval": true,
+            "executionRetryPolicy": {},
+            "labels": {
+              "tier": "prod"
+            }
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-clear",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "REST",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha"
+            },
+            "updateMask": "allowSelfApproval,ciSamplingSize,labels"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "REST",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-explicit",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Explicit",
+        "dataClassificationConfigId": "second",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "title": "Explicit",
+              "allowSelfApproval": true
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Explicit",
+            "dataClassificationConfigId": "second",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-snake",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Explicit",
+        "dataClassificationConfigId": "second",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "allowSelfApproval": true
+            },
+            "updateMask": "allowSelfApproval"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Explicit",
+            "dataClassificationConfigId": "second",
+            "allowSelfApproval": true,
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-camel-mask",
+      "status": 400,
+      "response": {
+        "code": 3,
+        "message": "unsupport update_mask \"allowSelfApproval\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask \"allowSelfApproval\""
+          },
+          "request": {
+            "_bytebase": "payload could not be encoded"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-nested",
+      "status": 400,
+      "response": {
+        "code": 3,
+        "message": "unsupport update_mask \"execution_retry_policy.maximum_retries\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateProject",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupport update_mask \"execution_retry_policy.maximum_retries\""
+          },
+          "request": {
+            "project": {
+              "name": "projects/alpha",
+              "executionRetryPolicy": {
+                "maximumRetries": 4
+              }
+            },
+            "updateMask": "executionRetryPolicy.maximumRetries"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rest-allow-missing",
+      "status": 403,
+      "response": {
+        "code": 7,
+        "message": "permission denied: allow_missing=true requires both bb.projects.update and bb.projects.create, extra [projects/alpha]",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.ProjectService/UpdateProject",
+            "requiredPermissions": [
+              "bb.projects.update",
+              "bb.projects.create"
+            ],
+            "resources": [
+              "projects/alpha"
+            ]
+          }
+        ]
+      },
+      "audit": null
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "response": {
+        "name": "projects/beta",
+        "state": "ACTIVE",
+        "title": "JSON change",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "labels": {
+          "env": "dev"
+        }
+      }
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "response": {
+        "name": "projects/beta",
+        "state": "ACTIVE",
+        "title": "JSON change",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "labels": {
+          "env": "dev"
+        }
+      }
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "response": {
+        "name": "projects/beta",
+        "state": "ACTIVE",
+        "title": "Binary change",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "labels": {
+          "env": "dev"
+        }
+      }
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "response": {
+        "name": "projects/beta",
+        "state": "ACTIVE",
+        "title": "Binary change",
+        "allowSelfApproval": true,
+        "executionRetryPolicy": {},
+        "labels": {
+          "env": "dev"
+        }
+      }
+    }
+  ]
+}

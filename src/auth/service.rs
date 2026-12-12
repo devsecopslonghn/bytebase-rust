@@ -20,6 +20,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
 pub struct AuthService {
     pub(super) pool: Pool,
+    pub(super) graph: Arc<crate::sharepoint::graph::Clients>,
     actuator: Arc<crate::actuator::Snapshots>,
     pub(super) keys: Arc<super::wif_keys::KeyCache>,
     pub(super) secret: Arc<str>,
@@ -73,6 +74,7 @@ impl AuthService {
         Ok(Self {
             pool,
             keys: Arc::default(),
+            graph: Arc::default(),
             actuator: Arc::default(),
             secret: secret.into(),
             external_url: super::idp_login::deployment_url()?.map(Into::into),
@@ -194,10 +196,11 @@ impl AuthService {
             ListProjectsRequest, ListProjectsResponse, LoginRequest, LoginResponse, Project,
             RequestPasswordResetRequest, ResetPasswordRequest, SearchProjectsRequest,
             SearchProjectsResponse, SendEmailLoginCodeRequest, SignupRequest,
-            SwitchWorkspaceRequest, UndeleteProjectRequest,
+            SwitchWorkspaceRequest, UndeleteProjectRequest, UpdateProjectRequest,
         };
         let actuator = self.clone();
         let restore = self.clone();
+        let update = self.clone();
         let create = self.clone();
         let projects = self.clone();
         let get = self.clone();
@@ -252,6 +255,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = restore.clone();
                     async move { service.undelete_project(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateProjectRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "UpdateProject",
+                handler_fn(move |ctx, req| {
+                    let service = update.clone();
+                    async move { service.update_project(ctx, req).await }
                 }),
             )
             .route::<_, ListProjectsRequest, ListProjectsResponse>(
@@ -389,6 +400,7 @@ impl AuthService {
             .route_service(super::projects::BATCH_PATH, service.clone())
             .route_service(super::project_create::PATH, service.clone())
             .route_service(super::projects::RESTORE_PATH, service.clone())
+            .route_service(super::projects::UPDATE_PATH, service.clone())
             .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())

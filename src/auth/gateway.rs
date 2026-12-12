@@ -309,17 +309,7 @@ fn project_query(query: &str) -> Result<super::wire::bytebase::v1::ListProjectsR
                     )
                 })?
             }
-            "show_deleted" => {
-                req.show_deleted = match value {
-                    "1" | "t" | "T" | "TRUE" | "true" | "True" => true,
-                    "0" | "f" | "F" | "FALSE" | "false" | "False" => false,
-                    _ => {
-                        return Err(format!(
-                            "parsing field {field:?}: strconv.ParseBool: parsing {value:?}: invalid syntax"
-                        ));
-                    }
-                }
-            }
+            "show_deleted" => req.show_deleted = parse_bool(field, value)?,
             "page_token" => req.page_token = value.into(),
             "filter" => req.filter = value.into(),
             "order_by" => req.order_by = value.into(),
@@ -392,6 +382,23 @@ async fn get_project(
     let method = parts.method;
     let uri = parts.uri;
     let headers = parts.headers;
+    if method == Method::PATCH {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let input = match update_request(&id, uri.query().unwrap_or_default(), &bytes) {
+            Ok(input) => input,
+            Err(err) => return gateway_error(err),
+        };
+        return gateway_response(
+            service
+                .update_project(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    input,
+                )
+                .await,
+        );
+    }
     if method == Method::POST
         && let Some(id) = id.strip_suffix(":undelete")
     {
@@ -451,4 +458,62 @@ async fn batch_get_projects(
             .batch_get_projects(RequestContext::new(headers), req)
             .await,
     )
+}
+
+fn update_request(
+    id: &str,
+    query: &str,
+    body: &[u8],
+) -> Result<super::wire::bytebase::v1::UpdateProjectRequest, ConnectError> {
+    let mut project = gateway_json::project(body)?;
+    project.name = format!("projects/{id}");
+    validate_query(query).map_err(ConnectError::invalid_argument)?;
+    let mut allow_missing = false;
+    let mut paths = None;
+    let mut fields = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        let name = match key.as_ref() {
+            "allowMissing" | "allow_missing" => "allow_missing",
+            "updateMask" | "update_mask" => "update_mask",
+            _ => continue,
+        };
+        fields.entry(name).or_default().push(value);
+    }
+    for (key, values) in fields {
+        if values.len() > 1 {
+            return Err(ConnectError::invalid_argument(format!(
+                "too many values for field {key:?}: {}",
+                values.join(", ")
+            )));
+        }
+        let value = values[0].as_ref();
+        if key == "update_mask" {
+            paths = Some(value.split(',').map(str::to_owned).collect());
+        } else {
+            allow_missing = parse_bool(key, value).map_err(ConnectError::invalid_argument)?;
+        }
+    }
+    let paths = match paths {
+        Some(paths) => paths,
+        None => gateway_json::project_mask(body)?,
+    };
+    Ok(super::wire::bytebase::v1::UpdateProjectRequest {
+        project: project.into(),
+        allow_missing,
+        update_mask: buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        }
+        .into(),
+        ..Default::default()
+    })
+}
+fn parse_bool(field: &str, value: &str) -> Result<bool, String> {
+    match value {
+        "1" | "t" | "T" | "TRUE" | "true" | "True" => Ok(true),
+        "0" | "f" | "F" | "FALSE" | "false" | "False" => Ok(false),
+        _ => Err(format!(
+            "parsing field {field:?}: strconv.ParseBool: parsing {value:?}: invalid syntax"
+        )),
+    }
 }

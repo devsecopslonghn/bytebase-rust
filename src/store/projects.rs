@@ -381,6 +381,10 @@ fn public_hook(project: &str, id: &str, hook: &Value) -> Value {
 }
 
 impl Project {
+    pub(crate) fn settings(&self) -> Result<Value, serde_json::Error> {
+        serde_json::to_value(&self.setting)
+    }
+
     pub fn public_fields(self) -> Result<Value, serde_json::Error> {
         let settings = serde_json::to_value(self.setting)?;
         let mut out = json!({"name":format!("projects/{}",self.id),"state":if self.deleted{"DELETED"}else{"ACTIVE"},"executionRetryPolicy":{}});
@@ -481,6 +485,38 @@ pub(crate) async fn create(
         tx.commit().await?;
         Ok(Project{id,title,deleted:false,setting,webhooks:vec![]})
     })).await
+}
+
+pub(crate) async fn update(
+    db: &RequestDb,
+    workspace: &str,
+    id: String,
+    title: Option<String>,
+    settings: Option<Value>,
+) -> Result<Vec<Project>, Error> {
+    let payload = settings
+        .map(|settings| {
+            let message = metadata_json::decode("bytebase.store.Project", &settings.to_string())?;
+            serde_json::to_string(&message)
+        })
+        .transpose()
+        .map_err(|e| Error::Other(e.to_string()))?;
+    db.query(
+        "UPDATE project SET name=COALESCE($3,name),setting=COALESCE($4::text::jsonb,setting)
+        WHERE workspace=$1 AND resource_id=$2"
+            .into(),
+        vec![
+            Box::new(workspace.to_owned()),
+            Box::new(id.clone()),
+            Box::new(title),
+            Box::new(payload),
+        ],
+    )
+    .await?;
+    Ok(ProjectQuery::by_ids(workspace, vec![id])
+        .execute(db)
+        .await?
+        .projects)
 }
 
 pub(crate) async fn restore(

@@ -1083,3 +1083,21 @@ uses a live tenant.
 The four Cargo gates passed with 388 tests passed and four ignored in the
 workspace run. The ignored loopback resolver test ran separately through
 the Python harness. Logs are in benchmarks/results/m2-sharepoint-graph-*.log.
+
+### UpdateProject
+
+Ran python3 benchmarks/verify_project_update.py --source ../bytebase-source
+--go-binary /tmp/tmp.RAcosBCc1M/go --binary target/release/bytebase-rust.
+All 32 comparisons and four Connect-Web calls matched. Responses, project
+rows, policies and normalized audit entries were checked after each case.
+The fixture covers the secondary create permission, missing targets, mask
+inference, default resets, issue colors, workspace classifications, export
+entitlement denial, endpoint redaction and an injected update error. It
+excludes audit timing and request metadata as in the creation suite.
+See benchmarks/results/project-update-cases.json.
+
+Formatting, locked Clippy with warnings denied, workspace tests (388 passed,
+4 ignored) and the locked release build of bins and examples passed.
+The release rerun also passed 133 project read comparisons (including the
+two reviewed role isolation differences), 19 creation and 11 restore cases,
+24 read/create/restore browser calls and the 27 local Graph cases.

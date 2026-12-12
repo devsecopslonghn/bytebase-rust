@@ -196,6 +196,60 @@ pub(super) fn project(body: &[u8]) -> Result<super::wire::bytebase::v1::Project,
         .map_err(|_| ConnectError::internal("invalid gateway message"))
 }
 
+// grpc-gateway infers PATCH paths from keys present in the original body,
+// including false, zero, and empty containers omitted by proto re-encoding.
+pub(super) fn project_mask(body: &[u8]) -> Result<Vec<String>, ConnectError> {
+    fn visit(
+        desc: &MessageDescriptor,
+        prefix: &str,
+        value: &serde_json::Value,
+        paths: &mut Vec<String>,
+    ) -> Result<(), ConnectError> {
+        if let Some(obj) = value.as_object().filter(|o| !o.is_empty()) {
+            for (key, v) in obj {
+                let field = desc
+                    .get_field_by_name(key)
+                    .or_else(|| desc.get_field_by_json_name(key))
+                    .ok_or_else(|| {
+                        ConnectError::invalid_argument(format!(
+                            "could not find field {key:?} in {:?}",
+                            desc.full_name()
+                        ))
+                    })?;
+                let path = if prefix.is_empty() {
+                    field.name().to_string()
+                } else {
+                    format!("{prefix}.{}", field.name())
+                };
+                if !field.is_list()
+                    && !field.is_map()
+                    && let Kind::Message(message) = field.kind()
+                {
+                    visit(&message, &path, v, paths)?;
+                } else {
+                    paths.push(path)
+                }
+            }
+        } else if !prefix.is_empty() {
+            paths.push(prefix.to_owned())
+        }
+        Ok(())
+    }
+    let mut paths = Vec::new();
+    if !body.is_empty() {
+        let value = serde_json::from_slice(body)
+            .map_err(|e| ConnectError::invalid_argument(e.to_string()))?;
+        visit(
+            &POOL.get_message_by_name("bytebase.v1.Project").unwrap(),
+            "",
+            &value,
+            &mut paths,
+        )?;
+        paths.sort();
+    }
+    Ok(paths)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

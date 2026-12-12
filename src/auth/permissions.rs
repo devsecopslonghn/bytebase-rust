@@ -161,8 +161,17 @@ pub(super) fn denied_resources(
     let error = ConnectError::permission_denied(format!(
         "permission denied for method {method:?}, user does not have permission {permission:?}, extra [{names}]"
     ));
+    denied_detail(error, method, &[permission], resources)
+}
+
+pub(super) fn denied_detail(
+    error: ConnectError,
+    method: &str,
+    permissions: &[&str],
+    resources: &[String],
+) -> ConnectError {
     let name = "bytebase.v1.PermissionDeniedDetail";
-    let mut debug = json!({"method":method,"requiredPermissions":[permission]});
+    let mut debug = json!({"method":method,"requiredPermissions":permissions});
     if !resources.is_empty() {
         debug["resources"] = json!(resources);
     }

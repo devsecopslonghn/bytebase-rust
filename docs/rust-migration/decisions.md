@@ -544,3 +544,13 @@ Three invalid response bodies compare the decoder failure stage because
 serde_json and encoding/json use different diagnostics. The Rust token
 exchange has no Azure SDK discovery or tenant environment overrides.
 Live Entra, SDK retry parity, upload and reconciliation remain open.
+
+### UpdateProject admission and masks
+
+The Go ACL lookup returns 404 for missing projects before the handler can
+take its allow_missing create branch. Preserve that observed RPC behavior.
+REST query mask paths use protobuf field names. Connect JSON converts
+lower camel case according to FieldMask rules. An unencodable audit request
+uses the Go fallback marker so the handler can return its own error.
+The free-plan export denial and clearing a destination were tested through
+the API. The paid-plan path through live Entra and Graph remains unverified.
