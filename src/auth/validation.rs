@@ -598,6 +598,18 @@ pub(super) fn group(
     })
 }
 
+pub(super) fn review_config(
+    name: &str,
+    config: Option<&super::wire::bytebase::v1::ReviewConfig>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |field| match field {
+        "review_config.title" => Some(&config?.title),
+        _ => None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

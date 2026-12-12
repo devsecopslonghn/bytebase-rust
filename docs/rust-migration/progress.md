@@ -1246,3 +1246,11 @@ remain open. Next trace ReviewConfigService and its stored rules.
 CEL batch conversion reached aa1da03. Added GetReviewConfig and
 ListReviewConfigs. Next cover rule validation, create, masked update,
 allow_missing and removing tag references on delete.
+
+### SQL review configuration writes
+
+Reads reached b5404ec. Added the three write methods and tests of rule
+payloads, masks, workspace permissions, audit metadata and tag cleanup.
+ReviewConfigService remains in implementing status. Rule execution in
+SQL review and full frontend verification are separate remaining work.
+Next trace OrgPolicyService reads and defaults.

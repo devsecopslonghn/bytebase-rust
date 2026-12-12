@@ -898,3 +898,13 @@ overrides it and returns archived projects. The Go comparison confirmed
 their inclusion. Keep these references until the project or tag disappears.
 Rust orders resources by name. The Go store has no explicit tag ordering,
 so broader ordering compatibility remains open.
+
+### SQL review creation defaults and deletion
+
+Use the database default enabled=true on create, including allow_missing.
+Deletion removes the configuration before clearing matching references on
+enforced TAG policies in its workspace. Rust updates matching tags in one
+statement. The Go implementation writes each matching policy separately,
+so a failure partway through cleanup can leave different partial state.
+Use the existing locked regex crate for naming patterns. Rust and Go RE2
+diagnostics and supported syntax can differ outside the tested subset.

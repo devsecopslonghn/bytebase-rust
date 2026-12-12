@@ -2418,8 +2418,31 @@ async fn batch_deparse(State(service): State<AuthService>, request: Request) -> 
 }
 
 async fn review_configs(State(service): State<AuthService>, request: Request) -> Response {
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+
+    if parts.method == Method::POST {
+        use super::wire::bytebase::v1::{CreateReviewConfigRequest, ReviewConfig};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let config: ReviewConfig =
+            match gateway_json::typed_body("bytebase.v1.ReviewConfig", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        return gateway_response(
+            service
+                .create_review_config(
+                    ctx,
+                    CreateReviewConfigRequest {
+                        review_config: config.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }
@@ -2431,9 +2454,61 @@ async fn review_config(
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::GetReviewConfigRequest;
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let name = format!("reviewConfigs/{id}");
+
+    if parts.method == Method::DELETE {
+        use super::wire::bytebase::v1::DeleteReviewConfigRequest;
+        return gateway_response(
+            service
+                .delete_review_config(
+                    ctx,
+                    DeleteReviewConfigRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    if parts.method == Method::PATCH {
+        use super::wire::bytebase::v1::{ReviewConfig, UpdateReviewConfigRequest};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut config: ReviewConfig =
+            match gateway_json::typed_body("bytebase.v1.ReviewConfig", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.ReviewConfig",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        config.name = name;
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_review_config(
+                    ctx,
+                    UpdateReviewConfigRequest {
+                        review_config: config.into(),
+                        update_mask: mask.into(),
+                        allow_missing,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }

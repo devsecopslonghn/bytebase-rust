@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+regex = "1.13.2"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "json"] }
 tokio = { version = "1", features = ["io-util", "macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
 base64 = "0.22"

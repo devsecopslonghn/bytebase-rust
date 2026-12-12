@@ -1615,3 +1615,14 @@ references, malformed names and workspace boundaries. The m2-review-read
 logs cover descriptor verification, formatting, strict Clippy, 391 passing
 tests, five ignored tests and release builds. Rechecked 103 CEL and
 90 role comparisons with synthetic test fixtures.
+
+### SQL review configuration writes
+
+benchmarks/results/review-write-cases.json records 42 passing release
+comparisons and twelve Connect-Web calls. The fixtures compare API
+responses, persisted rules, enforced and disabled tags, foreign workspace
+isolation and audit entries. They exercise validation, duplicate IDs,
+allow_missing permissions, inferred masks and repeated deletion.
+The m2-review-write logs cover descriptor verification, formatting,
+strict Clippy, 391 passing tests, five ignored tests and release builds.
+Rechecked 14 review read and 27 project policy comparisons.

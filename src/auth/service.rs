@@ -351,10 +351,18 @@ impl AuthService {
         let batch_parse = self.clone();
         use super::wire::bytebase::v1::{BatchDeparseRequest, BatchDeparseResponse};
         let batch_deparse = self.clone();
-        use super::wire::bytebase::v1::ListReviewConfigsRequest;
+        use super::wire::bytebase::v1::{
+            ListReviewConfigsRequest, ListReviewConfigsResponse, ReviewConfig,
+        };
         let list_review_configs = self.clone();
         use super::wire::bytebase::v1::GetReviewConfigRequest;
         let get_review_config = self.clone();
+        use super::wire::bytebase::v1::CreateReviewConfigRequest;
+        let create_review_config = self.clone();
+        use super::wire::bytebase::v1::UpdateReviewConfigRequest;
+        let update_review_config = self.clone();
+        use super::wire::bytebase::v1::DeleteReviewConfigRequest;
+        let delete_review_config = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -873,13 +881,47 @@ impl AuthService {
                     async move { service.batch_deparse(ctx, req).await }
                 }),
             )
-            .route::<_, ListReviewConfigsRequest, super::wire::bytebase::v1::ListReviewConfigsResponse>("bytebase.v1.ReviewConfigService","ListReviewConfigs",handler_fn(move |ctx,req| {
- let service=list_review_configs.clone(); async move {service.list_review_configs(ctx,req).await}
- }))
-.route::<_, GetReviewConfigRequest, super::wire::bytebase::v1::ReviewConfig>("bytebase.v1.ReviewConfigService","GetReviewConfig",handler_fn(move |ctx,req| {
- let service=get_review_config.clone(); async move {service.get_review_config(ctx,req).await}
- }))
-.route::<_, ListRolesRequest, ListRolesResponse>(
+            .route::<_, ListReviewConfigsRequest, ListReviewConfigsResponse>(
+                "bytebase.v1.ReviewConfigService",
+                "ListReviewConfigs",
+                handler_fn(move |ctx, req| {
+                    let service = list_review_configs.clone();
+                    async move { service.list_review_configs(ctx, req).await }
+                }),
+            )
+            .route::<_, GetReviewConfigRequest, ReviewConfig>(
+                "bytebase.v1.ReviewConfigService",
+                "GetReviewConfig",
+                handler_fn(move |ctx, req| {
+                    let service = get_review_config.clone();
+                    async move { service.get_review_config(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateReviewConfigRequest, ReviewConfig>(
+                "bytebase.v1.ReviewConfigService",
+                "CreateReviewConfig",
+                handler_fn(move |ctx, req| {
+                    let service = create_review_config.clone();
+                    async move { service.create_review_config(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateReviewConfigRequest, ReviewConfig>(
+                "bytebase.v1.ReviewConfigService",
+                "UpdateReviewConfig",
+                handler_fn(move |ctx, req| {
+                    let service = update_review_config.clone();
+                    async move { service.update_review_config(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteReviewConfigRequest, Empty>(
+                "bytebase.v1.ReviewConfigService",
+                "DeleteReviewConfig",
+                handler_fn(move |ctx, req| {
+                    let service = delete_review_config.clone();
+                    async move { service.delete_review_config(ctx, req).await }
+                }),
+            )
+            .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
                 handler_fn(move |ctx, req| {
@@ -1282,6 +1324,9 @@ impl AuthService {
             .route_service(super::cel::DEPARSE, service.clone())
             .route_service(super::review::LIST, service.clone())
             .route_service(super::review::GET, service.clone())
+            .route_service(super::review::CREATE, service.clone())
+            .route_service(super::review::UPDATE, service.clone())
+            .route_service(super::review::DELETE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

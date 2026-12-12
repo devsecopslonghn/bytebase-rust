@@ -507,3 +507,11 @@ before reading review_config. The API and store use matching symbolic
 names for the tested rule types and payloads. A second query resolves
 enforced TAG policies against projects and the ENVIRONMENT setting
 within the same workspace. It skips references to missing resources.
+
+### Managing SQL review configurations
+
+The write handlers check workspace IAM and record the requested resource
+in the audit trail. An update with allow_missing also checks creation
+permission. Rule validation covers severity, engine, type, payload kind,
+required values, naming patterns and template tokens. A masked update
+validates only replacement rules and leaves unselected fields unchanged.

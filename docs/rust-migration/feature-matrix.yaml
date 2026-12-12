@@ -815,7 +815,8 @@
         "DeleteReviewConfig"
       ],
       "contracts": [
-        "GetReviewConfig and ListReviewConfigs check workspace IAM, decode typed rules and resolve enforced TAG policies to existing project and environment resources"
+        "GetReviewConfig and ListReviewConfigs check workspace IAM, decode typed rules and resolve enforced TAG policies to existing project and environment resources",
+        "CreateReviewConfig, UpdateReviewConfig and DeleteReviewConfig check workspace permissions, validate typed rules, audit requests and clean matching enforced tags"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -823,12 +824,17 @@
         "authorization"
       ],
       "rust_paths": [
-        "src/auth/review.rs"
+        "src/auth/review.rs",
+        "src/auth/review/write.rs",
+        "src/auth/review/rules.rs"
       ],
       "checks": [
         "benchmarks/verify_review_read.py",
         "benchmarks/connect-web-client/review-read.mjs",
-        "benchmarks/results/review-read-cases.json"
+        "benchmarks/results/review-read-cases.json",
+        "benchmarks/verify_review_write.py",
+        "benchmarks/connect-web-client/review-write.mjs",
+        "benchmarks/results/review-write-cases.json"
       ],
       "status": "implementing"
     },

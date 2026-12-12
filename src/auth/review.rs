@@ -1,3 +1,8 @@
+mod rules;
+mod write;
+pub(super) const CREATE: &str = "/bytebase.v1.ReviewConfigService/CreateReviewConfig";
+pub(super) const UPDATE: &str = "/bytebase.v1.ReviewConfigService/UpdateReviewConfig";
+pub(super) const DELETE: &str = "/bytebase.v1.ReviewConfigService/DeleteReviewConfig";
 pub(super) const LIST: &str = "/bytebase.v1.ReviewConfigService/ListReviewConfigs";
 pub(super) const GET: &str = "/bytebase.v1.ReviewConfigService/GetReviewConfig";
 use super::{

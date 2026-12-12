@@ -1,0 +1,1645 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ReviewConfigService/CreateReviewConfig\", user does not have permission \"bb.reviewConfigs.create\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUmV2aWV3Q29uZmlnU2VydmljZS9DcmVhdGVSZXZpZXdDb25maWcSF2JiLnJldmlld0NvbmZpZ3MuY3JlYXRl",
+            "debug": {
+              "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+              "requiredPermissions": [
+                "bb.reviewConfigs.create"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "empty",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid payload, rule list cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid payload, rule list cannot be empty"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created"
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "title length",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "validation error: review_config.title: must be at most 200 characters",
+        "details": [
+          {
+            "type": "buf.validate.Violations",
+            "value": "CnMSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqIgoTCAESDXJldmlld19jb25maWcYCwoLCAISBXRpdGxlGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+            "debug": {
+              "violations": [
+                {
+                  "field": {
+                    "elements": [
+                      {
+                        "fieldNumber": 1,
+                        "fieldName": "review_config",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 2,
+                        "fieldName": "title",
+                        "fieldType": "TYPE_STRING"
+                      }
+                    ]
+                  },
+                  "rule": {
+                    "elements": [
+                      {
+                        "fieldNumber": 14,
+                        "fieldName": "string",
+                        "fieldType": "TYPE_MESSAGE"
+                      },
+                      {
+                        "fieldNumber": 3,
+                        "fieldName": "max_len",
+                        "fieldType": "TYPE_UINT64"
+                      }
+                    ]
+                  },
+                  "ruleId": "string.max_len",
+                  "message": "must be at most 200 characters"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "invalid id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid config id reviewConfigs/Bad Key"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid config id reviewConfigs/Bad Key"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/Bad Key",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/Bad Key",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "status": 409,
+      "body": {
+        "code": "already_exists",
+        "message": "review config ID \"sample\" already exists"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 6,
+            "message": "review config ID \"sample\" already exists"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/sample",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/sample",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "foreign duplicate",
+      "status": 409,
+      "body": {
+        "code": "already_exists",
+        "message": "review config ID \"foreign\" already exists"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 6,
+            "message": "review config ID \"foreign\" already exists"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/foreign",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/foreign",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "level",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid rule level: LEVEL_UNSPECIFIED is not allowed for rule \"STATEMENT_SELECT_NO_SELECT_ALL\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid rule level: LEVEL_UNSPECIFIED is not allowed for rule \"STATEMENT_SELECT_NO_SELECT_ALL\""
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid rule type: TYPE_UNSPECIFIED is not allowed"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid rule type: TYPE_UNSPECIFIED is not allowed"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "engine",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid rule engine: ENGINE_UNSPECIFIED is not allowed for rule \"STATEMENT_SELECT_NO_SELECT_ALL\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid rule engine: ENGINE_UNSPECIFIED is not allowed for rule \"STATEMENT_SELECT_NO_SELECT_ALL\""
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unknown rule type 999"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unknown rule type 999"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": 999,
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unexpected payload",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule STATEMENT_SELECT_NO_SELECT_ALL should not have a payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule STATEMENT_SELECT_NO_SELECT_ALL should not have a payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "numberPayload": {
+                    "number": 1
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no naming",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule NAMING_TABLE requires naming payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule NAMING_TABLE requires naming payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_TABLE",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty naming",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "naming rule must specify either format or max_length for rule NAMING_COLUMN"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "naming rule must specify either format or max_length for rule NAMING_COLUMN"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_COLUMN",
+                  "level": "ERROR",
+                  "namingPayload": {},
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad regexp",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid naming rule format pattern \"[\" for rule NAMING_TABLE: error parsing regexp: missing closing ]: `[`"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid naming rule format pattern \"[\" for rule NAMING_TABLE: error parsing regexp: missing closing ]: `[`"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_TABLE",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "format": "["
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "negative",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "naming rule max_length cannot be negative for rule NAMING_COLUMN, got -1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "naming rule max_length cannot be negative for rule NAMING_COLUMN, got -1"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_COLUMN",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "maxLength": -1,
+                    "format": "column"
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad token",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid template token {{table}} for rule NAMING_INDEX_FK"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid template token {{table}} for rule NAMING_INDEX_FK"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_INDEX_FK",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "format": "fk_{{table}}"
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no number",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule STATEMENT_INSERT_ROW_LIMIT requires number payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule STATEMENT_INSERT_ROW_LIMIT requires number payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_INSERT_ROW_LIMIT",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "nonpositive",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "number payload must be positive for rule TABLE_LIMIT_SIZE, got 0"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "number payload must be positive for rule TABLE_LIMIT_SIZE, got 0"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "TABLE_LIMIT_SIZE",
+                  "level": "ERROR",
+                  "numberPayload": {},
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no strings",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule COLUMN_REQUIRED requires string array payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule COLUMN_REQUIRED requires string array payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "COLUMN_REQUIRED",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty array",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "string array payload cannot be empty for rule COLUMN_REQUIRED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "string array payload cannot be empty for rule COLUMN_REQUIRED"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "COLUMN_REQUIRED",
+                  "level": "ERROR",
+                  "stringArrayPayload": {},
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no comment",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule COLUMN_COMMENT requires comment convention payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule COLUMN_COMMENT requires comment convention payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "COLUMN_COMMENT",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid comment",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "comment convention max_length must be positive for rule TABLE_COMMENT, got -1"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "comment convention max_length must be positive for rule TABLE_COMMENT, got -1"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "TABLE_COMMENT",
+                  "level": "ERROR",
+                  "commentConventionPayload": {
+                    "maxLength": -1
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no case",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "rule NAMING_IDENTIFIER_CASE requires naming case payload"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "rule NAMING_IDENTIFIER_CASE requires naming case payload"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "NAMING_IDENTIFIER_CASE",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "default enabled",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/new-review",
+        "title": "Created",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          },
+          {
+            "type": "NAMING_TABLE",
+            "level": "ERROR",
+            "namingPayload": {
+              "format": "^[a-z]+$"
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "NAMING_INDEX_UK",
+            "level": "ERROR",
+            "namingPayload": {
+              "format": "uk_{{table}}_{{column_list}}"
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "NAMING_INDEX_FK",
+            "level": "ERROR",
+            "namingPayload": {
+              "format": "fk_{{referencing_column}}"
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "TABLE_COMMENT",
+            "level": "ERROR",
+            "commentConventionPayload": {
+              "required": true,
+              "maxLength": 30
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "COLUMN_REQUIRED",
+            "level": "ERROR",
+            "stringArrayPayload": {
+              "list": [
+                "id"
+              ]
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "NAMING_IDENTIFIER_CASE",
+            "level": "ERROR",
+            "namingCasePayload": {
+              "upper": true
+            },
+            "engine": "MYSQL"
+          },
+          {
+            "type": "TABLE_LIMIT_SIZE",
+            "level": "WARNING",
+            "numberPayload": {
+              "number": 12
+            },
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "NAMING_TABLE",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "format": "^[a-z]+$"
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "NAMING_INDEX_UK",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "format": "uk_{{table}}_{{column_list}}"
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "NAMING_INDEX_FK",
+                  "level": "ERROR",
+                  "namingPayload": {
+                    "format": "fk_{{referencing_column}}"
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "TABLE_COMMENT",
+                  "level": "ERROR",
+                  "commentConventionPayload": {
+                    "required": true,
+                    "maxLength": 30
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "COLUMN_REQUIRED",
+                  "level": "ERROR",
+                  "stringArrayPayload": {
+                    "list": [
+                      "id"
+                    ]
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "NAMING_IDENTIFIER_CASE",
+                  "level": "ERROR",
+                  "namingCasePayload": {
+                    "upper": true
+                  },
+                  "engine": "MYSQL"
+                },
+                {
+                  "type": "TABLE_LIMIT_SIZE",
+                  "level": "WARNING",
+                  "numberPayload": {
+                    "number": 12
+                  },
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/new-review",
+          "response": {
+            "name": "reviewConfigs/new-review",
+            "title": "Created",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              },
+              {
+                "type": "NAMING_TABLE",
+                "level": "ERROR",
+                "namingPayload": {
+                  "format": "^[a-z]+$"
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "NAMING_INDEX_UK",
+                "level": "ERROR",
+                "namingPayload": {
+                  "format": "uk_{{table}}_{{column_list}}"
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "NAMING_INDEX_FK",
+                "level": "ERROR",
+                "namingPayload": {
+                  "format": "fk_{{referencing_column}}"
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "TABLE_COMMENT",
+                "level": "ERROR",
+                "commentConventionPayload": {
+                  "required": true,
+                  "maxLength": 30
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "COLUMN_REQUIRED",
+                "level": "ERROR",
+                "stringArrayPayload": {
+                  "list": [
+                    "id"
+                  ]
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "NAMING_IDENTIFIER_CASE",
+                "level": "ERROR",
+                "namingCasePayload": {
+                  "upper": true
+                },
+                "engine": "MYSQL"
+              },
+              {
+                "type": "TABLE_LIMIT_SIZE",
+                "level": "WARNING",
+                "numberPayload": {
+                  "number": 12
+                },
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST create",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/rest",
+        "title": "Created",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/CreateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/rest",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            }
+          },
+          "resource": "reviewConfigs/rest",
+          "response": {
+            "name": "reviewConfigs/rest",
+            "title": "Created",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "update denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ReviewConfigService/UpdateReviewConfig\", user does not have permission \"bb.reviewConfigs.update\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUmV2aWV3Q29uZmlnU2VydmljZS9VcGRhdGVSZXZpZXdDb25maWcSF2JiLnJldmlld0NvbmZpZ3MudXBkYXRl",
+            "debug": {
+              "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+              "requiredPermissions": [
+                "bb.reviewConfigs.update"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "unknown path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path \"name\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path \"name\""
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "name"
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty patch",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "no fields to update"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "no fields to update"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": ""
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no such config",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "review config \"unknown\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "review config \"unknown\" not found"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/unknown",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "title"
+          },
+          "resource": "reviewConfigs/unknown",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "allow missing",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/upsert",
+        "title": "Created",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/upsert",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "reviewConfigs/upsert",
+          "response": {
+            "name": "reviewConfigs/upsert",
+            "title": "Created",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "patch rules",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/new-review",
+        "title": "Created",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "rules"
+          },
+          "resource": "reviewConfigs/new-review",
+          "response": {
+            "name": "reviewConfigs/new-review",
+            "title": "Created",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid rules",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid payload, rule list cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid payload, rule list cannot be empty"
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "Created"
+            },
+            "updateMask": "rules"
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unmasked rules",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/new-review",
+        "title": "changed",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "changed"
+            },
+            "updateMask": "title"
+          },
+          "resource": "reviewConfigs/new-review",
+          "response": {
+            "name": "reviewConfigs/new-review",
+            "title": "changed",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST patch",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/new-review",
+        "title": "disabled",
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "disabled",
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "title,enabled"
+          },
+          "resource": "reviewConfigs/new-review",
+          "response": {
+            "name": "reviewConfigs/new-review",
+            "title": "disabled",
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "inferred name",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "invalid update mask path \"name\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path \"name\""
+          },
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "again",
+              "enabled": true,
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "enabled,name,rules,title"
+          },
+          "resource": "reviewConfigs/new-review",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REST inferred",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/new-review",
+        "title": "again",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "ERROR",
+            "engine": "MYSQL"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "reviewConfig": {
+              "name": "reviewConfigs/new-review",
+              "title": "again",
+              "enabled": true,
+              "rules": [
+                {
+                  "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                  "level": "ERROR",
+                  "engine": "MYSQL"
+                }
+              ]
+            },
+            "updateMask": "enabled,rules,title"
+          },
+          "resource": "reviewConfigs/new-review",
+          "response": {
+            "name": "reviewConfigs/new-review",
+            "title": "again",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "ERROR",
+                "engine": "MYSQL"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "allow missing needs create",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied: allow_missing=true requires both bb.reviewConfigs.update and bb.reviewConfigs.create, extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUmV2aWV3Q29uZmlnU2VydmljZS9VcGRhdGVSZXZpZXdDb25maWcSF2JiLnJldmlld0NvbmZpZ3MudXBkYXRlEhdiYi5yZXZpZXdDb25maWdzLmNyZWF0ZQ",
+            "debug": {
+              "method": "/bytebase.v1.ReviewConfigService/UpdateReviewConfig",
+              "requiredPermissions": [
+                "bb.reviewConfigs.update",
+                "bb.reviewConfigs.create"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "delete denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ReviewConfigService/DeleteReviewConfig\", user does not have permission \"bb.reviewConfigs.delete\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUmV2aWV3Q29uZmlnU2VydmljZS9EZWxldGVSZXZpZXdDb25maWcSF2JiLnJldmlld0NvbmZpZ3MuZGVsZXRl",
+            "debug": {
+              "method": "/bytebase.v1.ReviewConfigService/DeleteReviewConfig",
+              "requiredPermissions": [
+                "bb.reviewConfigs.delete"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "delete tagged",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/DeleteReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "reviewConfigs/sample"
+          },
+          "resource": "reviewConfigs/sample",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "repeat delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/DeleteReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "reviewConfigs/sample"
+          },
+          "resource": "reviewConfigs/sample",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "foreign delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ReviewConfigService/DeleteReviewConfig",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "reviewConfigs/foreign"
+          },
+          "resource": "reviewConfigs/foreign",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}
