@@ -410,3 +410,12 @@ shared row lock until both the content and project references commit.
 A single read joins the requested project reference with its blob. PostgreSQL
 limits previews to 2,097,152 characters and counts the full length in bytes.
 Audit projections retain names and sizes and exclude content in both directions.
+
+### Query history
+
+GetQueryHistory and SearchQueryHistories include the authenticated creator
+in the SQL predicate. ListQueryHistories requires bb.queryHistories.list,
+with a workspace grant for projects/-. Every query joins the project to
+scope results to the active workspace. Search compiles a bounded CEL subset
+to parameterized predicates. List accepts only creator equality. Both use
+the shared page token and order by creation time then resource ID descending.

@@ -304,6 +304,13 @@ impl AuthService {
         let get_sheet = self.clone();
         let create_sheet = self.clone();
         let batch_create_sheets = self.clone();
+        use super::wire::bytebase::v1::{
+            GetQueryHistoryRequest, ListQueryHistoriesRequest, ListQueryHistoriesResponse,
+            QueryHistory, SearchQueryHistoriesRequest, SearchQueryHistoriesResponse,
+        };
+        let get_history = self.clone();
+        let list_histories = self.clone();
+        let search_histories = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -676,6 +683,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = batch_create_sheets.clone();
                     async move { service.batch_create_sheets(ctx, req).await }
+                }),
+            )
+            .route::<_, GetQueryHistoryRequest, QueryHistory>(
+                "bytebase.v1.QueryHistoryService",
+                "GetQueryHistory",
+                handler_fn(move |ctx, req| {
+                    let service = get_history.clone();
+                    async move { service.get_history(ctx, req).await }
+                }),
+            )
+            .route::<_, ListQueryHistoriesRequest, ListQueryHistoriesResponse>(
+                "bytebase.v1.QueryHistoryService",
+                "ListQueryHistories",
+                handler_fn(move |ctx, req| {
+                    let service = list_histories.clone();
+                    async move { service.list_histories(ctx, req).await }
+                }),
+            )
+            .route::<_, SearchQueryHistoriesRequest, SearchQueryHistoriesResponse>(
+                "bytebase.v1.QueryHistoryService",
+                "SearchQueryHistories",
+                handler_fn(move |ctx, req| {
+                    let service = search_histories.clone();
+                    async move { service.search_histories(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -1061,6 +1092,9 @@ impl AuthService {
             .route_service(super::sheets::GET, service.clone())
             .route_service(super::sheets::CREATE, service.clone())
             .route_service(super::sheets::BATCH, service.clone())
+            .route_service(super::histories::GET, service.clone())
+            .route_service(super::histories::LIST, service.clone())
+            .route_service(super::histories::SEARCH, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

@@ -9,6 +9,7 @@ pub mod pagination;
 pub(crate) mod project_delete;
 pub(crate) mod project_policy;
 pub mod projects;
+pub(crate) mod query_filter;
 pub mod request;
 pub mod web_refresh_tokens;
 pub mod workspace_creation;

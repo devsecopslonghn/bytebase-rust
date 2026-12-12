@@ -352,3 +352,27 @@ fn ordered(
         })
         .collect()
 }
+
+/// Parse an exact project path after authorization, retaining Go prefix diagnostics.
+pub(super) fn resource_ids<'a, const N: usize>(
+    name: &'a str,
+    keys: [&str; N],
+) -> Result<[&'a str; N], ConnectError> {
+    let mut parts = name.split('/');
+    if parts.clone().count() != 2 * N {
+        return Err(ConnectError::invalid_argument(format!(
+            "invalid request {name:?}"
+        )));
+    }
+    let mut ids = [""; N];
+    for (id, key) in ids.iter_mut().zip(keys) {
+        let prefix = parts.next();
+        *id = parts.next().unwrap_or_default();
+        if prefix != Some(key) || id.is_empty() {
+            return Err(ConnectError::invalid_argument(format!(
+                "invalid prefix \"{key}/\" in request {name:?}"
+            )));
+        }
+    }
+    Ok(ids)
+}

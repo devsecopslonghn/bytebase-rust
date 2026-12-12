@@ -1,6 +1,6 @@
 use super::{
     project_create::ProjectAudit,
-    projects::ResolvedProjects,
+    projects::{ResolvedProjects, resource_ids},
     service::AuthService,
     wire::bytebase::v1::{
         BatchCreateSheetsRequest, BatchCreateSheetsResponse, CreateSheetRequest, GetSheetRequest,
@@ -17,25 +17,7 @@ pub(super) const CREATE: &str = "/bytebase.v1.SheetService/CreateSheet";
 pub(super) const BATCH: &str = "/bytebase.v1.SheetService/BatchCreateSheets";
 pub(super) const GET: &str = "/bytebase.v1.SheetService/GetSheet";
 
-fn project<'a>(
-    name: &'a str,
-    resolved: &ResolvedProjects,
-    read: bool,
-) -> Result<&'a str, ConnectError> {
-    let parts: Vec<_> = name.split('/').collect();
-    if parts.len() != if read { 4 } else { 2 } {
-        return Err(ConnectError::invalid_argument(format!(
-            "invalid request {name:?}"
-        )));
-    }
-    for (pair, key) in parts.as_chunks::<2>().0.iter().zip(["projects", "sheets"]) {
-        if pair[0] != key || pair[1].is_empty() {
-            return Err(ConnectError::invalid_argument(format!(
-                "invalid prefix \"{key}/\" in request {name:?}"
-            )));
-        }
-    }
-    let id = parts[1];
+fn active_project(id: &str, resolved: &ResolvedProjects) -> Result<(), ConnectError> {
     let row = resolved.rows.iter().find(|p| p.id == id).ok_or_else(|| {
         ConnectError::not_found(format!("project with resource id {id:?} not found"))
     })?;
@@ -44,7 +26,7 @@ fn project<'a>(
             "project with resource id {id:?} had deleted"
         )));
     }
-    Ok(id)
+    Ok(())
 }
 
 // Project only the fields that the source permits in audit records.
@@ -76,13 +58,9 @@ impl AuthService {
         let resolved = self
             .authorize_projects(&ctx, GET, "bb.sheets.get", std::slice::from_ref(&req.name))
             .await?;
-        let id = project(&req.name, &resolved, true)?;
-        let hash = req
-            .name
-            .rsplit('/')
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase();
+        let [id, hash] = resource_ids(&req.name, ["projects", "sheets"])?;
+        active_project(id, &resolved)?;
+        let hash = hash.to_ascii_lowercase();
         let missing = || ConnectError::not_found("cannot find the sheet");
         if hash.len() != 64 || !hash.bytes().all(|b| b.is_ascii_hexdigit()) {
             return Err(missing());
@@ -214,7 +192,9 @@ async fn insert(
     if requests.is_empty() {
         return Err(ConnectError::invalid_argument("requests must be set"));
     }
-    let id = project(parent, resolved, false)?.to_owned();
+    let [id] = resource_ids(parent, ["projects"])?;
+    active_project(id, resolved)?;
+    let id = id.to_owned();
     let mut sheets = vec![];
     let mut hashes = vec![];
     let mut contents = vec![];

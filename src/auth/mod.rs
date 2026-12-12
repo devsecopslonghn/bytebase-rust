@@ -7,6 +7,7 @@ mod gateway;
 mod gateway_json;
 mod groups;
 pub mod headers;
+mod histories;
 pub mod iam_condition;
 mod idp_groups;
 mod idp_login;

@@ -1173,3 +1173,10 @@ paired release cases and 12 Connect-Web calls. CI run 48987117437 for the
 preceding commit was still running during verification. The next slice is
 QueryHistoryService, including private reads, workspace scope and filtering.
 Browser workflows, database engines, jobs and other services remain open.
+
+### QueryHistoryService
+
+SheetService reached baf0064. Added creator-only GetQueryHistory and
+SearchQueryHistories plus IAM-gated ListQueryHistories. Shared exact
+resource path parsing with sheets. Continue with audit search, including
+retention and pagination while the search itself produces audit events.

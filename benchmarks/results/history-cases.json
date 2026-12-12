@@ -1,0 +1,791 @@
+{
+  "summary": {
+    "rust_only_checks": 1,
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 49,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "own",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/queryHistories/a1",
+        "database": "instances/my_db/databases/d",
+        "creator": "users/a@example.com",
+        "createTime": "2026-01-01T00:00:01.123456Z",
+        "statement": "SELECT\n  * FROM t",
+        "duration": "1.500s",
+        "type": "QUERY"
+      }
+    },
+    {
+      "name": "other creator",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "query history \"projects/alpha/queryHistories/a3\" not found"
+      }
+    },
+    {
+      "name": "wrong parent",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "query history \"projects/beta/queryHistories/a1\" not found"
+      }
+    },
+    {
+      "name": "absent",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "query history \"projects/alpha/queryHistories/missing\" not found"
+      }
+    },
+    {
+      "name": "malformed",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid request \"invalid\""
+      }
+    },
+    {
+      "name": "machine",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/queryHistories/sa",
+        "database": "instances/my_db/databases/d",
+        "creator": "users/robot@service.bytebase.com",
+        "createTime": "2026-01-01T00:00:05Z",
+        "statement": "SELECT 7",
+        "type": "QUERY"
+      }
+    },
+    {
+      "name": "rest get",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha/queryHistories/a2",
+        "database": "instances/myxdb/databases/d",
+        "creator": "users/a@example.com",
+        "createTime": "2026-01-01T00:00:02Z",
+        "statement": "SELECT 10%",
+        "error": "fixture",
+        "duration": "0.000001s",
+        "type": "EXPORT"
+      }
+    },
+    {
+      "name": "self",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SQL editor history",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "machine self",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/sa",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/robot@service.bytebase.com",
+            "createTime": "2026-01-01T00:00:05Z",
+            "statement": "SELECT 7",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "wildcard search",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "the wildcard parent \"projects/-\" is not supported; specify a concrete project"
+      }
+    },
+    {
+      "name": "foreign search",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"projects/outside\" not found"
+      }
+    },
+    {
+      "name": "rest search",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "statement.contains(\"select * from\")",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "statement.contains(\"%\")",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "instance == \"instances/my_db\"",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "instance == \"projects/alpha/instances/i\"",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "database == \"instances/my_db/databases/d\"",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "project == \"projects/beta\"",
+      "status": 200,
+      "response": {}
+    },
+    {
+      "name": "type == \"EXPORT\" || (statement == \"SELECT 4\" && project == \"projects/alpha\")",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          }
+        ]
+      }
+    },
+    {
+      "name": "type == 1",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "expect string, got int64, hint: filter literals should be string"
+      }
+    },
+    {
+      "name": "project == \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid project filter \"x\""
+      }
+    },
+    {
+      "name": "instance == \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid instance filter \"x\", expect instances/{instance} or projects/{project}/instances/{instance}"
+      }
+    },
+    {
+      "name": "creator == \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unsupport variable \"creator\""
+      }
+    },
+    {
+      "name": "type.contains(\"x\")",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "only \"statement\" support \"contains\" operator, but found \"type\""
+      }
+    },
+    {
+      "name": "type != \"QUERY\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unexpected function _!=_"
+      }
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.QueryHistoryService/ListQueryHistories\", user does not have permission \"bb.queryHistories.list\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUXVlcnlIaXN0b3J5U2VydmljZS9MaXN0UXVlcnlIaXN0b3JpZXMSFmJiLnF1ZXJ5SGlzdG9yaWVzLmxpc3QaDnByb2plY3RzL2FscGhh",
+            "debug": {
+              "method": "/bytebase.v1.QueryHistoryService/ListQueryHistories",
+              "requiredPermissions": [
+                "bb.queryHistories.list"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "wildcard denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.QueryHistoryService/ListQueryHistories\", user does not have permission \"bb.queryHistories.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUXVlcnlIaXN0b3J5U2VydmljZS9MaXN0UXVlcnlIaXN0b3JpZXMSFmJiLnF1ZXJ5SGlzdG9yaWVzLmxpc3Q",
+            "debug": {
+              "method": "/bytebase.v1.QueryHistoryService/ListQueryHistories",
+              "requiredPermissions": [
+                "bb.queryHistories.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "workspace list",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/sa",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/robot@service.bytebase.com",
+            "createTime": "2026-01-01T00:00:05Z",
+            "statement": "SELECT 7",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/beta/queryHistories/b1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:03Z",
+            "statement": "SELECT 5",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a3",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 3",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "rest list",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/sa",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/robot@service.bytebase.com",
+            "createTime": "2026-01-01T00:00:05Z",
+            "statement": "SELECT 7",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      }
+    },
+    {
+      "name": "foreign list",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "filter creator",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a3",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 3",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "creator == \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid creator filter \"x\", expect users/{email}"
+      }
+    },
+    {
+      "name": "creator == 4",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "expect string, got int64, hint: filter literals should be string"
+      }
+    },
+    {
+      "name": "project == \"projects/alpha\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "unsupport variable \"project\", only \"creator\" is supported"
+      }
+    },
+    {
+      "name": "creator != \"x\"",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "only 'creator == \"users/{email}\"' filter is supported"
+      }
+    },
+    {
+      "name": "SearchQueryHistories first",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      }
+    },
+    {
+      "name": "SearchQueryHistories next",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SearchQueryHistories invalid token",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "ListQueryHistories first",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/sa",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/robot@service.bytebase.com",
+            "createTime": "2026-01-01T00:00:05Z",
+            "statement": "SELECT 7",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      }
+    },
+    {
+      "name": "ListQueryHistories next",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/a3",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 3",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ListQueryHistories invalid token",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "project grant",
+      "status": 200,
+      "response": {
+        "queryHistories": [
+          {
+            "name": "projects/alpha/queryHistories/sa",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/robot@service.bytebase.com",
+            "createTime": "2026-01-01T00:00:05Z",
+            "statement": "SELECT 7",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a4",
+            "database": "projects/alpha/instances/i/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 4",
+            "error": "",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a3",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 3",
+            "type": "QUERY"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a2",
+            "database": "instances/myxdb/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:02Z",
+            "statement": "SELECT 10%",
+            "error": "fixture",
+            "duration": "0.000001s",
+            "type": "EXPORT"
+          },
+          {
+            "name": "projects/alpha/queryHistories/a1",
+            "database": "instances/my_db/databases/d",
+            "creator": "users/a@example.com",
+            "createTime": "2026-01-01T00:00:01.123456Z",
+            "statement": "SELECT\n  * FROM t",
+            "duration": "1.500s",
+            "type": "QUERY"
+          }
+        ]
+      }
+    },
+    {
+      "name": "grant does not authorize wildcard",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.QueryHistoryService/ListQueryHistories\", user does not have permission \"bb.queryHistories.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjMvYnl0ZWJhc2UudjEuUXVlcnlIaXN0b3J5U2VydmljZS9MaXN0UXVlcnlIaXN0b3JpZXMSFmJiLnF1ZXJ5SGlzdG9yaWVzLmxpc3Q",
+            "debug": {
+              "method": "/bytebase.v1.QueryHistoryService/ListQueryHistories",
+              "requiredPermissions": [
+                "bb.queryHistories.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "grant does not authorize get",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "query history \"projects/alpha/queryHistories/a1\" not found"
+      }
+    },
+    {
+      "name": "archived",
+      "status": 200,
+      "response": {}
+    },
+    {
+      "name": "unknown creator",
+      "status": 200,
+      "response": {}
+    },
+    {
+      "name": "missing principal",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "failed to convert log entity: cannot found user with email missing@example.com"
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

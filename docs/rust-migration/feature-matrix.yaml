@@ -707,7 +707,10 @@
       "id": "api-query-history",
       "source_paths": [
         "proto/v1/v1/query_history_service.proto",
-        "backend/api/v1/query_history_service.go"
+        "backend/api/v1/query_history_service.go",
+        "backend/store/query_history.go",
+        "backend/api/v1/acl.go",
+        "frontend/src/modules/sql-editor/store/queryHistory.ts"
       ],
       "source_symbols": [
         "QueryHistoryService",
@@ -716,18 +719,27 @@
         "GetQueryHistory"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Scope Get and Search to the creator, with concrete parents for Search",
+        "Check bb.queryHistories.list at project or workspace scope for List and filter by creator",
+        "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/histories.rs",
+        "src/store/query_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_history.py",
+        "benchmarks/connect-web-client/history.mjs",
+        "benchmarks/results/history-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-release",

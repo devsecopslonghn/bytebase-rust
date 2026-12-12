@@ -1490,3 +1490,15 @@ the original order in both the message and protobuf detail before sorting
 the two resources for comparison. Provider testing passed 15 paired cases,
 one Rust-only guard and four client calls on this release.
 Two reruns of project deletion passed 20 cases and eight client calls each.
+
+### QueryHistoryService
+
+See benchmarks/results/history-cases.json for 49 paired cases, 12
+Connect-Web calls and a Rust-only workspace check. Cases cover the SQL
+editor's combined search filter, normalized whitespace, wildcard IAM,
+creator privacy, optional errors and durations, archived projects, missing
+principals and pagination ties. The m2-history logs record descriptor
+verification, formatting, strict Clippy, 390 passing tests, five ignored
+tests and release builds. Sheet and project deletion regressions passed
+32 and 20 paired cases respectively. Full CEL diagnostics and browser
+interaction remain unverified.

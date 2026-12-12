@@ -805,3 +805,11 @@ before insertion. These cases may differ from Go database or panic errors.
 The REST body limit for sheet writes is 64 MiB. Larger payloads remain
 unverified. Compare multi-parent audit records by parent because Go does
 not guarantee insertion order.
+
+### Query history scope
+
+The Rust GetQueryHistory query requires the project to belong to the
+active workspace in addition to matching the creator and project. The Go
+handler checks the latter two after lookup by ID. Keep this extra scope
+check explicit and test it separately. The list RPC remains excluded from
+MCP per the source annotation. MCP support remains open.

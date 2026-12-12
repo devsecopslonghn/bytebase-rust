@@ -66,6 +66,15 @@ pub(super) fn routes(service: AuthService) -> Router {
             any(create_sheet),
         )
         .route("/v1/projects/{project}/sheets/{hash}", any(get_sheet))
+        .route("/v1/projects/{project}/queryHistories", any(histories))
+        .route(
+            "/v1/projects/{project}/queryHistories:search",
+            any(histories),
+        )
+        .route(
+            "/v1/projects/{project}/queryHistories/{history}",
+            any(history),
+        )
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -1929,6 +1938,77 @@ async fn get_sheet(
                 GetSheetRequest {
                     name: format!("projects/{id}/sheets/{hash}"),
                     raw,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn histories(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{ListQueryHistoriesRequest, SearchQueryHistoriesRequest};
+    let (parts, body) = request.into_parts();
+    let parent = format!("projects/{id}");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.uri.path().ends_with(":search") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: SearchQueryHistoriesRequest =
+            match gateway_json::typed_body("bytebase.v1.SearchQueryHistoriesRequest", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        gateway_response(service.search_histories(ctx, req).await)
+    } else {
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
+        let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+            Ok(q) => q,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        };
+        gateway_response(
+            service
+                .list_histories(
+                    ctx,
+                    ListQueryHistoriesRequest {
+                        parent,
+                        page_size: q.page_size,
+                        page_token: q.page_token,
+                        filter: q.filter,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        )
+    }
+}
+
+async fn history(
+    State(service): State<AuthService>,
+    Path((id, key)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetQueryHistoryRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    gateway_response(
+        service
+            .get_history(
+                RequestContext::new(parts.headers),
+                GetQueryHistoryRequest {
+                    name: format!("projects/{id}/queryHistories/{key}"),
                     ..Default::default()
                 },
             )

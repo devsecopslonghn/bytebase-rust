@@ -106,6 +106,7 @@ jobs:
       - run: python3 benchmarks/verify_provider_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_provider_test.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_sheet.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_history.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_lifecycle.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_user_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -159,6 +160,7 @@ jobs:
             benchmarks/results/provider-write-cases.json
             benchmarks/results/provider-test-cases.json
             benchmarks/results/sheet-cases.json
+            benchmarks/results/history-cases.json
             benchmarks/results/user-list-cases.json
             benchmarks/results/user-lifecycle-cases.json
             benchmarks/results/user-create-cases.json
