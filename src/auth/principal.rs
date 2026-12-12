@@ -1,0 +1,329 @@
+use crate::store::metadata_json;
+use deadpool_postgres::Pool;
+use prost_reflect::DynamicMessage;
+use serde::Serialize;
+use serde_json::Value;
+use std::{
+    error::Error,
+    fmt,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+#[derive(Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum PrincipalKind {
+    EndUser,
+    ServiceAccount,
+    WorkloadIdentity,
+}
+
+// Credential material is intentionally not Debug-printable.
+pub struct Account {
+    pub email: String,
+    pub name: String,
+    pub kind: PrincipalKind,
+    pub phone: String,
+    pub workspace: String,
+    pub password_hash: String,
+    pub deleted: bool,
+}
+pub struct Principal {
+    pub id: i32,
+    pub email: String,
+    pub name: String,
+    pub kind: PrincipalKind,
+    pub phone: String,
+    pub password_hash: String,
+    pub deleted: bool,
+    pub profile: DynamicMessage,
+    pub mfa: DynamicMessage,
+    pub created_at: SystemTime,
+}
+#[derive(Debug)]
+pub struct ResolveError {
+    message: String,
+    source: Option<Box<dyn Error + Send + Sync>>,
+}
+impl fmt::Display for ResolveError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+impl Error for ResolveError {
+    fn source(&self) -> Option<&(dyn Error + 'static)> {
+        self.source.as_deref().map(|e| e as _)
+    }
+}
+impl ResolveError {
+    fn denied(message: String) -> Self {
+        Self {
+            message,
+            source: None,
+        }
+    }
+    fn storage(error: impl Error + Send + Sync + 'static) -> Self {
+        Self {
+            message: error.to_string(),
+            source: Some(Box::new(error)),
+        }
+    }
+    fn context(self, message: String) -> Self {
+        Self {
+            message,
+            source: Some(Box::new(self)),
+        }
+    }
+}
+impl From<deadpool_postgres::PoolError> for ResolveError {
+    fn from(e: deadpool_postgres::PoolError) -> Self {
+        Self::storage(e)
+    }
+}
+impl From<tokio_postgres::Error> for ResolveError {
+    fn from(e: tokio_postgres::Error) -> Self {
+        Self::storage(e)
+    }
+}
+impl From<serde_json::Error> for ResolveError {
+    fn from(e: serde_json::Error) -> Self {
+        Self::storage(e)
+    }
+}
+
+#[derive(Clone)]
+pub struct PrincipalResolver {
+    pool: Pool,
+}
+impl PrincipalResolver {
+    pub fn new(pool: Pool) -> Self {
+        Self { pool }
+    }
+    pub async fn resolve(
+        &self,
+        subject: &str,
+        workspace: &str,
+        saas: bool,
+    ) -> Result<Principal, ResolveError> {
+        let account = self
+            .account(subject)
+            .await
+            .map_err(|e| {
+                e.context(format!(
+                    "failed to find principal {subject:?} in the access token"
+                ))
+            })?
+            .ok_or_else(|| {
+                ResolveError::denied(format!(
+                    "principal {subject:?} not exists in the access token"
+                ))
+            })?;
+        if account.deleted {
+            return Err(ResolveError::denied(format!(
+                "principal {:?} has been deactivated by administrators",
+                account.email
+            )));
+        }
+        if workspace.is_empty() {
+            return Err(ResolveError::denied("empty workspace in the token".into()));
+        }
+        self.verify_membership(&account, workspace, saas).await?;
+        if account.kind == PrincipalKind::EndUser {
+            return self
+                .user(&account.email)
+                .await
+                .map_err(|e| e.context(format!("failed to get user {:?}", account.email)))?
+                .ok_or_else(|| {
+                    ResolveError::denied(format!("user {:?} not found", account.email))
+                });
+        }
+        Ok(Principal {
+            id: 0,
+            email: account.email,
+            name: account.name,
+            kind: account.kind,
+            phone: String::new(),
+            password_hash: String::new(),
+            deleted: account.deleted,
+            profile: metadata_json::decode("bytebase.store.UserProfile", "{}")?,
+            mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}")?,
+            created_at: UNIX_EPOCH - Duration::from_secs(62_135_596_800),
+        })
+    }
+    pub async fn account(&self, email: &str) -> Result<Option<Account>, ResolveError> {
+        let kind = if machine_email(email, "service.bytebase.com") {
+            PrincipalKind::ServiceAccount
+        } else if machine_email(email, "workload.bytebase.com") {
+            PrincipalKind::WorkloadIdentity
+        } else {
+            PrincipalKind::EndUser
+        };
+        if kind == PrincipalKind::EndUser {
+            return Ok(self.user(email).await?.map(|u| Account {
+                email: u.email,
+                name: u.name,
+                kind,
+                phone: u.phone,
+                workspace: String::new(),
+                password_hash: u.password_hash,
+                deleted: u.deleted,
+            }));
+        }
+        let client = self.pool.get().await?;
+        let email = email.to_lowercase();
+        let query = if kind == PrincipalKind::ServiceAccount {
+            "SELECT email,name,workspace,deleted,service_key_hash FROM service_account WHERE email=$1"
+        } else {
+            "SELECT email,name,workspace,deleted,config::text FROM workload_identity WHERE email=$1"
+        };
+        let Some(row) = client.query_opt(query, &[&email]).await? else {
+            return Ok(None);
+        };
+        let secret_or_config: String = row.try_get(4)?;
+        if kind == PrincipalKind::WorkloadIdentity {
+            metadata_json::decode("bytebase.store.WorkloadIdentityConfig", &secret_or_config)?;
+        }
+        Ok(Some(Account {
+            email: row.try_get(0)?,
+            name: row.try_get(1)?,
+            workspace: row.try_get(2)?,
+            deleted: row.try_get(3)?,
+            kind,
+            phone: String::new(),
+            password_hash: if kind == PrincipalKind::ServiceAccount {
+                secret_or_config
+            } else {
+                String::new()
+            },
+        }))
+    }
+    async fn user(&self, email: &str) -> Result<Option<Principal>, ResolveError> {
+        let mut client = self.pool.get().await?;
+        let transaction = client.transaction().await?;
+        let rows=transaction.query("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC",&[]).await?;
+        let mut found = None;
+        // Source GetUserByEmail fills its user cache from all rows, including deleted users.
+        for row in rows {
+            let profile =
+                metadata_json::decode("bytebase.store.UserProfile", &row.try_get::<_, String>(6)?)?;
+            let mfa =
+                metadata_json::decode("bytebase.store.MFAConfig", &row.try_get::<_, String>(7)?)?;
+            if row.try_get::<_, String>(1)? == email {
+                found = Some(Principal {
+                    id: row.try_get(0)?,
+                    email: row.try_get(1)?,
+                    name: row.try_get(2)?,
+                    phone: row.try_get(3)?,
+                    password_hash: row.try_get(4)?,
+                    deleted: row.try_get(5)?,
+                    profile,
+                    mfa,
+                    created_at: row.try_get(8)?,
+                    kind: PrincipalKind::EndUser,
+                });
+            }
+        }
+        transaction.commit().await?;
+        Ok(found)
+    }
+    async fn verify_membership(
+        &self,
+        account: &Account,
+        workspace: &str,
+        saas: bool,
+    ) -> Result<(), ResolveError> {
+        if account.kind != PrincipalKind::EndUser {
+            return if account.workspace == workspace {
+                Ok(())
+            } else {
+                Err(ResolveError::denied(format!(
+                    "principal {:?} does not belong to workspace {workspace:?}",
+                    account.email
+                )))
+            };
+        }
+        let policy = self.iam_policy(workspace).await.map_err(|e| {
+            let message = format!("failed to get workspace IAM policy: {e}");
+            e.context(message)
+        })?;
+        let member = format!("users/{}", account.email);
+        for binding in policy["bindings"].as_array().into_iter().flatten() {
+            for name in binding["members"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                if name == member || (name == "allUsers" && !saas) {
+                    return Ok(());
+                }
+                // Source ignores failed group lookups and continues with the remaining bindings.
+                if name.starts_with("groups/")
+                    && self
+                        .group_contains(workspace, name, &member)
+                        .await
+                        .unwrap_or(false)
+                {
+                    return Ok(());
+                }
+            }
+        }
+        Err(ResolveError::denied(format!(
+            "user {:?} is not a member of workspace {workspace:?}",
+            account.email
+        )))
+    }
+    async fn iam_policy(&self, workspace: &str) -> Result<Value, ResolveError> {
+        let row=self.pool.get().await?.query_opt("SELECT payload::text FROM policy WHERE workspace=$1 AND resource_type='WORKSPACE' AND resource=$2 AND type='IAM'",&[&workspace,&format!("workspaces/{workspace}")]).await?;
+        let payload = match row {
+            Some(r) => r.try_get::<_, String>(0)?,
+            None => "{}".into(),
+        };
+        let message = metadata_json::decode("bytebase.store.IamPolicy", &payload)?;
+        Ok(serde_json::to_value(message)?)
+    }
+    async fn group_contains(
+        &self,
+        workspace: &str,
+        name: &str,
+        member: &str,
+    ) -> Result<bool, ResolveError> {
+        let identifier = name.strip_prefix("groups/").unwrap_or(name);
+        let client = self.pool.get().await?;
+        let by_email = identifier.contains('@');
+        let row = if by_email {
+            client
+                .query_opt(
+                    "SELECT payload::text FROM user_group WHERE workspace=$1 AND email=$2",
+                    &[&workspace, &identifier],
+                )
+                .await?
+        } else {
+            None
+        };
+        let row = if row.is_none() {
+            client
+                .query_opt(
+                    "SELECT payload::text FROM user_group WHERE workspace=$1 AND id=$2",
+                    &[&workspace, &identifier],
+                )
+                .await?
+        } else {
+            row
+        };
+        let Some(row) = row else { return Ok(false) };
+        let group =
+            metadata_json::decode("bytebase.store.GroupPayload", &row.try_get::<_, String>(0)?)?;
+        let json = serde_json::to_value(group)?;
+        Ok(json["members"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .any(|m| m["member"].as_str() == Some(member)))
+    }
+}
+fn machine_email(email: &str, suffix: &str) -> bool {
+    email.ends_with(&format!("@{suffix}")) || {
+        let parts: Vec<_> = email.split('@').collect();
+        parts.len() == 2 && parts[1].ends_with(&format!(".{suffix}"))
+    }
+}

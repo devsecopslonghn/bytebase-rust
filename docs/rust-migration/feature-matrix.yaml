@@ -2248,6 +2248,89 @@
         "benchmarks/results/m2-session-release.log"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-principal-membership",
+      "source_paths": [
+        "backend/api/auth/auth.go",
+        "backend/store/account.go",
+        "backend/store/principal.go",
+        "backend/store/service_account.go",
+        "backend/store/workload_identity.go",
+        "backend/store/policy.go",
+        "backend/store/group.go",
+        "backend/common/resource_name.go"
+      ],
+      "source_symbols": [
+        "resolvePrincipal",
+        "verifyWorkspaceMembership",
+        "GetAccountByEmail",
+        "ResolvePrincipalAsUser",
+        "GetUserByEmail",
+        "GetGroupMembersSnapshot",
+        "GetWorkspaceIamPolicy"
+      ],
+      "contracts": [
+        "Real uncached PostgreSQL lookup for end user/service account/workload identity and source email dispatch",
+        "Reject missing/deleted/empty workspace; machine workspace must match; end-user direct/group/allUsers membership with SaaS distinction",
+        "Scope IAM by full workspace/resource_type/resource/type key, group ID/email by workspace including legacy SCIM ID fallback",
+        "Source metadata JSON validation, minimal machine-principal result; does not grant role permissions or evaluate CEL",
+        "Cold-cache path implemented; TTL/invalidation and source cache behavior, cancellation and full API integration remain incomplete"
+      ],
+      "dependencies": [
+        "existing PostgreSQL metadata and four-connection test pool",
+        "metadata-protobuf-json"
+      ],
+      "rust_paths": [
+        "src/auth/principal.rs",
+        "examples/principal_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/principal-differential.json",
+        "benchmarks/results/principal-cases.json",
+        "benchmarks/results/m2-principal-clippy.log",
+        "benchmarks/results/m2-principal-tests.log"
+      ],
+      "status": "implementing"
+    },
+    {
+      "id": "metadata-protobuf-json",
+      "source_paths": [
+        "backend/common/util.go",
+        "proto/store/store/user.proto",
+        "proto/store/store/policy.proto",
+        "proto/store/store/group.proto",
+        "backend/generated-go/store"
+      ],
+      "source_symbols": [
+        "ProtojsonUnmarshaler",
+        "UserProfile",
+        "MFAConfig",
+        "IamPolicy",
+        "GroupPayload",
+        "WorkloadIdentityConfig"
+      ],
+      "contracts": [
+        "Decode selected metadata with pinned actual protobuf descriptors and DiscardUnknown=true",
+        "Canonical names, timestamps and enum numbers; reject invalid known fields and duplicate JSON/proto aliases including nested fields",
+        "Descriptor artifact reproducible from source with no Go runtime dependency",
+        "This is selected metadata coverage, not full API/Connect/protobuf JSON parity"
+      ],
+      "dependencies": [
+        "prost-reflect 0.16.5 serde",
+        "pinned metadata descriptor artifact"
+      ],
+      "rust_paths": [
+        "src/store/metadata_json.rs",
+        "proto/metadata-descriptors.bin",
+        "tests/metadata_json.rs"
+      ],
+      "checks": [
+        "benchmarks/results/principal-cases.json",
+        "benchmarks/results/m2-descriptor-reproducibility.log",
+        "proto/metadata-descriptors.bin.files.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

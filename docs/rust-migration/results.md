@@ -103,3 +103,43 @@ Token interoperability (10 mint/60 bidirectional/141 mutated/four hash cases) an
 production TLS/pool configuration, full metadata bootstrap/upgrade, refresh rotation
 and its audit/Connect/retained-frontend behavior remain incomplete. This session store
 subcomponent is implemented, not a completed auth milestone or full migration.
+
+
+## M2 principal/membership and metadata JSON checkpoint
+
+Previous head 27b7422 passed remote CI run 48926850940. Source pin/worktree rechecked.
+`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
+`cargo test --locked` (four tests), `cargo build --locked --release --bins --examples`
+passed; logs m2-principal-{fmt,clippy,tests,release}.log.
+
+`python3 benchmarks/verify_principals.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/principal_probe`
+compares 40 principal/membership cases and 24 metadata JSON cases. The Go oracle
+uses the actual source Store with caching disabled and recreated for every request;
+only unexported auth functions are copied verbatim to make them callable. Both
+backends use separately seeded full-schema databases. Successful principal shapes
+and deterministic denial messages are compared exactly. Cases for underlying
+storage/metadata parse failures compare rejection while retaining both raw messages;
+no public transport error-envelope equivalence is claimed. All accounts/credentials
+and OTP/recovery strings are synthetic, never customer data.
+
+Coverage: all three principal types, workspace/project machine email forms, missing,
+deactivated and case-dispatch behavior, direct/group/allUsers membership, SaaS,
+legacy SCIM group IDs, scoped colliding group emails and composite policy resources,
+malformed IAM/group/workload/user JSON, profile/MFA canonicalization, and minimal
+machine-principal fields. False CEL conditions still count for membership in source;
+this does not authorize any operation. Invalid unrelated user metadata poisons cold
+end-user lookup like Go's all-user cache fill.
+
+The protobuf JSON fixtures cover aliases, dropped unknown fields, enum numbers and
+unknown enum strings, repeated/null/type errors, timestamp offsets/nanoseconds and
+nested duplicate fields. Initial alias-duplicate discrepancy was corrected with a
+descriptor-aware guard and two dedicated metadata regression tests.
+`python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --check`
+checks exact descriptor bytes and import manifest; artifact SHA256 and provenance in
+proto/README.md. There is no Go runtime/FFI/sidecar dependency in this implementation.
+
+Cold-cache parity is the tested scope. Cache lifetimes/invalidation, metadata pool/TLS
+and deadline/cancellation, profile/license duration behavior, role/CEL authorization,
+API transports/audit, live session rotation/login/project/frontend are still pending.
+No full principal/auth/metadata or memory parity claim. Test services and private
+PostgreSQL clusters were removed by the harness; source checkout remains unchanged.

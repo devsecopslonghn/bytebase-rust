@@ -144,3 +144,38 @@ Refresh/Logout/Login/signup/project APIs and retained frontend. Keep original ab
 refresh expiry on rotation, consume before validation and record audit side effects.
 Do not replace any of these with permissive callback/fake success paths. Also finish
 token parser corner-case/subsecond gaps and request cancellation before their verification.
+
+## M2 principal/membership acceptance recorded before implementation
+
+Port uncached principal resolution with real PostgreSQL account, IAM and group
+reads, preserving service/workload email dispatch, deleted/missing/empty-workspace
+rejection, direct/group/allUsers membership, workspace collision isolation and
+minimal machine-principal shape. Decode metadata using pinned protobuf descriptors
+and test JSON aliases, unknown fields, timestamps and invalid values against Go.
+Use actual source Store for the oracle with cache disabled/new instance per request;
+cache lifetime/invalidation remains a separate parity requirement. No permissive
+policy or fake account success path, and membership does not authorize an API action.
+
+
+## M2 uncached principal/membership path implemented (2026-12-12)
+
+Previous turn classified as progress: real session-store code and differential
+PostgreSQL evidence were published. Resumption rechecked source/worktree and CI;
+previous 27b7422 run 48926850940 completed successfully.
+
+Added real account/IAM/group reads and source principal resolution for end users,
+service accounts and workload identities. Descriptor-backed metadata JSON preserves
+Go protojson aliases/unknown fields/timestamps/enums; fixed a measured duplicate-alias
+mismatch. Source-generated descriptor artifact is embedded, with reproducible exporter,
+manifest and licensing provenance. No source checkout edits or Go runtime delegation.
+40 principal/membership + 24 JSON cases passed against real Go Store/isolated metadata.
+Formatting, clippy, four Rust tests and release bins/examples build passed. Matrix
+has 93 entries; principal feature remains implementing because cache and request
+context parity/integration are incomplete. Detailed scopes are in results.md.
+
+Next: finish Connect/protobuf transport interoperability and the profile/license,
+cookie and audit dependencies needed to expose real session/auth handlers; retain
+absolute refresh expiry and subject/workspace binding. Port cached reads/invalidation,
+request cancellation and remaining token decoder gaps before declaring auth verified.
+Then complete signup/login, project listing and retained-frontend E2E. Full backend,
+engines/jobs/integrations and performance parity remain active requirements.

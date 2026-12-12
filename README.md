@@ -57,3 +57,12 @@ cluster, loading the full pinned schema into separate Go and Rust databases.
 ```bash
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 ```
+
+Principal resolution now reads real account/IAM/group metadata, with protobuf JSON
+validated from the pinned descriptor artifact. This currently covers uncached reads;
+cache parity, role authorization and live auth RPC wiring remain pending.
+
+```bash
+python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
+python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
+```

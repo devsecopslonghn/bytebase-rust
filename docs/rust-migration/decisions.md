@@ -49,3 +49,25 @@
 - Expiry cleanup exposes an explicitly transaction-owned variant so boundary
   behavior can be tested against PostgreSQL's transaction-stable NOW(). No application
   refresh rotation transaction is introduced: source consumes before later checks.
+
+- M2 selected prost-reflect 0.16.5 serde for metadata JSON, after consulting
+  https://docs.rs/prost-reflect/latest/prost_reflect/ and DeserializeOptions docs.
+  Export pinned Go descriptors deterministically instead of inventing parallel
+  Rust message shapes. Embedded artifact plus file manifest/provenance is in proto/;
+  Go/protoc are development-only, not runtime dependencies. Source DiscardUnknown
+  is reproduced. A differential failure showed alias duplicates were silently
+  accepted by prost-reflect; a descriptor-aware guard now rejects duplicates.
+- PrincipalResolver implements the real uncached metadata path, with real policy
+  and group reads. Go oracle instantiates actual Store with cache disabled anew
+  per request. TTL/invalidation/source cache behavior is still incomplete; there
+  is no cached-mode parity claim. Both resolve stages read users, and the first
+  lookup validates all principal metadata like source cold cache fill.
+- Membership does not evaluate roles or binding CEL conditions in source
+  verifyWorkspaceMembership. This port preserves that boundary; permission/CEL
+  authorization must still run in its own layer before serving protected APIs.
+  allUsers is accepted only self-hosted; service/workload scope uses account.workspace.
+  Source group lookup errors are ignored during traversal, while bad IAM policy
+  or account metadata fails the lookup. There is no permissive policy fallback.
+- Source license exceptions for permission-related code continue to apply to
+  principal resolution. Google protobuf and Google API/type descriptor notices
+  are retained under third-party/protobuf and third-party/googleapis.

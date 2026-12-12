@@ -1,0 +1,28 @@
+# Pinned metadata descriptors
+
+`metadata-descriptors.bin` is a deterministic FileDescriptorSet exported from the
+pinned source's generated Go UserProfile, MFAConfig, IamPolicy, GroupPayload and
+WorkloadIdentityConfig descriptors plus their transitive imports. The adjacent
+manifest lists every included file. Runtime loads the committed artifact directly;
+neither protoc nor Go is required to run the Rust application.
+
+Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
+SHA256: 0e5d207d43fa1233a232dce3409a36d00c1b4f7e3262fd884a6d9ff12dc85a4e.
+
+```bash
+python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
+```
+
+Bytebase store schema provenance/license exceptions: `third-party/bytebase`.
+Google protobuf descriptors were exported from google.golang.org/protobuf v1.36.12
+(license in `third-party/protobuf`). Google API/type descriptors come from
+`google.golang.org/genproto/googleapis/api v0.0.0-20261208174415-ec42e8b014cb`
+and `google.golang.org/genproto v0.0.0-20261201194521-28d205f37f71`
+(Apache license retained in `third-party/googleapis`). Go-module versions are pinned
+by the source revision, not dynamically fetched at Rust runtime.
+
+The protobuf JSON decoder uses DiscardUnknown matching backend/common/util.go.
+A descriptor-aware guard additionally rejects duplicate field names/aliases which
+prost-reflect otherwise accepts. Current behavior coverage is scoped to the metadata
+types used by principal resolution; full API/Connect and all WKT/oneof corner cases
+still require interoperability tests before claiming general protobuf JSON parity.

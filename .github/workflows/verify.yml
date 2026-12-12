@@ -35,3 +35,5 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql
       - run: python3 benchmarks/verify_sessions.py --source reference-source --binary target/release/examples/session_probe
+      - run: python3 benchmarks/export_metadata_descriptors.py --source reference-source --check
+      - run: python3 benchmarks/verify_principals.py --source reference-source --binary target/release/examples/principal_probe
