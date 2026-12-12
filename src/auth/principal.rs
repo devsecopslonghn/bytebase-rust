@@ -223,6 +223,21 @@ impl PrincipalResolver {
         transaction.commit().await?;
         Ok(result)
     }
+    pub(super) async fn reactivate(&self, user: &Principal) -> Result<Principal, ResolveError> {
+        let database = |error| ResolveError::storage(crate::store::request::Error::Database(error));
+        let mut db = self.pool.get().await?;
+        let tx = db.transaction().await.map_err(database)?;
+        let row=tx.query_one(
+            "UPDATE principal SET deleted=FALSE WHERE id=$1
+             RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at",
+            &[&user.id],
+        ).await.map_err(database)?;
+        let email: String = row.try_get(1)?;
+        let result = decode_users(vec![row], &email)?.expect("updated principal");
+        tx.commit().await.map_err(database)?;
+        Ok(result)
+    }
+
     pub(crate) async fn replace_recovery_mfa(
         &self,
         user: &Principal,

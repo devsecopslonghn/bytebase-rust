@@ -29,8 +29,8 @@ OTP='JBSWY3DPEHPK3PXP'
 
 
 @contextmanager
-def servers(root,go,rust,*,info=False,saas=False):
-    prefix = ('auth-info-saas' if saas else 'auth-info') if info else 'login-core'
+def servers(root,go,rust,*,info=False,saas=False,external="",prefix=None):
+    prefix = prefix or (('auth-info-saas' if saas else 'auth-info') if info else 'login-core')
     pg=root/'pg'
     subprocess.run([pg_tool('initdb'),'-D',pg,'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-l',root/'postgres.log','-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
@@ -53,8 +53,9 @@ def servers(root,go,rust,*,info=False,saas=False):
         """.replace('HASH',HASH))
         dump=subprocess.check_output([pg_tool('pg_dump'),'-Fp','--no-owner','--no-acl',urls[0]])
         subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',urls[1]],input=dump,check=True,stdout=subprocess.DEVNULL)
-        with app(go,urls[0],root,go=True,prefix=prefix,go_args=['--ha','--saas'] if saas else ['--ha']) as port:
-            with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower()}) as rust_port:
+        flags=['--ha'] + (['--saas'] if saas else []) + (['--external-url',external] if external else [])
+        with app(go,urls[0],root,go=True,prefix=prefix,go_args=flags) as port:
+            with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower(),'BYTEBASE_EXTERNAL_URL':external}) as rust_port:
                 yield urls,port,rust_port
     finally:
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
@@ -79,7 +80,7 @@ def snapshot(url):
       'audit',(SELECT json_agg(json_build_object('workspace',workspace,'payload',payload) ORDER BY created_at) FROM audit_log))"""))
 
 
-def observe(url,response,request,origin,start,end):
+def observe(url,response,request,origin,start,end,workspace='ws-a'):
     state=snapshot(url)
     sessions=rows(url)
     raw=dict(response=response,state=state,sessions=sessions)
@@ -105,7 +106,7 @@ def observe(url,response,request,origin,start,end):
         claims=decoded(body)
         assert int(start)<=claims.pop('iat')<=int(end)
         assert int(start)+3600<=claims.pop('exp')<=int(end)+3600
-        assert claims['aud']==['bb.user.access'] and claims['workspace_id']=='ws-a'
+        assert claims['aud']==['bb.user.access'] and claims['workspace_id']==workspace
         if sessions:assert sessions[0]['email']==claims['sub']
         if 'token' in result['body']:result['body']['token']='<verified>'
         value['claims']=claims

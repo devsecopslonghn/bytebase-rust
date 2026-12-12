@@ -742,3 +742,25 @@ the proto error prefix is normalized. The client user agent differs in audit
 records as documented in decisions.md. Both observed values are asserted.
 The info regression retained 54 matches, five parser differences and one TLS
 difference, plus 16 matching web calls. Full frontend mounting remains open.
+
+## OAuth2 Login
+
+Run the commands in .github/workflows/verify.yml with reference-source set to
+the pinned checkout. Locally verify_oauth_login.py and verify_login.py reused
+the pinned Go server via --go-binary. Both used the release Rust binary, separate
+PostgreSQL databases and the real Go server in HA mode. The OAuth2 harness
+used a loopback issuer for 22 passing comparisons. It checks callback and
+client credentials, nested fields, denied exchanges, membership and signup,
+the 20-user limit, database errors, audit redaction and resulting sessions.
+See benchmarks/results/oauth-login-{cases,summary}.json. No live provider,
+GitHub email fallback or paid scoped signup was exercised. FREE rejection
+and global SaaS signup were exercised.
+
+Regression runs passed for verify_login.py (79 Connect, 31 REST and 24 web
+calls), verify_login_policy.py (111, including three parser diagnostics),
+verify_login_provision.py (24), verify_login_workspace.py (55),
+verify_credentials.py (123), verify_principals.py (40 plus 24 metadata cases)
+and verify_idp.py (42). Previously recorded parser and REST audit differences
+still apply. Cargo fmt --all --check, clippy --locked --all-targets -- -D warnings,
+test --locked --workspace (375 passed, two ignored) and build --locked --release
+--bins --examples passed. See benchmarks/results/m2-oauth-login-*.log.

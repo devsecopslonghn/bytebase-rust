@@ -306,3 +306,18 @@ each value separately and saves both raw audit records. The Rust gateway
 currently bounds the buffered REST request at 4 MiB. This implementation choice
 is unverified for oversized payloads, including heavily padded JSON. Malformed
 JSON outside the tested cases, multipart handling and deadlines remain open.
+
+## OAuth2 Login
+
+Resolve BYTEBASE_EXTERNAL_URL at startup as the deployment override for Go's
+external URL option. Fall back to the provider workspace profile. Exchange
+codes through a dedicated reqwest client with proxy discovery disabled and
+the stored TLS mode. Limit each request to 30 seconds. This deadline and
+sanitized errors for transport failures and unexpected provider bodies may
+differ from Go. Avoid recording upstream tokens, codes and response bodies.
+
+Use phonenumber 0.3.10 for international phone validation. Metadata versions
+may produce different results at the edges. Share user insertion with email
+signup while retaining distinct random password inputs and workspace titles.
+Preserve the source order of membership writes and reactivation checks. A
+failed reactivation does not imply rollback of earlier independent writes.

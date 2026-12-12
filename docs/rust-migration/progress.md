@@ -818,7 +818,8 @@ scenarios passed with the recorded audit user-agent difference. Repeated
 Connect Login, connect-web, GetAuthenticationInfo and Cargo gates. See
 results.md and benchmarks/results/m2-auth-rest-*.
 
-Next port OAuth2 exchange and user lookup from backend/plugin/idp/oauth2,
-including nested mapping, domain fallback and permission checks in
-backend/api/v1/auth_service_idp.go. Follow with OIDC, LDAP, provider account
-provisioning and wider backend coverage. Full migration remains active.
+Pushed d2d1f1e for REST sessions. Run 48941973140 reached IDP storage checks.
+OAuth2 Login and provider onboarding passed 22 loopback issuer comparisons,
+including database faults. See results.md and benchmarks/results/oauth-login-*.
+Next verify OIDC discovery, exchange, signed ID tokens, UserInfo fallback
+and group changes, then LDAP and the remaining backend. Full migration is active.

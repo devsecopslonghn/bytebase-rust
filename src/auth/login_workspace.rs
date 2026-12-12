@@ -134,24 +134,6 @@ impl ProvisionSettings {
     }
 }
 
-fn random_workspace_id() -> Result<String, getrandom::Error> {
-    const LETTERS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    let mut id = String::with_capacity(16);
-    while id.len() < 16 {
-        let mut bytes = [0u8; 16];
-        getrandom::fill(&mut bytes)?;
-        for b in bytes {
-            if let Some(&c) = LETTERS.get((b & 63) as usize) {
-                id.push(c as char);
-                if id.len() == 16 {
-                    break;
-                }
-            }
-        }
-    }
-    Ok(id)
-}
-
 impl LoginWorkspaceResolver {
     /// Login after successful authentication, before audit context and restrictions.
     pub async fn for_login(
@@ -226,19 +208,29 @@ impl LoginWorkspaceResolver {
         if !target.is_empty() {
             if !self.saas && !member {
                 WorkspaceStore::new(self.pool.clone())
-                    .join_singleton(&target, email)
+                    .grant_workspace_member(&target, email)
                     .await
                     .map_err(|e| format!("failed to add user to workspace: {e}"))?;
             }
             return Ok(target);
         }
+        self.create_default(email, settings, "Default workspace")
+            .await
+    }
+
+    pub(super) async fn create_default(
+        &self,
+        email: &str,
+        settings: &ProvisionSettings,
+        title: &str,
+    ) -> Result<String, String> {
         let input = CreateWorkspace {
-            resource_id: random_workspace_id()
+            resource_id: super::password_credentials::random_string(16)
                 .map_err(|e| format!("failed to generate workspace ID: {e}"))?,
             payload: Some(
                 metadata_json::decode(
                     "bytebase.store.WorkspacePayload",
-                    r#"{"title":"Default workspace"}"#,
+                    &json!({"title":title}).to_string(),
                 )
                 .expect("default workspace title"),
             ),

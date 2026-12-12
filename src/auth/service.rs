@@ -26,6 +26,7 @@ pub struct AuthService {
     pub(super) pool: Pool,
     pub(super) secret: Arc<str>,
     pub(super) saas: bool,
+    pub(super) external_url: Option<Arc<str>>,
     pub(super) license: super::session_policy::LicenseVerifier,
 }
 pub(super) struct Caller {
@@ -74,6 +75,7 @@ impl AuthService {
         Ok(Self {
             pool,
             secret: secret.into(),
+            external_url: super::idp_login::deployment_url()?.map(Into::into),
             saas,
             license: super::session_policy::LicenseVerifier::source(mode),
         })

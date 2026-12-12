@@ -70,6 +70,7 @@ jobs:
           node-version: '22'
       - run: npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
       - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_oauth_login.py --source reference-source --binary target/release/bytebase-rust
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -81,6 +82,7 @@ jobs:
             benchmarks/results/login-policy-*
             benchmarks/results/login-finalize-*
             benchmarks/results/login-core-*
+            benchmarks/results/oauth-login-*.json
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

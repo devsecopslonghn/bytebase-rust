@@ -2937,8 +2937,8 @@
       "contracts": [
         "Validate explicit workspace before authentication, preserving a separate singleton audit fallback. Authenticate password or MFA, resolve and provision, enforce policy, finalize and audit.",
         "Audit only the known workspace, normalize resource identity, redact credentials and user metadata, preserve optional challenge field presence and tolerate audit storage errors.",
-        "Connect Login now supplies optional caller context and validates before invoking authentication. External authentication and audit streaming remain open.",
-        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP and external providers remain open."
+        "Connect Login now supplies optional caller context and validates before invoking authentication. OIDC, LDAP and audit streaming remain open.",
+        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP, OIDC and LDAP remain open."
       ],
       "dependencies": [
         "auth-login-workspace-provision",
@@ -3090,7 +3090,7 @@
       "contracts": [
         "Accept generated LoginRequest over Connect JSON and protobuf. Apply the ten pinned string limits, including nested provider codes, before authentication and audit. Return buf.validate.Violations details.",
         "Resolve optional caller identity, preserve caller and actor in audit and use the context workspace for groups. Return token or two cookies and preserve the pre-update user snapshot.",
-        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. Configured external authentication, deployment external URL override and full middleware remain open."
+        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. OAuth2 uses the deployment URL override or workspace setting. OIDC, LDAP and full middleware remain open."
       ],
       "dependencies": [
         "auth-login-core",
@@ -3145,6 +3145,53 @@
         "benchmarks/verify_login.py",
         "benchmarks/results/login-core-rest.json",
         "benchmarks/results/login-core-summary.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-oauth2",
+      "source_paths": [
+        "backend/api/v1/auth_service_idp.go",
+        "backend/api/v1/user_service.go",
+        "backend/plugin/idp/oauth2/oauth2.go",
+        "backend/plugin/idp/util.go",
+        "backend/common/util.go",
+        "backend/enterprise/license.go",
+        "backend/component/config/url.go"
+      ],
+      "source_symbols": [
+        "getOrCreateUserWithIDP",
+        "ExchangeToken",
+        "UserInfo",
+        "GetValueWithKey",
+        "ValidatePhone",
+        "extractDomain",
+        "userCountGuard",
+        "IsFeatureEnabled"
+      ],
+      "contracts": [
+        "Use the configured token endpoint, callback and client authentication style. Map nested claims and validate phone values.",
+        "Resolve existing users, enforce scoped signup and seat gates, grant membership, provision global workspaces and reactivate deleted accounts."
+      ],
+      "dependencies": [
+        "auth-login-connect",
+        "metadata-identity-providers",
+        "auth-login-workspace-provision"
+      ],
+      "rust_paths": [
+        "src/auth/oauth2.rs",
+        "src/auth/idp_login.rs",
+        "src/auth/email_login.rs",
+        "src/auth/principal.rs",
+        "src/auth/login_workspace.rs",
+        "src/auth/service.rs",
+        "src/store/workspace_membership.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_oauth_login.py",
+        "benchmarks/results/oauth-login-summary.json",
+        "benchmarks/results/oauth-login-cases.json",
+        "benchmarks/verify_login.py"
       ],
       "status": "implemented"
     }

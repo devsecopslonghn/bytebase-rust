@@ -167,8 +167,32 @@ impl PasswordCredentials {
     }
 }
 
-/// Email-code onboarding creates a password that is never disclosed to the user.
-pub(super) async fn random_password_hash() -> Result<String, ConnectError> {
+pub(super) fn random_string(length: usize) -> Result<String, getrandom::Error> {
+    const LETTERS: &[u8] = b"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let mut id = String::with_capacity(length);
+    while id.len() < length {
+        let mut bytes = [0u8; 16];
+        getrandom::fill(&mut bytes)?;
+        for b in bytes {
+            if let Some(&c) = LETTERS.get((b & 63) as usize) {
+                id.push(c as char);
+                if id.len() == length {
+                    break;
+                }
+            }
+        }
+    }
+    Ok(id)
+}
+
+/// Non-password onboarding creates a credential that is never disclosed.
+#[derive(Clone, Copy)]
+pub(super) enum Onboarding {
+    EmailCode,
+    Provider,
+}
+
+pub(super) async fn random_password_hash(source: Onboarding) -> Result<String, ConnectError> {
     let permit = PASSWORD_WORKERS
         .clone()
         .acquire_owned()
@@ -176,13 +200,26 @@ pub(super) async fn random_password_hash() -> Result<String, ConnectError> {
         .map_err(|e| ConnectError::internal(e.to_string()))?;
     tokio::task::spawn_blocking(move || {
         let _permit = permit;
-        let mut bytes = [0u8; 32];
-        getrandom::fill(&mut bytes).map_err(|e| {
-            ConnectError::internal(format!("failed to generate random password: {e}"))
-        })?;
+        let bytes = match source {
+            Onboarding::EmailCode => {
+                let mut bytes = vec![0u8; 32];
+                getrandom::fill(&mut bytes).map_err(|e| {
+                    ConnectError::internal(format!("failed to generate random password: {e}"))
+                })?;
+                bytes
+            }
+            Onboarding::Provider => random_string(20)
+                .map_err(|_| ConnectError::internal("failed to generate random password"))?
+                .into_bytes(),
+        };
         bcrypt::hash_with_result(bytes, 10)
             .map(|hash| hash.format_for_version(bcrypt::Version::TwoA))
-            .map_err(|e| ConnectError::internal(format!("failed to hash password: {e}")))
+            .map_err(|e| match source {
+                Onboarding::EmailCode => {
+                    ConnectError::internal(format!("failed to hash password: {e}"))
+                }
+                Onboarding::Provider => ConnectError::internal("failed to generate password hash"),
+            })
     })
     .await
     .map_err(|e| ConnectError::internal(e.to_string()))?

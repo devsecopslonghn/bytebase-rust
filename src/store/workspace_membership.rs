@@ -28,8 +28,8 @@ impl WorkspaceStore {
         Ok(Some(row.get(0)))
     }
 
-    /// Only for a self-hosted nonmember. Replacing an invitee's roles would revoke grants.
-    pub async fn join_singleton(&self, workspace: &str, email: &str) -> Result<(), Error> {
+    /// Only for a verified nonmember. Replacing an invitee's roles would revoke grants.
+    pub async fn grant_workspace_member(&self, workspace: &str, email: &str) -> Result<(), Error> {
         let workspace = workspace.to_owned();
         let member = format!("users/{email}");
         RequestDb::new(self.pool.clone(), None)

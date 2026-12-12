@@ -60,6 +60,23 @@ impl Subscription {
             ha: false,
         }
     }
+    pub(super) fn user_limit(&self) -> usize {
+        if self.seats > 0 {
+            return self.seats as usize;
+        }
+        if self.plan != "FREE" {
+            return usize::MAX;
+        }
+        PLANS["plans"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|p| p["type"] == "FREE")
+            .unwrap()["maximumSeatCount"]
+            .as_u64()
+            .unwrap() as usize
+    }
+
     pub fn feature_enabled(&self, feature: &str) -> bool {
         PLANS["plans"]
             .as_array()

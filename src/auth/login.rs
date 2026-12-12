@@ -235,57 +235,10 @@ impl AuthService {
                 )
                 .await?
         } else if !input.idp_name.is_empty() {
-            // Never use local credentials for a provider request, even with a password.
-            let name = &input.idp_name;
-            let mut parts = name.split('/');
-            let (Some(prefix), Some(id), None) = (parts.next(), parts.next(), parts.next()) else {
-                return Err(ConnectError::invalid_argument(format!(
-                    "failed to get identity provider ID: invalid request {name:?}"
-                )));
-            };
-            if prefix != "idps" || id.is_empty() {
-                return Err(ConnectError::invalid_argument(format!(
-                    "failed to get identity provider ID: invalid prefix \"idps/\" in request {name:?}"
-                )));
-            }
-            let provider =
-                crate::store::identity_provider::IdentityProviders::new(self.pool.clone())
-                    .by_id(id)
-                    .await
-                    .map_err(|e| {
-                        ConnectError::internal(format!("failed to get identity provider: {e}"))
-                    })?
-                    .ok_or_else(|| ConnectError::not_found("identity provider not found"))?;
-            let session = SessionPolicy::new(self.pool.clone(), self.license.clone());
-            let profile = LoginPolicy::new(session, self.saas)
-                .profile(&provider.workspace)
-                .await
-                .map_err(|e| {
-                    ConnectError::internal(format!("failed to get workspace setting: {e}"))
-                })?;
-            if profile.get_field_by_name("external_url").unwrap().as_str() == Some("") {
-                return Err(ConnectError::failed_precondition(
-                    "external URL isn't setup yet, see https://docs.bytebase.com/get-started/self-host/external-url",
-                ));
-            }
-            match (provider.kind.as_str(), input.idp_context.context.as_ref()) {
-                ("OAUTH2", Some(Context::Oauth2Context(_)))
-                | ("OIDC", Some(Context::OidcContext(_)))
-                | ("LDAP", _) => {
-                    return Err(ConnectError::unimplemented(
-                        "external identity provider login is unavailable",
-                    ));
-                }
-                ("OAUTH2", _) => {
-                    return Err(ConnectError::invalid_argument("missing OAuth2 context"));
-                }
-                ("OIDC", _) => return Err(ConnectError::invalid_argument("missing OIDC context")),
-                (kind, _) => {
-                    return Err(ConnectError::invalid_argument(format!(
-                        "identity provider type {kind} not supported"
-                    )));
-                }
-            }
+            (
+                self.authenticate_provider(input, &settings).await?,
+                LoginMethod::Idp,
+            )
         } else if let Some(code) = code {
             if !input.password.is_empty() {
                 return Err(ConnectError::invalid_argument(

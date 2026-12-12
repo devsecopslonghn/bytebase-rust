@@ -1,7 +1,7 @@
 use super::{
     login_policy::LoginPolicy,
     login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
-    password_credentials::{normalize_email, random_password_hash, valid_email},
+    password_credentials::{Onboarding, normalize_email, random_password_hash, valid_email},
     principal::{Principal, PrincipalKind, PrincipalResolver},
     service::AuthService,
     session_policy::SessionPolicy,
@@ -118,10 +118,20 @@ impl AuthService {
             .provision(&email, target, member, settings)
             .await
             .map_err(|e| ConnectError::internal(format!("failed to provision workspace: {e}")))?;
-        let password_hash = random_password_hash().await?;
         let name = email.split_once('@').expect("validated email").0.to_owned();
+        self.create_login_user(email, name, String::new(), Onboarding::EmailCode)
+            .await
+    }
+    pub(super) async fn create_login_user(
+        &self,
+        email: String,
+        name: String,
+        phone: String,
+        source: Onboarding,
+    ) -> Result<Principal, ConnectError> {
+        let password_hash = random_password_hash(source).await?;
         let insert = "INSERT INTO principal(email,name,password_hash,phone,profile)
-                    VALUES($1,$2,$3,'','{}') RETURNING id,created_at";
+                    VALUES($1,$2,$3,$4,'{}') RETURNING id,created_at";
         let rows = RequestDb::new(self.pool.clone(), None)
             .query(
                 insert.into(),
@@ -129,6 +139,7 @@ impl AuthService {
                     Box::new(email.clone()),
                     Box::new(name.clone()),
                     Box::new(password_hash.clone()),
+                    Box::new(phone.clone()),
                 ],
             )
             .await
@@ -141,7 +152,7 @@ impl AuthService {
             created_at: row.get(1),
             email,
             name,
-            phone: String::new(),
+            phone,
             password_hash,
             kind: PrincipalKind::EndUser,
             deleted: false,
