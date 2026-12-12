@@ -14,8 +14,10 @@ use tokio::sync::Semaphore;
 static PASSWORD_WORKERS: LazyLock<Arc<Semaphore>> = LazyLock::new(|| Arc::new(Semaphore::new(4)));
 
 pub fn normalize_email(email: &str) -> String {
+    lowercase_email(email.trim())
+}
+pub(crate) fn lowercase_email(email: &str) -> String {
     email
-        .trim()
         .chars()
         .flat_map(|c| {
             if c == '\u{130}' {

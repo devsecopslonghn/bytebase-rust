@@ -222,3 +222,13 @@ no Go runtime helper or user-identity success stub was added to the application.
   reset. It is not a general UpdateUser port. Credential success is separate from
   downstream workspace/type/deletion/license/restriction/session/audit admission;
   no public Login is served until those real dependencies are integrated.
+
+- Login workspace selection reuses conditional WorkspaceStore rather than token
+  membership admission, because source FindWorkspace evaluates binding conditions
+  and active workspaces here. Preference is validated, not trusted. Empty end-user
+  result remains empty until real invite/singleton provisioning is implemented.
+- SA ownership follows direct cross-workspace GetServiceAccountByEmail semantics,
+  simple lowercase without trimming and all source column decoding. Deactivated
+  credential rejection belongs before this helper in actual Login. Source creation-
+  timestamp tie ordering and read snapshots are not silently strengthened. One
+  measured malformed-workspace diagnostic remains a documented parser difference.

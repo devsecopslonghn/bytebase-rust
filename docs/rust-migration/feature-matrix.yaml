@@ -162,7 +162,8 @@
         "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
         "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
         "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration",
-        "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete"
+        "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete",
+        "Real Login workspace selection validates preferred/last/conditional membership or SA ownership; no-member result still requires real provisioning; public Login remains incomplete"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2724,6 +2725,43 @@
         "benchmarks/results/mfa-cases.json",
         "tests/mfa_credentials.rs",
         "docs/rust-migration/mfa-credentials.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-workspace-selection",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/store/workspace.go",
+        "backend/store/service_account.go"
+      ],
+      "source_symbols": [
+        "resolveWorkspaceForLogin",
+        "Store.FindWorkspace",
+        "Store.ListWorkspacesByEmail",
+        "Store.GetServiceAccountByEmail"
+      ],
+      "contracts": [
+        "Validate preferred then last-login member workspace, then oldest active eligible membership; group/partial-CEL/allUsers semantics retained",
+        "Service-account owning workspace ignores hints, case-normalized without trim; missing SA and unsupported WI errors; empty end-user result requires real provisioning",
+        "One malformed workspace diagnostic differs; no equal-created-time ordering, warm-cache, full Login/API/provisioning claim"
+      ],
+      "dependencies": [
+        "auth-password-credential-stage",
+        "auth-conditional-workspace-discovery",
+        "metadata"
+      ],
+      "rust_paths": [
+        "src/auth/login_workspace.rs",
+        "src/auth/password_credentials.rs",
+        "src/store/workspaces.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_login_workspace.py",
+        "benchmarks/results/login-workspace-summary.json",
+        "benchmarks/results/login-workspace-cases.json",
+        "benchmarks/results/m2-login-workspace-credential-regression.log",
+        "docs/rust-migration/login-workspace.md"
       ],
       "status": "implemented"
     }

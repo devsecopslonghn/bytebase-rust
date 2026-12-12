@@ -44,6 +44,7 @@ python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 python3 benchmarks/verify_credentials.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/credential_probe
 python3 benchmarks/verify_mfa.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/mfa_probe
+python3 benchmarks/verify_login_workspace.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/login_workspace_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/export_license_config.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_policy_probe
@@ -82,6 +83,9 @@ MFA completion now uses signed identity, real OTP/recovery checks and metadata w
 with shared lockout. Its 214 comparisons preserve measured source recovery overlap
 limits; challenge issuance and full Login integration remain pending. See
 [MFA scope and overlap evidence](docs/rust-migration/mfa-credentials.md).
+Login workspace preference/last/conditional membership selection passes 55 source
+comparisons, including real password->selection composition. Provisioning and full
+Login remain incomplete. See [selection scope](docs/rust-migration/login-workspace.md).
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

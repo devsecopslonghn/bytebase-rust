@@ -576,3 +576,44 @@ restriction/license/challenge/reset/finalization/audit dependencies, general v1 
 IDP/email-code and signup/project/frontend flows. Source recovery overlap, generic
 JWT/parser/deadline/cache edges and all engine/job/integration/metadata/packaging/
 performance work remain explicit scope. No authorization/user-input blocker exists.
+
+## M2 Login workspace-selection acceptance (before implementation)
+
+be229e5 records the completed MFA dependency and 214 comparisons. Continue the real
+resolveWorkspaceForLogin helper with existing conditional WorkspaceStore/CEL reads:
+preferred member workspace, valid last-login member workspace, then oldest active
+member workspace; self-hosted allUsers vs SaaS exclusion; group scope/conditional
+membership and fallback. Service accounts read their owning workspace directly,
+ignoring end-user hints; workload identity is unsupported for Login. Empty end-user
+result must remain empty (provisioning still required), never an invented default.
+
+Compare unchanged Go helper with actual Store against isolated full metadata,
+including preference precedence, removed/deleted/nonmember/conditional candidates,
+group collisions, SA missing/deleted/case lookup/error, real SQL failures and a real
+password->selection composition. Do not claim request.workspace parsing, provisioning,
+role authorization, tie ordering, warm caches or full Login/API/frontend parity.
+
+## M2 Login workspace selection implemented (2026-12-12)
+
+80ce5e7 remote CI 48935366698 is successful. MFA be229e5 is pushed; remote CI
+48936486104 is being observed. Source remains pinned/unmodified; no worker agents.
+
+Real source helper now selects validated preferred/last/oldest eligible workspace,
+with conditional direct/group membership and self-hosted/SaaS allUsers distinctions.
+SA reads its actual owning workspace with simple lowercase/no trim and full source
+column decoding. Missing SA/WI produce source errors. Empty end-user membership
+remains empty, requiring real provisioning; no default/session stub or public Login.
+
+55 release differential records pass original helper/actual Store on isolated schemas,
+including three real password/key->selection compositions, preference/deletion/CEL/
+group-scope cases and genuine table-read failures. 54 compare exact values; one malformed
+workspace payload compares error prefix/class with raw parser-text difference retained.
+All metadata is unchanged by selection. Password regression remains 123 cases.
+
+Fmt/clippy, thirteen app tests, 331 fork tests, 27 executable doctests and release
+bins/examples pass; two supplied illustrative upstream doctests ignored. CI includes
+selection gate/artifacts. Matrix has 103 entries. Process/schema cleanup checked.
+Next: real workspace creation/membership provisioning, request/audit workspace parsing,
+restriction/license/reset/MFA issuance and Login codecs/finalization/audit; continue
+IDP/email-code/signup/project/frontend and all remaining full-backend milestones.
+No user-input/authorization blocker; full migration remains ACTIVE.

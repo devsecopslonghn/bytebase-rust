@@ -422,3 +422,28 @@ password gate still passes 123 records; principal/protoJSON regression passes 40
 Shared-reads regression logs: m2-mfa-{credential,principal}-regression.log. Full Login
 wire/license challenge issuance, warm caches, general user/MFA APIs, broader JWT/parser/
 deadline/resource/performance parity remain unverified. No public Login was exposed.
+
+## M2 Login workspace-selection checkpoint
+
+Credential head 80ce5e7 remote CI 48935366698 completed successfully; MFA head be229e5
+remote run 48936486104 is being observed. Formatting, strict clippy, thirteen app
++ 331 fork tests, 27 executable doctests and release bins/examples pass locally; two
+supplied upstream illustrative doctests remain ignored. Logs: m2-login-workspace-
+{fmt,clippy,tests,release}.log.
+
+`python3 benchmarks/verify_login_workspace.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/login_workspace_probe`
+passes 55 records against the original resolveWorkspaceForLogin helper and actual
+Go Store on isolated full metadata schemas. Includes preferred/last/oldest precedence,
+real conditional/group/allUsers membership and fallback, SaaS distinction, direct SA
+ownership/no-trim/simple-case lookup and missing/deleted/unsupported principal cases,
+three composed real password/key->selection cases, genuine missing-table errors and
+independence between the end-user/policy and SA-table branches. Before/after metadata
+snapshots prove no selection writes; empty membership remains empty for real provisioning.
+
+54 result records compare exactly. One selected malformed workspace payload compares
+the shared error class/prefix, preserving raw differing Go protojson vs Rust serde
+messages. Ineligible malformed payload is not decoded in either backend. No workspace,
+permission or state difference is normalized. Raw cases/summary/logs are login-workspace-*;
+full scope: login-workspace.md. Password regression after extracting source simple
+lowercase still passes 123 cases (m2-login-workspace-credential-regression.log).
+No public Login, provisioning, equal-created-time ordering or full API parity claim.

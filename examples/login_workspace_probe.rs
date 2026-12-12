@@ -1,0 +1,73 @@
+use bytebase_rust::{
+    auth::{
+        login_workspace::LoginWorkspaceResolver,
+        password_credentials::PasswordCredentials,
+        principal::{Principal, PrincipalKind},
+    },
+    store::metadata_json,
+};
+use deadpool_postgres::{Manager, Pool, Runtime};
+use serde_json::{Value, json};
+use std::{
+    io::{self, BufRead},
+    time::UNIX_EPOCH,
+};
+use tokio_postgres::NoTls;
+
+async fn run(v: Value, pool: &Pool) -> Value {
+    let email = v["email"].as_str().unwrap_or("a@example.com");
+    let user = if v["op"] == "password_workspace" {
+        match PasswordCredentials::new(pool.clone())
+            .verify(email, v["password"].as_str().unwrap_or("").as_bytes())
+            .await
+        {
+            Ok(user) => user,
+            Err(error) => return json!({"code":error.code.as_str(),"error":error.message}),
+        }
+    } else {
+        let kind = match v["kind"].as_str().unwrap_or("END_USER") {
+            "END_USER" => PrincipalKind::EndUser,
+            "SERVICE_ACCOUNT" => PrincipalKind::ServiceAccount,
+            "WORKLOAD_IDENTITY" => PrincipalKind::WorkloadIdentity,
+            other => panic!("invalid fixture kind {other}"),
+        };
+        let profile = metadata_json::decode(
+            "bytebase.store.UserProfile",
+            &json!({"lastLoginWorkspace":v["last_workspace"].as_str().unwrap_or("")}).to_string(),
+        )
+        .unwrap();
+        Principal {
+            id: 0,
+            email: email.into(),
+            name: String::new(),
+            kind,
+            phone: String::new(),
+            password_hash: String::new(),
+            deleted: false,
+            profile,
+            mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}").unwrap(),
+            created_at: UNIX_EPOCH,
+        }
+    };
+    match LoginWorkspaceResolver::new(pool.clone(), v["saas"].as_bool().unwrap_or(false))
+        .resolve(&user, v["preferred"].as_str().unwrap_or(""))
+        .await
+    {
+        Ok(workspace) => json!({"workspace":workspace}),
+        Err(error) => json!({"error":error}),
+    }
+}
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let config = std::env::var("TEST_METADATA_URL")?.parse()?;
+    let pool = Pool::builder(Manager::new(config, NoTls))
+        .max_size(4)
+        .runtime(Runtime::Tokio1)
+        .build()?;
+    for line in io::stdin().lock().lines() {
+        let result = run(serde_json::from_str(&line?)?, &pool).await;
+        println!("{result}");
+    }
+    pool.close();
+    Ok(())
+}
