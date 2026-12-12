@@ -51,6 +51,7 @@ pub mod session_policy;
 mod sheets;
 mod signup;
 mod smtp;
+mod subscription;
 mod switch;
 pub mod tokens;
 mod users;

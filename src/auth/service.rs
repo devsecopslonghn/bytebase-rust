@@ -397,6 +397,10 @@ impl AuthService {
         use super::wire::bytebase::v1::{
             DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
         };
+        use super::wire::bytebase::v1::{
+            ExportVCSProviderUsersRequest, ExportVCSProviderUsersResponse, GetSubscriptionRequest,
+            Subscription, UploadLicenseRequest,
+        };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
         use super::wire::bytebase::v1::{ListInstanceRolesRequest, ListInstanceRolesResponse};
         let org_create_policy = self.clone();
@@ -427,6 +431,9 @@ impl AuthService {
         let list_access_grants = self.clone();
         let get_access_grant = self.clone();
         let search_my_access_grants = self.clone();
+        let upload_license = self.clone();
+        let get_subscription = self.clone();
+        let export_vcs_users = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1213,6 +1220,30 @@ impl AuthService {
                     async move { service.search_my_access_grants(ctx, req).await }
                 }),
             )
+            .route::<_, UploadLicenseRequest, Subscription>(
+                "bytebase.v1.SubscriptionService",
+                "UploadLicense",
+                handler_fn(move |ctx, req| {
+                    let service = upload_license.clone();
+                    async move { service.upload_license(ctx, req).await }
+                }),
+            )
+            .route::<_, GetSubscriptionRequest, Subscription>(
+                "bytebase.v1.SubscriptionService",
+                "GetSubscription",
+                handler_fn(move |ctx, req| {
+                    let service = get_subscription.clone();
+                    async move { service.get_subscription(ctx, req).await }
+                }),
+            )
+            .route::<_, ExportVCSProviderUsersRequest, ExportVCSProviderUsersResponse>(
+                "bytebase.v1.SubscriptionService",
+                "ExportVCSProviderUsers",
+                handler_fn(move |ctx, req| {
+                    let service = export_vcs_users.clone();
+                    async move { service.export_vcs_users(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1671,6 +1702,9 @@ impl AuthService {
             .route_service(super::access_grants::LIST, service.clone())
             .route_service(super::access_grants::GET, service.clone())
             .route_service(super::access_grants::SEARCH, service.clone())
+            .route_service(super::subscription::UPLOAD, service.clone())
+            .route_service(super::subscription::GET, service.clone())
+            .route_service(super::subscription::EXPORT, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

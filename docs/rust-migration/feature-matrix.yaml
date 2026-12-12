@@ -1234,7 +1234,9 @@
       "id": "api-subscription",
       "source_paths": [
         "proto/v1/v1/subscription_service.proto",
-        "backend/api/v1/subscription_service.go"
+        "backend/api/v1/subscription_service.go",
+        "frontend/src/routes/workspace/SubscriptionPage.tsx",
+        "frontend/src/stores/app/workspace.ts"
       ],
       "source_symbols": [
         "SubscriptionService",
@@ -1250,18 +1252,25 @@
         "ListPurchasePlans"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetSubscription, ExportVCSProviderUsers and self-hosted UploadLicense with workspace access, effective plans, escaped CSV and redacted audits"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/subscription.rs",
+        "src/auth/session_policy.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_subscription.py",
+        "benchmarks/connect-web-client/subscription.mjs",
+        "benchmarks/results/subscription-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-user",

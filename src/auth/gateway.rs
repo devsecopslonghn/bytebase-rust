@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/subscription",any(subscription))
+        .route("/v1/subscription/license",any(subscription))
+        .route("/v1/subscription:vcsProviderUsersExport",any(subscription))
         .route("/v1/projects/{project}/accessGrants",any(access_grants))
         .route("/v1/projects/{project}/accessGrants/{entry}",any(access_grants))
         .route("/v1/projects/{project}/accessGrants:searchMy",any(access_grants))
@@ -3394,4 +3397,40 @@ async fn access_grants(
             )
             .await,
     )
+}
+
+async fn subscription(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::{ExportVCSProviderUsersRequest, GetSubscriptionRequest};
+    let (parts, body) = request.into_parts();
+    if parts.uri.path().ends_with("/license") {
+        if parts.method != Method::PATCH {
+            return method_error(parts.method, parts.uri);
+        }
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let req = match gateway_json::typed_body("bytebase.v1.UploadLicenseRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        return gateway_response(service.upload_license(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.uri.path().ends_with(":vcsProviderUsersExport") {
+        gateway_response(
+            service
+                .export_vcs_users(ctx, ExportVCSProviderUsersRequest::default())
+                .await,
+        )
+    } else {
+        gateway_response(
+            service
+                .get_subscription(ctx, GetSubscriptionRequest::default())
+                .await,
+        )
+    }
 }

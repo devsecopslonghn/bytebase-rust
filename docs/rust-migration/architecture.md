@@ -612,3 +612,10 @@ query to the authenticated creator. It does not require project-wide list
 permission. Filtering distinguishes approval rejection, cancellation and
 expiry without rewriting the stored status. Manual activation and
 revocation require the JIT feature and project permissions.
+
+Subscription reads reuse the session policy verifier. Only a paid plan
+gets a subscription update timestamp as its millisecond etag. Self-hosted
+license writes require workspace management permission and update only
+the SYSTEM license field. The VCS export orders workspace rows by last
+activity within 90 days and escapes spreadsheet formula prefixes before
+CSV quoting. Audits omit both license input and CSV bytes.

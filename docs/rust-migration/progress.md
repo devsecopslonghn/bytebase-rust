@@ -1324,3 +1324,10 @@ and 20 Connect-Web calls. CreateAccessGrant still depends on engine
 read-only checks, issue creation and approval evaluation. Next are
 subscription reads, VCS user export and self-hosted license updates.
 The remaining backend, MCP and browser workflows are open.
+
+### M2 Subscription reads, VCS export and self-hosted license replacement
+
+After b71180c, GetSubscription, ExportVCSProviderUsers and UploadLicense
+passed 40 comparisons and 12 Connect-Web calls. SettingService reads are
+next. SaaS trials and purchases, remaining APIs, engines, jobs, MCP and
+React end-to-end validation remain open.

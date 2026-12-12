@@ -1773,3 +1773,16 @@ cases, three TEAM and eleven ENTERPRISE action cases. Connect-Web made
 (45), project_iam (12) and history (49 plus one Rust-only check) with
 44 web calls. Concurrent state changes, malformed expression diagnostics,
 MCP authorization and browser workflows remain unverified.
+
+### M2 Subscription reads, export and license replacement
+
+verify_subscription.py passed 40 Go/Rust cases across FREE and synthetic
+TEAM and ENTERPRISE fixtures. Connect-Web made 12 calls on the FREE pair.
+The suite checks permission denials, etags, CSV quoting, formula escaping,
+workspace isolation, unknown providers, audit omissions and preservation
+of other SYSTEM fields. Paid fixtures use isolated test binaries. Malformed
+JWT diagnostics beyond segment counts, SaaS billing and browser workflows
+remain open. The m2-subscription logs cover descriptors, formatting,
+strict Clippy, 391 tests passed with five ignored and the optimized build.
+Release regressions passed access_grants (67) and workspace_rotate (20)
+with 24 additional Connect-Web calls.

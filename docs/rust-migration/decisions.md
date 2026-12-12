@@ -984,3 +984,9 @@ an expired active grant still reports ACTIVE and its original expiry.
 Manual activation preserves the stored TTL. Revoke tests the stored ACTIVE
 status in the update itself. A missing grant produces the upstream wrapped
 internal error on activation and NotFound on revocation.
+
+Test license changes with short-lived synthetic credentials and isolated
+test binaries. Verify the stored license inside the test only. Evidence
+records public subscription fields and sanitized audit data. Use Go's
+empty license behavior to return the workspace to FREE. Deliberately
+keep unrelated SYSTEM fields intact on write.
