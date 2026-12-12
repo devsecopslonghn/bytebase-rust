@@ -1122,3 +1122,12 @@ Reject writes that would require keytab retention, external secret or
 other unsupported credential handling. Use disposable signing keys and
 the test server when exercising paid plans. No signing material is
 included in the recorded cases.
+
+### PostgreSQL preview scope
+
+The pinned Omni driver prefers TLS even when TLS is optional. The first
+driver slice limits plaintext password connections to literal loopback
+IPs. Remote addresses, tunnels and TLS configurations return Unimplemented
+until supported. Driver errors use a category and a generic description
+to keep connection parameters out of client messages and audit entries.
+The full Go connection diagnostic text is outside this comparison.

@@ -3818,6 +3818,20 @@ async fn instance_resource(
             .map(|p| format!("{p}/instances/{id}"))
             .unwrap_or_else(|| format!("instances/{id}"));
         if parts.method == Method::POST
+            && let Some(name) = name.strip_suffix(":databases")
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::ListInstanceDatabaseRequest =
+                match gateway_json::typed_body("bytebase.v1.ListInstanceDatabaseRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = name.to_owned();
+            return gateway_response(service.list_instance_database(ctx, req).await);
+        }
+        if parts.method == Method::POST
             && let Some(name) = name.strip_suffix(":addDataSource")
         {
             let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {

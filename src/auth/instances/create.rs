@@ -93,6 +93,20 @@ impl Creation<'_> {
         if let Err(e) = vendor(&data) {
             return Ok(Err(e));
         }
+        if self.validate_only && data["engine"] == "POSTGRES" {
+            let name = if let Some(p) = self.owner {
+                format!("projects/{p}/instances/{id}")
+            } else {
+                format!("instances/{id}")
+            };
+            return Ok(super::render(
+                &name,
+                &data,
+                env,
+                false,
+                plan.unified_instances(),
+            ));
+        }
         if self.validate_only || !matches!(data["engine"].as_str(), Some("POSTGRES" | "MYSQL")) {
             return Ok(Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",
@@ -162,6 +176,7 @@ impl AuthService {
                 format!("workspaces/{ws}")
             },
         };
+        let validate_only = req.validate_only;
         let result = async {
             if req.instance.as_option().is_none() {
                 return Err(ConnectError::invalid_argument("instance must be set"));
@@ -176,7 +191,8 @@ impl AuthService {
                 .effective(&ws, now_seconds())
                 .await;
             let secret = self.secret.clone();
-            RequestDb::new(self.pool.clone(), ctx.deadline())
+            let preview = req.validate_only.then(|| json!(req.instance));
+            let instance = RequestDb::new(self.pool.clone(), ctx.deadline())
                 .run(move |client| {
                     Box::pin(async move {
                         let tx = client.transaction().await?;
@@ -196,11 +212,21 @@ impl AuthService {
                     })
                 })
                 .await
-                .map_err(internal)?
+                .map_err(internal)??;
+            // Release metadata locks and the connection before contacting the target.
+            if let Some(input) = preview {
+                for source in input["dataSources"].as_array().into_iter().flatten() {
+                    let stored = sources::store_source(source, &self.secret)?;
+                    super::preview::inspect(&stored, &self.secret, true).await?;
+                }
+            }
+            Ok(instance)
         }
         .await;
         let data = result.as_ref().map(|i| json!(i)).map_err(Clone::clone);
-        audit.write(self, &ctx, &user, claims, &data).await;
+        if !validate_only || result.is_err() {
+            audit.write(self, &ctx, &user, claims, &data).await;
+        }
         result.map(Response::new)
     }
 }

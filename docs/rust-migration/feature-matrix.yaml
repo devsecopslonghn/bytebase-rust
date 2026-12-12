@@ -624,8 +624,9 @@
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
         "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks.",
         "UpdateInstance and BatchUpdateInstances with masked metadata changes, basic password data sources, batch preflight, partial commits and audit redaction.",
-        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Live connection validation and background sync remain pending.",
-        "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources."
+        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Remote validation and background sync remain pending.",
+        "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources.",
+        "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Remote connections and TLS are pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -645,7 +646,8 @@
         "src/auth/instances/sources.rs",
         "src/auth/project_create.rs",
         "src/auth/instances/create.rs",
-        "src/auth/instances/data_source.rs"
+        "src/auth/instances/data_source.rs",
+        "src/auth/instances/preview.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_read.py",
@@ -662,7 +664,10 @@
         "benchmarks/results/instance-create-cases.json",
         "benchmarks/verify_instance_sources.py",
         "benchmarks/connect-web-client/instance-sources.mjs",
-        "benchmarks/results/instance-sources-cases.json"
+        "benchmarks/results/instance-sources-cases.json",
+        "benchmarks/verify_pg_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/pg-preview-cases.json"
       ],
       "status": "implementing"
     },
@@ -2388,23 +2393,34 @@
       "source_paths": [
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/drivers/execute.go",
-        "backend/plugin/parser/engines.go"
+        "backend/plugin/parser/engines.go",
+        "backend/component/dbfactory/dbfactory.go",
+        "backend/runner/schemasync/syncer.go",
+        "backend/api/v1/instance_service.go"
       ],
       "source_symbols": [
-        "storepb.Engine_POSTGRES"
+        "storepb.Engine_POSTGRES",
+        "GetInstanceMeta",
+        "ListInstanceDatabase",
+        "checkAndLogInstanceConnection"
       ],
       "contracts": [
-        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+        "PostgreSQL loopback password connection tests and ordered database previews. TLS, remote hosts, execution, schema introspection, diff and review remain open."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
         "target database"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instances/preview.rs",
+        "src/auth/instances/create.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_pg_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/pg-preview-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "engine-redis",

@@ -158,6 +158,8 @@ func main() {
             message(&v1.AddDataSourceRequest{}),
             message(&v1.RemoveDataSourceRequest{}),
             message(&v1.UpdateDataSourceRequest{}),
+            message(&v1.ListInstanceDatabaseRequest{}),
+            message(&v1.ListInstanceDatabaseResponse{}),
             message(&v1.GetInstanceRequest{}),
             message(&v1.Instance{}),
             message(&v1.ListInstancesRequest{}),

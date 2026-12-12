@@ -105,3 +105,7 @@ hash is recorded in m2-instance-update-descriptors.log.
 AddDataSourceRequest, RemoveDataSourceRequest and UpdateDataSourceRequest
 reuse the existing Instance and DataSource transport definitions. The pinned
 descriptor hash is recorded in m2-instance-sources-descriptors.log.
+
+ListInstanceDatabaseRequest and ListInstanceDatabaseResponse are included
+in the pinned InstanceService transport export. The descriptor digest
+is in m2-pg-preview-descriptors.log.

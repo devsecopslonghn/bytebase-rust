@@ -744,3 +744,15 @@ and cleared on an explicit empty update. A direct data source request
 passes through the same audit redactor as a nested batch request.
 Read-only additions and edits check the plan and effective activation.
 Removing a read-only source remains possible on the Free plan.
+
+### PostgreSQL database preview
+
+An inline candidate requires bb.instances.create for the destination.
+A stored instance requires bb.instances.get after owner resolution.
+ListInstanceDatabase reads the PostgreSQL catalog with a fixed, ordered
+query. It omits templates and managed service databases in accordance
+with the pinned Omni pg/analysis/system_objects.go and pg/driver/sync.go.
+The list is transient. The handler never populates metadata tables.
+CreateInstance validation releases the workspace transaction before
+connecting to the target. A request-scoped future drives the connection
+so cancellation also drops the socket.

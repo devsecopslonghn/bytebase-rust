@@ -1970,3 +1970,15 @@ against the main checkout. A stale generated transport initially failed
 compilation. Regenerating from the current descriptor fixed the build.
 The m2-instance-sources logs cover descriptor reproduction, formatting,
 strict Clippy, 395 passing tests, five ignored tests and the release build.
+
+### PostgreSQL preview and connection checks
+
+verify_pg_preview.py compared Go 746a8d4 and the Rust release using a
+separate loopback PostgreSQL server with SCRAM authentication. All 21
+paired cases, eight Connect-Web calls and two Rust transport guards
+passed. Cases include ordered catalog filtering, project IAM, stored and
+inline sources, and validation without writes or successful audit rows.
+The m2-pg-preview logs cover descriptor generation, formatting, strict
+Clippy, 397 passing tests, five ignored and the release build. Creation,
+updates, reads and data source regressions passed 210 cases and 36 web
+calls including the two documented instance filter differences.

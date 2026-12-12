@@ -191,7 +191,8 @@ impl Change {
         if adding {
             permit_reader(plan, metadata["activation"] == true, instance)?
         }
-        if self.validate_only || !matches!(metadata["engine"].as_str(), Some("POSTGRES" | "MYSQL"))
+        if (self.validate_only && metadata["engine"] != "POSTGRES")
+            || !matches!(metadata["engine"].as_str(), Some("POSTGRES" | "MYSQL"))
         {
             return Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",
@@ -233,6 +234,7 @@ impl AuthService {
                 .map(|p| format!("projects/{p}"))
                 .unwrap_or_else(|| format!("workspaces/{ws}")),
         };
+        let validate_only = change.validate_only;
         let result = async {
             change.validate()?;
             let target = target.ok_or_else(|| {
@@ -243,38 +245,64 @@ impl AuthService {
                 .effective(&ws, now_seconds())
                 .await;
             let secret = self.secret.clone();
-            db.run(move |client| {
-                Box::pin(async move {
-                    let tx = client.transaction().await?;
-                    let Some(row) = target.lock(&tx, &ws).await? else {
-                        return Ok(Err(ConnectError::not_found(format!(
-                            "instance {:?} not found",
-                            change.name
-                        ))));
-                    };
-                    if let Err(e) = target.check_live(&row, &change.name) {
-                        return Ok(Err(e));
-                    }
-                    let mut metadata: Value = serde_json::from_str(row.get(4))
-                        .map_err(|e| crate::store::request::Error::Other(e.to_string()))?;
-                    if let Err(e) = change.apply(&mut metadata, &plan, &target.id, &secret) {
-                        return Ok(Err(e));
-                    }
-                    let result = target
-                        .persist(&tx, &ws, row.get(3), &metadata, &plan)
-                        .await?;
-                    if result.is_ok() {
-                        tx.commit().await?
-                    }
-                    Ok(result)
+            let (instance, preview) = db
+                .run(move |client| {
+                    Box::pin(async move {
+                        let tx = client.transaction().await?;
+                        let Some(row) = target.lock(&tx, &ws).await? else {
+                            return Ok(Err(ConnectError::not_found(format!(
+                                "instance {:?} not found",
+                                change.name
+                            ))));
+                        };
+                        if let Err(e) = target.check_live(&row, &change.name) {
+                            return Ok(Err(e));
+                        }
+                        let mut metadata: Value = serde_json::from_str(row.get(4))
+                            .map_err(|e| crate::store::request::Error::Other(e.to_string()))?;
+                        if let Err(e) = change.apply(&mut metadata, &plan, &target.id, &secret) {
+                            return Ok(Err(e));
+                        }
+                        if validate_only {
+                            let id = change.source.as_ref().and_then(|source| source.get("id"));
+                            let Some(source) = metadata["dataSources"]
+                                .as_array()
+                                .into_iter()
+                                .flatten()
+                                .find(|v| v.get("id") == id)
+                            else {
+                                return Ok(Err(ConnectError::not_found("data source not found")));
+                            };
+                            let output = super::render(
+                                &change.name,
+                                &metadata,
+                                row.get(3),
+                                false,
+                                plan.unified_instances(),
+                            );
+                            return Ok(output.map(|instance| (instance, Some(source.clone()))));
+                        }
+                        let result = target
+                            .persist(&tx, &ws, row.get(3), &metadata, &plan)
+                            .await?;
+                        if result.is_ok() {
+                            tx.commit().await?
+                        }
+                        Ok(result.map(|instance| (instance, None)))
+                    })
                 })
-            })
-            .await
-            .map_err(internal)?
+                .await
+                .map_err(internal)??;
+            if let Some(source) = preview {
+                super::preview::inspect(&source, &self.secret, true).await?;
+            }
+            Ok(instance)
         }
         .await;
         let data = result.as_ref().map(|i| json!(i)).map_err(Clone::clone);
-        audit.write(self, &ctx, &user, claims, &data).await;
+        if !validate_only || result.is_err() {
+            audit.write(self, &ctx, &user, claims, &data).await;
+        }
         result.map(Response::new)
     }
     pub(in crate::auth) async fn add_data_source(

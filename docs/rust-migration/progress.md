@@ -1428,3 +1428,10 @@ AddDataSource, RemoveDataSource and UpdateDataSource passed 50 cases
 and 12 web calls. Run 49022786978 was cancelled after f4bd8bb and
 49024840403 reached revision verification. Next record PostgreSQL
 preview and validateOnly checks, then verified TLS.
+
+### PostgreSQL preview
+
+ListInstanceDatabase and PostgreSQL validation on literal loopback
+addresses passed 21 cases and eight web calls. Go skips successful
+validateOnly audit entries and retains failures. The preview driver
+does not synchronize schemas. Next record the verified TLS checks.

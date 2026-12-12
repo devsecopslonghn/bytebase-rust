@@ -1,3 +1,5 @@
+mod preview;
+pub(super) const PREVIEW: &str = "/bytebase.v1.InstanceService/ListInstanceDatabase";
 mod data_source;
 pub(super) const ADD_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/AddDataSource";
 pub(super) const REMOVE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/RemoveDataSource";
@@ -47,21 +49,7 @@ fn convert(row: &tokio_postgres::Row, unified: bool) -> Result<Instance, Connect
     };
     let raw: &str = row.get(4);
     let data = json!(metadata_json::decode("bytebase.store.Instance", raw).map_err(internal)?);
-    let mut out = instance_resource(&name, &data, row.get(3), unified);
-    out["state"] = json!(if row.get(2) { "DELETED" } else { "ACTIVE" });
-    for field in [
-        "externalLink",
-        "syncInterval",
-        "syncDatabases",
-        "lastSyncTime",
-        "labels",
-        "vendor",
-    ] {
-        if let Some(value) = data.get(field) {
-            out[field] = value.clone();
-        }
-    }
-    let mut result: Instance = serde_json::from_value(out).map_err(internal)?;
+    let mut result = render(&name, &data, row.get(3), row.get(2), unified)?;
     if let Some(roles) = data.get("roles") {
         let stored: Vec<instance_roles::StoredRole> =
             serde_json::from_value(roles.clone()).map_err(internal)?;
@@ -251,4 +239,28 @@ async fn check_quota(
         ))));
     }
     Ok(None)
+}
+
+fn render(
+    name: &str,
+    data: &serde_json::Value,
+    env: Option<&str>,
+    deleted: bool,
+    unified: bool,
+) -> Result<Instance, ConnectError> {
+    let mut out = instance_resource(name, data, env, unified);
+    out["state"] = json!(if deleted { "DELETED" } else { "ACTIVE" });
+    for field in [
+        "externalLink",
+        "syncInterval",
+        "syncDatabases",
+        "lastSyncTime",
+        "labels",
+        "vendor",
+    ] {
+        if let Some(value) = data.get(field) {
+            out[field] = value.clone();
+        }
+    }
+    serde_json::from_value(out).map_err(internal)
 }
