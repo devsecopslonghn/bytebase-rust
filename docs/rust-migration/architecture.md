@@ -277,3 +277,9 @@ permission manifest for input validation. PostgreSQL supplies custom roles.
 Each read scopes custom roles to the authenticated workspace. The metadata
 primary key for role IDs still spans workspaces. Changes affect the next
 permission check because custom grants are read from PostgreSQL.
+
+GetCurrentUser uses the authenticated principal. GetUser and BatchGetUsers
+validate end-user addresses before a set-based principal lookup. A single
+workspace group query supplies the requested users. The response follows
+the original request order and preserves repeated names. The shared Login
+projection omits the last-workspace hint and emits only the MFA enabled flag.

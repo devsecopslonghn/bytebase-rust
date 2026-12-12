@@ -1040,7 +1040,10 @@
       "id": "api-user",
       "source_paths": [
         "proto/v1/v1/user_service.proto",
-        "backend/api/v1/user_service.go"
+        "backend/api/v1/user_service.go",
+        "backend/store/principal.go",
+        "backend/common/resource_name.go",
+        "frontend/src/stores/app/user.ts"
       ],
       "source_symbols": [
         "UserService",
@@ -1062,18 +1065,28 @@
         "ConfirmRecoveryCodes"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetCurrentUser returns the authenticated caller and hides invalid credential details. GetUser and BatchGetUsers require bb.users.get and validate end user addresses.",
+        "SaaS direct reads use explicit users or allUsers in workspace IAM. Batch preserves order and duplicates and fails at the first missing user.",
+        "List, account mutations and MFA management remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/users.rs",
+        "src/auth/login_session.rs",
+        "src/auth/principal.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_user_read.py",
+        "benchmarks/connect-web-client/user-read.mjs",
+        "benchmarks/results/user-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-workload-identity",

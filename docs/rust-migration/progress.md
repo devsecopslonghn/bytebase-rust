@@ -1046,3 +1046,11 @@ the retained role store. All 90 comparisons and 16 browser calls passed.
 Next, cover current user, direct lookup and ordered batch user reads,
 then user listing and account management. External providers, migration,
 engine and job support and end-to-end browser validation remain open.
+
+### User lookup
+
+RoleService reached c1472db and passed CI run 48961660653. GetCurrentUser,
+GetUser and BatchGetUsers cover three of sixteen UserService methods.
+Release comparisons passed 72 read cases, 24 Connect-Web calls and the
+Login and SwitchWorkspace regressions. Continue ListUsers pagination,
+CEL filters, project access checks and workspace membership visibility.

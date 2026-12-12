@@ -655,3 +655,11 @@ three-field mask. Check both update and create permissions before entering
 that handler. Create and update enforce the plan feature. Delete checks
 references even after a downgrade. Keep the Go spelling of built-in role
 errors for clients that display server messages.
+
+### Match user lookup visibility separately from login admission
+
+The pinned SaaS principal query matches direct users and allUsers without
+evaluating binding conditions or expanding groups. A group-only member can
+therefore be absent from a direct lookup. Self-hosted lookup includes
+principals that have yet to receive a workspace binding. Keep this distinction
+in the read query and retain caller authorization on both deployments.

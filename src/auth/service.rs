@@ -249,7 +249,37 @@ impl AuthService {
         let create_role = self.clone();
         let update_role = self.clone();
         let delete_role = self.clone();
+        use super::wire::bytebase::v1::{
+            BatchGetUsersRequest, BatchGetUsersResponse, GetUserRequest, User,
+        };
+        let get_user = self.clone();
+        let current_user = self.clone();
+        let batch_users = self.clone();
         let connect = Router::new()
+            .route::<_, GetUserRequest, User>(
+                "bytebase.v1.UserService",
+                "GetUser",
+                handler_fn(move |ctx, req| {
+                    let service = get_user.clone();
+                    async move { service.get_user(ctx, req).await }
+                }),
+            )
+            .route::<_, Empty, User>(
+                "bytebase.v1.UserService",
+                "GetCurrentUser",
+                handler_fn(move |ctx, req| {
+                    let service = current_user.clone();
+                    async move { service.current_user(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchGetUsersRequest, BatchGetUsersResponse>(
+                "bytebase.v1.UserService",
+                "BatchGetUsers",
+                handler_fn(move |ctx, req| {
+                    let service = batch_users.clone();
+                    async move { service.batch_users(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -607,6 +637,9 @@ impl AuthService {
             .route_service(super::projects::webhook::REMOVE, service.clone())
             .route_service(super::projects::webhook::TEST, service.clone())
             .route_service(super::roles::LIST, service.clone())
+            .route_service(super::users::GET, service.clone())
+            .route_service(super::users::CURRENT, service.clone())
+            .route_service(super::users::BATCH, service.clone())
             .route_service(super::roles::GET, service.clone())
             .route_service(super::roles::CREATE, service.clone())
             .route_service(super::roles::UPDATE, service.clone())

@@ -1275,3 +1275,17 @@ The regressions passed 19 project creation cases, 11 restoration cases
 and 68 workspace comparisons. The permission and descriptor exports,
 formatting, locked Clippy with warnings denied, 388 tests (five ignored)
 and the release build passed. See benchmarks/results/m2-role-*.log.
+
+### Current, single and batch user reads
+
+The release servers passed 72 paired cases and 24 Connect-Web calls across
+SaaS and self-hosted deployments. The fixtures check ordered duplicate names,
+first missing name, group visibility, inactive users and the distinction
+between active and pending MFA. The public responses excluded the credential
+fixtures and last-workspace hint. See benchmarks/results/user-read-cases.json.
+
+The shared Login projection passed 79 Connect and 31 REST Login cases,
+100 SwitchWorkspace cases and 88 additional browser calls. Formatting,
+locked Clippy with warnings denied, 388 tests (five ignored), descriptor
+regeneration and the release build passed. See benchmarks/results/m2-user-read-*.log.
+GitHub Actions run 48961660653 passed on c1472db.

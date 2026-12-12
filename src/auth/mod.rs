@@ -34,6 +34,7 @@ mod signup;
 mod smtp;
 mod switch;
 pub mod tokens;
+mod users;
 mod validation;
 pub mod wif;
 pub mod wif_keys;

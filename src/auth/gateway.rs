@@ -20,6 +20,8 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/users/{email}", any(get_user))
+        .route("/v1/users:batchGet", any(batch_users))
         .route("/v1/roles", any(roles))
         .route("/v1/roles/{id}", any(role))
         .route("/v1/auth:switchWorkspace", any(session))
@@ -956,4 +958,49 @@ async fn role(
         }
         _ => method_error(parts.method, parts.uri),
     }
+}
+
+async fn get_user(
+    State(service): State<AuthService>,
+    Path(email): Path<String>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    let ctx = RequestContext::new(headers);
+    if email == "me" {
+        return gateway_response(service.current_user(ctx, Empty::default()).await);
+    }
+    let req = super::wire::bytebase::v1::GetUserRequest {
+        name: format!("users/{email}"),
+        ..Default::default()
+    };
+    gateway_response(service.get_user(ctx, req).await)
+}
+
+async fn batch_users(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    let query = uri.query().unwrap_or_default();
+    if let Err(error) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(error));
+    }
+    let names = form_urlencoded::parse(query.as_bytes())
+        .filter(|(key, _)| key == "names")
+        .map(|(_, value)| value.into_owned())
+        .collect();
+    let req = super::wire::bytebase::v1::BatchGetUsersRequest {
+        names,
+        ..Default::default()
+    };
+    gateway_response(service.batch_users(RequestContext::new(headers), req).await)
 }

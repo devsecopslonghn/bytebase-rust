@@ -7,6 +7,7 @@ use crate::store::{metadata_json, request::RequestDb};
 use connectrpc::ConnectError;
 use serde::Serialize;
 use serde_json::{Value, json};
+use std::collections::{HashMap, HashSet};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 pub struct FinalizeLogin<'a> {
@@ -100,8 +101,25 @@ impl SessionPolicy {
         context_workspace: &str,
         selected: &str,
     ) -> Result<Value, String> {
-        let name = format!("users/{}", user.email);
-        let mut groups = Vec::new();
+        let groups = self
+            .user_groups(context_workspace, &HashSet::from([user.email.as_str()]))
+            .await?;
+        Self::public_user(
+            user,
+            selected,
+            groups
+                .get(&user.email)
+                .map(Vec::as_slice)
+                .unwrap_or_default(),
+        )
+    }
+
+    pub(super) async fn user_groups(
+        &self,
+        context_workspace: &str,
+        emails: &HashSet<&str>,
+    ) -> Result<HashMap<String, Vec<String>>, String> {
+        let mut groups = HashMap::<String, Vec<String>>::new();
         let rows=RequestDb::new(self.pool.clone(),self.deadline).query(
             "SELECT id,email,payload::text FROM user_group WHERE workspace=$1 ORDER BY email ASC,id ASC".into(),
             vec![Box::new(context_workspace.to_owned())]).await.map_err(|e|e.to_string())?;
@@ -109,17 +127,34 @@ impl SessionPolicy {
             let payload = metadata_json::decode("bytebase.store.GroupPayload", row.get(2))
                 .map_err(|e| e.to_string())?;
             let payload = serde_json::to_value(payload).map_err(|e| e.to_string())?;
-            if payload["members"]
-                .as_array()
-                .is_some_and(|members| members.iter().any(|m| m["member"] == name))
-            {
-                let id = row
-                    .get::<_, Option<&str>>(1)
-                    .filter(|s| !s.is_empty())
-                    .unwrap_or_else(|| row.get(0));
-                groups.push(format!("groups/{id}"));
+            let id = row
+                .get::<_, Option<&str>>(1)
+                .filter(|s| !s.is_empty())
+                .unwrap_or_else(|| row.get(0));
+            let mut seen = HashSet::new();
+            for member in payload["members"].as_array().into_iter().flatten() {
+                if let Some(email) = member["member"]
+                    .as_str()
+                    .and_then(|m| m.strip_prefix("users/"))
+                    && emails.contains(email)
+                    && seen.insert(email)
+                {
+                    groups
+                        .entry(email.to_owned())
+                        .or_default()
+                        .push(format!("groups/{id}"));
+                }
             }
         }
+        Ok(groups)
+    }
+
+    pub(super) fn public_user(
+        user: &Principal,
+        selected: &str,
+        groups: &[String],
+    ) -> Result<Value, String> {
+        let name = format!("users/{}", user.email);
         let mut profile = serde_json::to_value(&user.profile).map_err(|e| e.to_string())?;
         profile
             .as_object_mut()
