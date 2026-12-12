@@ -1092,3 +1092,10 @@ CI passed on 7060bad in run 48966384715. UpdateUser reached 50c3b2d.
 UpdateEmail brings UserService to nine of sixteen methods. The paired
 release suite passed 19 cases and eight Connect-Web calls. Continue
 RequestReauthCode, ChangePassword and MFA enrollment and recovery.
+
+### Reauthentication mail
+
+UpdateEmail reached 3fe00eb. RequestReauthCode brings UserService to ten
+of sixteen methods. Local SMTP tests passed 18 cases and four Connect-Web
+calls with the existing upstream error text difference. Continue ChangePassword
+and the remaining five MFA and recovery methods.

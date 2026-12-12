@@ -319,3 +319,12 @@ fn audit_user(user: &User) -> serde_json::Value {
     }
     data
 }
+
+pub(super) fn require_self(caller: &Principal, name: &str) -> Result<(), ConnectError> {
+    if caller.email != email(name)? {
+        return Err(ConnectError::permission_denied(
+            "name must be the caller's own account",
+        ));
+    }
+    Ok(())
+}

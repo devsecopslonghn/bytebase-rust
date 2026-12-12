@@ -318,3 +318,9 @@ users/ resource names. It orders task locks by project and ID before
 rewriting skipper and deleted-revision references. It preserves array
 order and rewrites the actor on existing audit records. The new audit
 entry uses the request's original resource name.
+
+RequestReauthCode authenticates the caller, checks the target email and
+requires SaaS with no live OTP secret. The verification sender uses the
+REAUTH purpose with its own atomic resend cooldown and the same SMTP
+and digest storage as login and reset. The deployment login send budget
+does not apply to this authenticated self-only route.

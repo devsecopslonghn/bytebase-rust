@@ -1357,3 +1357,14 @@ and audit actors. A REST rename restored the address after testing literal
 percent and underscore characters. See benchmarks/results/user-email-cases.json.
 Formatting, Clippy, descriptor regeneration, 389 tests with five ignored
 and the retried release build passed. See benchmarks/results/m2-user-email-*.log.
+
+### RequestReauthCode
+
+Release tests passed 18 paired cases and four Connect-Web calls using
+local SMTP and disposable PostgreSQL. Four concurrent requests delivered
+one message per server. The suite verified the digest, ten-minute lifetime,
+cooldown, eligibility, failure cleanup and audit contents. Rust omits the
+server's SMTP 554 text. See benchmarks/results/reauth-{cases,summary}.json.
+The earlier mail and email-change regressions passed 66 and 19 cases.
+Formatting, Clippy, descriptor regeneration, release builds and 389 tests
+with five ignored passed. See benchmarks/results/m2-reauth-*.log.

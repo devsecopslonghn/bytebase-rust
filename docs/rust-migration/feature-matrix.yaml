@@ -1072,7 +1072,8 @@
         "DeleteUser and UndeleteUser require self-hosted mode and separate permissions. Check remaining admins on delete and seat capacity on restoration of IAM members.",
         "CreateUser requires bb.users.create and self-hosted mode. Enforce email, phone, password and automatic membership limits.",
         "UpdateUser accepts field masks, self-service profile changes and self-hosted administrative reset. Missing accounts require create permission.",
-        "UpdateEmail requires bb.users.updateEmail and self-hosted mode. Rewrite principal and metadata references atomically, including audit actors and task history. Self-service credential methods remain open."
+        "UpdateEmail requires bb.users.updateEmail and self-hosted mode. Rewrite principal and metadata references atomically, including audit actors and task history.",
+        "RequestReauthCode is self-only and SaaS-only. Reject active MFA and keep REAUTH codes separate from sign-in and reset purposes. ChangePassword and MFA management remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1087,6 +1088,7 @@
         "src/auth/users/create.rs",
         "src/auth/users/update.rs",
         "src/auth/users/change_email.rs",
+        "src/auth/send_code.rs",
         "src/store/email_references.rs",
         "src/auth/login_session.rs",
         "src/auth/principal.rs",
@@ -1111,7 +1113,11 @@
         "benchmarks/results/user-update-cases.json",
         "benchmarks/verify_user_email.py",
         "benchmarks/connect-web-client/user-email.mjs",
-        "benchmarks/results/user-email-cases.json"
+        "benchmarks/results/user-email-cases.json",
+        "benchmarks/verify_reauth.py",
+        "benchmarks/connect-web-client/reauth.mjs",
+        "benchmarks/results/reauth-cases.json",
+        "benchmarks/results/reauth-summary.json"
       ],
       "status": "implementing"
     },

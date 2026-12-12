@@ -274,6 +274,26 @@ pub(super) fn update_email(
     })
 }
 
+pub(super) fn reauth(
+    input: &super::wire::bytebase::v1::RequestReauthCodeRequest,
+) -> Result<(), ConnectError> {
+    static LIMITS: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.RequestReauthCodeRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        out
+    });
+    validate(&LIMITS, |path| match path {
+        "name" => Some(&input.name),
+        _ => None,
+    })
+}
+
 pub(super) fn signup(input: &SignupRequest) -> Result<(), ConnectError> {
     static SIGNUP: LazyLock<Vec<Limit>> = LazyLock::new(|| {
         let mut out = Vec::new();

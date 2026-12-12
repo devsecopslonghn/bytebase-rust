@@ -113,9 +113,33 @@ impl AuthService {
                 ));
             }
         }
+        let (key, subject, label) = match purpose {
+            Purpose::Reset => (
+                "PASSWORD_RESET",
+                "[Bytebase] Reset your password",
+                "password reset",
+            ),
+            Purpose::Login => ("LOGIN", "[Bytebase] Your sign-in code", "sign-in"),
+        };
+        self.send_verification(workspace, email, key, subject, label)
+            .await
+    }
+
+    async fn send_verification(
+        &self,
+        workspace: &str,
+        email: &str,
+        key: &str,
+        subject: &str,
+        label: &str,
+    ) -> Result<(), ConnectError> {
+        let session = SessionPolicy::new(self.pool.clone(), self.license.clone());
         let setting = if workspace.is_empty() {
-            metadata_json::decode("bytebase.store.EmailSetting", &env)
-                .map_err(|_| ConnectError::internal("failed to parse EMAIL_CONFIG"))?
+            metadata_json::decode(
+                "bytebase.store.EmailSetting",
+                &ProvisionSettings::from_env().email_config,
+            )
+            .map_err(|_| ConnectError::internal("failed to parse EMAIL_CONFIG"))?
         } else {
             session
                 .optional_setting(workspace, "EMAIL", "bytebase.store.EmailSetting")
@@ -127,7 +151,7 @@ impl AuthService {
                     ))
                 })?
         };
-        if purpose == Purpose::Login
+        if key == "LOGIN"
             && !LoginAttempts::new(self.pool.clone(), None)
                 .claim(
                     "signin-code",
@@ -142,14 +166,6 @@ impl AuthService {
                 "too many sign-in codes requested, please try again later",
             ));
         }
-        let (key, subject, label) = match purpose {
-            Purpose::Reset => (
-                "PASSWORD_RESET",
-                "[Bytebase] Reset your password",
-                "password reset",
-            ),
-            Purpose::Login => ("LOGIN", "[Bytebase] Your sign-in code", "sign-in"),
-        };
         let mut random = [0; 6];
         getrandom::fill(&mut random)
             .map_err(|_| ConnectError::internal("failed to generate code"))?;
@@ -188,6 +204,69 @@ impl AuthService {
             return Err(ConnectError::internal(format!(
                 "failed to send email: {error}"
             )));
+        }
+        Ok(())
+    }
+}
+
+pub(super) const REAUTH: &str = "/bytebase.v1.UserService/RequestReauthCode";
+impl AuthService {
+    pub(super) async fn request_reauth(
+        &self,
+        ctx: RequestContext,
+        req: super::wire::bytebase::v1::RequestReauthCodeRequest,
+    ) -> ServiceResult<Empty> {
+        super::validation::reauth(&req)?;
+        let started = Instant::now();
+        let token =
+            super::headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (caller, claims) = self.authenticate_access(&token).await?;
+        let ws = &claims.workspace_id;
+        let outcome = async {
+            super::users::require_self(&caller, &req.name)?;
+            self.check_email_code_eligible(&caller)?;
+            self.send_verification(
+                ws,
+                &caller.email,
+                "REAUTH",
+                "[Bytebase] Confirm your identity",
+                "verification",
+            )
+            .await?;
+            Ok(Empty::default())
+        }
+        .await;
+        super::project_create::ProjectAudit {
+            started,
+            method: REAUTH,
+            parent: format!("workspaces/{ws}"),
+            resource: req.name.clone(),
+            request: serde_json::json!(req),
+        }
+        .write(self, &ctx, &caller, claims, &outcome)
+        .await;
+        outcome.map(Response::new)
+    }
+    pub(super) fn check_email_code_eligible(
+        &self,
+        user: &super::principal::Principal,
+    ) -> Result<(), ConnectError> {
+        if !self.saas {
+            return Err(ConnectError::failed_precondition(
+                "email verification codes are only available on Bytebase Cloud",
+            ));
+        }
+        if !user
+            .mfa
+            .get_field_by_name("otp_secret")
+            .unwrap()
+            .as_str()
+            .unwrap_or_default()
+            .is_empty()
+        {
+            return Err(ConnectError::invalid_argument(
+                "this account has MFA enabled; prove it with an OTP or recovery code",
+            ));
         }
         Ok(())
     }

@@ -708,3 +708,11 @@ contain SQL pattern characters. Preserve unrelated JSON fields and the
 order of array entries. This route retains Go's CreateUser wording in
 the SaaS refusal. The resource parser validates the old address prefix.
 Domain and end-user restrictions apply to the new address.
+
+### Reauthentication mail
+
+Keep authenticated reauthentication separate from public login and reset
+requests. Surface delivery failure and remove only the failed digest.
+The differential asserts the exact Go and Rust SMTP 554 responses and
+audit messages separately before comparing the other fields. Rust keeps
+the SMTP status and omits upstream text under the SMTP decision above.
