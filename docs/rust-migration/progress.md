@@ -943,3 +943,9 @@ lookup against a local synthetic transport, including missing drive IDs,
 non-folder results, credential errors and retries. Verify allow_missing
 requires both create and update permissions before enabling updates. No
 live tenant access is needed for the differential fixtures.
+
+SharePoint normalization pushed at fd63034. The Graph resolver passed 27
+local transport scenarios. The next step is connecting it to UpdateProject
+with workspace licensing, classification settings, field masks and both
+ACL checks. The local Go oracle returned 404 before handler dispatch for a
+missing target even with allow_missing enabled. Keep this behavior tested.

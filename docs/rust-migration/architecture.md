@@ -153,3 +153,12 @@ folder path offline. It inspects the original authority and decoded segments
 before constructing the canonical URL. It neither connects to the supplied
 host nor establishes that a folder is readable. The Graph resolver and
 export client remain separate work.
+
+### Microsoft Graph folder lookup
+
+The SharePoint client uses the existing reqwest transport with fixed commercial
+cloud origins. It exchanges application credentials for a Graph token and
+sends the decoded destination as a base64url share identifier. Only a folder
+or drive root with both item and drive IDs is usable. Each application has
+its own token and one-minute resolution cache. A configuration change replaces
+the cached client. An explicit refresh failure removes the corresponding entry.

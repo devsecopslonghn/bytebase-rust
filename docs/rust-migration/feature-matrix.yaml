@@ -2114,18 +2114,23 @@
       ],
       "contracts": [
         "Normalize pasted library paths and browser views, reject token shares and page links, and preserve canonical escapes.",
-        "Configuration, authentication, failure and side effects need independent coverage"
+        "Configuration, authentication, failure and side effects need independent coverage",
+        "Resolve normalized folders through Graph with tenant-scoped token reuse, retry delays and per-destination cache eviction. Upload remains pending."
       ],
       "dependencies": [
         "metadata"
       ],
       "rust_paths": [
         "src/sharepoint.rs",
-        "examples/sharepoint_url_probe.rs"
+        "examples/sharepoint_url_probe.rs",
+        "src/sharepoint/graph.rs",
+        "src/sharepoint/graph/fixture.rs"
       ],
       "checks": [
         "benchmarks/verify_sharepoint_url.py",
-        "benchmarks/results/sharepoint-url.json"
+        "benchmarks/results/sharepoint-url.json",
+        "benchmarks/verify_sharepoint_graph.py",
+        "benchmarks/results/sharepoint-graph.json"
       ],
       "status": "implementing"
     },

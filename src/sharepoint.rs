@@ -1,4 +1,5 @@
 //! SharePoint folder URL normalization. This operation does no network I/O.
+pub mod graph;
 const FULL: &str =
     "enter the full SharePoint URL of a document library or folder, starting with https://";
 const SITE: &str = "the SharePoint URL points to a site, not a document library or folder";

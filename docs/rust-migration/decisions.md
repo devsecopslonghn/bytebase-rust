@@ -532,3 +532,15 @@ the path first. Preserve the distinction between literal path plus signs and
 form-encoded query spaces. Invalid UTF-8 octets, scoped IPv6 and unusual
 authority forms remain outside measured coverage. A normalized URL must
 still be resolved through the workspace Graph client before persistence.
+
+### Graph resolution verification
+
+Use a Go test overlay to supply a synthetic bearer token and local endpoint
+to the pinned Graph client. The matching Rust test overrides endpoints only
+inside the test binary, including a local Entra form exchange. Production
+redirects are disabled to keep credentials on the configured origins.
+Compare delay schedules with injected clocks and no real backoff sleeps.
+Three invalid response bodies compare the decoder failure stage because
+serde_json and encoding/json use different diagnostics. The Rust token
+exchange has no Azure SDK discovery or tenant environment overrides.
+Live Entra, SDK retry parity, upload and reconciliation remain open.

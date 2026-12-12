@@ -1,0 +1,534 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 27,
+    "lookups": 34,
+    "requests": 49,
+    "normalized_decoder_errors": 3,
+    "status": "passed"
+  },
+  "rust_entra_denial": {
+    "kind": "Credential",
+    "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: AADSTS7000215: Microsoft Entra rejected the SharePoint application credentials"
+  },
+  "cases": [
+    {
+      "name": "folder",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "root",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "drive",
+            "item_id": "root",
+            "reused": false,
+            "web_url": ""
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "file",
+      "matched": {
+        "results": [
+          {
+            "kind": "NotFolder",
+            "message": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination is a file; use a document library or folder"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "missing-drive",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "Microsoft Graph did not return the document library of https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "missing-item",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "Microsoft Graph did not return the document library of https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "invalid-input",
+      "matched": {
+        "results": [
+          {
+            "kind": "Invalid",
+            "message": "the SharePoint URL points to a site, not a document library or folder"
+          }
+        ],
+        "waits": []
+      },
+      "paths": []
+    },
+    {
+      "name": "cache-expiry",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": true,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "b",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "b",
+            "reused": true,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "force-refresh",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "new",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "new",
+            "reused": true,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "evict-failed",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          },
+          {
+            "kind": "Inaccessible",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination does not exist or Bytebase cannot access it (Microsoft Graph returned HTTP 404 fixture: synthetic error)"
+          },
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "retry-seconds",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": [
+          7,
+          120
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "retry-default",
+      "matched": {
+        "results": [
+          {
+            "canonical": "https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99",
+            "drive_id": "d",
+            "item_id": "a",
+            "reused": false,
+            "web_url": "https://demo.example.invalid/sites/data/Shared%20Documents/\u8cc7\u6599"
+          }
+        ],
+        "waits": [
+          1,
+          2,
+          4,
+          0
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "retry-exhausted",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: could not reach Microsoft Graph: Microsoft Graph returned HTTP 500 fixture: synthetic error"
+          }
+        ],
+        "waits": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "throttled",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 429 fixture: synthetic error"
+          }
+        ],
+        "waits": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "mixed-exhausted",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: could not reach Microsoft Graph: Microsoft Graph returned HTTP 429 fixture: synthetic error"
+          }
+        ],
+        "waits": [
+          1,
+          2,
+          4,
+          8
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "recover-then-denied",
+      "matched": {
+        "results": [
+          {
+            "kind": "Inaccessible",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination does not exist or Bytebase cannot access it (Microsoft Graph returned HTTP 403 fixture: synthetic error)"
+          }
+        ],
+        "waits": [
+          1
+        ]
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference",
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "bad-json",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: failed to parse Microsoft Graph response"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "empty",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: failed to parse Microsoft Graph response"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "body-limit",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: failed to parse Microsoft Graph response"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "malformed-error",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 400"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-400",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 400 fixture: synthetic error"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-401",
+      "matched": {
+        "results": [
+          {
+            "kind": "Credential",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Entra rejected the SharePoint application credentials (Microsoft Graph returned HTTP 401 fixture: synthetic error)"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-403",
+      "matched": {
+        "results": [
+          {
+            "kind": "Inaccessible",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination does not exist or Bytebase cannot access it (Microsoft Graph returned HTTP 403 fixture: synthetic error)"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-404",
+      "matched": {
+        "results": [
+          {
+            "kind": "Inaccessible",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination does not exist or Bytebase cannot access it (Microsoft Graph returned HTTP 404 fixture: synthetic error)"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-409",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 409 fixture: synthetic error"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-412",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 412 fixture: synthetic error"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-501",
+      "matched": {
+        "results": [
+          {
+            "kind": "Unavailable",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: Microsoft Graph returned HTTP 501 fixture: synthetic error"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    },
+    {
+      "name": "status-507",
+      "matched": {
+        "results": [
+          {
+            "kind": "StorageFull",
+            "message": "failed to resolve https://demo.example.invalid/sites/data/Shared%20Documents/%E8%B3%87%E6%96%99: the SharePoint destination is out of storage (Microsoft Graph returned HTTP 507 fixture: synthetic error)"
+          }
+        ],
+        "waits": []
+      },
+      "paths": [
+        "shares/u!aHR0cHM6Ly9kZW1vLmV4YW1wbGUuaW52YWxpZC9zaXRlcy9kYXRhL1NoYXJlZCBEb2N1bWVudHMv6LOH5paZ/driveItem?$select=id,webUrl,folder,root,parentReference"
+      ]
+    }
+  ]
+}

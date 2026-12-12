@@ -1069,3 +1069,17 @@ a second Rust pass. No tenant access, Graph authorization or uploads were
 attempted. Raw output is in benchmarks/results/sharepoint-url.json.
 The four Cargo gates passed, including 387 tests with three ignored and
 the release build of all binaries and examples. See m2-sharepoint-url-*.log.
+
+### Microsoft Graph folder lookup
+
+Ran python3 benchmarks/verify_sharepoint_graph.py --source ../bytebase-source.
+27 scenarios exercised 34 lookups and 49 Graph GETs on each implementation.
+The script compares exact request paths, headers, response classification,
+cache reuse, eviction and recorded retry delays, including the two-minute
+cap and five-attempt exhaustion. It checks the Rust-only local token form
+and sanitized Entra rejection separately. Three parser diagnostics are
+compared by stage. See benchmarks/results/sharepoint-graph.json. No request
+uses a live tenant.
+The four Cargo gates passed with 388 tests passed and four ignored in the
+workspace run. The ignored loopback resolver test ran separately through
+the Python harness. Logs are in benchmarks/results/m2-sharepoint-graph-*.log.
