@@ -1160,3 +1160,20 @@ benchmarks/results/project-webhook-cases.json.
 Formatting, locked Clippy with warnings denied, 388 workspace tests
 (4 ignored) and the release build passed. The same binary passed 32 update,
 19 create, 11 restore and 27 IAM replacement cases with 20 browser calls.
+
+### TestWebhook
+
+The pinned Go server and Rust test router agreed on 39 comparisons and
+four Connect-Web calls. Each sent 30 POSTs to a loopback receiver. Checks
+include eight providers, two Teams formats, permission and parent errors,
+escaped titles, stored URL redaction and HTTP and provider-level failures.
+The receiver compares content type and JSON payload. No external delivery
+or latency claim is made. See benchmarks/results/project-delivery-cases.json.
+
+The unmodified release servers matched two additional missing-webhook
+checks via Connect and REST, bringing the mutation suite to 50 cases.
+The release rerun passed 133 project reads including two reviewed role
+scope differences, 12 IAM reads, 27 replacements and 40 browser calls
+across these suites. Formatting, descriptor regeneration, locked Clippy,
+388 workspace tests (5 ignored) and the locked release build passed.
+The delivery suite explicitly invoked the ignored loopback server test.

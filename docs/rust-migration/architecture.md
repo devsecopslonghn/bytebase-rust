@@ -215,3 +215,18 @@ semantics. PostgreSQL assigns webhook IDs. Lookup, update and deletion
 use both the project and webhook ID. Reads reload the parent through the
 existing projection that omits destination URLs. The audit request removes
 the URL independently of the returned project.
+
+### Project webhook test delivery
+
+TestWebhook validates the caller's project update permission before resolving
+a saved URL. The stored webhook must belong to the same project. The handler
+checks the destination against the requested provider and uses the principal
+row for the actor. The renderer builds the provider's test event, sharing
+Teams workflow detection with the read projection. Provider failures are
+returned in TestWebhookResponse.error. For a saved destination, only the
+HTTP status or a generic failure is returned.
+
+The differential harness compiles a temporary Go entry point with a local
+HTTP transport and runs the Rust router in a unit test executable. Both
+send to a Python loopback receiver that compares content type and decoded
+request JSON. The endpoint override is compiled out of Rust release builds.

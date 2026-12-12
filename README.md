@@ -11,13 +11,13 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - ActuatorService.GetActuatorInfo for authenticated workspace bootstrap.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
   CreateProject, UpdateProject, DeleteProject, BatchDeleteProjects,
-  UndeleteProject, GetIamPolicy, SetIamPolicy, AddWebhook, UpdateWebhook
-  and RemoveWebhook. Managed sample cleanup and full CEL
+  UndeleteProject, GetIamPolicy, SetIamPolicy, AddWebhook, UpdateWebhook,
+  RemoveWebhook and TestWebhook. Managed sample cleanup and full CEL
   conversion remain open. Custom roles are scoped to their
   owning workspace. See [reviewed differences](docs/rust-migration/decisions.md).
 
-The backend is under development. Remaining work includes other project
-methods, query execution, engines, jobs, metadata migration, full frontend
+The backend is under development. Remaining work includes general webhook delivery,
+query execution, engines, jobs, metadata migration, full frontend
 workflows and [other services](docs/rust-migration/feature-matrix.yaml).
 Use disposable environments for testing.
 
@@ -104,6 +104,7 @@ python3 benchmarks/verify_project_delete.py --source ../bytebase-source
 python3 benchmarks/verify_project_iam.py --source ../bytebase-source
 python3 benchmarks/verify_project_policy.py --source ../bytebase-source
 python3 benchmarks/verify_project_webhook.py --source ../bytebase-source
+python3 benchmarks/verify_project_delivery.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_url.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_graph.py --source ../bytebase-source
 ```

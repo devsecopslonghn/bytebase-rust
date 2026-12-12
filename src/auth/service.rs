@@ -201,6 +201,7 @@ impl AuthService {
         };
         let actuator = self.clone();
         use super::wire::bytebase::v1::{GetIamPolicyRequest, IamPolicy};
+        let test_webhook = self.clone();
         let add_webhook = self.clone();
         let update_webhook = self.clone();
         let remove_webhook = self.clone();
@@ -290,7 +291,10 @@ impl AuthService {
                     async move { service.remove_webhook(ctx, req).await }
                 }),
             )
-            .route::<_, GetIamPolicyRequest, IamPolicy>(
+            .route::<_,super::wire::bytebase::v1::TestWebhookRequest,super::wire::bytebase::v1::TestWebhookResponse>("bytebase.v1.ProjectService","TestWebhook",handler_fn(move |ctx,req|{
+ let service=test_webhook.clone(); async move{service.test_webhook(ctx,req).await}
+ }))
+ .route::<_, GetIamPolicyRequest, IamPolicy>(
                 "bytebase.v1.ProjectService",
                 "GetIamPolicy",
                 handler_fn(move |ctx, req| {
@@ -469,6 +473,7 @@ impl AuthService {
             .route_service(super::projects::webhook::ADD, service.clone())
             .route_service(super::projects::webhook::UPDATE, service.clone())
             .route_service(super::projects::webhook::REMOVE, service.clone())
+            .route_service(super::projects::webhook::TEST, service.clone())
             .route_service(super::projects::IAM_PATH, service.clone())
             .route_service(super::projects::DELETE_PATH, service.clone())
             .route_service(super::projects::BATCH_DELETE_PATH, service.clone())

@@ -37,6 +37,7 @@ func main() {
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
         Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path()},
         MessageType:[]*d.DescriptorProto{
+            message(&v1.TestWebhookRequest{}),message(&v1.TestWebhookResponse{}),
             message(&v1.AddWebhookRequest{}),message(&v1.UpdateWebhookRequest{}),message(&v1.RemoveWebhookRequest{}),
             message(&v1.SetIamPolicyRequest{}),message(&v1.GetIamPolicyRequest{}),message(&v1.IamPolicy{}),message(&v1.Binding{}),
             message(&v1.DeleteProjectRequest{}),message(&v1.BatchDeleteProjectsRequest{}),message(&v1.UpdateProjectRequest{}),message(&v1.UndeleteProjectRequest{}),message(&v1.CreateProjectRequest{}),message(&v1.GetProjectRequest{}),message(&v1.BatchGetProjectsRequest{}),message(&v1.BatchGetProjectsResponse{}),message(&v1.SearchProjectsRequest{}),message(&v1.SearchProjectsResponse{}),message(&v1.ListProjectsRequest{}),message(&v1.ListProjectsResponse{}),message(&v1.Project{}),

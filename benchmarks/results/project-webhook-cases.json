@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 12,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 48,
+    "cases": 50,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1667,6 +1667,28 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "name": "test absent Connect",
+      "response": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "webhook \"absent\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "test absent REST",
+      "response": {
+        "status": 404,
+        "body": {
+          "code": 5,
+          "message": "webhook \"absent\" not found"
+        },
+        "cookies": []
+      }
     }
   ],
   "web": [

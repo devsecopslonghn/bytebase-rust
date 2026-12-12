@@ -592,3 +592,13 @@ The update handler accepts notification_type in the singular as in Go.
 A REST PATCH body containing name without an explicit mask infers a name
 update, which both handlers reject. Mutation tests use synthetic destinations
 and make no deliveries.
+
+### Test notification transport
+
+Use a three-second timeout matching the pinned provider clients. Rust also
+disables redirects and limits response bodies to 1 MiB. This keeps outbound
+requests within the validated provider and bounds allocations. The Go
+clients can follow redirects. Transport diagnostics, malformed provider
+responses and Unicode transliteration in generated links are not fully
+equivalent. No live provider received a test notification. General event
+delivery, retries and application-based direct messaging remain open.

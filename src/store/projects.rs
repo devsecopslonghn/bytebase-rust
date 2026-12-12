@@ -334,18 +334,20 @@ impl ProjectQuery {
     }
 }
 
+pub(crate) fn power_automate(raw: &str) -> bool {
+    reqwest::Url::parse(raw)
+        .ok()
+        .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
+        .is_some_and(|host| {
+            ["powerplatform.com", "logic.azure.com"]
+                .iter()
+                .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
+        })
+}
+
 // The destination URL is itself a credential. Only its delivery capability is public.
 fn public_hook(project: &str, id: &str, hook: &Value) -> Value {
-    let automation = hook["type"] == "TEAMS"
-        && hook["url"]
-            .as_str()
-            .and_then(|s| reqwest::Url::parse(s).ok())
-            .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
-            .is_some_and(|host| {
-                ["powerplatform.com", "logic.azure.com"]
-                    .iter()
-                    .any(|domain| host == *domain || host.ends_with(&format!(".{domain}")))
-            });
+    let automation = hook["type"] == "TEAMS" && hook["url"].as_str().is_some_and(power_automate);
     let mut out = json!({"name":format!("projects/{project}/webhooks/{id}")});
     if !automation {
         out["urlSupportsDirectMessage"] = json!(true);

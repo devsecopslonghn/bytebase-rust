@@ -125,6 +125,13 @@ def verify(urls,ports):
                       ('GOOGLE_CHAT','chat.googleapis.com/v1/spaces/a/messages?key=fake&token=hidden-fixture')]:
         compare('create '+kind,hook=dict(type=kind,url='https://'+host))
         compare('remove '+kind,'Remove',hook={})
+    # Check the unmodified release servers without any outbound delivery.
+    for rest in [False, True]:
+        path='/v1/projects/alpha:testWebhook' if rest else '/bytebase.v1.ProjectService/TestWebhook'
+        req=dict(project='projects/alpha',webhook=dict(type='SLACK',name='projects/alpha/webhooks/absent'))
+        replies=[call(port,req,'',path,{'Authorization':'Bearer '+jwt()}) for port in ports]
+        assert replies[0]==replies[1] and replies[0]['status']==404,replies
+        records.append(dict(name='test absent REST' if rest else 'test absent Connect',response=replies[0]))
     return records
 
 

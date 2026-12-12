@@ -394,6 +394,27 @@ async fn get_project(
     let uri = parts.uri;
     let headers = parts.headers;
     if method == Method::POST
+        && let Some(id) = id.strip_suffix(":testWebhook")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::TestWebhookRequest =
+            match gateway_json::typed_body("bytebase.v1.TestWebhookRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.project = format!("projects/{id}");
+        return gateway_response(
+            service
+                .test_webhook(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
+    if method == Method::POST
         && let Some(id) = id.strip_suffix(":addWebhook")
     {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {

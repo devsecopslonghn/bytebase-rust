@@ -1,0 +1,1687 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 39,
+    "web_calls": 4,
+    "posts_per_server": 30,
+    "status": "passed"
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "not member",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "user \"b@example.com\" is not a member of workspace \"ws-a\""
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "permission",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.ProjectService/TestWebhook\", user does not have permission \"bb.projects.update\", extra [projects/archive]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CicvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvVGVzdFdlYmhvb2sSEmJiLnByb2plY3RzLnVwZGF0ZRoQcHJvamVjdHMvYXJjaGl2ZQ",
+              "debug": {
+                "method": "/bytebase.v1.ProjectService/TestWebhook",
+                "requiredPermissions": [
+                  "bb.projects.update"
+                ],
+                "resources": [
+                  "projects/archive"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "no user record",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "user not found for email \"robot@service.bytebase.com\""
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"projects/archive\" has been deleted"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "missing project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "missing hook",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "webhook \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "wrong parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "webhook \"projects/other/webhooks/saved\" does not belong to project \"alpha\""
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "bad name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid webhook name: invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "wrong provider",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "the stored webhook URL is not a valid SLACK webhook URL"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "invalid destination",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid webhook URL: webhook URL domain \"example.invalid\" is not allowed for webhook type SLACK (allowed domains: [hooks.slack.com hooks.slack-gov.com])"
+        },
+        "cookies": []
+      },
+      "posts": []
+    },
+    {
+      "name": "stored",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "stored status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "the stored webhook URL answered with status code 403"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "stored body",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "the test notification could not be delivered to the stored webhook URL"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "title escaping",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily_ops-and-admin-team-at-ops-|Test webhook \"Daily_ops &amp; Admin &lt;Team&gt; @ Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily_ops-and-admin-team-at-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "REST stored",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "hooks.slack.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "hooks.slack.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook to https://hooks.slack.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "discord.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "embeds": [
+              {
+                "title": "Test webhook \"Daily Ops\"",
+                "type": "rich",
+                "description": "This is a test",
+                "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-",
+                "timestamp": "",
+                "author": {
+                  "name": "Synthetic A (a@example.com)"
+                },
+                "fields": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Test issue"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "This is a test issue"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "discord.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://discord.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "embeds": [
+              {
+                "title": "Test webhook \"Daily Ops\"",
+                "type": "rich",
+                "description": "This is a test",
+                "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-",
+                "timestamp": "",
+                "author": {
+                  "name": "Synthetic A (a@example.com)"
+                },
+                "fields": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Test issue"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "This is a test issue"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "oapi.dingtalk.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "title": "\u6d4b\u8bd5 webhook \"Daily Ops\"",
+              "text": "# \u6d4b\u8bd5 webhook \"Daily Ops\"\n> This is a test\n##### **\u9879\u76ee\u540d\u79f0:** Alpha\n##### **\u9879\u76ee ID:** projects/alpha\n##### **\u5de5\u5355:** Test issue\n##### **\u5de5\u5355\u521b\u5efa\u8005:** Synthetic A (a@example.com)\n##### **\u5de5\u5355\u63cf\u8ff0:** This is a test issue\n##### **\u7531:** Synthetic A (a@example.com)\n##### [\u5728 Bytebase \u4e2d\u663e\u793a](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+            },
+            "at": {
+              "atMobiles": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "oapi.dingtalk.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://oapi.dingtalk.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "title": "\u6d4b\u8bd5 webhook \"Daily Ops\"",
+              "text": "# \u6d4b\u8bd5 webhook \"Daily Ops\"\n> This is a test\n##### **\u9879\u76ee\u540d\u79f0:** Alpha\n##### **\u9879\u76ee ID:** projects/alpha\n##### **\u5de5\u5355:** Test issue\n##### **\u5de5\u5355\u521b\u5efa\u8005:** Synthetic A (a@example.com)\n##### **\u5de5\u5355\u63cf\u8ff0:** This is a test issue\n##### **\u7531:** Synthetic A (a@example.com)\n##### [\u5728 Bytebase \u4e2d\u663e\u793a](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+            },
+            "at": {
+              "atMobiles": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "qyapi.weixin.qq.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "content": "# Test webhook \"Daily Ops\"\n> This is a test\n\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "qyapi.weixin.qq.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook to https://qyapi.weixin.qq.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "content": "# Test webhook \"Daily Ops\"\n> This is a test\n\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open.larksuite.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Test webhook \"Daily Ops\"",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "This is a test\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open.larksuite.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://open.larksuite.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Test webhook \"Daily Ops\"",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "This is a test\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open.feishu.cn",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Test webhook \"Daily Ops\"",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "This is a test\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "open.feishu.cn status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://open.feishu.cn, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Test webhook \"Daily Ops\"",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "This is a test\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "example.office.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "@type": "MessageCard",
+            "@context": "https://schema.org/extensions",
+            "summary": "Test webhook \"Daily Ops\"",
+            "themeColor": "4f46e5",
+            "title": "Test webhook \"Daily Ops\"",
+            "sections": [
+              {
+                "activityTitle": "Synthetic A (a@example.com)",
+                "activitySubtitle": "",
+                "facts": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Test issue"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "This is a test issue"
+                  }
+                ],
+                "text": "This is a test"
+              }
+            ],
+            "potentialAction": [
+              {
+                "@type": "OpenUri",
+                "name": "View in Bytebase",
+                "targets": [
+                  {
+                    "os": "default",
+                    "uri": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "example.office.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://example.office.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "@type": "MessageCard",
+            "@context": "https://schema.org/extensions",
+            "summary": "Test webhook \"Daily Ops\"",
+            "themeColor": "4f46e5",
+            "title": "Test webhook \"Daily Ops\"",
+            "sections": [
+              {
+                "activityTitle": "Synthetic A (a@example.com)",
+                "activitySubtitle": "",
+                "facts": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Test issue"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "This is a test issue"
+                  }
+                ],
+                "text": "This is a test"
+              }
+            ],
+            "potentialAction": [
+              {
+                "@type": "OpenUri",
+                "name": "View in Bytebase",
+                "targets": [
+                  {
+                    "os": "default",
+                    "uri": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "example.powerplatform.com",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Test webhook \"Daily Ops\"",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "wrap": true
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "This is a test",
+                      "wrap": true
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project Title",
+                          "value": "Alpha"
+                        },
+                        {
+                          "title": "Project ID",
+                          "value": "projects/alpha"
+                        },
+                        {
+                          "title": "Issue",
+                          "value": "Test issue"
+                        },
+                        {
+                          "title": "Issue Creator",
+                          "value": "Synthetic A (a@example.com)"
+                        },
+                        {
+                          "title": "Issue Description",
+                          "value": "This is a test issue"
+                        },
+                        {
+                          "title": "Actor",
+                          "value": "Synthetic A (a@example.com)"
+                        }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "View in Bytebase",
+                      "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "example.powerplatform.com status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST webhook https://example.powerplatform.com, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Test webhook \"Daily Ops\"",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "wrap": true
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "This is a test",
+                      "wrap": true
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project Title",
+                          "value": "Alpha"
+                        },
+                        {
+                          "title": "Project ID",
+                          "value": "projects/alpha"
+                        },
+                        {
+                          "title": "Issue",
+                          "value": "Test issue"
+                        },
+                        {
+                          "title": "Issue Creator",
+                          "value": "Synthetic A (a@example.com)"
+                        },
+                        {
+                          "title": "Issue Description",
+                          "value": "This is a test issue"
+                        },
+                        {
+                          "title": "Actor",
+                          "value": "Synthetic A (a@example.com)"
+                        }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "View in Bytebase",
+                      "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat.googleapis.com/v1/spaces/test/messages?key=fake&token=fake",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json; charset=UTF-8",
+          "payload": {
+            "cardsV2": [
+              {
+                "card": {
+                  "header": {
+                    "title": "Test webhook &quot;Daily Ops&quot;",
+                    "subtitle": "Alpha"
+                  },
+                  "sections": [
+                    {
+                      "widgets": [
+                        {
+                          "textParagraph": {
+                            "text": "This is a test"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Test issue</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>This is a test issue</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Project:</b> Alpha<br><b>Creator:</b> Synthetic A<br><b>By:</b> Synthetic A"
+                          }
+                        },
+                        {
+                          "buttonList": {
+                            "buttons": [
+                              {
+                                "text": "View in Bytebase",
+                                "onClick": {
+                                  "openLink": {
+                                    "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "chat.googleapis.com/v1/spaces/test/messages?key=fake&token=fake status",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "failed to POST Google Chat webhook, status code: 400, response body: synthetic failure"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json; charset=UTF-8",
+          "payload": {
+            "cardsV2": [
+              {
+                "card": {
+                  "header": {
+                    "title": "Test webhook &quot;Daily Ops&quot;",
+                    "subtitle": "Alpha"
+                  },
+                  "sections": [
+                    {
+                      "widgets": [
+                        {
+                          "textParagraph": {
+                            "text": "This is a test"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Test issue</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>This is a test issue</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Project:</b> Alpha<br><b>Creator:</b> Synthetic A<br><b>By:</b> Synthetic A"
+                          }
+                        },
+                        {
+                          "buttonList": {
+                            "buttons": [
+                              {
+                                "text": "View in Bytebase",
+                                "onClick": {
+                                  "openLink": {
+                                    "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Discord no content",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "embeds": [
+              {
+                "title": "Test webhook \"Daily Ops\"",
+                "type": "rich",
+                "description": "This is a test",
+                "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-",
+                "timestamp": "",
+                "author": {
+                  "name": "Synthetic A (a@example.com)"
+                },
+                "fields": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Test issue"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "This is a test issue"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Teams accepted",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Test webhook \"Daily Ops\"",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "wrap": true
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "This is a test",
+                      "wrap": true
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project Title",
+                          "value": "Alpha"
+                        },
+                        {
+                          "title": "Project ID",
+                          "value": "projects/alpha"
+                        },
+                        {
+                          "title": "Issue",
+                          "value": "Test issue"
+                        },
+                        {
+                          "title": "Issue Creator",
+                          "value": "Synthetic A (a@example.com)"
+                        },
+                        {
+                          "title": "Issue Description",
+                          "value": "This is a test issue"
+                        },
+                        {
+                          "title": "Actor",
+                          "value": "Synthetic A (a@example.com)"
+                        }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "View in Bytebase",
+                      "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Slack response",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "channel_not_found"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/webhooks/daily-ops-|Test webhook \"Daily Ops\">*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Test issue*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "This is a test issue"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/webhooks/daily-ops-"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "WeCom response",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "declined"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "content": "# Test webhook \"Daily Ops\"\n> This is a test\n\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feishu response",
+      "reply": {
+        "status": 200,
+        "body": {
+          "error": "declined"
+        },
+        "cookies": []
+      },
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Test webhook \"Daily Ops\"",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "This is a test\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Test issue\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: This is a test issue\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/webhooks/daily-ops-)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

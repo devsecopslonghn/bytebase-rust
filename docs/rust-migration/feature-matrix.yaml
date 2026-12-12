@@ -608,6 +608,7 @@
         "UndeleteProject checks bb.projects.undelete, restores archived rows, leaves active projects unchanged and audits successful handler admission.",
         "DeleteProject and BatchDeleteProjects require bb.projects.delete on all targets. Archive idempotently, protect defaults and roll back the entire purge unless every target is archived in the caller workspace. Managed sample cleanup remains open.",
         "SetIamPolicy requires bb.projects.setIamPolicy. Serialize replacements with the shared advisory key and check etags against the locked row. Validate newly granted members and audit the committed binding delta.",
+        "TestWebhook requires bb.projects.update. Resolve a saved destination only within its parent. Return sanitized validation and delivery errors for stored URLs.",
         "AddWebhook, UpdateWebhook and RemoveWebhook require bb.projects.update. Scope mutations to the parent, validate provider URLs, preserve unmasked settings and redact webhook URLs in API and audit JSON.",
         "GetIamPolicy requires bb.projects.getIamPolicy. Return the stored timestamp in milliseconds as etag, member prefixes and parsed CEL conditions, including on archived projects.",
         "UpdateProject requires bb.projects.update and, for allow_missing, bb.projects.create. Preserve field masks, workspace classification, export licensing, audit and reload semantics."
@@ -617,7 +618,8 @@
         "metadata",
         "authorization",
         "project-list-store",
-        "integration-sharepoint"
+        "integration-sharepoint",
+        "integration-webhook"
       ],
       "rust_paths": [
         "src/store/projects.rs",
@@ -629,6 +631,8 @@
         "src/auth/projects/update.rs",
         "src/auth/projects/iam.rs",
         "src/auth/projects/webhook.rs",
+        "src/auth/projects/webhook/delivery.rs",
+        "src/auth/projects/webhook/notification.rs",
         "src/auth/projects/webhook/url.rs",
         "src/auth/projects/iam/write.rs",
         "src/store/project_policy.rs",
@@ -655,7 +659,9 @@
         "benchmarks/verify_project_policy.py",
         "benchmarks/results/project-policy-cases.json",
         "benchmarks/verify_project_webhook.py",
-        "benchmarks/results/project-webhook-cases.json"
+        "benchmarks/results/project-webhook-cases.json",
+        "benchmarks/verify_project_delivery.py",
+        "benchmarks/results/project-delivery-cases.json"
       ],
       "status": "implementing"
     },
@@ -2183,20 +2189,29 @@
     {
       "id": "integration-webhook",
       "source_paths": [
-        "backend/plugin/webhook"
+        "backend/plugin/webhook",
+        "backend/api/v1/project_service.go",
+        "backend/api/v1/read_redaction.go"
       ],
-      "source_symbols": [],
+      "source_symbols": ["ValidateWebhookURL", "IsPowerAutomateURL", "TestWebhook", "Post", "storedWebhookDeliveryFailure"],
       "contracts": [
-        "Configuration, authentication, failure and side effects need independent coverage"
+        "Validate provider hosts, render the test event, distinguish connector and workflow endpoints, and suppress stored destinations in responses.",
+        "Live integrations, direct messages, ordinary event dispatch and retries need independent coverage."
       ],
-      "dependencies": [
-        "metadata"
+      "dependencies": ["metadata"],
+      "rust_paths": [
+        "src/auth/projects/webhook/url.rs",
+        "src/auth/projects/webhook/delivery.rs",
+        "src/auth/projects/webhook/notification.rs",
+        "src/store/projects.rs"
       ],
-      "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "benchmarks/verify_project_webhook.py",
+        "benchmarks/verify_project_delivery.py",
+        "benchmarks/oracles/webhook_transport.go",
+        "benchmarks/results/project-delivery-cases.json"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "surface-directory-sync",
