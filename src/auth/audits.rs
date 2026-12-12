@@ -45,7 +45,8 @@ pub(super) fn canonical_payload(mut input: Value) -> serde_json::Result<Value> {
         }
     }
     let parsed = metadata_json::decode("bytebase.store.AuditLog", &input.to_string())?;
-    let mut result = serde_json::to_value(parsed)?;
+    // The JSON writer retains protobuf float32 precision for typed audit data.
+    let mut result: Value = serde_json::from_slice(&serde_json::to_vec(&parsed)?)?;
     if !permissions.is_empty() {
         result["status"]["details"] = Value::Array(permissions);
     }

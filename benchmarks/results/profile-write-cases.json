@@ -1,0 +1,4468 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 68,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.setWorkspaceProfile\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIfYmIuc2V0dGluZ3Muc2V0V29ya3NwYWNlUHJvZmlsZQ",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.setWorkspaceProfile"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.setWorkspaceProfile"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.setWorkspaceProfile\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableMetricCollection": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableMetricCollection"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            }
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "bad path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.workspace_profile.unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.workspace_profile.unknown"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.unknown"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "sqlEditorThemeId": "dark"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "save",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "enableMetricCollection": true,
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableMetricCollection": true,
+                  "queryTimeout": "90s",
+                  "sqlEditorThemeId": "dark"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorThemeId,value.workspaceProfile.queryTimeout,value.workspaceProfile.enableMetricCollection"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "enableMetricCollection": true,
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "editor",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableDebug": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "databaseChangeMode": "EDITOR",
+                  "enableDebug": true,
+                  "sqlResultSize": "4096"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.databaseChangeMode,value.workspaceProfile.sqlResultSize,value.workspaceProfile.enableDebug"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableDebug": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "debug off",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableDebug"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "enableDebug": true,
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "sqlEditorThemeId": "dark",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorThemeId"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "sqlEditorThemeId": "dark",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "expirations",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "maximumRequestExpiration": "90s",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "maximumRoleExpiration": "120s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "maximumRequestExpiration": "90s",
+                  "maximumRoleExpiration": "120s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.maximumRequestExpiration,value.workspaceProfile.maximumRoleExpiration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "maximumRequestExpiration": "90s",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "maximumRoleExpiration": "120s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "remove limits",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "maximumRequestExpiration": "-1s",
+                  "maximumRoleExpiration": "0s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.maximumRequestExpiration,value.workspaceProfile.maximumRoleExpiration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "maximumRoleExpiration": "120s",
+                "enableMetricCollection": true,
+                "maximumRequestExpiration": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "domain syntax",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid domains, error invalid domain \"localhost\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid domains, error invalid domain \"localhost\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "domains": [
+                    "localhost"
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "public domain",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid domains, error domain \"gmail.com\" is not allowed"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid domains, error domain \"gmail.com\" is not allowed"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "domains": [
+                    "gmail.com"
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "invalid theme",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "sql_editor_custom_theme.name is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "sql_editor_custom_theme.name is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "sqlEditorCustomTheme": {
+                    "id": "x"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorCustomTheme"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "theme",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "sqlEditorCustomTheme": {
+                    "id": "dark",
+                    "name": "Dark",
+                    "monacoBase": "vs-dark",
+                    "tokens": {
+                      "main": {
+                        "red": 0.2
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorCustomTheme"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "email missing",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "cannot enable email code signin without an EMAIL setting"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 9,
+            "message": "cannot enable email code signin without an EMAIL setting"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "allowEmailCodeSignin": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.allowEmailCodeSignin"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "url scheme",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid external url: ftp://example.test must start with http:// or https://"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid external url: ftp://example.test must start with http:// or https://"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": "ftp://example.test"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "url query",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid external url: https://example.test?x must not carry a query string"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid external url: https://example.test?x must not carry a query string"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": "https://example.test?x"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "url",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": " HTTPS://EXAMPLE.test:443/bb/ "
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "disallowSignup",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DISALLOW_SELF_SERVICE_SIGNUP is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DISALLOW_SELF_SERVICE_SIGNUP is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "disallowSignup": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.disallowSignup"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "requireMfa",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_TWO_FA is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_TWO_FA is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "requireMfa": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.requireMfa"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "enableAuditLogStdout",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableAuditLogStdout": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableAuditLogStdout"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "watermark",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_WATERMARK is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_WATERMARK is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "watermark": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.watermark"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "passwordRestriction",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_PASSWORD_RESTRICTIONS is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_PASSWORD_RESTRICTIONS is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "passwordRestriction": {
+                    "minLength": 12
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.passwordRestriction"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "accessTokenDuration",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "accessTokenDuration": "120s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.accessTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "refreshTokenDuration",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "refreshTokenDuration": "7200s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.refreshTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "inactiveSessionTimeout",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_TOKEN_DURATION_CONTROL is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "inactiveSessionTimeout": "3600s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.inactiveSessionTimeout"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "announcement",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DASHBOARD_ANNOUNCEMENT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DASHBOARD_ANNOUNCEMENT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "announcement": {
+                    "text": "hello"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.announcement"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "password signin",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DISALLOW_PASSWORD_SIGNIN is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DISALLOW_PASSWORD_SIGNIN is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "disallowPasswordSignin": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.disallowPasswordSignin"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "enforcement only",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_USER_EMAIL_DOMAIN_RESTRICTION is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_USER_EMAIL_DOMAIN_RESTRICTION is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enforceIdentityDomain": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enforceIdentityDomain"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "concurrent masked edits",
+      "status": 200
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.settings.setWorkspaceProfile\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVXBkYXRlU2V0dGluZxIfYmIuc2V0dGluZ3Muc2V0V29ya3NwYWNlUHJvZmlsZQ",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/UpdateSetting",
+              "requiredPermissions": [
+                "bb.settings.setWorkspaceProfile"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.SettingService/UpdateSetting",
+                "requiredPermissions": [
+                  "bb.settings.setWorkspaceProfile"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.settings.setWorkspaceProfile\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableMetricCollection": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableMetricCollection"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update mask is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "update mask is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            }
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "bad path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid update mask path value.workspace_profile.unknown"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid update mask path value.workspace_profile.unknown"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.unknown"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "sqlEditorThemeId": "dark"
+          }
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "save",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "enableMetricCollection": true,
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableMetricCollection": true,
+                  "queryTimeout": "90s",
+                  "sqlEditorThemeId": "dark"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorThemeId,value.workspaceProfile.queryTimeout,value.workspaceProfile.enableMetricCollection"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "enableMetricCollection": true,
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "editor",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableDebug": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "databaseChangeMode": "EDITOR",
+                  "enableDebug": true,
+                  "sqlResultSize": "4096"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.databaseChangeMode,value.workspaceProfile.sqlResultSize,value.workspaceProfile.enableDebug"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableDebug": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "debug off",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorThemeId": "dark",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableDebug"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorThemeId": "dark",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "enableDebug": true,
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "sqlEditorThemeId": "dark",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "clear",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorThemeId"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "sqlEditorThemeId": "dark",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "expirations",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "maximumRequestExpiration": "90s",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "maximumRoleExpiration": "120s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "maximumRequestExpiration": "90s",
+                  "maximumRoleExpiration": "120s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.maximumRequestExpiration,value.workspaceProfile.maximumRoleExpiration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "maximumRequestExpiration": "90s",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "maximumRoleExpiration": "120s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "remove limits",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "maximumRequestExpiration": "-1s",
+                  "maximumRoleExpiration": "0s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.maximumRequestExpiration,value.workspaceProfile.maximumRoleExpiration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "maximumRoleExpiration": "120s",
+                "enableMetricCollection": true,
+                "maximumRequestExpiration": "90s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "domain syntax",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid domains, error invalid domain \"localhost\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid domains, error invalid domain \"localhost\""
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "domains": [
+                    "localhost"
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "public domain",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid domains, error domain \"gmail.com\" is not allowed"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid domains, error domain \"gmail.com\" is not allowed"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "domains": [
+                    "gmail.com"
+                  ]
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid theme",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "sql_editor_custom_theme.name is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "sql_editor_custom_theme.name is required"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "sqlEditorCustomTheme": {
+                    "id": "x"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorCustomTheme"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "theme",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "sqlEditorCustomTheme": {
+                    "id": "dark",
+                    "name": "Dark",
+                    "monacoBase": "vs-dark",
+                    "tokens": {
+                      "main": {
+                        "red": 0.2
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.sqlEditorCustomTheme"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "email missing",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "cannot enable email code signin without an EMAIL setting"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 9,
+            "message": "cannot enable email code signin without an EMAIL setting"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "allowEmailCodeSignin": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.allowEmailCodeSignin"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "url scheme",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid external url: ftp://example.test must start with http:// or https://"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid external url: ftp://example.test must start with http:// or https://"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": "ftp://example.test"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "url query",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid external url: https://example.test?x must not carry a query string"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid external url: https://example.test?x must not carry a query string"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": "https://example.test?x"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "url",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "externalUrl": " HTTPS://EXAMPLE.test:443/bb/ "
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.externalUrl"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "disallowSignup",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "disallowSignup": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.disallowSignup"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "requireMfa",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "requireMfa": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.requireMfa"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "enableAuditLogStdout",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableAuditLogStdout": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enableAuditLogStdout": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enableAuditLogStdout"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableAuditLogStdout": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "watermark",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "watermark": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.watermark"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "enableAuditLogStdout": true,
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "passwordRestriction",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "passwordRestriction": {
+                    "minLength": 12
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.passwordRestriction"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "enableAuditLogStdout": true,
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "accessTokenDuration",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "accessTokenDuration": "120s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.accessTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "refreshTokenDuration",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "refreshTokenDuration": "7200s",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "refreshTokenDuration": "7200s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.refreshTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "refreshTokenDuration": "7200s",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "inactiveSessionTimeout",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "refreshTokenDuration": "7200s",
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "inactiveSessionTimeout": "3600s",
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "inactiveSessionTimeout": "3600s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.inactiveSessionTimeout"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "refreshTokenDuration": "7200s",
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "announcement",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "refreshTokenDuration": "7200s",
+            "announcement": {
+              "text": "hello"
+            },
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "inactiveSessionTimeout": "3600s",
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "announcement": {
+                    "text": "hello"
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.announcement"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "refreshTokenDuration": "7200s",
+                "announcement": {
+                  "text": "hello"
+                },
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "password signin",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "cannot disallow password signin when no identity provider is set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "cannot disallow password signin when no identity provider is set"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "disallowPasswordSignin": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.disallowPasswordSignin"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "enforcement only",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "identity domain can be enforced only when workspace domains are set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "identity domain can be enforced only when workspace domains are set"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "enforceIdentityDomain": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.enforceIdentityDomain"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "access minimum",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "access token duration should be at least one minute"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "access token duration should be at least one minute"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "accessTokenDuration": "59s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.accessTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "refresh minimum",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "refresh token duration should be at least one hour"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "refresh token duration should be at least one hour"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "refreshTokenDuration": "3599s"
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.refreshTokenDuration"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "password minimum",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid password minimum length: must be at least 8"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid password minimum length: must be at least 8"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "passwordRestriction": {
+                    "minLength": 7
+                  }
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.passwordRestriction"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "domains",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "refreshTokenDuration": "7200s",
+            "announcement": {
+              "text": "hello"
+            },
+            "domains": [
+              "team.example.test"
+            ],
+            "enforceIdentityDomain": true,
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "inactiveSessionTimeout": "3600s",
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {
+                  "domains": [
+                    "team.example.test"
+                  ],
+                  "enforceIdentityDomain": true
+                }
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains,value.workspaceProfile.enforceIdentityDomain"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "refreshTokenDuration": "7200s",
+                "announcement": {
+                  "text": "hello"
+                },
+                "domains": [
+                  "team.example.test"
+                ],
+                "enforceIdentityDomain": true,
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid clear",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "identity domain can be enforced only when workspace domains are set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "identity domain can be enforced only when workspace domains are set"
+          },
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "domains": [
+                  "team.example.test"
+                ],
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enforceIdentityDomain": true,
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "disable enforcement",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.test/bb",
+            "disallowSignup": true,
+            "requireMfa": true,
+            "refreshTokenDuration": "7200s",
+            "announcement": {
+              "text": "hello"
+            },
+            "databaseChangeMode": "EDITOR",
+            "enableMetricCollection": true,
+            "inactiveSessionTimeout": "3600s",
+            "enableAuditLogStdout": true,
+            "watermark": true,
+            "passwordRestriction": {
+              "minLength": 12
+            },
+            "accessTokenDuration": "120s",
+            "sqlResultSize": "4096",
+            "queryTimeout": "90s",
+            "sqlEditorCustomTheme": {
+              "id": "dark",
+              "name": "Dark",
+              "monacoBase": "vs-dark",
+              "tokens": {
+                "main": {
+                  "red": 0.2
+                }
+              }
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SettingService/UpdateSetting",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "setting": {
+              "name": "settings/WORKSPACE_PROFILE",
+              "value": {
+                "workspaceProfile": {}
+              }
+            },
+            "updateMask": "value.workspaceProfile.domains,value.workspaceProfile.enforceIdentityDomain"
+          },
+          "resource": "settings/WORKSPACE_PROFILE",
+          "response": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.test/bb",
+                "disallowSignup": true,
+                "requireMfa": true,
+                "refreshTokenDuration": "7200s",
+                "announcement": {
+                  "text": "hello"
+                },
+                "databaseChangeMode": "EDITOR",
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "enableAuditLogStdout": true,
+                "watermark": true,
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "accessTokenDuration": "120s",
+                "sqlResultSize": "4096",
+                "queryTimeout": "90s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "monacoBase": "vs-dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  }
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "name": "settings/WORKSPACE_PROFILE",
+            "@type": "type.googleapis.com/bytebase.v1.Setting",
+            "value": {
+              "workspaceProfile": {
+                "domains": [
+                  "team.example.test"
+                ],
+                "watermark": true,
+                "requireMfa": true,
+                "externalUrl": "https://example.test/bb",
+                "announcement": {
+                  "text": "hello"
+                },
+                "queryTimeout": "90s",
+                "sqlResultSize": "4096",
+                "disallowSignup": true,
+                "databaseChangeMode": "EDITOR",
+                "accessTokenDuration": "120s",
+                "passwordRestriction": {
+                  "minLength": 12
+                },
+                "enableAuditLogStdout": true,
+                "refreshTokenDuration": "7200s",
+                "sqlEditorCustomTheme": {
+                  "id": "dark",
+                  "name": "Dark",
+                  "tokens": {
+                    "main": {
+                      "red": 0.2
+                    }
+                  },
+                  "monacoBase": "vs-dark"
+                },
+                "enforceIdentityDomain": true,
+                "enableMetricCollection": true,
+                "inactiveSessionTimeout": "3600s",
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "concurrent masked edits",
+      "status": 200
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdateSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdateSetting"
+    }
+  ]
+}

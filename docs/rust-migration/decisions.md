@@ -1010,3 +1010,10 @@ preview return. Rust preserves the instance and database assignments on
 preview. The verifier checks the difference explicitly and restores the
 fixture before comparing committed writes. Keep assignment changes atomic
 with setting writes in Rust to avoid partial cleanup if persistence fails.
+
+Use explicit workspace profile mask paths to keep output-only fields and
+the directory sync token outside the write surface. Persist logging flags
+as profile data. Runtime changes to debug logging and audit stdout still
+need the corresponding process-level hooks. URL parsing uses the existing
+Rust URL library. Unusual escaping and malformed URL diagnostics require
+further comparison against Go net/url.

@@ -1826,3 +1826,15 @@ The verifier checked the resulting setting, project, instance and
 database state. The m2-environment logs record formatting, strict
 Clippy, 391 tests passed with five ignored and the optimized build.
 Regression suites passed settings (37), setting_write (47) and database_catalog (32) with 24 web calls in total.
+
+### Workspace profile changes
+
+The profile-write-cases.json run passed 68 comparisons and four
+Connect-Web calls. Each plan queued two disjoint masked writes while
+a separate SQL transaction held the profile row. Both APIs preserved
+all three edits and the synthetic directory token hash. The verifier
+checked both audit before-images and rejected secret disclosure. The
+m2-profile-write logs cover formatting, strict Clippy, 391 tests passed
+with five ignored and a release build. This does not exercise real
+external integrations, browser workflows or runtime logging changes.
+Regression runs passed audit search (63), export (45), token rotation (20) and environment (34) with 40 web calls and two Rust rollback checks.

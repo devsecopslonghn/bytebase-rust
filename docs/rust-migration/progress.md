@@ -1351,3 +1351,10 @@ cleanup during previews. Both Rust rollback checks passed. CI run
 49011286294 for 1b0d2d6 was still running at the local release check.
 Next is workspace profile editing. Other settings, services, SQL engines,
 background jobs and browser coverage remain open.
+
+After 0250b86, workspace profile editing passed 68 cases on Free and
+Enterprise, including concurrent edits and typed before-images. CI run
+49012024446 for 0250b86 was in progress during local verification. Next
+are semantic types and workspace approval rules. APP_IM, runtime logging
+hooks, SaaS, MCP, other services, SQL engines, jobs and browser coverage
+remain open.

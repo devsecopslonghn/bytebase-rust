@@ -640,3 +640,12 @@ scope follows instance ownership. Classification updates validate the
 level sequence and references before updating the configuration ID on
 active projects. Both operations reuse the setting row lock and perform
 assignment changes in the same PostgreSQL transaction as the setting.
+
+Workspace profile updates map the 23 Go merge paths to protobuf JSON,
+including the requireMfa to require2fa conversion. Plan resolution occurs
+before acquiring the setting row lock. The transaction checks workspace
+email and identity provider availability and validates the merged domain
+policy. The directory sync token hash remains private to the store and
+the rotation RPC. Audit service data reflects the locked row before each
+write. Typed audit serialization uses the JSON writer to retain shortest
+decimal representations of float32 color channels.

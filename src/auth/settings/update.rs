@@ -1,5 +1,6 @@
 mod classification;
 mod environment;
+mod profile;
 use super::{configured, mapping, render};
 use crate::auth::{
     headers, permissions,
@@ -185,7 +186,12 @@ fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
         map.retain(|k, _| {
             matches!(
                 k.as_str(),
-                "ai" | "email" | "export" | "mcp" | "environment" | "dataClassification"
+                "ai" | "email"
+                    | "export"
+                    | "mcp"
+                    | "environment"
+                    | "dataClassification"
+                    | "workspaceProfile"
             )
         });
     }
@@ -314,7 +320,13 @@ impl AuthService {
             }
             if !matches!(
                 name.as_str(),
-                "MCP" | "AI" | "EMAIL" | "EXPORT" | "ENVIRONMENT" | "DATA_CLASSIFICATION"
+                "MCP"
+                    | "AI"
+                    | "EMAIL"
+                    | "EXPORT"
+                    | "ENVIRONMENT"
+                    | "DATA_CLASSIFICATION"
+                    | "WORKSPACE_PROFILE"
             ) {
                 return Err(ConnectError::unimplemented(
                     "setting update is not implemented",
@@ -334,7 +346,19 @@ impl AuthService {
                 "FEATURE_AI_SQL_REVIEW"
             });
             let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-            let (before, outcome) = persist(db, ws.clone(), name, req, licensed, saas).await?;
+            let (before, outcome) = persist(
+                db,
+                ws.clone(),
+                name,
+                req,
+                licensed,
+                profile::Policy {
+                    plan,
+                    saas,
+                    managed_url: self.external_url.is_some(),
+                },
+            )
+            .await?;
             audit = before.map(AuditDetail::ServiceData);
             outcome
         }
@@ -359,7 +383,7 @@ async fn persist(
     name: String,
     req: UpdateSettingRequest,
     licensed: bool,
-    saas: bool,
+    policy: profile::Policy,
 ) -> Result<(Option<Value>, Result<Setting, ConnectError>), ConnectError> {
     db.run(move |client| {
         Box::pin(async move {
@@ -387,7 +411,21 @@ async fn persist(
                     value["@type"] = json!("type.googleapis.com/bytebase.v1.Setting");
                     Some(value)
                 });
-            let (response, raw) = match apply(&req, &name, old, licensed, saas) {
+            let prepared = if name == "WORKSPACE_PROFILE" {
+                let dependencies = "SELECT
+                    EXISTS(SELECT FROM setting WHERE workspace=$1 AND name='EMAIL'),
+                    EXISTS(SELECT FROM idp WHERE workspace=$1)";
+                let row = tx.query_one(dependencies, &[&workspace]).await?;
+                match old {
+                    Some(raw) => profile::prepare(&req, raw, &policy, row.get(0), row.get(1)),
+                    None => Err(ConnectError::not_found(
+                        "setting WORKSPACE_PROFILE not found",
+                    )),
+                }
+            } else {
+                apply(&req, &name, old, licensed, policy.saas)
+            };
+            let (response, raw) = match prepared {
                 Ok(v) => v,
                 Err(e) => {
                     tx.rollback().await?;

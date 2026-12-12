@@ -36,17 +36,8 @@ pub(super) fn prepare(
             if !ids.insert(id.to_string()) {
                 return Err(bad(format!("duplicate environment ID {id}")));
             }
-            if let Some(color) = env.get("color") {
-                for channel in ["red", "green", "blue", "alpha"] {
-                    if let Some(v) = color.get(channel) {
-                        let valid = v.as_f64().is_some_and(|f| {
-                            (0.0..=1.0).contains(&f) && (channel != "alpha" || f == 1.0)
-                        });
-                        if !valid {
-                            return Err(bad("environment color invalid"));
-                        }
-                    }
-                }
+            if env.get("color").is_some_and(|c| !opaque(c)) {
+                return Err(bad("environment color invalid"));
             }
             if !tiers && env["tags"]["protected"] == "protected" {
                 return Err(ConnectError::permission_denied(
@@ -98,4 +89,14 @@ pub(super) async fn detach(
     )
     .await?;
     Ok(())
+}
+
+pub(super) fn opaque(color: &serde_json::Value) -> bool {
+    color.is_object()
+        && ["red", "green", "blue", "alpha"].into_iter().all(|key| {
+            color.get(key).is_none_or(|v| {
+                v.as_f64()
+                    .is_some_and(|f| (0.0..=1.0).contains(&f) && (key != "alpha" || f == 1.0))
+            })
+        })
 }
