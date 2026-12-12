@@ -5,6 +5,7 @@ mod audits;
 pub mod authentication_info;
 mod cel;
 mod changelog;
+mod database;
 mod database_catalog;
 mod database_groups;
 mod database_target;

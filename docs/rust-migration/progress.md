@@ -1376,3 +1376,10 @@ Connect-Web calls with loopback providers. CI 49014563048 for e0fea65
 was still running at the project webhook suite. Next are GetDatabase
 and BatchGetDatabases. Live AI integrations, browser workflows, SaaS,
 MCP, workers, engines and the rest of the API remain open.
+
+After 46474ff, GetDatabase and BatchGetDatabases passed 43 release
+cases and eight web calls. CI 49014563048 was cancelled on the AI
+push. Run 49016092801 was still verifying projects. ListDatabases
+and SearchDatabases passed the first debug comparison and need
+release verification. Database writes, synchronization, schema APIs
+and the broader backend remain in progress.

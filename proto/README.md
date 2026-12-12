@@ -69,3 +69,8 @@ benchmarks/results/m2-setting-write-auth-descriptors.log for the digest.
 The AI chat slice adds the pinned Chat messages and role enum. The
 ErrorInfo and RetryInfo descriptors support typed upstream error details.
 See benchmarks/results/m2-ai-chat-descriptors.log for the descriptor hash.
+
+Database reads add GetDatabase and BatchGetDatabases with their nested
+Instance and DataSource messages. The storage descriptors now include
+Instance and DatabaseMetadata. See the m2-database-read auth and metadata
+descriptor logs for both hashes.

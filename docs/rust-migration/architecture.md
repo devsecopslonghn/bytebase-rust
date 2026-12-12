@@ -673,3 +673,11 @@ history and provider-specific metadata to the configured endpoint.
 OpenAI and Azure use Responses for paths ending in /responses and Chat
 Completions otherwise. The transport returns retry metadata through
 google.rpc.ErrorInfo and RetryInfo. The server never executes tools.
+
+Database reads join the workspace instance, its owning project when
+present, and the named database. The request checks access to each
+database project before converting its row. Batch reads reuse permission
+decisions within one request and preserve input order and duplicates.
+Conversion projects public data source fields from storage messages
+before serialization. It resolves the effective environment from the
+database override and then the instance.

@@ -1047,3 +1047,11 @@ responses and expanded Claude tool metadata at 16 MiB. The pinned Go
 client has different redirect and size behavior. Malformed provider
 responses, transport diagnostic strings, large payloads, exact opaque
 metadata formatting and live provider compatibility remain unverified.
+
+Preserve ordered batch reads, including duplicates, and hide denied
+databases behind NotFound on batch requests. Single lookups keep the
+permission error. The implementation currently looks up each requested
+row separately. Large batches and concurrent changes need more testing.
+Allow the shared Credential suffix on generated DataSource.iam_extension
+variants to retain the protobuf names. The response converter uses an
+explicit list of public fields. Tests cover synthetic credentials only.

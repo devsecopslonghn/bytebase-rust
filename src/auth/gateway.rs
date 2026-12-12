@@ -61,6 +61,12 @@ pub(super) fn routes(service: AuthService) -> Router {
             any(instance_roles),
         )
         .route(
+            "/v1/instances/{instance}/databases/{database}",any(read_database))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{database}",any(read_database))
+        .route("/v1/instances/{instance}/databases:batchGet",any(read_database))
+        .route("/v1/projects/{project}/instances/{instance}/databases:batchGet",any(read_database))
+        .route("/v1/projects/{project}/databases:batchGet",any(read_database))
+        .route(
             "/v1/instances/{instance}/databases/{database}/catalog",
             any(database_catalog),
         )
@@ -3550,4 +3556,56 @@ async fn ai_chat(State(service): State<AuthService>, request: Request) -> Respon
             Err(e) => return gateway_error(e),
         };
     gateway_response(service.ai_chat(ctx, req).await)
+}
+
+async fn read_database(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{BatchGetDatabasesRequest, GetDatabaseRequest};
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let mut parent = ids
+        .get("project")
+        .map(|id| format!("projects/{id}"))
+        .unwrap_or_default();
+    if let Some(id) = ids.get("instance") {
+        if !parent.is_empty() {
+            parent.push('/');
+        }
+        parent.push_str(&format!("instances/{id}"));
+    }
+    if let Some(id) = ids.get("database") {
+        return gateway_response(
+            service
+                .get_database(
+                    ctx,
+                    GetDatabaseRequest {
+                        name: format!("{parent}/databases/{id}"),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let names = form_urlencoded::parse(parts.uri.query().unwrap_or_default().as_bytes())
+        .filter(|(key, _)| key == "names")
+        .map(|(_, value)| value.into_owned())
+        .collect();
+    gateway_response(
+        service
+            .batch_get_databases(
+                ctx,
+                BatchGetDatabasesRequest {
+                    names,
+                    parent,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
 }

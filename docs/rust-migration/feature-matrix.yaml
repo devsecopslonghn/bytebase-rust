@@ -391,7 +391,10 @@
       "id": "api-database",
       "source_paths": [
         "proto/v1/v1/database_service.proto",
-        "backend/api/v1/database_service.go"
+        "backend/api/v1/database_service.go",
+        "backend/api/v1/instance_service_converter.go",
+        "backend/store/database.go",
+        "frontend/src/stores/app/database.ts"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -411,18 +414,24 @@
         "GetSchemaString"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/database.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_database_read.py",
+        "benchmarks/connect-web-client/database-read.mjs",
+        "benchmarks/results/database-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-group",

@@ -1873,3 +1873,14 @@ descriptor reproduction, formatting, strict Clippy, 393 tests passed
 with five ignored and the optimized build. Regressions passed 37
 settings reads, 47 writes and 79 Login cases plus 31 Login REST cases
 and 40 web calls. Live model behavior was outside this test.
+
+### Database lookup
+
+The database-read suite passed 43 cases and eight Connect-Web calls.
+It compared shared and project instances, REST aliases, deletion,
+environment overrides, ordered duplicates, wrong parents, missing rows,
+authorization and synthetic Azure, AWS, Google Cloud and Vault fields.
+The m2-database-read logs cover both descriptor hashes, formatting,
+strict Clippy, 393 passing tests with five ignored and the release build.
+Catalog, revision and AI chat regressions passed 32, 36 and 44 cases
+respectively with 28 web calls.
