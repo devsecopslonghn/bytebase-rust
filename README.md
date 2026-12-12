@@ -13,7 +13,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - RoleService ListRoles, GetRole, CreateRole, UpdateRole and DeleteRole.
 - UserService GetCurrentUser, GetUser, BatchGetUsers, ListUsers, CreateUser, UpdateUser, UpdateEmail, DeleteUser, UndeleteUser, RequestReauthCode, ChangePassword, StartMFAEnrollment, EnableMFA, DisableMFA, RegenerateRecoveryCodes and ConfirmRecoveryCodes.
 - GroupService GetGroup, BatchGetGroups, ListGroups, CreateGroup, UpdateGroup and DeleteGroup.
-- IdentityProviderService GetIdentityProvider and ListIdentityProviders.
+- IdentityProviderService GetIdentityProvider, ListIdentityProviders, CreateIdentityProvider, UpdateIdentityProvider and DeleteIdentityProvider.
 - ServiceAccountService CreateServiceAccount, GetServiceAccount, ListServiceAccounts, UpdateServiceAccount, DeleteServiceAccount and UndeleteServiceAccount.
 - WorkloadIdentityService CreateWorkloadIdentity, GetWorkloadIdentity, ListWorkloadIdentities, UpdateWorkloadIdentity, DeleteWorkloadIdentity and UndeleteWorkloadIdentity.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,

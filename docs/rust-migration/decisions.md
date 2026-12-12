@@ -778,3 +778,11 @@ excludes client secrets and LDAP bind passwords. Its list requires a
 workspace parent and never falls back to global sign-in providers.
 Keep the Go protobuf oneof names in generated Rust. The Clippy exception
 for repeated Config suffixes applies only to this generated oneof.
+
+### Preserve administrator settings on edits
+
+An empty OAuth2 or OIDC client secret or LDAP bind password retains the
+stored value during config replacement. Redact sensitive fields on
+requests before audit serialization, including rejected requests. Follow
+backend/api/v1/audit.go by skipping only successful validation-only
+creates. A failed validation still produces an audit entry.

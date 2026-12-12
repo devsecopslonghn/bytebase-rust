@@ -150,7 +150,7 @@ impl AuthService {
             )));
         }
         if change.method != REMOVE {
-            self.webhook_external_url(ws, db).await?;
+            self.effective_external_url(ws, db).await?;
         }
         let hook = serde_json::to_value(change.hook).map_err(internal)?;
         let current = if change.method == ADD {
@@ -212,7 +212,11 @@ impl AuthService {
             .pop()
             .ok_or_else(|| ConnectError::not_found(format!("project {id:?} not found")))
     }
-    async fn webhook_external_url(&self, ws: &str, db: &RequestDb) -> Result<String, ConnectError> {
+    pub(in crate::auth) async fn effective_external_url(
+        &self,
+        ws: &str,
+        db: &RequestDb,
+    ) -> Result<String, ConnectError> {
         let external = if let Some(url) = &self.external_url {
             url.to_string()
         } else {

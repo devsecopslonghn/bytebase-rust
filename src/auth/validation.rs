@@ -526,6 +526,18 @@ pub(super) fn service_account(
     })
 }
 
+pub(super) fn provider(
+    name: &str,
+    account: Option<&super::wire::bytebase::v1::IdentityProvider>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |field| match field {
+        "identity_provider.title" => Some(&account?.title),
+        _ => None,
+    })
+}
+
 pub(super) fn workload_identity(
     name: &str,
     account: Option<&super::wire::bytebase::v1::WorkloadIdentity>,

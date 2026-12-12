@@ -1152,3 +1152,9 @@ Group mutations reached 175c83e. GetIdentityProvider and ListIdentityProviders
 passed 44 release comparisons and 16 Connect-Web calls. Continue provider
 writes and connection testing. The separate sign-in information fixture
 still records six reviewed differences.
+
+### Identity provider writes
+
+Provider reads reached 1086c53. CreateIdentityProvider, UpdateIdentityProvider
+and DeleteIdentityProvider passed 42 paired cases and 12 client calls.
+TestIdentityProvider remains open. No external providers were contacted.

@@ -412,7 +412,7 @@
       ],
       "contracts": [
         "GetIdentityProvider and ListIdentityProviders require workspace permissions, exclude global providers and return protocol-specific configuration without secrets.",
-        "Validate list parent and preserve OIDC discovery behavior. Write operations and connection testing remain open."
+        "Validate list parent and preserve OIDC discovery behavior. Create, update and delete enforce IAM, license and validation rules. Empty secret fields preserve stored settings on replacement. TestIdentityProvider remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -421,6 +421,7 @@
       ],
       "rust_paths": [
         "src/auth/providers.rs",
+        "src/auth/providers/write.rs",
         "src/store/identity_provider.rs",
         "src/auth/discovery.rs",
         "src/auth/service.rs",
@@ -430,7 +431,10 @@
       "checks": [
         "benchmarks/verify_provider_read.py",
         "benchmarks/connect-web-client/provider-read.mjs",
-        "benchmarks/results/provider-read-cases.json"
+        "benchmarks/results/provider-read-cases.json",
+        "benchmarks/verify_provider_write.py",
+        "benchmarks/connect-web-client/provider-write.mjs",
+        "benchmarks/results/provider-write-cases.json"
       ],
       "status": "implementing"
     },

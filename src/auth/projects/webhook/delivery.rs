@@ -22,7 +22,7 @@ impl AuthService {
             .await?;
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
         let external = self
-            .webhook_external_url(&access.claims.workspace_id, &db)
+            .effective_external_url(&access.claims.workspace_id, &db)
             .await?;
         let (id, _) = parse_name(&req.project, false)?;
         let project = access.rows.first().ok_or_else(|| {

@@ -1,4 +1,5 @@
 //! Workspace administrator views. Only named public fields leave the store.
+mod write;
 use super::{
     discovery,
     service::AuthService,
@@ -11,6 +12,7 @@ use super::{
 use crate::store::identity_provider::{IdentityProviders, Provider};
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
+pub(super) use write::{CREATE, DELETE, UPDATE};
 
 pub(super) const GET: &str = "/bytebase.v1.IdentityProviderService/GetIdentityProvider";
 pub(super) const LIST: &str = "/bytebase.v1.IdentityProviderService/ListIdentityProviders";

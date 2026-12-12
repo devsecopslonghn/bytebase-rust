@@ -1458,27 +1458,123 @@ async fn provider(
     Path(id): Path<String>,
     request: Request,
 ) -> Response {
-    use super::wire::bytebase::v1::GetIdentityProviderRequest;
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
-        return method_error(parts.method, parts.uri);
-    }
+    use super::wire::bytebase::v1::{
+        DeleteIdentityProviderRequest, GetIdentityProviderRequest, IdentityProvider,
+        UpdateIdentityProviderRequest,
+    };
+    let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
-    gateway_response(
-        service
-            .get_provider(
-                ctx,
-                GetIdentityProviderRequest {
-                    name: format!("idps/{id}"),
-                    ..Default::default()
-                },
+    let name = format!("idps/{id}");
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_provider(
+                    ctx,
+                    GetIdentityProviderRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::DELETE => gateway_response(
+            service
+                .delete_provider(
+                    ctx,
+                    DeleteIdentityProviderRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut identity_provider: IdentityProvider =
+                match gateway_json::typed_body("bytebase.v1.IdentityProvider", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            identity_provider.name = name;
+            let (allow_missing, paths) = match patch_options(
+                "bytebase.v1.IdentityProvider",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let mask = buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            };
+            gateway_response(
+                service
+                    .update_provider(
+                        ctx,
+                        UpdateIdentityProviderRequest {
+                            identity_provider: identity_provider.into(),
+                            allow_missing,
+                            update_mask: mask.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
             )
-            .await,
-    )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
 }
 
 async fn providers(State(service): State<AuthService>, request: Request) -> Response {
-    provider_list(service, None, request).await
+    if request.method() != Method::POST {
+        return provider_list(service, None, request).await;
+    }
+    use super::wire::bytebase::v1::{CreateIdentityProviderRequest, IdentityProvider};
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut fields = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        let name = match key.as_ref() {
+            "identityProviderId" | "identity_provider_id" => "identity_provider_id",
+            "validateOnly" | "validate_only" => "validate_only",
+            _ => continue,
+        };
+        fields.entry(name).or_default().push(value);
+    }
+    let mut req = CreateIdentityProviderRequest::default();
+    for (key, values) in fields {
+        if values.len() > 1 {
+            return gateway_error(ConnectError::invalid_argument(format!(
+                "too many values for field {key:?}: {}",
+                values.join(", ")
+            )));
+        }
+        if key == "identity_provider_id" {
+            req.identity_provider_id = values[0].to_string();
+        } else {
+            req.validate_only = match parse_bool(key, &values[0]) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            };
+        }
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let input: IdentityProvider =
+        match gateway_json::typed_body("bytebase.v1.IdentityProvider", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    req.identity_provider = input.into();
+    gateway_response(service.create_provider(ctx, req).await)
 }
 
 async fn workspace_providers(

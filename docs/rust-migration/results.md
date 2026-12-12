@@ -1451,3 +1451,15 @@ and the m2-provider-read logs for descriptor, formatting, Clippy, workspace
 tests (390 passed, five ignored) and release build evidence. Rerunning
 verify_auth_info.py matched 54 of 60 cases with the existing wrong-type,
 duplicate, unfinished, empty, truncated and abrupt-close differences.
+
+### Identity provider writes
+
+The free release server and the licensed loopback test server passed
+42 comparisons and 12 Connect-Web calls against Go. The fixture uses
+temporary test keys. A validation-only success initially wrote an audit
+row in Rust. The corrected suite verifies both successful and rejected
+validation, retained secret fields, duplicate IDs, authorization and
+workspace scope. See benchmarks/results/provider-write-cases.json and
+the m2-provider-write logs for the descriptor check, formatting, Clippy,
+390 passing tests, five ignored tests and release binaries and examples.
+The same release passed 44 provider read and 50 project webhook cases.

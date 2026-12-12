@@ -384,3 +384,11 @@ ListIdentityProviders. Both query only the authenticated workspace.
 Select public fields separately for OAuth2, OIDC and LDAP. OIDC discovery
 can populate the authorization endpoint. A failed discovery leaves that
 field empty and still returns the saved provider.
+
+### Provider configuration writes
+
+Create checks the external URL and the feature associated with the
+protocol and domain. Update checks both create and update permissions
+when allowMissing is requested. The stored protocol determines which
+config variant can replace it. Delete and update scope their final SQL
+by workspace and resource ID. Public projections remain shared with reads.

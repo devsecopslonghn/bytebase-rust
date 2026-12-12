@@ -162,6 +162,22 @@ impl IdentityProviders {
     }
 
     pub async fn update(&self, id: &str, patch: Patch) -> Result<Provider, Error> {
+        self.patch(None, id, patch).await
+    }
+    pub(crate) async fn update_in_workspace(
+        &self,
+        workspace: &str,
+        id: &str,
+        patch: Patch,
+    ) -> Result<Provider, Error> {
+        self.patch(Some(workspace), id, patch).await
+    }
+    async fn patch(
+        &self,
+        workspace: Option<&str>,
+        id: &str,
+        patch: Patch,
+    ) -> Result<Provider, Error> {
         let mut params: Parameters = Vec::new();
         let mut fields = Vec::new();
         for (field, value) in [("name", patch.title), ("domain", patch.domain)] {
@@ -178,11 +194,16 @@ impl IdentityProviders {
             return Err(Error::Other("no fields to update".into()));
         }
         params.push(Box::new(id.to_owned()));
-        let query = format!(
-            "UPDATE idp SET {} WHERE resource_id=${} RETURNING {COLUMNS}",
+        let mut query = format!(
+            "UPDATE idp SET {} WHERE resource_id=${}",
             fields.join(","),
             params.len()
         );
+        if let Some(ws) = workspace {
+            params.push(Box::new(ws.to_owned()));
+            query.push_str(&format!(" AND workspace=${}", params.len()));
+        }
+        query.push_str(&format!(" RETURNING {COLUMNS}"));
         self.db
             .query(query, params)
             .await?
@@ -192,6 +213,15 @@ impl IdentityProviders {
             .ok_or_else(|| Error::Other(format!("identity provider ID not found: {id}")))
     }
 
+    pub(crate) async fn delete_in_workspace(&self, ws: &str, id: &str) -> Result<(), Error> {
+        self.db
+            .query(
+                "DELETE FROM idp WHERE workspace=$1 AND resource_id=$2".into(),
+                vec![Box::new(ws.to_owned()), Box::new(id.to_owned())],
+            )
+            .await?;
+        Ok(())
+    }
     pub async fn delete(&self, id: &str) -> Result<(), Error> {
         self.db
             .query(

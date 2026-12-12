@@ -286,6 +286,13 @@ impl AuthService {
         };
         let get_provider = self.clone();
         let list_providers = self.clone();
+        use super::wire::bytebase::v1::{
+            CreateIdentityProviderRequest, DeleteIdentityProviderRequest,
+            UpdateIdentityProviderRequest,
+        };
+        let create_provider = self.clone();
+        let update_provider = self.clone();
+        let delete_provider = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -602,6 +609,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = list_providers.clone();
                     async move { service.list_providers(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateIdentityProviderRequest, IdentityProvider>(
+                "bytebase.v1.IdentityProviderService",
+                "CreateIdentityProvider",
+                handler_fn(move |ctx, req| {
+                    let service = create_provider.clone();
+                    async move { service.create_provider(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateIdentityProviderRequest, IdentityProvider>(
+                "bytebase.v1.IdentityProviderService",
+                "UpdateIdentityProvider",
+                handler_fn(move |ctx, req| {
+                    let service = update_provider.clone();
+                    async move { service.update_provider(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteIdentityProviderRequest, Empty>(
+                "bytebase.v1.IdentityProviderService",
+                "DeleteIdentityProvider",
+                handler_fn(move |ctx, req| {
+                    let service = delete_provider.clone();
+                    async move { service.delete_provider(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -980,6 +1011,9 @@ impl AuthService {
             .route_service(super::groups::DELETE, service.clone())
             .route_service(super::providers::GET, service.clone())
             .route_service(super::providers::LIST, service.clone())
+            .route_service(super::providers::CREATE, service.clone())
+            .route_service(super::providers::UPDATE, service.clone())
+            .route_service(super::providers::DELETE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())
