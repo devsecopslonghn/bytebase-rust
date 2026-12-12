@@ -12,14 +12,16 @@ use std::time::Instant;
 pub(super) const PATH: &str = "/bytebase.v1.ProjectService/CreateProject";
 const CREATE: &str = "bb.projects.create";
 
-fn validate_id(id: &str) -> Result<(), ConnectError> {
-    if id.len() > 63
+pub(super) fn valid_resource_id(id: &str) -> bool {
+    !(id.len() > 63
         || !id.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
         || id.ends_with('-')
         || !id
             .bytes()
-            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-    {
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'))
+}
+fn validate_id(id: &str) -> Result<(), ConnectError> {
+    if !valid_resource_id(id) {
         return Err(ConnectError::invalid_argument(format!(
             "invalid project ID {id}"
         )));

@@ -1038,3 +1038,11 @@ four loopback billing scenarios do not verify live Stripe. See decisions.md
 for differences on ambiguous refunds. Next, cover RoleService from the
 retained role store, including built-in ordering, workspace scoping and
 allow_missing authorization. The full backend migration remains open.
+
+### Workspace roles
+
+DeleteWorkspace committed at 4517fba. Five RoleService methods now serve
+the retained role store. All 90 comparisons and 16 browser calls passed.
+Next, cover current user, direct lookup and ordered batch user reads,
+then user listing and account management. External providers, migration,
+engine and job support and end-to-end browser validation remain open.

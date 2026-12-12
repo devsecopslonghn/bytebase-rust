@@ -1261,3 +1261,17 @@ payment service was contacted. See benchmarks/results/workspace-delete-cases.jso
 Both descriptor checks, formatting, locked Clippy with warnings denied,
 388 tests (five ignored) and the release build passed. See
 benchmarks/results/m2-workspace-delete-*.log.
+
+### RoleService
+
+The role suite passed 90 comparisons and 16 Connect-Web calls. The ordinary
+servers covered 34 reads, denials, validation and deletion scenarios. The
+ephemeral test-key servers covered 56 comparisons including allowMissing,
+same-ID contention, rollback, grant and revoke visibility and all built-in
+role payloads. Each comparison checked stored roles across both workspaces
+and normalized audit records. See benchmarks/results/role-cases.json.
+
+The regressions passed 19 project creation cases, 11 restoration cases
+and 68 workspace comparisons. The permission and descriptor exports,
+formatting, locked Clippy with warnings denied, 388 tests (five ignored)
+and the release build passed. See benchmarks/results/m2-role-*.log.

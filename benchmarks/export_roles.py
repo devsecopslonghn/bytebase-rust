@@ -1,5 +1,6 @@
-"""Export the pinned Go store's actual permission sets."""
+"""Export the pinned Go store's role catalog and permission sets."""
 import argparse
+import json
 from pathlib import Path
 import subprocess
 import tempfile
@@ -18,6 +19,7 @@ import (
 
 func main() {
 	roles := map[string][]string{}
+	catalog := []map[string]string{}
 	for _, r := range store.PredefinedRoles {
 		perms := []string{}
 		for p, enabled := range r.Permissions {
@@ -27,10 +29,11 @@ func main() {
 		}
 		sort.Strings(perms)
 		roles[r.ResourceID] = perms
+		catalog = append(catalog, map[string]string{"id": r.ResourceID, "title": r.Name, "description": r.Description})
 	}
 	e := json.NewEncoder(os.Stdout)
 	e.SetIndent("", "  ")
-	if err := e.Encode(roles); err != nil {
+	if err := e.Encode(map[string]any{"permissions": roles, "roles": catalog}); err != nil {
 		panic(err)
 	}
 }
@@ -50,11 +53,18 @@ def main():
         main_file = Path(tmp) / 'main.go'
         main_file.write_text(PROGRAM)
         output = subprocess.check_output([args.go, 'run', '-p=4', '-ldflags=-w -s', main_file], cwd=source)
-    path = Path('resources/roles.json')
-    if args.check:
-        assert path.read_bytes() == output, 'predefined permissions drift'
-    else:
-        path.write_bytes(output)
+    data=json.loads(output)
+    permissions=(source/'backend/common/permission/permission.yaml').read_text().splitlines()
+    assert permissions[0]=='permissions:'
+    assert all(not line.strip() or line.startswith('  - bb.') for line in permissions[1:])
+    names=[line.strip()[2:] for line in permissions[1:] if line.strip()]
+    for name,values in [('roles',data['permissions']),('role-catalog',data['roles']),('permissions',names)]:
+        path=Path('resources')/(name+'.json')
+        encoded=(json.dumps(values,indent=2,ensure_ascii=False)+'\n').encode()
+        if args.check:
+            assert path.read_bytes()==encoded, name+' drift'
+        else:
+            path.write_bytes(encoded)
 
 
 if __name__ == '__main__':

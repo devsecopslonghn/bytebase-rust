@@ -781,7 +781,12 @@
       "id": "api-role",
       "source_paths": [
         "proto/v1/v1/role_service.proto",
-        "backend/api/v1/role_service.go"
+        "backend/api/v1/role_service.go",
+        "backend/store/role.go",
+        "backend/store/predefined_roles.go",
+        "backend/common/permission/permission.yaml",
+        "backend/api/v1/acl.go",
+        "frontend/src/stores/app/role.ts"
       ],
       "source_symbols": [
         "RoleService",
@@ -792,18 +797,32 @@
         "DeleteRole"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "List workspace custom roles before built-ins in source order. GetRole resolves built-ins first. Permissions are unique and sorted.",
+        "CreateRole and UpdateRole require FEATURE_CUSTOM_ROLES. UpdateRole with allow_missing requires create and update permissions even for existing roles.",
+        "DeleteRole checks built-ins and nonempty policy bindings in the caller workspace. Changes affect subsequent authorization and record audit outcomes."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/roles.rs",
+        "src/auth/permissions.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs",
+        "src/auth/validation.rs",
+        "resources/role-catalog.json",
+        "resources/permissions.json",
+        "resources/roles.json"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/export_roles.py",
+        "benchmarks/verify_roles.py",
+        "benchmarks/connect-web-client/roles.mjs",
+        "benchmarks/results/role-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-rollout",

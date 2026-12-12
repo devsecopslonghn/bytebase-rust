@@ -240,7 +240,56 @@ impl AuthService {
         let info = self.clone();
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
+        use super::wire::bytebase::v1::{
+            CreateRoleRequest, DeleteRoleRequest, GetRoleRequest, ListRolesRequest,
+            ListRolesResponse, Role, UpdateRoleRequest,
+        };
+        let list_roles = self.clone();
+        let get_role = self.clone();
+        let create_role = self.clone();
+        let update_role = self.clone();
+        let delete_role = self.clone();
         let connect = Router::new()
+            .route::<_, ListRolesRequest, ListRolesResponse>(
+                "bytebase.v1.RoleService",
+                "ListRoles",
+                handler_fn(move |ctx, req| {
+                    let service = list_roles.clone();
+                    async move { service.list_roles(ctx, req).await }
+                }),
+            )
+            .route::<_, GetRoleRequest, Role>(
+                "bytebase.v1.RoleService",
+                "GetRole",
+                handler_fn(move |ctx, req| {
+                    let service = get_role.clone();
+                    async move { service.get_role(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateRoleRequest, Role>(
+                "bytebase.v1.RoleService",
+                "CreateRole",
+                handler_fn(move |ctx, req| {
+                    let service = create_role.clone();
+                    async move { service.create_role(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateRoleRequest, Role>(
+                "bytebase.v1.RoleService",
+                "UpdateRole",
+                handler_fn(move |ctx, req| {
+                    let service = update_role.clone();
+                    async move { service.update_role(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteRoleRequest, Empty>(
+                "bytebase.v1.RoleService",
+                "DeleteRole",
+                handler_fn(move |ctx, req| {
+                    let service = delete_role.clone();
+                    async move { service.delete_role(ctx, req).await }
+                }),
+            )
             .route::<_, SearchProjectsRequest, SearchProjectsResponse>(
                 "bytebase.v1.ProjectService",
                 "SearchProjects",
@@ -557,6 +606,11 @@ impl AuthService {
             .route_service(super::projects::webhook::UPDATE, service.clone())
             .route_service(super::projects::webhook::REMOVE, service.clone())
             .route_service(super::projects::webhook::TEST, service.clone())
+            .route_service(super::roles::LIST, service.clone())
+            .route_service(super::roles::GET, service.clone())
+            .route_service(super::roles::CREATE, service.clone())
+            .route_service(super::roles::UPDATE, service.clone())
+            .route_service(super::roles::DELETE, service.clone())
             .route_service(super::workspace::GET, service.clone())
             .route_service(super::workspace::LIST, service.clone())
             .route_service(super::workspace::SET_IAM, service.clone())

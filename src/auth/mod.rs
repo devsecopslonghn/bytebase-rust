@@ -26,6 +26,7 @@ mod project_create;
 mod projects;
 pub mod refresh;
 mod reset;
+mod roles;
 mod send_code;
 pub mod service;
 pub mod session_policy;
@@ -38,6 +39,10 @@ pub mod wif;
 pub mod wif_keys;
 mod workspace;
 
+#[allow(
+    clippy::upper_case_acronyms,
+    reason = "generated enum variants retain protobuf names"
+)]
 pub(crate) mod wire {
     include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));
 }

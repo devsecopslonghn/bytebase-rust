@@ -10,6 +10,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - All ten AuthService methods, including Login, Signup, Refresh and Logout.
 - ActuatorService.GetActuatorInfo for authenticated workspace bootstrap.
 - WorkspaceService GetWorkspace, ListWorkspaces, UpdateWorkspace, GetIamPolicy, SetIamPolicy, LeaveWorkspace, DeleteWorkspace and RotateDirectorySyncToken.
+- RoleService ListRoles, GetRole, CreateRole, UpdateRole and DeleteRole.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
   CreateProject, UpdateProject, DeleteProject, BatchDeleteProjects,
   UndeleteProject, GetIamPolicy, SetIamPolicy, AddWebhook, UpdateWebhook,
@@ -111,6 +112,7 @@ python3 benchmarks/verify_workspace_rotate.py --source ../bytebase-source
 python3 benchmarks/verify_workspace_iam.py --source ../bytebase-source
 python3 benchmarks/verify_workspace_leave.py --source ../bytebase-source
 python3 benchmarks/verify_workspace_delete.py --source ../bytebase-source
+python3 benchmarks/verify_roles.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_url.py --source ../bytebase-source
 python3 benchmarks/verify_sharepoint_graph.py --source ../bytebase-source
 ```

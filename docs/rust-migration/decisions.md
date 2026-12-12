@@ -647,3 +647,11 @@ stops the refund loop to avoid applying the same credit twice. Refund POSTs use
 a deterministic idempotency key. The Rust client uses a 30-second timeout and
 does not reproduce SDK retries. These are intentional differences. Live billing,
 network retries and reconciliation still require validation.
+
+### Preserve role upsert authorization
+
+The React role store sends UpdateRole with allowMissing and an explicit
+three-field mask. Check both update and create permissions before entering
+that handler. Create and update enforce the plan feature. Delete checks
+references even after a downgrade. Keep the Go spelling of built-in role
+errors for clients that display server messages.

@@ -20,6 +20,8 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/roles", any(roles))
+        .route("/v1/roles/{id}", any(role))
         .route("/v1/auth:switchWorkspace", any(session))
         .route("/v1/auth:requestPasswordReset", any(session))
         .route("/v1/auth:sendEmailLoginCode", any(session))
@@ -838,4 +840,120 @@ async fn get_workspace(
             .get_workspace(RequestContext::new(headers), req)
             .await,
     )
+}
+
+async fn roles(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::{CreateRoleRequest, Role};
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::GET {
+        return gateway_response(service.list_roles(ctx, Default::default()).await);
+    }
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut ids: Vec<_> = form_urlencoded::parse(query.as_bytes())
+        .filter(|(k, _)| matches!(k.as_ref(), "roleId" | "role_id"))
+        .map(|(_, v)| v.into_owned())
+        .collect();
+    if ids.len() > 1 {
+        return gateway_error(ConnectError::invalid_argument(format!(
+            "too many values for field \"role_id\": {}",
+            ids.join(", ")
+        )));
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let role: Role = match gateway_json::typed_body("bytebase.v1.Role", &bytes) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(e),
+    };
+    gateway_response(
+        service
+            .create_role(
+                ctx,
+                CreateRoleRequest {
+                    role: role.into(),
+                    role_id: ids.pop().unwrap_or_default(),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn role(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{DeleteRoleRequest, GetRoleRequest, Role, UpdateRoleRequest};
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = format!("roles/{id}");
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_role(
+                    ctx,
+                    GetRoleRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::DELETE => gateway_response(
+            service
+                .delete_role(
+                    ctx,
+                    DeleteRoleRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut role: Role = match gateway_json::typed_body("bytebase.v1.Role", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            role.name = name;
+            let (allow_missing, paths) = match patch_options(
+                "bytebase.v1.Role",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let mask = buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            };
+            gateway_response(
+                service
+                    .update_role(
+                        ctx,
+                        UpdateRoleRequest {
+                            role: role.into(),
+                            allow_missing,
+                            update_mask: mask.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
 }

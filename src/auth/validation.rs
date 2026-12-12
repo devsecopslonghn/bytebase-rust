@@ -305,6 +305,19 @@ fn validate<'a>(
     )
 }
 
+pub(super) fn role(
+    name: &str,
+    role: Option<&super::wire::bytebase::v1::Role>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |field| match field {
+        "role.title" => Some(&role?.title),
+        "role.description" => Some(&role?.description),
+        _ => None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -270,3 +270,10 @@ attempt leaves deletion eligible, as in the pinned handler. The next workspace
 and cookie logic is shared with LeaveWorkspace. The production billing client
 uses the Stripe API version from the pinned Go SDK and requires both Stripe
 environment secrets. Only the unit-test binary uses the loopback fixture.
+
+RoleService uses the pinned built-in catalog for display order and names,
+the same permission sets as authorization for grants and the pinned
+permission manifest for input validation. PostgreSQL supplies custom roles.
+Each read scopes custom roles to the authenticated workspace. The metadata
+primary key for role IDs still spans workspaces. Changes affect the next
+permission check because custom grants are read from PostgreSQL.
