@@ -343,6 +343,10 @@ impl AuthService {
             SearchSavedQueryFoldersRequest, SearchSavedQueryFoldersResponse,
         };
         let search_saved_folders = self.clone();
+        use super::wire::bytebase::v1::CreateSavedQueryRequest;
+        let create_saved_query = self.clone();
+        use super::wire::bytebase::v1::UpdateSavedQueryRequest;
+        let update_saved_query = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -829,6 +833,22 @@ impl AuthService {
                     async move { service.search_saved_folders(ctx, req).await }
                 }),
             )
+            .route::<_, CreateSavedQueryRequest, super::wire::bytebase::v1::SavedQuery>(
+                "bytebase.v1.SavedQueryService",
+                "CreateSavedQuery",
+                handler_fn(move |ctx, req| {
+                    let service = create_saved_query.clone();
+                    async move { service.create_saved_query(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateSavedQueryRequest, super::wire::bytebase::v1::SavedQuery>(
+                "bytebase.v1.SavedQueryService",
+                "UpdateSavedQuery",
+                handler_fn(move |ctx, req| {
+                    let service = update_saved_query.clone();
+                    async move { service.update_saved_query(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -1226,6 +1246,8 @@ impl AuthService {
             .route_service(super::saved_queries::LIST, service.clone())
             .route_service(super::saved_queries::SEARCH, service.clone())
             .route_service(super::saved_queries::FOLDERS, service.clone())
+            .route_service(super::saved_queries::CREATE, service.clone())
+            .route_service(super::saved_queries::UPDATE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

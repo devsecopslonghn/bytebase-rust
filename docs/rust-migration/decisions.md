@@ -873,3 +873,12 @@ preview with the original byte count. Folder search excludes root
 and rejects title substring filters. Only the path segment identifying
 the saved query contributes to a name filter, while the request parent
 and workspace constrain every SQL result.
+
+### Keep database references soft on autosave
+
+Check new links against the active database and instance in the project
+and workspace. Require project-qualified names only for project-scoped
+instances. Skip revalidation of an unchanged link so an unrelated edit
+can still succeed after a database transfer or deletion. Clearing the
+link removes only the database key. Keep database clock ordering for
+updates and the Go behavior of returning the full saved statement.

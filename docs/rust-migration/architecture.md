@@ -481,3 +481,12 @@ shared with the principal or their groups. The shared filter always
 checks bindings and excludes the creator. The visibility predicate
 precedes pagination or distinct folder selection. Folder discovery
 expands the remaining paths into sorted unique ancestor prefixes.
+
+### Saved query writes
+
+Creation rechecks project-wide IAM and inserts from the active project
+in the caller's workspace. PostgreSQL assigns IDs and timestamps and
+decodes statement bytes as UTF-8. Updates authorize the existing row,
+apply the mask in one statement, then reload full content with the
+caller's star. Audit metadata uses an explicit projection excluding
+SQL content from both the request and the response.

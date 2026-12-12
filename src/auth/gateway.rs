@@ -2112,6 +2112,43 @@ async fn saved_query(
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let name = |id: &str| format!("projects/{project}/savedQueries/{id}");
+
+    if parts.method == Method::PATCH {
+        use super::wire::bytebase::v1::{SavedQuery, UpdateSavedQueryRequest};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut query: SavedQuery = match gateway_json::typed_body("bytebase.v1.SavedQuery", &bytes)
+        {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        let (_, paths) = match patch_options(
+            "bytebase.v1.SavedQuery",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        query.name = name(&key);
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_saved_query(
+                    ctx,
+                    UpdateSavedQueryRequest {
+                        saved_query: query.into(),
+                        update_mask: mask.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method == Method::DELETE {
         return gateway_response(
             service
@@ -2220,7 +2257,31 @@ async fn list_saved_queries(
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::ListSavedQueriesRequest;
-    let (parts, _) = request.into_parts();
+
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::POST {
+        use super::wire::bytebase::v1::{CreateSavedQueryRequest, SavedQuery};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let query: SavedQuery = match gateway_json::typed_body("bytebase.v1.SavedQuery", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .create_saved_query(
+                    ctx,
+                    CreateSavedQueryRequest {
+                        parent: format!("projects/{project}"),
+                        saved_query: query.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }

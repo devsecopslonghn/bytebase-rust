@@ -1226,3 +1226,10 @@ CreateSavedQuery and UpdateSavedQuery remain open.
 ListSavedQueries reached a1230b5. Added SearchSavedQueries and
 SearchSavedQueryFolders. Next cover creation and masked edits, including
 database references, audit omission of query text and full responses.
+
+### Saved query creation and edits
+
+Discovery reached 46861a2. Added CreateSavedQuery and UpdateSavedQuery.
+All eleven SavedQueryService methods have Rust routes. Keep this service
+in implementing status pending broader compatibility and frontend
+verification. The next source trace covers CelService batch conversion.

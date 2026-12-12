@@ -339,6 +339,25 @@ pub(super) fn switch(input: &SwitchWorkspaceRequest) -> Result<(), ConnectError>
     })
 }
 
+pub(super) fn saved_query(
+    query: &super::wire::bytebase::v1::SavedQuery,
+    create: bool,
+) -> Result<(), ConnectError> {
+    fn fields(name: &str) -> Vec<Limit> {
+        let mut out = vec![];
+        limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut out);
+        out
+    }
+    static CREATE: LazyLock<Vec<Limit>> =
+        LazyLock::new(|| fields("bytebase.v1.CreateSavedQueryRequest"));
+    static UPDATE: LazyLock<Vec<Limit>> =
+        LazyLock::new(|| fields("bytebase.v1.UpdateSavedQueryRequest"));
+    validate(if create { &CREATE } else { &UPDATE }, |path| match path {
+        "saved_query.title" => Some(query.title.as_str()),
+        "saved_query.folder" => Some(query.folder.as_str()),
+        _ => None,
+    })
+}
 fn validate<'a>(
     limits: &[Limit],
     field: impl Fn(&str) -> Option<&'a str>,

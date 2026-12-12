@@ -959,7 +959,8 @@
         "MoveMySavedQueries changes only caller-owned paths and DeleteSavedQuery removes stars transactionally",
         "ListSavedQueries requires project-wide list permission and returns full statements with stable pagination",
         "SearchSavedQueries and SearchSavedQueryFolders apply object visibility before paging or expanding folder paths",
-        "Other saved query RPCs pending"
+        "CreateSavedQuery and UpdateSavedQuery validate canonical database links, omit content in audit records and return full statements",
+        "All eleven RPCs routed. Extended compatibility and frontend verification remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -977,7 +978,8 @@
         "src/auth/saved_queries/organize.rs",
         "src/auth/saved_queries/list.rs",
         "src/store/saved_filter.rs",
-        "src/auth/saved_queries/search.rs"
+        "src/auth/saved_queries/search.rs",
+        "src/auth/saved_queries/write.rs"
       ],
       "checks": [
         "benchmarks/verify_saved_read.py",
@@ -994,7 +996,10 @@
         "benchmarks/results/saved-list-cases.json",
         "benchmarks/verify_saved_search.py",
         "benchmarks/connect-web-client/saved-search.mjs",
-        "benchmarks/results/saved-search-cases.json"
+        "benchmarks/results/saved-search-cases.json",
+        "benchmarks/verify_saved_write.py",
+        "benchmarks/connect-web-client/saved-write.mjs",
+        "benchmarks/results/saved-write-cases.json"
       ],
       "status": "implementing"
     },

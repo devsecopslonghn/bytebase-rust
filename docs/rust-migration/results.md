@@ -1580,3 +1580,15 @@ ancestors, filters, stable pages and the 2 MiB ASCII preview boundary.
 The m2-saved-search logs cover descriptor verification, formatting,
 strict Clippy, 391 passing tests, five ignored tests and release builds.
 Rechecked 40 read, 31 list, 22 policy and 25 folder and deletion cases.
+
+### Saved query writes
+
+benchmarks/results/saved-write-cases.json records 48 passing release
+comparisons and eight Connect-Web calls. The fixture checks UTF-8 errors,
+canonical and dangling database references, masks, hidden denials, audit
+redaction, forced insert and update failures, and full reload beyond the
+preview boundary. It checks generated names and timestamps for presence,
+then compares normalized responses and audits. The m2-saved-write logs
+cover descriptor verification, formatting, strict Clippy, 391 passing tests,
+five ignored tests and release builds. The five other saved query suites
+passed 183 comparisons and 48 Connect-Web calls.

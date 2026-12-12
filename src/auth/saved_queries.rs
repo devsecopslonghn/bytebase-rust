@@ -16,6 +16,10 @@ use tokio_postgres::Row;
 
 mod list;
 mod organize;
+mod write;
+pub(super) const CREATE: &str = "/bytebase.v1.SavedQueryService/CreateSavedQuery";
+pub(super) const UPDATE: &str = "/bytebase.v1.SavedQueryService/UpdateSavedQuery";
+
 mod search;
 pub(super) const SEARCH: &str = "/bytebase.v1.SavedQueryService/SearchSavedQueries";
 pub(super) const FOLDERS: &str = "/bytebase.v1.SavedQueryService/SearchSavedQueryFolders";
