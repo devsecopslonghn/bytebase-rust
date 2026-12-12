@@ -863,3 +863,8 @@ local keys before adding remote discovery, storage lookup, transport and audit.
 Policy committed at 9955846. WorkloadToken verified against cached local
 keys in 63 signed-token cases. Next implement HTTPS discovery and JWKS
 caching, then connect ExchangeToken to metadata, token minting and audit.
+
+Signed tokens pushed at 02e18e5. Signup CI run 48945335460 passed.
+Implemented HTTPS key retrieval and a 15-minute JWKS cache. Local policy
+and cache tests passed. Next exercise ExchangeToken over Connect and REST
+including workspace attribution, disabled identities and redacted audit.

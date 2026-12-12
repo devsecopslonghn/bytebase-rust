@@ -3429,6 +3429,30 @@
         "benchmarks/verify_wif_token.py"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-wif-keys",
+      "source_paths": [
+        "backend/plugin/idp/wif/jwks.go",
+        "backend/plugin/idp/wif/jwks_test.go"
+      ],
+      "source_symbols": [
+        "FetchJWKS",
+        "ValidateIssuerURL",
+        "ValidateJWKSURL"
+      ],
+      "contracts": [
+        "Fetch HTTPS signing keys directly or via discovery. Share successful key sets for 15 minutes."
+      ],
+      "dependencies": [],
+      "rust_paths": [
+        "src/auth/wif_keys.rs"
+      ],
+      "checks": [
+        "cargo test --locked wif_keys",
+        "benchmarks/results/m2-wif-keys-go.log"
+      ],
+      "status": "implemented"
     }
   ]
 }

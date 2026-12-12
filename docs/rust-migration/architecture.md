@@ -54,3 +54,8 @@ WorkloadToken separates compact JWS parsing from key selection and verified
 claim checks so malformed tokens can fail before network access. The issuer
 and key set come from trusted configuration. Only a verified Actor reaches
 the future token issuer. The signature code is shared with OIDC Login.
+
+KeyCache keeps distinct issuer and direct JWKS entries sharing immutable
+key sets and their original fetch timestamp. Discovery checks the returned
+endpoint separately. The downloader pins DNS answers for one HTTPS request
+and limits each decoded response to one MiB.

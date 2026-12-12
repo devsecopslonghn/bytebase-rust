@@ -415,3 +415,12 @@ Rust verifier's stricter JWK use and algorithm checks. Go selects by ID alone.
 Validate numeric dates but follow ValidateToken in enforcing only expiry,
 with equality accepted. Future iat and nbf remain a compatibility concern.
 The 1,024-byte subject limit applies after pattern matching.
+
+## Workload key retrieval
+
+Keep Go's 15-minute cache lifetime and retry failed loads. Bound the Rust
+cache to 256 entries. Restrict key shapes to RSA (2048–4096 bits by encoded
+length) and P-256 for the supported algorithms. Signature verification checks
+the actual key. Rust also checks resolved addresses, disables proxies and
+redirects and applies a 30-second total timeout. These stricter limits can
+reject configurations accepted by Go.

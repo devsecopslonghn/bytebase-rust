@@ -882,3 +882,13 @@ Diagnostic text and remote fetching were outside this check. Repeated
 verify_wif_policy.py with all 1,386 passing. See m2-wif-token-*.log under
 benchmarks/results for the same Cargo gates as the policy slice (381 tests
 passed and two ignored) and comparison output.
+
+## Workload key retrieval
+
+Ran go test -count=1 -v -run '^TestFetchJWKS' ./backend/plugin/idp/wif
+in the pinned checkout (10 tests) and the same Cargo gates as signed tokens
+(384 passed, two ignored). See benchmarks/results/m2-wif-keys-*.log. Rust
+tests inject a downloader to exercise shared cache entries, expiry, rejected
+URLs, invalid key retries and mixed sets. The initial URL assertion omitted
+the canonical root slash. Corrected it and reran all gates. Repeated the
+63 signed-token comparisons. Live issuer networking remains unverified.
