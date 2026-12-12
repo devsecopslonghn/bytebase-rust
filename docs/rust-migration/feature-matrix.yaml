@@ -591,7 +591,8 @@
       ],
       "contracts": [
         "GetPolicy uses per-type permissions and missing-policy defaults. ListPolicies respects resource scope, type and enforcement filters.",
-        "DeletePolicy removes only a stored row with type-specific IAM and audited denial details"
+        "DeletePolicy removes only a stored row with type-specific IAM and audited denial details",
+        "CreatePolicy upsert and UpdatePolicy field masks, allowMissing, plan guards, custom IAM and audit redaction"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -603,7 +604,9 @@
         "src/auth/projects.rs",
         "src/auth/audits.rs",
         "src/auth/project_create.rs",
-        "src/auth/projects.rs"
+        "src/auth/projects/iam.rs",
+        "src/auth/org_policy/write.rs",
+        "src/auth/org_policy/validate.rs"
       ],
       "checks": [
         "benchmarks/verify_org_read.py",
@@ -611,7 +614,11 @@
         "benchmarks/results/org-read-cases.json",
         "benchmarks/verify_org_delete.py",
         "benchmarks/connect-web-client/org-delete.mjs",
-        "benchmarks/results/org-delete-cases.json"
+        "benchmarks/results/org-delete-cases.json",
+        "benchmarks/verify_org_write.py",
+        "benchmarks/connect-web-client/org-write.mjs",
+        "benchmarks/results/org-write-cases.json",
+        "benchmarks/verify_audit_search.py"
       ],
       "status": "implementing"
     },

@@ -538,3 +538,19 @@ PermissionDeniedDetail uses a bare protobuf Any type name in Go audit JSON.
 Audit persistence and search validate these details with the generated API
 type and process the enclosing record with the store descriptor. This keeps
 the original type name without mixing API types into the store descriptor set.
+
+### Organization policy writes
+
+The Connect and REST handlers share a policy writer for workspace, project
+and environment paths. Create checks the allowed resource type, converts
+the payload and upserts by workspace, resource type, resource and policy
+type. It forces enforcement on each create. Update looks up stored rows,
+including disabled policies, and applies only the fields selected in the
+mask. Missing rows with allowMissing go through create permission checks.
+Policy feature checks use the effective workspace subscription.
+
+Masking expressions use the Rust CEL checker with the source resource
+attributes and string extension. Validation runs on the same enlarged
+stack as IAM expressions. A rule with the same ID and unchanged algorithm
+can retain a legacy algorithm. Audit requests and responses omit masking
+salts. The ordinary API response retains the original mask configuration.

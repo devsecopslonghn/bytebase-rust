@@ -369,8 +369,12 @@ impl AuthService {
         let update_review_config = self.clone();
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
-        use super::wire::bytebase::v1::DeletePolicyRequest;
+        use super::wire::bytebase::v1::{
+            CreatePolicyRequest, DeletePolicyRequest, UpdatePolicyRequest,
+        };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
+        let org_create_policy = self.clone();
+        let org_update_policy = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -933,6 +937,22 @@ impl AuthService {
                     async move { service.delete_review_config(ctx, req).await }
                 }),
             )
+            .route::<_, CreatePolicyRequest, Policy>(
+                "bytebase.v1.OrgPolicyService",
+                "CreatePolicy",
+                handler_fn(move |ctx, req| {
+                    let service = org_create_policy.clone();
+                    async move { service.create_policy(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdatePolicyRequest, Policy>(
+                "bytebase.v1.OrgPolicyService",
+                "UpdatePolicy",
+                handler_fn(move |ctx, req| {
+                    let service = org_update_policy.clone();
+                    async move { service.update_policy(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1363,6 +1383,8 @@ impl AuthService {
             .route_service(super::review::CREATE, service.clone())
             .route_service(super::review::UPDATE, service.clone())
             .route_service(super::review::DELETE, service.clone())
+            .route_service(super::org_policy::CREATE, service.clone())
+            .route_service(super::org_policy::UPDATE, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

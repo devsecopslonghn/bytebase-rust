@@ -1270,3 +1270,11 @@ that has an effective default. Audit search now reads Go's bare
 PermissionDeniedDetail names. The release comparison passed 20 cases and
 four Connect-Web calls. CreatePolicy and UpdatePolicy are next. This leaves
 organization policy writes, MCP delegation and browser integration open.
+
+### M2 Organization policy creation and updates
+
+After 6cd2ef0, the five OrgPolicyService methods have Rust handlers.
+CreatePolicy and UpdatePolicy passed 60 cases and eight Connect-Web calls.
+The feature remains implementing pending broader CEL diagnostics, MCP and
+frontend verification. Next is DatabaseGroupService, including CEL matching
+against effective environments, database labels and project-owned instances.

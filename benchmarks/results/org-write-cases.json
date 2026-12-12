@@ -1,0 +1,2394 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "missing",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "policy must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "policy must be set"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "unspecified",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type POLICY_TYPE_UNSPECIFIED"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid policy type POLICY_TYPE_UNSPECIFIED"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "tag missing payload",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "internal error"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "missing project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"unknown\" not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "elsewhere",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "workspace mismatch"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "wrong scope",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "policy TAG is not allowed in resource WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "policy TAG is not allowed in resource WORKSPACE"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.create\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9DcmVhdGVQb2xpY3kSEmJiLnBvbGljaWVzLmNyZWF0ZQ",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+              "requiredPermissions": [
+                "bb.policies.create"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+                "requiredPermissions": [
+                  "bb.policies.create"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.policies.create\""
+          },
+          "request": {
+            "parent": "environments/prod",
+            "policy": {
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            }
+          },
+          "resource": "environments/prod",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "upsert",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "team": "abc"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/tag",
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "team": "abc"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "overwrite",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "team": "abc"
+          }
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "inheritFromParent": true,
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "team": "abc"
+              }
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "rollout",
+      "status": 200,
+      "body": {
+        "name": "environments/prod/policies/rollout_policy",
+        "type": "ROLLOUT_POLICY",
+        "rolloutPolicy": {
+          "automatic": true,
+          "roles": [
+            "roles/projectOwner"
+          ]
+        },
+        "enforce": true,
+        "resourceType": "ENVIRONMENT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "environments/prod",
+            "policy": {
+              "type": "ROLLOUT_POLICY",
+              "rolloutPolicy": {
+                "automatic": true,
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            }
+          },
+          "resource": "environments/prod",
+          "response": {
+            "name": "environments/prod/policies/rollout_policy",
+            "type": "ROLLOUT_POLICY",
+            "rolloutPolicy": {
+              "automatic": true,
+              "roles": [
+                "roles/projectOwner"
+              ]
+            },
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/review_rule",
+        "type": "REVIEW_RULE",
+        "reviewRulePolicy": {
+          "rules": [
+            "SYNTAX",
+            "WALK_THROUGH"
+          ]
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "WALK_THROUGH"
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "name": "workspaces/ws-a/policies/review_rule",
+            "type": "REVIEW_RULE",
+            "reviewRulePolicy": {
+              "rules": [
+                "SYNTAX",
+                "WALK_THROUGH"
+              ]
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: review rule SYNTAX is listed twice"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: review rule SYNTAX is listed twice"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "SYNTAX"
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review unspecified",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: review rule must be specified"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: review rule must be specified"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "REVIEW_RULE_TYPE_UNSPECIFIED"
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review unknown",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: unknown review rule 999"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: unknown review rule 999"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  999
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "no review rules",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: unmatched policy type REVIEW_RULE and policy <nil>"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: unmatched policy type REVIEW_RULE and policy <nil>"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "REVIEW_RULE"
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "data query",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_QUERY_POLICY is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_QUERY_POLICY is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {}
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review AI",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "REVIEW_AI",
+              "reviewAiPolicy": {
+                "content": "fixture"
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "masking rules",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DATA_MASKING is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DATA_MASKING is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "true"
+                    },
+                    "algorithm": {
+                      "md5Mask": {}
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "masking exemptions",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DATA_MASKING is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DATA_MASKING is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "MASKING_EXEMPTION",
+              "maskingExemptionPolicy": {}
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing mask",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "update_mask must be set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "update_mask must be set"
+          },
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            }
+          },
+          "resource": "projects/alpha/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "bad path",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unexpected path foo_bar"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unexpected path foo_bar"
+          },
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            },
+            "updateMask": "fooBar"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "wrong payload",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid path review_rule_policy for policy type TAG"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid path review_rule_policy for policy type TAG"
+          },
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "WALK_THROUGH"
+                ]
+              }
+            },
+            "updateMask": "reviewRulePolicy"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "wrong declared type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "policy type REVIEW_RULE does not match the policy's type TAG"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "policy type REVIEW_RULE does not match the policy's type TAG"
+          },
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "WALK_THROUGH"
+                ]
+              }
+            },
+            "updateMask": "tagPolicy"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "missing row",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "policy \"projects/alpha/policies/review_rule\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "policy \"projects/alpha/policies/review_rule\" not found"
+          },
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/review_rule",
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "WALK_THROUGH"
+                ]
+              }
+            },
+            "updateMask": "reviewRulePolicy"
+          },
+          "resource": "projects/alpha/policies/review_rule",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "allow missing",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/review_rule",
+        "type": "REVIEW_RULE",
+        "reviewRulePolicy": {
+          "rules": [
+            "SYNTAX",
+            "WALK_THROUGH"
+          ]
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/review_rule",
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {
+                "rules": [
+                  "SYNTAX",
+                  "WALK_THROUGH"
+                ]
+              }
+            },
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/policies/review_rule",
+          "response": {
+            "name": "projects/alpha/policies/review_rule",
+            "type": "REVIEW_RULE",
+            "reviewRulePolicy": {
+              "rules": [
+                "SYNTAX",
+                "WALK_THROUGH"
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "update denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.update\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9VcGRhdGVQb2xpY3kSEmJiLnBvbGljaWVzLnVwZGF0ZQ",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+              "requiredPermissions": [
+                "bb.policies.update"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+                "requiredPermissions": [
+                  "bb.policies.update"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.policies.update\""
+          },
+          "request": {
+            "policy": {
+              "name": "environments/prod/policies/tag",
+              "type": "TAG",
+              "tagPolicy": {
+                "tags": {
+                  "team": "abc"
+                }
+              }
+            },
+            "updateMask": "tagPolicy"
+          },
+          "resource": "environments/prod/policies/tag",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "disable",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "inheritFromParent": true,
+        "type": "TAG",
+        "tagPolicy": {
+          "tags": {
+            "team": "abc"
+          }
+        },
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag"
+            },
+            "updateMask": "enforce"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "response": {
+            "name": "projects/alpha/policies/tag",
+            "inheritFromParent": true,
+            "type": "TAG",
+            "tagPolicy": {
+              "tags": {
+                "team": "abc"
+              }
+            },
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "patch tag",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "type": "TAG",
+        "tagPolicy": {},
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "type": "TAG",
+              "tagPolicy": {}
+            },
+            "updateMask": "tagPolicy,inheritFromParent"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "response": {
+            "name": "projects/alpha/policies/tag",
+            "type": "TAG",
+            "tagPolicy": {},
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "enable",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/tag",
+        "type": "TAG",
+        "tagPolicy": {},
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/tag",
+              "enforce": true
+            },
+            "updateMask": "enforce"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "response": {
+            "name": "projects/alpha/policies/tag",
+            "type": "TAG",
+            "tagPolicy": {},
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "rollout camel mask",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "unexpected path rolloutPolicy"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unexpected path rolloutPolicy"
+          },
+          "request": {
+            "_bytebase": "payload could not be encoded"
+          },
+          "resource": "environments/prod/policies/rollout_policy",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review camel mask",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "unexpected path reviewRulePolicy"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "unexpected path reviewRulePolicy"
+          },
+          "request": {
+            "_bytebase": "payload could not be encoded"
+          },
+          "resource": "workspaces/ws-a/policies/review_rule",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "rollout patch",
+      "status": 200,
+      "body": {
+        "name": "environments/prod/policies/rollout_policy",
+        "type": "ROLLOUT_POLICY",
+        "rolloutPolicy": {},
+        "enforce": true,
+        "resourceType": "ENVIRONMENT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "policy": {
+              "name": "environments/prod/policies/rollout_policy",
+              "type": "ROLLOUT_POLICY",
+              "rolloutPolicy": {}
+            },
+            "updateMask": "rolloutPolicy"
+          },
+          "resource": "environments/prod/policies/rollout_policy",
+          "response": {
+            "name": "environments/prod/policies/rollout_policy",
+            "type": "ROLLOUT_POLICY",
+            "rolloutPolicy": {},
+            "enforce": true,
+            "resourceType": "ENVIRONMENT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "review patch",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/review_rule",
+        "type": "REVIEW_RULE",
+        "reviewRulePolicy": {},
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "policy": {
+              "name": "workspaces/ws-a/policies/review_rule",
+              "type": "REVIEW_RULE",
+              "reviewRulePolicy": {}
+            },
+            "updateMask": "reviewRulePolicy"
+          },
+          "resource": "workspaces/ws-a/policies/review_rule",
+          "response": {
+            "name": "workspaces/ws-a/policies/review_rule",
+            "type": "REVIEW_RULE",
+            "reviewRulePolicy": {},
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "query",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/data_query",
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 213,
+          "disableDownload": true
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "maximumResultRows": 213,
+                "disableDownload": true
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/data_query",
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 213,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "query patch",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/data_query",
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 213,
+          "disableDownload": true
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/data_query",
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "maximumResultRows": 213,
+                "disableDownload": true
+              }
+            },
+            "updateMask": "queryDataPolicy"
+          },
+          "resource": "projects/alpha/policies/data_query",
+          "response": {
+            "name": "projects/alpha/policies/data_query",
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 213,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "removed export",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "disable_export is removed. Export requires the bb.sql.export permission; to require approval for export, assign roles without it."
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "disable_export is removed. Export requires the bb.sql.export permission; to require approval for export, assign roles without it."
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "disableExport": true
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "copy control",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_RESTRICT_COPYING_DATA is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_RESTRICT_COPYING_DATA is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "disableCopyData": true
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "AI",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_AI_SQL_REVIEW is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "REVIEW_AI",
+              "reviewAiPolicy": {
+                "content": "check keys"
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "query",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/data_query",
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 213,
+          "disableDownload": true
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "maximumResultRows": 213,
+                "disableDownload": true
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/data_query",
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 213,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "query patch",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/data_query",
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "maximumResultRows": 213,
+          "disableDownload": true
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/data_query",
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "maximumResultRows": 213,
+                "disableDownload": true
+              }
+            },
+            "updateMask": "queryDataPolicy"
+          },
+          "resource": "projects/alpha/policies/data_query",
+          "response": {
+            "name": "projects/alpha/policies/data_query",
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "maximumResultRows": 213,
+              "disableDownload": true
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "removed export",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "disable_export is removed. Export requires the bb.sql.export permission; to require approval for export, assign roles without it."
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "disable_export is removed. Export requires the bb.sql.export permission; to require approval for export, assign roles without it."
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "disableExport": true
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "copy control",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/data_query",
+        "type": "DATA_QUERY",
+        "queryDataPolicy": {
+          "disableCopyData": true
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "DATA_QUERY",
+              "queryDataPolicy": {
+                "disableCopyData": true
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "name": "workspaces/ws-a/policies/data_query",
+            "type": "DATA_QUERY",
+            "queryDataPolicy": {
+              "disableCopyData": true
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/review_ai",
+        "type": "REVIEW_AI",
+        "reviewAiPolicy": {
+          "content": "check keys"
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "REVIEW_AI",
+              "reviewAiPolicy": {
+                "content": "check keys"
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/review_ai",
+            "type": "REVIEW_AI",
+            "reviewAiPolicy": {
+              "content": "check keys"
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "blank",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: AI review policy content must not be blank"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: AI review policy content must not be blank"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "REVIEW_AI",
+              "reviewAiPolicy": {
+                "content": "  "
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "AI patch",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/review_ai",
+        "type": "REVIEW_AI",
+        "reviewAiPolicy": {
+          "content": "check keys"
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/review_ai",
+              "type": "REVIEW_AI",
+              "reviewAiPolicy": {
+                "content": "check keys"
+              }
+            },
+            "updateMask": "reviewAiPolicy"
+          },
+          "resource": "projects/alpha/policies/review_ai",
+          "response": {
+            "name": "projects/alpha/policies/review_ai",
+            "type": "REVIEW_AI",
+            "reviewAiPolicy": {
+              "content": "check keys"
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mask rule",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/masking_rule",
+        "type": "MASKING_RULE",
+        "maskingRulePolicy": {
+          "rules": [
+            {
+              "id": "one",
+              "condition": {
+                "expression": "resource.column_name == \"example\""
+              },
+              "algorithm": {
+                "fullMask": {
+                  "substitution": "x"
+                }
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "name": "workspaces/ws-a/policies/masking_rule",
+            "type": "MASKING_RULE",
+            "maskingRulePolicy": {
+              "rules": [
+                {
+                  "id": "one",
+                  "condition": {
+                    "expression": "resource.column_name == \"example\""
+                  },
+                  "algorithm": {
+                    "fullMask": {
+                      "substitution": "x"
+                    }
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mask denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.createMaskingRulePolicy\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9DcmVhdGVQb2xpY3kSI2JiLnBvbGljaWVzLmNyZWF0ZU1hc2tpbmdSdWxlUG9saWN5",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+              "requiredPermissions": [
+                "bb.policies.createMaskingRulePolicy"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+                "requiredPermissions": [
+                  "bb.policies.createMaskingRulePolicy"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.policies.createMaskingRulePolicy\""
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "duplicate IDs",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: duplicate masking rule id \"one\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: duplicate masking rule id \"one\""
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  },
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no ID",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: masking rule must have ID set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: masking rule must have ID set"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no condition",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: masking rule \"one\" must have condition set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: masking rule \"one\" must have condition set"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one"
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "non boolean",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: invalid masking rule expression: invalid_argument: expression must evaluate to bool, got int"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: invalid masking rule expression: invalid_argument: expression must evaluate to bool, got int"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "1"
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "both",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: masking rule \"one\" cannot set both semantic_type and algorithm"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: masking rule \"one\" cannot set both semantic_type and algorithm"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "semanticType": "legacy",
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "x"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "no algorithm variant",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: has no algorithm"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: has no algorithm"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {}
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "long substitution",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: fullMask.substitution exceeds the 16-byte limit"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: fullMask.substitution exceeds the 16-byte limit"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "fullMask": {
+                        "substitution": "xxxxxxxxxxxxxxxxx"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "invalid slice",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid_argument: rangeMask slice 1 must have start (1) less than end (1)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid_argument: rangeMask slice 1 must have start (1) less than end (1)"
+          },
+          "request": {
+            "parent": "workspaces/ws-a",
+            "policy": {
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "rangeMask": {
+                        "slices": [
+                          {
+                            "start": 1,
+                            "end": 1
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "mask update",
+      "status": 200,
+      "body": {
+        "name": "workspaces/ws-a/policies/masking_rule",
+        "type": "MASKING_RULE",
+        "maskingRulePolicy": {
+          "rules": [
+            {
+              "id": "one",
+              "condition": {
+                "expression": "resource.column_name == \"example\""
+              },
+              "algorithm": {
+                "md5Mask": {
+                  "salt": "fixture"
+                }
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "WORKSPACE"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "policy": {
+              "name": "workspaces/ws-a/policies/masking_rule",
+              "type": "MASKING_RULE",
+              "maskingRulePolicy": {
+                "rules": [
+                  {
+                    "id": "one",
+                    "condition": {
+                      "expression": "resource.column_name == \"example\""
+                    },
+                    "algorithm": {
+                      "md5Mask": {}
+                    }
+                  }
+                ]
+              }
+            },
+            "updateMask": "maskingRulePolicy"
+          },
+          "resource": "workspaces/ws-a/policies/masking_rule",
+          "response": {
+            "name": "workspaces/ws-a/policies/masking_rule",
+            "type": "MASKING_RULE",
+            "maskingRulePolicy": {
+              "rules": [
+                {
+                  "id": "one",
+                  "condition": {
+                    "expression": "resource.column_name == \"example\""
+                  },
+                  "algorithm": {
+                    "md5Mask": {}
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "WORKSPACE"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "exemption",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/masking_exemption",
+        "type": "MASKING_EXEMPTION",
+        "maskingExemptionPolicy": {
+          "exemptions": [
+            {
+              "members": [
+                "user:b@example.com"
+              ],
+              "condition": {
+                "expression": "true"
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "MASKING_EXEMPTION",
+              "maskingExemptionPolicy": {
+                "exemptions": [
+                  {
+                    "members": [
+                      "user:b@example.com"
+                    ],
+                    "condition": {
+                      "expression": "true"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/policies/masking_exemption",
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "user:b@example.com"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "bad member",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy: invalid member oops"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/CreatePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid policy: invalid member oops"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "policy": {
+              "type": "MASKING_EXEMPTION",
+              "maskingExemptionPolicy": {
+                "exemptions": [
+                  {
+                    "members": [
+                      "oops"
+                    ],
+                    "condition": {
+                      "expression": "true"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "exemption patch",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/policies/masking_exemption",
+        "type": "MASKING_EXEMPTION",
+        "maskingExemptionPolicy": {
+          "exemptions": [
+            {
+              "members": [
+                "group:team"
+              ],
+              "condition": {
+                "expression": "true"
+              }
+            }
+          ]
+        },
+        "enforce": true,
+        "resourceType": "PROJECT"
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/UpdatePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "policy": {
+              "name": "projects/alpha/policies/masking_exemption",
+              "type": "MASKING_EXEMPTION",
+              "maskingExemptionPolicy": {
+                "exemptions": [
+                  {
+                    "members": [
+                      "group:team"
+                    ],
+                    "condition": {
+                      "expression": "true"
+                    }
+                  }
+                ]
+              }
+            },
+            "updateMask": "maskingExemptionPolicy"
+          },
+          "resource": "projects/alpha/policies/masking_exemption",
+          "response": {
+            "name": "projects/alpha/policies/masking_exemption",
+            "type": "MASKING_EXEMPTION",
+            "maskingExemptionPolicy": {
+              "exemptions": [
+                {
+                  "members": [
+                    "group:team"
+                  ],
+                  "condition": {
+                    "expression": "true"
+                  }
+                }
+              ]
+            },
+            "enforce": true,
+            "resourceType": "PROJECT"
+          },
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreatePolicy"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "UpdatePolicy"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreatePolicy"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "UpdatePolicy"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreatePolicy"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "UpdatePolicy"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreatePolicy"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "UpdatePolicy"
+    }
+  ]
+}

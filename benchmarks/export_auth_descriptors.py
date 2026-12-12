@@ -80,6 +80,7 @@ func main() {
             message(&v1.UpdateReviewConfigRequest{}),
             message(&v1.DeleteReviewConfigRequest{}),
             message(&v1.DeletePolicyRequest{}),
+            message(&v1.CreatePolicyRequest{}), message(&v1.UpdatePolicyRequest{}),
             message(&v1.GetPolicyRequest{}),
             message(&v1.ListPoliciesRequest{}),
             message(&v1.ListPoliciesResponse{}),

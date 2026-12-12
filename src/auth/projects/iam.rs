@@ -64,7 +64,7 @@ impl AuthService {
     }
 }
 
-async fn on_cel_stack<T: Send + 'static>(
+pub(in crate::auth) async fn on_cel_stack<T: Send + 'static>(
     f: impl FnOnce() -> Result<T, ConnectError> + Send + 'static,
 ) -> Result<T, ConnectError> {
     // Use the IAM evaluator's stack size for recursive CEL parsing.

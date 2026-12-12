@@ -925,3 +925,13 @@ check existence before returning the permission error to preserve Go error
 ordering. For an authorized caller, DELETE RETURNING checks existence and
 removes the row atomically. A concurrent second deletion can therefore return
 NotFound where Go's separate lookup and uncounted deletion could both succeed.
+
+### Policy update masks and audit encoding
+
+The gateway passes explicit REST field mask paths as supplied. Connect
+JSON converts lower camel case to protobuf field paths. An explicit REST
+path such as rolloutPolicy fails with InvalidArgument in Go and cannot
+be encoded as a protobuf field mask in audit JSON. Keep the Go audit
+placeholder in this case and validate the original path in the handler.
+The SQL update preserves unselected columns even if another writer has
+changed them since the permission and validation reads.

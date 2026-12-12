@@ -438,3 +438,8 @@ impl AuthService {
         result.map(Response::new)
     }
 }
+
+mod validate;
+mod write;
+pub(super) const CREATE: &str = "/bytebase.v1.OrgPolicyService/CreatePolicy";
+pub(super) const UPDATE: &str = "/bytebase.v1.OrgPolicyService/UpdatePolicy";

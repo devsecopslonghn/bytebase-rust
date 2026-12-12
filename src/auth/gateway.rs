@@ -2547,7 +2547,31 @@ async fn org_policies(
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::ListPoliciesRequest;
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::POST {
+        use super::wire::bytebase::v1::{CreatePolicyRequest, Policy};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let policy: Policy = match gateway_json::typed_body("bytebase.v1.Policy", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        let parent = org_parent(&parts.uri, &id);
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .create_policy(
+                    ctx,
+                    CreatePolicyRequest {
+                        parent,
+                        policy: policy.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }
@@ -2596,8 +2620,45 @@ async fn org_policy(
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::GetPolicyRequest;
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
     let name = format!("{}/policies/{key}", org_parent(&parts.uri, &id));
+    if parts.method == Method::PATCH {
+        use super::wire::bytebase::v1::{Policy, UpdatePolicyRequest};
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut policy: Policy = match gateway_json::typed_body("bytebase.v1.Policy", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.Policy",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        policy.name = name;
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_policy(
+                    ctx,
+                    UpdatePolicyRequest {
+                        policy: policy.into(),
+                        update_mask: mask.into(),
+                        allow_missing,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method == Method::DELETE {
         use super::wire::bytebase::v1::DeletePolicyRequest;
         let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);

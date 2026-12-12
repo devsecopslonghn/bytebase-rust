@@ -1653,3 +1653,21 @@ a Go permission detail in a stored status. See audit-search-cases.json.
 The m2-org-delete logs cover descriptor reproduction, formatting, strict
 Clippy, 391 passing tests, five ignored tests and the release build.
 Release regressions for org_read, project_iam, project_policy and saved_policy passed 113 comparisons and 32 web calls.
+
+### M2 CreatePolicy and UpdatePolicy
+
+Against 746a8d401e9ecce10deec8e0069efe67660cef11, verify_org_write.py
+passed 60 isolated comparisons. These comprise 34 free cases on the
+release binary, five TEAM and 21 ENTERPRISE cases on test servers using
+local fixture keys. Eight Connect-Web calls exercised both encodings.
+See benchmarks/results/org-write-cases.json. Checks include complete
+policy snapshots and audit comparisons for updates, upserts, mask errors,
+IAM denials, plan guards, invalid rules, algorithm validation and salt
+redaction. All salt values in this evidence are synthetic.
+
+The m2-org-write logs include descriptor verification, formatting, strict
+Clippy, 391 passed tests with five ignored and a release build. Regression
+runs of org_read, org_delete, project_iam and review_write passed 126
+comparisons and 28 Connect-Web calls. The tests do not establish exact
+CEL diagnostic parity for arbitrary expressions, malformed oneof error
+text, concurrent deletion during update, MCP or browser workflows.
