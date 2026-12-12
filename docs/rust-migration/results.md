@@ -202,3 +202,35 @@ updated in proto/README.md. No Go runtime helper is added to the product.
 Full Login/Refresh/signup/authorization/frontend and broader backend parity remain
 incomplete. Logout cache/cancellation/stdout-audit/runtime configuration/transport
 edge cases are explicitly pending. No memory/performance or full auth parity claim.
+
+## M2 signed license/session policy checkpoint
+
+Previous 95c48bc remote CI run 48929416668 passed. Full source remains pinned/unchanged.
+License/session policy scope, adaptations and unresolved gaps: session-policy.md.
+
+Release gate (74 exact Go/Rust comparisons):
+
+```sh
+python3 benchmarks/export_license_config.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --check
+python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/session_policy_probe
+```
+
+Results: session-policy-summary.json and session-policy-cases.json. Oracle uses complete
+source license.go bodies (package rename), original cookie/duration functions (qualifier
+and deterministic cookie clock adaptation only), actual Store and separate full-schema
+PostgreSQL databases. Ephemeral RSA private key stays in memory; only public fixture
+key is written to a removed temp directory. Compare effective subscription fields,
+feature flags, durations and serialized cookies exactly, not parser error text.
+
+Cases include RS256/384/512, algorithm/kid/issuer/audience/nbf/expiry/binding/claim errors,
+wrong signature/payload, plan fallback, scoped settings, profile aliases/fractions/
+saturation/rotation/errors, simultaneous paid workspaces, malformed SYSTEM, real DB
+error and cookie boundary/HTTPS/clear branches. License clock fixtures stay away from
+boundaries. No cache/warm-read or full auth verification is implied.
+
+cargo fmt --check, cargo clippy --locked --all-targets -- -D warnings, cargo test
+--locked (eight tests) and cargo build --locked --release --bins --examples pass.
+Logs: m2-session-policy-{fmt,clippy,tests,release}.log. Pinned plan/public-key export
+matches (m2-plan-export.log); existing 64 health/security HTTP cases pass against the
+release app (m2-session-policy-http.log). CI adds policy differential plus artifacts.
+No performance claim or production deployment; live Refresh/Login remain pending.

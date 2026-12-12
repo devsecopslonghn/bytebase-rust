@@ -100,3 +100,19 @@
   license dependencies remain necessary for later auth methods. Audit DB writes and
   workload provenance are real; stdout sink/runtime config and cancellation windows
   are unverified and retained as gaps. Header parsing includes Go stdlib notice.
+
+## Session policy / signed license dependency
+
+Observed source validates PKCS#1 RSA license signatures before effective paid-plan
+selection. Retain source dev/prod verification keys and actual PlanConfig feature data;
+use ring's RSA verification plus spki 0.7.3 PEM/SPKI parsing, rather than replacing
+license checks with Free-only behavior or unconditional feature grants. httpdate 1.0.3
+formats cookie expiry using source HTTP-date representation. Source plan data exported
+through actual Go YAML/protojson conversion; public assets/provenance live in resources.
+
+Implemented cold setting reads and effective entitlement only. Explicitly track source
+cache/singleflight, operational APIs, custom key sizes outside ring's range, Go decoder
+and time-boundary gaps. Differential oracle injects an ephemeral public test key into
+source Config; it does not alter signature/entitlement logic or install a signing key.
+Refresh workspace discovery additionally evaluates CEL-conditioned bindings and deleted
+workspace state; general auth membership alone cannot satisfy that dependency.

@@ -35,6 +35,8 @@ python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /path/to/go
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
+python3 benchmarks/export_license_config.py --source ../bytebase-source --go /path/to/go --check
+python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_policy_probe
 python3 benchmarks/verify_connect.py --source ../bytebase-source --go /path/to/go --node /path/to/node --binary target/release/examples/connect_probe
 python3 benchmarks/verify_logout.py --source ../bytebase-source --go /path/to/go --node /path/to/node --binary target/release/bytebase-rust
 ```
@@ -51,6 +53,9 @@ certify full Connect parity. See [evaluation](docs/rust-migration/connect-runtim
 and [actual Logout scope](docs/rust-migration/logout-slice.md). Cold principal reads
 are tested; cache TTL/invalidation, request cancellation and other listed gaps still
 count as incomplete for the full migration. No memory improvement claim is made.
+Signed license/effective entitlement, workspace session durations and cookie issuance
+are implemented as dependencies, with 74 Go/Rust differential cases; they are not
+yet wired into Login/Refresh. See [session policy scope](docs/rust-migration/session-policy.md).
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

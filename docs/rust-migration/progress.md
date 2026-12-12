@@ -257,3 +257,42 @@ Logout compression follow-up: applied the source minimum compression size and gz
 negotiation behavior to the real route. Added JSON/binary gzip requests and compared
 response Content-Encoding as well as decoded body. Release full-app gate now passes
 42 HTTP cases plus eight Connect-web calls; fmt/clippy/six tests/release build pass.
+
+## M2 license/session policy acceptance (before implementation)
+
+Port signed license verification/effective entitlement and session duration/cookie
+rules using actual workspace settings and pinned plan feature data. Verify configured
+RSA public keys, v1 kid, issuer/audience, nbf, plan, workspace-binding and expiry/Free
+fallback exactly as source. Never replace unknown policy/license evaluation with an
+unconditional grant. Test generated ephemeral RSA-signed fixtures against original
+Go LicenseService and auth header functions with real Store/isolated metadata; keep
+cache/operational license APIs and key signing outside this checkpoint's claim.
+
+## M2 signed license/session policy dependency implemented (2026-12-12)
+
+Previous turn made progress through real Logout and gzip behavior. Resumption verified
+95c48bc remote CI run 48929416668 completed successfully; source pin is unchanged.
+
+Added trusted RSA license verification/effective subscription, actual source plan
+features, scoped SYSTEM/WORKSPACE_PROFILE reads, duration/rotation rules and minted
+session cookie issuance. Exact source public keys and exported full plan configuration
+are reproducible. No license signing keys or Go runtime delegation are introduced.
+74 cases pass against original Go LicenseService/header bodies and real Store on two
+isolated PostgreSQL schemas; invalid signature/payload, two paid workspaces, malformed
+metadata and genuine DB failure are covered. Eight Rust tests, fmt/clippy, release
+bins/examples, plan export check and 64 HTTP regression cases pass. Raw commands and
+limitations: results.md and session-policy.md. CI now runs this gate and uploads evidence.
+
+Matrix has 96 entries. Session policy dependency implemented; license overall remains
+implementing due cache/operational APIs and explicit corner cases. Runtime still only
+exposes Logout/health, not Login/Refresh. Test servers and temporary DBs were removed;
+source checkout remains clean. Full backend migration remains ACTIVE.
+
+Next required work: port Store.FindWorkspace/ListWorkspacesByEmail's deleted-workspace
+and conditional CEL binding semantics for Refresh. They differ from general auth
+membership resolution: evaluate request.time with source partial/unknown behavior;
+never replace unsupported conditions with permissive success. Then expose real Refresh
+with token consume before validation, original absolute expiry, subject/workspace
+binding, real policy/cookies and audit, verified against the full Go application.
+Continue Login/signup/project/frontend and all earlier recorded cache/protocol/token/
+cancellation/engine/job/metadata/packaging/performance requirements.

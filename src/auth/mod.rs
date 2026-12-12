@@ -2,4 +2,5 @@
 pub mod headers;
 pub mod logout;
 pub mod principal;
+pub mod session_policy;
 pub mod tokens;

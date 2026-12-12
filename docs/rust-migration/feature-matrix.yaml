@@ -2393,6 +2393,79 @@
         "docs/rust-migration/logout-slice.md"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "license-verification-entitlement",
+      "source_paths": [
+        "backend/enterprise/license.go",
+        "backend/enterprise/plan.yaml",
+        "backend/enterprise/keys",
+        "backend/store/setting.go"
+      ],
+      "source_symbols": [
+        "parseLicenseUncheckedExpiry",
+        "LoadEffectiveSubscription",
+        "IsFeatureEnabled",
+        "GetSystemSetting"
+      ],
+      "contracts": [
+        "Cold-read effective license with verified trusted RSA signature, kid/issuer/audience/nbf/plan/workspace binding and expiry-preserving Free fallback",
+        "Full pinned plan feature data embedded reproducibly; no unconditional paid grant",
+        "Cache/singleflight, license APIs/signing/limits/HA/metrics and parser/clock edge parity remain incomplete"
+      ],
+      "dependencies": [
+        "metadata-protobuf-json",
+        "existing scoped PostgreSQL settings",
+        "ring RSA, spki and pinned source public keys"
+      ],
+      "rust_paths": [
+        "src/auth/session_policy.rs",
+        "resources/license",
+        "examples/session_policy_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/session-policy-summary.json",
+        "benchmarks/results/session-policy-cases.json",
+        "benchmarks/results/m2-plan-export.log",
+        "tests/session_policy.rs"
+      ],
+      "status": "implementing"
+    },
+    {
+      "id": "auth-session-duration-cookies",
+      "source_paths": [
+        "backend/api/auth/header.go",
+        "backend/store/setting.go",
+        "proto/store/store/setting.proto"
+      ],
+      "source_symbols": [
+        "GetAccessTokenDuration",
+        "GetRefreshTokenDuration",
+        "GetTokenCookie",
+        "GetRefreshTokenCookie",
+        "GetWorkspaceProfileSetting"
+      ],
+      "contracts": [
+        "Actual feature-gated workspace profile durations, positive seconds, saturating duration and password rotation cap",
+        "Source minted-token cookie attributes, HTTPS prefix, refresh-duration access expiry, integer Max-Age and clear branch",
+        "Cold-read dependency implemented; live Refresh/Login wiring, cache and arbitrary cookie value handling remain incomplete"
+      ],
+      "dependencies": [
+        "license-verification-entitlement",
+        "metadata-protobuf-json",
+        "existing scoped PostgreSQL settings",
+        "httpdate"
+      ],
+      "rust_paths": [
+        "src/auth/session_policy.rs",
+        "examples/session_policy_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/session-policy-summary.json",
+        "benchmarks/results/session-policy-cases.json",
+        "docs/rust-migration/session-policy.md"
+      ],
+      "status": "implemented"
     }
   ]
 }
