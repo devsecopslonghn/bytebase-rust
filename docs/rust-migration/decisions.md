@@ -795,3 +795,13 @@ destination, including TLS settings, before contacting the provider.
 The pinned Go handler does not make this additional comparison. This
 difference applies to connection tests. The local fixtures use synthetic
 credentials and loopback servers only.
+
+### Sheet boundaries
+
+Keep the Go SHA-256 storage format and per-project grants. The Rust write
+holds a shared project lock during insertion to serialize with archival.
+Rust rejects non-UTF-8 content and missing nested sheets as invalid arguments
+before insertion. These cases may differ from Go database or panic errors.
+The REST body limit for sheet writes is 64 MiB. Larger payloads remain
+unverified. Compare multi-parent audit records by parent because Go does
+not guarantee insertion order.

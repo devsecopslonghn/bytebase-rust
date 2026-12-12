@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise project archive and purge on isolated Go and Rust metadata, including audit records."""
 import argparse
+import base64
 import http.client
 import json
 from pathlib import Path
@@ -11,6 +12,25 @@ from verify_login import PIN, call, jwt, servers, sql
 from verify_logout import auth_descriptor
 
 ROBOT = 'robot@service.bytebase.com'
+
+
+def normalize_denial(body, names):
+    # acl.go iterates projectIDMap. Verify both representations in their
+    # original order before comparing the resource set in canonical order.
+    detail, = body['details']
+    resources = detail['debug']['resources']
+    assert sorted(resources) == sorted(names)
+    def encoded(values):
+        # The two short strings in this fixture use one-byte lengths.
+        return b''.join(bytes((26, len(v))) + v.encode('ascii') for v in values)
+    wire = base64.b64decode(detail['value'] + '==')
+    assert wire.endswith(encoded(resources))
+    suffix = 'extra [' + ' '.join(resources) + ']'
+    assert body['message'].endswith(suffix)
+    prefix = wire[:-len(encoded(resources))]
+    resources.sort()
+    body['message'] = body['message'][:-len(suffix)] + 'extra [' + ' '.join(resources) + ']'
+    detail['value'] = base64.b64encode(prefix + encoded(resources)).decode().rstrip('=')
 
 
 def state(url):
@@ -87,6 +107,8 @@ def verify(urls, ports):
                     response = dict(status=res.status, body=json.loads(res.read()), cookies=res.headers.get_all('Set-Cookie', []))
                 finally:
                     conn.close()
+            if batch and status == 403:
+                normalize_denial(response['body'], req['names'])
             results.append(response)
         assert results[0] == results[1] and results[0]['status']==status, (label,results)
         left, right = map(state, urls)

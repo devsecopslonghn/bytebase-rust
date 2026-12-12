@@ -1002,7 +1002,10 @@
       "id": "api-sheet",
       "source_paths": [
         "proto/v1/v1/sheet_service.proto",
-        "backend/api/v1/sheet_service.go"
+        "backend/api/v1/sheet_service.go",
+        "backend/store/sheet.go",
+        "backend/api/v1/acl.go",
+        "backend/api/v1/audit.go"
       ],
       "source_symbols": [
         "SheetService",
@@ -1011,18 +1014,26 @@
         "GetSheet"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Resolve IAM for all batch resources and omit sheet content from audits",
+        "Store SHA-256 blobs and project references atomically, retaining duplicate request order",
+        "Require a project reference even for known hashes and return full byte length for previews"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/sheets.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_sheet.py",
+        "benchmarks/connect-web-client/sheet.mjs",
+        "benchmarks/results/sheet-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-sql",

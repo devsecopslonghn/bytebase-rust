@@ -1165,3 +1165,11 @@ After provider writes at d87c7f1, TestIdentityProvider passed 15 paired
 cases and four Connect-Web calls. All six RPCs now have fixture coverage.
 Live providers and browser workflows remain unverified. Next compare
 SheetService writes, project-scoped access and full versus preview reads.
+
+### SheetService
+
+Identity provider tests reached 5ecbd67. All three sheet RPCs passed 32
+paired release cases and 12 Connect-Web calls. CI run 48987117437 for the
+preceding commit was still running during verification. The next slice is
+QueryHistoryService, including private reads, workspace scope and filtering.
+Browser workflows, database engines, jobs and other services remain open.

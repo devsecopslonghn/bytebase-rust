@@ -1473,3 +1473,20 @@ claim mapping and absence of account and session creation. Login regression
 suites passed 22 OAuth2, 33 OIDC and 28 LDAP cases. The m2-provider-test
 logs cover descriptor parity, formatting, strict Clippy, 390 passing tests,
 five ignored tests and the release build including examples.
+
+### SheetService
+
+The release comparison in benchmarks/results/sheet-cases.json passed 32
+cases plus 12 JSON and binary Connect-Web calls. Coverage includes Unicode
+preview versus byte size, duplicate batch order, six concurrent writes
+across two projects, rollback on reference failure, IAM and audit omission.
+Initial runs exposed an extra empty array and missing audit parents in Rust.
+The m2-sheet logs record the descriptor check, formatting, strict Clippy,
+390 passing Rust tests, five ignored tests and release binaries and examples.
+
+Project deletion regression exposed variable order in the Go permission
+denial. The source iterates projectIDMap in acl.go. The fixture verifies
+the original order in both the message and protobuf detail before sorting
+the two resources for comparison. Provider testing passed 15 paired cases,
+one Rust-only guard and four client calls on this release.
+Two reruns of project deletion passed 20 cases and eight client calls each.

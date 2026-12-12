@@ -401,3 +401,12 @@ where claims are mapped. The login code discards raw claims. The test
 handler returns display strings and the mapped fields. LDAP supports
 service connection checks and a separate sign-in check that requests
 directory attributes. No path provisions users or issues sessions.
+
+### Sheet storage
+
+SheetService resolves all named resources before writing. The transaction
+rechecks the active project in the authenticated workspace and takes a
+shared row lock until both the content and project references commit.
+A single read joins the requested project reference with its blob. PostgreSQL
+limits previews to 2,097,152 characters and counts the full length in bytes.
+Audit projections retain names and sizes and exclude content in both directions.

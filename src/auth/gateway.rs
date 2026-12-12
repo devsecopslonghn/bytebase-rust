@@ -60,6 +60,12 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/auth/logout", any(session))
         .route("/v1/actuator/info", any(actuator))
         .route("/v1/projects", any(projects))
+        .route("/v1/projects/{project}/sheets", any(create_sheet))
+        .route(
+            "/v1/projects/{project}/sheets:batchCreate",
+            any(create_sheet),
+        )
+        .route("/v1/projects/{project}/sheets/{hash}", any(get_sheet))
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -1841,4 +1847,91 @@ async fn list_users(State(service): State<AuthService>, request: Request) -> Res
         ),
         Err(message) => gateway_error(ConnectError::invalid_argument(message)),
     }
+}
+
+async fn create_sheet(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{BatchCreateSheetsRequest, CreateSheetRequest};
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let parent = format!("projects/{id}");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.uri.path().ends_with(":batchCreate") {
+        let mut req: BatchCreateSheetsRequest =
+            match gateway_json::typed_body("bytebase.v1.BatchCreateSheetsRequest", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        gateway_response(service.batch_create_sheets(ctx, req).await)
+    } else {
+        let sheet = match gateway_json::typed_body("bytebase.v1.Sheet", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+        gateway_response(
+            service
+                .create_sheet(
+                    ctx,
+                    CreateSheetRequest {
+                        parent,
+                        sheet: Some(sheet).into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        )
+    }
+}
+
+async fn get_sheet(
+    State(service): State<AuthService>,
+    Path((id, hash)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetSheetRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let values = form_urlencoded::parse(query.as_bytes())
+        .filter_map(|(k, v)| (k == "raw").then_some(v))
+        .collect::<Vec<_>>();
+    let raw = match values.as_slice() {
+        [] => false,
+        [value] => match parse_bool("raw", value) {
+            Ok(raw) => raw,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        },
+        _ => {
+            return gateway_error(ConnectError::invalid_argument(format!(
+                "too many values for field \"raw\": {}",
+                values.join(", ")
+            )));
+        }
+    };
+    gateway_response(
+        service
+            .get_sheet(
+                RequestContext::new(parts.headers),
+                GetSheetRequest {
+                    name: format!("projects/{id}/sheets/{hash}"),
+                    raw,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
 }

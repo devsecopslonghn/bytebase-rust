@@ -317,7 +317,7 @@ impl AuthService {
 pub(super) struct ResolvedProjects {
     pub(super) user: super::principal::Principal,
     pub(super) claims: super::tokens::VerifiedClaims,
-    rows: Vec<crate::store::projects::Project>,
+    pub(super) rows: Vec<crate::store::projects::Project>,
 }
 
 fn ordered(

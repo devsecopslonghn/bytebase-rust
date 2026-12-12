@@ -297,6 +297,13 @@ impl AuthService {
             TestIdentityProviderRequest, TestIdentityProviderResponse,
         };
         let test_provider = self.clone();
+        use super::wire::bytebase::v1::{
+            BatchCreateSheetsRequest, BatchCreateSheetsResponse, CreateSheetRequest,
+            GetSheetRequest, Sheet,
+        };
+        let get_sheet = self.clone();
+        let create_sheet = self.clone();
+        let batch_create_sheets = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -645,6 +652,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = test_provider.clone();
                     async move { service.test_provider(ctx, req).await }
+                }),
+            )
+            .route::<_, GetSheetRequest, Sheet>(
+                "bytebase.v1.SheetService",
+                "GetSheet",
+                handler_fn(move |ctx, req| {
+                    let service = get_sheet.clone();
+                    async move { service.get_sheet(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateSheetRequest, Sheet>(
+                "bytebase.v1.SheetService",
+                "CreateSheet",
+                handler_fn(move |ctx, req| {
+                    let service = create_sheet.clone();
+                    async move { service.create_sheet(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchCreateSheetsRequest, BatchCreateSheetsResponse>(
+                "bytebase.v1.SheetService",
+                "BatchCreateSheets",
+                handler_fn(move |ctx, req| {
+                    let service = batch_create_sheets.clone();
+                    async move { service.batch_create_sheets(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -1027,6 +1058,9 @@ impl AuthService {
             .route_service(super::providers::UPDATE, service.clone())
             .route_service(super::providers::DELETE, service.clone())
             .route_service(super::providers::TEST, service.clone())
+            .route_service(super::sheets::GET, service.clone())
+            .route_service(super::sheets::CREATE, service.clone())
+            .route_service(super::sheets::BATCH, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())
