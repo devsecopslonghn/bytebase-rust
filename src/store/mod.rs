@@ -1,5 +1,6 @@
 pub(crate) mod account_filter;
 pub(crate) mod directory_sync;
+pub(crate) mod email_references;
 mod filter;
 pub mod identity_provider;
 pub mod login_attempts;

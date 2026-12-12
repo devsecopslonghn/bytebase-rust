@@ -1,3 +1,4 @@
+pub(super) mod change_email;
 pub(super) mod create;
 pub(super) mod update;
 use serde_json::json;
@@ -24,7 +25,7 @@ pub(super) const GET: &str = "/bytebase.v1.UserService/GetUser";
 pub(super) const CURRENT: &str = "/bytebase.v1.UserService/GetCurrentUser";
 pub(super) const BATCH: &str = "/bytebase.v1.UserService/BatchGetUsers";
 
-fn email(name: &str) -> Result<&str, ConnectError> {
+fn user_address(name: &str) -> Result<&str, ConnectError> {
     if name.split('/').count() != 2 {
         return Err(ConnectError::invalid_argument(format!(
             "invalid request {name:?}"
@@ -36,6 +37,11 @@ fn email(name: &str) -> Result<&str, ConnectError> {
         .ok_or_else(|| {
             ConnectError::invalid_argument(format!("invalid prefix \"users/\" in request {name:?}"))
         })?;
+    Ok(email)
+}
+
+fn email(name: &str) -> Result<&str, ConnectError> {
+    let email = user_address(name)?;
     validate_end_user_email(email)?;
     Ok(email)
 }

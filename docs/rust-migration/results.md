@@ -1345,3 +1345,15 @@ release builds and descriptor regeneration passed. Login passed 79 Connect
 and 31 REST cases plus 24 Connect-Web calls. CreateUser passed 32 cases
 and four calls. The lifecycle regression timed out during a REST request
 and passed all 42 cases and eight calls on a fresh isolated run.
+
+### UpdateEmail
+
+The release suite against 746a8d401e9ecce10deec8e0069efe67660cef11 passed
+19 paired cases and eight Connect-Web calls. A trigger on the final audit
+rewrite forced rollback of earlier principal and reference updates. Cases
+compare IAM and masking exemptions, saved queries and stars, history,
+plans, issues, comments, tasks, runs, grants, releases, revisions, groups
+and audit actors. A REST rename restored the address after testing literal
+percent and underscore characters. See benchmarks/results/user-email-cases.json.
+Formatting, Clippy, descriptor regeneration, 389 tests with five ignored
+and the retried release build passed. See benchmarks/results/m2-user-email-*.log.

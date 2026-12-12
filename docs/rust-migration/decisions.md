@@ -699,3 +699,12 @@ last two operations are separate. A failed principal write can leave
 sessions revoked. Self-service password changes require ChangePassword.
 The SaaS self-only response remains informational in the audit log,
 while permission-check failures produce warnings.
+
+### Email reference migration
+
+Follow the pinned Store.UpdateUserEmail transaction across workspaces.
+Keep the exact quoted saved-query member matching for addresses that
+contain SQL pattern characters. Preserve unrelated JSON fields and the
+order of array entries. This route retains Go's CreateUser wording in
+the SaaS refusal. The resource parser validates the old address prefix.
+Domain and end-user restrictions apply to the new address.

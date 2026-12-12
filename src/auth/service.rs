@@ -252,10 +252,11 @@ impl AuthService {
         use super::wire::bytebase::v1::{
             BatchGetUsersRequest, BatchGetUsersResponse, CreateUserRequest, DeleteUserRequest,
             GetUserRequest, ListUsersRequest, ListUsersResponse, UndeleteUserRequest,
-            UpdateUserRequest, User,
+            UpdateEmailRequest, UpdateUserRequest, User,
         };
         let delete_user = self.clone();
         let undelete_user = self.clone();
+        let update_email = self.clone();
         let update_user = self.clone();
         let create_user = self.clone();
         let get_user = self.clone();
@@ -285,6 +286,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = update_user.clone();
                     async move { service.update_user(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateEmailRequest, User>(
+                "bytebase.v1.UserService",
+                "UpdateEmail",
+                handler_fn(move |ctx, req| {
+                    let service = update_email.clone();
+                    async move { service.update_email(ctx, req).await }
                 }),
             )
             .route::<_, UndeleteUserRequest, User>(
@@ -690,6 +699,7 @@ impl AuthService {
             .route_service(super::users::lifecycle::RESTORE, service.clone())
             .route_service(super::users::create::CREATE, service.clone())
             .route_service(super::users::update::UPDATE, service.clone())
+            .route_service(super::users::change_email::EMAIL, service.clone())
             .route_service(super::users::LIST, service.clone())
             .route_service(super::users::BATCH, service.clone())
             .route_service(super::roles::GET, service.clone())

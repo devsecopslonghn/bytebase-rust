@@ -1085,3 +1085,10 @@ CreateUser reached 7060bad. UpdateUser now covers the eighth of sixteen
 user methods. Continue UpdateEmail, including task lock order and rollback
 of all references, then the self-service credential methods. UserService
 remains in progress.
+
+### User email changes
+
+CI passed on 7060bad in run 48966384715. UpdateUser reached 50c3b2d.
+UpdateEmail brings UserService to nine of sixteen methods. The paired
+release suite passed 19 cases and eight Connect-Web calls. Continue
+RequestReauthCode, ChangePassword and MFA enrollment and recovery.

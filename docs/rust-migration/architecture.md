@@ -311,3 +311,10 @@ target with allowMissing enters account creation after a create permission
 check. REST PATCH can infer the field mask from the body. SQL assignments
 come from selected, supported fields so unrelated column triggers stay
 idle. Profile and password metadata are decoded before commit.
+
+UpdateEmail changes the principal and its metadata references in one
+PostgreSQL transaction. The store distinguishes raw email columns from
+users/ resource names. It orders task locks by project and ID before
+rewriting skipper and deleted-revision references. It preserves array
+order and rewrites the actor on existing audit records. The new audit
+entry uses the request's original resource name.
