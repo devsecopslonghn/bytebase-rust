@@ -1485,3 +1485,9 @@ The differential caught ambiguous NULL bindings and audit severity for
 denied creation. Fixed both and passed 30 paired cases and four web
 calls. Plan resolution remains pending. Next verify GetIssue, ListIssues
 and SearchIssues. CI 49031985953 is running for 2eb76a5.
+
+### Issue lookup
+
+GetIssue passed 19 paired comparisons, four web calls and 118 regression
+cases on release. Next verify list and search filters, approval role
+resolution and metadata edits. Other issue transitions remain open.

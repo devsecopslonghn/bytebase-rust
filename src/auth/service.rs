@@ -385,8 +385,8 @@ impl AuthService {
             BatchUpdateInstancesResponse, CreateInstanceRequest, CreateIssueCommentRequest,
             Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest,
             GetDatabaseCatalogRequest, GetDatabaseMetadataRequest, GetDatabaseRequest,
-            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest,
-            GetReviewRunRequest, Instance, IssueComment, ListDatabasesRequest,
+            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
+            GetReviewRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
             ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
             ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
             ListIssueCommentsResponse, RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest,
@@ -446,6 +446,7 @@ impl AuthService {
         let list_instances = self.clone();
         let get_database = self.clone();
         let get_comment = self.clone();
+        let get_issue = self.clone();
         let create_comment = self.clone();
         let update_comment = self.clone();
         let get_review_run = self.clone();
@@ -1258,6 +1259,14 @@ impl AuthService {
                     async move { service.create_issue_comment(ctx, req).await }
                 }),
             )
+            .route::<_, GetIssueRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "GetIssue",
+                handler_fn(move |ctx, req| {
+                    let service = get_issue.clone();
+                    async move { service.get_issue(ctx, req).await }
+                }),
+            )
             .route::<_, GetIssueCommentRequest, IssueComment>(
                 "bytebase.v1.IssueService",
                 "GetIssueComment",
@@ -1979,6 +1988,7 @@ impl AuthService {
             .route_service(super::review_run::GET, service.clone())
             .route_service(super::issue_comments::UPDATE, service.clone())
             .route_service(super::issue_comments::CREATE, service.clone())
+            .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())
             .route_service(super::database::GET, service.clone())

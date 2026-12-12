@@ -812,3 +812,10 @@ UpdateIssueComment checks the parent and comment scope, evaluates all
 mask paths and changes eligible fields together. An allowMissing insert
 requires workspace creation permission and keeps the update audit method.
 Content changes update the edit time. Status changes alone preserve it.
+
+### Issue resources
+
+GetIssue checks bb.issues.get and reads the issue by workspace, project
+and per-project ID. Public issue resources include labels, draft state,
+role grant details, access grant and plan names, approval flow and
+decisions. Internal approval input versions remain private.

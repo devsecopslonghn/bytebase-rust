@@ -1186,3 +1186,9 @@ plan. Until that worker is available, Rust refuses this change without
 writing either field. A Rust-only check verifies that the original text
 and state survive. PostgreSQL parameters for optional fields explicitly
 bind text so NULL tests work in state-only and text-only updates.
+
+### Approval status
+
+Approval finding takes precedence. A completed search without a template
+skips approval. Empty decisions are pending, a rejection wins, and all
+steps need approvals before the issue reports APPROVED.

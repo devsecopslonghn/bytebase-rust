@@ -4086,6 +4086,20 @@ async fn comment_action(
 ) -> Response {
     use super::wire::bytebase::v1::{CreateIssueCommentRequest, IssueComment};
     let (parts, body) = request.into_parts();
+    if parts.method == Method::GET && !action.contains(':') {
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .get_issue(
+                    ctx,
+                    super::wire::bytebase::v1::GetIssueRequest {
+                        name: format!("projects/{project}/issues/{action}"),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     let Some(issue) = action.strip_suffix(":comment") else {
         return StatusCode::NOT_FOUND.into_response();
     };

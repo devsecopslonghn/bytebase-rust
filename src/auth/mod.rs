@@ -23,6 +23,7 @@ mod idp_login;
 mod instance_roles;
 mod instances;
 mod issue_comments;
+mod issues;
 mod ldap;
 mod ldap_tls;
 pub mod login;

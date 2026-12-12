@@ -674,6 +674,10 @@
     {
       "id": "api-issue",
       "source_paths": [
+        "backend/store/issue.go",
+        "proto/store/store/issue.proto",
+        "proto/store/store/approval.proto",
+        "frontend/src/stores/app/issue.ts",
         "backend/api/v1/issue_comment.go",
         "backend/store/sheet.go",
         "backend/store/review_run.go",
@@ -708,6 +712,7 @@
         "RunReview"
       ],
       "contracts": [
+        "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
@@ -719,6 +724,7 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/auth/issues.rs",
         "src/auth/issue_comments/update.rs",
         "src/auth/issue_comments/create.rs",
         "src/auth/validation.rs",
@@ -729,6 +735,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_issue_read.py",
+        "benchmarks/connect-web-client/issue-read.mjs",
+        "benchmarks/results/issue-read-cases.json",
         "benchmarks/verify_issue_comment_update.py",
         "benchmarks/connect-web-client/issue-comment-update.mjs",
         "benchmarks/results/issue-comment-update-cases.json",

@@ -123,3 +123,6 @@ m2-issue-comment-create-descriptors.log for the digest.
 
 UpdateIssueCommentRequest uses the pinned IssueComment message. See
 m2-issue-comment-update-descriptors.log for the digest.
+
+GetIssue use the pinned Issue resource and approval enums.
+See m2-issue-read-descriptors.log for the digest.

@@ -2059,3 +2059,12 @@ The create and read suites passed 88 regression cases and 16 web calls.
 See issue-comment-update-cases.json and m2-issue-comment-update logs for
 descriptor checks, formatting, Clippy, 402 tests passed, five ignored and
 release compilation.
+
+### Issue lookup
+
+GetIssue passed 19 paired cases and four web calls against Go 746a8d4.
+Coverage includes role and access grants, plan references, draft reads,
+approval states, project membership and missing issues. The comment and
+review suites passed 118 regressions and 20 web calls. See issue-read-cases.json
+and m2-issue-read logs for descriptor checks, formatting, strict Clippy,
+403 tests passed, five ignored and release compilation.
