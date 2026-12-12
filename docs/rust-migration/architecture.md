@@ -843,3 +843,9 @@ Draft creation serializes requests for a project and plan using the
 same advisory lock namespace as Go. A project row lock protects issue
 number allocation across different plans. Recheck existing issues
 under the plan lock before allocating a number.
+
+GetPlan joins a workspace-scoped plan to its issue and check run.
+The response counts the run status and individual advice levels.
+For rollouts, the latest task attempt supplies the status unless the
+task was skipped. Environment settings determine stage order and
+exclude removed environments.

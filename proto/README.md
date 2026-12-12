@@ -135,3 +135,7 @@ See m2-issue-edit-descriptors.log for the digest.
 
 CreateIssue use the pinned Issue resource and approval enums.
 See m2-issue-draft-descriptors.log for the digest.
+
+GetPlan adds the full Plan resource and the nested Task.Status enum.
+The remaining Task fields are outside this descriptor subset.
+See m2-plan-read-descriptors.log for the digest.

@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 pub(super) const GET: &str = "/bytebase.v1.IssueService/GetIssue";
 
-fn approval_status(approval: &Value) -> &'static str {
+pub(super) fn approval_status(approval: &Value) -> &'static str {
     if approval["approvalFindingDone"] != true {
         return "CHECKING";
     }

@@ -1213,3 +1213,9 @@ broader comparison with the Go segmenter on multilingual SQL projects.
 The development profile starts SQL review for targeted database
 changes. Until Rust can enqueue that work, reject those drafts before
 insertion. Test this difference separately from matching draft cases.
+
+### Plan response boundaries
+
+Expose the linked draft and its issue status while omitting the draft's
+approval status. Keep detailed check reports and errors out of GetPlan.
+GetPlanCheckRun has a separate permission and response contract.

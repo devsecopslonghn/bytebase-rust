@@ -1,0 +1,185 @@
+use super::{
+    issues::approval_status,
+    projects::resource_ids,
+    service::AuthService,
+    wire::bytebase::v1::{GetPlanRequest, Plan},
+};
+use crate::store::request::RequestDb;
+use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+pub(super) const GET: &str = "/bytebase.v1.PlanService/GetPlan";
+
+const SELECT:&str="SELECT pl.project,pl.id,pl.name,pl.description,pl.creator,COALESCE(pl.last_plan_editor,pl.creator),
+ to_char(pl.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
+ to_char(pl.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
+ pl.deleted,pl.config::text,i.id,i.status,i.payload::text,cr.status,cr.result::text
+ FROM plan pl JOIN project p ON p.resource_id=pl.project
+ LEFT JOIN issue i ON (i.project,i.plan_id)=(pl.project,pl.id)
+ LEFT JOIN plan_check_run cr ON (cr.project,cr.plan_id)=(pl.project,pl.id)";
+
+const TASKS:&str="SELECT env.item->>'id',CASE WHEN (t.payload->>'skipped')::boolean THEN 'SKIPPED'
+ WHEN latest.status IS NULL THEN 'NOT_STARTED' WHEN latest.status='AVAILABLE' THEN 'PENDING' ELSE latest.status END AS status,
+ count(*)::int,env.n
+ FROM task t JOIN project p ON p.resource_id=t.project
+ JOIN setting s ON s.workspace=p.workspace AND s.name='ENVIRONMENT'
+ CROSS JOIN LATERAL jsonb_array_elements(s.value->'environments') WITH ORDINALITY env(item,n)
+ LEFT JOIN LATERAL(SELECT status FROM task_run WHERE project=t.project AND task_id=t.id ORDER BY id DESC LIMIT 1) latest ON true
+ WHERE p.workspace=$1 AND t.project=$2 AND t.plan_id=$3 AND env.item->>'id'=t.environment
+ GROUP BY 1,2,4 ORDER BY 4";
+
+fn specs(project: &str, config: &Value) -> Vec<Value> {
+    config["specs"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(|spec| {
+            let mut out = json!({});
+            if let Some(id) = spec.get("id") {
+                out["id"] = id.clone()
+            }
+            for (kind, fields) in [
+                (
+                    "createDatabaseConfig",
+                    &[
+                        "target",
+                        "database",
+                        "table",
+                        "characterSet",
+                        "collation",
+                        "cluster",
+                        "owner",
+                        "environment",
+                    ][..],
+                ),
+                (
+                    "changeDatabaseConfig",
+                    &["targets", "release", "enablePriorBackup"][..],
+                ),
+            ] {
+                if let Some(config) = spec.get(kind) {
+                    out[kind] = json!({});
+                    for key in fields {
+                        if let Some(value) = config.get(*key) {
+                            out[kind][*key] = value.clone()
+                        }
+                    }
+                    if kind == "changeDatabaseConfig"
+                        && let Some(hash) = config["sheetSha256"].as_str().filter(|v| !v.is_empty())
+                    {
+                        out[kind]["sheet"] = json!(format!("projects/{project}/sheets/{hash}"))
+                    }
+                }
+            }
+            out
+        })
+        .collect()
+}
+
+fn invalid() -> ConnectError {
+    ConnectError::internal("failed to convert to plan")
+}
+
+fn convert(row: &tokio_postgres::Row) -> Result<Plan, ConnectError> {
+    let project: &str = row.get(0);
+    let id: i64 = row.get(1);
+    let config: Value = serde_json::from_str(row.get(9)).map_err(|_| invalid())?;
+    let state = if row.get::<_, bool>(8) {
+        "DELETED"
+    } else {
+        "ACTIVE"
+    };
+    let mut v = json!({"name":format!("projects/{project}/plans/{id}"),"state":state,
+ "title":row.get::<_,&str>(2),"description":row.get::<_,&str>(3),
+ "creator":format!("users/{}",row.get::<_,&str>(4)),"lastPlanEditor":format!("users/{}",row.get::<_,&str>(5)),
+ "createTime":row.get::<_,&str>(6),"updateTime":row.get::<_,&str>(7),
+ "hasRollout":config["hasRollout"]==true,"specs":specs(project,&config)});
+    if let Some(issue) = row.get::<_, Option<i64>>(10) {
+        v["issue"] = json!(format!("projects/{project}/issues/{issue}"));
+        v["issueStatus"] = json!(row.get::<_, &str>(11));
+        let payload: Value = serde_json::from_str(row.get(12)).map_err(|_| invalid())?;
+        if payload["draft"] != true {
+            v["approvalStatus"] = json!(approval_status(&payload["approval"]))
+        }
+    }
+    if let Some(status) = row.get::<_, Option<&str>>(13) {
+        let mut counts = BTreeMap::from([(status.to_owned(), 1)]);
+        let result: Value = serde_json::from_str(row.get(14)).map_err(|_| invalid())?;
+        for advice in result["results"].as_array().into_iter().flatten() {
+            let status = match &advice["status"] {
+                Value::String(s) => s.as_str(),
+                v if *v == 1 => "SUCCESS",
+                v if *v == 2 => "WARNING",
+                v if *v == 3 => "ERROR",
+                _ => "STATUS_UNSPECIFIED",
+            };
+            *counts.entry(status.to_owned()).or_default() += 1;
+        }
+        v["planCheckRunStatusCount"] = json!(counts);
+    }
+    serde_json::from_value(v).map_err(|_| invalid())
+}
+
+impl AuthService {
+    pub(crate) async fn get_plan(
+        &self,
+        ctx: RequestContext,
+        req: GetPlanRequest,
+    ) -> ServiceResult<Plan> {
+        let access = self
+            .authorize_projects(&ctx, GET, "bb.plans.get", std::slice::from_ref(&req.name))
+            .await?;
+        let [project, raw] = resource_ids(&req.name, ["projects", "plans"])?;
+        let id = raw
+            .parse::<i64>()
+            .map_err(|_| ConnectError::invalid_argument(format!("invalid plan ID {raw:?}")))?;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let params = || -> crate::store::request::Parameters {
+            vec![
+                Box::new(access.claims.workspace_id.clone()),
+                Box::new(project.to_owned()),
+                Box::new(id),
+            ]
+        };
+        let rows = db
+            .query(
+                format!("{SELECT} WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3"),
+                params(),
+            )
+            .await
+            .map_err(|_| ConnectError::internal("failed to get plan"))?;
+        let row = rows.first().ok_or_else(|| {
+            ConnectError::not_found(format!("plan {id} not found in project {project}"))
+        })?;
+        let mut plan = convert(row)?;
+        if plan.has_rollout {
+            let tasks = db
+                .query(TASKS.into(), params())
+                .await
+                .map_err(|_| invalid())?;
+            for group in tasks.chunk_by(|a, b| a.get::<_, &str>(0) == b.get::<_, &str>(0)) {
+                let env = group[0].get::<_, &str>(0);
+                let stage = if env.is_empty() { "-" } else { env };
+                let mut counts = Vec::new();
+                for status in [
+                    "NOT_STARTED",
+                    "PENDING",
+                    "RUNNING",
+                    "DONE",
+                    "FAILED",
+                    "CANCELED",
+                    "SKIPPED",
+                ] {
+                    if let Some(row) = group.iter().find(|r| r.get::<_, &str>(1) == status) {
+                        counts.push(json!({"status":status,"count":row.get::<_,i32>(2)}))
+                    }
+                }
+                let summary = json!({"stage":format!("{}/rollout/stages/{stage}",plan.name),"taskStatusCounts":counts});
+                plan.rollout_stage_summaries
+                    .push(serde_json::from_value(summary).map_err(|_| invalid())?);
+            }
+        }
+        Ok(Response::new(plan))
+    }
+}

@@ -386,15 +386,15 @@ impl AuthService {
             CreateIssueRequest, Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema,
             DeleteInstanceRequest, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
             GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest,
-            GetIssueCommentRequest, GetIssueRequest, GetReviewRunRequest, Instance, Issue,
-            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
-            ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
-            ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
-            ListIssuesResponse, RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest,
-            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse,
-            UndeleteInstanceRequest, UpdateDataSourceRequest, UpdateDatabaseCatalogRequest,
-            UpdateDatabaseRequest, UpdateInstanceRequest, UpdateIssueCommentRequest,
-            UpdateIssueRequest,
+            GetIssueCommentRequest, GetIssueRequest, GetPlanRequest, GetReviewRunRequest, Instance,
+            Issue, IssueComment, ListDatabasesRequest, ListDatabasesResponse,
+            ListInstanceDatabaseRequest, ListInstanceDatabaseResponse, ListInstancesRequest,
+            ListInstancesResponse, ListIssueCommentsRequest, ListIssueCommentsResponse,
+            ListIssuesRequest, ListIssuesResponse, Plan, RemoveDataSourceRequest, ReviewRun,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -449,6 +449,7 @@ impl AuthService {
         let get_database = self.clone();
         let get_comment = self.clone();
         let get_issue = self.clone();
+        let get_plan = self.clone();
         let update_issue = self.clone();
         let create_issue = self.clone();
         let list_issues = self.clone();
@@ -1297,6 +1298,14 @@ impl AuthService {
                     async move { service.update_issue(ctx, req).await }
                 }),
             )
+            .route::<_, GetPlanRequest, Plan>(
+                "bytebase.v1.PlanService",
+                "GetPlan",
+                handler_fn(move |ctx, req| {
+                    let service = get_plan.clone();
+                    async move { service.get_plan(ctx, req).await }
+                }),
+            )
             .route::<_, GetIssueRequest, Issue>(
                 "bytebase.v1.IssueService",
                 "GetIssue",
@@ -2030,6 +2039,7 @@ impl AuthService {
             .route_service(super::issues::SEARCH, service.clone())
             .route_service(super::issues::CREATE, service.clone())
             .route_service(super::issues::UPDATE, service.clone())
+            .route_service(super::plans::GET, service.clone())
             .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())

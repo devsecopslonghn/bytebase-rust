@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
         .route("/v1/projects/{project}/issues/{action}",any(comment_action))
@@ -4264,6 +4265,29 @@ async fn issue_collection(
                     page_token: q.page_token,
                     filter: q.filter,
                     order_by: q.order_by,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn plan_resource(
+    State(service): State<AuthService>,
+    Path((project, plan)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_plan(
+                ctx,
+                super::wire::bytebase::v1::GetPlanRequest {
+                    name: format!("projects/{project}/plans/{plan}"),
                     ..Default::default()
                 },
             )

@@ -828,7 +828,14 @@
       "id": "api-plan",
       "source_paths": [
         "proto/v1/v1/plan_service.proto",
-        "backend/api/v1/plan_service.go"
+        "backend/api/v1/plan_service.go",
+        "backend/store/plan.go",
+        "backend/store/issue.go",
+        "backend/store/task.go",
+        "backend/store/plan_check_run.go",
+        "proto/v1/v1/rollout_service.proto",
+        "proto/store/store/plan.proto",
+        "frontend/src/stores/app/plan.ts"
       ],
       "source_symbols": [
         "PlanService",
@@ -841,18 +848,24 @@
         "CancelPlanCheckRun"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment. Plan writes and check execution pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/plans.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_plan_read.py",
+        "benchmarks/connect-web-client/plan-read.mjs",
+        "benchmarks/results/plan-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-project",

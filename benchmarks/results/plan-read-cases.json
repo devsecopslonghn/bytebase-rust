@@ -1,0 +1,416 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "get 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "Plan 1",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 2",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/2",
+          "state": "DELETED",
+          "title": "Plan 2",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 3",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/3",
+          "state": "ACTIVE",
+          "title": "Plan 3",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s1",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ],
+                "sheet": "projects/alpha/sheets/abc",
+                "enablePriorBackup": true
+              }
+            },
+            {
+              "id": "s2",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "planCheckRunStatusCount": {
+            "FAILED": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 4",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/4",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/104",
+          "title": "Plan 4",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s3",
+              "createDatabaseConfig": {
+                "target": "instances/local",
+                "database": "demo",
+                "characterSet": "UTF8",
+                "owner": "owner",
+                "environment": "environments/prod"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/b@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/105",
+          "title": "Plan 5",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "planCheckRunStatusCount": {
+            "DONE": 1,
+            "ERROR": 1,
+            "SUCCESS": 1,
+            "WARNING": 2
+          },
+          "hasRollout": true,
+          "approvalStatus": "SKIPPED",
+          "rolloutStageSummaries": [
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/test",
+              "taskStatusCounts": [
+                {
+                  "status": "DONE",
+                  "count": 1
+                },
+                {
+                  "status": "FAILED",
+                  "count": 1
+                },
+                {
+                  "status": "CANCELED",
+                  "count": 1
+                },
+                {
+                  "status": "SKIPPED",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/prod",
+              "taskStatusCounts": [
+                {
+                  "status": "NOT_STARTED",
+                  "count": 1
+                },
+                {
+                  "status": "DONE",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "issueStatus": "DONE",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get 6",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/6",
+          "state": "ACTIVE",
+          "title": "Plan 6",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "hasRollout": true,
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST rollout",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/105",
+          "title": "Plan 5",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "planCheckRunStatusCount": {
+            "DONE": 1,
+            "ERROR": 1,
+            "SUCCESS": 1,
+            "WARNING": 2
+          },
+          "hasRollout": true,
+          "approvalStatus": "SKIPPED",
+          "rolloutStageSummaries": [
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/test",
+              "taskStatusCounts": [
+                {
+                  "status": "DONE",
+                  "count": 1
+                },
+                {
+                  "status": "FAILED",
+                  "count": 1
+                },
+                {
+                  "status": "CANCELED",
+                  "count": 1
+                },
+                {
+                  "status": "SKIPPED",
+                  "count": 1
+                }
+              ]
+            },
+            {
+              "stage": "projects/alpha/plans/5/rollout/stages/prod",
+              "taskStatusCounts": [
+                {
+                  "status": "NOT_STARTED",
+                  "count": 1
+                },
+                {
+                  "status": "DONE",
+                  "count": 2
+                }
+              ]
+            }
+          ],
+          "issueStatus": "DONE",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST specs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/3",
+          "state": "ACTIVE",
+          "title": "Plan 3",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s1",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/local/databases/demo"
+                ],
+                "sheet": "projects/alpha/sheets/abc",
+                "enablePriorBackup": true
+              }
+            },
+            {
+              "id": "s2",
+              "changeDatabaseConfig": {
+                "release": "projects/alpha/releases/test"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "planCheckRunStatusCount": {
+            "FAILED": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "title": "Plan 1",
+          "description": "sample",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 99 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"text\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"projects/alpha/plans\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.PlanService/GetPlan\", user does not have permission \"bb.plans.get\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiAvYnl0ZWJhc2UudjEuUGxhblNlcnZpY2UvR2V0UGxhbhIMYmIucGxhbnMuZ2V0Gg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.PlanService/GetPlan",
+                "requiredPermissions": [
+                  "bb.plans.get"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlan"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlan"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlan"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlan"
+    }
+  ]
+}

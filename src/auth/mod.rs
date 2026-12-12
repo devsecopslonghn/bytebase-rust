@@ -39,6 +39,7 @@ mod oidc_signature;
 mod org_policy;
 pub mod password_credentials;
 mod permissions;
+mod plans;
 pub mod principal;
 mod project_create;
 mod projects;

@@ -1510,3 +1510,9 @@ CreateIssue and UpdateIssue allowMissing passed 18 paired cases, four web
 calls and three contention comparisons. Drafts requiring automatic SQL
 review are deferred until the review worker is available. Continue plan
 reads and the review lifecycle.
+
+### Plan lookup
+
+GetPlan passed 15 paired cases and four web calls. Continue with
+ListPlans, detailed check reports, cancellation and metadata edits.
+Plan creation, SQL changes and scheduled checks remain pending.

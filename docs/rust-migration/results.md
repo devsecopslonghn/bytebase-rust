@@ -2100,3 +2100,13 @@ started a Go review while Rust declined before insertion. Issue and
 review regressions passed 222 cases and 36 web calls. See
 issue-draft-cases.json and m2-issue-draft logs for descriptors, formatting,
 strict Clippy, 406 tests passed, five ignored and release compilation.
+
+### Plan lookup
+
+GetPlan passed 15 paired cases and four Connect-Web calls against the
+release binary. Fixed timestamps allowed direct response comparison.
+Cases cover linked drafts, approval status, release and sheet specs,
+check counts, skipped tasks, retries and removed environments. The issue
+and review regression suites passed 240 cases and 40 web calls.
+See plan-read-cases.json and m2-plan-read logs for descriptor checks,
+formatting, strict Clippy, 406 tests passed, five ignored and release build.
