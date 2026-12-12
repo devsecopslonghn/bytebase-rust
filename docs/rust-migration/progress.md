@@ -823,3 +823,11 @@ OAuth2 Login and provider onboarding passed 22 loopback issuer comparisons,
 including database faults. See results.md and benchmarks/results/oauth-login-*.
 Next verify OIDC discovery, exchange, signed ID tokens, UserInfo fallback
 and group changes, then LDAP and the remaining backend. Full migration is active.
+
+Run 48941973140 passed on d2d1f1e. Pushed OAuth2 at a9fdc62.
+OIDC Login now verifies ID tokens, merges subject-bound UserInfo and applies
+group changes. All 33 loopback cases and the OAuth2 and local Login regression
+suites passed with the differences recorded in results.md and decisions.md.
+Next implement LDAP provider configuration, TLS, search and bind, with
+provider-scoped PASSWORD lockout. Continue remaining backend services and
+end-to-end checks. Full migration remains active.

@@ -321,3 +321,30 @@ may produce different results at the edges. Share user insertion with email
 signup while retaining distinct random password inputs and workspace titles.
 Preserve the source order of membership writes and reactivation checks. A
 failed reactivation does not imply rollback of earlier independent writes.
+
+## OIDC Login
+
+The login page caches only authorization endpoints. Login follows
+backend/plugin/idp/oidc/oidc.go and coreos/go-oidc v2.5.0 with separate
+discovery, token exchange and JWKS verification for each request. Use
+[ring](https://docs.rs/ring/latest/ring/signature/) for RSA, P-256 and P-384
+and [RustCrypto p521](https://docs.rs/p521/0.14.1/p521/ecdsa/) for ES512.
+Only use keys fetched through issuer discovery. Restrict JWK use and algorithm
+when specified. Reject unsupported critical headers. The configured issuer
+must match the discovery document. The API passes an empty expected nonce.
+Validate the token before calling UserInfo and fall back to verified ID
+claims if that call fails.
+
+Follow [OIDC Core section 5.3.2](https://openid.net/specs/openid-connect-core-1_0.html#UserInfoResponse)
+for subject binding. Require a nonempty ID token subject and ignore UserInfo
+overrides with a missing or different subject. This deliberately tightens the
+pinned Go plugin's merge behavior. The Rust tests exercise both conditions.
+Other differences include 1 MiB limits on discovery, JWKS, token exchange
+(including OAuth2) and UserInfo, 30-second per-request deadlines, compact
+JWS only, a 2048-bit minimum RSA key size, and sanitized diagnostics.
+Signed UserInfo retries a failed key lookup once without Go's cache-expiry
+optimization. Distributed claims and live-provider behavior are unverified.
+
+The source performs independent payload updates per group. Preserve order
+and partial writes on failure. Rust reads memberships from PostgreSQL without
+a process-local IAM cache. Go's ReloadCache error path remains unverified.

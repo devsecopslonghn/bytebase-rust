@@ -2937,8 +2937,8 @@
       "contracts": [
         "Validate explicit workspace before authentication, preserving a separate singleton audit fallback. Authenticate password or MFA, resolve and provision, enforce policy, finalize and audit.",
         "Audit only the known workspace, normalize resource identity, redact credentials and user metadata, preserve optional challenge field presence and tolerate audit storage errors.",
-        "Connect Login now supplies optional caller context and validates before invoking authentication. OIDC, LDAP and audit streaming remain open.",
-        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP, OIDC and LDAP remain open."
+        "Connect Login now supplies optional caller context and validates before invoking authentication. LDAP and audit streaming remain open.",
+        "Email code checks use the shared attempt budget and conditional delete, followed by existing user admission or new account gates and workspace provisioning before principal creation. SendEmailLoginCode, SMTP and LDAP remain open."
       ],
       "dependencies": [
         "auth-login-workspace-provision",
@@ -3090,7 +3090,7 @@
       "contracts": [
         "Accept generated LoginRequest over Connect JSON and protobuf. Apply the ten pinned string limits, including nested provider codes, before authentication and audit. Return buf.validate.Violations details.",
         "Resolve optional caller identity, preserve caller and actor in audit and use the context workspace for groups. Return token or two cookies and preserve the pre-update user snapshot.",
-        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. OAuth2 uses the deployment URL override or workspace setting. OIDC, LDAP and full middleware remain open."
+        "MFA takes precedence over provider lookup. An IDP request cannot fall through to password or email-code login. OAuth2 and OIDC use the deployment URL override or workspace setting. LDAP and full middleware remain open."
       ],
       "dependencies": [
         "auth-login-core",
@@ -3192,6 +3192,48 @@
         "benchmarks/results/oauth-login-summary.json",
         "benchmarks/results/oauth-login-cases.json",
         "benchmarks/verify_login.py"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-oidc",
+      "source_paths": [
+        "backend/api/v1/auth_service_idp.go",
+        "backend/plugin/idp/oidc/oidc.go",
+        "backend/store/group.go",
+        "proto/store/store/group.proto",
+        "proto/store/store/idp.proto"
+      ],
+      "source_symbols": [
+        "oidcUserInfo",
+        "NewIdentityProvider",
+        "ExchangeToken",
+        "UserInfo",
+        "syncUserGroups",
+        "groupPatchesFromClaim",
+        "ListGroups",
+        "UpdateGroup"
+      ],
+      "contracts": [
+        "Discover issuer endpoints, exchange code and verify asymmetric ID token signature, issuer, audience, expiry and not-before before fetching UserInfo. Require matching subjects for overrides.",
+        "Distinguish absent and empty groups. Match email or title, preserve roles on retained memberships, skip sourced groups and apply individual group updates in order."
+      ],
+      "dependencies": [
+        "auth-login-oauth2",
+        "metadata-identity-providers"
+      ],
+      "rust_paths": [
+        "src/auth/oidc.rs",
+        "src/auth/oidc_signature.rs",
+        "src/auth/oauth2.rs",
+        "src/auth/idp_login.rs",
+        "src/auth/idp_groups.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_oidc_login.py",
+        "benchmarks/results/oidc-login-summary.json",
+        "benchmarks/results/oidc-login-cases.json",
+        "benchmarks/verify_oauth_login.py"
       ],
       "status": "implemented"
     }

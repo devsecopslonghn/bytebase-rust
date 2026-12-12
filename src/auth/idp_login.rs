@@ -15,6 +15,7 @@ pub(super) struct UserInfo {
     pub identifier: String,
     pub name: String,
     pub phone: String,
+    pub groups: Option<Vec<String>>,
 }
 
 pub(super) fn deployment_url() -> Result<Option<String>, String> {
@@ -127,7 +128,16 @@ impl AuthService {
                 super::oauth2::authenticate(config, &external, &ctx.code).await?
             }
             ("OAUTH2", _) => return Err(ConnectError::invalid_argument("missing OAuth2 context")),
-            ("OIDC", Some(Context::OidcContext(_))) | ("LDAP", _) => {
+            ("OIDC", Some(Context::OidcContext(ctx))) => {
+                let config = provider
+                    .config
+                    .as_ref()
+                    .and_then(|v| v.fields().next())
+                    .and_then(|(_, v)| v.as_message())
+                    .ok_or_else(|| ConnectError::internal("invalid OIDC configuration"))?;
+                super::oidc::authenticate(config, &external, &ctx.code).await?
+            }
+            ("LDAP", _) => {
                 return Err(ConnectError::unimplemented(
                     "external identity provider login is unavailable",
                 ));
@@ -224,12 +234,21 @@ impl AuthService {
                     })?;
             }
         }
-        if user.deleted {
+        let user = if user.deleted {
             self.guard_seats(&workspace).await?;
-            return principals
+            principals
                 .reactivate(&user)
                 .await
-                .map_err(|e| ConnectError::internal(format!("failed to undelete user: {e}")));
+                .map_err(|e| ConnectError::internal(format!("failed to undelete user: {e}")))?
+        } else {
+            user
+        };
+        if let Some(groups) = info.groups {
+            super::idp_groups::sync(self.pool.clone(), &workspace, &user.email, &groups)
+                .await
+                .map_err(|e| {
+                    ConnectError::internal(format!("failed to sync user groups: internal: {e}"))
+                })?;
         }
         Ok(user)
     }

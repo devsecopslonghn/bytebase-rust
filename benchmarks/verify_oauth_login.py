@@ -50,7 +50,10 @@ class Provider(BaseHTTPRequestHandler):
         elif self.server.mode=='form':
             self.respond('access_token='+TOKEN,form=True)
         else:
-            self.respond({'access_token':TOKEN,'token_type':'bearer'})
+            self.respond(self.token_response())
+
+    def token_response(self):
+        return {'access_token':TOKEN,'token_type':'bearer'}
 
     def do_GET(self):
         assert self.path=='/me' and self.headers['Authorization']=='Bearer '+TOKEN
@@ -163,7 +166,7 @@ def verify(urls,go_port,rust_port,server,saas):
     return cases
 
 
-def main():
+def run(provider,verify,label,deployments):
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
     parser.add_argument('--go',default='go')
@@ -174,7 +177,7 @@ def main():
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     records=[]
-    with tempfile.TemporaryDirectory(prefix='bb-oauth-') as tmp, ThreadingHTTPServer(('127.0.0.1',0),Provider) as server:
+    with tempfile.TemporaryDirectory(prefix='bb-'+label+'-') as tmp, ThreadingHTTPServer(('127.0.0.1',0),provider) as server:
         root=Path(tmp)
         go=args.go_binary or root/'go'
         if not args.go_binary:
@@ -182,8 +185,8 @@ def main():
         thread=Thread(target=server.serve_forever)
         thread.start()
         try:
-            for saas in [False,True]:
-                prefix='oauth-login-'+('saas' if saas else 'self')
+            for saas in deployments:
+                prefix=label+'-login-'+('saas' if saas else 'self')
                 data=root/prefix
                 data.mkdir()
                 external='https://Deployment.Example:443/base/' if saas else ''
@@ -192,11 +195,11 @@ def main():
         finally:
             server.shutdown()
             thread.join()
-    Path('benchmarks/results/oauth-login-cases.json').write_text(json.dumps(records,indent=2)+'\n')
+    Path(f'benchmarks/results/{label}-login-cases.json').write_text(json.dumps(records,indent=2)+'\n')
     summary=json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha',issuer='loopback only',services_cleaned=True,status='passed'),indent=2)
-    Path('benchmarks/results/oauth-login-summary.json').write_text(summary+'\n')
+    Path(f'benchmarks/results/{label}-login-summary.json').write_text(summary+'\n')
     print(summary)
 
 
 if __name__=='__main__':
-    main()
+    run(Provider,verify,'oauth',[False,True])

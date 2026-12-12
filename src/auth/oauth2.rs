@@ -8,22 +8,24 @@ use std::time::Duration;
 
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-struct Mapping {
-    identifier: String,
+pub(super) struct Mapping {
+    groups: String,
+    pub identifier: String,
     display_name: String,
     phone: String,
 }
 
 #[derive(Default, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
-struct Config {
-    client_id: String,
-    client_secret: String,
-    token_url: String,
+pub(super) struct Config {
+    pub issuer: String,
+    pub client_id: String,
+    pub client_secret: String,
+    pub token_url: String,
     user_info_url: String,
-    skip_tls_verify: bool,
-    auth_style: String,
-    field_mapping: Mapping,
+    pub skip_tls_verify: bool,
+    pub auth_style: String,
+    pub field_mapping: Mapping,
 }
 
 fn escaped(value: &str) -> String {
@@ -33,22 +35,33 @@ fn escaped(value: &str) -> String {
         .replace('*', "%2A")
 }
 
-fn field<'a>(value: &'a Value, path: &str) -> Option<&'a str> {
-    path.split('.')
-        .try_fold(value, |current, key| current.as_object()?.get(key))?
-        .as_str()
+pub(super) fn field<'a>(value: &'a Value, path: &str) -> Option<&'a str> {
+    path_value(value, path)?.as_str()
 }
 
-async fn exchange(
+fn path_value<'a>(value: &'a Value, path: &str) -> Option<&'a Value> {
+    path.split('.')
+        .try_fold(value, |current, key| current.as_object()?.get(key))
+}
+
+pub(super) struct Token {
+    pub access: String,
+    pub id: Option<String>,
+}
+
+pub(super) async fn exchange(
     client: &Client,
     config: &Config,
     callback: &str,
     code: &str,
-) -> Result<String, ConnectError> {
+) -> Result<Token, ConnectError> {
+    let prefix = if config.issuer.is_empty() {
+        "failed to exchange access token"
+    } else {
+        "exchange token"
+    };
     let fail = |reason: &str| {
-        ConnectError::internal(format!(
-            "failed to exchange token: failed to exchange access token: {reason}"
-        ))
+        ConnectError::internal(format!("failed to exchange token: {prefix}: {reason}"))
     };
     let mut fields = vec![
         ("code", code),
@@ -65,7 +78,7 @@ async fn exchange(
         fields.push(("client_id", &config.client_id));
         fields.push(("client_secret", &config.client_secret));
     }
-    let response = request
+    let mut response = request
         .form(&fields)
         .send()
         .await
@@ -81,10 +94,17 @@ async fn exchange(
                 "text/plain" | "application/x-www-form-urlencoded"
             )
         });
-    let body = response
-        .bytes()
+    let mut body = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
         .await
-        .map_err(|_| fail("cannot read response"))?;
+        .map_err(|_| fail("cannot read response"))?
+    {
+        if body.len() + chunk.len() > 1 << 20 {
+            return Err(fail("token response too large"));
+        }
+        body.extend_from_slice(&chunk);
+    }
     let data: Value = if form {
         Value::Object(
             form_urlencoded::parse(&body)
@@ -104,11 +124,15 @@ async fn exchange(
     if !success {
         return Err(fail("token request rejected"));
     }
-    data["access_token"]
+    let access = data["access_token"]
         .as_str()
         .filter(|s| !s.is_empty())
         .map(str::to_owned)
-        .ok_or_else(|| fail("oauth2: server response missing access_token"))
+        .ok_or_else(|| fail("oauth2: server response missing access_token"))?;
+    Ok(Token {
+        access,
+        id: data["id_token"].as_str().map(str::to_owned),
+    })
 }
 
 async fn github_email(client: &Client, token: &str) -> Option<String> {
@@ -166,6 +190,7 @@ pub(super) async fn authenticate(
         code,
     )
     .await?;
+    let token = token.access;
     let url = Url::parse(&config.user_info_url).map_err(|_| {
         ConnectError::internal("failed to get user info: failed to new http request")
     })?;
@@ -206,19 +231,50 @@ pub(super) async fn authenticate(
         identifier = email;
         claims["email"] = Value::String(identifier.clone());
     }
-    let name = field(&claims, &mapping.display_name)
+    Ok(mapped_user(&claims, mapping, identifier, false))
+}
+
+pub(super) fn mapped_user(
+    claims: &Value,
+    mapping: &Mapping,
+    identifier: String,
+    oidc: bool,
+) -> UserInfo {
+    let name = field(claims, &mapping.display_name)
         .filter(|s| !mapping.display_name.is_empty() && !s.is_empty())
         .unwrap_or(&identifier)
         .to_owned();
-    let phone = field(&claims, &mapping.phone)
+    let phone = field(claims, &mapping.phone)
         .filter(|s| {
             !mapping.phone.is_empty() && phonenumber::parse(None, *s).is_ok_and(|n| n.is_valid())
         })
         .unwrap_or_default()
         .to_owned();
-    Ok(UserInfo {
+    let groups = (oidc && !mapping.groups.is_empty())
+        .then(|| {
+            path_value(claims, &mapping.groups)?
+                .as_array()
+                .map(|values| {
+                    values
+                        .iter()
+                        .filter_map(Value::as_str)
+                        .flat_map(|group| {
+                            if group.starts_with('[')
+                                && group.ends_with(']')
+                                && let Ok(items) = serde_json::from_str::<Vec<String>>(group)
+                            {
+                                return items;
+                            }
+                            vec![group.to_owned()]
+                        })
+                        .collect()
+                })
+        })
+        .flatten();
+    UserInfo {
+        groups,
         identifier,
         name,
         phone,
-    })
+    }
 }

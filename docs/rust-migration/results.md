@@ -764,3 +764,29 @@ and verify_idp.py (42). Previously recorded parser and REST audit differences
 still apply. Cargo fmt --all --check, clippy --locked --all-targets -- -D warnings,
 test --locked --workspace (375 passed, two ignored) and build --locked --release
 --bins --examples passed. See benchmarks/results/m2-oauth-login-*.log.
+
+## OIDC Login
+
+Run python3 benchmarks/verify_oidc_login.py --source reference-source --binary
+target/release/bytebase-rust with Node 22 on PATH. The local run reused
+the pinned Go server via --go-binary. All 33 comparisons passed against
+the full Go app and isolated PostgreSQL fixtures. The loopback issuer used
+ephemeral Node crypto keys for RS256/384/512, PS256/384/512 and ES256/384/512.
+Checked discovery and endpoint order, invalid issuer, audience, signature,
+algorithm and key ID, missing token, nbf leeway, token expiry, JSON and
+signed UserInfo, a JWKS retry, unavailable UserInfo, group changes and audit.
+The two time errors compare rejection categories after verifying the audit
+message equals the response. Go includes timestamp details that Rust omits.
+See benchmarks/results/oidc-login-{cases,summary}.json for both observations.
+
+The fault cases verify no new session and retention of a committed group
+update if a later update fails. Exercises include nested arrays encoded as
+strings, absent and empty claims, retained owners and untouched SCIM groups.
+See decisions.md for deliberate subject checks and unverified behavior.
+
+Repeated verify_oauth_login.py (22) and verify_login.py (79 Connect, 31
+REST, 24 web calls) with the same local binaries. Previous REST audit
+differences remain. Cargo fmt --all --check, clippy --locked --all-targets
+-- -D warnings, test --locked --workspace (377 passed, two ignored) and
+build --locked --release --bins --examples passed. See
+benchmarks/results/m2-oidc-login-*.log.
