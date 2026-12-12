@@ -447,3 +447,27 @@ permission or state difference is normalized. Raw cases/summary/logs are login-w
 full scope: login-workspace.md. Password regression after extracting source simple
 lowercase still passes 123 cases (m2-login-workspace-credential-regression.log).
 No public Login, provisioning, equal-created-time ordering or full API parity claim.
+
+### Workspace creation, 2026-12-12
+
+From the destination root with cargo on PATH, using the pinned Go checkout:
+
+```sh
+GO=$HOME/.local/share/bytebase-toolchains/go/bin/go
+python3 benchmarks/export_workspace_defaults.py --source ../bytebase-source --go "$GO" --check
+cargo fmt --all --check
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_workspace_creation.py --source ../bytebase-source --go "$GO" --binary target/release/examples/workspace_create_probe
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+```
+
+The exported defaults matched byte for byte. All 30 comparisons passed on disposable PostgreSQL.
+Both databases started with the same synthetic server_config which was checked after every case.
+AFTER INSERT traces compare committed write order. Faults at each table, individual settings and
+policies, duplicate keys, invalid additional Timestamp and a deferred commit failure preserve the
+pre-call snapshots. Both competing inserts were observed blocked before release, with one winner
+and one unique constraint error. Go's variable space after proto: is normalized in that diagnostic.
+DB clocks are excluded across databases and checked for transaction consistency within each.
+See benchmarks/results/workspace-create-{cases,summary}.json and m2-workspace-create-*.log.
+Coverage excludes connection loss at commit, arbitrary malformed protobuf messages and public Login.

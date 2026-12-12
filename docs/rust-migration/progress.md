@@ -617,3 +617,58 @@ Next: real workspace creation/membership provisioning, request/audit workspace p
 restriction/license/reset/MFA issuance and Login codecs/finalization/audit; continue
 IDP/email-code/signup/project/frontend and all remaining full-backend milestones.
 No user-input/authorization blocker; full migration remains ACTIVE.
+
+## M2 transactional workspace creation acceptance (before implementation)
+
+328d484 records 55 verified Login-selection comparisons. Next implement the actual
+Store.CreateWorkspace transaction needed by Login/signup provisioning: workspace,
+all seven default settings, admin IAM/review/masking policies and default project;
+additional typed setting payloads in source order; source nil payload handling and
+failure/rollback boundaries. Export reproducible defaults from actual pinned Go
+Store on disposable full schema, retaining source data/provenance without runtime Go.
+
+Compare original real Go Store with Rust side effects and errors on independent
+schemas, including custom/nil payload, exact semantic JSON defaults, extra AI/email/
+unknown-enum settings, duplicate settings/workspace/project collision, real failure
+at each write stage, full rollback, cross-workspace isolation and observed competing
+creators. No system auth secret/schema migration, public workspace API, complete
+provisioning/seat/permission/cache/runtime/performance parity is implied.
+
+## PAUSED — user cleared the goal (2026-12-12)
+
+Stop autonomous migration/delegation/publication at the user's goal-clear event.
+Do not resume from this checkpoint without a new user instruction. Full backend
+migration is incomplete; this is a pause, not goal completion.
+
+Published latest checkpoint: be229e5 (real MFA completion), draft PR #1. Last observed
+remote CI for it, 48936486104, is still in progress. Credential checkpoint 80ce5e7
+CI 48935366698 is confirmed successful. Local committed but not pushed: 328d484
+(Login workspace selection), with 55 release comparisons and password regression
+123 passing, fmt/clippy/tests/release passing. No further pushes after goal clear.
+
+Workspace creation is uncommitted work in progress: real SQL transaction implementation,
+probe, reproducible defaults exporter and resources/workspace/defaults.json. Default
+export/build/check and fmt/clippy/workspace tests passed; the already-running final
+release build completed successfully while handling goal clear. No further gates were
+started. Creation differential currently fails at
+its first metadata comparison because the two fixture databases contain independently
+random server_config.authSecret values. Workspace/settings/policies/project outputs
+in that failure appear equivalent apart from DB clocks, but this is NOT a passed
+behavior gate. On authorized resumption, seed one explicit common synthetic auth secret
+before the comparison and assert it is unchanged, rather than ignoring auth mutation;
+then run all remaining creation/rollback/contention cases and final gates. Additional
+marshal diagnostics and transactional write ordering also remain to be verified.
+
+The failed gate cleaned both probes and its disposable PostgreSQL cluster. Task-owned
+local build tree already exited successfully before the stop signal was needed.
+Source remains unmodified at the pinned revision.
+Keep all local uncommitted artifacts for review/resumption; no production DB or deploy.
+
+### 2026-12-12 resumed by explicit user request
+
+The preceding pause is historical. Confirmed CI 48936486104 passed on be229e5.
+Pushed 328d484 on migration/m0-m1-http, CI 48937474767 started.
+Store.CreateWorkspace passed 30 release comparisons after seeding identical synthetic
+server_config, checking transaction order and fixing Timestamp diagnostics. See results.md.
+Next connect Login to the source's second membership lookup, singleton IAM patch and
+new-workspace settings. Keep the full backend goal open and retain React/TypeScript.

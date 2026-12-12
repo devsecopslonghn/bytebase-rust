@@ -6,6 +6,15 @@ static DESCRIPTORS: LazyLock<DescriptorPool> = LazyLock::new(|| {
         .expect("valid pinned metadata descriptor artifact")
 });
 
+pub(crate) fn setting_name(number: i32) -> String {
+    DESCRIPTORS
+        .get_enum_by_name("bytebase.store.SettingName")
+        .expect("known setting enum")
+        .get_value(number)
+        .map(|v| v.name().to_owned())
+        .unwrap_or_else(|| number.to_string())
+}
+
 pub fn decode(message: &str, json: &str) -> Result<DynamicMessage, serde_json::Error> {
     let descriptor = DESCRIPTORS
         .get_message_by_name(message)

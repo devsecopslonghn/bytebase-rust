@@ -2764,6 +2764,34 @@
         "docs/rust-migration/login-workspace.md"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "metadata-workspace-creation",
+      "source_paths": [
+        "backend/store/workspace.go"
+      ],
+      "source_symbols": [
+        "Store.CreateWorkspace"
+      ],
+      "contracts": [
+        "Create workspace, ordered default and additional settings, admin IAM, review and masking policies and default project in one transaction",
+        "Rollback on marshal, insert and commit errors. Serialize duplicate workspace creation through the unique index."
+      ],
+      "dependencies": [
+        "metadata"
+      ],
+      "rust_paths": [
+        "src/store/workspace_creation.rs",
+        "src/store/metadata_json.rs",
+        "resources/workspace/defaults.json"
+      ],
+      "checks": [
+        "benchmarks/export_workspace_defaults.py",
+        "benchmarks/verify_workspace_creation.py",
+        "benchmarks/results/workspace-create-summary.json",
+        "benchmarks/results/workspace-create-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }
