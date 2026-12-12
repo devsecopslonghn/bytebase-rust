@@ -201,6 +201,9 @@ impl AuthService {
         };
         let actuator = self.clone();
         use super::wire::bytebase::v1::{GetIamPolicyRequest, IamPolicy};
+        let add_webhook = self.clone();
+        let update_webhook = self.clone();
+        let remove_webhook = self.clone();
         let set_policy = self.clone();
         let get_policy = self.clone();
         let delete_project = self.clone();
@@ -261,6 +264,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = set_policy.clone();
                     async move { service.set_project_iam(ctx, req).await }
+                }),
+            )
+            .route::<_, super::wire::bytebase::v1::AddWebhookRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "AddWebhook",
+                handler_fn(move |ctx, req| {
+                    let service = add_webhook.clone();
+                    async move { service.add_webhook(ctx, req).await }
+                }),
+            )
+            .route::<_, super::wire::bytebase::v1::UpdateWebhookRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "UpdateWebhook",
+                handler_fn(move |ctx, req| {
+                    let service = update_webhook.clone();
+                    async move { service.update_webhook(ctx, req).await }
+                }),
+            )
+            .route::<_, super::wire::bytebase::v1::RemoveWebhookRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "RemoveWebhook",
+                handler_fn(move |ctx, req| {
+                    let service = remove_webhook.clone();
+                    async move { service.remove_webhook(ctx, req).await }
                 }),
             )
             .route::<_, GetIamPolicyRequest, IamPolicy>(
@@ -439,6 +466,9 @@ impl AuthService {
             .route_service(super::project_create::PATH, service.clone())
             .route_service(super::projects::RESTORE_PATH, service.clone())
             .route_service(super::projects::SET_IAM_PATH, service.clone())
+            .route_service(super::projects::webhook::ADD, service.clone())
+            .route_service(super::projects::webhook::UPDATE, service.clone())
+            .route_service(super::projects::webhook::REMOVE, service.clone())
             .route_service(super::projects::IAM_PATH, service.clone())
             .route_service(super::projects::DELETE_PATH, service.clone())
             .route_service(super::projects::BATCH_DELETE_PATH, service.clone())

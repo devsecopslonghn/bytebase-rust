@@ -205,3 +205,13 @@ the policy being replaced. Rust prepares the response before the upsert.
 The audit log carries a v1.AuditData value with added and removed members
 and conditions. The metadata descriptor set includes that type for Any
 decoding.
+
+### Project webhook mutations
+
+Connect and REST share one mutation handler. It checks project update
+permission, rejects archived parents, and requires an external URL on
+create and update. A missing webhook with allow_missing uses creation
+semantics. PostgreSQL assigns webhook IDs. Lookup, update and deletion
+use both the project and webhook ID. Reads reload the parent through the
+existing projection that omits destination URLs. The audit request removes
+the URL independently of the returned project.

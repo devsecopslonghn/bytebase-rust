@@ -196,23 +196,29 @@ pub(super) fn decode<T: buffa::Message + Default>(
 }
 
 pub(super) fn project(body: &[u8]) -> Result<super::wire::bytebase::v1::Project, ConnectError> {
-    use buffa::Message as _;
+    typed_body("bytebase.v1.Project", body)
+}
+
+pub(super) fn typed_body<T: buffa::Message + Default>(
+    name: &str,
+    body: &[u8],
+) -> Result<T, ConnectError> {
     if body.is_empty() {
         return Ok(Default::default());
     }
     let desc = POOL
-        .get_message_by_name("bytebase.v1.Project")
+        .get_message_by_name(name)
         .expect("pinned project descriptor");
     let message =
         DynamicMessage::deserialize(desc, &mut serde_json::Deserializer::from_slice(body))
             .map_err(|e| ConnectError::invalid_argument(e.to_string()))?;
-    super::wire::bytebase::v1::Project::decode_from_slice(&message.encode_to_vec())
+    T::decode_from_slice(&message.encode_to_vec())
         .map_err(|_| ConnectError::internal("invalid gateway message"))
 }
 
 // grpc-gateway infers PATCH paths from keys present in the original body,
 // including false, zero, and empty containers omitted by proto re-encoding.
-pub(super) fn project_mask(body: &[u8]) -> Result<Vec<String>, ConnectError> {
+pub(super) fn inferred_mask(name: &str, body: &[u8]) -> Result<Vec<String>, ConnectError> {
     fn visit(
         desc: &MessageDescriptor,
         prefix: &str,
@@ -254,7 +260,7 @@ pub(super) fn project_mask(body: &[u8]) -> Result<Vec<String>, ConnectError> {
         let value = serde_json::from_slice(body)
             .map_err(|e| ConnectError::invalid_argument(e.to_string()))?;
         visit(
-            &POOL.get_message_by_name("bytebase.v1.Project").unwrap(),
+            &POOL.get_message_by_name(name).unwrap(),
             "",
             &value,
             &mut paths,

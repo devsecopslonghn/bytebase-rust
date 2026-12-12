@@ -582,3 +582,13 @@ rule introduced after a grant does not prevent preserving that grant.
 Rust rejects conditions it cannot render before commit to avoid storing
 an unreadable policy. Go converts the response after commit. Full CEL
 syntax, parse diagnostics and SaaS-specific writes remain open.
+
+### Webhook URLs and update masks
+
+Use exact provider hosts except for the four Teams domain families.
+Google Chat also requires HTTPS, a space message path, key and token.
+Rust rejects ambiguous authorities and backslashes before URL normalization.
+The update handler accepts notification_type in the singular as in Go.
+A REST PATCH body containing name without an explicit mask infers a name
+update, which both handlers reject. Mutation tests use synthetic destinations
+and make no deliveries.

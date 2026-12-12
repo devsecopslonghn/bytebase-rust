@@ -1,0 +1,1714 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 48,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "response": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/AddWebhook\", user does not have permission \"bb.projects.update\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiYvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvQWRkV2ViaG9vaxISYmIucHJvamVjdHMudXBkYXRlGg5wcm9qZWN0cy9hbHBoYQ",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/AddWebhook",
+              "requiredPermissions": [
+                "bb.projects.update"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "archive",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "project \"projects/archive\" has been deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/archive",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archive\" has been deleted"
+          },
+          "request": {
+            "project": "projects/archive",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "external URL required",
+      "status": 400,
+      "response": {
+        "code": "failed_precondition",
+        "message": "external URL isn't setup yet, see https://docs.bytebase.com/get-started/self-host/external-url"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "external URL isn't setup yet, see https://docs.bytebase.com/get-started/self-host/external-url"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unspecified",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "webhook type must not be unspecified"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "webhook type must not be unspecified"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "activity",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "activity type must not be unspecified"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "activity type must not be unspecified"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "TYPE_UNSPECIFIED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad escape",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: invalid URL format"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: invalid URL format"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "scheme",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: invalid URL scheme: ftp (only http and https are allowed)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: invalid URL scheme: ftp (only http and https are allowed)"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "domain",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: webhook URL domain \"example.invalid\" is not allowed for webhook type SLACK (allowed domains: [hooks.slack.com hooks.slack-gov.com])"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: webhook URL domain \"example.invalid\" is not allowed for webhook type SLACK (allowed domains: [hooks.slack.com hooks.slack-gov.com])"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "suffix",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: webhook URL domain \"exampleoffice.com\" is not allowed for webhook type TEAMS (allowed domains: [.powerplatform.com .logic.azure.com .office.com .office365.com])"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: webhook URL domain \"exampleoffice.com\" is not allowed for webhook type TEAMS (allowed domains: [.powerplatform.com .logic.azure.com .office.com .office365.com])"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "TEAMS",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "chat https",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: invalid Google Chat URL scheme: http (only https is allowed)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: invalid Google Chat URL scheme: http (only https is allowed)"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "GOOGLE_CHAT",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "chat key",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: missing Google Chat webhook key"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: missing Google Chat webhook key"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "GOOGLE_CHAT",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "chat token",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: missing Google Chat webhook token"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: missing Google Chat webhook token"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "GOOGLE_CHAT",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "insert failure",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "ERROR: fixture error (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture error (SQLSTATE P0001)"
+          },
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "reject",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Channel",
+            "urlSupportsDirectMessage": true,
+            "directMessage": true,
+            "notificationTypes": [
+              "ISSUE_CREATED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Channel",
+                "urlSupportsDirectMessage": true,
+                "directMessage": true,
+                "notificationTypes": [
+                  "ISSUE_CREATED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "update failure",
+      "status": 500,
+      "response": {
+        "code": "internal",
+        "message": "ERROR: fixture error (SQLSTATE P0001)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture error (SQLSTATE P0001)"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "title": "reject"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "other parent",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "webhook \"one\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/beta",
+          "status": {
+            "code": 5,
+            "message": "webhook \"one\" not found"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/beta/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/beta/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "update denied",
+      "status": 403,
+      "response": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ProjectService/UpdateWebhook\", user does not have permission \"bb.projects.update\", extra [projects/alpha]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CikvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvVXBkYXRlV2ViaG9vaxISYmIucHJvamVjdHMudXBkYXRlGg5wcm9qZWN0cy9hbHBoYQ",
+            "debug": {
+              "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+              "requiredPermissions": [
+                "bb.projects.update"
+              ],
+              "resources": [
+                "projects/alpha"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "immutable",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "type cannot be updated"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "type cannot be updated"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            },
+            "updateMask": "type"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid field",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid field \"notification_types\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid field \"notification_types\""
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            },
+            "updateMask": "notificationTypes"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty activities",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "notification types should not be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "notification types should not be empty"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            },
+            "updateMask": "notificationType"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "change activities",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Channel",
+            "urlSupportsDirectMessage": true,
+            "directMessage": true,
+            "notificationTypes": [
+              "ISSUE_APPROVED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            },
+            "updateMask": "notificationType"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Channel",
+                "urlSupportsDirectMessage": true,
+                "directMessage": true,
+                "notificationTypes": [
+                  "ISSUE_APPROVED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "inferred name",
+      "status": 400,
+      "response": {
+        "code": 3,
+        "message": "invalid field \"name\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid field \"name\""
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            },
+            "updateMask": "name"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "title",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Renamed",
+            "urlSupportsDirectMessage": true,
+            "directMessage": true,
+            "notificationTypes": [
+              "ISSUE_APPROVED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "title": "Renamed"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Renamed",
+                "urlSupportsDirectMessage": true,
+                "directMessage": true,
+                "notificationTypes": [
+                  "ISSUE_APPROVED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "clear direct",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Renamed",
+            "urlSupportsDirectMessage": true,
+            "notificationTypes": [
+              "ISSUE_APPROVED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            },
+            "updateMask": "directMessage"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Renamed",
+                "urlSupportsDirectMessage": true,
+                "notificationTypes": [
+                  "ISSUE_APPROVED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid URL change",
+      "status": 400,
+      "response": {
+        "code": "invalid_argument",
+        "message": "invalid webhook URL: webhook URL domain \"invalid.example\" is not allowed for webhook type SLACK (allowed domains: [hooks.slack.com hooks.slack-gov.com])"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid webhook URL: webhook URL domain \"invalid.example\" is not allowed for webhook type SLACK (allowed domains: [hooks.slack.com hooks.slack-gov.com])"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            },
+            "updateMask": "url"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "change URL",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Renamed",
+            "urlSupportsDirectMessage": true,
+            "notificationTypes": [
+              "ISSUE_APPROVED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            },
+            "updateMask": "url"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Renamed",
+                "urlSupportsDirectMessage": true,
+                "notificationTypes": [
+                  "ISSUE_APPROVED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "already absent",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "webhook \"one\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "webhook \"one\" not found"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "update absent",
+      "status": 404,
+      "response": {
+        "code": "not_found",
+        "message": "webhook \"one\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "webhook \"one\" not found"
+          },
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "allow missing",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "SLACK",
+            "title": "Channel",
+            "urlSupportsDirectMessage": true,
+            "directMessage": true,
+            "notificationTypes": [
+              "ISSUE_CREATED"
+            ]
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/UpdateWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "SLACK",
+                "title": "Channel",
+                "urlSupportsDirectMessage": true,
+                "directMessage": true,
+                "notificationTypes": [
+                  "ISSUE_CREATED"
+                ]
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "cleanup",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one",
+              "type": "SLACK",
+              "title": "Channel",
+              "directMessage": true,
+              "notificationTypes": [
+                "ISSUE_CREATED"
+              ]
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create TEAMS",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "TEAMS"
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "TEAMS"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "TEAMS"
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove TEAMS",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create DISCORD",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "DISCORD",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "DISCORD"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "DISCORD",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove DISCORD",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create DINGTALK",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "DINGTALK",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "DINGTALK"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "DINGTALK",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove DINGTALK",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create FEISHU",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "FEISHU",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "FEISHU"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "FEISHU",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove FEISHU",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create LARK",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "LARK",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "LARK"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "LARK",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove LARK",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create WECOM",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "WECOM",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "WECOM"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "WECOM",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove WECOM",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "create GOOGLE_CHAT",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "webhooks": [
+          {
+            "name": "projects/alpha/webhooks/one",
+            "type": "GOOGLE_CHAT",
+            "urlSupportsDirectMessage": true
+          }
+        ],
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/AddWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "project": "projects/alpha",
+            "webhook": {
+              "type": "GOOGLE_CHAT"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "webhooks": [
+              {
+                "name": "projects/alpha/webhooks/one",
+                "type": "GOOGLE_CHAT",
+                "urlSupportsDirectMessage": true
+              }
+            ],
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "remove GOOGLE_CHAT",
+      "status": 200,
+      "response": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/RemoveWebhook",
+          "parent": "projects/alpha",
+          "request": {
+            "webhook": {
+              "name": "projects/alpha/webhooks/one"
+            }
+          },
+          "resource": "projects/alpha/webhooks/one",
+          "response": {
+            "name": "projects/alpha",
+            "state": "ACTIVE",
+            "title": "Title",
+            "executionRetryPolicy": {}
+          },
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "project": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      }
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "project": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      }
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "project": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      }
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "project": {
+        "name": "projects/alpha",
+        "state": "ACTIVE",
+        "title": "Title",
+        "executionRetryPolicy": {}
+      }
+    }
+  ]
+}

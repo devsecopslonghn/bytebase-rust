@@ -1147,3 +1147,16 @@ calls. Two requests using the same old etag produced one success and one
 passed 94 cases and 24 browser calls. Both descriptor regeneration checks,
 formatting, locked Clippy with warnings denied, 388 workspace tests
 (4 ignored) and the locked release build passed.
+
+### Project webhook mutations
+
+The release build passed 48 Go/Rust comparisons and 12 Connect-Web calls.
+The fixture compared stored payloads, responses and normalized audits for
+eight providers. It verified UUIDs before replacing generated identifiers,
+checked that synthetic webhook credentials did not enter responses or
+audits, and exercised insert and update failures. See
+benchmarks/results/project-webhook-cases.json.
+
+Formatting, locked Clippy with warnings denied, 388 workspace tests
+(4 ignored) and the release build passed. The same binary passed 32 update,
+19 create, 11 restore and 27 IAM replacement cases with 20 browser calls.

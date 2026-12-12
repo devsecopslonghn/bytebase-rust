@@ -1,4 +1,5 @@
 mod iam;
+pub(super) mod webhook;
 pub(super) const SET_IAM_PATH: &str = "/bytebase.v1.ProjectService/SetIamPolicy";
 pub(super) const IAM_PATH: &str = "/bytebase.v1.ProjectService/GetIamPolicy";
 mod delete;

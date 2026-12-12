@@ -32,6 +32,10 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/actuator/info", any(actuator))
         .route("/v1/projects", any(projects))
         .route("/v1/projects/{project}", any(get_project))
+        .route(
+            "/v1/projects/{project}/webhooks/{action}",
+            any(webhook_request),
+        )
         .route("/v1/projects:batchDelete", any(session))
         .route("/v1/projects:batchGet", any(batch_get_projects))
         .route("/v1/projects:search", any(session))
@@ -390,6 +394,27 @@ async fn get_project(
     let uri = parts.uri;
     let headers = parts.headers;
     if method == Method::POST
+        && let Some(id) = id.strip_suffix(":addWebhook")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::AddWebhookRequest =
+            match gateway_json::typed_body("bytebase.v1.AddWebhookRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.project = format!("projects/{id}");
+        return gateway_response(
+            service
+                .add_webhook(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
+    if method == Method::POST
         && let Some(id) = id.strip_suffix(":setIamPolicy")
     {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
@@ -535,6 +560,33 @@ fn update_request(
 ) -> Result<super::wire::bytebase::v1::UpdateProjectRequest, ConnectError> {
     let mut project = gateway_json::project(body)?;
     project.name = format!("projects/{id}");
+    let (allow_missing, paths) = patch_options("bytebase.v1.Project", query, body)?;
+    Ok(super::wire::bytebase::v1::UpdateProjectRequest {
+        project: project.into(),
+        allow_missing,
+        update_mask: buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        }
+        .into(),
+        ..Default::default()
+    })
+}
+fn parse_bool(field: &str, value: &str) -> Result<bool, String> {
+    match value {
+        "1" | "t" | "T" | "TRUE" | "true" | "True" => Ok(true),
+        "0" | "f" | "F" | "FALSE" | "false" | "False" => Ok(false),
+        _ => Err(format!(
+            "parsing field {field:?}: strconv.ParseBool: parsing {value:?}: invalid syntax"
+        )),
+    }
+}
+
+fn patch_options(
+    name: &str,
+    query: &str,
+    body: &[u8],
+) -> Result<(bool, Vec<String>), ConnectError> {
     validate_query(query).map_err(ConnectError::invalid_argument)?;
     let mut allow_missing = false;
     let mut paths = None;
@@ -563,25 +615,62 @@ fn update_request(
     }
     let paths = match paths {
         Some(paths) => paths,
-        None => gateway_json::project_mask(body)?,
+        None => gateway_json::inferred_mask(name, body)?,
     };
-    Ok(super::wire::bytebase::v1::UpdateProjectRequest {
-        project: project.into(),
-        allow_missing,
-        update_mask: buffa_types::google::protobuf::FieldMask {
-            paths,
-            ..Default::default()
-        }
-        .into(),
-        ..Default::default()
-    })
+    Ok((allow_missing, paths))
 }
-fn parse_bool(field: &str, value: &str) -> Result<bool, String> {
-    match value {
-        "1" | "t" | "T" | "TRUE" | "true" | "True" => Ok(true),
-        "0" | "f" | "F" | "FALSE" | "false" | "False" => Ok(false),
-        _ => Err(format!(
-            "parsing field {field:?}: strconv.ParseBool: parsing {value:?}: invalid syntax"
-        )),
+
+async fn webhook_request(
+    State(service): State<AuthService>,
+    Path((id, action)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{RemoveWebhookRequest, UpdateWebhookRequest, Webhook};
+    let (parts, body) = request.into_parts();
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::PATCH
+        && let Some(hook) = action.strip_suffix(":updateWebhook")
+    {
+        let mut webhook: Webhook = match gateway_json::typed_body("bytebase.v1.Webhook", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        webhook.name = format!("projects/{id}/webhooks/{hook}");
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.Webhook",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let req = UpdateWebhookRequest {
+            webhook: webhook.into(),
+            allow_missing,
+            update_mask: buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            }
+            .into(),
+            ..Default::default()
+        };
+        return gateway_response(service.update_webhook(ctx, req).await);
     }
+    if parts.method == Method::POST
+        && let Some(hook) = action.strip_suffix(":removeWebhook")
+    {
+        let mut req: RemoveWebhookRequest =
+            match gateway_json::typed_body("bytebase.v1.RemoveWebhookRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        let mut webhook = req.webhook.as_option().cloned().unwrap_or_default();
+        webhook.name = format!("projects/{id}/webhooks/{hook}");
+        req.webhook = webhook.into();
+        return gateway_response(service.remove_webhook(ctx, req).await);
+    }
+    method_error(parts.method, parts.uri)
 }
