@@ -855,3 +855,7 @@ Signup pushed at 219a976. SwitchWorkspace passed 100 Go comparisons and 64
 connect-web calls across self-hosted and SaaS modes. See results.md for limits.
 Next trace ExchangeToken and workload identity. Email delivery, password
 reset, remaining backend services and performance verification remain open.
+
+SwitchWorkspace committed at 57e137f. Workload identity audience and subject
+policy passed 1,386 comparisons. Next verify signed workload tokens against
+local keys before adding remote discovery, storage lookup, transport and audit.

@@ -27,6 +27,7 @@ mod signup;
 mod switch;
 pub mod tokens;
 mod validation;
+pub mod wif;
 
 mod wire {
     include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));

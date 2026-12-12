@@ -43,3 +43,9 @@ The shared MFA claim and verification steps preserve the attempt budget.
 SessionPolicy loads groups from the source workspace and returns the target
 workspace in the user response. Refresh and SwitchWorkspace share atomic
 session consumption and apply separate expiration rules.
+
+## Workload identity policy
+
+auth::wif evaluates subject patterns and audience lists independently of key
+retrieval. These functions assume previously verified claims. The offline
+wif_probe example only evaluates policy and cannot issue credentials.

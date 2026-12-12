@@ -857,3 +857,15 @@ workspace tests (379 passed, two ignored), release builds, descriptor check
 and Login, Signup, Logout, Refresh, token and MFA regressions. Existing REST
 audit agent, four Refresh parser diagnostics and overlapping MFA recovery
 observations remain documented exceptions.
+
+## Workload identity policies
+
+Ran python3 benchmarks/verify_wif_policy.py --source ../bytebase-source
+--binary target/release/examples/wif_probe. A temporary Go test overlay
+invoked pinned package functions for 1,386 cases, with 176 positive subject
+matches. All results agreed. The source package also passed go test
+./backend/plugin/idp/wif. See benchmarks/results/m2-wif-policy-*.log for
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (381 passed, two ignored), cargo build
+--locked --release --bins --examples and the comparison. This covers
+post-verification policy only.

@@ -3378,6 +3378,31 @@
         "benchmarks/verify_switch.py"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-wif-policy",
+      "source_paths": [
+        "backend/plugin/idp/wif/wif.go",
+        "backend/plugin/idp/wif/subject.go",
+        "backend/plugin/idp/wif/github.go"
+      ],
+      "source_symbols": [
+        "validateAudience",
+        "ValidateSubjectPattern",
+        "matchSubject",
+        "matchGitHubClaims"
+      ],
+      "contracts": [
+        "Reject broad stored patterns and blank allowed audiences. Match literal or trailing-star subjects and GitHub owner, repository, IDs and ref claims."
+      ],
+      "dependencies": [],
+      "rust_paths": [
+        "src/auth/wif.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_wif_policy.py"
+      ],
+      "status": "implemented"
     }
   ]
 }

@@ -397,3 +397,12 @@ and issues target access. Preserve the past expiry on the replacement row
 and Max-Age=0 on its cookie. Ordinary Refresh rejects expired rows. Only Go
 zero time triggers a fresh target duration. Track this behavior for security
 review before changing the contract.
+
+## Workload identity claim matching
+
+Follow backend/plugin/idp/wif/{subject,github,wif}.go. Revalidate stored
+patterns even for providers with a different declared type. Test direct
+subject equality or trailing-star prefix first. GitHub claim fallback may
+bridge named and ID-qualified subjects. Enforce every configured owner and
+repository ID and retain the ref constraint. Allowed audiences use exact
+comparison after skipping blank configuration entries.
