@@ -1055,9 +1055,10 @@
       ],
       "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Pending source tracing and executable acceptance fixtures",
+        "Session store subset: benchmarks/results/session-differential.json; creation/upgrade and other tables pending"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "authorization",
@@ -2203,6 +2204,48 @@
         "benchmarks/results/token-cases.json",
         "benchmarks/results/m2-tests.log",
         "benchmarks/results/m2-clippy.log"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-web-refresh-store",
+      "source_paths": [
+        "backend/store/web_refresh_token.go",
+        "backend/migrator/migration/LATEST.sql",
+        "backend/api/v1/auth_service.go"
+      ],
+      "source_symbols": [
+        "CreateWebRefreshToken",
+        "GetWebRefreshToken",
+        "GetAndDeleteWebRefreshToken",
+        "DeleteWebRefreshToken",
+        "DeleteWebRefreshTokensByUser",
+        "DeleteExpiredWebRefreshTokens",
+        "Refresh",
+        "clearSessionAndSetCookies"
+      ],
+      "contracts": [
+        "All six PostgreSQL web refresh-token operations, missing rows return None and idempotent delete",
+        "Atomic DELETE RETURNING consumes once before caller validation; expiry does not filter consumption",
+        "User email revocation isolation, FK ON UPDATE CASCADE, duplicate/FK errors, database-owned created_at",
+        "Cleanup uses expires_at < NOW(); equality retained",
+        "Request cancellation/deadline and complete transport/session rotation remain unverified"
+      ],
+      "dependencies": [
+        "tokio-postgres",
+        "deadpool-postgres",
+        "existing pinned metadata schema and principal FK"
+      ],
+      "rust_paths": [
+        "src/store/web_refresh_tokens.rs",
+        "examples/session_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/session-differential.json",
+        "benchmarks/results/session-cases.json",
+        "benchmarks/results/m2-session-clippy.log",
+        "benchmarks/results/m2-session-tests.log",
+        "benchmarks/results/m2-session-release.log"
       ],
       "status": "implemented"
     }

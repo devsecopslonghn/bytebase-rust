@@ -30,3 +30,22 @@
 - Auth-derived components retain the source licensing exceptions, including any
   applicable permission-control/enterprise terms. The notices in third-party/bytebase
   apply to these ports too; this repository makes no blanket MIT relicensing claim.
+
+- M2 metadata driver probe selected tokio-postgres 0.7.19 and deadpool-postgres
+  0.15.0 after reviewing https://docs.rs/tokio-postgres/latest/tokio_postgres/ and
+  https://docs.rs/deadpool-postgres/latest/deadpool_postgres/. Direct PostgreSQL
+  statements avoid query-builder/protojson assumptions. SystemTime mapping preserves
+  timestamptz microseconds. No schema or Go-driver replacement parity beyond the
+  tested session methods is claimed. TLS and metadata pool lifecycle belong to the
+  eventual server metadata owner; WebRefreshTokens accepts its configured pool.
+- Test adapter pool has four connections, five-second connect timeout and ten-second
+  pool-wait timeout. NoTls is restricted to the disposable local Unix-socket probe;
+  production metadata TLS/configuration and request deadline/cancel semantics are
+  still pending. Store methods do not create tables or run migrations.
+- Refresh tokens are globally keyed by token_hash and reference globally unique
+  principal.email in the pinned schema. Do not invent a workspace column; the
+  Refresh service must bind subject/workspace from the signed access credential
+  and recheck the real user's membership after atomic token consumption.
+- Expiry cleanup exposes an explicitly transaction-owned variant so boundary
+  behavior can be tested against PostgreSQL's transaction-stable NOW(). No application
+  refresh rotation transaction is introduced: source consumes before later checks.

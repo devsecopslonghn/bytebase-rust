@@ -1,0 +1,916 @@
+[
+  {
+    "request": {
+      "op": "get",
+      "hash": "missing"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [],
+    "rust_state": []
+  },
+  {
+    "request": {
+      "op": "consume",
+      "hash": "missing"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [],
+    "rust_state": []
+  },
+  {
+    "request": {
+      "op": "delete",
+      "hash": "missing"
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [],
+    "rust_state": []
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "a1",
+      "email": "a@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "a2",
+      "email": "a@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "b1",
+      "email": "b@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "a1"
+    },
+    "go": {
+      "created_us": 1797047034866227,
+      "email": "a@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "a1"
+    },
+    "rust": {
+      "created_us": 1797047034868242,
+      "email": "a@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "a1"
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "a1",
+      "email": "a@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "error": "23505"
+    },
+    "rust": {
+      "error": "23505"
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "unknown",
+      "email": "missing@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "error": "23503"
+    },
+    "rust": {
+      "error": "23503"
+    },
+    "go_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034866227
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a1",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034868242
+      },
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "consume",
+      "hash": "a1"
+    },
+    "go": {
+      "created_us": 1797047034866227,
+      "email": "a@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "a1"
+    },
+    "rust": {
+      "created_us": 1797047034868242,
+      "email": "a@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "a1"
+    },
+    "go_state": [
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "consume",
+      "hash": "a1"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034885156
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "a2",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034886579
+      },
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "delete_user",
+      "email": "a@example.com"
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "a2"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "b1"
+    },
+    "go": {
+      "created_us": 1797047034903576,
+      "email": "b@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "b1"
+    },
+    "rust": {
+      "created_us": 1797047034904825,
+      "email": "b@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "b1"
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "expired",
+      "email": "a@example.com",
+      "expires_us": 1000000
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      },
+      {
+        "token_hash": "expired",
+        "user_email": "a@example.com",
+        "expires_us": 1000000,
+        "created_us": 1797047035058524
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      },
+      {
+        "token_hash": "expired",
+        "user_email": "a@example.com",
+        "expires_us": 1000000,
+        "created_us": 1797047035060075
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "consume",
+      "hash": "expired"
+    },
+    "go": {
+      "created_us": 1797047035058524,
+      "email": "a@example.com",
+      "expires_us": 1000000,
+      "hash": "expired"
+    },
+    "rust": {
+      "created_us": 1797047035060075,
+      "email": "a@example.com",
+      "expires_us": 1000000,
+      "hash": "expired"
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "expired-cleanup",
+      "email": "a@example.com",
+      "expires_us": 1000000
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      },
+      {
+        "token_hash": "expired-cleanup",
+        "user_email": "a@example.com",
+        "expires_us": 1000000,
+        "created_us": 1797047035095261
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      },
+      {
+        "token_hash": "expired-cleanup",
+        "user_email": "a@example.com",
+        "expires_us": 1000000,
+        "created_us": 1797047035096678
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "cleanup"
+    },
+    "go": {
+      "count": 1
+    },
+    "rust": {
+      "count": 1
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "cleanup"
+    },
+    "go": {
+      "count": 0
+    },
+    "rust": {
+      "count": 0
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "boundary"
+    },
+    "go": {
+      "count": 1,
+      "remaining": [
+        "boundary-after",
+        "boundary-exact"
+      ]
+    },
+    "rust": {
+      "count": 1,
+      "remaining": [
+        "boundary-after",
+        "boundary-exact"
+      ]
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "create",
+      "hash": "race",
+      "email": "a@example.com",
+      "expires_us": 4102444800123456
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      },
+      {
+        "token_hash": "race",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047035167050
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      },
+      {
+        "token_hash": "race",
+        "user_email": "a@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047035168429
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "race",
+      "hash": "race"
+    },
+    "go": {
+      "lock_observed": true,
+      "misses": 15,
+      "winners": [
+        {
+          "created_us": 1797047035167050,
+          "email": "a@example.com",
+          "expires_us": 4102444800123456,
+          "hash": "race"
+        }
+      ]
+    },
+    "rust": {
+      "lock_observed": true,
+      "misses": 15,
+      "winners": [
+        {
+          "created_us": 1797047035168429,
+          "email": "a@example.com",
+          "expires_us": 4102444800123456,
+          "hash": "race"
+        }
+      ]
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "race"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "b@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "b1"
+    },
+    "go": {
+      "created_us": 1797047034903576,
+      "email": "renamed@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "b1"
+    },
+    "rust": {
+      "created_us": 1797047034904825,
+      "email": "renamed@example.com",
+      "expires_us": 4102444800123456,
+      "hash": "b1"
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "renamed@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "renamed@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "b1",
+      "fixture": "metadata table unavailable"
+    },
+    "go": {
+      "error": "42P01"
+    },
+    "rust": {
+      "error": "42P01"
+    },
+    "go_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "renamed@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034903576
+      }
+    ],
+    "rust_state": [
+      {
+        "token_hash": "b1",
+        "user_email": "renamed@example.com",
+        "expires_us": 4102444800123456,
+        "created_us": 1797047034904825
+      }
+    ]
+  },
+  {
+    "request": {
+      "op": "delete",
+      "hash": "b1"
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [],
+    "rust_state": []
+  },
+  {
+    "request": {
+      "op": "get",
+      "hash": "b1"
+    },
+    "go": null,
+    "rust": null,
+    "go_state": [],
+    "rust_state": []
+  },
+  {
+    "request": {
+      "op": "delete_user",
+      "email": "missing@example.com"
+    },
+    "go": {
+      "ok": true
+    },
+    "rust": {
+      "ok": true
+    },
+    "go_state": [],
+    "rust_state": []
+  }
+]

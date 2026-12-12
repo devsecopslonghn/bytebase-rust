@@ -104,3 +104,43 @@ checks stored expiry and user state, binds signed access-token workspace/subject
 verifies membership, then rotates while preserving original refresh expiry.
 Known token decoder corner cases and subsecond minting must be resolved before
 marking the token feature fully verified; track them alongside live API work.
+
+## M2 session store acceptance recorded before implementation
+
+Port all six methods in backend/store/web_refresh_token.go against the unchanged
+full pinned LATEST.sql, using separately seeded disposable Go/Rust databases.
+Compare returned records, missing-token behavior, unique/FK errors and table effects.
+Verify atomic consume under deterministic row-lock contention (one winner),
+user-wide revocation isolation, strictly-before-NOW expiry cleanup, metadata-issued
+created_at, and principal email ON UPDATE CASCADE. Use a bounded PostgreSQL pool;
+no production connection, database migrations or auth success stub. Account, policy,
+transport, audit and full rotation remain required subsequent parts of M2.
+
+
+## M2 PostgreSQL session store implemented (2026-12-12)
+
+Previous turn classified as progress: token code, cross-language evidence and commits
+changed authoritative state. Resumption verified clean worktree/source pin and CI
+43be518 (run 48926352381) completed successfully.
+
+Ported all six web_refresh_token methods, with bounded pooled test connections,
+atomic consumption and explicit database errors. Differential release-binary gate
+passed 28 cases on separate full-schema PostgreSQL databases, including 16 concurrent
+consumers per backend (one winner), strict NOW() boundary, revocation/FK/error paths
+and table snapshots. Formatting, clippy, two Rust token tests, release build, existing
+token interoperability and 64 HTTP regression cases passed. CI now installs the local
+PostgreSQL prerequisite and runs the session differential gate too.
+
+Matrix has 91 entries: metadata implementing, session store implemented; cancellation,
+metadata lifecycle/configuration and complete auth integration remain pending.
+The probe is a development executable, not a Go sidecar used by the Rust app. No
+benchmark/test server remains and source checkout is unchanged. Details/limits in
+results.md and decisions.md.
+
+Next required work: real principal/account + workspace membership resolution (including
+service accounts/workload identities, direct/group/allUsers membership), profile/license
+session-duration dependencies, cookie contracts and Connect transport, then wire actual
+Refresh/Logout/Login/signup/project APIs and retained frontend. Keep original absolute
+refresh expiry on rotation, consume before validation and record audit side effects.
+Do not replace any of these with permissive callback/fake success paths. Also finish
+token parser corner-case/subsecond gaps and request cancellation before their verification.

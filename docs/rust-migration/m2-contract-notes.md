@@ -55,3 +55,23 @@ Go/Rust isolated metadata fixtures, synthetic accounts, colliding scope keys,
 pagination ties, denied/expired sessions and frontend login-to-project-list E2E.
 Read backend/store/AGENTS.md before SQL work, frontend/AGENTS.md and E2E harness
 instructions before browser work. These notes do not mark auth/projects specified.
+
+
+## Session store and next membership dependencies
+
+web_refresh_token.go has no cache and no workspace key: hash is globally unique;
+user_email references principal(email) ON UPDATE CASCADE. Atomic consume does not
+filter expiration. All six methods now have a real Rust PostgreSQL implementation
+and differential fixtures; session service integration is pending.
+
+backend/api/auth/auth.go resolvePrincipal performs fresh account lookup, rejects
+missing/deactivated accounts and empty workspace, then verifyWorkspaceMembership
+and ResolvePrincipalAsUser. Service/workload accounts must match their stored
+workspace. END_USER membership accepts direct users, group membership snapshots,
+and allUsers only in self-hosted mode. Group snapshot lookup errors are ignored by
+source membership traversal. These checks must precede API authorization.
+
+Refresh uses GetUserByEmail and FindWorkspace, a separate code path from the general
+API's resolvePrincipal; trace both instead of assuming they are interchangeable.
+Source rotation inherits the stored absolute refresh expiry. RPC audit/transport
+context, license-dependent durations, cookies and membership still need real ports.

@@ -47,3 +47,13 @@ live principal/workspace authorization and session persistence are still pending
 cargo build --locked --release --bins --examples
 python3 benchmarks/verify_tokens.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/token_probe
 ```
+
+Session-store operations now run against an existing PostgreSQL metadata schema.
+The server does not yet connect these operations to auth endpoints or migrate metadata.
+The differential gate requires PostgreSQL binaries (`initdb`, `pg_ctl`, `createdb`,
+`psql`, or `pg_config` to find them) and starts/removes its own isolated Unix-socket
+cluster, loading the full pinned schema into separate Go and Rust databases.
+
+```bash
+python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
+```

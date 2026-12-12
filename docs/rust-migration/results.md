@@ -65,3 +65,41 @@ This is not a login/refresh endpoint test. PostgreSQL session rotation, principa
 lookup, membership, lockout, audit, authorization and retained frontend remain pending.
 Known decoder/mint precision gaps are in decisions.md and the matrix; do not infer
 full JWT parser parity from these fixtures. No memory/performance claim.
+
+
+## M2 PostgreSQL session store checkpoint
+
+Previous auth-token head 43be518 passed remote CI run 48926352381.
+`cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`,
+`cargo test --locked` and `cargo build --locked --release --bins --examples` passed.
+Logs are benchmarks/results/m2-session-{fmt,clippy,tests,release}.log. The Rust test
+command still has two token tests; database evidence is the separate executable gate.
+
+`python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/session_probe`
+passed 28 cases against two fresh databases loaded with the full pinned LATEST.sql.
+Raw records include each response and both complete session-table snapshots in
+session-cases.json; summary session-differential.json. Only database-assigned
+created_us is normalized for differential equality; create verifies it lies between
+request start/end and ignores caller-provided CreatedAt, matching the Go method.
+Expiry microseconds, hashes, principal emails, row sets and SQLSTATE are preserved.
+
+The Go adapter executes all six copied pinned source method bodies with the real
+source qb package and PostgreSQL driver. Store construction is adapted to a small
+DB/transaction owner, not a claim to have executed the complete Go Store lifecycle.
+The boundary test binds the original cleanup method to a real transaction; Rust
+uses the same cleanup query via delete_expired_on. Before/exactly/after NOW() proves
+strict inequality. Deterministic row locking observes actual blocked backends
+before releasing the lock; 16 consumers per backend yield one winner and 15 misses.
+The observer clears PostgreSQL's transaction statistics snapshot before polling.
+
+Covered: missing/consumed/expired rows, idempotent deletes, duplicate 23505, principal
+FK 23503, per-user revocation isolation, email update cascade, protected principal
+delete, metadata-table-unavailable 42P01, expiry cleanup row counts, and no table
+effects after errors. All test processes, databases and private Unix-socket clusters
+were stopped/removed. No existing/user/production database was used.
+
+Token interoperability (10 mint/60 bidirectional/141 mutated/four hash cases) and
+64 HTTP process cases also passed after the dependency change. Request cancellation,
+production TLS/pool configuration, full metadata bootstrap/upgrade, refresh rotation
+and its audit/Connect/retained-frontend behavior remain incomplete. This session store
+subcomponent is implemented, not a completed auth milestone or full migration.
