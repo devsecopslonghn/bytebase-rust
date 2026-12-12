@@ -1187,3 +1187,10 @@ QueryHistoryService reached 856e3b8. SearchAuditLogs has paired tests
 for free, TEAM and ENTERPRISE configurations. Continue with export
 formats, page tokens and audit redaction. The previous CI run for
 856e3b8 was still running during local checks.
+
+### Audit export
+
+Search reached 70469d8. CSV, JSON and XLSX export covered 45 paired
+cases and 24 Connect-Web calls. AuditLogService now has fixtures for
+both RPCs. Next trace saved query access for creators, object grants,
+groups and project-wide permissions.

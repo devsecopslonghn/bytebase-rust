@@ -77,6 +77,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         )
         .route("/v1/projects/{project}/auditLogs:search", any(audit_search))
         .route("/v1/auditLogs:search", any(audit_search))
+        .route("/v1/auditLogs:export", any(audit_export))
+        .route("/v1/projects/{project}/auditLogs:export", any(audit_export))
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2042,6 +2044,36 @@ async fn audit_search(
     gateway_response(
         service
             .search_audits(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+async fn audit_export(
+    State(service): State<AuthService>,
+    project: Option<Path<String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::ExportAuditLogsRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: ExportAuditLogsRequest =
+        match gateway_json::typed_body("bytebase.v1.ExportAuditLogsRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    if let Some(Path(id)) = project {
+        req.parent = format!("projects/{id}")
+    }
+    gateway_response(
+        service
+            .export_audits(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
             )

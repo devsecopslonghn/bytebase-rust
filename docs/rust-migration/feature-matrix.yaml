@@ -142,7 +142,10 @@
         "backend/api/v1/audit_log_service.go",
         "backend/store/audit_log.go",
         "backend/enterprise/license.go",
-        "frontend/src/components/AuditLogTable.tsx"
+        "frontend/src/components/AuditLogTable.tsx",
+        "backend/component/export/csv.go",
+        "backend/component/export/json.go",
+        "backend/component/export/xlsx.go"
       ],
       "source_symbols": [
         "AuditLogService",
@@ -153,7 +156,7 @@
         "Require IAM and plan access, apply TEAM retention and scope project and workspace searches",
         "Keep the first page database time in subsequent page tokens including ascending traversals",
         "Preserve service data and identity metadata and exclude audit results from the self-audit",
-        "ExportAuditLogs pending"
+        "Require an export filter, carry page tokens, omit content in audit records and render CSV, JSON and XLSX"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -164,12 +167,16 @@
         "src/auth/audits.rs",
         "src/store/audit_filter.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/auth/audits/export.rs"
       ],
       "checks": [
         "benchmarks/verify_audit_search.py",
         "benchmarks/connect-web-client/audit-search.mjs",
-        "benchmarks/results/audit-search-cases.json"
+        "benchmarks/results/audit-search-cases.json",
+        "benchmarks/verify_audit_export.py",
+        "benchmarks/connect-web-client/audit-export.mjs",
+        "benchmarks/results/audit-export-cases.json"
       ],
       "status": "implementing"
     },

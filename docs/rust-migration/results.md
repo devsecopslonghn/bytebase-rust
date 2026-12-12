@@ -1514,3 +1514,16 @@ per page and terminates in both sort orders. See benchmarks/results/audit-search
 and m2-audit-search logs for descriptor parity, formatting, strict Clippy,
 390 passing tests, five ignored tests and the release build. History and
 sheet regressions passed 49 and 32 paired cases.
+
+### Audit export
+
+See benchmarks/results/audit-export-cases.json for 45 cases on free,
+TEAM and ENTERPRISE fixtures plus 24 client calls. The free cases use
+the release binary and paid scenarios use the loopback test server.
+Compared text outputs after the documented status spacing normalization,
+decoded worksheet cells, empty exports, expired rows, page continuations
+and absence of export bytes in self-audits. The m2-audit-export logs
+record descriptor parity, formatting, strict Clippy, 390 passing tests,
+five ignored tests and the release build. Audit search again passed
+61 cases and eight client calls.
+Directory sync rotation passed 20 regression cases and four client calls.

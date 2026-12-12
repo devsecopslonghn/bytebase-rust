@@ -429,3 +429,11 @@ result set forward. The TEAM query also applies a seven-day cutoff.
 The search audit records the next token but omits the returned rows.
 Projection uses the pinned store descriptor and the generated API types.
 The generated registry expands typed AuditData in protobuf JSON.
+
+### Audit export
+
+ExportAuditLogs checks its own IAM permission and requires a filter after
+license validation. It uses the same bounded query as search and emits a
+single export audit record. The blocking worker renders at most one page
+after releasing the database connection. The workbook uses string cells,
+including for input beginning with an equals sign.

@@ -319,6 +319,8 @@ impl AuthService {
         let search_histories = self.clone();
         use super::wire::bytebase::v1::{SearchAuditLogsRequest, SearchAuditLogsResponse};
         let search_audits = self.clone();
+        use super::wire::bytebase::v1::{ExportAuditLogsRequest, ExportAuditLogsResponse};
+        let export_audits = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -725,6 +727,14 @@ impl AuthService {
                     async move { service.search_audits(ctx, req).await }
                 }),
             )
+            .route::<_, ExportAuditLogsRequest, ExportAuditLogsResponse>(
+                "bytebase.v1.AuditLogService",
+                "ExportAuditLogs",
+                handler_fn(move |ctx, req| {
+                    let service = export_audits.clone();
+                    async move { service.export_audits(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -1112,6 +1122,7 @@ impl AuthService {
             .route_service(super::histories::LIST, service.clone())
             .route_service(super::histories::SEARCH, service.clone())
             .route_service(super::audits::SEARCH, service.clone())
+            .route_service(super::audits::EXPORT, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

@@ -822,3 +822,13 @@ changes at the seven-day boundary could differ. A page token pins the
 upper time bound only. It does not promise a transaction snapshot across
 requests. Test continuations on the opposite implementation to check wire
 compatibility without requiring synchronized first-page timestamps.
+
+### Audit export formats
+
+Use rust_xlsxwriter 0.105.0 with default features disabled in place of
+Excelize for the single-sheet audit table. Compare cell values, worksheet
+name and absence of formulas. The ZIP representation and styles may differ.
+Rust uses one space between protobuf status fields. Go prototext varies
+spacing by build, so the fixture normalizes only the observed extra space
+between code 3 and its message. Arbitrary nested status details and very
+large UTF-16 cells remain unverified.

@@ -43,6 +43,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ".bytebase.v1.MCPSetting.Capability",
             "#[allow(clippy::upper_case_acronyms)]",
         )
+        .enum_attribute(
+            ".bytebase.v1.ExportFormat",
+            "#[allow(clippy::upper_case_acronyms)]",
+        )
         .include_file("wire_modules.rs")
         .compile()
 }

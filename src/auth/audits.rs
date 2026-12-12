@@ -1,3 +1,7 @@
+mod export;
+use super::wire::bytebase::v1::{ExportAuditLogsRequest, ExportAuditLogsResponse};
+pub(super) const EXPORT: &str = "/bytebase.v1.AuditLogService/ExportAuditLogs";
+use super::projects::ResolvedProjects;
 use super::{
     project_create::ProjectAudit,
     service::AuthService,
@@ -11,7 +15,7 @@ use crate::store::{
     request::RequestDb,
 };
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::time::Instant;
 
 pub(super) const SEARCH: &str = "/bytebase.v1.AuditLogService/SearchAuditLogs";
@@ -49,34 +53,95 @@ fn convert(row: &tokio_postgres::Row) -> Result<AuditLog, ConnectError> {
 }
 
 impl AuthService {
+    async fn audit_access(
+        &self,
+        ctx: &RequestContext,
+        method: &'static str,
+        resource: String,
+        request: Value,
+    ) -> Result<(ResolvedProjects, ProjectAudit), ConnectError> {
+        let permission = match method {
+            SEARCH => "bb.auditLogs.search",
+            EXPORT => "bb.auditLogs.export",
+            _ => return Err(ConnectError::internal("invalid audit method")),
+        };
+        let started = Instant::now();
+        let resolved = self
+            .authorize_projects(ctx, method, permission, std::slice::from_ref(&resource))
+            .await?;
+        let ws = &resolved.claims.workspace_id;
+        let parent = if resource.is_empty() || resource == "projects/-" {
+            format!("workspaces/{ws}")
+        } else {
+            resource.to_owned()
+        };
+        let audit = ProjectAudit {
+            started,
+            method,
+            parent,
+            resource,
+            request,
+        };
+        Ok((resolved, audit))
+    }
+
     pub(super) async fn search_audits(
         &self,
         ctx: RequestContext,
         req: SearchAuditLogsRequest,
     ) -> ServiceResult<SearchAuditLogsResponse> {
-        let started = Instant::now();
-        let resolved = self
-            .authorize_projects(
-                &ctx,
-                SEARCH,
-                "bb.auditLogs.search",
-                std::slice::from_ref(&req.parent),
-            )
+        let (resolved, audit) = self
+            .audit_access(&ctx, SEARCH, req.parent.clone(), json!(req))
             .await?;
         let ws = &resolved.claims.workspace_id;
-        let parent = if req.parent.is_empty() || req.parent == "projects/-" {
-            format!("workspaces/{ws}")
-        } else {
-            req.parent.clone()
-        };
-        let audit = ProjectAudit {
-            started,
-            method: SEARCH,
-            parent,
-            resource: req.parent.clone(),
-            request: json!(req),
-        };
-        let result = self.audit_page(&ctx, ws, req).await;
+        let result = self.audit_page(&ctx, ws, req, false).await;
+        let summary = result
+            .as_ref()
+            .map(|page| {
+                if page.next_page_token.is_empty() {
+                    json!({})
+                } else {
+                    json!({"nextPageToken":page.next_page_token})
+                }
+            })
+            .map_err(Clone::clone);
+        audit
+            .write(self, &ctx, &resolved.user, resolved.claims, &summary)
+            .await;
+        result.map(Response::new)
+    }
+
+    pub(super) async fn export_audits(
+        &self,
+        ctx: RequestContext,
+        req: ExportAuditLogsRequest,
+    ) -> ServiceResult<ExportAuditLogsResponse> {
+        let (resolved, audit) = self
+            .audit_access(&ctx, EXPORT, req.parent.clone(), json!(req))
+            .await?;
+        let ws = &resolved.claims.workspace_id;
+        let result = async {
+            let format = req.format.to_string();
+            let query = SearchAuditLogsRequest {
+                parent: req.parent,
+                filter: req.filter,
+                order_by: req.order_by,
+                page_size: req.page_size,
+                page_token: req.page_token,
+                ..Default::default()
+            };
+            let page = self.audit_page(&ctx, ws, query, true).await?;
+            let content =
+                tokio::task::spawn_blocking(move || export::render(page.audit_logs, format))
+                    .await
+                    .map_err(internal)??;
+            Ok::<_, ConnectError>(ExportAuditLogsResponse {
+                content,
+                next_page_token: page.next_page_token,
+                ..Default::default()
+            })
+        }
+        .await;
         let summary = result
             .as_ref()
             .map(|page| {
@@ -98,6 +163,7 @@ impl AuthService {
         ctx: &RequestContext,
         ws: &str,
         req: SearchAuditLogsRequest,
+        exporting: bool,
     ) -> Result<SearchAuditLogsResponse, ConnectError> {
         let subscription = SessionPolicy::new(self.pool.clone(), self.license.clone())
             .with_deadline(ctx.deadline())
@@ -106,6 +172,11 @@ impl AuthService {
         if !subscription.feature_enabled("FEATURE_AUDIT_LOG") {
             return Err(ConnectError::permission_denied(
                 "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it",
+            ));
+        }
+        if exporting && req.filter.is_empty() {
+            return Err(ConnectError::invalid_argument(
+                "filter is required to export audit logs",
             ));
         }
         let mut filter = tokio::task::spawn_blocking(move || AuditFilter::parse(&req.filter))

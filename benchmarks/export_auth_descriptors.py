@@ -59,6 +59,7 @@ func main() {
             message(&v1.CreateIdentityProviderRequest{}), message(&v1.UpdateIdentityProviderRequest{}), message(&v1.DeleteIdentityProviderRequest{}),
             message(&v1.GetIdentityProviderRequest{}), message(&v1.ListIdentityProvidersRequest{}), message(&v1.ListIdentityProvidersResponse{}),
             message(&v1.QueryHistory{}), message(&v1.GetQueryHistoryRequest{}), message(&v1.SearchQueryHistoriesRequest{}), message(&v1.SearchQueryHistoriesResponse{}), message(&v1.ListQueryHistoriesRequest{}), message(&v1.ListQueryHistoriesResponse{}),
+            message(&v1.ExportAuditLogsRequest{}),message(&v1.ExportAuditLogsResponse{}),
             message(&v1.SearchAuditLogsRequest{}), message(&v1.SearchAuditLogsResponse{}), message(&v1.AuditLog{}),
             message(&v1.RequestMetadata{}), message(&v1.MCPDelegation{}), message(&v1.FederatedIdentity{}),
             message(&v1.AuditData{}),message(&v1.PolicyDelta{}),message(&v1.BindingDelta{}),
@@ -77,7 +78,7 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
     }
     set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.
