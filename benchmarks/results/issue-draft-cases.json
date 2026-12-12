@@ -1,0 +1,1032 @@
+{
+  "summary": {
+    "review_targets": "Go starts review, Rust refuses before insert",
+    "contention": [
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/105",
+            "projects/alpha/issues/105"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/106"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/107",
+            "projects/alpha/issues/108"
+          ]
+        }
+      ],
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/105",
+            "projects/alpha/issues/105"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/106"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/107",
+            "projects/alpha/issues/108"
+          ]
+        }
+      ]
+    ],
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 18,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/101",
+          "title": "Plan 1",
+          "description": "body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "plan": "projects/alpha/plans/1",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/101",
+            "title": "Plan 1",
+            "description": "body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "plan": "projects/alpha/plans/1",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          101,
+          "a@example.com",
+          1,
+          "Plan 1",
+          "body",
+          "OPEN",
+          "DATABASE_CHANGE",
+          {
+            "draft": true,
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approval": {}
+          },
+          true,
+          "'1':2 'body':3 'plan':1"
+        ]
+      ]
+    },
+    {
+      "name": "retry",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/101",
+          "title": "Plan 1",
+          "description": "body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "plan": "projects/alpha/plans/1",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                "other"
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/101",
+            "title": "Plan 1",
+            "description": "body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "plan": "projects/alpha/plans/1",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "other author",
+      "reply": {
+        "status": 409,
+        "body": {
+          "code": "already_exists",
+          "message": "Plan already has a review issue"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 6,
+            "message": "Plan already has a review issue"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "REST change",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/102",
+          "title": "Plan 2",
+          "description": "body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "plan": "projects/alpha/plans/2",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/2",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/102",
+            "title": "Plan 2",
+            "description": "body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "plan": "projects/alpha/plans/2",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          102,
+          "a@example.com",
+          2,
+          "Plan 2",
+          "body",
+          "OPEN",
+          "DATABASE_CHANGE",
+          {
+            "draft": true,
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approval": {}
+          },
+          true,
+          "'2':2 'body':3 'plan':1"
+        ]
+      ]
+    },
+    {
+      "name": "plan 3",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create a draft issue for a closed Plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create a draft issue for a closed Plan"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/3",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plan 4",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot create a draft issue because the Plan already has a rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot create a draft issue because the Plan already has a rollout"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/4",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plan 5",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issues require a database Plan"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issues require a database Plan"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/5",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plan 6",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issues are not supported for mixed Plans"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issues are not supported for mixed Plans"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/6",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plan 7",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issues are not supported for GitOps Plans"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issues are not supported for GitOps Plans"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/7",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "plan 99",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 99 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "plan 99 not found in project alpha"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/99",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "bad plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"abc\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid plan ID \"abc\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/abc",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "empty plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "plan is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "plan is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "type",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "draft issues must be database change issues"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "draft issues must be database change issues"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "ROLE_GRANT",
+              "plan": "projects/alpha/plans/1",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "title limit",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "validation error: issue.title: must be at most 200 characters",
+          "details": [
+            {
+              "type": "buf.validate.Violations",
+              "value": "CmsSDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjAwIGNoYXJhY3RlcnMqGgoLCAISBWlzc3VlGAsKCwgCEgV0aXRsZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+              "debug": {
+                "violations": [
+                  {
+                    "field": {
+                      "elements": [
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "issue",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 2,
+                          "fieldName": "title",
+                          "fieldType": "TYPE_STRING"
+                        }
+                      ]
+                    },
+                    "rule": {
+                      "elements": [
+                        {
+                          "fieldNumber": 14,
+                          "fieldName": "string",
+                          "fieldType": "TYPE_MESSAGE"
+                        },
+                        {
+                          "fieldNumber": 3,
+                          "fieldName": "max_len",
+                          "fieldType": "TYPE_UINT64"
+                        }
+                      ]
+                    },
+                    "ruleId": "string.max_len",
+                    "message": "must be at most 200 characters"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changes": []
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null,
+      "changes": []
+    },
+    {
+      "name": "allow missing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/103",
+          "title": "Plan 8",
+          "description": "body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "plan": "projects/alpha/plans/8",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/999",
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/8",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/999",
+          "response": {
+            "name": "projects/alpha/issues/103",
+            "title": "Plan 8",
+            "description": "body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "plan": "projects/alpha/plans/8",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          103,
+          "a@example.com",
+          8,
+          "Plan 8",
+          "body",
+          "OPEN",
+          "DATABASE_CHANGE",
+          {
+            "draft": true,
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approval": {}
+          },
+          true,
+          "'8':2 'body':3 'plan':1"
+        ]
+      ]
+    },
+    {
+      "name": "allow missing denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "user does not have permission \"bb.issues.create\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "user does not have permission \"bb.issues.create\""
+          },
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/999",
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/9",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/issues/999",
+          "severity": "WARNING"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "name": "member creates",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/104",
+          "title": "Plan 9",
+          "description": "body",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/b@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "plan": "projects/alpha/plans/9",
+          "labels": [
+            "aa",
+            "z"
+          ],
+          "approvalStatus": "CHECKING",
+          "draft": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/CreateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issue": {
+              "title": "ignored",
+              "description": "ignored",
+              "type": "DATABASE_CHANGE",
+              "plan": "projects/alpha/plans/9",
+              "labels": [
+                " z",
+                "aa",
+                "z",
+                ""
+              ],
+              "draft": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/issues/104",
+            "title": "Plan 9",
+            "description": "body",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/b@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "plan": "projects/alpha/plans/9",
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approvalStatus": "CHECKING",
+            "draft": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          104,
+          "b@example.com",
+          9,
+          "Plan 9",
+          "body",
+          "OPEN",
+          "DATABASE_CHANGE",
+          {
+            "draft": true,
+            "labels": [
+              "aa",
+              "z"
+            ],
+            "approval": {}
+          },
+          true,
+          "'9':2 'body':3 'plan':1"
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateIssue"
+    }
+  ]
+}

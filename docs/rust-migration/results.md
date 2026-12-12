@@ -2088,3 +2088,15 @@ aborted both writes without a title or activity change. Regression suites
 passed 197 cases and 32 web calls. See issue-edit-cases.json and
 m2-issue-edit logs for descriptors, formatting, strict Clippy, 405 tests
 passed, five ignored and the release build.
+
+### Draft issue creation
+
+Release comparison passed 18 cases and four web calls, normalizing
+creation timestamps after checking they matched update timestamps.
+Three concurrent pairs matched across servers. Same-creator retries
+returned one draft, competing creators got 200 and 409, and different
+plans received distinct consecutive IDs. A separate targeted change
+started a Go review while Rust declined before insertion. Issue and
+review regressions passed 222 cases and 36 web calls. See
+issue-draft-cases.json and m2-issue-draft logs for descriptors, formatting,
+strict Clippy, 406 tests passed, five ignored and release compilation.

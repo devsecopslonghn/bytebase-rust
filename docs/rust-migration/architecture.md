@@ -838,3 +838,8 @@ against that locked row. Canonicalize labels, skip no-op writes and
 update the search vector when title or description changes. Activity
 events for title, description and labels are inserted as a single batch
 after commit, offset by microseconds to preserve their order.
+
+Draft creation serializes requests for a project and plan using the
+same advisory lock namespace as Go. A project row lock protects issue
+number allocation across different plans. Recheck existing issues
+under the plan lock before allocating a number.

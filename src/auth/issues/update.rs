@@ -5,7 +5,7 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
 
-fn labels(values: &[String]) -> Vec<String> {
+pub(super) fn labels(values: &[String]) -> Vec<String> {
     let mut labels = values
         .iter()
         .map(|s| s.trim().to_owned())
@@ -107,7 +107,10 @@ impl AuthService {
         ctx: RequestContext,
         req: UpdateIssueRequest,
     ) -> ServiceResult<Issue> {
-        crate::auth::validation::update_issue(req.issue.as_option())?;
+        crate::auth::validation::issue_write(
+            "bytebase.v1.UpdateIssueRequest",
+            req.issue.as_option(),
+        )?;
         let started = Instant::now();
         let input = req
             .issue
@@ -146,7 +149,23 @@ impl AuthService {
             let missing = format!("issue {id} not found in project {project}");
             let Some(row) = rows.first() else {
                 if req.allow_missing {
-                    return Err(ConnectError::unimplemented("issue creation is pending"));
+                    let allowed = crate::auth::principal::PrincipalResolver::new(self.pool.clone())
+                        .check_workspace_permission(
+                            &ws,
+                            &access.user,
+                            self.saas,
+                            "bb.issues.create",
+                        )
+                        .await
+                        .map_err(|_| ConnectError::internal("failed to check permission"))?;
+                    if !allowed {
+                        return Err(ConnectError::permission_denied(
+                            r#"user does not have permission "bb.issues.create""#,
+                        ));
+                    }
+                    return self
+                        .draft_issue(&ctx, &access, &format!("projects/{project}"), input)
+                        .await;
                 }
                 return Err(ConnectError::not_found(missing));
             };

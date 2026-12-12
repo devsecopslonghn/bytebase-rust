@@ -1207,3 +1207,9 @@ workflow implementation. Reject it before changing any fields. Preserve
 Go's separate best-effort activity write after a successful transaction.
 The search vector uses PostgreSQL simple text processing and needs
 broader comparison with the Go segmenter on multilingual SQL projects.
+
+### Draft review targets
+
+The development profile starts SQL review for targeted database
+changes. Until Rust can enqueue that work, reject those drafts before
+insertion. Test this difference separately from matching draft cases.

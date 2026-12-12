@@ -674,6 +674,10 @@
     {
       "id": "api-issue",
       "source_paths": [
+        "backend/component/review/submission.go",
+        "backend/store/advisory_lock.go",
+        "backend/api/v1/issue_service_review_run.go",
+        "backend/bin/server/cmd/profile_dev.go",
         "backend/component/review/metadata.go",
         "backend/store/issue.go",
         "proto/store/store/issue.proto",
@@ -713,6 +717,7 @@
         "RunReview"
       ],
       "contracts": [
+        "CreateIssue and allowMissing support draft database plans without automatic review targets. Targeted SQL review, grant issues and submission pending.",
         "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Approval resets and submission pending.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
@@ -727,6 +732,7 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/auth/issues/create.rs",
         "src/auth/issues/update.rs",
         "src/auth/issues/list.rs",
         "src/store/issue_filter.rs",
@@ -742,6 +748,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_issue_draft.py",
+        "benchmarks/connect-web-client/issue-draft.mjs",
+        "benchmarks/results/issue-draft-cases.json",
         "benchmarks/verify_issue_edit.py",
         "benchmarks/connect-web-client/issue-edit.mjs",
         "benchmarks/results/issue-edit-cases.json",

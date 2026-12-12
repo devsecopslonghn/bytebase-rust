@@ -4219,6 +4219,28 @@ async fn issue_collection(
         req.parent = parent;
         return gateway_response(service.search_issues(ctx, req).await);
     }
+    if parts.method == Method::POST {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let issue: super::wire::bytebase::v1::Issue =
+            match gateway_json::typed_body("bytebase.v1.Issue", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        return gateway_response(
+            service
+                .create_issue(
+                    ctx,
+                    super::wire::bytebase::v1::CreateIssueRequest {
+                        parent,
+                        issue: issue.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }

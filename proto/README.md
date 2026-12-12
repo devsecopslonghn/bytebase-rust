@@ -132,3 +132,6 @@ See m2-issue-list-descriptors.log for the digest.
 
 UpdateIssue use the pinned Issue resource and approval enums.
 See m2-issue-edit-descriptors.log for the digest.
+
+CreateIssue use the pinned Issue resource and approval enums.
+See m2-issue-draft-descriptors.log for the digest.

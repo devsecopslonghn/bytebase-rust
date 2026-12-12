@@ -622,17 +622,12 @@ pub(super) fn issue_comment(
     })
 }
 
-pub(super) fn update_issue(
+pub(super) fn issue_write(
+    name: &str,
     issue: Option<&super::wire::bytebase::v1::Issue>,
 ) -> Result<(), ConnectError> {
     let mut rules = Vec::new();
-    limits(
-        POOL.get_message_by_name("bytebase.v1.UpdateIssueRequest")
-            .unwrap(),
-        "",
-        &[],
-        &mut rules,
-    );
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
     validate(&rules, |path| match path {
         "issue.title" => Some(&issue?.title),
         "issue.description" => Some(&issue?.description),
