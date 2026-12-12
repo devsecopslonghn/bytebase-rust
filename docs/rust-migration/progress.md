@@ -1114,3 +1114,12 @@ routes. The five factor methods passed 104 paired checks and 16 Connect-Web
 calls. The REST decoder now accepts timestamp strings for pending versions.
 Full browser testing remains open. Continue ServiceAccountService and the
 remaining backend inventory. CI run 48966384715 passed for 7060bad.
+
+### Service account administration
+
+UserService MFA reached a636078. All six ServiceAccountService RPCs now
+have Connect and REST bindings. The first differential caught missing
+HTTP registration with a 405. After registration, 82 release cases and
+48 Connect-Web calls passed. Continue WorkloadIdentityService including
+config validation and project archival rules. Browser workflows, live
+providers and the wider backend inventory remain open.

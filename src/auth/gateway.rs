@@ -23,6 +23,15 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/users", any(list_users))
         .route("/v1/users/{email}", any(get_user))
         .route("/v1/users:batchGet", any(batch_users))
+        .route(
+            "/v1/projects/{project}/serviceAccounts",
+            any(service_accounts),
+        )
+        .route(
+            "/v1/workspaces/{workspace}/serviceAccounts",
+            any(service_accounts),
+        )
+        .route("/v1/serviceAccounts/{email}", any(service_account))
         .route("/v1/roles", any(roles))
         .route("/v1/roles/{id}", any(role))
         .route("/v1/auth:switchWorkspace", any(session))
@@ -846,6 +855,173 @@ async fn get_workspace(
             .get_workspace(RequestContext::new(headers), req)
             .await,
     )
+}
+
+async fn service_accounts(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        CreateServiceAccountRequest, ListServiceAccountsRequest, ServiceAccount,
+    };
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let group = if parts.uri.path().starts_with("/v1/projects/") {
+        "projects"
+    } else {
+        "workspaces"
+    };
+    let parent = format!("{group}/{id}");
+    if parts.method == Method::GET {
+        let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+            Ok(q) => q,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        };
+        return gateway_response(
+            service
+                .list_service_accounts(
+                    ctx,
+                    ListServiceAccountsRequest {
+                        parent,
+                        page_size: q.page_size,
+                        page_token: q.page_token,
+                        show_deleted: q.show_deleted,
+                        filter: q.filter,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut ids: Vec<_> = form_urlencoded::parse(query.as_bytes())
+        .filter(|(k, _)| matches!(k.as_ref(), "serviceAccountId" | "service_account_id"))
+        .map(|(_, v)| v.into_owned())
+        .collect();
+    if ids.len() > 1 {
+        return gateway_error(ConnectError::invalid_argument(format!(
+            "too many values for field \"service_account_id\": {}",
+            ids.join(", ")
+        )));
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let service_account: ServiceAccount =
+        match gateway_json::typed_body("bytebase.v1.ServiceAccount", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    gateway_response(
+        service
+            .create_service_account(
+                ctx,
+                CreateServiceAccountRequest {
+                    parent,
+                    service_account: service_account.into(),
+                    service_account_id: ids.pop().unwrap_or_default(),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn service_account(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        DeleteServiceAccountRequest, GetServiceAccountRequest, ServiceAccount,
+        UpdateServiceAccountRequest,
+    };
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = format!("serviceAccounts/{id}");
+    if parts.method == Method::POST
+        && let Some(name) = name.strip_suffix(":undelete")
+    {
+        use super::wire::bytebase::v1::UndeleteServiceAccountRequest;
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: UndeleteServiceAccountRequest =
+            match gateway_json::typed_body("bytebase.v1.UndeleteServiceAccountRequest", &bytes) {
+                Ok(req) => req,
+                Err(e) => return gateway_error(e),
+            };
+        req.name = name.to_owned();
+        return gateway_response(service.undelete_service_account(ctx, req).await);
+    }
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_service_account(
+                    ctx,
+                    GetServiceAccountRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::DELETE => gateway_response(
+            service
+                .delete_service_account(
+                    ctx,
+                    DeleteServiceAccountRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut service_account: ServiceAccount =
+                match gateway_json::typed_body("bytebase.v1.ServiceAccount", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            service_account.name = name;
+            let (_, paths) = match patch_options(
+                "bytebase.v1.ServiceAccount",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let mask = buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            };
+            gateway_response(
+                service
+                    .update_service_account(
+                        ctx,
+                        UpdateServiceAccountRequest {
+                            service_account: service_account.into(),
+
+                            update_mask: mask.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
 }
 
 async fn roles(State(service): State<AuthService>, request: Request) -> Response {

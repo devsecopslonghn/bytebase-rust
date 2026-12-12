@@ -340,3 +340,13 @@ StartMFAEnrollment issues a pending secret with a five-minute lifetime.
 EnableMFA verifies the pending OTP and stages ten ten-character recovery
 codes. ConfirmRecoveryCodes promotes pending data. Regeneration uses the
 same confirmation step. Disablement checks workspace policy and proof.
+
+### Service accounts
+
+The six operations in backend/api/v1/service_account_service.go use the
+same IAM resolution as project requests. List and create resolve the parent.
+Named operations authorize at workspace scope and look up the email within
+the authenticated workspace. As in backend/store/service_account.go, a
+workspace list selects rows with a null project. A direct lookup includes
+deleted rows. The React store in frontend/src/stores/app/serviceAccount.ts
+continues to use the existing Connect messages.

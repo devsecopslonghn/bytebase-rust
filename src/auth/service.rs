@@ -244,6 +244,17 @@ impl AuthService {
             CreateRoleRequest, DeleteRoleRequest, GetRoleRequest, ListRolesRequest,
             ListRolesResponse, Role, UpdateRoleRequest,
         };
+        use super::wire::bytebase::v1::{
+            CreateServiceAccountRequest, DeleteServiceAccountRequest, GetServiceAccountRequest,
+            ListServiceAccountsRequest, ListServiceAccountsResponse, ServiceAccount,
+            UndeleteServiceAccountRequest, UpdateServiceAccountRequest,
+        };
+        let list_service_accounts = self.clone();
+        let get_service_account = self.clone();
+        let create_service_account = self.clone();
+        let update_service_account = self.clone();
+        let delete_service_account = self.clone();
+        let undelete_service_account = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -400,6 +411,54 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = list_users.clone();
                     async move { service.list_users(ctx, req).await }
+                }),
+            )
+            .route::<_, ListServiceAccountsRequest, ListServiceAccountsResponse>(
+                "bytebase.v1.ServiceAccountService",
+                "ListServiceAccounts",
+                handler_fn(move |ctx, req| {
+                    let service = list_service_accounts.clone();
+                    async move { service.list_service_accounts(ctx, req).await }
+                }),
+            )
+            .route::<_, GetServiceAccountRequest, ServiceAccount>(
+                "bytebase.v1.ServiceAccountService",
+                "GetServiceAccount",
+                handler_fn(move |ctx, req| {
+                    let service = get_service_account.clone();
+                    async move { service.get_service_account(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateServiceAccountRequest, ServiceAccount>(
+                "bytebase.v1.ServiceAccountService",
+                "CreateServiceAccount",
+                handler_fn(move |ctx, req| {
+                    let service = create_service_account.clone();
+                    async move { service.create_service_account(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateServiceAccountRequest, ServiceAccount>(
+                "bytebase.v1.ServiceAccountService",
+                "UpdateServiceAccount",
+                handler_fn(move |ctx, req| {
+                    let service = update_service_account.clone();
+                    async move { service.update_service_account(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteServiceAccountRequest, Empty>(
+                "bytebase.v1.ServiceAccountService",
+                "DeleteServiceAccount",
+                handler_fn(move |ctx, req| {
+                    let service = delete_service_account.clone();
+                    async move { service.delete_service_account(ctx, req).await }
+                }),
+            )
+            .route::<_, UndeleteServiceAccountRequest, ServiceAccount>(
+                "bytebase.v1.ServiceAccountService",
+                "UndeleteServiceAccount",
+                handler_fn(move |ctx, req| {
+                    let service = undelete_service_account.clone();
+                    async move { service.undelete_service_account(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -758,6 +817,12 @@ impl AuthService {
             .route_service(super::projects::webhook::UPDATE, service.clone())
             .route_service(super::projects::webhook::REMOVE, service.clone())
             .route_service(super::projects::webhook::TEST, service.clone())
+            .route_service(super::service_accounts::LIST, service.clone())
+            .route_service(super::service_accounts::GET, service.clone())
+            .route_service(super::service_accounts::CREATE, service.clone())
+            .route_service(super::service_accounts::UPDATE, service.clone())
+            .route_service(super::service_accounts::DELETE, service.clone())
+            .route_service(super::service_accounts::UNDELETE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

@@ -29,6 +29,7 @@ mod reset;
 mod roles;
 mod send_code;
 pub mod service;
+mod service_accounts;
 pub mod session_policy;
 mod signup;
 mod smtp;

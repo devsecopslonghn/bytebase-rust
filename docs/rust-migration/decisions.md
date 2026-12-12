@@ -734,3 +734,12 @@ pending timestamp in the database update so a superseded confirmation
 cannot overwrite a newer enrollment. Keep secret material out of audits
 and comparison artifacts. Accept protobuf Timestamp strings in REST
 bodies and decode them through the descriptor.
+
+### Limit service key exposure
+
+Use the existing bounded bcrypt workers for the generated service key.
+Remove any submitted key from audit requests and take the generated key
+out of the result while serializing the audit response. Restore it only
+for the caller. List and lookup queries select public fields. Compare
+database timestamps against responses on each server independently so
+the test detects precision loss without requiring synchronized inserts.

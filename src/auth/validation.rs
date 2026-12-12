@@ -482,6 +482,18 @@ pub(super) fn factor(
     )
 }
 
+pub(super) fn service_account(
+    name: &str,
+    account: Option<&super::wire::bytebase::v1::ServiceAccount>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |field| match field {
+        "service_account.title" => Some(&account?.title),
+        _ => None,
+    })
+}
+
 pub(super) fn role(
     name: &str,
     role: Option<&super::wire::bytebase::v1::Role>,

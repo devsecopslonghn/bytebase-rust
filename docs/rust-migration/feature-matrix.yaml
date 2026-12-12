@@ -896,7 +896,10 @@
       "id": "api-service-account",
       "source_paths": [
         "proto/v1/v1/service_account_service.proto",
-        "backend/api/v1/service_account_service.go"
+        "backend/api/v1/service_account_service.go",
+        "backend/store/service_account.go",
+        "backend/api/v1/account_email_validation.go",
+        "frontend/src/stores/app/serviceAccount.ts"
       ],
       "source_symbols": [
         "ServiceAccountService",
@@ -908,18 +911,27 @@
         "UndeleteServiceAccount"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Scope list and create to a project or workspace. Restrict SaaS creation to projects. Enforce IAM, CEL filtering and deterministic paging.",
+        "Issue keys on create and rotation, store only bcrypt hashes and omit keys from audits. Preserve soft deletion, restoration and lookup of deleted accounts."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/service_accounts.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs",
+        "src/store/account_filter.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_service_account.py",
+        "benchmarks/connect-web-client/service-account.mjs",
+        "benchmarks/results/service-account-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-setting",

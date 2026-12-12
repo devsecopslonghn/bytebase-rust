@@ -53,6 +53,7 @@ func main() {
             message(&v1.DeleteUserRequest{}), message(&v1.UndeleteUserRequest{}),
             message(&v1.ListUsersRequest{}), message(&v1.ListUsersResponse{}),
             message(&v1.GetUserRequest{}), message(&v1.BatchGetUsersRequest{}), message(&v1.BatchGetUsersResponse{}),
+            message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),
             message(&v1.ListRolesRequest{}), message(&v1.ListRolesResponse{}), message(&v1.GetRoleRequest{}), message(&v1.Role{}), message(&v1.CreateRoleRequest{}), message(&v1.UpdateRoleRequest{}), message(&v1.DeleteRoleRequest{}),
             message(&v1.DeleteWorkspaceRequest{}), message(&v1.LeaveWorkspaceRequest{}), message(&v1.RotateDirectorySyncTokenRequest{}), message(&v1.RotateDirectorySyncTokenResponse{}), message(&v1.UpdateWorkspaceRequest{}), message(&v1.GetWorkspaceRequest{}), message(&v1.ListWorkspacesRequest{}), message(&v1.ListWorkspacesResponse{}), message(&v1.Workspace{}),
             message(&v1.SwitchWorkspaceRequest{}),

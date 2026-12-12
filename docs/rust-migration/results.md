@@ -1390,3 +1390,17 @@ writes and mandatory MFA. REST initially rejected timestamp strings. Both
 pendingVersion spellings now preserve microseconds in the decoder test.
 The m2-user-factor logs record descriptor verification, formatting, Clippy,
 390 passing tests, five ignored tests and the release build.
+
+### Service accounts
+
+Run python3 benchmarks/verify_service_account.py --source ../bytebase-source
+--binary target/release/bytebase-rust with the pinned Go checkout and
+disposable PostgreSQL. The release comparison passed 82 cases and 48
+Connect-Web calls in JSON and binary across SaaS and self-hosted modes.
+The cases check IAM failures, filtered pages, audit redaction, successful
+login with each generated key, rejection of the replaced key, duplicate
+names through soft deletion and restoration. Results are in
+benchmarks/results/service-account-cases.json. The m2-service-account
+logs record the descriptor check, cargo fmt --all --check, cargo clippy
+--locked --all-targets -- -D warnings, cargo test --locked --workspace
+(390 passed, five ignored) and cargo build --locked --release --bins --examples.
