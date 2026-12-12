@@ -1027,3 +1027,13 @@ work. Approval condition compilation follows the source's variable
 declarations without adding a boolean result requirement. The verifier
 normalizes build-dependent spaces only between protobuf template fields
 in the blank-role diagnostic.
+
+Use fixed messaging endpoints and reject redirects for credential
+validation. Keep WeCom query secrets out of diagnostics.
+The pinned DingTalk provider constructs its mobile lookup request
+before updating the local URL with access_token. Rust includes the
+token on the lookup request and the paired receiver checks the two
+different query strings. DingTalk validation sends a test message as
+in the source. Only loopback fixtures received messages during tests.
+Provider caches, retry behavior, unusual failures and real integrations
+are outside this evidence. Rust bounds network waits and response bodies.

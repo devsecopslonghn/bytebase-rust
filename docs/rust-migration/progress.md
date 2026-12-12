@@ -1364,3 +1364,9 @@ and eight web calls. CI run 49012991493 for 7ca3c42 was in progress.
 Next is APP_IM using loopback validation. MCP confirmation, exact CEL
 diagnostics, other APIs, workers, database engines and browser workflows
 remain open.
+
+After b9279f9, APP_IM writes passed 37 cases covering six providers.
+CI run 49013729184 for b9279f9 was still running. All ten public setting
+types now have Rust write paths. External provider behavior, runtime
+hooks, SaaS, MCP, browser validation and broader backend parity remain
+open. Next is AIService.Chat with local provider fixtures.

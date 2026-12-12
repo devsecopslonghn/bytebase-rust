@@ -1148,7 +1148,13 @@
         "backend/component/masker/semantic_type.go",
         "frontend/src/stores/app/workspace.ts",
         "frontend/src/routes/workspace/SemanticTypesPage.tsx",
-        "frontend/src/stores/workspaceApprovalSetting.ts"
+        "frontend/src/stores/workspaceApprovalSetting.ts",
+        "backend/plugin/webhook/slack/app.go",
+        "backend/plugin/webhook/wecom/app.go",
+        "backend/plugin/webhook/feishu/app.go",
+        "backend/plugin/webhook/teams/app.go",
+        "backend/plugin/webhook/dingtalk/app.go",
+        "frontend/src/routes/workspace/IMPage.tsx"
       ],
       "source_symbols": [
         "SettingService",
@@ -1163,7 +1169,8 @@
         "UpdateSetting for environments and data classification. Rust preserves assignments during validation. Go detaches removed environments during preview.",
         "Workspace profile masks, plan gates, sign-in prerequisites, domain and theme validation and locked audit history. Runtime logging and SaaS parity remain open.",
         "Semantic type settings validate changed masking algorithms, preserve legacy algorithms and redact MD5 salts in audits.",
-        "Workspace approval rules validate CEL conditions by source and preserve ordered role flows. MCP confirmation and complete CEL diagnostic parity remain open."
+        "Workspace approval rules validate CEL conditions by source and preserve ordered role flows. MCP confirmation and complete CEL diagnostic parity remain open.",
+        "APP_IM provider-specific masked writes, credential checks and removal for six providers. Loopback coverage only. Rust includes the access token on the DingTalk mobile lookup."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1181,7 +1188,8 @@
         "src/auth/settings/update/profile.rs",
         "src/auth/settings/update/semantic.rs",
         "src/auth/masking.rs",
-        "src/auth/settings/update/approval.rs"
+        "src/auth/settings/update/approval.rs",
+        "src/auth/settings/update/im.rs"
       ],
       "checks": [
         "benchmarks/verify_settings.py",
@@ -1201,7 +1209,10 @@
         "benchmarks/results/semantic-write-cases.json",
         "benchmarks/verify_approval_write.py",
         "benchmarks/connect-web-client/approval-write.mjs",
-        "benchmarks/results/approval-write-cases.json"
+        "benchmarks/results/approval-write-cases.json",
+        "benchmarks/verify_im_write.py",
+        "benchmarks/connect-web-client/im-write.mjs",
+        "benchmarks/results/im-write-cases.json"
       ],
       "status": "implementing"
     },

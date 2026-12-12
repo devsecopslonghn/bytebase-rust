@@ -1,6 +1,7 @@
 mod approval;
 mod classification;
 mod environment;
+mod im;
 mod profile;
 mod semantic;
 use super::{configured, mapping, render};
@@ -185,6 +186,9 @@ fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
         .pointer_mut("/setting/value")
         .and_then(Value::as_object_mut)
     {
+        if let Some(data) = map.get_mut("appIm") {
+            im::redact(data);
+        }
         if let Some(data) = map.get_mut("semanticType") {
             semantic::redact(data);
         }
@@ -197,6 +201,7 @@ fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
                     | "environment"
                     | "dataClassification"
                     | "workspaceProfile"
+                    | "appIm"
                     | "workspaceApproval"
                     | "semanticType"
             )
@@ -340,6 +345,7 @@ impl AuthService {
                     | "ENVIRONMENT"
                     | "DATA_CLASSIFICATION"
                     | "WORKSPACE_PROFILE"
+                    | "APP_IM"
                     | "WORKSPACE_APPROVAL"
                     | "SEMANTIC_TYPES"
             ) {
@@ -363,12 +369,35 @@ impl AuthService {
                 "FEATURE_AI_SQL_REVIEW"
             });
             let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+            // Provider requests must complete before the row lock is taken.
+            let messaging = if name == "APP_IM" {
+                let row = db
+                    .query(
+                        "SELECT value::text FROM setting WHERE workspace=$1 AND name='APP_IM'"
+                            .into(),
+                        vec![Box::new(ws.clone())],
+                    )
+                    .await
+                    .map_err(|_| ConnectError::internal("failed to read APP_IM"))?
+                    .pop();
+                if let Some(row) = row {
+                    let mut value = wire_json(&render("APP_IM", row.get(0))?)?;
+                    value["@type"] = json!("type.googleapis.com/bytebase.v1.Setting");
+                    audit = Some(AuditDetail::ServiceData(value));
+                } else if !req.allow_missing {
+                    return Err(ConnectError::not_found("setting APP_IM not found"));
+                }
+                Some(im::Changes::preflight(&req, &user.email, &user.phone).await?)
+            } else {
+                None
+            };
             let (before, outcome) = persist(
                 db,
                 ws.clone(),
                 name,
                 req,
                 licensed,
+                messaging,
                 profile::Policy {
                     plan,
                     saas,
@@ -413,6 +442,7 @@ async fn persist(
     name: String,
     req: UpdateSettingRequest,
     licensed: bool,
+    messaging: Option<im::Changes>,
     policy: profile::Policy,
 ) -> Result<(Option<Value>, Result<Setting, ConnectError>), ConnectError> {
     db.run(move |client| {
@@ -444,7 +474,15 @@ async fn persist(
                     value["@type"] = json!("type.googleapis.com/bytebase.v1.Setting");
                     Some(value)
                 });
-            let prepared = if name == "WORKSPACE_PROFILE" {
+            let prepared = if let Some(changes) = messaging {
+                match old {
+                    Some(raw) => changes.merge(raw),
+                    None if req.validate_only => {
+                        Err(ConnectError::internal("cannot find setting APP_IM"))
+                    }
+                    None => Err(ConnectError::not_found("setting APP_IM not found")),
+                }
+            } else if name == "WORKSPACE_PROFILE" {
                 let dependencies = "SELECT
                     EXISTS(SELECT FROM setting WHERE workspace=$1 AND name='EMAIL'),
                     EXISTS(SELECT FROM idp WHERE workspace=$1)";

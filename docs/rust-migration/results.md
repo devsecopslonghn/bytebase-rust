@@ -1850,3 +1850,15 @@ binaries. Enterprise uses test builds with ephemeral license keys.
 Regression suites passed organization writes (60) and settings (37)
 with 20 web calls. The m2-governance-settings logs cover formatting,
 strict Clippy, 391 tests passed with five ignored and the release build.
+
+### Messaging settings
+
+The im-write suite passed 11 release cases and 26 cases on test
+binaries with loopback endpoints, plus four Connect-Web calls.
+The receiver checked Slack scopes, WeCom query fields, Feishu and Lark
+tenant and contact calls, Teams token and lookup, and the DingTalk
+test payload. The mobile request differs as recorded in decisions.md.
+No live provider was contacted. The m2-im-write logs cover formatting,
+strict Clippy, 391 tests passed, five ignored and the optimized build.
+Regression suites passed 47 setting writes and 68 profile writes
+with eight web calls.

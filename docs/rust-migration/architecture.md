@@ -657,3 +657,12 @@ The audit path strips MD5 salt from request, response and prior state.
 Workspace approval conditions use the local CEL checker. Fallback rules
 expose only the project ID. Other rules expose typed source factors and
 check resolved references to restrict issue labels to database changes.
+
+APP_IM resolves the caller and permission, reads the initial setting for
+audit on failure and validates selected credentials before the row lock.
+The final merge uses the locked state and preserves unselected providers.
+Removing a provider needs no network call. Preview returns the redacted
+merged state. The production client uses fixed HTTPS provider hosts,
+a 15-second timeout per call, no redirects and a 1 MiB response limit.
+The Rust test binary uses a loopback port. The Go fixture overlays only
+provider endpoints and routing for the shared local HTTP server.
