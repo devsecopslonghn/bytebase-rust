@@ -721,3 +721,24 @@ URL and missing or wrong provider context. Configured provider exchange/bind
 remains unimplemented. No positive provider sign-in is claimed. REST Login,
 deployment URL override, audit streaming, full middleware and cancellation
 remain open.
+
+### REST session methods
+
+Ran python3 benchmarks/export_auth_descriptors.py --source ../bytebase-source --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (375 passed, two ignored) and cargo build
+--locked --release --bins --examples. All passed. See m2-auth-rest-*.
+
+Repeated verify_login.py and verify_auth_info.py with the same release HTTP
+commands as the Connect Login milestone, including the pinned Go binary and
+Node 22.16.0. The existing workflow runs these comparison scripts.
+31 REST scenarios passed the response and database assertions in addition to
+79 Connect Login cases and 24 connect-web calls. See login-core-rest.json and
+login-core-summary.json. Covered strict parsing, aliases, duplicate fields,
+nested context conflicts, validation details, malformed authorization,
+workspace resolution, login denial, CLI tokens, web cookies, refresh rotation,
+replay and revocation after logout. Go's randomized space immediately after
+the proto error prefix is normalized. The client user agent differs in audit
+records as documented in decisions.md. Both observed values are asserted.
+The info regression retained 54 matches, five parser differences and one TLS
+difference, plus 16 matching web calls. Full frontend mounting remains open.

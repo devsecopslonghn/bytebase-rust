@@ -47,3 +47,7 @@ State, provider contexts, Timestamp and the transitive buf.validate descriptors.
 The Rust validator reads the original field options. Only Login's string length
 and byte rules are implemented. The generated enums preserve their proto names.
 See benchmarks/results/m2-login-wire-descriptors.log for the extended digest.
+
+The REST session gateway also exports LogoutRequest and RefreshRequest.
+Their empty field sets drive strict REST parsing and unknown-field errors.
+The current digest is in benchmarks/results/m2-auth-rest-descriptors.log.

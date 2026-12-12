@@ -114,7 +114,7 @@ impl AuthService {
             actor: claims.actor,
         }))
     }
-    async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
+    pub(super) async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
         let identity = self.optional_caller(ctx.headers()).await?;
         let start = Instant::now();
         let token = headers::refresh_token(ctx.headers());

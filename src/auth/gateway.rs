@@ -1,28 +1,86 @@
 //! REST bindings from the v1 AuthService HTTP annotations.
-use super::service::AuthService;
+use super::{gateway_json, service::AuthService, wire::bytebase::v1::LoginRequest};
 use axum::{
     Json, Router,
-    extract::{Path, State},
-    http::{Method, StatusCode, Uri},
+    extract::{Path, Request, State},
+    http::{HeaderMap, Method, StatusCode, Uri},
     response::{IntoResponse, Response},
     routing::any,
 };
-use connectrpc::ConnectError;
+use buffa_types::google::protobuf::Empty;
+use connectrpc::{ConnectError, RequestContext, ServiceResult};
 use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/auth/login", any(session))
+        .route("/v1/auth/refresh", any(session))
+        .route("/v1/auth/logout", any(session))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces/{workspace}/auth/info", any(scoped_info))
         .with_state(service)
 }
 
 fn gateway_error(error: ConnectError) -> Response {
-    (
-        error.code.http_status(),
-        Json(json!({"code":error.code.grpc_code(),"message":error.message})),
-    )
-        .into_response()
+    let mut body = json!({"code":error.code.grpc_code(),"message":error.message});
+    if !error.details.is_empty() {
+        let mut details = Vec::new();
+        for detail in error.details {
+            if let Some(mut value) = detail.debug {
+                value["@type"] = json!(format!("type.googleapis.com/{}", detail.type_url));
+                details.push(value);
+            }
+        }
+        if !details.is_empty() {
+            body["details"] = json!(details);
+        }
+    }
+    (error.code.http_status(), Json(body)).into_response()
+}
+
+fn gateway_response<T: serde::Serialize>(result: ServiceResult<T>) -> Response {
+    match result {
+        Err(error) => gateway_error(error),
+        Ok(data) => {
+            let mut response = Json(data.body).into_response();
+            for cookie in data.headers.get_all("set-cookie") {
+                response.headers_mut().append("set-cookie", cookie.clone());
+            }
+            response
+        }
+    }
+}
+
+async fn session(State(service): State<AuthService>, request: Request) -> Response {
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(body) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    match parts.uri.path() {
+        "/v1/auth/login" => {
+            match gateway_json::decode::<LoginRequest>("bytebase.v1.LoginRequest", &body) {
+                Ok(input) => gateway_response(service.login(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/auth/logout" => {
+            match gateway_json::decode::<Empty>("bytebase.v1.LogoutRequest", &body) {
+                Ok(input) => gateway_response(service.logout(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/auth/refresh" => {
+            match gateway_json::decode::<Empty>("bytebase.v1.RefreshRequest", &body) {
+                Ok(input) => gateway_response(service.refresh(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        _ => StatusCode::NOT_FOUND.into_response(),
+    }
 }
 
 fn method_error(method: Method, uri: Uri) -> Response {
@@ -66,12 +124,17 @@ fn query_workspace(query: &str) -> Result<String, String> {
     Ok(names.pop().unwrap_or_default().into_owned())
 }
 
-async fn info(State(service): State<AuthService>, method: Method, uri: Uri) -> Response {
+async fn info(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
     if method != Method::GET {
         return method_error(method, uri);
     }
     match query_workspace(uri.query().unwrap_or_default()) {
-        Ok(name) => render(service, &name).await,
+        Ok(name) => render(service, &headers, &name).await,
         Err(message) => gateway_error(ConnectError::invalid_argument(message)),
     }
 }
@@ -80,15 +143,19 @@ async fn scoped_info(
     State(service): State<AuthService>,
     method: Method,
     uri: Uri,
+    headers: HeaderMap,
     Path(id): Path<String>,
 ) -> Response {
     if method != Method::GET {
         return method_error(method, uri);
     }
-    render(service, &format!("workspaces/{id}")).await
+    render(service, &headers, &format!("workspaces/{id}")).await
 }
 
-async fn render(service: AuthService, name: &str) -> Response {
+async fn render(service: AuthService, headers: &HeaderMap, name: &str) -> Response {
+    if let Err(error) = service.optional_caller(headers).await {
+        return gateway_error(error);
+    }
     match service.authentication_info(name).await {
         Ok(response) => Json(response).into_response(),
         Err(error) => gateway_error(error),

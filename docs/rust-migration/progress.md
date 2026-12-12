@@ -808,3 +808,17 @@ the audit user agent. Trace backend/server/grpc_routes.go, generated-go/v1
 auth_service.pb.gw.go and backend/api/v1/auth_service_idp.go. Configured
 provider operations currently return unimplemented. Continue migration of the
 backend matrix. Neither checkout requires frontend changes for this milestone.
+
+### Session REST after fcf67ff
+
+Pushed fcf67ff for Connect Login. CI 48941447912 reached IDP storage checks.
+POST /v1/auth/login, /v1/auth/refresh and /v1/auth/logout use the Rust session
+handlers. REST info now also checks authorization header syntax. All 31 REST
+scenarios passed with the recorded audit user-agent difference. Repeated
+Connect Login, connect-web, GetAuthenticationInfo and Cargo gates. See
+results.md and benchmarks/results/m2-auth-rest-*.
+
+Next port OAuth2 exchange and user lookup from backend/plugin/idp/oauth2,
+including nested mapping, domain fallback and permission checks in
+backend/api/v1/auth_service_idp.go. Follow with OIDC, LDAP, provider account
+provisioning and wider backend coverage. Full migration remains active.

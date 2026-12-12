@@ -277,6 +277,107 @@ def verify(urls,port,rust_port):
     return records
 
 
+def rest_call(port, endpoint, body, cookie='', method='POST', authorization=''):
+    headers={'Content-Type':'application/json','Origin':'https://example.com','User-Agent':'migration-fixture'}
+    if cookie:
+        headers['Cookie']=cookie
+    if authorization:
+        headers['Authorization']=authorization
+    conn=http.client.HTTPConnection('127.0.0.1',port,timeout=15)
+    try:
+        conn.request(method,'/v1/auth/'+endpoint,body.encode(),headers)
+        response=conn.getresponse()
+        assert response.getheader('Content-Type')=='application/json'
+        return dict(status=response.status,body=json.loads(response.read()),cookies=response.headers.get_all('Set-Cookie',[]))
+    finally:
+        conn.close()
+
+
+def verify_rest(urls,go_port,rust_port):
+    records=[]
+    def reset():
+        for url in urls:
+            sql(url,"DELETE FROM audit_log; DELETE FROM login_attempt; DELETE FROM web_refresh_token; UPDATE principal SET profile='{}'")
+    for method,endpoint,body,status in [
+        ('GET','login','',405),('PUT','logout','',405),('GET','refresh','',405),
+        ('POST','logout','{"foo":1}',400),('POST','refresh','',401),
+    ]+ [('POST','login',body,400) for body in [
+        '{"password":{"foo":"bar"}}','{"email":[]}','{"otpCode":323}',
+        '{"email":null,"email":"a"}','{"web":false,"web":true}',
+        '{','null','[]','{"unknown":1}','{"emial":"a"}','{"email":"a","email":"b"}',
+        '{"workspace":45}','{"web":"yes"}','{"idpContext":{"oauth2Context":{"bad":true}}}',
+        '{"idpContext":{"oauth2Context":{},"oidcContext":{}}}',
+        json.dumps(dict(password='é'*257)),json.dumps(dict(workspace='x'*257,email_code='x'*65)),
+    ]]:
+        reset()
+        left,right=[rest_call(p,endpoint,body,method=method) for p in [go_port,rust_port]]
+        normalized=json.loads(json.dumps(left,ensure_ascii=False).replace('proto:\u00a0','proto: '))
+        assert normalized==right and right['status']==status,(body,left,right)
+        for url in urls:
+            state=snapshot(url)
+            assert not state['attempts'] and not state['audit'] and not rows(url)
+        records.append(dict(method=method,path=endpoint,request=body,go=left,rust=right))
+    for endpoint in ['info','login','logout','refresh']:
+        reset()
+        method='GET' if endpoint=='info' else 'POST'
+        left,right=[rest_call(p,endpoint,'{}',method=method,authorization='Basic fixture') for p in [go_port,rust_port]]
+        assert left==right and right['status']==401 and right['body']['code']==16
+        assert all(not snapshot(url)['audit'] for url in urls)
+        records.append(dict(name='invalid-authorization-'+endpoint,go=left,rust=right))
+    valid=dict(email='a@example.com',password=PASSWORD)
+    for label,request,status in [('bad-workspace',dict(valid,workspace='bad'),400),
+                                  ('missing',{},401),('wrong',dict(valid,password='wrong'),401),
+                                  ('cli',valid,200),('web',dict(valid,web=True),200)]:
+        reset()
+        normalized=[]
+        record=dict(name=label)
+        for side,port,url in zip(['go','rust'],[go_port,rust_port],urls):
+            start=time.time()
+            response=rest_call(port,'login',json.dumps(request))
+            end=time.time()
+            assert response['status']==status,(label,response)
+            raw,value=observe(url,response,request,'https://example.com',start,end)
+            for entry in value['state']['audit'] or []:
+                metadata=entry['payload']['requestMetadata']
+                agent=metadata.pop('callerSuppliedUserAgent')
+                assert agent==('grpc-go/1.85.1' if side=='go' else 'migration-fixture'),agent
+            if label=='web':
+                def cookie(reply):
+                    return '; '.join(header.split(';',1)[0] for header in reply['cookies'])
+                original=cookie(response)
+                expiry=rows(url)[0]['expires_us']
+                start=time.time()
+                rotated=rest_call(port,'refresh','{}',original)
+                end=time.time()
+                assert rotated['status']==200 and len(rotated['cookies'])==2,rotated
+                current=cookie(rotated)
+                assert original!=current
+                state=rows(url)
+                assert len(state)==1 and state[0]['expires_us']==expiry
+                check_cookies(rotated['cookies'],state[0],dict(token=current.split(';',1)[0].split('=',1)[1],origin='https://example.com'),start,end)
+                replay=rest_call(port,'refresh','{}',original)
+                assert replay['status']==401 and rows(url)==state
+                logout=rest_call(port,'logout','{}',current)
+                assert logout['status']==200 and len(logout['cookies'])==2 and not rows(url)
+                revoked=rest_call(port,'refresh','{}',current)
+                assert revoked==replay
+                audit=snapshot(url)['audit']
+                assert [r['payload']['method'] for r in audit]==[PATH,PATH.replace('Login','Logout')]
+                logout_audit=json.loads(json.dumps(audit[-1]))
+                agent=logout_audit['payload']['requestMetadata'].pop('callerSuppliedUserAgent')
+                assert agent==('grpc-go/1.85.1' if side=='go' else 'migration-fixture')
+                logout_audit['payload'].pop('latency')
+                value['cycle']=dict(replay=replay,logout=logout,revoked=revoked,audit=logout_audit)
+                raw['cycle']=dict(rotated=rotated,replay=replay,logout=logout,revoked=revoked,audit=audit)
+            normalized.append(value)
+            record[side]=raw
+        assert normalized[0]==normalized[1],(label,normalized)
+        records.append(record)
+    reset()
+    Path('benchmarks/results/login-core-rest.json').write_text(json.dumps(records,indent=2)+'\n')
+    return len(records)
+
+
 def verify_web(urls,go_port,rust_port,node,descriptor):
     script=Path(__file__).parent/'connect-web-client/login.mjs'
     records=[]
@@ -312,10 +413,11 @@ def main():
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
         descriptor=auth_descriptor(source,args.go,root)
         with servers(root,go,args.binary.resolve()) as params:
+            rest=verify_rest(*params)
             verify_web(*params,args.node,descriptor)
             records=verify(*params)
     Path('benchmarks/results/login-core-cases.json').write_text(json.dumps(records,indent=2)+'\n')
-    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha',rust='release Connect server',web_flows=4,web_calls=24,status='passed',services_cleaned=True),indent=2)
+    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha',rust='release Connect server',rest_cases=rest,rest_audit_agent_difference='internal grpc-go vs original HTTP client',web_flows=4,web_calls=24,status='passed',services_cleaned=True),indent=2)
     Path('benchmarks/results/login-core-summary.json').write_text(summary+'\n')
     print(summary)
 

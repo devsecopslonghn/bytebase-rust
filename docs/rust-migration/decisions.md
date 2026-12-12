@@ -290,3 +290,19 @@ anonymous. A verified caller supplies the workspace context, original audit
 identity and optional federated actor. Preserve IDP precedence and reject
 unavailable provider operations explicitly to prevent a fallback to a local
 password. Actual OAuth2, OIDC and LDAP sign-in are outstanding.
+
+### REST authentication gateway
+
+REST uses strict field names and the Connect handlers share the actual
+credential, validation and session logic. Use serde_json raw spans to retain
+duplicate keys and Unicode positions. Resolve names through the pinned v1
+descriptors and apply the Go server's byte edit-distance suggestion rule.
+This decoder supports the three session request schemas only. Both empty
+request types are exported alongside Login. Other field kinds require more work.
+
+Keep the real request's user agent and peer context in REST audit data. The Go
+gateway's internal transport reports grpc-go/1.85.1. The differential verifies
+each value separately and saves both raw audit records. The Rust gateway
+currently bounds the buffered REST request at 4 MiB. This implementation choice
+is unverified for oversized payloads, including heavily padded JSON. Malformed
+JSON outside the tested cases, multipart handling and deadlines remain open.

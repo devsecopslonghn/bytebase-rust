@@ -35,6 +35,7 @@ func main() {
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
             message(&v1.LoginRequest{}),message(&v1.LoginResponse{}),message(&v1.User{}),
+            message(&v1.LogoutRequest{}),message(&v1.RefreshRequest{}),
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
