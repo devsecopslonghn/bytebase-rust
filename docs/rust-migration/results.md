@@ -1754,3 +1754,22 @@ CheckRelease and React end-to-end behavior remain unverified.
 The m2-releases logs cover descriptors, formatting, strict Clippy, 391
 passing tests with five ignored and the optimized build. Release regressions
 passed revisions (36), sheet (32) and project_iam (12) with 32 web calls.
+
+### M2 Access grant queries and state changes
+
+The m2-access-grants logs cover descriptor generation, formatting,
+strict Clippy, 391 passing tests with five ignored and the optimized
+build. verify_access_grants.py compares PostgreSQL rows and responses,
+including caller-only searches, workspace boundaries, literal equality
+versus whitespace-normalized substring matching, grant expiry, pending
+issue decisions, sorting and pagination. State-change checks also compare
+audit records. Both test databases fix update times using triggers.
+The paid checks use ephemeral test keys with separate test executables.
+No production key, customer license or external provider is involved.
+
+All 67 comparisons passed, including 50 read cases, three FREE action
+cases, three TEAM and eleven ENTERPRISE action cases. Connect-Web made
+20 calls in JSON and binary on the FREE pair. Regressions passed releases
+(45), project_iam (12) and history (49 plus one Rust-only check) with
+44 web calls. Concurrent state changes, malformed expression diagnostics,
+MCP authorization and browser workflows remain unverified.

@@ -978,3 +978,9 @@ in audit metadata. Strip inline SQL even on validation failures. A release
 ID can collide across trains, so resolve the ID before updating state.
 PostgreSQL supplies IANA timezone data for rendering train names. Its
 alias support may differ from Go's timezone database.
+
+Keep the public grant status and filter status separate. For example,
+an expired active grant still reports ACTIVE and its original expiry.
+Manual activation preserves the stored TTL. Revoke tests the stored ACTIVE
+status in the update itself. A missing grant produces the upstream wrapped
+internal error on activation and NotFound on revocation.

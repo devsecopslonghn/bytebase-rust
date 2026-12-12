@@ -370,6 +370,11 @@ impl AuthService {
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
         use super::wire::bytebase::v1::{
+            AccessGrant, ActivateAccessGrantRequest, GetAccessGrantRequest,
+            ListAccessGrantsRequest, ListAccessGrantsResponse, RevokeAccessGrantRequest,
+            SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
+        };
+        use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
             GetRevisionRequest, ListRevisionsRequest, ListRevisionsResponse, Revision,
         };
@@ -417,6 +422,11 @@ impl AuthService {
         let update_release = self.clone();
         let delete_release = self.clone();
         let undelete_release = self.clone();
+        let activate_access_grant = self.clone();
+        let revoke_access_grant = self.clone();
+        let list_access_grants = self.clone();
+        let get_access_grant = self.clone();
+        let search_my_access_grants = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1163,6 +1173,46 @@ impl AuthService {
                     async move { service.undelete_release(ctx, req).await }
                 }),
             )
+            .route::<_, ActivateAccessGrantRequest, AccessGrant>(
+                "bytebase.v1.AccessGrantService",
+                "ActivateAccessGrant",
+                handler_fn(move |ctx, req| {
+                    let service = activate_access_grant.clone();
+                    async move { service.activate_access_grant(ctx, req).await }
+                }),
+            )
+            .route::<_, RevokeAccessGrantRequest, AccessGrant>(
+                "bytebase.v1.AccessGrantService",
+                "RevokeAccessGrant",
+                handler_fn(move |ctx, req| {
+                    let service = revoke_access_grant.clone();
+                    async move { service.revoke_access_grant(ctx, req).await }
+                }),
+            )
+            .route::<_, ListAccessGrantsRequest, ListAccessGrantsResponse>(
+                "bytebase.v1.AccessGrantService",
+                "ListAccessGrants",
+                handler_fn(move |ctx, req| {
+                    let service = list_access_grants.clone();
+                    async move { service.list_access_grants(ctx, req).await }
+                }),
+            )
+            .route::<_, GetAccessGrantRequest, AccessGrant>(
+                "bytebase.v1.AccessGrantService",
+                "GetAccessGrant",
+                handler_fn(move |ctx, req| {
+                    let service = get_access_grant.clone();
+                    async move { service.get_access_grant(ctx, req).await }
+                }),
+            )
+            .route::<_, SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse>(
+                "bytebase.v1.AccessGrantService",
+                "SearchMyAccessGrants",
+                handler_fn(move |ctx, req| {
+                    let service = search_my_access_grants.clone();
+                    async move { service.search_my_access_grants(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1616,6 +1666,11 @@ impl AuthService {
             .route_service(super::releases::UPDATE, service.clone())
             .route_service(super::releases::DELETE, service.clone())
             .route_service(super::releases::UNDELETE, service.clone())
+            .route_service(super::access_grants::ACTIVATE, service.clone())
+            .route_service(super::access_grants::REVOKE, service.clone())
+            .route_service(super::access_grants::LIST, service.clone())
+            .route_service(super::access_grants::GET, service.clone())
+            .route_service(super::access_grants::SEARCH, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

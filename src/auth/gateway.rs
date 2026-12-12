@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/accessGrants",any(access_grants))
+        .route("/v1/projects/{project}/accessGrants/{entry}",any(access_grants))
+        .route("/v1/projects/{project}/accessGrants:searchMy",any(access_grants))
         .route("/v1/projects/{project}/releases",any(releases))
         .route("/v1/projects/{project}/releases/{entry}",any(releases))
         .route("/v1/projects/{project}/releases:listCategories",any(releases))
@@ -3287,6 +3290,105 @@ async fn releases(
                     page_token: options.page_token,
                     show_deleted: options.show_deleted,
                     filter: options.filter,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn access_grants(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        ActivateAccessGrantRequest, GetAccessGrantRequest, ListAccessGrantsRequest,
+        RevokeAccessGrantRequest, SearchMyAccessGrantsRequest,
+    };
+    let (parts, body) = request.into_parts();
+    let parent = format!("projects/{}", ids["project"]);
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.uri.path().ends_with(":searchMy") && !ids.contains_key("entry") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: SearchMyAccessGrantsRequest =
+            match gateway_json::typed_body("bytebase.v1.SearchMyAccessGrantsRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        return gateway_response(service.search_my_access_grants(ctx, req).await);
+    }
+    if parts.method == Method::POST
+        && let Some(id) = ids.get("entry").and_then(|s| s.strip_suffix(":activate"))
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: ActivateAccessGrantRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.ActivateAccessGrantRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("{parent}/accessGrants/{id}");
+        return gateway_response(service.activate_access_grant(ctx, req).await);
+    }
+    if parts.method == Method::POST
+        && let Some(id) = ids.get("entry").and_then(|s| s.strip_suffix(":revoke"))
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: RevokeAccessGrantRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.RevokeAccessGrantRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("{parent}/accessGrants/{id}");
+        return gateway_response(service.revoke_access_grant(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    if let Some(id) = ids.get("entry") {
+        let name = format!("{parent}/accessGrants/{id}");
+        return gateway_response(
+            service
+                .get_access_grant(
+                    ctx,
+                    GetAccessGrantRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_access_grants(
+                ctx,
+                ListAccessGrantsRequest {
+                    parent,
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    order_by: q.order_by,
+                    filter: q.filter,
                     ..Default::default()
                 },
             )

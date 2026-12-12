@@ -23,6 +23,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.
 - RevisionService ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision.
 - ReleaseService GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the Go UpdateRelease rejection. CheckRelease remains open.
+- AccessGrantService GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant.
 - ReviewConfigService GetReviewConfig, ListReviewConfigs, CreateReviewConfig, UpdateReviewConfig and DeleteReviewConfig.
 - AuditLogService SearchAuditLogs and ExportAuditLogs (CSV, JSON and XLSX).
 - QueryHistoryService GetQueryHistory, SearchQueryHistories and ListQueryHistories.

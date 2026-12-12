@@ -605,3 +605,10 @@ CreateRelease validates all references against sheet_blob_ref through
 the same helper as revision batches. It renders the train in the requested
 timezone before calling the shared sheet writer, then locks existing
 iterations and inserts a release in a separate transaction.
+
+Access grant list and get use project IAM. SearchMyAccessGrants resolves
+the project within the authenticated workspace, then restricts the SQL
+query to the authenticated creator. It does not require project-wide list
+permission. Filtering distinguishes approval rejection, cancellation and
+expiry without rewriting the stored status. Manual activation and
+revocation require the JIT feature and project permissions.

@@ -1316,3 +1316,11 @@ and 28 Connect-Web calls. This includes the source UpdateRelease rejection.
 CheckRelease still needs engine-specific SQL analysis, issue risk and VCS
 user tracking. Access grant reads are next. Jobs, other APIs, database
 connectors, MCP and browser validation remain open.
+
+### M2 Access grant reads, activation and revocation
+
+After 8726cd4, five access grant methods passed 67 Go/Rust comparisons
+and 20 Connect-Web calls. CreateAccessGrant still depends on engine
+read-only checks, issue creation and approval evaluation. Next are
+subscription reads, VCS user export and self-hosted license updates.
+The remaining backend, MCP and browser workflows are open.

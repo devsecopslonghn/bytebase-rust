@@ -1,4 +1,5 @@
 //! Authentication credentials and session services; protected APIs still require authorization.
+mod access_grants;
 mod audits;
 pub mod authentication_info;
 mod cel;

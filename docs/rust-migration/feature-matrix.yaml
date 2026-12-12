@@ -41,7 +41,8 @@
       "id": "api-access-grant",
       "source_paths": [
         "proto/v1/v1/access_grant_service.proto",
-        "backend/api/v1/access_grant_service.go"
+        "backend/api/v1/access_grant_service.go",
+        "frontend/src/stores/app/accessGrant.ts"
       ],
       "source_symbols": [
         "AccessGrantService",
@@ -53,18 +54,25 @@
         "SearchMyAccessGrants"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. Creation remains open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/access_grants.rs",
+        "src/store/access_filter.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_access_grants.py",
+        "benchmarks/connect-web-client/access-grants.mjs",
+        "benchmarks/results/access-grants-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-actuator",

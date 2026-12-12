@@ -1,0 +1,1618 @@
+{
+  "summary": {
+    "web_calls": 20,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 67,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "anonymous search",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "list",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "pending",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/a",
+        "creator": "users/a@example.com",
+        "status": "PENDING",
+        "ttl": "1800s",
+        "targets": [
+          "instances/db/databases/test"
+        ],
+        "query": "SELECT  1",
+        "unmask": true,
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-01-02T00:00:00Z",
+        "reason": "review",
+        "export": true,
+        "schema": "public",
+        "container": "demo"
+      }
+    },
+    {
+      "name": "active",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/b",
+        "creator": "users/b@example.com",
+        "status": "ACTIVE",
+        "expireTime": "2099-01-01T00:00:00Z",
+        "query": "SELECT 100%",
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-01-02T00:00:00Z"
+      }
+    },
+    {
+      "name": "not found",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "access grant \"projects/alpha/accessGrants/missing\" not found"
+      }
+    },
+    {
+      "name": "foreign project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "foreign search",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      }
+    },
+    {
+      "name": "missing project search",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      }
+    },
+    {
+      "name": "no role list",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.AccessGrantService/ListAccessGrants\", user does not have permission \"bb.accessGrants.list\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjAvYnl0ZWJhc2UudjEuQWNjZXNzR3JhbnRTZXJ2aWNlL0xpc3RBY2Nlc3NHcmFudHMSFGJiLmFjY2Vzc0dyYW50cy5saXN0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.AccessGrantService/ListAccessGrants",
+              "requiredPermissions": [
+                "bb.accessGrants.list"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "no role search",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "member",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "member search",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "my grants",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "other creator",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "first",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ],
+        "nextPageToken": "CAIQAg=="
+      }
+    },
+    {
+      "name": "second",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ],
+        "nextPageToken": "CAIQBA=="
+      }
+    },
+    {
+      "name": "invalid token",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      }
+    },
+    {
+      "name": "order",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invalid order",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid order key \"test\""
+      }
+    },
+    {
+      "name": "ACTIVE",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "EXPIRED",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REVOKED",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PENDING",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CANCELED",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REJECTED",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status in [\"ACTIVE\",\"EXPIRED\"]",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query.contains(\"select 1\")",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query.contains(\"%\")",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query == \" SELECT  1 \"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "query == \"SELECT 1\"",
+      "status": 200,
+      "body": {}
+    },
+    {
+      "name": "query_hash == \"abababababababababababababababababababababababababababababababab\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "target == \"instances/db/databases/test\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "issue == \"projects/alpha/issues/9\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "schema == \"public\" && container == \"demo\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "unmask == true || export == true",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "name == \"projects/alpha/accessGrants/f\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "creator == \"users/a@example.com\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "expire_time > \"2022-01-01T00:00:00Z\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "name": "create_time <= \"2025-01-01T00:00:00Z\"",
+      "status": 200,
+      "body": {
+        "accessGrants": [
+          {
+            "name": "projects/alpha/accessGrants/f",
+            "creator": "users/b@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/10",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/e",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "issue": "projects/alpha/issues/9",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/d",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/b",
+            "creator": "users/b@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2099-01-01T00:00:00Z",
+            "query": "SELECT 100%",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z"
+          },
+          {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-01-02T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          }
+        ]
+      }
+    },
+    {
+      "name": "status == \"INVALID\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported status \"INVALID\""
+      }
+    },
+    {
+      "name": "creator == \"bad\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "creator must have format \"users/{email}\", got \"bad\""
+      }
+    },
+    {
+      "name": "query_hash == \"123\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "query_hash must be a lowercase hexadecimal SHA-256 digest"
+      }
+    },
+    {
+      "name": "name == \"bad\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid access grant name \"bad\": invalid request \"bad\""
+      }
+    },
+    {
+      "name": "issue == \"bad\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid issue name \"bad\": invalid request \"bad\""
+      }
+    },
+    {
+      "name": "unsupported == \"x\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported variable \"unsupported\""
+      }
+    },
+    {
+      "name": "status != \"PENDING\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported function _!=_"
+      }
+    },
+    {
+      "name": "status in []",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "empty list value for filter status"
+      }
+    },
+    {
+      "name": "schema.contains(\"public\")",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "contains is not supported on field \"schema\""
+      }
+    },
+    {
+      "name": "unmask == \"true\"",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmask value must be a boolean"
+      }
+    },
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "activate gate",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "revoke gate",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/b"
+          },
+          "resource": "projects/alpha/accessGrants/b",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "activate gate",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "revoke gate",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_JIT is a ENTERPRISE feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/b"
+          },
+          "resource": "projects/alpha/accessGrants/b",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "pending revoke",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "access grant \"projects/alpha/accessGrants/a\" is not in ACTIVE status"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "access grant \"projects/alpha/accessGrants/a\" is not in ACTIVE status"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "activate ttl",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/a",
+        "creator": "users/a@example.com",
+        "status": "ACTIVE",
+        "ttl": "1800s",
+        "targets": [
+          "instances/db/databases/test"
+        ],
+        "query": "SELECT  1",
+        "unmask": true,
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-02-01T00:00:00Z",
+        "reason": "review",
+        "export": true,
+        "schema": "public",
+        "container": "demo"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "response": {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-02-01T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "already active",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/a",
+        "creator": "users/a@example.com",
+        "status": "ACTIVE",
+        "ttl": "1800s",
+        "targets": [
+          "instances/db/databases/test"
+        ],
+        "query": "SELECT  1",
+        "unmask": true,
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-02-01T00:00:00Z",
+        "reason": "review",
+        "export": true,
+        "schema": "public",
+        "container": "demo"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "response": {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-02-01T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "revoke",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/a",
+        "creator": "users/a@example.com",
+        "status": "REVOKED",
+        "ttl": "1800s",
+        "targets": [
+          "instances/db/databases/test"
+        ],
+        "query": "SELECT  1",
+        "unmask": true,
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-02-01T00:00:00Z",
+        "reason": "review",
+        "export": true,
+        "schema": "public",
+        "container": "demo"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "response": {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-02-01T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "already revoked",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "access grant \"projects/alpha/accessGrants/a\" is not in ACTIVE status"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "access grant \"projects/alpha/accessGrants/a\" is not in ACTIVE status"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "reactivate",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/a",
+        "creator": "users/a@example.com",
+        "status": "ACTIVE",
+        "ttl": "1800s",
+        "targets": [
+          "instances/db/databases/test"
+        ],
+        "query": "SELECT  1",
+        "unmask": true,
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-02-01T00:00:00Z",
+        "reason": "review",
+        "export": true,
+        "schema": "public",
+        "container": "demo"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/accessGrants/a"
+          },
+          "resource": "projects/alpha/accessGrants/a",
+          "response": {
+            "name": "projects/alpha/accessGrants/a",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "ttl": "1800s",
+            "targets": [
+              "instances/db/databases/test"
+            ],
+            "query": "SELECT  1",
+            "unmask": true,
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-02-01T00:00:00Z",
+            "reason": "review",
+            "export": true,
+            "schema": "public",
+            "container": "demo"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "expired revoke",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/accessGrants/c",
+        "creator": "users/a@example.com",
+        "status": "REVOKED",
+        "expireTime": "2020-01-01T00:00:00Z",
+        "createTime": "2024-01-01T00:00:00Z",
+        "updateTime": "2024-02-01T00:00:00Z"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/accessGrants/c"
+          },
+          "resource": "projects/alpha/accessGrants/c",
+          "response": {
+            "name": "projects/alpha/accessGrants/c",
+            "creator": "users/a@example.com",
+            "status": "REVOKED",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "createTime": "2024-01-01T00:00:00Z",
+            "updateTime": "2024-02-01T00:00:00Z"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing revoke",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "access grant \"projects/alpha/accessGrants/missing\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "access grant \"projects/alpha/accessGrants/missing\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/missing"
+          },
+          "resource": "projects/alpha/accessGrants/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "missing activate",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to get access grant: not_found: access grant \"projects/alpha/accessGrants/missing\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/ActivateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get access grant: not_found: access grant \"projects/alpha/accessGrants/missing\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/missing"
+          },
+          "resource": "projects/alpha/accessGrants/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "ENTERPRISE",
+      "name": "cross scope",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "access grant \"projects/alpha/accessGrants/other\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/RevokeAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "access grant \"projects/alpha/accessGrants/other\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/accessGrants/other"
+          },
+          "resource": "projects/alpha/accessGrants/other",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ActivateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "RevokeAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "SearchMyAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ActivateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "RevokeAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "SearchMyAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ActivateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "RevokeAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "SearchMyAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ActivateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "RevokeAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "SearchMyAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    }
+  ]
+}
