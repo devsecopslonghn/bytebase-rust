@@ -39,6 +39,7 @@ mod providers;
 pub mod refresh;
 mod reset;
 mod review;
+mod revisions;
 mod roles;
 mod saved_queries;
 mod send_code;

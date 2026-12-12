@@ -1301,3 +1301,10 @@ After f671647, ListInstanceRoles, GetChangelog and ListChangelogs passed
 also passed after extracting database scope resolution. RevisionService
 is next. Live database synchronization, other services, jobs, MCP and
 the complete browser workflow remain open.
+
+### M2 Revision history
+
+After c61f45c, all four RevisionService methods passed 36 release
+comparisons and 16 Connect-Web calls. Next are release reads, categories
+and lifecycle changes. Engine checks, jobs, MCP, other APIs and the
+full React workflow remain open.

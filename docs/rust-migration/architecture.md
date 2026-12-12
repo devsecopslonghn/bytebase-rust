@@ -592,3 +592,8 @@ creation time and resource ID descending. Only the full view selects the
 raw snapshot text. Its size counts UTF-8 bytes. The plan title comes from
 the task reference in the changelog payload. CEL comparisons produce bound
 values for status, snapshot presence and creation time.
+
+Revision RPCs share DatabaseTarget with changelogs. Reads order by version
+text and resource ID descending. A historical revision retains its original
+project for sheet links and escapes the file path as a single URL segment.
+The name lookup includes soft-deleted rows.

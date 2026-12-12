@@ -20,6 +20,12 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/instances/{instance}/databases/{database}/revisions",any(revisions))
+        .route("/v1/instances/{instance}/databases/{database}/revisions/{entry}",any(revisions))
+        .route("/v1/instances/{instance}/databases/{database}/revisions:batchCreate",any(revisions))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{database}/revisions",any(revisions))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{database}/revisions/{entry}",any(revisions))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{database}/revisions:batchCreate",any(revisions))
         .route(
             "/v1/instances/{instance}/databases/{database}/changelogs",
             any(changelog),
@@ -3048,4 +3054,89 @@ async fn changelog(
         );
     }
     gateway_response(service.list_changelogs(ctx, req).await)
+}
+
+async fn revisions(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        BatchCreateRevisionsRequest, DeleteRevisionRequest, GetRevisionRequest,
+        ListRevisionsRequest,
+    };
+    let (parts, body) = request.into_parts();
+    let prefix = ids
+        .get("project")
+        .map(|id| format!("projects/{id}/"))
+        .unwrap_or_default();
+    let parent = format!(
+        "{prefix}instances/{}/databases/{}",
+        ids["instance"], ids["database"]
+    );
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if let Some(key) = ids.get("entry") {
+        let name = format!("{parent}/revisions/{key}");
+        return match parts.method {
+            Method::GET => gateway_response(
+                service
+                    .get_revision(
+                        ctx,
+                        GetRevisionRequest {
+                            name,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            ),
+            Method::DELETE => gateway_response(
+                service
+                    .delete_revision(
+                        ctx,
+                        DeleteRevisionRequest {
+                            name,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            ),
+            _ => method_error(parts.method, parts.uri),
+        };
+    }
+    if parts.uri.path().ends_with(":batchCreate") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: BatchCreateRevisionsRequest =
+            match gateway_json::typed_body("bytebase.v1.BatchCreateRevisionsRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        return gateway_response(service.batch_create_revisions(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let options = match list_query(parts.uri.query().unwrap_or_default(), false) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_revisions(
+                ctx,
+                ListRevisionsRequest {
+                    parent,
+                    page_size: options.page_size,
+                    page_token: options.page_token,
+                    show_deleted: options.show_deleted,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
 }

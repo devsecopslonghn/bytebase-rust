@@ -1,0 +1,1178 @@
+{
+  "summary": {
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 36,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "default",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/b",
+            "release": "projects/previous/releases/test",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/previous/releases/test/files/folder%2Ftest.sql",
+            "version": "2",
+            "sheet": "projects/previous/sheets/old",
+            "sheetSha256": "old",
+            "type": "DECLARATIVE"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/a",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "1",
+            "sheetSha256": "legacy",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "all",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/c",
+            "createTime": "2024-02-01T00:00:00Z",
+            "deleter": "users/b@example.com",
+            "deleteTime": "2024-02-03T00:00:00Z",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/gone",
+            "sheetSha256": "gone",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/b",
+            "release": "projects/previous/releases/test",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/previous/releases/test/files/folder%2Ftest.sql",
+            "version": "2",
+            "sheet": "projects/previous/sheets/old",
+            "sheetSha256": "old",
+            "type": "DECLARATIVE"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/a",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "1",
+            "sheetSha256": "legacy",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "deleted",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/revisions/c",
+        "createTime": "2024-02-01T00:00:00Z",
+        "deleter": "users/b@example.com",
+        "deleteTime": "2024-02-03T00:00:00Z",
+        "version": "2",
+        "sheet": "projects/alpha/sheets/gone",
+        "sheetSha256": "gone",
+        "type": "VERSIONED"
+      },
+      "audit": null
+    },
+    {
+      "name": "project",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo/revisions/d",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "3",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "project get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/instances/local/databases/demo/revisions/d",
+        "createTime": "2024-02-01T00:00:00Z",
+        "version": "3",
+        "type": "VERSIONED"
+      },
+      "audit": null
+    },
+    {
+      "name": "wrong scope",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "revision instances/shared/databases/demo/revisions/d not found: revision not found: d"
+      },
+      "audit": null
+    },
+    {
+      "name": "foreign",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "instance \"foreign\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.RevisionService/ListRevisions\", user does not have permission \"bb.revisions.list\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuUmV2aXNpb25TZXJ2aWNlL0xpc3RSZXZpc2lvbnMSEWJiLnJldmlzaW9ucy5saXN0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.RevisionService/ListRevisions",
+              "requiredPermissions": [
+                "bb.revisions.list"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "page invalid",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+      },
+      "audit": null
+    },
+    {
+      "name": "first",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/c",
+            "createTime": "2024-02-01T00:00:00Z",
+            "deleter": "users/b@example.com",
+            "deleteTime": "2024-02-03T00:00:00Z",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/gone",
+            "sheetSha256": "gone",
+            "type": "VERSIONED"
+          }
+        ],
+        "nextPageToken": "CAEQAQ=="
+      },
+      "audit": null
+    },
+    {
+      "name": "second",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/b",
+            "release": "projects/previous/releases/test",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/previous/releases/test/files/folder%2Ftest.sql",
+            "version": "2",
+            "sheet": "projects/previous/sheets/old",
+            "sheetSha256": "old",
+            "type": "DECLARATIVE"
+          }
+        ],
+        "nextPageToken": "CAEQAg=="
+      },
+      "audit": null
+    },
+    {
+      "name": "missing delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/DeleteRevision",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/demo/revisions/missing"
+          },
+          "resource": "instances/shared/databases/demo/revisions/missing",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/DeleteRevision",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/demo/revisions/a"
+          },
+          "resource": "instances/shared/databases/demo/revisions/a",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "after delete",
+      "status": 200,
+      "body": {
+        "name": "instances/shared/databases/demo/revisions/a",
+        "createTime": "2024-02-01T00:00:00Z",
+        "deleter": "users/a@example.com",
+        "deleteTime": "2024-02-02T00:00:00Z",
+        "version": "1",
+        "sheetSha256": "legacy",
+        "type": "VERSIONED"
+      },
+      "audit": null
+    },
+    {
+      "name": "repeat",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/DeleteRevision",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/demo/revisions/a"
+          },
+          "resource": "instances/shared/databases/demo/revisions/a",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty batch",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "instances/shared/databases/demo"
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no revision",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "request.Revision is not set"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "request.Revision is not set"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no version",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse version \"\": version cannot be empty"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to parse version \"\": version cannot be empty"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {}
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid version",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse version \"1.a\": invalid version \"1.a\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to parse version \"1.a\": invalid version \"1.a\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "1.a",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "overflow",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to parse version \"18446744073709551616\": invalid version \"18446744073709551616\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to parse version \"18446744073709551616\": invalid version \"18446744073709551616\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "18446744073709551616",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to get sheet from : invalid request \"\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get sheet from : invalid request \"\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown sheet",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "sheet \"projects/alpha/sheets/notfound\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "sheet \"projects/alpha/sheets/notfound\" not found"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/notfound",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "prevalidate",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "sheet \"projects/alpha/sheets/bad\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "sheet \"projects/alpha/sheets/bad\" not found"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              },
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/bad",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "task syntax",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to get taskRun from \"bad\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get taskRun from \"bad\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "taskRun": "bad",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "task missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "taskRun \"projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/30\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "taskRun \"projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/30\" not found"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/30",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "task mismatch",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "taskRun \"projects/alpha/plans/1/rollout/stages/test/tasks/2/taskRuns/3\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "taskRun \"projects/alpha/plans/1/rollout/stages/test/tasks/2/taskRuns/3\" not found"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "taskRun": "projects/alpha/plans/1/rollout/stages/test/tasks/2/taskRuns/3",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "release only",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "revision.release and revision.file must be set or unset"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "revision.release and revision.file must be set or unset"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "release": "projects/alpha/releases/one",
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unrelated",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "file \"bad\" is not in release \"projects/alpha/releases/one\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "file \"bad\" is not in release \"projects/alpha/releases/one\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "release": "projects/alpha/releases/one",
+                  "file": "bad",
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad file",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "file \"missing\" not found in release \"projects/alpha/releases/one\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "file \"missing\" not found in release \"projects/alpha/releases/one\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "release": "projects/alpha/releases/one",
+                  "file": "projects/alpha/releases/one/files/missing",
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "linked",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-1",
+            "release": "projects/alpha/releases/one",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/alpha/releases/one/files/v1%2Ftest%20file.sql",
+            "version": "3.1",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/3",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "release": "projects/alpha/releases/one",
+                  "file": "projects/alpha/releases/one/files/v1%2Ftest%20file.sql",
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/3",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "revisions": [
+              {
+                "name": "instances/shared/databases/demo/revisions/fixture-1",
+                "release": "projects/alpha/releases/one",
+                "createTime": "2024-02-01T00:00:00Z",
+                "file": "projects/alpha/releases/one/files/v1%2Ftest%20file.sql",
+                "version": "3.1",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab",
+                "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/3",
+                "type": "VERSIONED"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "duplicate",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to create revision: failed to query and scan: ERROR: duplicate key value violates unique constraint \"idx_revision_unique_instance_db_name_type_version_deleted_at_nu\" (SQLSTATE 23505)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create revision: failed to query and scan: ERROR: duplicate key value violates unique constraint \"idx_revision_unique_instance_db_name_type_version_deleted_at_nu\" (SQLSTATE 23505)"
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "3.1",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "two revisions",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-3",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "5",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-4",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "6",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "DECLARATIVE"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "5",
+                  "sheet": "projects/alpha/sheets/ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                  "type": "VERSIONED"
+                }
+              },
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "6",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "DECLARATIVE"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "response": {
+            "revisions": [
+              {
+                "name": "instances/shared/databases/demo/revisions/fixture-3",
+                "createTime": "2024-02-01T00:00:00Z",
+                "version": "5",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab",
+                "type": "VERSIONED"
+              },
+              {
+                "name": "instances/shared/databases/demo/revisions/fixture-4",
+                "createTime": "2024-02-01T00:00:00Z",
+                "version": "6",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab",
+                "type": "DECLARATIVE"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "late failure",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "failed to get taskRun from \"bad\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get taskRun from \"bad\""
+          },
+          "request": {
+            "parent": "instances/shared/databases/demo",
+            "requests": [
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "7",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              },
+              {
+                "parent": "instances/shared/databases/demo",
+                "revision": {
+                  "version": "8",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "taskRun": "bad",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "instances/shared/databases/demo",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "local create",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo/revisions/fixture-6",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "9",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RevisionService/BatchCreateRevisions",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/instances/local/databases/demo",
+            "requests": [
+              {
+                "parent": "projects/alpha/instances/local/databases/demo",
+                "revision": {
+                  "version": "9",
+                  "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                  "type": "VERSIONED"
+                }
+              }
+            ]
+          },
+          "resource": "projects/alpha/instances/local/databases/demo",
+          "response": {
+            "revisions": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo/revisions/fixture-6",
+                "createTime": "2024-02-01T00:00:00Z",
+                "version": "9",
+                "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+                "sheetSha256": "abababababababababababababababababababababababababababababababab",
+                "type": "VERSIONED"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "after batch",
+      "status": 200,
+      "body": {
+        "revisions": [
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-5",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "7",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-4",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "6",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "DECLARATIVE"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-3",
+            "createTime": "2024-02-01T00:00:00Z",
+            "version": "5",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/fixture-1",
+            "release": "projects/alpha/releases/one",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/alpha/releases/one/files/v1%2Ftest%20file.sql",
+            "version": "3.1",
+            "sheet": "projects/alpha/sheets/abababababababababababababababababababababababababababababababab",
+            "sheetSha256": "abababababababababababababababababababababababababababababababab",
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/2/taskRuns/3",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/c",
+            "createTime": "2024-02-01T00:00:00Z",
+            "deleter": "users/b@example.com",
+            "deleteTime": "2024-02-03T00:00:00Z",
+            "version": "2",
+            "sheet": "projects/alpha/sheets/gone",
+            "sheetSha256": "gone",
+            "type": "VERSIONED"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/b",
+            "release": "projects/previous/releases/test",
+            "createTime": "2024-02-01T00:00:00Z",
+            "file": "projects/previous/releases/test/files/folder%2Ftest.sql",
+            "version": "2",
+            "sheet": "projects/previous/sheets/old",
+            "sheetSha256": "old",
+            "type": "DECLARATIVE"
+          },
+          {
+            "name": "instances/shared/databases/demo/revisions/a",
+            "createTime": "2024-02-01T00:00:00Z",
+            "deleter": "users/a@example.com",
+            "deleteTime": "2024-02-02T00:00:00Z",
+            "version": "1",
+            "sheetSha256": "legacy",
+            "type": "VERSIONED"
+          }
+        ]
+      },
+      "audit": null
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchCreateRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DeleteRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchCreateRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DeleteRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-7"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchCreateRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DeleteRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchCreateRevisions",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DeleteRevision",
+      "name": "instances/shared/databases/demo/revisions/fixture-8"
+    }
+  ]
+}

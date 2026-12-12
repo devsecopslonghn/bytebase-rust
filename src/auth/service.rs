@@ -370,6 +370,10 @@ impl AuthService {
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
         use super::wire::bytebase::v1::{
+            BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
+            GetRevisionRequest, ListRevisionsRequest, ListRevisionsResponse, Revision,
+        };
+        use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
         };
         use super::wire::bytebase::v1::{
@@ -397,6 +401,10 @@ impl AuthService {
         let instance_roles = self.clone();
         let list_changelogs = self.clone();
         let get_changelog = self.clone();
+        let list_revisions = self.clone();
+        let get_revision = self.clone();
+        let delete_revision = self.clone();
+        let batch_create_revisions = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1055,6 +1063,38 @@ impl AuthService {
                     async move { service.get_changelog(ctx, req).await }
                 }),
             )
+            .route::<_, ListRevisionsRequest, ListRevisionsResponse>(
+                "bytebase.v1.RevisionService",
+                "ListRevisions",
+                handler_fn(move |ctx, req| {
+                    let service = list_revisions.clone();
+                    async move { service.list_revisions(ctx, req).await }
+                }),
+            )
+            .route::<_, GetRevisionRequest, Revision>(
+                "bytebase.v1.RevisionService",
+                "GetRevision",
+                handler_fn(move |ctx, req| {
+                    let service = get_revision.clone();
+                    async move { service.get_revision(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteRevisionRequest, Empty>(
+                "bytebase.v1.RevisionService",
+                "DeleteRevision",
+                handler_fn(move |ctx, req| {
+                    let service = delete_revision.clone();
+                    async move { service.delete_revision(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchCreateRevisionsRequest, BatchCreateRevisionsResponse>(
+                "bytebase.v1.RevisionService",
+                "BatchCreateRevisions",
+                handler_fn(move |ctx, req| {
+                    let service = batch_create_revisions.clone();
+                    async move { service.batch_create_revisions(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1497,6 +1537,10 @@ impl AuthService {
             .route_service(super::instance_roles::LIST, service.clone())
             .route_service(super::changelog::LIST, service.clone())
             .route_service(super::changelog::GET, service.clone())
+            .route_service(super::revisions::LIST, service.clone())
+            .route_service(super::revisions::GET, service.clone())
+            .route_service(super::revisions::DELETE, service.clone())
+            .route_service(super::revisions::BATCH, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

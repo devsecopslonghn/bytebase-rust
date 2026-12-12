@@ -1723,3 +1723,18 @@ strict Clippy, 391 passed tests with five ignored and a release build.
 Regressions passed database_catalog (32 cases), project_iam (12) and
 project_list (48 probe cases, plus RPC checks including two documented
 role differences). These three suites made 28 Connect-Web calls.
+
+### M2 RevisionService
+
+verify_revisions.py compared 36 Go and Rust cases against separate
+PostgreSQL databases, including audit and persisted rows. The fixtures
+fix generated IDs, creation times and deletion times in both databases.
+The suite exercises paging, historical links, project and instance
+scope, sheet checks, late batch failure and deleted rows. Connect-Web
+made 16 calls across JSON and binary. Malformed-name diagnostics,
+concurrent database changes and browser workflows remain unverified.
+
+The m2-revisions logs cover descriptors, formatting, strict Clippy,
+391 passing tests with five ignored and the optimized build.
+Regressions passed database_catalog (32), changelog (36), sheet (32)
+and project_iam (12), with 32 additional Connect-Web calls.

@@ -892,7 +892,8 @@
       "id": "api-revision",
       "source_paths": [
         "proto/v1/v1/revision_service.proto",
-        "backend/api/v1/revision_service.go"
+        "backend/api/v1/revision_service.go",
+        "frontend/src/stores/app/revision.ts"
       ],
       "source_symbols": [
         "RevisionService",
@@ -902,18 +903,25 @@
         "DeleteRevision"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision with sheet provenance, task and release links, paging and soft deletion"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/revisions.rs",
+        "src/auth/database_target.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_revisions.py",
+        "benchmarks/connect-web-client/revisions.mjs",
+        "benchmarks/results/revisions-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-role",

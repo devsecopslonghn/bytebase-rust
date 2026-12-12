@@ -964,3 +964,9 @@ workspace instance remains addressable. An archived owning project blocks
 resolution. Changelog filters use the Go fallback of DONE for unknown
 status names and reject a false snapshot predicate. Stable ordering uses
 the resource ID as a tie breaker even for entries created simultaneously.
+
+Match the Go revision batch commit boundary. Validate parents, dotted
+unsigned versions and project sheet references across the batch first.
+Resolve task runs and release files per item and commit each insert
+independently. A late link error preserves earlier inserts. Deleting a
+missing revision succeeds.
