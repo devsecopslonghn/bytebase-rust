@@ -127,3 +127,12 @@ GetProject and BatchGetProjects resolve project IDs in the caller's
 workspace with deleted rows included. Authorization checks all distinct
 IDs before projecting any results. The response restores input order
 and duplicates. An empty batch requires a workspace-level grant.
+
+### Project creation
+
+CreateProject validates the pinned title constraint, resolves the caller
+and requires bb.projects.create at workspace scope. The handler validates
+the resource ID, labels and opaque colors. It selects writable settings
+explicitly and applies the first workspace classification when available.
+The project and initial projectOwner binding commit together. The common
+audit writer receives a redacted request and the handler result separately.

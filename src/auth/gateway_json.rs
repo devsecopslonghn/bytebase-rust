@@ -181,6 +181,21 @@ pub(super) fn decode<T: buffa::Message + Default>(
         .map_err(|_| ConnectError::internal("invalid gateway message"))
 }
 
+pub(super) fn project(body: &[u8]) -> Result<super::wire::bytebase::v1::Project, ConnectError> {
+    use buffa::Message as _;
+    if body.is_empty() {
+        return Ok(Default::default());
+    }
+    let desc = POOL
+        .get_message_by_name("bytebase.v1.Project")
+        .expect("pinned project descriptor");
+    let message =
+        DynamicMessage::deserialize(desc, &mut serde_json::Deserializer::from_slice(body))
+            .map_err(|e| ConnectError::invalid_argument(e.to_string()))?;
+    super::wire::bytebase::v1::Project::decode_from_slice(&message.encode_to_vec())
+        .map_err(|_| ConnectError::internal("invalid gateway message"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

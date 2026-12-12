@@ -36,7 +36,7 @@ fn limits(message: MessageDescriptor, prefix: &str, parents: &[Value], out: &mut
             continue;
         }
         let options = field.options();
-        if !options.has_extension(&extension) {
+        if field.kind() != prost_reflect::Kind::String || !options.has_extension(&extension) {
             continue;
         }
         let rules = options.get_extension(&extension);
@@ -167,6 +167,26 @@ pub(super) fn reset(input: &ResetPasswordRequest) -> Result<(), ConnectError> {
             "code" => input.code.as_str(),
             _ => unreachable!("unmapped ResetPassword validation path"),
         })
+    })
+}
+
+pub(super) fn create_project(
+    input: &super::wire::bytebase::v1::CreateProjectRequest,
+) -> Result<(), ConnectError> {
+    static LIMITS: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.CreateProjectRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        out
+    });
+    validate(&LIMITS, |path| match path {
+        "project.title" => input.project.as_option().map(|p| p.title.as_str()),
+        _ => None,
     })
 }
 

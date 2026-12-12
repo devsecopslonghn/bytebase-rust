@@ -422,6 +422,67 @@ impl Project {
     }
 }
 
+/// Insert the project and its initial IAM binding as a single transaction.
+pub(crate) async fn create(
+    db: &RequestDb,
+    workspace: String,
+    id: String,
+    title: String,
+    creator: String,
+    mut input: Value,
+) -> Result<Project, Error> {
+    let mut settings = json!({});
+    for key in [
+        "enforceIssueTitle",
+        "postgresDatabaseTenantMode",
+        "allowSelfApproval",
+        "ciSamplingSize",
+        "parallelTasksPerRollout",
+        "labels",
+        "enforceSqlReview",
+        "requireIssueApproval",
+        "requirePlanCheckNoError",
+        "allowRequestRole",
+        "allowJustInTimeAccess",
+        "allowLastPlanEditorApproval",
+        "dataClassificationConfigId",
+    ] {
+        if input.get(key).is_some() {
+            settings[key] = input[key].take();
+        }
+    }
+    // The first classification overrides the supplied ID. Go tolerates a
+    // missing or unreadable classification setting.
+    let sql = "SELECT value::text FROM setting WHERE workspace=$1 AND name='DATA_CLASSIFICATION'";
+    if let Ok(rows) = db
+        .query(sql.into(), vec![Box::new(workspace.clone())])
+        .await
+        && let Some(row) = rows.first()
+        && let Ok(config) =
+            metadata_json::decode("bytebase.store.DataClassificationSetting", row.get(0))
+        && let Ok(config) = serde_json::to_value(config)
+        && let Some(first) = config["configs"].get(0)
+    {
+        settings["dataClassificationConfigId"] = json!(first["id"].as_str().unwrap_or_default());
+    }
+    let setting = metadata_json::decode("bytebase.store.Project", &settings.to_string())
+        .map_err(|e| Error::Other(e.to_string()))?;
+    let payload = serde_json::to_string(&setting).map_err(|e| Error::Other(e.to_string()))?;
+    let iam=json!({"bindings":[{"role":"roles/projectOwner","members":[format!("users/{creator}")],"condition":{}}]}).to_string();
+    db.run(move |client|Box::pin(async move {
+        let tx=client.transaction().await?;
+        tx.execute("INSERT INTO project(resource_id,workspace,name,setting) VALUES ($1,$2,$3,$4::text::jsonb)",
+            &[&id,&workspace,&title,&payload]).await?;
+        let sql="INSERT INTO policy(workspace,resource_type,resource,inherit_from_parent,type,payload,enforce,updated_at)
+            VALUES ($1,'PROJECT',$2,FALSE,'IAM',$3::text::jsonb,TRUE,$4)
+            ON CONFLICT(workspace,resource_type,resource,type) DO UPDATE SET
+            inherit_from_parent=FALSE,payload=EXCLUDED.payload,enforce=TRUE,updated_at=EXCLUDED.updated_at";
+        tx.execute(sql,&[&workspace,&format!("projects/{id}"),&iam,&std::time::SystemTime::now()]).await?;
+        tx.commit().await?;
+        Ok(Project{id,title,deleted:false,setting,webhooks:vec![]})
+    })).await
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -22,6 +22,7 @@ mod oidc_signature;
 pub mod password_credentials;
 mod permissions;
 pub mod principal;
+mod project_create;
 mod projects;
 pub mod refresh;
 mod reset;

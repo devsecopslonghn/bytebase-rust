@@ -1,0 +1,168 @@
+use super::{
+    headers, permissions,
+    principal::{PrincipalKind, PrincipalResolver},
+    service::{AuthService, caller_ip},
+    wire::bytebase::v1::{CreateProjectRequest, Project},
+};
+use crate::store::{projects, request::RequestDb};
+use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+use serde_json::json;
+use std::time::Instant;
+
+pub(super) const PATH: &str = "/bytebase.v1.ProjectService/CreateProject";
+const CREATE: &str = "bb.projects.create";
+
+fn validate_id(id: &str) -> Result<(), ConnectError> {
+    if id.len() > 63
+        || !id.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
+        || id.ends_with('-')
+        || !id
+            .bytes()
+            .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+    {
+        return Err(ConnectError::invalid_argument(format!(
+            "invalid project ID {id}"
+        )));
+    }
+    if id == "default" || id.starts_with("default-") {
+        return Err(ConnectError::invalid_argument(format!(
+            "project ID {id:?} is reserved"
+        )));
+    }
+    Ok(())
+}
+
+fn validate(project: &Project) -> Result<(), ConnectError> {
+    if project.labels.len() > 64 {
+        return Err(ConnectError::invalid_argument(format!(
+            "maximum 64 labels allowed, got {}",
+            project.labels.len()
+        )));
+    }
+    for (key, value) in &project.labels {
+        if key.len() > 63
+            || !key.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
+            || !key
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || matches!(b, b'_' | b'-'))
+        {
+            return Err(ConnectError::invalid_argument(format!(
+                "invalid label key {key:?}: must start with lowercase letter and contain only lowercase letters, numbers, underscores, and dashes (max 63 chars)"
+            )));
+        }
+        if value.len() > 63
+            || !value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+        {
+            return Err(ConnectError::invalid_argument(format!(
+                "invalid label value {value:?} for key {key:?}: must contain only letters, numbers, underscores, and dashes (max 63 chars)"
+            )));
+        }
+    }
+    for label in &project.issue_labels {
+        if let Some(c) = label.color.as_option()
+            && (![c.red, c.green, c.blue]
+                .iter()
+                .all(|v| (0.0..=1.0).contains(v))
+                || c.alpha.as_option().is_some_and(|v| v.value != 1.0))
+        {
+            return Err(ConnectError::invalid_argument(format!(
+                "issue label {:?} color invalid",
+                label.value
+            )));
+        }
+    }
+    Ok(())
+}
+
+impl AuthService {
+    pub(super) async fn create_project(
+        &self,
+        ctx: RequestContext,
+        req: CreateProjectRequest,
+    ) -> ServiceResult<Project> {
+        super::validation::create_project(&req)?;
+        let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&access).await?;
+        let ws = claims.workspace_id;
+        let started = Instant::now();
+        let allowed = PrincipalResolver::new(self.pool.clone())
+            .check_workspace_permission(&ws, &user, self.saas, CREATE)
+            .await
+            .map_err(|e| {
+                ConnectError::internal(format!(
+                    "failed to check permission for method {PATH:?}, extra [], err: {e}"
+                ))
+            })?;
+        if !allowed {
+            return Err(permissions::denied(PATH, CREATE));
+        }
+        if req.project.as_option().is_none() && validate_id(&req.project_id).is_ok() {
+            return Err(ConnectError::internal("internal error"));
+        }
+        let mut request =
+            serde_json::to_value(&req).map_err(|e| ConnectError::internal(e.to_string()))?;
+        if let Some(hooks) = request
+            .pointer_mut("/project/webhooks")
+            .and_then(|v| v.as_array_mut())
+        {
+            for hook in hooks.iter_mut().filter_map(|v| v.as_object_mut()) {
+                hook.remove("url");
+            }
+        }
+        let id = &req.project_id;
+        let outcome = async {
+            validate_id(id)?;
+            let project = req
+                .project
+                .as_option()
+                .ok_or_else(|| ConnectError::internal("internal error"))?;
+            validate(project)?;
+            let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+            let row = projects::create(
+                &db,
+                ws.clone(),
+                id.clone(),
+                project.title.clone(),
+                user.email.clone(),
+                request["project"].clone(),
+            )
+            .await
+            .map_err(|e| {
+                if e.to_string().contains("duplicate key") {
+                    ConnectError::already_exists(format!("project ID {id:?} already exists"))
+                } else {
+                    ConnectError::internal(e.to_string())
+                }
+            })?;
+            serde_json::from_value::<Project>(
+                row.public_fields()
+                    .map_err(|e| ConnectError::internal(e.to_string()))?,
+            )
+            .map_err(|e| ConnectError::internal(e.to_string()))
+        }
+        .await;
+        let prefix = match user.kind {
+            PrincipalKind::EndUser => "users",
+            PrincipalKind::ServiceAccount => "serviceAccounts",
+            PrincipalKind::WorkloadIdentity => "workloadIdentities",
+        };
+        let elapsed = started.elapsed();
+        let mut payload = json!({"parent":format!("workspaces/{ws}"),"method":PATH,"user":format!("{prefix}/{}",user.email),
+            "severity":"INFO","request":request.to_string(),"resource":format!("projects/{id}"),
+            "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
+            "requestMetadata":{"callerIp":caller_ip(&ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+        if let Some(actor) = claims.actor {
+            payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
+        }
+        match &outcome {
+            Ok(project) => {
+                payload["response"] = json!(serde_json::to_string(project).unwrap_or_default())
+            }
+            Err(e) => payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message}),
+        }
+        self.write_audit(ws, payload).await;
+        outcome.map(Response::new)
+    }
+}

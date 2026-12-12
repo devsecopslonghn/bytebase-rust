@@ -1027,3 +1027,20 @@ details. The mixed-grant case compares resource sets as documented in
 decisions.md. Sixteen Connect-Web calls cover four methods using JSON and
 binary on both backends. The four Cargo gates passed. Evidence is in
 project-list-get.json, project-list-summary.json and m2-project-get-*.log.
+
+### CreateProject
+
+Ran python3 benchmarks/verify_project_create.py --source ../bytebase-source
+--go-binary /tmp/tmp.RAcosBCc1M/go --binary target/release/bytebase-rust.
+All 19 cases (24 requests per server) and four Connect-Web calls passed.
+For each case the harness compares response, project settings, initial
+projectOwner policy and parsed audit data. A forced policy insert failure
+rolled back the project. Six concurrent requests produced one creation and
+five conflicts per server. Go and Rust selected the first classification
+and excluded the supplied webhook endpoint from the audit payload.
+See project-create-{cases,summary}.json for fixture results.
+
+Repeated the four Cargo gates (387 passed, three ignored), the project
+read suite and verify_login.py against the release binary. See
+m2-project-create-*.log. The project read differences described above
+remain. CI run 48950137716 passed for the earlier storage commit 14ef97e.

@@ -506,3 +506,15 @@ Go iterates a map. The mixed-grant test checks the original message against
 the returned resources before comparing sorted sets. Error precedence for
 multiple invalid names and malformed instance or database paths remains
 unverified. No project cache is shared across workspaces.
+
+### CreateProject behavior
+
+Preserve the source's resource ID pattern, including one-letter IDs, and
+its users/ prefix for initial ownership. Only the API converter's selected
+settings are stored. In particular, valid issue labels are checked but
+omitted on create. A missing project with a valid ID returns the Go internal
+error without panicking. ACL refusals before the handler write no audit
+row. Optional stdout streaming is still open. The differential excludes
+latency, generated IDs, timestamps and request metadata from comparison.
+Malformed REST JSON diagnostics, multiple simultaneous label errors and
+non-user ownership have no parity claim.

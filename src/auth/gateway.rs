@@ -329,12 +329,47 @@ fn project_query(query: &str) -> Result<super::wire::bytebase::v1::ListProjectsR
     Ok(req)
 }
 
-async fn projects(
-    State(service): State<AuthService>,
-    method: Method,
-    uri: Uri,
-    headers: HeaderMap,
-) -> Response {
+async fn projects(State(service): State<AuthService>, request: Request) -> Response {
+    let (parts, body) = request.into_parts();
+    let method = parts.method;
+    let uri = parts.uri;
+    let headers = parts.headers;
+    if method == Method::POST {
+        let query = uri.query().unwrap_or_default();
+        if let Err(message) = validate_query(query) {
+            return gateway_error(ConnectError::invalid_argument(message));
+        }
+        let mut ids: Vec<_> = form_urlencoded::parse(query.as_bytes())
+            .filter(|(key, _)| matches!(key.as_ref(), "projectId" | "project_id"))
+            .map(|(_, value)| value.into_owned())
+            .collect();
+        if ids.len() > 1 {
+            return gateway_error(ConnectError::invalid_argument(format!(
+                "too many values for field \"project_id\": {}",
+                ids.join(", ")
+            )));
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let project = match gateway_json::project(&bytes) {
+            Ok(project) => project,
+            Err(error) => return gateway_error(error),
+        };
+        let req = super::wire::bytebase::v1::CreateProjectRequest {
+            project: project.into(),
+            project_id: ids.pop().unwrap_or_default(),
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .create_project(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method != Method::GET {
         return method_error(method, uri);
     }

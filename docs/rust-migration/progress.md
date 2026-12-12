@@ -920,3 +920,10 @@ SearchProjects committed at 977c45d. GetProject and BatchGetProjects now
 cover four project read methods with ListProjects and SearchProjects.
 Next port CreateProject, including owner policy, classification defaults,
 validation, audit redaction, duplicate requests and rollback.
+
+GetProject and BatchGetProjects committed at 508bf90. CI run 48950137716
+passed for 14ef97e. CreateProject passed 19 comparisons and four web calls.
+Five of fifteen ProjectService methods have transport bindings. Next cover
+UndeleteProject, update masks and SharePoint destination resolution, project
+archive and purge with related resources, policies and webhook management.
+The backend migration and full parity checks remain open.
