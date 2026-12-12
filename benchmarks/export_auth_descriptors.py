@@ -33,9 +33,10 @@ func main() {
     binding := (&v1.Binding{}).ProtoReflect().Descriptor().Fields()
     expr := binding.ByName("condition").Message().ParentFile()
     syntax := binding.ByName("parsed_expr").Message().ParentFile()
+    statusFile:=(&v1.AuditLog{}).ProtoReflect().Descriptor().Fields().ByName("status").Message().ParentFile()
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path()},
+        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path(),statusFile.Path(),"google/protobuf/any.proto"},
         MessageType:[]*d.DescriptorProto{
             message(&v1.TestWebhookRequest{}),message(&v1.TestWebhookResponse{}),
             message(&v1.AddWebhookRequest{}),message(&v1.UpdateWebhookRequest{}),message(&v1.RemoveWebhookRequest{}),
@@ -58,6 +59,9 @@ func main() {
             message(&v1.CreateIdentityProviderRequest{}), message(&v1.UpdateIdentityProviderRequest{}), message(&v1.DeleteIdentityProviderRequest{}),
             message(&v1.GetIdentityProviderRequest{}), message(&v1.ListIdentityProvidersRequest{}), message(&v1.ListIdentityProvidersResponse{}),
             message(&v1.QueryHistory{}), message(&v1.GetQueryHistoryRequest{}), message(&v1.SearchQueryHistoriesRequest{}), message(&v1.SearchQueryHistoriesResponse{}), message(&v1.ListQueryHistoriesRequest{}), message(&v1.ListQueryHistoriesResponse{}),
+            message(&v1.SearchAuditLogsRequest{}), message(&v1.SearchAuditLogsResponse{}), message(&v1.AuditLog{}),
+            message(&v1.RequestMetadata{}), message(&v1.MCPDelegation{}), message(&v1.FederatedIdentity{}),
+            message(&v1.AuditData{}),message(&v1.PolicyDelta{}),message(&v1.BindingDelta{}),
             message(&v1.Sheet{}), message(&v1.CreateSheetRequest{}), message(&v1.BatchCreateSheetsRequest{}), message(&v1.BatchCreateSheetsResponse{}), message(&v1.GetSheetRequest{}),
             message(&v1.Group{}), message(&v1.CreateGroupRequest{}), message(&v1.UpdateGroupRequest{}), message(&v1.DeleteGroupRequest{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),
             message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),
@@ -90,6 +94,7 @@ func main() {
     seen[mask.GetName()]=true
     visit(expr)
     visit(syntax)
+    visit(statusFile)
     visit((&validate.Violations{}).ProtoReflect().Descriptor().ParentFile())
     if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
     data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)

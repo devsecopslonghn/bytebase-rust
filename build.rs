@@ -4,6 +4,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         .descriptor_set("proto/auth-descriptors.bin")
         .files(&[
             "auth.proto",
+            "google/rpc/status.proto",
             "google/type/color.proto",
             "google/type/expr.proto",
             "google/api/expr/v1alpha1/syntax.proto",

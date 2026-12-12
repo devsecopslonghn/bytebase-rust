@@ -22,9 +22,11 @@ ADMIN={'Authorization':'Bearer '+jwt()}
 PROFILE="workspace='ws-a' AND name='WORKSPACE_PROFILE'"
 
 
-def licensed_pair(source,root):
+def licensed_pair(source,root,*,plans=False):
     oracle=go_reference(source,'go',root)
-    license=json.loads(subprocess.check_output([oracle,root]))[0]['license']
+    fixtures=json.loads(subprocess.check_output([oracle,root]))
+    license=({case['name'][5:]:case['license'] for case in fixtures if case['name'].startswith('plan-')}
+             if plans else fixtures[0]['license'])
     key=root/'fixture.pub.pem'
     overlay=root/'key.json'
     overlay.write_text(json.dumps({'Replace':{str(source/'backend/enterprise/keys/dev.pub.pem'):str(key)}}))

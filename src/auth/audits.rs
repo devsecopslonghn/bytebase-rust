@@ -1,0 +1,180 @@
+use super::{
+    project_create::ProjectAudit,
+    service::AuthService,
+    session_policy::{SessionPolicy, now_seconds},
+    wire::bytebase::v1::{AuditLog, SearchAuditLogsRequest, SearchAuditLogsResponse},
+};
+use crate::store::{
+    audit_filter::{AuditFilter, order},
+    metadata_json,
+    pagination::Page,
+    request::RequestDb,
+};
+use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+use serde_json::json;
+use std::time::Instant;
+
+pub(super) const SEARCH: &str = "/bytebase.v1.AuditLogService/SearchAuditLogs";
+
+fn internal(error: impl std::fmt::Display) -> ConnectError {
+    ConnectError::internal(error.to_string())
+}
+
+fn convert(row: &tokio_postgres::Row) -> Result<AuditLog, ConnectError> {
+    let id: &str = row.get(0);
+    let created: &str = row.get(1);
+    let payload = metadata_json::decode("bytebase.store.AuditLog", row.get(2))
+        .map_err(|e| ConnectError::internal(format!("failed to unmarshal payload: {e}")))?;
+    let mut value = serde_json::to_value(payload).map_err(internal)?;
+    let parent = value["parent"].as_str().unwrap_or_default();
+    let mut response = json!({"name":format!("{parent}/auditLogs/{id}"),"createTime":created});
+    for key in [
+        "user",
+        "method",
+        "severity",
+        "resource",
+        "request",
+        "response",
+        "status",
+        "latency",
+        "serviceData",
+        "mcpDelegation",
+        "federatedIdentity",
+    ] {
+        if !value[key].is_null() {
+            response[if key == "user" { "actor" } else { key }] = value[key].take()
+        }
+    }
+    serde_json::from_value(response).map_err(internal)
+}
+
+impl AuthService {
+    pub(super) async fn search_audits(
+        &self,
+        ctx: RequestContext,
+        req: SearchAuditLogsRequest,
+    ) -> ServiceResult<SearchAuditLogsResponse> {
+        let started = Instant::now();
+        let resolved = self
+            .authorize_projects(
+                &ctx,
+                SEARCH,
+                "bb.auditLogs.search",
+                std::slice::from_ref(&req.parent),
+            )
+            .await?;
+        let ws = &resolved.claims.workspace_id;
+        let parent = if req.parent.is_empty() || req.parent == "projects/-" {
+            format!("workspaces/{ws}")
+        } else {
+            req.parent.clone()
+        };
+        let audit = ProjectAudit {
+            started,
+            method: SEARCH,
+            parent,
+            resource: req.parent.clone(),
+            request: json!(req),
+        };
+        let result = self.audit_page(&ctx, ws, req).await;
+        let summary = result
+            .as_ref()
+            .map(|page| {
+                if page.next_page_token.is_empty() {
+                    json!({})
+                } else {
+                    json!({"nextPageToken":page.next_page_token})
+                }
+            })
+            .map_err(Clone::clone);
+        audit
+            .write(self, &ctx, &resolved.user, resolved.claims, &summary)
+            .await;
+        result.map(Response::new)
+    }
+
+    async fn audit_page(
+        &self,
+        ctx: &RequestContext,
+        ws: &str,
+        req: SearchAuditLogsRequest,
+    ) -> Result<SearchAuditLogsResponse, ConnectError> {
+        let subscription = SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(ctx.deadline())
+            .effective(ws, now_seconds())
+            .await;
+        if !subscription.feature_enabled("FEATURE_AUDIT_LOG") {
+            return Err(ConnectError::permission_denied(
+                "feature FEATURE_AUDIT_LOG is a TEAM feature, please upgrade to access it",
+            ));
+        }
+        let mut filter = tokio::task::spawn_blocking(move || AuditFilter::parse(&req.filter))
+            .await
+            .map_err(internal)?
+            .map_err(ConnectError::invalid_argument)?;
+        let direction = order(&req.order_by).map_err(ConnectError::invalid_argument)?;
+        let mut page = Page::parse(req.page_size, &req.page_token, 5000)
+            .map_err(ConnectError::invalid_argument)?;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        // This RPC appends its own audit row. Pin the first page to PostgreSQL time.
+        if page.upper_bound.is_none() {
+            let rows = db
+                .query(
+                    r#"SELECT to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"')"#
+                        .into(),
+                    vec![],
+                )
+                .await
+                .map_err(internal)?;
+            let now: &str = rows[0].get(0);
+            page.upper_bound = Some(
+                metadata_json::decode("google.protobuf.Timestamp", &json!(now).to_string())
+                    .map_err(internal)?,
+            );
+        }
+        let bound = serde_json::to_value(&page.upper_bound).map_err(internal)?;
+        let upper = filter.bind(
+            bound
+                .as_str()
+                .ok_or_else(|| ConnectError::invalid_argument("invalid page token"))?
+                .to_owned(),
+        );
+        let workspace = filter.bind(ws.to_owned());
+        let mut sql = format!(
+            r#"SELECT resource_id,to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),payload::text
+ FROM audit_log WHERE workspace={workspace} AND created_at<={upper}::text::timestamptz AND ({})"#,
+            filter.predicate
+        );
+        if subscription.plan == "TEAM" {
+            sql.push_str(" AND created_at>=now()-interval '7 days'")
+        }
+        if !req.parent.is_empty() && req.parent != "projects/-" {
+            sql.push_str(&format!(
+                " AND payload->>'parent'={}",
+                filter.bind(req.parent)
+            ))
+        }
+        sql.push_str(&format!(
+            " ORDER BY created_at {direction}, resource_id DESC LIMIT {} OFFSET {}",
+            filter.bind(i64::from(page.limit) + 1),
+            filter.bind(i64::from(page.offset))
+        ));
+        let rows = db.query(sql, filter.args).await.map_err(internal)?;
+        let limit = page.limit as usize;
+        let next_page_token = if rows.len() > limit {
+            page.next_token()
+        } else {
+            String::new()
+        };
+        let audit_logs = rows
+            .iter()
+            .take(limit)
+            .map(convert)
+            .collect::<Result<_, _>>()?;
+        Ok(SearchAuditLogsResponse {
+            audit_logs,
+            next_page_token,
+            ..Default::default()
+        })
+    }
+}

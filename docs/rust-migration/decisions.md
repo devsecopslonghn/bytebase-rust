@@ -813,3 +813,12 @@ active workspace in addition to matching the creator and project. The Go
 handler checks the latter two after lookup by ID. Keep this extra scope
 check explicit and test it separately. The list RPC remains excluded from
 MCP per the source annotation. MCP support remains open.
+
+### Audit time bounds
+
+Use database time for both pagination and rolling TEAM retention. Go
+derives retention from the application clock. Clock skew or time zone
+changes at the seven-day boundary could differ. A page token pins the
+upper time bound only. It does not promise a transaction snapshot across
+requests. Test continuations on the opposite implementation to check wire
+compatibility without requiring synchronized first-page timestamps.

@@ -75,6 +75,8 @@ pub(super) fn routes(service: AuthService) -> Router {
             "/v1/projects/{project}/queryHistories/{history}",
             any(history),
         )
+        .route("/v1/projects/{project}/auditLogs:search", any(audit_search))
+        .route("/v1/auditLogs:search", any(audit_search))
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2011,6 +2013,37 @@ async fn history(
                     name: format!("projects/{id}/queryHistories/{key}"),
                     ..Default::default()
                 },
+            )
+            .await,
+    )
+}
+
+async fn audit_search(
+    State(service): State<AuthService>,
+    project: Option<Path<String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::SearchAuditLogsRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: SearchAuditLogsRequest =
+        match gateway_json::typed_body("bytebase.v1.SearchAuditLogsRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    if let Some(Path(id)) = project {
+        req.parent = format!("projects/{id}")
+    }
+    gateway_response(
+        service
+            .search_audits(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
             )
             .await,
     )

@@ -1,4 +1,5 @@
 pub(crate) mod account_filter;
+pub(crate) mod audit_filter;
 pub(crate) mod directory_sync;
 pub(crate) mod email_references;
 mod filter;

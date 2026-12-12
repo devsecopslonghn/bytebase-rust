@@ -189,6 +189,12 @@ impl AuthService {
             .map(Response::new)
     }
     pub fn routes(self) -> axum::Router {
+        static REGISTER: std::sync::Once = std::sync::Once::new();
+        REGISTER.call_once(|| {
+            let mut registry = buffa::type_registry::TypeRegistry::new();
+            super::wire::bytebase::v1::__buffa::register_types(&mut registry);
+            buffa::type_registry::set_type_registry(registry);
+        });
         use super::wire::bytebase::v1::{
             ActuatorInfo, AuthenticationInfo, BatchDeleteProjectsRequest, BatchGetProjectsRequest,
             BatchGetProjectsResponse, CreateProjectRequest, DeleteProjectRequest,
@@ -311,6 +317,8 @@ impl AuthService {
         let get_history = self.clone();
         let list_histories = self.clone();
         let search_histories = self.clone();
+        use super::wire::bytebase::v1::{SearchAuditLogsRequest, SearchAuditLogsResponse};
+        let search_audits = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -709,6 +717,14 @@ impl AuthService {
                     async move { service.search_histories(ctx, req).await }
                 }),
             )
+            .route::<_, SearchAuditLogsRequest, SearchAuditLogsResponse>(
+                "bytebase.v1.AuditLogService",
+                "SearchAuditLogs",
+                handler_fn(move |ctx, req| {
+                    let service = search_audits.clone();
+                    async move { service.search_audits(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -1095,6 +1111,7 @@ impl AuthService {
             .route_service(super::histories::GET, service.clone())
             .route_service(super::histories::LIST, service.clone())
             .route_service(super::histories::SEARCH, service.clone())
+            .route_service(super::audits::SEARCH, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

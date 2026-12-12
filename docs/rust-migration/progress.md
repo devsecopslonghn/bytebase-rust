@@ -1180,3 +1180,10 @@ SheetService reached baf0064. Added creator-only GetQueryHistory and
 SearchQueryHistories plus IAM-gated ListQueryHistories. Shared exact
 resource path parsing with sheets. Continue with audit search, including
 retention and pagination while the search itself produces audit events.
+
+### Audit search
+
+QueryHistoryService reached 856e3b8. SearchAuditLogs has paired tests
+for free, TEAM and ENTERPRISE configurations. Continue with export
+formats, page tokens and audit redaction. The previous CI run for
+856e3b8 was still running during local checks.

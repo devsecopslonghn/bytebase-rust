@@ -1502,3 +1502,15 @@ verification, formatting, strict Clippy, 390 passing tests, five ignored
 tests and release builds. Sheet and project deletion regressions passed
 32 and 20 paired cases respectively. Full CEL diagnostics and browser
 interaction remain unverified.
+
+### Audit search
+
+The free release server and isolated licensed test server passed 61
+comparisons plus eight JSON and binary Connect-Web calls. Temporary keys
+exercise TEAM retention and ENTERPRISE history. The fixture checks
+self-auditing, typed policy deltas, provenance fields and both directions
+of Go/Rust token continuation. Each traversal produces one audit entry
+per page and terminates in both sort orders. See benchmarks/results/audit-search-cases.json
+and m2-audit-search logs for descriptor parity, formatting, strict Clippy,
+390 passing tests, five ignored tests and the release build. History and
+sheet regressions passed 49 and 32 paired cases.

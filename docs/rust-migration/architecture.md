@@ -419,3 +419,13 @@ with a workspace grant for projects/-. Every query joins the project to
 scope results to the active workspace. Search compiles a bounded CEL subset
 to parameterized predicates. List accepts only creator equality. Both use
 the shared page token and order by creation time then resource ID descending.
+
+### Audit log search
+
+SearchAuditLogs uses project IAM or workspace IAM, then resolves the plan.
+PostgreSQL supplies the first page timestamp. Tokens carry this upper bound
+across pages so the audit entries produced by a traversal cannot move the
+result set forward. The TEAM query also applies a seven-day cutoff.
+The search audit records the next token but omits the returned rows.
+Projection uses the pinned store descriptor and the generated API types.
+The generated registry expands typed AuditData in protobuf JSON.

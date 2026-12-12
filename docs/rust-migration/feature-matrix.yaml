@@ -139,7 +139,10 @@
       "id": "api-audit-log",
       "source_paths": [
         "proto/v1/v1/audit_log_service.proto",
-        "backend/api/v1/audit_log_service.go"
+        "backend/api/v1/audit_log_service.go",
+        "backend/store/audit_log.go",
+        "backend/enterprise/license.go",
+        "frontend/src/components/AuditLogTable.tsx"
       ],
       "source_symbols": [
         "AuditLogService",
@@ -147,18 +150,28 @@
         "ExportAuditLogs"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Require IAM and plan access, apply TEAM retention and scope project and workspace searches",
+        "Keep the first page database time in subsequent page tokens including ascending traversals",
+        "Preserve service data and identity metadata and exclude audit results from the self-audit",
+        "ExportAuditLogs pending"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/audits.rs",
+        "src/store/audit_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_audit_search.py",
+        "benchmarks/connect-web-client/audit-search.mjs",
+        "benchmarks/results/audit-search-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-auth",
