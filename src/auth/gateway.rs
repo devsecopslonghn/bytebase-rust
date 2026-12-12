@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/workspaces/{workspace}/settings/EMAIL:test",any(test_email_setting))
+        .route("/v1/settings",any(list_settings))
+        .route("/v1/settings/{setting}",any(get_setting))
         .route("/v1/subscription",any(subscription))
         .route("/v1/subscription/license",any(subscription))
         .route("/v1/subscription:vcsProviderUsersExport",any(subscription))
@@ -3433,4 +3436,57 @@ async fn subscription(State(service): State<AuthService>, request: Request) -> R
                 .await,
         )
     }
+}
+
+async fn list_settings(State(service): State<AuthService>, request: Request) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.list_settings(ctx, Default::default()).await)
+}
+async fn get_setting(
+    State(service): State<AuthService>,
+    Path(key): Path<String>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_setting(
+                ctx,
+                super::wire::bytebase::v1::GetSettingRequest {
+                    name: format!("settings/{key}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn test_email_setting(
+    State(service): State<AuthService>,
+    Path(workspace): Path<String>,
+    request: Request,
+) -> Response {
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: super::wire::bytebase::v1::TestEmailSettingRequest =
+        match gateway_json::typed_body("bytebase.v1.TestEmailSettingRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    req.parent = format!("workspaces/{workspace}");
+    gateway_response(service.test_email_setting(ctx, req).await)
 }

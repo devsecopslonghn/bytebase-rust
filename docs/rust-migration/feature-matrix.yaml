@@ -1141,7 +1141,8 @@
       "id": "api-setting",
       "source_paths": [
         "proto/v1/v1/setting_service.proto",
-        "backend/api/v1/setting_service.go"
+        "backend/api/v1/setting_service.go",
+        "frontend/src/stores/app/workspace.ts"
       ],
       "source_symbols": [
         "SettingService",
@@ -1151,18 +1152,25 @@
         "TestEmailSetting"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "ListSettings and GetSetting over ten public setting types, permission-specific reads, filtered credentials and non-persisting TestEmailSetting"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/settings.rs",
+        "src/auth/smtp.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_settings.py",
+        "benchmarks/connect-web-client/settings.mjs",
+        "benchmarks/results/settings-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-sheet",

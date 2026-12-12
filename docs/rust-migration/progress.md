@@ -1331,3 +1331,10 @@ After b71180c, GetSubscription, ExportVCSProviderUsers and UploadLicense
 passed 40 comparisons and 12 Connect-Web calls. SettingService reads are
 next. SaaS trials and purchases, remaining APIs, engines, jobs, MCP and
 React end-to-end validation remain open.
+
+### M2 Setting reads and SMTP testing
+
+After de7f00b, ListSettings, GetSetting and TestEmailSetting passed 37
+comparisons and 12 web calls. Next is UpdateSetting, starting with
+masked MCP, AI, email and SharePoint changes. Other APIs, database
+engines, workers, MCP sessions and browser validation remain open.

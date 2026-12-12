@@ -619,3 +619,10 @@ license writes require workspace management permission and update only
 the SYSTEM license field. The VCS export orders workspace rows by last
 activity within 90 days and escapes spreadsheet formula prefixes before
 CSV quoting. Audits omit both license input and CSV bytes.
+
+Setting reads normalize stored protobuf JSON before mapping ten public
+setting types. ListSettings skips SYSTEM and unrecognized rows. GetSetting
+uses dedicated permissions for environment and workspace profile. The
+projection strips API keys, chat credentials, SMTP passwords and directory
+sync hashes. TestEmailSetting shares the SMTP transport with login codes
+and can reuse a saved password without modifying the stored setting.

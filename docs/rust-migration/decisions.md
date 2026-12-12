@@ -990,3 +990,9 @@ test binaries. Verify the stored license inside the test only. Evidence
 records public subscription fields and sanitized audit data. Use Go's
 empty license behavior to return the workspace to FREE. Deliberately
 keep unrelated SYSTEM fields intact on write.
+
+Compare settings lists sorted by resource name because the Go store does
+not specify an order. Keep the console's semantic type salt behavior.
+MCP salt removal must be applied when MCP sessions are integrated. Use a
+loopback SMTP receiver and a synthetic password to exercise delivery and
+stored-password fallback without contacting external recipients.

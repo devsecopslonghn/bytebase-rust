@@ -402,6 +402,10 @@ impl AuthService {
             Subscription, UploadLicenseRequest,
         };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
+        use super::wire::bytebase::v1::{
+            GetSettingRequest, ListSettingsRequest, ListSettingsResponse, Setting,
+            TestEmailSettingRequest, TestEmailSettingResponse,
+        };
         use super::wire::bytebase::v1::{ListInstanceRolesRequest, ListInstanceRolesResponse};
         let org_create_policy = self.clone();
         let org_update_policy = self.clone();
@@ -434,6 +438,9 @@ impl AuthService {
         let upload_license = self.clone();
         let get_subscription = self.clone();
         let export_vcs_users = self.clone();
+        let get_setting = self.clone();
+        let test_email_setting = self.clone();
+        let list_settings = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1244,6 +1251,30 @@ impl AuthService {
                     async move { service.export_vcs_users(ctx, req).await }
                 }),
             )
+            .route::<_, GetSettingRequest, Setting>(
+                "bytebase.v1.SettingService",
+                "GetSetting",
+                handler_fn(move |ctx, req| {
+                    let service = get_setting.clone();
+                    async move { service.get_setting(ctx, req).await }
+                }),
+            )
+            .route::<_, TestEmailSettingRequest, TestEmailSettingResponse>(
+                "bytebase.v1.SettingService",
+                "TestEmailSetting",
+                handler_fn(move |ctx, req| {
+                    let service = test_email_setting.clone();
+                    async move { service.test_email_setting(ctx, req).await }
+                }),
+            )
+            .route::<_, ListSettingsRequest, ListSettingsResponse>(
+                "bytebase.v1.SettingService",
+                "ListSettings",
+                handler_fn(move |ctx, req| {
+                    let service = list_settings.clone();
+                    async move { service.list_settings(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1705,6 +1736,9 @@ impl AuthService {
             .route_service(super::subscription::UPLOAD, service.clone())
             .route_service(super::subscription::GET, service.clone())
             .route_service(super::subscription::EXPORT, service.clone())
+            .route_service(super::settings::GET, service.clone())
+            .route_service(super::settings::LIST, service.clone())
+            .route_service(super::settings::TEST_EMAIL, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

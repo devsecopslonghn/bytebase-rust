@@ -23,8 +23,7 @@ func message(m proto.Message) *d.DescriptorProto {
     return protodesc.ToDescriptorProto(m.ProtoReflect().Descriptor())
 }
 func main() {
-    profile := &d.DescriptorProto{Name:proto.String("WorkspaceProfileSetting"),
-        NestedType:[]*d.DescriptorProto{message(&v1.WorkspaceProfileSetting_PasswordRestriction{})}}
+    profile := message(&v1.WorkspaceProfileSetting{})
     duration := protodesc.ToFileDescriptorProto(durationpb.File_google_protobuf_duration_proto)
     timestamp := protodesc.ToFileDescriptorProto(timestamppb.File_google_protobuf_timestamp_proto)
     mask := protodesc.ToFileDescriptorProto((&v1.UpdateProjectRequest{}).ProtoReflect().Descriptor().Fields().ByName("update_mask").Message().ParentFile())
@@ -133,6 +132,25 @@ func main() {
             message(&v1.ExportVCSProviderUsersRequest{}),
             message(&v1.Subscription{}),
             message(&v1.ExportVCSProviderUsersResponse{}),
+            message(&v1.ListSettingsRequest{}),
+            message(&v1.ListSettingsResponse{}),
+            message(&v1.GetSettingRequest{}),
+            message(&v1.TestEmailSettingRequest{}),message(&v1.TestEmailSettingResponse{}),
+            message(&v1.SettingValue{}),
+            message(&v1.ExportSetting{}),
+            message(&v1.SharePointSetting{}),
+            message(&v1.AppIMSetting{}),
+            message(&v1.SQLEditorThemeSetting{}),
+            message(&v1.Announcement{}),
+            message(&v1.WorkspaceApprovalSetting{}),
+            message(&v1.DataClassificationSetting{}),
+            message(&v1.SemanticTypeSetting{}),
+            message(&v1.AISetting{}),
+            message(&v1.EnvironmentSetting{}),
+            message(&v1.EmailSetting{}),
+            message(&v1.ApprovalFlow{}),
+            message(&v1.ApprovalTemplate{}),
+            message(&v1.Setting{}),
             message(&v1.GetPolicyRequest{}),
             message(&v1.ListPoliciesRequest{}),
             message(&v1.ListPoliciesResponse{}),
@@ -160,7 +178,7 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseChangeMode(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
     }
     set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.

@@ -1,0 +1,971 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 37,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "anonymous get",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "list",
+      "status": 200,
+      "body": {
+        "settings": [
+          {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "model": "test"
+              }
+            }
+          },
+          {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/DATA_CLASSIFICATION",
+            "value": {
+              "dataClassification": {
+                "configs": [
+                  {
+                    "id": "demo",
+                    "title": "example"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "type": "SMTP",
+                "smtp": {
+                  "host": "test.invalid",
+                  "port": 25,
+                  "username": "mailer"
+                }
+              }
+            }
+          },
+          {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          },
+          {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "example",
+                    "title": "test",
+                    "algorithm": {
+                      "md5Mask": {
+                        "salt": "local-salt"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {
+                        "roles": [
+                          "roles/projectOwner"
+                        ]
+                      }
+                    },
+                    "source": "CHANGE_DATABASE"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.com",
+                "requireMfa": true,
+                "refreshTokenDuration": "100s",
+                "passwordRestriction": {
+                  "minLength": 10
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "list rest",
+      "status": 200,
+      "body": {
+        "settings": [
+          {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "model": "test"
+              }
+            }
+          },
+          {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/DATA_CLASSIFICATION",
+            "value": {
+              "dataClassification": {
+                "configs": [
+                  {
+                    "id": "demo",
+                    "title": "example"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "type": "SMTP",
+                "smtp": {
+                  "host": "test.invalid",
+                  "port": 25,
+                  "username": "mailer"
+                }
+              }
+            }
+          },
+          {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          },
+          {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "example",
+                    "title": "test",
+                    "algorithm": {
+                      "md5Mask": {
+                        "salt": "local-salt"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {
+                        "roles": [
+                          "roles/projectOwner"
+                        ]
+                      }
+                    },
+                    "source": "CHANGE_DATABASE"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.com",
+                "requireMfa": true,
+                "refreshTokenDuration": "100s",
+                "passwordRestriction": {
+                  "minLength": 10
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "member list",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SettingService/ListSettings\", user does not have permission \"bb.settings.list\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CigvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvTGlzdFNldHRpbmdzEhBiYi5zZXR0aW5ncy5saXN0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/ListSettings",
+              "requiredPermissions": [
+                "bb.settings.list"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "unknown",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid setting name: invalid setting name: UNKNOWN"
+      }
+    },
+    {
+      "name": "system",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid setting name: invalid setting name: SYSTEM"
+      }
+    },
+    {
+      "name": "missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "setting EXPORT not found"
+      }
+    },
+    {
+      "name": "AI",
+      "status": 200,
+      "body": {
+        "name": "settings/AI",
+        "value": {
+          "ai": {
+            "enabled": true,
+            "provider": "OPEN_AI",
+            "model": "test"
+          }
+        }
+      }
+    },
+    {
+      "name": "member AI",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "EXPORT",
+      "status": 200,
+      "body": {
+        "name": "settings/EXPORT",
+        "value": {
+          "export": {
+            "sharepoint": {
+              "tenantId": "tenant",
+              "clientId": "client",
+              "clientSecretSet": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "member EXPORT",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "EMAIL",
+      "status": 200,
+      "body": {
+        "name": "settings/EMAIL",
+        "value": {
+          "email": {
+            "type": "SMTP",
+            "smtp": {
+              "host": "test.invalid",
+              "port": 25,
+              "username": "mailer"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "member EMAIL",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "MCP",
+      "status": 200,
+      "body": {
+        "name": "settings/MCP",
+        "value": {
+          "mcp": {
+            "capability": "READ_ONLY"
+          }
+        }
+      }
+    },
+    {
+      "name": "member MCP",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "WORKSPACE_PROFILE",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.com",
+            "requireMfa": true,
+            "refreshTokenDuration": "100s",
+            "passwordRestriction": {
+              "minLength": 10
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      }
+    },
+    {
+      "name": "member WORKSPACE_PROFILE",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_PROFILE",
+        "value": {
+          "workspaceProfile": {
+            "externalUrl": "https://example.com",
+            "requireMfa": true,
+            "refreshTokenDuration": "100s",
+            "passwordRestriction": {
+              "minLength": 10
+            },
+            "directorySyncTokenConfigured": true
+          }
+        }
+      }
+    },
+    {
+      "name": "ENVIRONMENT",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/prod",
+                "id": "prod"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "member ENVIRONMENT",
+      "status": 200,
+      "body": {
+        "name": "settings/ENVIRONMENT",
+        "value": {
+          "environment": {
+            "environments": [
+              {
+                "name": "environments/prod",
+                "id": "prod"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "WORKSPACE_APPROVAL",
+      "status": 200,
+      "body": {
+        "name": "settings/WORKSPACE_APPROVAL",
+        "value": {
+          "workspaceApproval": {
+            "rules": [
+              {
+                "template": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "source": "CHANGE_DATABASE"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "member WORKSPACE_APPROVAL",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "SEMANTIC_TYPES",
+      "status": 200,
+      "body": {
+        "name": "settings/SEMANTIC_TYPES",
+        "value": {
+          "semanticType": {
+            "types": [
+              {
+                "id": "example",
+                "title": "test",
+                "algorithm": {
+                  "md5Mask": {
+                    "salt": "local-salt"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "member SEMANTIC_TYPES",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "DATA_CLASSIFICATION",
+      "status": 200,
+      "body": {
+        "name": "settings/DATA_CLASSIFICATION",
+        "value": {
+          "dataClassification": {
+            "configs": [
+              {
+                "id": "demo",
+                "title": "example"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "member DATA_CLASSIFICATION",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "APP_IM",
+      "status": 200,
+      "body": {
+        "name": "settings/APP_IM",
+        "value": {
+          "appIm": {
+            "settings": [
+              {
+                "type": "SLACK",
+                "slack": {}
+              },
+              {
+                "type": "LARK",
+                "lark": {}
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "member APP_IM",
+      "status": 403,
+      "body": {
+        "code": 7,
+        "message": "user does not have permission \"bb.settings.get\"",
+        "details": [
+          {
+            "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+            "method": "/bytebase.v1.SettingService/GetSetting",
+            "requiredPermissions": [
+              "bb.settings.get"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "name": "all",
+      "status": 200,
+      "body": {
+        "settings": [
+          {
+            "name": "settings/AI",
+            "value": {
+              "ai": {
+                "enabled": true,
+                "provider": "OPEN_AI",
+                "model": "test"
+              }
+            }
+          },
+          {
+            "name": "settings/APP_IM",
+            "value": {
+              "appIm": {
+                "settings": [
+                  {
+                    "type": "SLACK",
+                    "slack": {}
+                  },
+                  {
+                    "type": "LARK",
+                    "lark": {}
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/DATA_CLASSIFICATION",
+            "value": {
+              "dataClassification": {
+                "configs": [
+                  {
+                    "id": "demo",
+                    "title": "example"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/EMAIL",
+            "value": {
+              "email": {
+                "type": "SMTP",
+                "smtp": {
+                  "host": "test.invalid",
+                  "port": 25,
+                  "username": "mailer"
+                }
+              }
+            }
+          },
+          {
+            "name": "settings/ENVIRONMENT",
+            "value": {
+              "environment": {
+                "environments": [
+                  {
+                    "name": "environments/prod",
+                    "id": "prod"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/EXPORT",
+            "value": {
+              "export": {
+                "sharepoint": {
+                  "tenantId": "tenant",
+                  "clientId": "client",
+                  "clientSecretSet": true
+                }
+              }
+            }
+          },
+          {
+            "name": "settings/MCP",
+            "value": {
+              "mcp": {
+                "capability": "READ_ONLY"
+              }
+            }
+          },
+          {
+            "name": "settings/SEMANTIC_TYPES",
+            "value": {
+              "semanticType": {
+                "types": [
+                  {
+                    "id": "example",
+                    "title": "test",
+                    "algorithm": {
+                      "md5Mask": {
+                        "salt": "local-salt"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_APPROVAL",
+            "value": {
+              "workspaceApproval": {
+                "rules": [
+                  {
+                    "template": {
+                      "flow": {
+                        "roles": [
+                          "roles/projectOwner"
+                        ]
+                      }
+                    },
+                    "source": "CHANGE_DATABASE"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "name": "settings/WORKSPACE_PROFILE",
+            "value": {
+              "workspaceProfile": {
+                "externalUrl": "https://example.com",
+                "requireMfa": true,
+                "refreshTokenDuration": "100s",
+                "passwordRestriction": {
+                  "minLength": 10
+                },
+                "directorySyncTokenConfigured": true
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "anonymous email",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "messages": 0
+    },
+    {
+      "name": "denied email",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.SettingService/TestEmailSetting\", user does not have permission \"bb.settings.set\", extra []",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiwvYnl0ZWJhc2UudjEuU2V0dGluZ1NlcnZpY2UvVGVzdEVtYWlsU2V0dGluZxIPYmIuc2V0dGluZ3Muc2V0",
+            "debug": {
+              "method": "/bytebase.v1.SettingService/TestEmailSetting",
+              "requiredPermissions": [
+                "bb.settings.set"
+              ]
+            }
+          }
+        ]
+      },
+      "messages": 0
+    },
+    {
+      "name": "missing email",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "email_setting is required"
+      },
+      "messages": 0
+    },
+    {
+      "name": "no email type",
+      "status": 200,
+      "body": {
+        "error": "unsupported email type: TYPE_UNSPECIFIED"
+      },
+      "messages": 0
+    },
+    {
+      "name": "no SMTP",
+      "status": 200,
+      "body": {
+        "error": "smtp config is nil"
+      },
+      "messages": 0
+    },
+    {
+      "name": "local SMTP",
+      "status": 200,
+      "body": {
+        "success": true
+      },
+      "messages": 1
+    },
+    {
+      "name": "local SMTP REST",
+      "status": 200,
+      "body": {
+        "success": true
+      },
+      "messages": 1
+    },
+    {
+      "name": "stored SMTP password",
+      "status": 200,
+      "body": {
+        "success": true
+      },
+      "messages": 1
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "TestEmailSetting"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetSetting"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListSettings"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "TestEmailSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListSettings"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "TestEmailSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetSetting"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListSettings"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "TestEmailSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetSetting"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListSettings"
+    }
+  ]
+}

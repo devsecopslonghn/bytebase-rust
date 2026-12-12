@@ -1786,3 +1786,19 @@ remain open. The m2-subscription logs cover descriptors, formatting,
 strict Clippy, 391 tests passed with five ignored and the optimized build.
 Release regressions passed access_grants (67) and workspace_rotate (20)
 with 24 additional Connect-Web calls.
+
+### M2 Setting reads and SMTP testing
+
+verify_settings.py compares all ten public setting types, missing and
+unknown names, workspace member permissions, rejection of SYSTEM and
+redaction of synthetic secrets. It checks stored settings before and
+after requests and verifies the recipient, subject and body at a local
+SMTP receiver, including CRAM-MD5 with a saved synthetic password.
+Unverified areas include MCP sessions, malformed metadata diagnostics,
+live mail providers and complete browser workflows.
+
+All 37 release cases and 12 Connect-Web calls passed. The m2-settings
+logs cover descriptor reproduction, formatting, strict Clippy, 391 tests
+passed with five ignored and the optimized build. Release regressions
+passed org_read (52), mail (66) and workspace_rotate (20), with 12
+additional Connect-Web calls.

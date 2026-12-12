@@ -48,6 +48,7 @@ mod send_code;
 pub mod service;
 mod service_accounts;
 pub mod session_policy;
+mod settings;
 mod sheets;
 mod signup;
 mod smtp;
