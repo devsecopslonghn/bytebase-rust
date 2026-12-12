@@ -1,0 +1,327 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "anonymous restore",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "machine",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "empty name",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "bad name",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "missing",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "machine",
+      "rest": false,
+      "status": 403
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "empty name",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "bad name",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "missing",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "last admin",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "already deleted",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "already active",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "rollback delete",
+      "rest": false,
+      "status": 500
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "rollback restore",
+      "rest": false,
+      "status": 500
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "delete",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "repeat",
+      "rest": false,
+      "status": 404
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "REST delete",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "REST restore",
+      "rest": true,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore blocked at seat limit",
+      "rest": false,
+      "status": 429
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore nonmember at seat limit",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "delete nonmember",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore workspace admin",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "delete workspace admin",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "second admin through group",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore via other member",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "all users admin",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": false,
+      "method": "DeleteUser",
+      "label": "all users last",
+      "rest": false,
+      "status": 400
+    },
+    {
+      "saas": false,
+      "method": "UndeleteUser",
+      "label": "restore all users",
+      "rest": false,
+      "status": 200
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "anonymous",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "anonymous restore",
+      "rest": false,
+      "status": 401
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "machine",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "empty name",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "bad name",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "missing",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "machine",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "empty name",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "bad name",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "missing",
+      "rest": false,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "DeleteUser",
+      "label": "REST SaaS",
+      "rest": true,
+      "status": 501
+    },
+    {
+      "saas": true,
+      "method": "UndeleteUser",
+      "label": "REST SaaS restore",
+      "rest": true,
+      "status": 501
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

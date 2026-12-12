@@ -1304,3 +1304,17 @@ benchmarks/results/m2-user-list-*.log. The three earlier reads passed
 72 comparisons and 24 Connect-Web calls again.
 The project regression passed 48 list, 38 access, 21 search and 26 get
 cases plus 16 Connect-Web calls with the two previously reviewed role differences.
+
+### User deletion and restoration
+
+Release comparisons against 746a8d401e9ecce10deec8e0069efe67660cef11
+passed 42 cases and eight Connect-Web calls. They compare persisted
+deletion flags, responses and normalized audit payloads across SaaS
+and self-hosted modes. Forced database errors left both transitions
+unapplied. Direct, group and allUsers admins, the last admin, membership
+at the seat limit, denied callers and empty names were exercised.
+See benchmarks/results/user-lifecycle-cases.json and the
+benchmarks/results/m2-user-lifecycle-*.log files. Formatting, Clippy,
+descriptor regeneration, 389 tests with five ignored and release builds
+passed. During development the user read, user list, LeaveWorkspace and
+workspace IAM suites also passed 72, 94, 34 and 64 cases respectively.

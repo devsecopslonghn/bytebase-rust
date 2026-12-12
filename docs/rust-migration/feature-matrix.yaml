@@ -1068,7 +1068,8 @@
       "contracts": [
         "GetCurrentUser returns the authenticated caller and hides invalid credential details. GetUser and BatchGetUsers require bb.users.get and validate end user addresses.",
         "SaaS direct reads use explicit users or allUsers in workspace IAM. Batch preserves order and duplicates and fails at the first missing user.",
-        "ListUsers checks bb.users.list, scopes SaaS reads to workspace IAM and requires bb.projects.get for project filters. Order by created_at and id before offset pagination. Account mutations and MFA management remain open."
+        "ListUsers checks bb.users.list, scopes SaaS reads to workspace IAM and requires bb.projects.get for project filters. Order by created_at and id before offset pagination.",
+        "DeleteUser and UndeleteUser require self-hosted mode and separate permissions. Check remaining admins on delete and seat capacity on restoration of IAM members. Creation, profile and credential changes remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1079,6 +1080,7 @@
         "src/store/account_filter.rs",
         "src/store/filter.rs",
         "src/auth/users.rs",
+        "src/auth/users/lifecycle.rs",
         "src/auth/login_session.rs",
         "src/auth/principal.rs",
         "src/auth/gateway.rs",
@@ -1090,7 +1092,10 @@
         "benchmarks/results/user-read-cases.json",
         "benchmarks/verify_user_list.py",
         "benchmarks/connect-web-client/user-list.mjs",
-        "benchmarks/results/user-list-cases.json"
+        "benchmarks/results/user-list-cases.json",
+        "benchmarks/verify_user_lifecycle.py",
+        "benchmarks/connect-web-client/user-lifecycle.mjs",
+        "benchmarks/results/user-lifecycle-cases.json"
       ],
       "status": "implementing"
     },

@@ -1062,3 +1062,11 @@ to four of sixteen UserService RPCs. All 94 paired cases and 24 Connect-Web
 calls passed. Continue self-hosted delete and restore, SaaS restrictions,
 admin and seat guards, audit redaction and the remaining account methods.
 End-to-end browser validation, engines, metadata migration and jobs remain open.
+
+### User deletion and restoration
+
+ListUsers reached 245666e. DeleteUser and UndeleteUser bring UserService
+to six of sixteen methods. The paired suite passed 42 cases and eight
+Connect-Web calls. Continue CreateUser, updates, email references and
+self-service credentials. Concurrent changes to different principals
+are outside the tested preflight guards.

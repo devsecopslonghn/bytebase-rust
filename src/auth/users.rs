@@ -1,3 +1,4 @@
+pub(super) mod lifecycle;
 use super::{
     headers,
     login_policy::validate_end_user_email,

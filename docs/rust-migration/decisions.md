@@ -671,3 +671,12 @@ Share the bounded parser, literal types and LIKE escaping. Only fixed
 column names and generated parameter positions enter the SQL. Preserve
 the pinned Go store's project scope even inside an OR expression.
 Order by creation time and principal ID to break ties after bulk imports.
+
+### User deletion and restoration
+
+Mirror the two different membership checks in the pinned user service.
+The remaining-admin check accepts an active end user under a direct,
+group or allUsers admin grant and ignores expiry. Restore evaluates
+binding conditions before counting seats. Keep workspace IAM and group
+rows intact during soft deletion. The release fixtures compare both status
+transitions and normalized audit records.

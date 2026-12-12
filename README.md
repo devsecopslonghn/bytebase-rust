@@ -11,7 +11,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - ActuatorService.GetActuatorInfo for authenticated workspace bootstrap.
 - WorkspaceService GetWorkspace, ListWorkspaces, UpdateWorkspace, GetIamPolicy, SetIamPolicy, LeaveWorkspace, DeleteWorkspace and RotateDirectorySyncToken.
 - RoleService ListRoles, GetRole, CreateRole, UpdateRole and DeleteRole.
-- UserService GetCurrentUser, GetUser, BatchGetUsers and ListUsers.
+- UserService GetCurrentUser, GetUser, BatchGetUsers, ListUsers, DeleteUser and UndeleteUser.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
   CreateProject, UpdateProject, DeleteProject, BatchDeleteProjects,
   UndeleteProject, GetIamPolicy, SetIamPolicy, AddWebhook, UpdateWebhook,

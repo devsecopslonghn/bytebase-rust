@@ -220,9 +220,13 @@ impl ProjectAudit {
                 payload["response"] = json!(serde_json::to_string(project).unwrap_or_default())
             }
             Err(e) => {
-                // The Go deletion handler marks cross-workspace attempts as permission denials.
-                if self.method == super::workspace::DELETE
-                    && e.code == connectrpc::ErrorCode::PermissionDenied
+                // Custom permission denials are warnings in the pinned audit interceptor.
+                if matches!(
+                    self.method,
+                    super::workspace::DELETE
+                        | super::users::lifecycle::DELETE
+                        | super::users::lifecycle::RESTORE
+                ) && e.code == connectrpc::ErrorCode::PermissionDenied
                 {
                     payload["severity"] = json!("WARNING");
                 }

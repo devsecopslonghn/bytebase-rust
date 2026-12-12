@@ -126,22 +126,50 @@ impl PrincipalResolver {
             {
                 continue;
             }
-            for name in binding["members"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(Value::as_str)
+            if self
+                .binding_matches(ws, &member, skip_all_users, binding)
+                .await
             {
-                if name == member
-                    || (!skip_all_users && name == "allUsers")
-                    || (name.starts_with("groups/")
-                        && self
-                            .group_members(ws, name)
-                            .await
-                            .is_ok_and(|members| members.contains(&member)))
-                {
-                    return true;
-                }
+                return true;
+            }
+        }
+        false
+    }
+    pub(super) async fn has_active_binding(&self, ws: &str, member: &str, policy: &Value) -> bool {
+        for binding in policy["bindings"].as_array().into_iter().flatten() {
+            let condition = binding["condition"]["expression"]
+                .as_str()
+                .unwrap_or_default();
+            if iam_condition::evaluate(condition, SystemTime::now()).unwrap_or(false)
+                && self.binding_matches(ws, member, false, binding).await
+            {
+                return true;
+            }
+        }
+        false
+    }
+    async fn binding_matches(
+        &self,
+        ws: &str,
+        member: &str,
+        skip_all_users: bool,
+        binding: &Value,
+    ) -> bool {
+        for name in binding["members"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+        {
+            if name == member
+                || (!skip_all_users && name == "allUsers")
+                || (name.starts_with("groups/")
+                    && self
+                        .group_members(ws, name)
+                        .await
+                        .is_ok_and(|members| members.iter().any(|m| m == member)))
+            {
+                return true;
             }
         }
         false

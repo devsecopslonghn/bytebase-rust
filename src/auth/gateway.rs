@@ -967,14 +967,42 @@ async fn role(
 async fn get_user(
     State(service): State<AuthService>,
     Path(email): Path<String>,
-    method: Method,
-    uri: Uri,
-    headers: HeaderMap,
+    request: Request,
 ) -> Response {
-    if method != Method::GET {
-        return method_error(method, uri);
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::DELETE {
+        return gateway_response(
+            service
+                .delete_user(
+                    ctx,
+                    super::wire::bytebase::v1::DeleteUserRequest {
+                        name: format!("users/{email}"),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
     }
-    let ctx = RequestContext::new(headers);
+    if parts.method == Method::POST
+        && let Some(address) = email.strip_suffix(":undelete")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::UndeleteUserRequest>(
+            "bytebase.v1.UndeleteUserRequest",
+            &bytes,
+        ) {
+            Ok(req) => req,
+            Err(error) => return gateway_error(error),
+        };
+        req.name = format!("users/{address}");
+        return gateway_response(service.undelete_user(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
     if email == "me" {
         return gateway_response(service.current_user(ctx, Empty::default()).await);
     }

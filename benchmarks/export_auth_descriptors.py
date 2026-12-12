@@ -47,6 +47,7 @@ func main() {
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
+            message(&v1.DeleteUserRequest{}), message(&v1.UndeleteUserRequest{}),
             message(&v1.ListUsersRequest{}), message(&v1.ListUsersResponse{}),
             message(&v1.GetUserRequest{}), message(&v1.BatchGetUsersRequest{}), message(&v1.BatchGetUsersResponse{}),
             message(&v1.ListRolesRequest{}), message(&v1.ListRolesResponse{}), message(&v1.GetRoleRequest{}), message(&v1.Role{}), message(&v1.CreateRoleRequest{}), message(&v1.UpdateRoleRequest{}), message(&v1.DeleteRoleRequest{}),

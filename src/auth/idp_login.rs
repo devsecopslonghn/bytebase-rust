@@ -53,7 +53,7 @@ fn domain(raw: &str) -> Option<&str> {
 }
 
 impl AuthService {
-    async fn guard_seats(&self, workspace: &str) -> Result<(), ConnectError> {
+    pub(super) async fn guard_seats(&self, workspace: &str) -> Result<(), ConnectError> {
         let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
             .effective(workspace, now_seconds())
             .await;

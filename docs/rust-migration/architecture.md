@@ -290,3 +290,12 @@ project grants. The SQL membership predicate uses direct users and allUsers
 from the selected project's policy and workspace policy, excluding workspace
 roles in both. A single EXISTS check avoids duplicates before pagination.
 List and batch reads share the public user projection and group lookup.
+
+DeleteUser and UndeleteUser authenticate before their custom handlers.
+Both return unimplemented in SaaS mode. Self-hosted calls check the
+specific workspace permission, then the target account and applicable
+admin or seat guard. The principal update and returned metadata decode
+share a transaction. Policy checks precede that transaction as in Go.
+Concurrent account changes can therefore observe the same preflight state.
+Audits retain public identity and MFA status and omit phone, groups,
+profile and secrets.
