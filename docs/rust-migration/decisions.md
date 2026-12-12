@@ -180,3 +180,25 @@ Deterministic tests observe both a row lock and cancellation completion; they do
 claim rollback of every already-sent autocommit when a response deadline is crossed.
 Four exact reviewed metadata parser diagnostics remain visible in the full-app gate;
 no state/permission mismatch is normalized to pass.
+
+## Password credential verification and source lockout
+
+Observed getAndVerifyUser is a credential stage before deactivation/workspace/MFA/
+finalization. Implement it with actual account resolution and atomic PostgreSQL
+attempts rather than expose a permissive password-only Login. Source unknown accounts
+consume the same five slots as wrong passwords; invalid email syntax consumes none.
+Success clears only the matching PASSWORD bucket and retries once on a real error.
+
+Evaluated bcrypt 0.19.3 against actual pinned Go crypto: its strict high-level verifier
+rejected source historical markers and hash-tail bytes. Retain source hash framing,
+use the Rust raw bcrypt core for computation and subtle 2.6.1 for fixed-length digest
+comparison. Generation uses source cost 10/72-byte cap and interoperable random salt.
+Official APIs reviewed: https://docs.rs/bcrypt/0.19.3/bcrypt/ and
+https://docs.rs/subtle/2.6.1/subtle/trait.ConstantTimeEq.html. Source Go BSD notice is
+already retained. Full arbitrary malformed salts/framing are explicitly pending.
+
+Password CPU work holds one of four blocking slots. This is an implementation choice,
+not equal latency/memory evidence; no arbitrary valid-cost cap is introduced. Credential
+request cancellation/context, caches and full Login restriction/MFA/provision/response/
+audit integration remain required. The completed credential probe is development-only;
+no Go runtime helper or user-identity success stub was added to the application.

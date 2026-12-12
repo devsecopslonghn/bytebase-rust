@@ -160,7 +160,8 @@
       ],
       "contracts": [
         "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
-        "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete"
+        "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
+        "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2600,6 +2601,84 @@
         "benchmarks/results/refresh-web-cases.json",
         "benchmarks/fixtures/refresh-diagnostic-differences.json",
         "docs/rust-migration/refresh-slice.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-login-attempt-store",
+      "source_paths": [
+        "backend/store/login_attempt.go",
+        "backend/store/login_attempt_test.go",
+        "proto/store/store/auth.proto",
+        "backend/migrator/migration/LATEST.sql"
+      ],
+      "source_symbols": [
+        "ClaimAttempt",
+        "ClearLoginAttempt",
+        "DeleteStaleLoginAttempts",
+        "LoginAttemptKind"
+      ],
+      "contracts": [
+        "Real composite identity/kind upsert claim, credential quiet-window vs outbound send fixed-window, refusal without timestamp mutation",
+        "2048-byte guard before DB read, strict DB-now expiry/retention and selective/no-op clear",
+        "Twenty contending claims grant exactly five; frozen source SQL boundary and real metadata/trigger failures; source API parameter/cancellation/cache cleanup scheduling outside this dependency remain incomplete"
+      ],
+      "dependencies": [
+        "existing PostgreSQL login_attempt table",
+        "RequestDb bounded metadata pool/owned cancellation worker"
+      ],
+      "rust_paths": [
+        "src/store/login_attempts.rs",
+        "examples/credential_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/credential-summary.json",
+        "benchmarks/results/credential-cases.json",
+        "docs/rust-migration/password-credentials.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-password-credential-stage",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/auth_service_lockout.go",
+        "backend/store/account.go",
+        "backend/store/principal.go",
+        "backend/common/util.go"
+      ],
+      "source_symbols": [
+        "getAndVerifyUser",
+        "claimLoginAttempt",
+        "clearLoginAttempt",
+        "GetAccountByEmail",
+        "ResolvePrincipalAsUser",
+        "NormalizeEmail",
+        "IsValidEmail"
+      ],
+      "contracts": [
+        "Source normalized/validated identity, claim before real account/password check, common unknown/wrong-password error, reset retry after verified credential",
+        "Actual end-user/machine resolution without granting workspace/API admission; later Login still owns deactivation/web restrictions/MFA/provision/session/audit",
+        "Bcrypt cross-language framing/NUL/UTF8/length/version mutation and generation compatibility; no new Login endpoint or success callback",
+        "Cold metadata path; exact parser edges, request context/deadline, full historical salt/Unicode corpus and full Login remain incomplete"
+      ],
+      "dependencies": [
+        "auth-login-attempt-store",
+        "auth-principal-membership",
+        "bcrypt 0.19.3 raw cryptographic core",
+        "subtle 2.6.1 constant-time comparison"
+      ],
+      "rust_paths": [
+        "src/auth/password_credentials.rs",
+        "src/auth/principal.rs",
+        "tests/password_credentials.rs",
+        "examples/credential_probe.rs"
+      ],
+      "checks": [
+        "benchmarks/results/credential-summary.json",
+        "benchmarks/results/credential-cases.json",
+        "benchmarks/results/m2-credentials-tests.log",
+        "docs/rust-migration/password-credentials.md"
       ],
       "status": "implemented"
     }

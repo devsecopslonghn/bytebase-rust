@@ -347,3 +347,42 @@ artifacts. Services/temporary metadata are removed by harness finalizers.
 No memory/latency improvement, warm-cache/full TLS/config, browser flow, Login/signup
 or full-auth completion claim. Broader timeout/body/protocol/cancel race windows and
 four diagnostic gaps remain open; goal remains ACTIVE.
+
+## M2 password credential stage and atomic login-attempt dependency
+
+Previous 8ee992e remote CI run 48934267426 completed successfully. Source pinned/clean.
+
+```sh
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_credentials.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/credential_probe
+```
+
+123 records pass (credential-summary.json, credential-cases.json), using original
+getAndVerifyUser/lockout helper bodies and actual Go Store on separate full-schema
+PostgreSQL DBs. One frozen-time boundary adapter runs unchanged login_attempt.go
+bodies within an explicit transaction; normal operations use actual Store. No account,
+password or policy success is injected. All values/user shapes/counters match exactly;
+raw SQL errors are retained and compare classification. Separate DB last-attempt
+clocks are excluded only across DBs; unchanged/fixed/rolling invariants are asserted
+within each backend, so refusal/expiry behavior is not normalized away.
+
+Bcrypt empty/NUL/UTF8/binary/71/72-byte fixtures, wrong/100-byte passwords, framing/cost/
+salt/hash-tail mutations and two-way cost-10 generation are covered. The source accepts
+historical framing the crate verifier rejected; the Rust crypto-core adapter closes
+those observed differences. Go source notices retained. Email/identity byte caps and
+normalization, five-slot lockout including unknown accounts, per-kind collisions,
+strict DB boundary, quiet vs fixed windows, stale-only purge and twenty contenders
+(exactly five grants) pass. Locked-row variant confirms pg_stat_activity blocking
+before release. Trigger/sequence fixtures prove one-failure clear retry and persistent
+best-effort failure; missing table proves structural guard precedes DB access and
+real claim errors propagate. Full details/limits: password-credentials.md.
+
+Formatting, strict clippy, eleven app tests, 331 fork tests, 27 executable doctests and
+release bins/examples pass; two unchanged illustrative upstream doctests remain ignored.
+Logs: m2-credentials-{fmt,clippy,tests,release}.log. Principal regression still covers
+40 membership plus 24 metadata JSON cases; full-app Refresh regression preserves
+105 records + 12 Connect-web calls and its four already reviewed diagnostic differences.
+No new public Login API, full authentication, timing/performance or warm-cache claim.

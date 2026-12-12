@@ -42,6 +42,7 @@ python3 benchmarks/verify_cel_limits.py --source ../bytebase-source --go /path/t
 python3 benchmarks/verify_workspaces.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/workspace_probe
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
+python3 benchmarks/verify_credentials.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/credential_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/export_license_config.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_policy_probe
@@ -72,6 +73,10 @@ workspace discovery passes 47 real-Store comparisons. See [scope and remaining g
 Refresh uses this workspace read. Fork provenance, licenses and reviewable source
 patch are in crates/bytebase-cel. See [Refresh scope and known diagnostic gaps](docs/rust-migration/refresh-slice.md)
 for full-app session rotation and cancellation evidence.
+The password credential stage and atomic login-attempt store are implemented and
+compared with actual Go Store/auth functions. This dependency does not expose Login;
+workspace provisioning, restrictions, MFA, response/profile and audit integration
+remain required. See [credential scope](docs/rust-migration/password-credentials.md).
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

@@ -460,3 +460,65 @@ semantics, extend paid-policy/API/deadline windows, then integrate Login/signup 
 real password/attempt lockout/MFA/bootstrap dependencies and project listing through
 the retained frontend. All engine/job/integration/metadata lifecycle/packaging and
 performance milestones remain in scope; no permission/user-input blocker exists.
+
+## M2 password credential/lockout acceptance (before implementation)
+
+Previous goal turn is progress: actual Refresh, resource and cancellation evidence
+were committed as 8ee992e. Resumption found clean destination/source and live CI
+48934267426; no previous work restarted and no worker agents used.
+
+Implement the source login credential dependency coherently: all three login_attempt
+store operations, composite (identity, kind) isolation, credential quiet-window vs
+EMAIL_CODE_SEND fixed-window semantics, refusal without timestamp mutation, strict
+DB-time expiry and contending claims; then real getAndVerifyUser password flow using
+normalized/validated email, claim before account lookup/bcrypt, actual account/end-user
+or machine-principal resolution and clear-with-retry on success. Invalid syntax must
+consume no slot; unknown/wrong-password accounts share lockout behavior. Return the
+source credential result/errors, not a public success stub. Login workspace/provision,
+restriction/MFA/token/profile/audit/response dependencies remain required before the
+public Login endpoint. Evaluate Rust bcrypt against actual Go crypto code including
+NUL, UTF-8, length, version/hash mutations and interoperability before adoption.
+
+## M2 password credential + atomic lockout dependency implemented (2026-12-12)
+
+Previous turn is progress: 8ee992e introduced the real Refresh route and executable
+resource/cancellation evidence. This turn resumed clean and observed CI 48934267426
+through completion: successful. No source changes or worker agents.
+
+Ported all three login_attempt methods and the actual getAndVerifyUser credential
+stage using existing account/user reads. SQL preserves per-kind window semantics,
+refusal without extending locks, strict DB-time reset, structural byte cap, atomic
+claim and selective clearing. Correct credentials reset only their password bucket,
+retry clearing once and preserve source best-effort handling of persistent failure.
+Invalid syntax consumes no slot; unknown and wrong-password accounts share lockout.
+Deleted/machine results follow this source stage; subsequent Login admission remains
+mandatory, and no public Login/password-only success endpoint was exposed.
+
+Bcrypt 0.19.3's strict verifier initially rejected source-accepted historical framing.
+Added source-framing adapter over the Rust raw crypto core plus subtle digest comparison;
+matched Go NUL/length/version/cost/salt/hash-tail behavior on measured fixtures. Actual
+Go generation and Rust cost-10 generation verify in both directions; oversized generation
+is refused. Source email syntax/simple-case normalization is preserved, including the
+measured Go/Rust U+0130 difference. Four CPU slots bound blocking bcrypt work.
+
+123 differential records pass against original source auth helper bodies with actual
+cache-disabled Store and two isolated full metadata schemas. Exact DB-time boundary
+uses unchanged source store bodies with an explicit transaction DBTX adapter. Includes
+20 claims with exactly five grants (also an observed locked-row variant), kind/identity
+collisions, byte caps/expiry/purge, bidirectional bcrypt, common lockout, real first-
+clear failure followed by success, both retries failing and a missing table. Raw
+outputs, counters and timestamp invariants are retained. Full scope: password-credentials.md.
+
+Fmt/clippy, eleven app tests, 331 fork tests, 27 executable doctests and release bins/
+examples pass; two supplied illustrative doctests remain ignored. Principal/protoJSON
+and actual Refresh regressions are recorded in results.md. CI now runs the credential
+and lockout gate with artifacts. Matrix has 101 entries; these dependencies implemented,
+full Login/auth/backend migration remains ACTIVE. Source and isolated-service cleanup
+are checked; no production metadata or deployment used.
+
+Next required work: general v1 Login message/codecs and full Login integration with
+workspace resolution/provisioning, restriction/domain/license/reset policy, MFA/recovery,
+IDP/email-code, user profile/response conversion and audit; no credential-only shortcut.
+Continue signup/project listing/retained frontend, exact diagnostics/token/parser edges,
+default/warm cache, broader deadlines and all engine/job/integration/metadata/packaging/
+performance milestones. No user-input/authorization blocker exists.

@@ -127,16 +127,21 @@ impl PrincipalResolver {
             return Err(ResolveError::denied("empty workspace in the token".into()));
         }
         self.verify_membership(&account, workspace, saas).await?;
+        self.as_user(account)
+            .await?
+            .ok_or_else(|| ResolveError::denied(format!("user {subject:?} not found")))
+    }
+    pub(crate) async fn as_user(
+        &self,
+        account: Account,
+    ) -> Result<Option<Principal>, ResolveError> {
         if account.kind == PrincipalKind::EndUser {
             return self
                 .user(&account.email)
                 .await
-                .map_err(|e| e.context(format!("failed to get user {:?}", account.email)))?
-                .ok_or_else(|| {
-                    ResolveError::denied(format!("user {:?} not found", account.email))
-                });
+                .map_err(|e| e.context(format!("failed to get user {:?}", account.email)));
         }
-        Ok(Principal {
+        Ok(Some(Principal {
             id: 0,
             email: account.email,
             name: account.name,
@@ -147,7 +152,7 @@ impl PrincipalResolver {
             profile: metadata_json::decode("bytebase.store.UserProfile", "{}")?,
             mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}")?,
             created_at: UNIX_EPOCH - Duration::from_secs(62_135_596_800),
-        })
+        }))
     }
     pub async fn account(&self, email: &str) -> Result<Option<Account>, ResolveError> {
         let kind = if machine_email(email, "service.bytebase.com") {
