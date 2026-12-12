@@ -864,3 +864,12 @@ A list grant can cover statements the caller cannot retrieve via Get.
 Keep full content on this path, including statements over 2 MiB. Accept
 unknown creator emails as filters returning no matches. Discovery uses
 its own permission and creator resolution rules.
+
+### Separate discovery from governance
+
+Reuse the same member names for direct reads and discovery. Search
+resolves creator emails against the principal table and returns a
+preview with the original byte count. Folder search excludes root
+and rejects title substring filters. Only the path segment identifying
+the saved query contributes to a name filter, while the request parent
+and workspace constrain every SQL result.

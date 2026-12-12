@@ -14,13 +14,7 @@ use buffa_types::google::protobuf::Empty;
 use std::time::Instant;
 
 pub(super) fn folder(s: &str) -> Result<&str, ConnectError> {
-    let path = s.trim_matches('/');
-    if path.contains("//") {
-        return Err(ConnectError::invalid_argument(format!(
-            "invalid folder {s:?}: empty path segment"
-        )));
-    }
-    Ok(path)
+    crate::store::saved_filter::folder(s).map_err(ConnectError::invalid_argument)
 }
 
 fn validate(req: &MoveMySavedQueriesRequest) -> Result<(), ConnectError> {

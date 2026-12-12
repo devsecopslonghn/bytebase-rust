@@ -1220,3 +1220,9 @@ Next cover ListSavedQueries, discovery, creation and updates.
 Folder moves and deletion reached ee8eefd. Added ListSavedQueries for
 project and workspace scope. SearchSavedQueries, SearchSavedQueryFolders,
 CreateSavedQuery and UpdateSavedQuery remain open.
+
+### Saved query discovery
+
+ListSavedQueries reached a1230b5. Added SearchSavedQueries and
+SearchSavedQueryFolders. Next cover creation and masked edits, including
+database references, audit omission of query text and full responses.

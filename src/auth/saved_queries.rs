@@ -16,6 +16,10 @@ use tokio_postgres::Row;
 
 mod list;
 mod organize;
+mod search;
+pub(super) const SEARCH: &str = "/bytebase.v1.SavedQueryService/SearchSavedQueries";
+pub(super) const FOLDERS: &str = "/bytebase.v1.SavedQueryService/SearchSavedQueryFolders";
+
 pub(super) const LIST: &str = "/bytebase.v1.SavedQueryService/ListSavedQueries";
 mod set_policy;
 pub(super) const MOVE: &str = "/bytebase.v1.SavedQueryService/MoveMySavedQueries";
@@ -89,7 +93,28 @@ fn policy(mut bindings: Vec<SavedQueryBinding>) -> Result<SavedQueryPolicy, Conn
     })
 }
 
+fn caller_member(user: &Principal) -> String {
+    let prefix = match user.kind {
+        PrincipalKind::EndUser => "users",
+        PrincipalKind::ServiceAccount => "serviceAccounts",
+        PrincipalKind::WorkloadIdentity => "workloadIdentities",
+    };
+    format!("{prefix}/{}", user.email)
+}
 impl AuthService {
+    async fn saved_groups(&self, ws: &str, member: &str) -> Result<Vec<String>, ConnectError> {
+        // Snapshot group names use the email, falling back to ID only for groups without email.
+        let client = self.pool.get().await.map_err(internal)?;
+        let query="SELECT 'groups/'||coalesce(nullif(email,''),id) FROM user_group WHERE workspace=$1
+                 AND payload->'members' @> jsonb_build_array(jsonb_build_object('member',$2::text))";
+        let rows = client
+            .query(query, &[&ws, &member])
+            .await
+            .map_err(|e| ConnectError::internal(format!("failed to resolve groups: {e}")))?;
+
+        Ok(rows.iter().map(|r| r.get(0)).collect())
+    }
+
     async fn saved_permission(
         &self,
         ws: &str,
@@ -100,12 +125,7 @@ impl AuthService {
         if row.query.creator.strip_prefix("users/") == Some(user.email.as_str()) {
             return Ok(true);
         }
-        let prefix = match user.kind {
-            PrincipalKind::EndUser => "users",
-            PrincipalKind::ServiceAccount => "serviceAccounts",
-            PrincipalKind::WorkloadIdentity => "workloadIdentities",
-        };
-        let member = format!("{prefix}/{}", user.email);
+        let member = caller_member(user);
         let resolver = PrincipalResolver::new(self.pool.clone());
         let members: Vec<_> = row
             .bindings
@@ -122,21 +142,15 @@ impl AuthService {
         if members.contains(&&member) {
             return Ok(true);
         }
-        if user.kind == PrincipalKind::EndUser && members.iter().any(|m| m.starts_with("groups/")) {
-            // Snapshot group names use the email, falling back to ID only for groups without email.
-            let client = self.pool.get().await.map_err(internal)?;
-            let query="SELECT 'groups/'||coalesce(nullif(email,''),id) FROM user_group WHERE workspace=$1
-                 AND payload->'members' @> jsonb_build_array(jsonb_build_object('member',$2::text))";
-            let rows = client
-                .query(query, &[&ws, &member])
-                .await
-                .map_err(|e| ConnectError::internal(format!("failed to resolve groups: {e}")))?;
-            if rows
+        if user.kind == PrincipalKind::EndUser
+            && members.iter().any(|m| m.starts_with("groups/"))
+            && self
+                .saved_groups(ws, &member)
+                .await?
                 .iter()
-                .any(|r| members.iter().any(|m| m.as_str() == r.get::<_, &str>(0)))
-            {
-                return Ok(true);
-            }
+                .any(|g| members.contains(&g))
+        {
+            return Ok(true);
         }
         resolver
             .project_wide_permission(

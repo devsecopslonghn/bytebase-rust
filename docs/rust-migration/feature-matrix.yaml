@@ -958,6 +958,7 @@
         "SetSavedQueryPolicy replaces grants under a row lock and rejects stale etags",
         "MoveMySavedQueries changes only caller-owned paths and DeleteSavedQuery removes stars transactionally",
         "ListSavedQueries requires project-wide list permission and returns full statements with stable pagination",
+        "SearchSavedQueries and SearchSavedQueryFolders apply object visibility before paging or expanding folder paths",
         "Other saved query RPCs pending"
       ],
       "dependencies": [
@@ -975,7 +976,8 @@
         "src/auth/project_create.rs",
         "src/auth/saved_queries/organize.rs",
         "src/auth/saved_queries/list.rs",
-        "src/store/saved_filter.rs"
+        "src/store/saved_filter.rs",
+        "src/auth/saved_queries/search.rs"
       ],
       "checks": [
         "benchmarks/verify_saved_read.py",
@@ -989,7 +991,10 @@
         "benchmarks/results/saved-organize-cases.json",
         "benchmarks/verify_saved_list.py",
         "benchmarks/connect-web-client/saved-list.mjs",
-        "benchmarks/results/saved-list-cases.json"
+        "benchmarks/results/saved-list-cases.json",
+        "benchmarks/verify_saved_search.py",
+        "benchmarks/connect-web-client/saved-search.mjs",
+        "benchmarks/results/saved-search-cases.json"
       ],
       "status": "implementing"
     },

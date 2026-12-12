@@ -1570,3 +1570,13 @@ reused across Connect and REST. The m2-saved-list logs cover descriptor
 verification, formatting, strict Clippy, 391 passing tests, five ignored
 tests and release builds. Rechecked 40 read, 22 policy and 25 folder
 and deletion cases. Unusual malformed CEL diagnostics remain unverified.
+
+### Saved query discovery
+
+benchmarks/results/saved-search-cases.json records 65 passing release
+comparisons and eight Connect-Web calls. Coverage includes caller and
+group visibility, explicit sharing versus broad read grants, folder
+ancestors, filters, stable pages and the 2 MiB ASCII preview boundary.
+The m2-saved-search logs cover descriptor verification, formatting,
+strict Clippy, 391 passing tests, five ignored tests and release builds.
+Rechecked 40 read, 31 list, 22 policy and 25 folder and deletion cases.

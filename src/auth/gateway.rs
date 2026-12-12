@@ -91,6 +91,14 @@ pub(super) fn routes(service: AuthService) -> Router {
             "/v1/projects/{project}/savedQueries",
             any(list_saved_queries),
         )
+        .route(
+            "/v1/projects/{project}/savedQueries:search",
+            any(search_saved_queries),
+        )
+        .route(
+            "/v1/projects/{project}/savedQueries:searchFolders",
+            any(search_saved_folders),
+        )
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2231,6 +2239,64 @@ async fn list_saved_queries(
     gateway_response(
         service
             .list_saved_queries(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+
+async fn search_saved_queries(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::SearchSavedQueriesRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: SearchSavedQueriesRequest =
+        match gateway_json::typed_body("bytebase.v1.SearchSavedQueriesRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    req.parent = format!("projects/{project}");
+    gateway_response(
+        service
+            .search_saved_queries(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
+            )
+            .await,
+    )
+}
+
+async fn search_saved_folders(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::SearchSavedQueryFoldersRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: SearchSavedQueryFoldersRequest =
+        match gateway_json::typed_body("bytebase.v1.SearchSavedQueryFoldersRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    req.parent = format!("projects/{project}");
+    gateway_response(
+        service
+            .search_saved_folders(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
             )

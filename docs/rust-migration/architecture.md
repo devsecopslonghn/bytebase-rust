@@ -472,3 +472,12 @@ list grant for the project or workspace. The query joins active projects
 in the selected workspace and returns the caller's own star flag. Creator
 filters bind email values. The final resource ID key follows the last
 sort direction to disambiguate tied names or timestamps across pages.
+
+### Saved query discovery
+
+Both search methods require a project-wide search grant. Without a
+project-wide get grant, SQL restricts results to the creator and rows
+shared with the principal or their groups. The shared filter always
+checks bindings and excludes the creator. The visibility predicate
+precedes pagination or distinct folder selection. Folder discovery
+expands the remaining paths into sorted unique ancestor prefixes.
