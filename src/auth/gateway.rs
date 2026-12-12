@@ -1,4 +1,4 @@
-//! REST bindings from the v1 AuthService HTTP annotations.
+//! REST bindings from the v1 authentication and actuator HTTP annotations.
 use super::{
     gateway_json,
     service::AuthService,
@@ -29,6 +29,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/auth/login", any(session))
         .route("/v1/auth/refresh", any(session))
         .route("/v1/auth/logout", any(session))
+        .route("/v1/actuator/info", any(actuator))
         .route("/v1/auth/info", any(info))
         .route("/v1/workspaces/{workspace}/auth/info", any(scoped_info))
         .with_state(service)
@@ -204,6 +205,18 @@ fn query_workspace(query: &str) -> Result<String, String> {
         ));
     }
     Ok(names.pop().unwrap_or_default().into_owned())
+}
+
+async fn actuator(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    gateway_response(service.actuator_info(&headers).await)
 }
 
 async fn info(

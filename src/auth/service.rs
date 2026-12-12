@@ -20,6 +20,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
 pub struct AuthService {
     pub(super) pool: Pool,
+    actuator: Arc<crate::actuator::Snapshots>,
     pub(super) keys: Arc<super::wif_keys::KeyCache>,
     pub(super) secret: Arc<str>,
     pub(super) saas: bool,
@@ -72,6 +73,7 @@ impl AuthService {
         Ok(Self {
             pool,
             keys: Arc::default(),
+            actuator: Arc::default(),
             secret: secret.into(),
             external_url: super::idp_login::deployment_url()?.map(Into::into),
             saas,
@@ -167,12 +169,31 @@ impl AuthService {
             eprintln!("audit interceptor: failed to create audit log: {error}");
         }
     }
+    pub(super) async fn actuator_info(
+        &self,
+        headers: &axum::http::HeaderMap,
+    ) -> ServiceResult<super::wire::bytebase::v1::ActuatorInfo> {
+        let access = headers::access_token(headers).map_err(ConnectError::unauthenticated)?;
+        let (_, claims) = self.authenticate_access(&access).await?;
+        self.actuator
+            .info(
+                &self.pool,
+                &self.license,
+                self.saas,
+                &claims.workspace_id,
+                self.external_url.as_deref(),
+            )
+            .await
+            .map(Response::new)
+    }
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
-            AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, RequestPasswordResetRequest,
-            ResetPasswordRequest, SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
+            ActuatorInfo, AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
+            GetActuatorInfoRequest, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
+            RequestPasswordResetRequest, ResetPasswordRequest, SendEmailLoginCodeRequest,
+            SignupRequest, SwitchWorkspaceRequest,
         };
+        let actuator = self.clone();
         let switch = self.clone();
         let request_reset = self.clone();
         let send_login_code = self.clone();
@@ -184,6 +205,14 @@ impl AuthService {
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, GetActuatorInfoRequest, ActuatorInfo>(
+                "bytebase.v1.ActuatorService",
+                "GetActuatorInfo",
+                handler_fn(move |ctx: RequestContext, _| {
+                    let service = actuator.clone();
+                    async move { service.actuator_info(ctx.headers()).await }
+                }),
+            )
             .route::<_, SwitchWorkspaceRequest, LoginResponse>(
                 "bytebase.v1.AuthService",
                 "SwitchWorkspace",
@@ -298,6 +327,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())
             .route_service(super::send_code::Purpose::Reset.path(), service.clone())
             .route_service(super::send_code::Purpose::Login.path(), service.clone())

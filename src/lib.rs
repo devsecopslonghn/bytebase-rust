@@ -1,3 +1,4 @@
+mod actuator;
 pub mod store;
 
 pub mod auth;

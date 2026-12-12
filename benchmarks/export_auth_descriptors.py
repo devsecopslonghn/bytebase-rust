@@ -31,6 +31,7 @@ func main() {
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
         Dependency:[]string{duration.GetName(),timestamp.GetName()},
         MessageType:[]*d.DescriptorProto{
+            message(&v1.GetActuatorInfoRequest{}), message(&v1.ActuatorInfo{}),message(&v1.SampleInfo{}),message(&v1.MCPSetting{}),
             message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,

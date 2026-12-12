@@ -70,25 +70,46 @@
       "id": "api-actuator",
       "source_paths": [
         "proto/v1/v1/actuator_service.proto",
-        "backend/api/v1/actuator_service.go"
+        "backend/api/v1/actuator_service.go",
+        "backend/api/v1/user_service.go",
+        "backend/store/project.go",
+        "backend/store/instance.go",
+        "backend/store/setting.go",
+        "backend/store/replica_heartbeat.go",
+        "backend/store/vcs_provider_user.go",
+        "backend/component/sample/selfhost/manager.go",
+        "frontend/src/stores/app/workspace.ts"
       ],
       "source_symbols": [
         "ActuatorService",
-        "GetActuatorInfo"
+        "GetActuatorInfo",
+        "getServerInfo",
+        "getUsedFeatures",
+        "countUsersInIamPolicy",
+        "GetDefaultProjectID",
+        "CountActiveVCSProviderUsers",
+        "CountActiveReplicas",
+        "ListInstances"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Resolve authenticated workspace and return only bootstrap fields, licensing warnings, counts, AI and MCP flags and sample references. Configured SaaS sample provisioning and embedded PostgreSQL availability remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/actuator.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/session_policy.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_actuator.py",
+        "benchmarks/connect-web-client/actuator.mjs"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-ai",

@@ -955,3 +955,21 @@ strict Clippy, locked workspace tests (384 passed, three ignored), release
 build and regressions for ResetPassword (48), Login (79 Connect, 31 REST,
 24 browser calls). The cached-key ExchangeToken test is launched separately
 by CI. No general-purpose mailer parity claim.
+
+## GetActuatorInfo
+
+Ran python3 benchmarks/verify_actuator.py --source ../bytebase-source
+--binary target/release/bytebase-rust with --go-binary pointing to the
+pinned HA binary. Compared 36 cases and eight Connect Web JSON and protobuf
+calls. See benchmarks/results/actuator-{cases,web,summary}.json. Matched
+session rejection, service accounts, cookie admission, group count and
+workspace isolation, nine unlicensed features in order, instance counts,
+legacy and archived projects, sample rows, AI and MCP settings including
+unknown numbers, deployment URL override, VCS snapshots and absent profile.
+Checked the request time interval for lastActiveTime. Paid licenses, replica
+churn, embedded PostgreSQL and configured SaaS samples remain unverified.
+
+See benchmarks/results/m2-actuator-*.log for both descriptor exports, format,
+strict Clippy, locked workspace tests (384 passed, three ignored), release
+builds, Login (79 Connect, 31 REST, 24 browser calls) and GetAuthenticationInfo
+(54 matches, six previously reviewed differences and 16 browser calls).

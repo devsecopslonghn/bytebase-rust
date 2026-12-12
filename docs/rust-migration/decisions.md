@@ -459,3 +459,17 @@ A login send spends a deployment budget slot before the cooldown check.
 Reset sends are silent for unknown users and failures. Construction failure
 leaves the cooldown record. Delivery failure conditionally deletes the same
 code hash so a retry can proceed without removing a newer code.
+
+## Actuator settings
+
+Keep the MCP capability number even for values unknown to the generated
+client. Missing MCP configuration defaults to READ_WRITE. Unreadable values
+omit the whole field. Read AI settings separately and fail closed on decode
+errors. Only return booleans, feature names and resource references for
+sensitive settings. Default project selection prefers default-{workspace}
+including archived records, then legacy default, then the derived ID.
+
+Build metadata uses BYTEBASE_VERSION and BYTEBASE_GIT_COMMIT at compile time
+with development and unknown defaults matching an untagged Go build.
+Self-hosted sample references support stored setups and legacy instances.
+Embedded sample creation and the configured SaaS sample manager are pending.

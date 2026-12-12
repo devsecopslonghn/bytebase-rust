@@ -383,7 +383,7 @@ impl PrincipalResolver {
             .collect())
     }
     // Source countUsersInIamPolicy includes pending invitations and ignores binding conditions.
-    pub(super) async fn count_iam_users(
+    pub(crate) async fn count_iam_users(
         &self,
         workspace: &str,
         saas: bool,

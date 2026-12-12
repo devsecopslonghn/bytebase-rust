@@ -60,6 +60,20 @@ impl Subscription {
             ha: false,
         }
     }
+    pub(crate) fn unified_instances(&self) -> bool {
+        let limit = if self.instances > 0 {
+            i64::from(self.instances)
+        } else {
+            PLANS["plans"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .find(|p| p["type"] == self.plan)
+                .and_then(|p| p["maximumInstanceCount"].as_i64())
+                .unwrap_or(0)
+        };
+        self.active_instances < 0 || (limit >= 0 && limit <= i64::from(self.active_instances))
+    }
     pub(super) fn user_limit(&self) -> usize {
         if self.seats > 0 {
             return self.seats as usize;
@@ -289,7 +303,7 @@ impl SessionPolicy {
             .await?
             .ok_or_else(|| "missing setting".into())
     }
-    pub(super) async fn optional_setting(
+    pub(crate) async fn optional_setting(
         &self,
         workspace: &str,
         name: &str,
@@ -315,7 +329,7 @@ impl SessionPolicy {
         })
     }
 }
-pub(super) fn duration(message: &DynamicMessage, field: &str) -> (i64, i64) {
+pub(crate) fn duration(message: &DynamicMessage, field: &str) -> (i64, i64) {
     let value = message.get_field_by_name(field).unwrap();
     let ProtoValue::Message(inner) = value.as_ref() else {
         unreachable!()

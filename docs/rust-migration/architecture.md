@@ -86,3 +86,13 @@ concurrent sends. The database connection is released before SMTP.
 ResetPassword and Login verify codes using the same digest and separate
 purposes. SMTP supports plain text verification messages, implicit TLS,
 STARTTLS and unauthenticated, PLAIN, LOGIN and CRAM-MD5 configurations.
+
+## Authenticated workspace bootstrap
+
+GetActuatorInfo reuses general access-token admission. The verified workspace
+is the only workspace selector. Connect and GET /v1/actuator/info share
+ActuatorInfo. Metadata reads cover active project and instance state, IAM
+seats, current AI and MCP settings, sample setup, and configuration features
+outside the effective license. VCS counts use a 90-day window and 1,024
+workspace entries cached for a minute. Replica count uses a shared 30-second
+snapshot with a floor of one. The local Rust server uses external PostgreSQL.

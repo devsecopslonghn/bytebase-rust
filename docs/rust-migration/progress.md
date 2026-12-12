@@ -890,3 +890,9 @@ Next trace ActuatorService.GetActuatorInfo, called by the frontend workspace
 store after authentication. Cover membership, settings, license-derived
 feature reporting, project selection, counts and sample state. Continue the
 remaining backend inventory, authorization and performance gates.
+
+Mail pushed at 18043e7. GetActuatorInfo passed 36 HA comparisons and eight
+browser calls. The active sample manager and paid-plan gaps are listed in
+results.md. Next tackle project listing, starting with the shared pagination
+contract, filters, order, authorization and conversion. SearchProjects needs
+separate permission filtering. Keep all other discovered services in scope.

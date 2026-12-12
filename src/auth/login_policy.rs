@@ -52,7 +52,7 @@ impl LoginPolicy {
         Self { session, saas }
     }
 
-    pub(super) async fn profile(&self, workspace: &str) -> Result<DynamicMessage, String> {
+    pub(crate) async fn profile(&self, workspace: &str) -> Result<DynamicMessage, String> {
         let profile = self
             .session
             .optional_setting(

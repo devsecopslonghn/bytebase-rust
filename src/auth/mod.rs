@@ -34,6 +34,6 @@ mod validation;
 pub mod wif;
 pub mod wif_keys;
 
-mod wire {
+pub(crate) mod wire {
     include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));
 }
