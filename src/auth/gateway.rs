@@ -2597,10 +2597,25 @@ async fn org_policy(
 ) -> Response {
     use super::wire::bytebase::v1::GetPolicyRequest;
     let (parts, _) = request.into_parts();
+    let name = format!("{}/policies/{key}", org_parent(&parts.uri, &id));
+    if parts.method == Method::DELETE {
+        use super::wire::bytebase::v1::DeletePolicyRequest;
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .delete_policy(
+                    ctx,
+                    DeletePolicyRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }
-    let name = format!("{}/policies/{key}", org_parent(&parts.uri, &id));
     gateway_response(
         service
             .get_policy(

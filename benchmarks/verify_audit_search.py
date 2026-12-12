@@ -110,6 +110,14 @@ def verify(urls,ports,plan,license):
         second=call(ports[1-i],dict(req,pageToken=token),'',METHOD,headers)
         assert second['status']==200 and second['body']['auditLogs']==project[1:2],second
         records.append(dict(plan=plan,name='continue '+origin+' token on other backend'))
+    detail={'@type':'bytebase.v1.PermissionDeniedDetail',
+            'method':'/bytebase.v1.OrgPolicyService/DeletePolicy',
+            'requiredPermissions':['bb.policies.delete']}
+    mutate(f"""UPDATE audit_log SET payload=jsonb_set(payload,'{{status,details}}',
+        '{json.dumps([detail])}') WHERE resource_id='b'""")
+    entries=compare('policy denial detail',dict(parent=parent))
+    assert next(e for e in entries if e['method']=='second')['status']['details']==[detail]
+    mutate("UPDATE audit_log SET payload=payload #- '{status,details}' WHERE resource_id='b'")
     clear()
     return records
 

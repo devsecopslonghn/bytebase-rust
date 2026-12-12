@@ -1261,3 +1261,12 @@ SQL review configuration writes reached 673879f. Added GetPolicy and
 ListPolicies across workspaces, projects and environments. The remaining
 policy methods are CreatePolicy, UpdatePolicy and DeletePolicy. MCP
 delegation and frontend verification remain separate work.
+
+### M2 Organization policy deletion
+
+After d977571, DeletePolicy covers Connect and HTTP DELETE at workspace,
+project and environment scope. It checks the stored row even for a policy
+that has an effective default. Audit search now reads Go's bare
+PermissionDeniedDetail names. The release comparison passed 20 cases and
+four Connect-Web calls. CreatePolicy and UpdatePolicy are next. This leaves
+organization policy writes, MCP delegation and browser integration open.

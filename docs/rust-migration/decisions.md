@@ -916,3 +916,12 @@ review rule set on workspaces. A project without its own review policy
 returns a missing row. Get includes disabled policies. List requires
 show_deleted to include them. Use resource and type to order the Rust
 results. The Go store does not specify a portable ordering.
+
+### Delete stored policies independently of effective defaults
+
+GetPolicy can synthesize rollout and review rules. Using that path to decide
+whether to delete would report success for absent rows. For a denied caller,
+check existence before returning the permission error to preserve Go error
+ordering. For an authorized caller, DELETE RETURNING checks existence and
+removes the row atomically. A concurrent second deletion can therefore return
+NotFound where Go's separate lookup and uncounted deletion could both succeed.

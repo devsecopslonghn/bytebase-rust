@@ -1637,3 +1637,19 @@ and after reads using all four key columns. The m2-org-read logs cover
 descriptor verification, formatting, strict Clippy, 391 passing tests,
 five ignored tests and release builds. Rechecked 14 review reads, 42
 review writes, 12 project IAM and 27 project policy cases.
+
+### M2 DeletePolicy and permission denial audit projection
+
+Against 746a8d401e9ecce10deec8e0069efe67660cef11 on separate disposable
+PostgreSQL databases, verify_org_delete.py compared 20 responses, audit
+records and policy snapshots. Four Connect-Web calls used JSON and binary.
+The cases include archived projects, disabled rows, missing defaults,
+project grants, masking permissions, malformed names and foreign scopes.
+See benchmarks/results/org-delete-cases.json. The audit search suite passed
+63 comparisons and eight web calls using a debug binary for free and a
+test server with fixture keys for the two paid plans. Both plans exercised
+a Go permission detail in a stored status. See audit-search-cases.json.
+
+The m2-org-delete logs cover descriptor reproduction, formatting, strict
+Clippy, 391 passing tests, five ignored tests and the release build.
+Release regressions for org_read, project_iam, project_policy and saved_policy passed 113 comparisons and 32 web calls.

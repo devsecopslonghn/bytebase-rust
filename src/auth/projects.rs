@@ -176,8 +176,10 @@ impl AuthService {
     ) -> Result<ResolvedProjects, ConnectError> {
         let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
         let (user, claims) = self.authenticate_access(&access).await?;
-        self.authorize_project_principal(ctx, method, permission, names, user, claims)
-            .await
+        let rows = self
+            .authorize_project_principal(ctx, method, permission, names, &user, &claims)
+            .await?;
+        Ok(ResolvedProjects { user, claims, rows })
     }
 
     pub(super) async fn authorize_project_principal(
@@ -186,9 +188,9 @@ impl AuthService {
         method: &str,
         permission: &str,
         names: &[String],
-        user: super::principal::Principal,
-        claims: super::tokens::VerifiedClaims,
-    ) -> Result<ResolvedProjects, ConnectError> {
+        user: &super::principal::Principal,
+        claims: &super::tokens::VerifiedClaims,
+    ) -> Result<Vec<crate::store::projects::Project>, ConnectError> {
         use std::collections::BTreeSet;
         let ws = claims.workspace_id.clone();
         // Resolve the resource prefix before IAM. Full name validation runs
@@ -251,7 +253,7 @@ impl AuthService {
             ))
         };
         if !resolver
-            .check_workspace_permission(&ws, &user, self.saas, permission)
+            .check_workspace_permission(&ws, user, self.saas, permission)
             .await
             .map_err(internal)?
         {
@@ -259,7 +261,7 @@ impl AuthService {
                 return Err(permissions::denied(method, permission));
             }
             let allowed = resolver
-                .project_grants(&ws, &user, permission, &rows)
+                .project_grants(&ws, user, permission, &rows)
                 .await
                 .map_err(internal)?;
             if ids.iter().any(|id| !allowed.contains(id)) {
@@ -272,7 +274,7 @@ impl AuthService {
                 ));
             }
         }
-        Ok(ResolvedProjects { user, claims, rows })
+        Ok(rows)
     }
 
     pub(super) async fn undelete_project(

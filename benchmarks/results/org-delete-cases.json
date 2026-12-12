@@ -1,0 +1,438 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 20,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "malformed",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid request bad"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "invalid request bad"
+          },
+          "request": {
+            "name": "bad"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "bad type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid policy type bad"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid policy type bad"
+          },
+          "request": {
+            "name": "projects/alpha/policies/bad"
+          },
+          "resource": "projects/alpha/policies/bad",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wildcard",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"-\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "invalid scope",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "resource for ENVIRONMENT must be specific"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "resource for ENVIRONMENT must be specific"
+          },
+          "request": {
+            "name": "environments/-/policies/tag"
+          },
+          "resource": "environments/-/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"unknown\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "foreign ws",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "workspace mismatch"
+      },
+      "audit": null
+    },
+    {
+      "name": "no review default",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "policy \"workspaces/ws-a/policies/review_rule\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "policy \"workspaces/ws-a/policies/review_rule\" not found"
+          },
+          "request": {
+            "name": "workspaces/ws-a/policies/review_rule"
+          },
+          "resource": "workspaces/ws-a/policies/review_rule",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no rollout default",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "policy \"environments/dev/policies/rollout_policy\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 5,
+            "message": "policy \"environments/dev/policies/rollout_policy\" not found"
+          },
+          "request": {
+            "name": "environments/dev/policies/rollout_policy"
+          },
+          "resource": "environments/dev/policies/rollout_policy",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.delete\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9EZWxldGVQb2xpY3kSEmJiLnBvbGljaWVzLmRlbGV0ZQ",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+              "requiredPermissions": [
+                "bb.policies.delete"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+                "requiredPermissions": [
+                  "bb.policies.delete"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.policies.delete\""
+          },
+          "request": {
+            "name": "environments/prod/policies/tag"
+          },
+          "resource": "environments/prod/policies/tag",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "masking denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "user does not have permission \"bb.policies.deleteMaskingRulePolicy\"",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CiovYnl0ZWJhc2UudjEuT3JnUG9saWN5U2VydmljZS9EZWxldGVQb2xpY3kSI2JiLnBvbGljaWVzLmRlbGV0ZU1hc2tpbmdSdWxlUG9saWN5",
+            "debug": {
+              "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+              "requiredPermissions": [
+                "bb.policies.deleteMaskingRulePolicy"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 7,
+            "details": [
+              {
+                "@type": "bytebase.v1.PermissionDeniedDetail",
+                "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+                "requiredPermissions": [
+                  "bb.policies.deleteMaskingRulePolicy"
+                ]
+              }
+            ],
+            "message": "user does not have permission \"bb.policies.deleteMaskingRulePolicy\""
+          },
+          "request": {
+            "name": "workspaces/ws-a/policies/masking_rule"
+          },
+          "resource": "workspaces/ws-a/policies/masking_rule",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "project owner",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/policies/masking_exemption"
+          },
+          "resource": "projects/alpha/policies/masking_exemption",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "disabled",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/policies/review_ai"
+          },
+          "resource": "projects/alpha/policies/review_ai",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "tag",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/policies/tag"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "absent",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "policy \"projects/alpha/policies/tag\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "policy \"projects/alpha/policies/tag\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/policies/tag"
+          },
+          "resource": "projects/alpha/policies/tag",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "archived",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "projects/archived",
+          "request": {
+            "name": "projects/archived/policies/tag"
+          },
+          "resource": "projects/archived/policies/tag",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollout",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "environments/prod/policies/rollout_policy"
+          },
+          "resource": "environments/prod/policies/rollout_policy",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "masking",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "workspaces/ws-a/policies/masking_rule"
+          },
+          "resource": "workspaces/ws-a/policies/masking_rule",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "workspace",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.OrgPolicyService/DeletePolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "name": "workspaces/ws-a/policies/data_query"
+          },
+          "resource": "workspaces/ws-a/policies/data_query",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "environments/prod/policies/tag"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "environments/prod/policies/tag"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/policies/data_query"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/policies/data_query"
+    }
+  ]
+}

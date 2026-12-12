@@ -153,8 +153,7 @@ impl AuthService {
         // Unary source auditing is best effort and outlives request cancellation.
         let pool = self.pool.clone();
         let write = tokio::spawn(async move {
-            let parsed = metadata_json::decode("bytebase.store.AuditLog", &payload.to_string())
-                .map_err(|e| e.to_string())?;
+            let parsed = super::audits::canonical_payload(payload).map_err(|e| e.to_string())?;
             let canonical = serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
             pool.get()
                 .await
@@ -193,6 +192,13 @@ impl AuthService {
         REGISTER.call_once(|| {
             let mut registry = buffa::type_registry::TypeRegistry::new();
             super::wire::bytebase::v1::__buffa::register_types(&mut registry);
+            let denial = registry
+                .json_any_by_url("type.googleapis.com/bytebase.v1.PermissionDeniedDetail")
+                .expect("registered API denial detail");
+            registry.register_json_any(buffa::type_registry::JsonAnyEntry {
+                type_url: super::audits::DENIAL,
+                ..*denial
+            });
             buffa::type_registry::set_type_registry(registry);
         });
         use super::wire::bytebase::v1::{
@@ -363,7 +369,9 @@ impl AuthService {
         let update_review_config = self.clone();
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
+        use super::wire::bytebase::v1::DeletePolicyRequest;
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
+        let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
         let list_policies = self.clone();
@@ -925,6 +933,14 @@ impl AuthService {
                     async move { service.delete_review_config(ctx, req).await }
                 }),
             )
+            .route::<_, DeletePolicyRequest, Empty>(
+                "bytebase.v1.OrgPolicyService",
+                "DeletePolicy",
+                handler_fn(move |ctx, req| {
+                    let service = org_delete_policy.clone();
+                    async move { service.delete_policy(ctx, req).await }
+                }),
+            )
             .route::<_, GetPolicyRequest, Policy>(
                 "bytebase.v1.OrgPolicyService",
                 "GetPolicy",
@@ -1347,6 +1363,7 @@ impl AuthService {
             .route_service(super::review::CREATE, service.clone())
             .route_service(super::review::UPDATE, service.clone())
             .route_service(super::review::DELETE, service.clone())
+            .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())
             .route_service(super::roles::LIST, service.clone())

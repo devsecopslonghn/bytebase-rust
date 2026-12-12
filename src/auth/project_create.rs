@@ -178,6 +178,7 @@ pub(super) struct ProjectAudit {
 pub(super) enum AuditDetail {
     ServiceData(serde_json::Value),
     HiddenDenial,
+    PolicyDenial(&'static str),
 }
 
 impl ProjectAudit {
@@ -214,8 +215,8 @@ impl ProjectAudit {
         if matches!(data, Some(AuditDetail::HiddenDenial)) {
             payload["severity"] = json!("WARNING");
         }
-        if let Some(AuditDetail::ServiceData(data)) = data {
-            payload["serviceData"] = data;
+        if let Some(AuditDetail::ServiceData(data)) = &data {
+            payload["serviceData"] = data.clone();
         }
         if !self.resource.is_empty() {
             payload["resource"] = json!(self.resource);
@@ -248,6 +249,10 @@ impl ProjectAudit {
                     payload["severity"] = json!("WARNING");
                 }
                 payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message});
+                if let Some(AuditDetail::PolicyDenial(permission)) = data {
+                    payload["severity"] = json!("WARNING");
+                    payload["status"]["details"] = json!([{"@type":super::audits::DENIAL,"method":self.method,"requiredPermissions":[permission]}]);
+                }
             }
         }
         service.write_audit(claims.workspace_id, payload).await;

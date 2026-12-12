@@ -24,12 +24,40 @@ fn internal(error: impl std::fmt::Display) -> ConnectError {
     ConnectError::internal(error.to_string())
 }
 
+pub(super) const DENIAL: &str = "bytebase.v1.PermissionDeniedDetail";
+
+// Go stores this Any with a bare type name. prost-reflect requires a URL
+// and the store descriptor set does not include API messages.
+pub(super) fn canonical_payload(mut input: Value) -> serde_json::Result<Value> {
+    let mut permissions = Vec::new();
+    if let Some(details) = input
+        .pointer_mut("/status/details")
+        .and_then(Value::as_array_mut)
+        && !details.is_empty()
+        && details.iter().all(|d| d["@type"] == DENIAL)
+    {
+        for detail in details.drain(..) {
+            let typed: super::wire::bytebase::v1::PermissionDeniedDetail =
+                serde_json::from_value(detail)?;
+            let mut value = serde_json::to_value(typed)?;
+            value["@type"] = json!(DENIAL);
+            permissions.push(value);
+        }
+    }
+    let parsed = metadata_json::decode("bytebase.store.AuditLog", &input.to_string())?;
+    let mut result = serde_json::to_value(parsed)?;
+    if !permissions.is_empty() {
+        result["status"]["details"] = Value::Array(permissions);
+    }
+    Ok(result)
+}
+
 fn convert(row: &tokio_postgres::Row) -> Result<AuditLog, ConnectError> {
     let id: &str = row.get(0);
     let created: &str = row.get(1);
-    let payload = metadata_json::decode("bytebase.store.AuditLog", row.get(2))
+    let mut value = serde_json::from_str(row.get(2))
+        .and_then(canonical_payload)
         .map_err(|e| ConnectError::internal(format!("failed to unmarshal payload: {e}")))?;
-    let mut value = serde_json::to_value(payload).map_err(internal)?;
     let parent = value["parent"].as_str().unwrap_or_default();
     let mut response = json!({"name":format!("{parent}/auditLogs/{id}"),"createTime":created});
     for key in [
@@ -49,7 +77,25 @@ fn convert(row: &tokio_postgres::Row) -> Result<AuditLog, ConnectError> {
             response[if key == "user" { "actor" } else { key }] = value[key].take()
         }
     }
-    serde_json::from_value(response).map_err(internal)
+    // Buffa accepts only slash-delimited Any URLs on JSON input. Pack bare
+    // names directly so the binary response also retains Go's type URL.
+    let mut packed = Vec::new();
+    if let Some(details) = response
+        .pointer_mut("/status/details")
+        .and_then(Value::as_array_mut)
+        && details.iter().all(|d| d["@type"] == DENIAL)
+    {
+        for detail in details.drain(..) {
+            let typed: super::wire::bytebase::v1::PermissionDeniedDetail =
+                serde_json::from_value(detail).map_err(internal)?;
+            packed.push(buffa_types::google::protobuf::Any::pack(&typed, DENIAL));
+        }
+    }
+    let mut entry: AuditLog = serde_json::from_value(response).map_err(internal)?;
+    if !packed.is_empty() {
+        entry.status.get_or_insert_default().details = packed;
+    }
+    Ok(entry)
 }
 
 impl AuthService {

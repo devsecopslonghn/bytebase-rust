@@ -524,3 +524,17 @@ existence without fetching policy contents, preserving the missing-row
 response. ListPolicies checks list permission, reads the selected workspace,
 filters by resource and policy type, and skips unsupported combinations.
 The API and store use distinct names for rollout and query data policies.
+
+### Organization policy deletion
+
+DeletePolicy reuses the authenticated principal for project resolution and
+workspace or project authorization. It selects the delete permission by
+policy type, including separate masking rule and exemption permissions.
+Only persisted policies count, including disabled rows. The key comprises
+workspace, resource type, resource name and policy type. Environment audit
+records belong to the workspace. Project records belong to the project.
+
+PermissionDeniedDetail uses a bare protobuf Any type name in Go audit JSON.
+Audit persistence and search validate these details with the generated API
+type and process the enclosing record with the store descriptor. This keeps
+the original type name without mixing API types into the store descriptor set.

@@ -253,7 +253,14 @@ impl AuthService {
         let ws = claims.workspace_id.clone();
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
         if let Err(e) = self
-            .authorize_project_principal(&ctx, GET, permission, &[parent.to_owned()], user, claims)
+            .authorize_project_principal(
+                &ctx,
+                GET,
+                permission,
+                &[parent.to_owned()],
+                &user,
+                &claims,
+            )
             .await
         {
             if e.code != connectrpc::ErrorCode::PermissionDenied
@@ -314,5 +321,120 @@ impl AuthService {
             convert(k, resource, parent, true, false, payload)?
         };
         Ok(Response::new(policy))
+    }
+}
+
+pub(super) const DELETE: &str = "/bytebase.v1.OrgPolicyService/DeletePolicy";
+
+impl AuthService {
+    pub(super) async fn delete_policy(
+        &self,
+        ctx: RequestContext,
+        req: super::wire::bytebase::v1::DeletePolicyRequest,
+    ) -> ServiceResult<buffa_types::google::protobuf::Empty> {
+        use super::project_create::{AuditDetail, ProjectAudit};
+        use buffa_types::google::protobuf::Empty;
+        let started = std::time::Instant::now();
+        let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&token).await?;
+        let ws = &claims.workspace_id;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let parent = req
+            .name
+            .split_once("/policies/")
+            .map_or(req.name.as_str(), |(name, _)| name);
+        let audit_parent = if parent.starts_with("projects/") {
+            parent.to_owned()
+        } else {
+            format!("workspaces/{ws}")
+        };
+        if parent == "projects/-" {
+            return Err(ConnectError::not_found(r#"project "-" not found"#));
+        }
+        let key = req.name.split_once("/policies/").map(|(_, key)| key);
+        let parsed = key.map(kind).transpose();
+        let permission = match parsed.as_ref().ok().and_then(|k| *k).map(|k| k.store) {
+            Some("MASKING_RULE") => "bb.policies.deleteMaskingRulePolicy",
+            Some("MASKING_EXEMPTION") => "bb.policies.deleteMaskingExemptionPolicy",
+            _ => "bb.policies.delete",
+        };
+        let access = self
+            .authorize_project_principal(
+                &ctx,
+                DELETE,
+                permission,
+                &[parent.to_owned()],
+                &user,
+                &claims,
+            )
+            .await;
+        if let Err(e) = &access
+            && (e.code != connectrpc::ErrorCode::PermissionDenied
+                || e.message.as_deref() == Some("workspace mismatch"))
+        {
+            return Err(e.clone());
+        }
+        let mut detail = None;
+        let result = async {
+            let k = parsed?.ok_or_else(|| {
+                ConnectError::invalid_argument(format!("invalid request {}", req.name))
+            })?;
+            let (resource, specific) = scope(parent)?;
+            if specific.is_none() {
+                return Err(ConnectError::invalid_argument(format!(
+                    "resource for {resource} must be specific"
+                )));
+            }
+            let args: crate::store::request::Parameters = vec![
+                Box::new(ws.clone()),
+                Box::new(resource.to_owned()),
+                Box::new(parent.to_owned()),
+                Box::new(k.store.to_owned()),
+            ];
+            let condition = "workspace=$1 AND resource_type=$2 AND resource=$3 AND type=$4";
+            let absent = || ConnectError::not_found(format!("policy {:?} not found", req.name));
+            if access.is_err() {
+                if db
+                    .query(format!("SELECT 1 FROM policy WHERE {condition}"), args)
+                    .await
+                    .map_err(internal)?
+                    .is_empty()
+                {
+                    return Err(absent());
+                }
+                detail = Some(AuditDetail::PolicyDenial(permission));
+                return Err(permissions::denied_detail(
+                    ConnectError::permission_denied(format!(
+                        "user does not have permission {permission:?}"
+                    )),
+                    DELETE,
+                    &[permission],
+                    &[],
+                ));
+            }
+            if db
+                .query(
+                    format!("DELETE FROM policy WHERE {condition} RETURNING 1"),
+                    args,
+                )
+                .await
+                .map_err(internal)?
+                .is_empty()
+            {
+                return Err(absent());
+            }
+            Ok(Empty::default())
+        }
+        .await;
+        ProjectAudit {
+            started,
+            method: DELETE,
+            parent: audit_parent,
+            resource: req.name.clone(),
+            request: json!(req),
+        }
+        .write_with_data(self, &ctx, &user, claims, &result, detail)
+        .await;
+        result.map(Response::new)
     }
 }
