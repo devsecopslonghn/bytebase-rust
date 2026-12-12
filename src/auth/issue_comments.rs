@@ -13,7 +13,7 @@ pub(super) const GET: &str = "/bytebase.v1.IssueService/GetIssueComment";
 pub(super) const LIST: &str = "/bytebase.v1.IssueService/ListIssueComments";
 const PERMISSION: &str = "bb.issueComments.list";
 
-fn issue_id(id: &str) -> Result<i64, ConnectError> {
+pub(super) fn issue_id(id: &str) -> Result<i64, ConnectError> {
     id.parse()
         .map_err(|_| ConnectError::invalid_argument(format!("invalid issue ID {id:?}")))
 }

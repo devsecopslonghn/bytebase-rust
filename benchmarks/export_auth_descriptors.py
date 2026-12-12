@@ -165,6 +165,8 @@ func main() {
             message(&v1.ListInstancesRequest{}),
             message(&v1.ListInstancesResponse{}),
             message(&v1.SyncDatabases{}),
+            message(&v1.GetReviewRunRequest{}),
+            message(&v1.ReviewRun{}),
             message(&v1.GetIssueCommentRequest{}),
             message(&v1.ListIssueCommentsRequest{}),
             message(&v1.ListIssueCommentsResponse{}),

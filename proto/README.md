@@ -114,3 +114,6 @@ GetIssueComment and ListIssueComments include the public IssueComment,
 StatementAnchor and Position types. The export retains the nested Plan
 specification types referenced by plan changes. See the pinned digest
 in m2-issue-comments-descriptors.log.
+
+GetReviewRunRequest and ReviewRun include the public run state and
+google.rpc.Status. See m2-review-run-descriptors.log for the digest.

@@ -1464,3 +1464,9 @@ comment and review status reads. Initial instance sync is still pending.
 GetIssueComment and ListIssueComments passed 38 paired cases and eight
 web calls on release binaries. Added CI coverage and retained React and
 TypeScript unchanged. Next verify GetReviewRun and port comment writes.
+
+### Review status
+
+GetReviewRun passed 15 paired cases and four web calls. CI 49028500524
+for 351e121 is still running. Comment creation and updates, triggering
+reviews, the review worker and other issue methods remain open.

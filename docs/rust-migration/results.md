@@ -2028,3 +2028,12 @@ missing resources and read audit counts. Database reads and lists passed
 101 regression cases and 16 web calls. See issue-comments-cases.json
 and m2-issue-comments logs for descriptor verification, formatting,
 strict Clippy, 399 tests passed, five ignored and release compilation.
+
+### Review status
+
+The Rust release and Go 746a8d4 passed 15 paired cases and four web
+calls, plus 38 issue comment regressions and eight web calls. Coverage
+includes a one-unit difference above the JavaScript safe integer range,
+missing plans, state conversion, failure codes and project isolation.
+See review-run-cases.json and m2-review-run logs for descriptor checks,
+formatting, strict Clippy, 400 tests passed, five ignored and release build.

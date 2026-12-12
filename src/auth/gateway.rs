@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/issues/{issue}/reviewRun",any(review_run))
         .route("/v1/projects/{project}/issues/{issue}/issueComments",any(issue_comments))
         .route("/v1/projects/{project}/issues/{issue}/issueComments/{comment}",any(issue_comments))
         .route("/v1/workspaces/{workspace}/settings/EMAIL:test",any(test_email_setting))
@@ -4046,6 +4047,30 @@ async fn issue_comments(
                     page_token: q.page_token,
                     page_size: q.page_size,
                     filter: q.filter,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn review_run(
+    State(service): State<AuthService>,
+    Path((project, issue)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetReviewRunRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_review_run(
+                ctx,
+                GetReviewRunRequest {
+                    name: format!("projects/{project}/issues/{issue}/reviewRun"),
                     ..Default::default()
                 },
             )

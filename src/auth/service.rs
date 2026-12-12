@@ -385,11 +385,11 @@ impl AuthService {
             BatchUpdateInstancesResponse, CreateInstanceRequest, Database, DatabaseCatalog,
             DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
-            GetInstanceRequest, GetIssueCommentRequest, Instance, IssueComment,
-            ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
+            GetInstanceRequest, GetIssueCommentRequest, GetReviewRunRequest, Instance,
+            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
             ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
             ListIssueCommentsRequest, ListIssueCommentsResponse, RemoveDataSourceRequest,
-            SearchDatabasesRequest, SearchDatabasesResponse, UndeleteInstanceRequest,
+            ReviewRun, SearchDatabasesRequest, SearchDatabasesResponse, UndeleteInstanceRequest,
             UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
             UpdateInstanceRequest,
         };
@@ -445,6 +445,7 @@ impl AuthService {
         let list_instances = self.clone();
         let get_database = self.clone();
         let get_comment = self.clone();
+        let get_review_run = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1230,6 +1231,14 @@ impl AuthService {
                     async move { service.list_instances(ctx, req).await }
                 }),
             )
+            .route::<_, GetReviewRunRequest, ReviewRun>(
+                "bytebase.v1.IssueService",
+                "GetReviewRun",
+                handler_fn(move |ctx, req| {
+                    let service = get_review_run.clone();
+                    async move { service.get_review_run(ctx, req).await }
+                }),
+            )
             .route::<_, GetIssueCommentRequest, IssueComment>(
                 "bytebase.v1.IssueService",
                 "GetIssueComment",
@@ -1948,6 +1957,7 @@ impl AuthService {
             .route_service(super::instances::PREVIEW, service.clone())
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
+            .route_service(super::review_run::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
             .route_service(super::issue_comments::LIST, service.clone())
             .route_service(super::database::GET, service.clone())

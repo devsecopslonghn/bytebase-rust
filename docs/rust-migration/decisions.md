@@ -1164,3 +1164,9 @@ The former returns events and root comments. An empty list matches no
 replies. Validate each resource name against the requested issue before
 binding the IDs as a PostgreSQL text array. The CEL parser runs on the
 same bounded stack used by the other metadata filters.
+
+### Review status
+
+Expose AVAILABLE as RUNNING, and include end time only for terminal
+states. Expose the stored error only for FAILED and map missing or zero
+failure codes to UNKNOWN. A read does not trigger a review.

@@ -791,3 +791,9 @@ project and numeric issue ID. Listing orders by creation time then ID.
 Top-level rows include review events. A root filter selects replies.
 Statement anchors and plan sheet names are converted to public resources.
 Review metadata excludes the internal fingerprint.
+
+### Current issue review
+
+GetReviewRun reads the slot and its optional plan in one workspace-scoped
+query after project authorization. Compare approval input versions as
+64-bit integers. Without a plan, the run is never marked outdated.
