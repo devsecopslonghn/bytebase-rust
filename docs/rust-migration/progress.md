@@ -522,3 +522,57 @@ IDP/email-code, user profile/response conversion and audit; no credential-only s
 Continue signup/project listing/retained frontend, exact diagnostics/token/parser edges,
 default/warm cache, broader deadlines and all engine/job/integration/metadata/packaging/
 performance milestones. No user-input/authorization blocker exists.
+
+## M2 MFA completion dependency acceptance (before implementation)
+
+80ce5e7 published password credentials/atomic attempts with 123 differential records,
+principal and Refresh regressions passing. Continue actual completeMFALogin:
+verify source MFA token signature/kid/audience/time before consuming a guess; use
+signed subject (never submitted email), reject absent codes without a slot, preserve
+optional empty OTP presence/OTP precedence, common MFA lockout across freshly issued
+tokens, actual global user read, source TOTP SHA1/six digits/30-second period/skew one,
+constant-time recovery comparison and real user MFA update/clear-with-retry. Preserve
+original login-method provenance and fallback for old/unknown methods. No API session
+or public Login before remaining policy/provision/finalization dependencies.
+
+Compare original Go helper bodies and actual Store on separate disposable schemas;
+fixed-time OTP boundary/secret parsing, tampered/expired/early/wrong-audience tokens,
+unknown/deactivated users, selective bucket reset, recovery replay/state preservation,
+real write and clear failures and deterministic overlapping source recovery updates.
+The source Login recovery helper uses read/replace UpdateUser, distinct from the
+newer atomic ConsumeRecoveryCode used elsewhere: measure and disclose races rather
+than assert stronger single-spend semantics. Keep caches/deadlines/enrollment/general
+user mutations outside this dependency's parity claim.
+
+## M2 MFA completion credential dependency implemented (2026-12-12)
+
+80ce5e7 published the password/attempt stage; its remote CI 48935366698 is still being
+observed (has reached full-app Logout). No worker agents or source modifications.
+
+Implemented actual completeMFALogin credential behavior: existing token admission
+before a claim, signed identity verbatim, absent/empty code presence and OTP priority,
+real user reads, source TOTP and recovery metadata mutation, common MFA lockout and
+selective best-effort clear/retry, preserved login method/fallback. Narrow real SQL
+MFA replacement validates its returned metadata within the transaction. Pending fields
+are dropped in storage while original result preserves them, following source.
+
+214 release differential records pass original Go helper bodies plus actual uncached
+Store on two full disposable schemas, including source token/secret parsing/time
+shapes, 40 decoded secret lengths, signed subject/method, cross-token guess lockout,
+real user/duplicate/empty/replayed recovery, metadata isolation, actual SQL exception/
+no-row rollback, real clear retry and persistent best-effort failure. The observed
+principal-row contention gate confirms two queued recovery UPDATEs, then two successful
+spends and subsequent replay refusal in both implementations. Source read/replace
+recovery race is disclosed, with no single-spend guarantee or permissive substitute.
+
+Fmt, strict clippy, thirteen app tests, 331 fork tests, 27 executable doctests and
+release bins/examples pass; two supplied upstream illustrative doctests ignored.
+Password regression remains 123 cases; principal/protoJSON remains 40+24. New gate
+and raw artifacts are in CI. Matrix has 102 entries. Schema/process cleanup passes;
+source pin unchanged. Full Login and the full migration remain ACTIVE.
+
+Next: Login workspace preference/last-workspace/member resolution and real provision/
+restriction/license/challenge/reset/finalization/audit dependencies, general v1 codecs,
+IDP/email-code and signup/project/frontend flows. Source recovery overlap, generic
+JWT/parser/deadline/cache edges and all engine/job/integration/metadata/packaging/
+performance work remain explicit scope. No authorization/user-input blocker exists.

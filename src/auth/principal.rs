@@ -215,13 +215,33 @@ impl PrincipalResolver {
             Ok(result)
         })).await
     }
-    async fn user(&self, email: &str) -> Result<Option<Principal>, ResolveError> {
+    pub(crate) async fn user(&self, email: &str) -> Result<Option<Principal>, ResolveError> {
         let mut client = self.pool.get().await?;
         let transaction = client.transaction().await?;
         let rows=transaction.query("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC",&[]).await?;
         let result = decode_users(rows, email)?;
         transaction.commit().await?;
         Ok(result)
+    }
+    pub(crate) async fn replace_recovery_mfa(
+        &self,
+        user: &Principal,
+        config: &DynamicMessage,
+    ) -> Result<(), crate::store::request::Error> {
+        use crate::store::request::{Error, RequestDb};
+        let id = user.id;
+        let email = user.email.clone();
+        let config = serde_json::to_string(config).map_err(|e| Error::Other(e.to_string()))?;
+        RequestDb::new(self.pool.clone(), None).run(move |client| Box::pin(async move {
+            let transaction = client.transaction().await?;
+            let row = transaction.query_opt(
+                "UPDATE principal SET mfa_config=$1::text::jsonb WHERE id=$2 RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at",
+                &[&config, &id],
+            ).await?.ok_or_else(|| Error::Other("sql: no rows in result set".into()))?;
+            decode_users(vec![row], &email).map_err(|e| Error::Other(e.to_string()))?;
+            transaction.commit().await?;
+            Ok(())
+        })).await
     }
     async fn verify_membership(
         &self,

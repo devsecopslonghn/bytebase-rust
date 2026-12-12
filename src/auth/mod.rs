@@ -1,6 +1,7 @@
-//! Token primitives only. Account state and authorization must be resolved separately.
+//! Authentication credentials and session services; protected APIs still require authorization.
 pub mod headers;
 pub mod iam_condition;
+pub mod mfa_credentials;
 pub mod password_credentials;
 pub mod principal;
 pub mod refresh;

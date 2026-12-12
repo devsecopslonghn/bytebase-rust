@@ -202,3 +202,23 @@ not equal latency/memory evidence; no arbitrary valid-cost cap is introduced. Cr
 request cancellation/context, caches and full Login restriction/MFA/provision/response/
 audit integration remain required. The completed credential probe is development-only;
 no Go runtime helper or user-identity success stub was added to the application.
+
+- MFA completion uses existing ring HMAC_SHA1_FOR_LEGACY_USE_ONLY for the source
+  OTP protocol, subtle equality and data-encoding 2.11.1. Consulted official
+  https://docs.rs/data-encoding/2.11.1/data_encoding/struct.Specification.html;
+  evaluated against pquerna/otp v1.5.0 on fixed and real clocks. Base32 library
+  concatenated padding is more permissive than source, so the adapter rejects
+  additional encoded data after padding, preserves source byte-padding order,
+  simple uppercase and noncanonical trailing-bit acceptance. OTP source Apache
+  license/attribution retained under third-party/pquerna-otp.
+- The port follows actual source Login challengeRecoveryCode, which uses
+  read/replace UpdateUser, not the atomic ConsumeRecoveryCode used by other
+  source paths. Observed two overlapping successful spends under real row locks
+  are retained and explicitly documented. No single-spend or concurrent factor
+  revocation guarantee is advertised. An intentional stronger semantic change
+  requires a separate reviewed decision, not an undisclosed migration difference.
+- Narrow recovery-MFA replacement owns its SQL transaction and validates RETURNING
+  metadata before commit, preserving the source failure boundary and pending-field
+  reset. It is not a general UpdateUser port. Credential success is separate from
+  downstream workspace/type/deletion/license/restriction/session/audit admission;
+  no public Login is served until those real dependencies are integrated.

@@ -43,6 +43,7 @@ python3 benchmarks/verify_workspaces.py --source ../bytebase-source --go /path/t
 python3 benchmarks/verify_sessions.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_probe
 python3 benchmarks/verify_principals.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/principal_probe
 python3 benchmarks/verify_credentials.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/credential_probe
+python3 benchmarks/verify_mfa.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/mfa_probe
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/export_license_config.py --source ../bytebase-source --go /path/to/go --check
 python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go /path/to/go --binary target/release/examples/session_policy_probe
@@ -75,8 +76,12 @@ patch are in crates/bytebase-cel. See [Refresh scope and known diagnostic gaps](
 for full-app session rotation and cancellation evidence.
 The password credential stage and atomic login-attempt store are implemented and
 compared with actual Go Store/auth functions. This dependency does not expose Login;
-workspace provisioning, restrictions, MFA, response/profile and audit integration
-remain required. See [credential scope](docs/rust-migration/password-credentials.md).
+workspace provisioning, restrictions, response/profile and audit integration remain
+required. See [credential scope](docs/rust-migration/password-credentials.md).
+MFA completion now uses signed identity, real OTP/recovery checks and metadata writes
+with shared lockout. Its 214 comparisons preserve measured source recovery overlap
+limits; challenge issuance and full Login integration remain pending. See
+[MFA scope and overlap evidence](docs/rust-migration/mfa-credentials.md).
 
 See [progress](docs/rust-migration/progress.md),
 [feature matrix](docs/rust-migration/feature-matrix.yaml),

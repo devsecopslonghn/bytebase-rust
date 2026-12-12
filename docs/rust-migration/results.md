@@ -386,3 +386,39 @@ Logs: m2-credentials-{fmt,clippy,tests,release}.log. Principal regression still 
 40 membership plus 24 metadata JSON cases; full-app Refresh regression preserves
 105 records + 12 Connect-web calls and its four already reviewed diagnostic differences.
 No new public Login API, full authentication, timing/performance or warm-cache claim.
+
+## M2 MFA completion credential checkpoint
+
+`cargo fmt --all --check`, strict locked clippy, locked workspace tests and locked
+release bins/examples pass. Logs: m2-mfa-{fmt,clippy,tests,release}.log. Thirteen app
+tests, 331 fork tests and 27 executable doctests pass; two supplied illustrative
+upstream doctests remain ignored. Two new focused tests assert RFC SHA1 OTP/neighbor
+windows/Unicode input and rejection of concatenated padded secrets using the actual
+matching code for their concatenation, rather than an arbitrary wrong code.
+
+`python3 benchmarks/verify_mfa.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/mfa_probe`
+passes 214 comparisons on separate full metadata schemas. Source oracle retains
+original completeMFALogin/challenge/token-method/lockout helper bodies and actual
+Store reads/updates. Fixed/pre-epoch/period OTPs, 40 padded/unpadded decoded secret
+lengths, source base32/whitespace/optional presence, signed subject, token admission,
+login-method provenance/fallback, five guesses across fresh tokens and selective clear
+all match. Real recovery updates, empty/duplicate entries, pending-field removal,
+other-field/account preservation, sequential replay, SQL exception/no-row rollback,
+first clear failure/retry and persistent best-effort clear are observed.
+
+The overlap gate holds the principal row until two actual recovery UPDATEs wait on
+PostgreSQL locks. It uses independent cold Go Stores and the real Rust credential
+service; both return two successes for the same code, then refuse sequential replay.
+This reproduces source Login's read/replace race, not single-spend protection. The
+observer follows waiting UPDATE statements because a second waiter can queue behind
+the first rather than directly behind the lock holder. Raw record retains count two,
+both user results and final metadata. No production schema/credential was used.
+
+Raw cases/summary: mfa-{cases,summary}.json; synthetic failure logs: mfa-differential.log.
+Only separate database wall-clock last-attempt times are omitted across schemas;
+principal state, counter/kind/identity and returned results match exactly. Guard-order
+checks with the attempt table absent compare original/Rust errors exactly. Existing
+password gate still passes 123 records; principal/protoJSON regression passes 40+24.
+Shared-reads regression logs: m2-mfa-{credential,principal}-regression.log. Full Login
+wire/license challenge issuance, warm caches, general user/MFA APIs, broader JWT/parser/
+deadline/resource/performance parity remain unverified. No public Login was exposed.

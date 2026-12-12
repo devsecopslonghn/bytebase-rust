@@ -161,7 +161,8 @@
       "contracts": [
         "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
         "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete",
-        "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration"
+        "Password credential stage now uses real account/bcrypt/atomic lockout; public Login still requires workspace/restriction/MFA/finalization/audit integration",
+        "MFA completion credential stage verifies signed identity, OTP/recovery and real metadata/lockout; source overlapping recovery replay retained and disclosed; public Login remains incomplete"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2679,6 +2680,50 @@
         "benchmarks/results/credential-cases.json",
         "benchmarks/results/m2-credentials-tests.log",
         "docs/rust-migration/password-credentials.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-mfa-credential-stage",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/auth_service_lockout.go",
+        "backend/api/auth/auth.go",
+        "backend/store/principal.go"
+      ],
+      "source_symbols": [
+        "completeMFALogin",
+        "challengeMFACode",
+        "challengeRecoveryCode",
+        "loginAuthMethodFromMFATempToken",
+        "challengeMFAAndClear",
+        "GetUserEmailAndLoginMethodFromMFATempToken",
+        "Store.UpdateUser"
+      ],
+      "contracts": [
+        "Verify source MFA token admission before claiming a slot; use signed subject verbatim, absent vs empty optional codes and OTP precedence",
+        "Actual source TOTP defaults and real user recovery update; scoped MFA clear/retry, preserved login method and no session issuance at credential stage",
+        "Preserve observed source non-atomic recovery overlap (two successful overlapping writes); do not claim single-spend, enrollment or complete Login parity"
+      ],
+      "dependencies": [
+        "auth-login-attempt-store",
+        "auth-token-primitives",
+        "metadata",
+        "real uncached principal reads",
+        "ring HMAC SHA1",
+        "subtle",
+        "data-encoding 2.11.1"
+      ],
+      "rust_paths": [
+        "src/auth/mfa_credentials.rs",
+        "src/auth/principal.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_mfa.py",
+        "benchmarks/results/mfa-summary.json",
+        "benchmarks/results/mfa-cases.json",
+        "tests/mfa_credentials.rs",
+        "docs/rust-migration/mfa-credentials.md"
       ],
       "status": "implemented"
     }
