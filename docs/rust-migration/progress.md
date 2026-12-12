@@ -237,7 +237,7 @@ audit code rather than fake account or policy responses.
 /bytebase.v1.AuthService/Logout now handles JSON and binary, real global secret,
 auth token/header/cookie precedence, session revocation, two clearing cookies and
 workspace audit rows with workload provenance. Genuine deletion/audit DB failures
-preserve source best-effort responses. Forty full-app differential requests and
+preserve source best-effort responses. Forty-two full-app differential requests and
 eight real AuthService Connect-web calls pass. Metadata descriptors now include
 AuditLog and ServerConfigPayload; exporter/provenance updated. Matrix has 94 entries;
 Logout is implemented with explicit integration gaps, auth remains implementing.
@@ -252,3 +252,8 @@ password/lockout/MFA dependencies. Also complete stdout/runtime audit configurat
 source cache invalidation/TTL, cancellation windows and known protocol/token parser
 gaps before marking auth verified. Full backend engine/job/integration/metadata/
 packaging/performance requirements are unchanged and remain active.
+
+Logout compression follow-up: applied the source minimum compression size and gzip
+negotiation behavior to the real route. Added JSON/binary gzip requests and compared
+response Content-Encoding as well as decoded body. Release full-app gate now passes
+42 HTTP cases plus eight Connect-web calls; fmt/clippy/six tests/release build pass.

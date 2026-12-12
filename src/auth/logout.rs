@@ -142,18 +142,35 @@ impl LogoutService {
                 LOGOUT_PATH,
                 connect
                     .into_axum_service()
-                    .with_limits(connectrpc::Limits::unlimited()),
+                    .with_limits(connectrpc::Limits::unlimited())
+                    .with_compression_policy(
+                        connectrpc::compression::CompressionPolicy::default().with_min_size(0),
+                    ),
             )
             .layer(axum::middleware::from_fn(compat))
     }
 }
-async fn compat(request: Request, next: Next) -> HttpResponse {
+async fn compat(mut request: Request, next: Next) -> HttpResponse {
     if request.method() == Method::GET {
         return HttpResponse::builder()
             .status(StatusCode::METHOD_NOT_ALLOWED)
             .header("allow", "POST")
             .body(axum::body::Body::empty())
             .unwrap();
+    }
+    if request
+        .headers()
+        .get("content-encoding")
+        .is_some_and(|v| v == "gzip")
+        && request
+            .headers()
+            .get("accept-encoding")
+            .is_none_or(|v| v == "identity" || v.is_empty())
+    {
+        request.headers_mut().insert(
+            "accept-encoding",
+            axum::http::HeaderValue::from_static("gzip"),
+        );
     }
     let content_type = request.headers().get("content-type").cloned();
     let mut response = next.run(request).await;

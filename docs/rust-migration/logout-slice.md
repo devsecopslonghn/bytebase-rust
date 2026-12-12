@@ -57,8 +57,8 @@ Only Go owns background runners, and they only touch its disposable DB. No custo
 production or pre-existing database is read or migrated. All services/clusters are
 stopped and removed afterward.
 
-40 HTTP requests cover JSON/binary, anonymous/valid/expired/bad JWT, malformed header,
-cookie quoting/precedence, deactivation, workspace mismatch, service/workload actors,
+42 HTTP requests cover JSON/binary, anonymous/valid/expired/bad JWT, malformed header,
+cookie quoting/precedence, gzip request/response negotiation, deactivation, workspace mismatch, service/workload actors,
 forwarding metadata, missing/quoted refresh cookies and both database failure paths.
 Responses (including repeated Set-Cookie) and session rows match. Audit payloads match
 except latency; generated audit IDs/timestamps are not compared. Raw latency/payloads

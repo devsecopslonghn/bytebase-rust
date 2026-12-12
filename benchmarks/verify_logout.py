@@ -5,6 +5,7 @@ import base64
 from contextlib import contextmanager
 import hashlib
 import hmac
+import gzip
 import http.client
 import json
 import os
@@ -53,11 +54,14 @@ def app(binary,url,root,go=False,logsuffix=''):
 
 def call(port,headers,binary=False):
     conn=http.client.HTTPConnection('127.0.0.1',port,timeout=10)
-    conn.request('POST',PATH,body=b'' if binary else b'{}',headers={'Content-Type':'application/proto' if binary else 'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture',**headers})
+    body=b'' if binary else b'{}'
+    if headers.get('Content-Encoding')=='gzip':body=gzip.compress(body,mtime=0)
+    conn.request('POST',PATH,body=body,headers={'Content-Type':'application/proto' if binary else 'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture',**headers})
     try:
         response=conn.getresponse();body=response.read();values={}
+        if response.getheader('Content-Encoding')=='gzip':body=gzip.decompress(body)
         for key,value in response.getheaders():
-            if key.lower() in ['content-type','set-cookie']:values.setdefault(key.lower(),[]).append(value)
+            if key.lower() in ['content-type','set-cookie','content-encoding']:values.setdefault(key.lower(),[]).append(value)
         return dict(status=response.status,headers=values,body=json.loads(body) if body else None)
     finally:conn.close()
 
@@ -107,7 +111,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
             subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',urls[1]],input=dump,check=True,stdout=subprocess.DEVNULL)
             with app(go_binary,urls[0],root,go=True) as go_port,app(args.binary.resolve(),urls[1],root) as rust_port:
                 token=jwt();expired=jwt(expiry=int(time.time())-60)
-                cases=[('anonymous',{}),('bearer',{'Authorization':'Bearer '+token}),('cookie',{'Cookie':'access-token='+token}),('quoted-access',{'Cookie':'access-token="'+token+'"'}),('expired',{'Authorization':'Bearer '+expired}),('invalid',{'Authorization':'Bearer bad.jwt'}),('malformed-header',{'Authorization':'Basic not-bearer'}),('deleted',{'Authorization':'Bearer '+jwt(subject='deleted@example.com')}),('wrong-workspace',{'Authorization':'Bearer '+jwt(workspace='other')}),('service',{'Authorization':'Bearer '+jwt(subject='ci@service.bytebase.com')}),('workload',{'Authorization':'Bearer '+jwt(subject='job@workload.bytebase.com',act=dict(iss='https://issuer.example.com',sub='fixture-job'))}),('real-ip',{'Authorization':'Bearer '+token,'X-Real-IP':'192.0.2.1','X-Forwarded-For':'192.0.2.2, 192.0.2.3'}),('forwarded',{'Authorization':'Bearer '+token,'X-Forwarded-For':'192.0.2.2, 192.0.2.3'}),('mcp',{'Authorization':'Bearer '+jwt(token_use='mcp')}),('no-refresh',{'Authorization':'Bearer '+token}),('quoted-refresh',{'Authorization':'Bearer '+token}),('delete-failure',{'Authorization':'Bearer '+token}),('audit-failure',{'Authorization':'Bearer '+token}),('auth-precedence',{'Authorization':'Bearer bad.jwt','Cookie':'access-token='+token}),('empty-first-access',{'Cookie':'access-token=; access-token='+token})]
+                cases=[('anonymous',{}),('bearer',{'Authorization':'Bearer '+token}),('cookie',{'Cookie':'access-token='+token}),('quoted-access',{'Cookie':'access-token="'+token+'"'}),('expired',{'Authorization':'Bearer '+expired}),('invalid',{'Authorization':'Bearer bad.jwt'}),('malformed-header',{'Authorization':'Basic not-bearer'}),('deleted',{'Authorization':'Bearer '+jwt(subject='deleted@example.com')}),('wrong-workspace',{'Authorization':'Bearer '+jwt(workspace='other')}),('service',{'Authorization':'Bearer '+jwt(subject='ci@service.bytebase.com')}),('workload',{'Authorization':'Bearer '+jwt(subject='job@workload.bytebase.com',act=dict(iss='https://issuer.example.com',sub='fixture-job'))}),('real-ip',{'Authorization':'Bearer '+token,'X-Real-IP':'192.0.2.1','X-Forwarded-For':'192.0.2.2, 192.0.2.3'}),('forwarded',{'Authorization':'Bearer '+token,'X-Forwarded-For':'192.0.2.2, 192.0.2.3'}),('mcp',{'Authorization':'Bearer '+jwt(token_use='mcp')}),('no-refresh',{'Authorization':'Bearer '+token}),('quoted-refresh',{'Authorization':'Bearer '+token}),('delete-failure',{'Authorization':'Bearer '+token}),('audit-failure',{'Authorization':'Bearer '+token}),('auth-precedence',{'Authorization':'Bearer bad.jwt','Cookie':'access-token='+token}),('empty-first-access',{'Cookie':'access-token=; access-token='+token}),('gzip',{'Authorization':'Bearer '+token,'Content-Encoding':'gzip','Accept-Encoding':'gzip'})]
                 for name,headers in cases:
                     for binary in [False,True]:
                         refresh='refresh-'+name+'-'+str(binary)
@@ -130,7 +134,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                         assert normalized(states[0])==normalized(states[1]),(name,binary,states)
                         if name=='malformed-header':assert responses[0]['status']==401 and states[0]['tokens']==[digest]
                         else:assert responses[0]['status']==200 and states[0]['tokens']==([digest] if name in ['no-refresh','quoted-refresh','delete-failure'] else [])
-                        audited=name in ['bearer','cookie','quoted-access','service','workload','real-ip','forwarded','no-refresh','quoted-refresh','delete-failure']
+                        audited=name in ['bearer','cookie','quoted-access','service','workload','real-ip','forwarded','no-refresh','quoted-refresh','delete-failure','gzip']
                         assert len(states[0]['audits'])==int(audited),(name,states)
                         records.append(dict(name=name,binary=binary,go_response=responses[0],rust_response=responses[1],go_state=states[0],rust_state=states[1]))
                 for url in urls:sql(url,'TRUNCATE audit_log,web_refresh_token')

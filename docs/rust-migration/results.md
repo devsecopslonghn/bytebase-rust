@@ -181,7 +181,7 @@ remains pinned and unchanged. Full behavior/scope: logout-slice.md.
 
 `python3 benchmarks/verify_logout.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --node /tmp/node-v22.16.0-linux-x64/bin/node --binary target/release/bytebase-rust`
 compares the complete source Go app with the release Rust app on separately owned,
-seeded/cloned disposable metadata. 40 HTTP requests and eight additional real
+seeded/cloned disposable metadata. 42 HTTP requests and eight additional real
 Connect-web AuthService calls pass. Response statuses/bodies/content types/repeated
 cookies, refresh rows, audit counts, principal/workload actor and request metadata
 are compared. Only audit latency, generated ID and created_at are nondeterministic;
