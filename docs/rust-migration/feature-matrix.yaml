@@ -160,7 +160,7 @@
       ],
       "contracts": [
         "Preserve all AuthService transports, gates, audit, sessions and storage effects. See individual slices for evidence and exceptions.",
-        "GetAuthenticationInfo, Login, Refresh, Logout and Signup have public handlers. ExchangeToken, SwitchWorkspace, RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
+        "GetAuthenticationInfo, Login, Refresh, Logout, Signup and SwitchWorkspace have handlers. ExchangeToken, RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -179,7 +179,8 @@
         "benchmarks/verify_ldap_login.py",
         "benchmarks/verify_signup.py",
         "benchmarks/verify_logout.py",
-        "benchmarks/verify_refresh.py"
+        "benchmarks/verify_refresh.py",
+        "benchmarks/verify_switch.py"
       ],
       "status": "implementing"
     },
@@ -3332,6 +3333,49 @@
         "benchmarks/results/signup-summary.json",
         "benchmarks/results/signup-cases.json",
         "benchmarks/results/signup-web.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-switch-workspace",
+      "source_paths": [
+        "proto/v1/v1/auth_service.proto",
+        "backend/api/v1/auth_service.go",
+        "backend/api/auth/auth.go",
+        "backend/api/v1/auth_service_lockout.go",
+        "backend/store/web_refresh_token.go",
+        "frontend/src/stores/app/workspace.ts"
+      ],
+      "source_symbols": [
+        "SwitchWorkspace",
+        "switchWorkspaceInternal",
+        "rejectMCPOriginatedTokenMint",
+        "resolvePrincipal",
+        "challengeMFAAndClear",
+        "GetAndDeleteWebRefreshToken"
+      ],
+      "contracts": [
+        "Authenticate source principal, check target membership, email and MFA. Rotate web sessions once with original absolute expiry. Return CLI tokens in body."
+      ],
+      "dependencies": [
+        "auth-principal-membership",
+        "auth-token-primitives",
+        "auth-mfa-credential-stage",
+        "auth-login-policy",
+        "auth-login-finalize",
+        "api-auth-refresh"
+      ],
+      "rust_paths": [
+        "src/auth/switch.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs",
+        "src/auth/mfa_credentials.rs",
+        "src/auth/refresh.rs",
+        "src/auth/login_session.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_switch.py"
       ],
       "status": "implemented"
     }

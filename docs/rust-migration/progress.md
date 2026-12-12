@@ -848,3 +848,10 @@ Next trace protected auth middleware and SwitchWorkspace, including source
 principal admission, MCP restrictions, MFA, target membership and session
 changes. ExchangeToken and email delivery/reset RPCs are still open, as are
 the other backend services and full performance work.
+
+## SwitchWorkspace
+
+Signup pushed at 219a976. SwitchWorkspace passed 100 Go comparisons and 64
+connect-web calls across self-hosted and SaaS modes. See results.md for limits.
+Next trace ExchangeToken and workload identity. Email delivery, password
+reset, remaining backend services and performance verification remain open.

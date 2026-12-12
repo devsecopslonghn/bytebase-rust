@@ -24,6 +24,7 @@ pub mod refresh;
 pub mod service;
 pub mod session_policy;
 mod signup;
+mod switch;
 pub mod tokens;
 mod validation;
 

@@ -74,6 +74,7 @@ jobs:
       - run: python3 benchmarks/verify_oidc_login.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_ldap_login.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_signup.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_switch.py --source reference-source --binary target/release/bytebase-rust
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -89,6 +90,7 @@ jobs:
             benchmarks/results/oidc-login-*.json
             benchmarks/results/ldap-login-*.json
             benchmarks/results/signup-*.json
+            benchmarks/results/switch-*.json
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

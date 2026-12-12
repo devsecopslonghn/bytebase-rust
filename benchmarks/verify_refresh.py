@@ -60,11 +60,15 @@ def normalized(response,state,origin,expected_expiry=EXPIRY):
     assert access['path']==refresh['path']=='/' and access['httponly'] and refresh['httponly'] and access['samesite']==refresh['samesite']=='Strict'
     assert bool(access['secure'])==bool(refresh['secure'])==origin.startswith('https')
     expiry=parsedate_to_datetime(access['expires']).timestamp();assert int(response['before'])+604800<=expiry<=int(response['after'])+604800,(response,expiry)
-    age=int(refresh['max-age']);assert int(expected_expiry-response['after'])<=age<=int(expected_expiry-response['before'])
+    age=int(refresh['max-age'])
+    if expected_expiry<response['before']:
+        assert age==0
+    else:
+        assert int(expected_expiry-response['after'])<=age<=int(expected_expiry-response['before'])
     digest=base64.urlsafe_b64encode(hashlib.sha256(refresh.value.encode()).digest()).decode().rstrip('=')
-    assert state==[dict(hash=digest,email='a@example.com',expires_us=expected_expiry*1000000)],(response,state)
+    assert state==[dict(hash=digest,email='a@example.com',expires_us=round(expected_expiry*1000000))],(response,state)
     result['claims']={k:v for k,v in claims.items() if k not in ['iat','exp']};result['cookies']=[dict(name=c.key,path=c['path'],http_only=bool(c['httponly']),secure=bool(c['secure']),same_site=c['samesite']) for c in [access,refresh]]
-    return dict(response=result,state=[dict(hash='issued-random-token-verified',email='a@example.com',expires_us=expected_expiry*1000000)])
+    return dict(response=result,state=[dict(hash='issued-random-token-verified',email='a@example.com',expires_us=round(expected_expiry*1000000))])
 
 @contextmanager
 def hold_session(url,digest):

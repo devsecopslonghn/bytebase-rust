@@ -89,7 +89,7 @@ impl SessionPolicy {
         Ok(LoginSession { cookies, response })
     }
 
-    async fn login_user(
+    pub(super) async fn login_user(
         &self,
         user: &Principal,
         context_workspace: &str,

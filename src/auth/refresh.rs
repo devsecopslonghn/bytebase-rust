@@ -14,6 +14,29 @@ pub const REFRESH_PATH: &str = "/bytebase.v1.AuthService/Refresh";
 #[derive(Clone)]
 pub(crate) struct RefreshDeadline(pub Instant);
 impl AuthService {
+    pub(super) async fn consume_session(
+        &self,
+        refresh: &str,
+        deadline: Option<Instant>,
+    ) -> Result<Option<(String, SystemTime)>, String> {
+        let mut rows = RequestDb::new(self.pool.clone(), deadline)
+            .query(
+                "DELETE FROM web_refresh_token WHERE token_hash=$1 RETURNING user_email,expires_at"
+                    .into(),
+                vec![Box::new(tokens::hash_token(refresh))],
+            )
+            .await
+            .map_err(|e| format!("failed to get and delete web refresh token: {e}"))?;
+        rows.pop()
+            .map(|row| {
+                Ok((
+                    row.try_get(0).map_err(|e| e.to_string())?,
+                    row.try_get(1).map_err(|e| e.to_string())?,
+                ))
+            })
+            .transpose()
+    }
+
     pub(super) async fn refresh(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
         // Source authentication rejects malformed headers before dispatch, even for anonymous methods.
         let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
@@ -26,28 +49,11 @@ impl AuthService {
             .get::<RefreshDeadline>()
             .map(|v| v.0)
             .or_else(|| ctx.deadline());
-        let db = RequestDb::new(self.pool.clone(), deadline);
-        let mut rows = db
-            .query(
-                "DELETE FROM web_refresh_token WHERE token_hash=$1 RETURNING user_email,expires_at"
-                    .into(),
-                vec![Box::new(tokens::hash_token(&refresh))],
-            )
+        let (email, expires) = self
+            .consume_session(&refresh, deadline)
             .await
-            .map_err(|e| {
-                ConnectError::internal(format!(
-                    "failed to get refresh token: failed to get and delete web refresh token: {e}"
-                ))
-            })?;
-        let Some(row) = rows.pop() else {
-            return Err(ConnectError::unauthenticated("invalid refresh token"));
-        };
-        let email: String = row
-            .try_get(0)
-            .map_err(|e| ConnectError::internal(e.to_string()))?;
-        let expires: SystemTime = row
-            .try_get(1)
-            .map_err(|e| ConnectError::internal(e.to_string()))?;
+            .map_err(|e| ConnectError::internal(format!("failed to get refresh token: {e}")))?
+            .ok_or_else(|| ConnectError::unauthenticated("invalid refresh token"))?;
         if SystemTime::now() > expires {
             return Err(ConnectError::unauthenticated("refresh token expired"));
         }

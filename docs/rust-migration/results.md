@@ -837,3 +837,23 @@ remain. See benchmarks/results/m2-signup-*.log for regressions, descriptor
 digest, cargo fmt --all --check, clippy --locked --all-targets -- -D warnings,
 test --locked --workspace (379 passed, two ignored) and build --locked
 --release --bins --examples.
+
+## SwitchWorkspace
+
+Ran python3 benchmarks/verify_switch.py --source ../bytebase-source --binary
+target/release/bytebase-rust with a reused pinned Go binary via --go-binary.
+The full Go app in HA mode and release Rust used isolated PostgreSQL fixtures.
+See benchmarks/results/switch-{cases,summary,web}.json. All 100 comparisons
+passed across both deployments, including validation, MCP rejection, source
+and target membership, signed MFA continuation, profile writes, owner and
+expiry handling, and injected storage faults. Four concurrent requests per
+deployment per server yielded one 200 and three 401 responses. Eight browser
+flows passed 64 JSON and protobuf calls including rotation, reuse and logout.
+Paid-plan initial MFA challenge and internal delegated MCP transport remain
+unverified. No audit streaming coverage.
+
+See benchmarks/results/m2-switch-*.log for format, strict Clippy, locked
+workspace tests (379 passed, two ignored), release builds, descriptor check
+and Login, Signup, Logout, Refresh, token and MFA regressions. Existing REST
+audit agent, four Refresh parser diagnostics and overlapping MFA recovery
+observations remain documented exceptions.

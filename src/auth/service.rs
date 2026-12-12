@@ -1,6 +1,6 @@
 use super::{
     headers,
-    principal::{PrincipalKind, PrincipalResolver},
+    principal::{Principal, PrincipalKind, PrincipalResolver},
     tokens,
 };
 use crate::store::{metadata_json, web_refresh_tokens::WebRefreshTokens};
@@ -14,11 +14,7 @@ use buffa_types::google::protobuf::Empty;
 use connectrpc::{ConnectError, RequestContext, Response, Router, ServiceResult, handler_fn};
 use deadpool_postgres::Pool;
 use serde_json::json;
-use std::{
-    net::SocketAddr,
-    sync::Arc,
-    time::{Instant, SystemTime, UNIX_EPOCH},
-};
+use std::{net::SocketAddr, sync::Arc, time::Instant};
 
 pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
@@ -80,6 +76,26 @@ impl AuthService {
             license: super::session_policy::LicenseVerifier::source(mode),
         })
     }
+    pub(super) async fn authenticate_access(
+        &self,
+        access: &str,
+    ) -> Result<(Principal, tokens::VerifiedClaims), ConnectError> {
+        if access.is_empty() {
+            return Err(ConnectError::unauthenticated("access token not found"));
+        }
+        let claims = tokens::verify_for_general_api(
+            access,
+            self.secret.as_bytes(),
+            super::session_policy::now_seconds(),
+        )
+        .map_err(|e| ConnectError::unauthenticated(e.to_string()))?;
+        let user = PrincipalResolver::new(self.pool.clone())
+            .resolve(&claims.subject, &claims.workspace_id, self.saas)
+            .await
+            .map_err(|e| ConnectError::unauthenticated(e.to_string()))?;
+        Ok((user, claims))
+    }
+
     // Public methods reject malformed headers. Invalid or expired tokens allow
     // anonymous access, while a verified principal supplies the audit identity.
     pub(super) async fn optional_caller(
@@ -87,21 +103,7 @@ impl AuthService {
         headers: &axum::http::HeaderMap,
     ) -> Result<Option<Caller>, ConnectError> {
         let access = headers::access_token(headers).map_err(ConnectError::unauthenticated)?;
-        if access.is_empty() {
-            return Ok(None);
-        }
-        let now = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs_f64();
-        let Ok(claims) = tokens::verify_for_general_api(&access, self.secret.as_bytes(), now)
-        else {
-            return Ok(None);
-        };
-        let Ok(principal) = PrincipalResolver::new(self.pool.clone())
-            .resolve(&claims.subject, &claims.workspace_id, self.saas)
-            .await
-        else {
+        let Ok((principal, claims)) = self.authenticate_access(&access).await else {
             return Ok(None);
         };
         let prefix = match principal.kind {
@@ -166,14 +168,23 @@ impl AuthService {
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
             AuthenticationInfo, GetAuthenticationInfoRequest, LoginRequest, LoginResponse,
-            SignupRequest,
+            SignupRequest, SwitchWorkspaceRequest,
         };
+        let switch = self.clone();
         let signup = self.clone();
         let login = self.clone();
         let info = self.clone();
         let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, SwitchWorkspaceRequest, LoginResponse>(
+                "bytebase.v1.AuthService",
+                "SwitchWorkspace",
+                handler_fn(move |ctx, request| {
+                    let service = switch.clone();
+                    async move { service.switch_workspace(ctx, request).await }
+                }),
+            )
             .route::<_, SignupRequest, LoginResponse>(
                 "bytebase.v1.AuthService",
                 "Signup",
@@ -230,6 +241,7 @@ impl AuthService {
             );
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(super::switch::SWITCH_PATH, service.clone())
             .route_service(super::signup::SIGNUP_PATH, service.clone())
             .route_service(super::login::LOGIN_PATH, service.clone())
             .route_service(LOGOUT_PATH, service.clone())

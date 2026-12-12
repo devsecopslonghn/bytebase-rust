@@ -127,9 +127,22 @@ impl MfaCredentials {
                 "OTP or recovery code is required for MFA",
             ));
         }
+        let attempts = self.claim(&email).await?;
+        let resolver = PrincipalResolver::new(self.pool.clone());
+        let mut user = resolver
+            .user(&email)
+            .await
+            .map_err(|e| ConnectError::internal(format!("failed to find user: {e}")))?
+            .ok_or_else(|| ConnectError::unauthenticated("invalid email or password"))?;
+        self.verify_claimed(attempts, &email, &mut user, otp, recovery)
+            .await?;
+        Ok((user, LoginMethod::from_claim(&method)))
+    }
+
+    pub(super) async fn claim(&self, email: &str) -> Result<LoginAttempts, ConnectError> {
         let attempts = LoginAttempts::new(self.pool.clone(), None);
         if !attempts
-            .claim(&email, AttemptKind::MFA, 5, 600_000_000_000)
+            .claim(email, AttemptKind::MFA, 5, 600_000_000_000)
             .await
             .map_err(|e| ConnectError::internal(e.to_string()))?
         {
@@ -137,20 +150,26 @@ impl MfaCredentials {
                 "too many failed MFA attempts, please try again later",
             ));
         }
+        Ok(attempts)
+    }
+
+    pub(super) async fn verify_claimed(
+        &self,
+        attempts: LoginAttempts,
+        email: &str,
+        user: &mut Principal,
+        otp: Option<&str>,
+        recovery: Option<&str>,
+    ) -> Result<(), ConnectError> {
         let resolver = PrincipalResolver::new(self.pool.clone());
-        let mut user = resolver
-            .user(&email)
-            .await
-            .map_err(|e| ConnectError::internal(format!("failed to find user: {e}")))?
-            .ok_or_else(|| ConnectError::unauthenticated("invalid email or password"))?;
-        self.challenge(&resolver, &mut user, otp, recovery, SystemTime::now())
+        self.challenge(&resolver, user, otp, recovery, SystemTime::now())
             .await?;
-        if let Err(first) = attempts.clear(&email, AttemptKind::MFA).await
-            && let Err(second) = attempts.clear(&email, AttemptKind::MFA).await
+        if let Err(first) = attempts.clear(email, AttemptKind::MFA).await
+            && let Err(second) = attempts.clear(email, AttemptKind::MFA).await
         {
             eprintln!("login attempt clear failed: {first}; retry: {second}");
         }
-        Ok((user, LoginMethod::from_claim(&method)))
+        Ok(())
     }
     async fn challenge(
         &self,

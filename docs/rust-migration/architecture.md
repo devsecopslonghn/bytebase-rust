@@ -32,3 +32,14 @@ provider account flow. Audit streaming remains open.
 GetAuthenticationInfo selects public fields explicitly and uses reqwest for
 OIDC discovery. Go runs only in development comparisons and fixture generation.
 See logout-slice.md, connect-runtime-evaluation.md and results.md for limits.
+
+## Protected workspace switching
+
+Connect and POST /v1/auth:switchWorkspace share a handler. Descriptor checks
+run before admission. AuthService verifies general API token use and resolves
+the active source principal. WorkspaceStore checks the target, including
+self-hosted allUsers access. LoginPolicy enforces target email and MFA rules.
+The shared MFA claim and verification steps preserve the attempt budget.
+SessionPolicy loads groups from the source workspace and returns the target
+workspace in the user response. Refresh and SwitchWorkspace share atomic
+session consumption and apply separate expiration rules.

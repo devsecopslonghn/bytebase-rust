@@ -384,3 +384,16 @@ Use the existing bounded bcrypt workers and Go-compatible cost 10, version
 2a. Membership, principal and refresh session writes commit in that order.
 A subsequent failure can leave the earlier writes in place, as observed in
 the Go server. Keep those effects visible in the regression suite.
+
+## Preserve SwitchWorkspace side effects
+
+Follow switchWorkspaceInternal. Attempt to save lastLoginWorkspace before
+checking the web cookie, retaining other profile fields. Profile write failure
+is nonfatal. Consume the old row before owner validation. A mismatch or a
+subsequent insert failure leaves the old session consumed.
+
+With valid access credentials, Go accepts an expired refresh row for a switch
+and issues target access. Preserve the past expiry on the replacement row
+and Max-Age=0 on its cookie. Ordinary Refresh rejects expired rows. Only Go
+zero time triggers a fresh target duration. Track this behavior for security
+review before changing the contract.

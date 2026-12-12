@@ -27,7 +27,7 @@ pub enum TokenError {
     Invalid,
     Expired,
     Mcp,
-    AccessAudience,
+    AccessAudience(Vec<String>),
     Audience,
 }
 impl fmt::Display for TokenError {
@@ -36,7 +36,10 @@ impl fmt::Display for TokenError {
             Self::Invalid => "failed to parse claim",
             Self::Expired => "access token expired",
             Self::Mcp => "MCP tokens are only accepted at /mcp; use a service account for the API",
-            Self::AccessAudience => "invalid access token, audience mismatch",
+            Self::AccessAudience(aud) => {
+                let values=aud.iter().map(|v|format!("{v:?}")).collect::<Vec<_>>().join(" ");
+                return write!(f,"invalid access token, audience mismatch, got [{values}], expected {ACCESS_AUDIENCE:?}");
+            }
             Self::Audience => "invalid MFA temp token, audience mismatch",
         })
     }
@@ -179,7 +182,7 @@ pub fn verify_for_general_api(
         return Err(TokenError::Mcp);
     }
     if !claims.audience.iter().any(|aud| aud == ACCESS_AUDIENCE) {
-        return Err(TokenError::AccessAudience);
+        return Err(TokenError::AccessAudience(claims.audience));
     }
     Ok(claims)
 }

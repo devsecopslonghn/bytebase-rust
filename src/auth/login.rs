@@ -167,6 +167,10 @@ impl AuthService {
             caller,
         };
         let session = self.local_login(context, request).await?;
+        Self::session_response(session)
+    }
+
+    pub(super) fn session_response(session: LoginSession) -> ServiceResult<LoginResponse> {
         let body = serde_json::from_value(session.response)
             .map_err(|_| ConnectError::internal("failed to encode login response"))?;
         let mut response = Response::new(body);

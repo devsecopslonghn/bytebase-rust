@@ -1,5 +1,7 @@
-//! The pinned Login and Signup request set only uses protovalidate string length and byte limits.
-use super::wire::bytebase::v1::{LoginRequest, SignupRequest, identity_provider_context::Context};
+//! The pinned authentication request set only uses protovalidate string length and byte limits.
+use super::wire::bytebase::v1::{
+    LoginRequest, SignupRequest, SwitchWorkspaceRequest, identity_provider_context::Context,
+};
 use base64::{Engine, engine::general_purpose::STANDARD_NO_PAD};
 use connectrpc::{ConnectError, ErrorDetail};
 use prost_reflect::{DescriptorPool, DynamicMessage, MessageDescriptor, prost::Message};
@@ -116,6 +118,28 @@ pub(super) fn signup(input: &SignupRequest) -> Result<(), ConnectError> {
             "title" => input.title.as_str(),
             _ => unreachable!("unmapped Signup validation path"),
         })
+    })
+}
+
+pub(super) fn switch(input: &SwitchWorkspaceRequest) -> Result<(), ConnectError> {
+    static SWITCH: LazyLock<Vec<Limit>> = LazyLock::new(|| {
+        let mut out = Vec::new();
+        limits(
+            POOL.get_message_by_name("bytebase.v1.SwitchWorkspaceRequest")
+                .unwrap(),
+            "",
+            &[],
+            &mut out,
+        );
+        assert_eq!(out.len(), 4);
+        out
+    });
+    validate(&SWITCH, |path| match path {
+        "workspace" => Some(input.workspace.as_str()),
+        "otp_code" => input.otp_code.as_deref(),
+        "recovery_code" => input.recovery_code.as_deref(),
+        "mfa_temp_token" => input.mfa_temp_token.as_deref(),
+        _ => unreachable!("unmapped SwitchWorkspace field"),
     })
 }
 
