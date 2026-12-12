@@ -1813,3 +1813,16 @@ or browser integration was exercised. The m2-setting-write logs cover
 both descriptor exports, formatting, strict Clippy, 391 tests passed,
 five ignored and the release build. Regression suites passed 37 settings
 cases and 63 additional cases with 20 web calls across the two suites.
+
+### Environment and classification changes
+
+The release run of benchmarks/verify_environment.py passed 34 paired
+cases, four Connect-Web calls and two Rust rollback checks. In two
+preview cases the responses agree but the pinned Go service detaches
+assignments. Rust leaves them intact. See environment-cases.json for
+the explicit differences. A PostgreSQL trigger rejected the final
+setting write after assignment cleanup in each Rust plan fixture.
+The verifier checked the resulting setting, project, instance and
+database state. The m2-environment logs record formatting, strict
+Clippy, 391 tests passed with five ignored and the optimized build.
+Regression suites passed settings (37), setting_write (47) and database_catalog (32) with 24 web calls in total.

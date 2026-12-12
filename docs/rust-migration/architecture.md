@@ -633,3 +633,10 @@ The subsequent SELECT FOR UPDATE sees any competing insert. Invalid
 updates roll back the provisional row. The audit records a projection of
 the same locked value that the update merged. Including v1.Setting in the
 metadata descriptors lets AuditLog decode this typed serviceData field.
+
+Environment updates validate IDs, titles, color channels and protected
+tiers before detaching removed IDs from instances and databases. Database
+scope follows instance ownership. Classification updates validate the
+level sequence and references before updating the configuration ID on
+active projects. Both operations reuse the setting row lock and perform
+assignment changes in the same PostgreSQL transaction as the setting.

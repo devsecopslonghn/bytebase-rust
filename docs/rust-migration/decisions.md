@@ -1003,3 +1003,10 @@ email and MCP. Serializing these Rust writes also protects an omitted
 SMTP password against stale reads. Preview requests return the source
 projection and skip audit. The request audit excludes supplied credentials.
 Concurrent email and MCP update ordering remains unverified.
+
+Honor the protobuf validateOnly contract for environment removal. In
+the pinned Go setting_service.go, assignment cleanup runs before the
+preview return. Rust preserves the instance and database assignments on
+preview. The verifier checks the difference explicitly and restores the
+fixture before comparing committed writes. Keep assignment changes atomic
+with setting writes in Rust to avoid partial cleanup if persistence fails.

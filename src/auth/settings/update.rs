@@ -1,3 +1,5 @@
+mod classification;
+mod environment;
 use super::{configured, mapping, render};
 use crate::auth::{
     headers, permissions,
@@ -157,8 +159,16 @@ fn merge(
     Ok(current)
 }
 
-fn redacted(req: &UpdateSettingRequest) -> Value {
-    let mut request = json!(req);
+// Serialize through the JSON writer so float32 channels retain their
+// shortest decimal representation in stored settings and audit events.
+fn wire_json(message: &impl serde::Serialize) -> Result<Value, ConnectError> {
+    serde_json::to_vec(message)
+        .and_then(|b| serde_json::from_slice(&b))
+        .map_err(|_| ConnectError::internal("failed to serialize setting"))
+}
+
+fn redacted(req: &UpdateSettingRequest) -> Result<Value, ConnectError> {
+    let mut request = wire_json(req)?;
     for (pointer, key) in [
         ("/setting/value/ai", "apiKey"),
         ("/setting/value/email/smtp", "password"),
@@ -172,9 +182,14 @@ fn redacted(req: &UpdateSettingRequest) -> Value {
         .pointer_mut("/setting/value")
         .and_then(Value::as_object_mut)
     {
-        map.retain(|k, _| matches!(k.as_str(), "ai" | "email" | "export" | "mcp"));
+        map.retain(|k, _| {
+            matches!(
+                k.as_str(),
+                "ai" | "email" | "export" | "mcp" | "environment" | "dataClassification"
+            )
+        });
     }
-    request
+    Ok(request)
 }
 
 fn apply(
@@ -186,6 +201,12 @@ fn apply(
 ) -> Result<(Setting, String), ConnectError> {
     if old.is_none() && !req.allow_missing {
         return Err(ConnectError::not_found(format!("setting {name} not found")));
+    }
+    if name == "ENVIRONMENT" {
+        return environment::prepare(req, enterprise);
+    }
+    if name == "DATA_CLASSIFICATION" {
+        return classification::prepare(req, enterprise);
     }
     let (message, key) = mapping(name).ok_or_else(|| bad("unknown setting"))?;
     let feature = |name: &str| {
@@ -264,7 +285,7 @@ impl AuthService {
             _ => "bb.settings.set",
         };
         let preview = req.validate_only;
-        let request = redacted(&req);
+        let request = redacted(&req)?;
         let mut audit = None;
         let result = async {
             if name.is_empty() {
@@ -291,7 +312,10 @@ impl AuthService {
                     &[],
                 ));
             }
-            if !matches!(name.as_str(), "MCP" | "AI" | "EMAIL" | "EXPORT") {
+            if !matches!(
+                name.as_str(),
+                "MCP" | "AI" | "EMAIL" | "EXPORT" | "ENVIRONMENT" | "DATA_CLASSIFICATION"
+            ) {
                 return Err(ConnectError::unimplemented(
                     "setting update is not implemented",
                 ));
@@ -300,7 +324,11 @@ impl AuthService {
                 .with_deadline(ctx.deadline())
                 .effective(&ws, now_seconds())
                 .await;
-            let licensed = plan.feature_enabled(if name == "EXPORT" {
+            let licensed = plan.feature_enabled(if name == "DATA_CLASSIFICATION" {
+                "FEATURE_DATA_CLASSIFICATION"
+            } else if name == "ENVIRONMENT" {
+                "FEATURE_ENVIRONMENT_TIERS"
+            } else if name == "EXPORT" {
                 "FEATURE_SHAREPOINT_EXPORT"
             } else {
                 "FEATURE_AI_SQL_REVIEW"
@@ -354,10 +382,10 @@ async fn persist(
                 .map(|r| r.get::<_, &str>(0));
             let before = old
                 .and_then(|text| render(&name, text).ok())
-                .map(|setting| {
-                    let mut value = json!(setting);
+                .and_then(|setting| {
+                    let mut value = wire_json(&setting).ok()?;
                     value["@type"] = json!("type.googleapis.com/bytebase.v1.Setting");
-                    value
+                    Some(value)
                 });
             let (response, raw) = match apply(&req, &name, old, licensed, saas) {
                 Ok(v) => v,
@@ -367,6 +395,12 @@ async fn persist(
                 }
             };
             if !req.validate_only {
+                if name == "ENVIRONMENT" {
+                    environment::detach(&tx, &workspace, old.unwrap_or("{}"), &raw).await?;
+                }
+                if name == "DATA_CLASSIFICATION" {
+                    classification::assign(&tx, &workspace, &raw).await?;
+                }
                 let update =
                     "UPDATE setting SET value=$3::text::jsonb WHERE workspace=$1 AND name=$2";
                 tx.execute(update, &[&workspace, &name, &raw]).await?;

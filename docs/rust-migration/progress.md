@@ -1344,3 +1344,10 @@ passed 47 comparisons and four Connect-Web calls. CI run 49010387097
 was in progress for 049ab9e. Next are environments and classification.
 Other setting variants, SaaS behavior, MCP sessions, browser workflows,
 workers, engines and additional APIs remain open.
+
+After 1b0d2d6, UpdateSetting handles environments and data classification.
+The 34 paired cases include two documented differences in assignment
+cleanup during previews. Both Rust rollback checks passed. CI run
+49011286294 for 1b0d2d6 was still running at the local release check.
+Next is workspace profile editing. Other settings, services, SQL engines,
+background jobs and browser coverage remain open.

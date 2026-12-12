@@ -1153,7 +1153,8 @@
       ],
       "contracts": [
         "ListSettings and GetSetting over ten public setting types, permission-specific reads, filtered credentials and non-persisting TestEmailSetting",
-        "UpdateSetting for MCP capability, AI, SMTP and SharePoint export with masks, previews, plan gates, audit snapshots and secret handling"
+        "UpdateSetting for MCP capability, AI, SMTP and SharePoint export with masks, previews, plan gates, audit snapshots and secret handling",
+        "UpdateSetting for environments and data classification. Rust preserves assignments during validation. Go detaches removed environments during preview."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1165,7 +1166,9 @@
         "src/auth/smtp.rs",
         "src/auth/gateway.rs",
         "src/auth/service.rs",
-        "src/auth/settings/update.rs"
+        "src/auth/settings/update.rs",
+        "src/auth/settings/update/environment.rs",
+        "src/auth/settings/update/classification.rs"
       ],
       "checks": [
         "benchmarks/verify_settings.py",
@@ -1173,7 +1176,10 @@
         "benchmarks/results/settings-cases.json",
         "benchmarks/verify_setting_write.py",
         "benchmarks/connect-web-client/setting-write.mjs",
-        "benchmarks/results/setting-write-cases.json"
+        "benchmarks/results/setting-write-cases.json",
+        "benchmarks/verify_environment.py",
+        "benchmarks/connect-web-client/environment.mjs",
+        "benchmarks/results/environment-cases.json"
       ],
       "status": "implementing"
     },
