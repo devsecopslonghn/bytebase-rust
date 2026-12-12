@@ -45,8 +45,17 @@ impl WorkspaceStore {
         email: &str,
         include_all_users: bool,
     ) -> Result<Vec<Workspace>, String> {
+        self.list_until(workspace, email, include_all_users, None)
+            .await
+    }
+    pub(crate) async fn list_until(
+        &self,
+        workspace: Option<&str>,
+        email: &str,
+        include_all_users: bool,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Vec<Workspace>, String> {
         let member = format!("users/{email}");
-        let client = self.pool.get().await.map_err(|e| e.to_string())?;
         let all_filter = if include_all_users {
             " OR member='allUsers'"
         } else {
@@ -79,16 +88,15 @@ AND EXISTS (
 ORDER BY w.created_at
 "#
         );
-        let mut parameters: Vec<&(dyn tokio_postgres::types::ToSql + Sync)> = vec![&member];
-        if let Some(ref workspace) = workspace {
-            parameters.push(workspace);
+        let mut parameters: crate::store::request::Parameters = vec![Box::new(member)];
+        if let Some(workspace) = workspace {
+            parameters.push(Box::new(workspace.to_owned()));
         }
-        let rows = client
-            .query(&query, &parameters)
+        let rows = crate::store::request::RequestDb::new(self.pool.clone(), deadline)
+            .query(query, parameters)
             .await
             .map_err(|e| format!("failed to find workspaces by member: {e}"))?;
         let request_time = SystemTime::now();
-        drop(client);
         let permit = CEL_WORKERS
             .clone()
             .acquire_owned()

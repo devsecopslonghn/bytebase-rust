@@ -295,3 +295,55 @@ source-fork patch provenance check passes (m2-cel-fork-provenance.log). Existing
 40 principal + 24 metadata JSON cases and 64 HTTP regressions pass against release
 probes/app. No Go runtime helper, metadata migration, public Refresh or performance
 claim; parser resource/cancellation boundaries and full CEL conformance remain open.
+
+## M2 actual Refresh and selected parser resource boundaries
+
+Previous d8c236b remote CI 48932195902 passed. Source stays pinned and unchanged.
+
+Release full-app command:
+
+```sh
+python3 benchmarks/verify_refresh.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --node /tmp/node-v22.16.0-linux-x64/bin/node --binary target/release/bytebase-rust
+```
+
+105 comparison records and 12 additional source-version Connect-web calls pass with
+four reviewed parser error-text differences. The oracle is the complete source app
+with --ha disabling metadata caches, fresh initialized metadata cloned into an isolated
+Rust DB. refresh-summary.json, refresh-cases.json, refresh-web-cases.json and raw logs
+retain statuses/envelopes, issued tokens/cookies, session state and concurrency evidence.
+The gate verifies generated signatures/claim/time ranges, opaque shape and DB hashes
+before normalizing random/time values. It checks absolute expiry, one-shot consume,
+subject/workspace/condition/deletion failures, genuine SQL/constraint failures, zero
+Refresh audit rows, replay, a sixteen-way race, and deterministic cancellation under
+an observed row lock. Full details and timing limits: refresh-slice.md.
+
+Malformed profile/binding metadata each produces two codec diagnostic differences.
+Their exact reviewed message shapes live in fixtures/refresh-diagnostic-differences.json;
+only source proto-prefix space/NBSP nondeterminism is normalized in fixture matching.
+Raw messages remain. Codes/status/state/cookies are not relaxed. Summary intentionally
+says `passed with reviewed parser diagnostic differences`, not universal protocol parity.
+
+Parser resource command:
+
+```sh
+python3 benchmarks/verify_cel_limits.py --source ../bytebase-source --go /home/longhn0710/.local/share/bytebase-toolchains/go/bin/go --binary target/release/examples/iam_condition_probe
+```
+
+32/32 outcomes equal: independent processes cover accepted/rejected source nesting/
+AST boundaries, long balanced logical/unary chains, and one-MiB ASCII/multibyte
+codepoint caps. Expression hashes/sizes and bounded raw diagnostics are retained in
+cel-limits-cases.json; crashes or observation timeout fail the gate. This is selected
+resource shape coverage, not a full CEL complexity/conformance guarantee.
+
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings, cargo test
+--locked --workspace (nine app, 331 fork, 27 executable doctests; two upstream
+illustrative doctests ignored), and release bins/examples pass. Logs: m2-refresh-
+{fmt,clippy,tests,release}.log. Full-app Logout still passes 42 requests and eight
+Connect-web calls (m2-refresh-logout-regression.log). Expanded checked CEL, actual
+workspace reads, principal/protojson, signed policy and HTTP regressions plus fork/
+descriptor provenance are recorded under m2-refresh-*.log and their existing JSON
+artifacts. Services/temporary metadata are removed by harness finalizers.
+
+No memory/latency improvement, warm-cache/full TLS/config, browser flow, Login/signup
+or full-auth completion claim. Broader timeout/body/protocol/cancel race windows and
+four diagnostic gaps remain open; goal remains ACTIVE.

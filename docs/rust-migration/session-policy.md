@@ -4,8 +4,8 @@ Observed source: backend/enterprise/license.go and plan.yaml,
 backend/api/auth/header.go, backend/store/setting.go, proto/store/store/setting.proto
 at 746a8d401e9ecce10deec8e0069efe67660cef11.
 
-Implemented in src/auth/session_policy.rs; this checkpoint does not add Login or
-Refresh routes. SessionPolicy reads the real scoped SYSTEM and WORKSPACE_PROFILE
+Implemented in src/auth/session_policy.rs. The subsequent [Refresh slice](refresh-slice.md)
+integrates this dependency; Login remains pending. SessionPolicy reads the real scoped SYSTEM and WORKSPACE_PROFILE
 settings through PostgreSQL and the existing pinned protojson descriptor decoder.
 
 LicenseVerifier verifies PKCS#1 RSA RS256/RS384/RS512 signatures with configured

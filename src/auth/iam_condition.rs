@@ -25,6 +25,17 @@ pub fn evaluate_at(expression: &str, seconds: i64, nanos: i32) -> Result<bool, S
     if expression.chars().take(1_048_577).count() > 1_048_576 {
         return Err("expression exceeds source code point limit".into());
     }
+    let expression = expression.to_owned();
+    std::thread::Builder::new()
+        .name("bytebase-cel".into())
+        .stack_size(16 * 1024 * 1024)
+        .spawn(move || evaluate_checked(&expression, seconds, nanos))
+        .map_err(|e| e.to_string())?
+        .join()
+        .map_err(|_| "CEL evaluation thread panicked".to_owned())?
+}
+
+fn evaluate_checked(expression: &str, seconds: i64, nanos: i32) -> Result<bool, String> {
     let ast = ENV.compile(expression).map_err(|e| e.to_string())?;
     let program = ENV.program(&ast).map_err(|e| e.to_string())?;
     let mut activation = MapActivation::new();

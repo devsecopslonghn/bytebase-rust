@@ -525,7 +525,7 @@ mod tests {
     fn test_unary() {
         assert_eq!(roundtrip("-x"), "-x");
         assert_eq!(roundtrip("!x"), "!x");
-        assert_eq!(roundtrip("--x"), "--x");
+        assert_eq!(roundtrip("--x"), "x");
     }
 
     #[test]

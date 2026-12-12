@@ -154,3 +154,29 @@ It performs actual descriptor-validated binding/payload reads and checked condit
 propagates metadata errors and skips CEL errors/false like Go. Four blocking CEL slots
 bound CPU concurrency and return the metadata pool lease before waiting; this is an
 implementation choice, not a Go-equivalent performance claim. No engine FFI adopted.
+
+## Actual Refresh and source resource/cancellation semantics
+
+Refresh uses the real source one-shot rotation flow and has no audit annotation,
+so no audit row is fabricated. Fieldless messages use the evaluated Empty wire codec.
+Metadata auth configuration is shared with Logout in src/auth/service.rs; dev/prod
+license keys are selected explicitly at startup. Go full-app --ha provides cold-read
+fixture semantics; cache TTL/invalidation/default runtime parity is tracked separately.
+
+Selected CEL parser guards follow source accepted/rejected recursion/AST shapes;
+flat logical expressions are balanced and repeated unary operators collapse by parity.
+A dedicated 16 MiB evaluation stack handles accepted nesting within existing four
+workspace CPU slots. Source IAM Eval has no configured cost budget/context, so Rust
+keeps that contract rather than adding an arbitrary denial or permissive fallback.
+Exact broad parser complexity/cost/extension conformance remains in scope.
+
+The candidate transport's outer timeout changes source 500 DB context errors into
+504. Refresh captures the valid timeout header before dispatch and propagates an
+absolute deadline into owned DB tasks; body receipt/header corners remain pending.
+pgx reports errors before asynchronous CancelRequest cleanup completes. Rust retains
+the pool lease until cancellation/draining is finished or its 15-second cleanup bound,
+then discards the connection, preventing cancellation from reaching another borrower.
+Deterministic tests observe both a row lock and cancellation completion; they do not
+claim rollback of every already-sent autocommit when a response deadline is crossed.
+Four exact reviewed metadata parser diagnostics remain visible in the full-app gate;
+no state/permission mismatch is normalized to pass.

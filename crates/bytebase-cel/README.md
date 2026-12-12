@@ -4,8 +4,8 @@ This local Rust crate derives from ponix-dev/cel-core 0.5.1, Git revision
 77277ec6a336646d946ee549a5012116378b82e4, crates/cel-core. It is not published.
 Original source hashes are recorded in upstream-files.json. Original upstream crate
 remains a dev-only baseline dependency; its 33 measured differences are preserved.
-The fork is a normal Rust dependency used by conditional workspace discovery, which
-has not yet been connected to a public Refresh route.
+The fork is a normal Rust dependency used by conditional workspace discovery and
+the actual Refresh route.
 
 Upstream is MIT OR Apache-2.0. Both license texts are retained from the pinned Git
 revision. Parsing/type-checking, AST, evaluation and all upstream inline tests are
@@ -27,13 +27,19 @@ Local semantic changes:
   fractional parsing, accepted signs/zero/microsecond spellings, int conversion and
   source floating-point string conversion. Arithmetic overflow remains an error.
 - Map addition and dynamic string/bytes indexing are rejected like the source.
+- Parser expression nesting and selected AST paths enforce source recursion bounds;
+  logical chains are balanced and repeated unary operators collapse by parity like Go.
+  Evaluation runs on a dedicated stack sized for source-accepted nested expressions.
 
-The upstream 331 inline tests and 27 executable doctests are retained. Two upstream
+The upstream 331 inline tests and 27 executable doctests are retained. The unparser's
+double-negative expectation now reflects source unary parity normalization. Two upstream
 ignored illustrative doctests remain ignored, unchanged in intent. Differential
 fixtures and expected outcomes come from actual Bytebase common.EvalBindingCondition
 and actual Store, not self-generated expectations. See ../../docs/rust-migration/
 partial-cel-workspace.md for exact evidence and limits. This is selected IAM behavior
-coverage, not full CEL conformance, cost/cancellation or parser-recursion parity.
+coverage, not full CEL conformance or every parser/resource boundary. Source IAM CEL
+has no configured cost limit and does not receive a cancellation context; no arbitrary
+cost budget or error-to-allow fallback is added. See ../../docs/rust-migration/refresh-slice.md.
 
 The committed upstream.patch makes local source changes reviewable independently
 of the vendored upstream code. Regenerate/check it with

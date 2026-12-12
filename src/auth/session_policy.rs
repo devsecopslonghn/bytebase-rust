@@ -213,10 +213,19 @@ impl Default for SessionDurations {
 pub struct SessionPolicy {
     pool: Pool,
     verifier: LicenseVerifier,
+    deadline: Option<std::time::Instant>,
 }
 impl SessionPolicy {
     pub fn new(pool: Pool, verifier: LicenseVerifier) -> Self {
-        Self { pool, verifier }
+        Self {
+            pool,
+            verifier,
+            deadline: None,
+        }
+    }
+    pub(crate) fn with_deadline(mut self, deadline: Option<std::time::Instant>) -> Self {
+        self.deadline = deadline;
+        self
     }
     pub async fn effective(&self, workspace: &str, now: f64) -> Subscription {
         if workspace.is_empty() {
@@ -259,18 +268,14 @@ impl SessionPolicy {
         name: &str,
         message: &str,
     ) -> Result<DynamicMessage, String> {
-        let row = self
-            .pool
-            .get()
-            .await
-            .map_err(|e| e.to_string())?
-            .query_opt(
-                "SELECT value::text FROM setting WHERE workspace=$1 AND name=$2",
-                &[&workspace, &name],
+        let rows = crate::store::request::RequestDb::new(self.pool.clone(), self.deadline)
+            .query(
+                "SELECT value::text FROM setting WHERE workspace=$1 AND name=$2".into(),
+                vec![Box::new(workspace.to_owned()), Box::new(name.to_owned())],
             )
             .await
-            .map_err(|e| e.to_string())?
-            .ok_or("missing setting")?;
+            .map_err(|e| e.to_string())?;
+        let row = rows.first().ok_or("missing setting")?;
         metadata_json::decode(
             message,
             &row.try_get::<_, String>(0).map_err(|e| e.to_string())?,

@@ -389,3 +389,74 @@ subject/workspace binding, real policy/cookies/audit) and validate full Go-app/r
 Connect-web behavior. Continue Login/signup/project/frontend, cache/protocol/token
 corner cases and all full backend/engine/job/metadata/packaging/performance milestones.
 Full migration remains ACTIVE; no user-input or authorization blocker exists.
+
+## M2 CEL resource boundaries and real Refresh acceptance (before implementation)
+
+Previous turn is progress: d8c236b introduced checked partial CEL and actual workspace
+reads. Resumption finds clean worktree/source and CI 48932195902 live, not terminal.
+
+Measure Go parser/codepoint/AST/unary/boolean limits directly, then bound the Rust
+parser/checker stack without inventing an authorization success fallback or arbitrary
+cost budget absent from source. Preserve source unchecked/cancel-free CEL evaluation
+semantics and measure request deadline/state windows separately.
+
+Expose actual AuthService/Refresh with atomic consume before expiry/user/signature/
+workspace validation, absolute refresh expiry on rotation and real session policy/
+cookies. Source Refresh has no audit annotation, unlike Logout: assert it creates no
+audit rows instead of adding an invented audit trail. Compare full pinned Go app on
+isolated DBs, JSON/protobuf/gzip, repeated/replayed/concurrent requests, CEL selection,
+malformed metadata and actual deletion/insert failures. Test with retained Connect-web.
+Use source HA option to disable metadata caches in the full-app oracle when testing
+live metadata mutations; default/warm cache behavior remains explicit pending scope.
+
+## M2 real Refresh and selected CEL resource boundaries implemented (2026-12-12)
+
+Resumed the authorized work after an execution-context change; same implementation
+scope and no worker agents. Previous goal turn is progress: d8c236b added actual
+conditional workspace reads; CI 48932195902 is now confirmed successful. Existing
+uncommitted Refresh/resource work was inspected and completed rather than restarted.
+
+Actual /bytebase.v1.AuthService/Refresh now consumes the hashed session before further
+validation, checks the real end user, signed access-token subject/workspace and
+conditional membership, then issues JWT/opaque cookies and inserts a new hash with
+the original absolute expiry. It uses real license/profile policy with startup-selected
+trusted dev/prod keys. Source Refresh has no audit annotation; no audit row is created.
+Shared routing/Logout moved to src/auth/service.rs without inventing a Login endpoint.
+
+Release full-app gate has 105 comparison records plus 12 actual AuthService Connect-web
+calls. It checks response/cookie/claims and DB state, replay, malformed/expired/mismatched
+credentials, condition/deletion decisions, real consume/user/insert errors, row-locked
+timeout/disconnect and 16 consumers per backend with one rotation winner. Four malformed-
+metadata diagnostic texts differ and are preserved in a reviewed explicit fixture;
+status/code/cookies/consumption/audit outcomes match. A passing gate is not an assertion
+of universal wire text parity. Full source Go app uses --ha for uncached metadata so
+fixture mutations cannot be hidden by source caches.
+
+Request-owned PostgreSQL tasks propagate deadlines/disconnects, report context errors,
+retain pool slots through asynchronous cancellation/draining, and close canceled
+connections rather than reuse them. The final lock gate waits until PostgreSQL confirms
+cancellation before unlocking; it proves original rows survive that deterministic
+window. Releasing a lock immediately after the Go timeout response exposed the source
+asynchronous cleanup race, not a guaranteed no-side-effect deadline. Both observations
+and limits are documented in refresh-slice.md.
+
+CEL resource gate matches 32/32 shapes at source recursion/codepoint boundaries, long
+logical/unary chains and multibyte strings. Parser guards reject deep source-invalid
+ASTs, balanced logic prevents flat-chain stack overflow, unary parity follows Go, and
+a dedicated 16 MiB stack handles accepted nesting. Source CEL has no configured cost
+budget or cancellation context; no arbitrary policy budget or error-to-allow behavior
+is added. Full arbitrary CEL resource/conformance scope remains incomplete.
+
+Fmt, strict clippy, nine app tests, 331 fork tests, 27 executable doctests and release
+bins/examples pass; two supplied illustrative doctests remain ignored. The one changed
+unparser expectation follows source unary parity. Full-app Logout regression passes
+42 HTTP requests plus eight Connect-web calls. Expanded CEL/workspace/principal/policy/
+HTTP and artifact provenance gates are recorded in results.md. CI now reproduces
+Refresh and parser resource evidence. Matrix has 99 entries; Refresh implemented,
+full auth/CEL/cache/protocol/frontend/backend migration still ACTIVE.
+
+Next: resolve exact parser diagnostics/token decoder edges and default/warm cache
+semantics, extend paid-policy/API/deadline windows, then integrate Login/signup with
+real password/attempt lockout/MFA/bootstrap dependencies and project listing through
+the retained frontend. All engine/job/integration/metadata lifecycle/packaging and
+performance milestones remain in scope; no permission/user-input blocker exists.

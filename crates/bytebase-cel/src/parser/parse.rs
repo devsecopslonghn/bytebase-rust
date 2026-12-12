@@ -22,6 +22,7 @@ pub type MacroCalls = HashMap<i64, SpannedExpr>;
 pub struct Parser<'a> {
     tokens: &'a [SpannedToken],
     pos: usize,
+    expr_depth: usize,
     /// Counter for generating unique node IDs (starts at 1)
     next_id: i64,
     /// Map of comprehension/expansion IDs to original macro call expressions.
@@ -43,6 +44,7 @@ impl<'a> Parser<'a> {
         Self {
             tokens,
             pos: 0,
+            expr_depth: 0,
             next_id: 1,
             macro_calls: HashMap::new(),
             macro_errors: Vec::new(),
@@ -145,7 +147,101 @@ impl<'a> Parser<'a> {
 
     /// Parse an expression (entry point).
     pub fn parse_expr(&mut self) -> Result<SpannedExpr, ParseError> {
-        self.parse_ternary()
+        if self.expr_depth >= 250 {
+            return Err(ParseError {
+                message: "expression recursion limit exceeded: 250".into(),
+                span: self.peek_span(),
+            });
+        }
+        self.expr_depth += 1;
+        let result = self.parse_ternary();
+        self.expr_depth -= 1;
+        if let Ok(ref expression) = result {
+            self.check_source_depth(expression)?;
+        }
+        result
+    }
+
+    fn check_source_depth(&self, expression: &SpannedExpr) -> Result<(), ParseError> {
+        use crate::types::BinaryOp;
+        let mut pending = vec![(expression, 0usize)];
+        while let Some((original, depth)) = pending.pop() {
+            let expression = if matches!(
+                original.node,
+                Expr::Comprehension(_) | Expr::MemberTestOnly { .. } | Expr::Bind { .. }
+            ) {
+                self.macro_calls.get(&original.id).unwrap_or(original)
+            } else {
+                original
+            };
+            let guarded = matches!(
+                expression.node,
+                Expr::Ternary { .. } | Expr::Member { .. } | Expr::Index { .. }
+            ) || matches!(expression.node, Expr::Binary { op, .. } if !matches!(op, BinaryOp::And | BinaryOp::Or))
+                || matches!(&expression.node, Expr::Call { expr, .. } if matches!(expr.node, Expr::Member { .. }));
+            let depth = depth + usize::from(guarded);
+            if depth > 250 {
+                return Err(ParseError {
+                    message: "max recursion depth exceeded".into(),
+                    span: expression.span.clone(),
+                });
+            }
+            match &expression.node {
+                Expr::Binary { left, right, .. } => {
+                    pending.extend([(left.as_ref(), depth), (right.as_ref(), depth)])
+                }
+                Expr::Unary { expr, .. }
+                | Expr::Member { expr, .. }
+                | Expr::MemberTestOnly { expr, .. } => pending.push((expr, depth)),
+                Expr::Ternary {
+                    cond,
+                    then_expr,
+                    else_expr,
+                } => pending.extend([
+                    (cond.as_ref(), depth),
+                    (then_expr.as_ref(), depth),
+                    (else_expr.as_ref(), depth),
+                ]),
+                Expr::Index { expr, index, .. } => {
+                    pending.extend([(expr.as_ref(), depth), (index.as_ref(), depth)])
+                }
+                Expr::Call { expr, args } => {
+                    if let Expr::Member { expr: receiver, .. } = &expr.node {
+                        pending.push((receiver, depth));
+                    }
+                    for arg in args {
+                        pending.push((arg, depth));
+                    }
+                }
+                Expr::List(values) => {
+                    for value in values {
+                        pending.push((&value.expr, depth));
+                    }
+                }
+                Expr::Map(values) => {
+                    for value in values {
+                        pending.extend([(&value.key, depth), (&value.value, depth)]);
+                    }
+                }
+                Expr::Struct { fields, .. } => {
+                    for field in fields {
+                        pending.push((&field.value, depth));
+                    }
+                }
+                Expr::Bind { init, body, .. } => {
+                    pending.extend([(init.as_ref(), depth), (body.as_ref(), depth)])
+                }
+                Expr::Comprehension(c) => pending.extend([
+                    (c.iter_range.as_ref(), depth),
+                    (c.accu_init.as_ref(), depth),
+                    (c.loop_condition.as_ref(), depth),
+                    (c.loop_step.as_ref(), depth),
+                    (c.result.as_ref(), depth),
+                ]),
+                _ => {}
+            }
+        }
+        Ok(())
     }
 
     /// Parse ternary conditional: expr ? expr : expr
@@ -172,50 +268,43 @@ impl<'a> Parser<'a> {
         }
     }
 
-    /// Parse logical OR: expr || expr
-    fn parse_or(&mut self) -> Result<SpannedExpr, ParseError> {
-        use crate::types::BinaryOp;
-
-        let mut left = self.parse_and()?;
-
-        while self.match_token(&Token::Or) {
-            let right = self.parse_and()?;
-            let span = left.span.start..right.span.end;
-            left = Spanned::new(
-                self.next_id(),
-                Expr::Binary {
-                    op: BinaryOp::Or,
-                    left: Box::new(left),
-                    right: Box::new(right),
-                },
-                span,
-            );
+    fn balanced_logical(
+        &mut self,
+        op: crate::types::BinaryOp,
+        mut values: Vec<SpannedExpr>,
+    ) -> SpannedExpr {
+        if values.len() == 1 {
+            return values.pop().unwrap();
         }
-
-        Ok(left)
+        let right = values.split_off(values.len().div_ceil(2));
+        let left = self.balanced_logical(op, values);
+        let right = self.balanced_logical(op, right);
+        let span = left.span.start..right.span.end;
+        Spanned::new(
+            self.next_id(),
+            Expr::Binary {
+                op,
+                left: Box::new(left),
+                right: Box::new(right),
+            },
+            span,
+        )
     }
 
-    /// Parse logical AND: expr && expr
-    fn parse_and(&mut self) -> Result<SpannedExpr, ParseError> {
-        use crate::types::BinaryOp;
-
-        let mut left = self.parse_relation()?;
-
-        while self.match_token(&Token::And) {
-            let right = self.parse_relation()?;
-            let span = left.span.start..right.span.end;
-            left = Spanned::new(
-                self.next_id(),
-                Expr::Binary {
-                    op: BinaryOp::And,
-                    left: Box::new(left),
-                    right: Box::new(right),
-                },
-                span,
-            );
+    fn parse_or(&mut self) -> Result<SpannedExpr, ParseError> {
+        let mut values = vec![self.parse_and()?];
+        while self.match_token(&Token::Or) {
+            values.push(self.parse_and()?);
         }
+        Ok(self.balanced_logical(crate::types::BinaryOp::Or, values))
+    }
 
-        Ok(left)
+    fn parse_and(&mut self) -> Result<SpannedExpr, ParseError> {
+        let mut values = vec![self.parse_relation()?];
+        while self.match_token(&Token::And) {
+            values.push(self.parse_relation()?);
+        }
+        Ok(self.balanced_logical(crate::types::BinaryOp::And, values))
     }
 
     /// Parse relational operators: == != < <= > >= in
@@ -235,6 +324,7 @@ impl<'a> Parser<'a> {
                 },
                 span,
             );
+            self.check_source_depth(&left)?;
         }
 
         Ok(left)
@@ -282,6 +372,7 @@ impl<'a> Parser<'a> {
                 },
                 span,
             );
+            self.check_source_depth(&left)?;
         }
 
         Ok(left)
@@ -315,22 +406,32 @@ impl<'a> Parser<'a> {
                 },
                 span,
             );
+            self.check_source_depth(&left)?;
         }
 
         Ok(left)
     }
 
-    /// Parse unary operators: - !
     fn parse_unary(&mut self) -> Result<SpannedExpr, ParseError> {
         use crate::types::UnaryOp;
-
         let start = self.peek_span().start;
-
-        if self.match_token(&Token::Minus) {
-            // Special case: -9223372036854775808 is i64::MIN
-            // The literal 9223372036854775808 overflows i64, but -9223372036854775808 is valid
-            if let Some((Token::IntOverflow(s), span)) = self.peek_with_span() {
-                if s == "9223372036854775808" {
+        let token = if self.check(&Token::Minus) {
+            Some(Token::Minus)
+        } else if self.check(&Token::Not) {
+            Some(Token::Not)
+        } else {
+            None
+        };
+        let Some(token) = token else {
+            return self.parse_postfix();
+        };
+        let mut count = 0usize;
+        while self.match_token(&token) {
+            count += 1;
+        }
+        if token == Token::Minus && count % 2 == 1 {
+            if let Some((Token::IntOverflow(text), span)) = self.peek_with_span() {
+                if text == "9223372036854775808" {
                     let end = span.end;
                     self.advance();
                     return Ok(Spanned::new(
@@ -340,30 +441,24 @@ impl<'a> Parser<'a> {
                     ));
                 }
             }
-            let expr = self.parse_unary()?;
-            let span = start..expr.span.end;
-            Ok(Spanned::new(
-                self.next_id(),
-                Expr::Unary {
-                    op: UnaryOp::Neg,
-                    expr: Box::new(expr),
-                },
-                span,
-            ))
-        } else if self.match_token(&Token::Not) {
-            let expr = self.parse_unary()?;
-            let span = start..expr.span.end;
-            Ok(Spanned::new(
-                self.next_id(),
-                Expr::Unary {
-                    op: UnaryOp::Not,
-                    expr: Box::new(expr),
-                },
-                span,
-            ))
-        } else {
-            self.parse_postfix()
         }
+        let expr = self.parse_postfix()?;
+        if count.is_multiple_of(2) {
+            return Ok(expr);
+        }
+        let span = start..expr.span.end;
+        Ok(Spanned::new(
+            self.next_id(),
+            Expr::Unary {
+                op: if token == Token::Minus {
+                    UnaryOp::Neg
+                } else {
+                    UnaryOp::Not
+                },
+                expr: Box::new(expr),
+            },
+            span,
+        ))
     }
 
     /// Parse postfix operators: . [] () {}
@@ -386,6 +481,7 @@ impl<'a> Parser<'a> {
             } else {
                 break;
             }
+            self.check_source_depth(&expr)?;
         }
 
         Ok(expr)

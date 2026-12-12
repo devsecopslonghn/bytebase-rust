@@ -22,13 +22,18 @@ use std::{
 
 pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
-pub struct LogoutService {
-    pool: Pool,
-    secret: Arc<str>,
-    saas: bool,
+pub struct AuthService {
+    pub(super) pool: Pool,
+    pub(super) secret: Arc<str>,
+    pub(super) saas: bool,
+    pub(super) license: super::session_policy::LicenseVerifier,
 }
-impl LogoutService {
-    pub async fn load(pool: Pool, saas: bool) -> Result<Self, Box<dyn std::error::Error>> {
+impl AuthService {
+    pub async fn load(
+        pool: Pool,
+        saas: bool,
+        mode: super::session_policy::LicenseMode,
+    ) -> Result<Self, Box<dyn std::error::Error>> {
         let payload: String = pool
             .get()
             .await?
@@ -46,6 +51,7 @@ impl LogoutService {
             pool,
             secret: secret.into(),
             saas,
+            license: super::session_policy::LicenseVerifier::source(mode),
         })
     }
     async fn logout(&self, ctx: RequestContext, _: Empty) -> ServiceResult<Empty> {
@@ -129,24 +135,33 @@ impl LogoutService {
         Ok(response)
     }
     pub fn routes(self) -> axum::Router {
-        let connect = Router::new().route::<_, Empty, Empty>(
-            "bytebase.v1.AuthService",
-            "Logout",
-            handler_fn(move |ctx, request| {
-                let service = self.clone();
-                async move { service.logout(ctx, request).await }
-            }),
-        );
-        axum::Router::new()
-            .route_service(
-                LOGOUT_PATH,
-                connect
-                    .into_axum_service()
-                    .with_limits(connectrpc::Limits::unlimited())
-                    .with_compression_policy(
-                        connectrpc::compression::CompressionPolicy::default().with_min_size(0),
-                    ),
+        let logout = self.clone();
+        let connect = Router::new()
+            .route::<_, Empty, Empty>(
+                "bytebase.v1.AuthService",
+                "Logout",
+                handler_fn(move |ctx, request| {
+                    let service = logout.clone();
+                    async move { service.logout(ctx, request).await }
+                }),
             )
+            .route::<_, Empty, Empty>(
+                "bytebase.v1.AuthService",
+                "Refresh",
+                handler_fn(move |ctx, request| {
+                    let service = self.clone();
+                    async move { service.refresh(ctx, request).await }
+                }),
+            );
+        let service = connect
+            .into_axum_service()
+            .with_limits(connectrpc::Limits::unlimited())
+            .with_compression_policy(
+                connectrpc::compression::CompressionPolicy::default().with_min_size(0),
+            );
+        axum::Router::new()
+            .route_service(LOGOUT_PATH, service.clone())
+            .route_service(super::refresh::REFRESH_PATH, service)
             .layer(axum::middleware::from_fn(compat))
     }
 }
@@ -171,6 +186,22 @@ async fn compat(mut request: Request, next: Next) -> HttpResponse {
             "accept-encoding",
             axum::http::HeaderValue::from_static("gzip"),
         );
+    }
+    if request.uri().path() == super::refresh::REFRESH_PATH
+        && let Some(value) = request
+            .headers()
+            .get("connect-timeout-ms")
+            .and_then(|v| v.to_str().ok())
+        && value.len() <= 10
+        && !value.is_empty()
+        && value.bytes().all(|b| b.is_ascii_digit())
+        && let Ok(millis) = value.parse::<u64>()
+        && let Some(deadline) = Instant::now().checked_add(std::time::Duration::from_millis(millis))
+    {
+        request
+            .extensions_mut()
+            .insert(super::refresh::RefreshDeadline(deadline));
+        request.headers_mut().remove("connect-timeout-ms");
     }
     let content_type = request.headers().get("content-type").cloned();
     let mut response = next.run(request).await;

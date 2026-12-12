@@ -93,3 +93,7 @@ boundaries and integrate real Refresh using the now implemented conditional work
 read, existing token/session/principal/license/cookie and audit dependencies. Rotation
 must consume before validation and retain original absolute expiry and subject/workspace
 binding. Login/signup/project/frontend and all broader migration scope remain active.
+
+Follow-up: [refresh-slice.md](refresh-slice.md) records the actual Refresh route and
+additional parser, deadline and disconnect evidence. The preceding paragraph describes
+this workspace checkpoint; broader CEL/cache/error limits remain explicit.

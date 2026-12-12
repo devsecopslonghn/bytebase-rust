@@ -159,7 +159,8 @@
         "SendEmailLoginCode"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified",
+        "Actual Refresh consumes/rotates sessions with absolute expiry and conditional workspace validation; full Login/signup and cache/runtime behavior remain incomplete"
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1040,7 +1041,7 @@
       "dependencies": [],
       "rust_paths": [
         "examples/connect_probe.rs",
-        "src/auth/logout.rs"
+        "src/auth/service.rs"
       ],
       "checks": [
         "docs/rust-migration/connect-runtime-evaluation.md",
@@ -2384,7 +2385,7 @@
         "connectrpc 0.10.0"
       ],
       "rust_paths": [
-        "src/auth/logout.rs",
+        "src/auth/service.rs",
         "src/auth/headers.rs",
         "src/main.rs",
         "src/lib.rs"
@@ -2452,7 +2453,8 @@
       "contracts": [
         "Actual feature-gated workspace profile durations, positive seconds, saturating duration and password rotation cap",
         "Source minted-token cookie attributes, HTTPS prefix, refresh-duration access expiry, integer Max-Age and clear branch",
-        "Cold-read dependency implemented; live Refresh/Login wiring, cache and arbitrary cookie value handling remain incomplete"
+        "Cold-read dependency implemented; live Refresh/Login wiring, cache and arbitrary cookie value handling remain incomplete",
+        "Wired into actual Refresh; full-app gate currently uses unlicensed/default policy; signed paid dependency covered separately"
       ],
       "dependencies": [
         "license-verification-entitlement",
@@ -2488,7 +2490,8 @@
         "Typed IAM compilation and distinct missing-attribute Unknown propagation; source logical/strict error precedence, collections and comprehensions",
         "Local Rust compatibility fork closes all 33 baseline outcomes; 2488 expanded comparisons on four explicit timezones match Go",
         "Source timestamp zone/string and Go duration bounds/conversions preserved; reject map addition and dynamic string/bytes indexing like source",
-        "One MiB codepoint cap; full CEL conformance, parser recursion/AST resource limits, cost/cancellation and exact error text remain incomplete"
+        "One MiB codepoint cap; full CEL conformance, parser recursion/AST resource limits, cost/cancellation and exact error text remain incomplete",
+        "Source-selected parser recursion/AST/unary/logical/codepoint resource shapes verified separately; uncancelled/cost-unlimited Eval matches source configuration"
       ],
       "dependencies": [
         "bytebase-cel local Rust fork of cel-core 0.5.1",
@@ -2505,7 +2508,9 @@
         "benchmarks/results/cel-partial-cases.json",
         "benchmarks/results/m2-workspace-tests.log",
         "benchmarks/results/m2-cel-fork-provenance.log",
-        "docs/rust-migration/partial-cel-workspace.md"
+        "docs/rust-migration/partial-cel-workspace.md",
+        "benchmarks/results/cel-limits-summary.json",
+        "benchmarks/results/cel-limits-cases.json"
       ],
       "status": "implementing"
     },
@@ -2544,6 +2549,57 @@
         "benchmarks/results/workspace-cases.json",
         "benchmarks/results/m2-workspace-descriptors.log",
         "docs/rust-migration/partial-cel-workspace.md"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "api-auth-refresh",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/auth/header.go",
+        "backend/api/auth/tokens.go",
+        "backend/store/web_refresh_token.go",
+        "backend/store/principal.go",
+        "backend/store/workspace.go",
+        "proto/v1/v1/auth_service.proto"
+      ],
+      "source_symbols": [
+        "Refresh",
+        "issueSessionCookies",
+        "GetAndDeleteWebRefreshToken",
+        "GetUserByEmail",
+        "FindWorkspace",
+        "ExtractClaimsFromExpiredToken",
+        "GenerateAccessToken"
+      ],
+      "contracts": [
+        "Actual Connect JSON/protobuf/gzip Refresh, consume before validation, real user/signature/conditional workspace checks, absolute-expiry rotation and two minted cookies",
+        "Source no-audit annotation preserved; replay and 16-way request contention have one issuance winner",
+        "Selected request deadline/disconnect DB cancellation verified with row-lock observation and asynchronous cleanup; broader cancellation/cache/protocol/TLS/parser diagnostic gaps remain explicit",
+        "Four malformed-metadata error-text differences retained in reviewed fixture; no permission or state mismatch allowed"
+      ],
+      "dependencies": [
+        "auth-web-refresh-store",
+        "auth-token-primitives",
+        "auth-principal-membership",
+        "auth-conditional-workspace-discovery",
+        "auth-session-duration-cookies",
+        "metadata-protobuf-json",
+        "connectrpc 0.10.0"
+      ],
+      "rust_paths": [
+        "src/auth/refresh.rs",
+        "src/auth/service.rs",
+        "src/store/request.rs",
+        "src/main.rs",
+        "src/lib.rs"
+      ],
+      "checks": [
+        "benchmarks/results/refresh-summary.json",
+        "benchmarks/results/refresh-cases.json",
+        "benchmarks/results/refresh-web-cases.json",
+        "benchmarks/fixtures/refresh-diagnostic-differences.json",
+        "docs/rust-migration/refresh-slice.md"
       ],
       "status": "implemented"
     }

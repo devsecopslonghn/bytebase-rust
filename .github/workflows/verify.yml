@@ -33,6 +33,7 @@ jobs:
       - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/cel_probe
       - run: python3 benchmarks/export_cel_patch.py --check
       - run: python3 benchmarks/verify_cel.py --source reference-source --binary target/release/examples/iam_condition_probe --variant partial --fixtures benchmarks/fixtures/cel-partial-expressions.json
+      - run: python3 benchmarks/verify_cel_limits.py --source reference-source --binary target/release/examples/iam_condition_probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -69,6 +70,12 @@ jobs:
           name: connect-runtime-evaluation
           path: benchmarks/results/connect-*
       - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node
+      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-differential
+          path: benchmarks/results/refresh-*
       - uses: actions/upload-artifact@v4
         if: always()
         with:

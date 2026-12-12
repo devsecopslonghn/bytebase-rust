@@ -1,0 +1,45 @@
+{
+  "note": "Only two metadata parser error texts (JSON/binary) differ. Raw diagnostics are retained. Normalize source random proto-prefix whitespace only; status, code, state and cookies stay equal.",
+  "differences": {
+    "malformed-profile/False": {
+      "go": {
+        "code": "internal",
+        "message": "failed to get user: proto: (line 1:12): invalid value for string field source: 42"
+      },
+      "rust": {
+        "code": "internal",
+        "message": "failed to get user: invalid type: integer `42`, expected a string at line 1 column 13"
+      }
+    },
+    "malformed-profile/True": {
+      "go": {
+        "code": "internal",
+        "message": "failed to get user: proto: (line 1:12): invalid value for string field source: 42"
+      },
+      "rust": {
+        "code": "internal",
+        "message": "failed to get user: invalid type: integer `42`, expected a string at line 1 column 13"
+      }
+    },
+    "malformed-binding/False": {
+      "go": {
+        "code": "internal",
+        "message": "failed to verify workspace membership: failed to unmarshal workspace IAM binding: proto: syntax error (line 1:51): unexpected token 42"
+      },
+      "rust": {
+        "code": "internal",
+        "message": "failed to verify workspace membership: failed to unmarshal workspace IAM binding: invalid type: integer `42`, expected a map at line 1 column 52"
+      }
+    },
+    "malformed-binding/True": {
+      "go": {
+        "code": "internal",
+        "message": "failed to verify workspace membership: failed to unmarshal workspace IAM binding: proto: syntax error (line 1:51): unexpected token 42"
+      },
+      "rust": {
+        "code": "internal",
+        "message": "failed to verify workspace membership: failed to unmarshal workspace IAM binding: invalid type: integer `42`, expected a map at line 1 column 52"
+      }
+    }
+  }
+}

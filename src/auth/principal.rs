@@ -196,34 +196,27 @@ impl PrincipalResolver {
             },
         }))
     }
+    pub(crate) async fn user_for_refresh(
+        &self,
+        email: &str,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Option<Principal>, crate::store::request::Error> {
+        let email = email.to_owned();
+        crate::store::request::RequestDb::new(self.pool.clone(),deadline).run(move |client|Box::pin(async move {
+            let transaction=client.transaction().await?;
+            let rows=transaction.query("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC",&[]).await?;
+            let result=decode_users(rows,&email).map_err(|e|crate::store::request::Error::Other(e.to_string()))?;
+            transaction.commit().await?;
+            Ok(result)
+        })).await
+    }
     async fn user(&self, email: &str) -> Result<Option<Principal>, ResolveError> {
         let mut client = self.pool.get().await?;
         let transaction = client.transaction().await?;
         let rows=transaction.query("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC",&[]).await?;
-        let mut found = None;
-        // Source GetUserByEmail fills its user cache from all rows, including deleted users.
-        for row in rows {
-            let profile =
-                metadata_json::decode("bytebase.store.UserProfile", &row.try_get::<_, String>(6)?)?;
-            let mfa =
-                metadata_json::decode("bytebase.store.MFAConfig", &row.try_get::<_, String>(7)?)?;
-            if row.try_get::<_, String>(1)? == email {
-                found = Some(Principal {
-                    id: row.try_get(0)?,
-                    email: row.try_get(1)?,
-                    name: row.try_get(2)?,
-                    phone: row.try_get(3)?,
-                    password_hash: row.try_get(4)?,
-                    deleted: row.try_get(5)?,
-                    profile,
-                    mfa,
-                    created_at: row.try_get(8)?,
-                    kind: PrincipalKind::EndUser,
-                });
-            }
-        }
+        let result = decode_users(rows, email)?;
         transaction.commit().await?;
-        Ok(found)
+        Ok(result)
     }
     async fn verify_membership(
         &self,
@@ -321,6 +314,34 @@ impl PrincipalResolver {
             .any(|m| m["member"].as_str() == Some(member)))
     }
 }
+fn decode_users(
+    rows: Vec<tokio_postgres::Row>,
+    email: &str,
+) -> Result<Option<Principal>, ResolveError> {
+    let mut found = None;
+    // Source GetUserByEmail fills its user cache from all rows, including deleted users.
+    for row in rows {
+        let mfa = metadata_json::decode("bytebase.store.MFAConfig", &row.try_get::<_, String>(7)?)?;
+        let profile =
+            metadata_json::decode("bytebase.store.UserProfile", &row.try_get::<_, String>(6)?)?;
+        if row.try_get::<_, String>(1)? == email {
+            found = Some(Principal {
+                id: row.try_get(0)?,
+                email: row.try_get(1)?,
+                name: row.try_get(2)?,
+                phone: row.try_get(3)?,
+                password_hash: row.try_get(4)?,
+                deleted: row.try_get(5)?,
+                profile,
+                mfa,
+                created_at: row.try_get(8)?,
+                kind: PrincipalKind::EndUser,
+            });
+        }
+    }
+    Ok(found)
+}
+
 fn machine_email(email: &str, suffix: &str) -> bool {
     email.ends_with(&format!("@{suffix}")) || {
         let parts: Vec<_> = email.split('@').collect();

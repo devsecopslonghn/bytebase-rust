@@ -8,6 +8,13 @@ async fn main() -> Result<(), Box<dyn Error>> {
         Ok("false") | Err(env::VarError::NotPresent) => false,
         _ => return Err("BYTEBASE_SAAS must be true or false".into()),
     };
+    let mode = match env::var("BYTEBASE_RELEASE_MODE").as_deref() {
+        Ok("dev") | Err(env::VarError::NotPresent) => {
+            bytebase_rust::auth::session_policy::LicenseMode::Development
+        }
+        Ok("prod") => bytebase_rust::auth::session_policy::LicenseMode::Production,
+        _ => return Err("BYTEBASE_RELEASE_MODE must be dev or prod".into()),
+    };
     let listener = tokio::net::TcpListener::bind(&address).await?;
     let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
         let config: tokio_postgres::Config = url.parse()?;
@@ -26,8 +33,8 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .wait_timeout(Some(Duration::from_secs(10)))
         .create_timeout(Some(Duration::from_secs(5)))
         .build()?;
-        let logout = bytebase_rust::auth::logout::LogoutService::load(pool, saas).await?;
-        bytebase_rust::router_with_logout(bytebase_rust::Config { saas }, logout)
+        let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode).await?;
+        bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
     } else {
         bytebase_rust::router(bytebase_rust::Config { saas })
     };

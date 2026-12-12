@@ -28,11 +28,12 @@ def jwt(subject='a@example.com',workspace='ws-a',expiry=None,**extra):
     return signed+'.'+b64(hmac.new(SECRET.encode(),signed.encode(),hashlib.sha256).digest())
 
 @contextmanager
-def app(binary,url,root,go=False,logsuffix=''):
-    port=free_port();logpath=Path('benchmarks/results')/('logout-'+('go' if go else 'rust')+logsuffix+'.log')
+def app(binary,url,root,go=False,logsuffix='',prefix='logout',go_args=(),extra_env=None):
+    port=free_port();logpath=Path('benchmarks/results')/(prefix+'-'+('go' if go else 'rust')+logsuffix+'.log')
     env={k:v for k,v in os.environ.items() if k in ['PATH','HOME','LANG']}
-    if go:env['PG_URL']=url;command=[str(binary),'--port',str(port),'--data',str(root)]
+    if go:env['PG_URL']=url;command=[str(binary),'--port',str(port),'--data',str(root),*go_args]
     else:env.update(BYTEBASE_LISTEN=f'127.0.0.1:{port}',BYTEBASE_METADATA_URL=url);command=[str(binary)]
+    if extra_env:env.update(extra_env)
     with logpath.open('w') as log:
         process=subprocess.Popen(command,env=env,stdout=log,stderr=subprocess.STDOUT)
         try:
@@ -77,6 +78,18 @@ def normalized(value):
     return value
 
 
+def auth_descriptor(source,go,root):
+    descriptor=root/'auth-descriptors.bin'
+    generator=root/'descriptor-tool';generator.mkdir()
+    (generator/'go.mod').write_text(f'module auth-descriptor\ngo 1.27.5\nrequire github.com/bytebase/bytebase v0.0.0\nreplace github.com/bytebase/bytebase => {source}\n')
+    (generator/'main.go').write_text(r'''package main
+    import("os";"sort";"google.golang.org/protobuf/proto";"google.golang.org/protobuf/reflect/protodesc";"google.golang.org/protobuf/reflect/protoreflect";"google.golang.org/protobuf/types/descriptorpb";v1 "github.com/bytebase/bytebase/backend/generated-go/v1")
+    func main(){files:=map[string]*descriptorpb.FileDescriptorProto{};var add func(protoreflect.FileDescriptor);add=func(f protoreflect.FileDescriptor){if files[f.Path()]!=nil{return};files[f.Path()]=protodesc.ToFileDescriptorProto(f);for i:=0;i<f.Imports().Len();i++{add(f.Imports().Get(i).FileDescriptor)}};add((&v1.LogoutRequest{}).ProtoReflect().Descriptor().ParentFile());names:=[]string{};for name:=range files{names=append(names,name)};sort.Strings(names);set:=&descriptorpb.FileDescriptorSet{};for _,name:=range names{set.File=append(set.File,files[name])};b,err:=proto.Marshal(set);if err!=nil{panic(err)};if err:=os.WriteFile(os.Args[1],b,0600);err!=nil{panic(err)}}
+    ''')
+    subprocess.run([go,'run','-mod=mod','.',str(descriptor)],cwd=generator,check=True)
+    return descriptor
+
+
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--source',required=True,type=Path);parser.add_argument('--go',default='go');parser.add_argument('--node',required=True);parser.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));args=parser.parse_args()
     source=args.source.resolve();assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -85,14 +98,7 @@ def main():
     with tempfile.TemporaryDirectory(prefix='bytebase-logout-') as folder:
         root=Path(folder);pg=root/'pg';go_binary=root/'go-bytebase'
         subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',str(go_binary),'./backend/bin/server/main.go'],cwd=source,check=True)
-        descriptor=root/'auth-descriptors.bin'
-        generator=root/'descriptor-tool';generator.mkdir()
-        (generator/'go.mod').write_text(f'module auth-descriptor\ngo 1.27.5\nrequire github.com/bytebase/bytebase v0.0.0\nreplace github.com/bytebase/bytebase => {source}\n')
-        (generator/'main.go').write_text(r'''package main
-import("os";"sort";"google.golang.org/protobuf/proto";"google.golang.org/protobuf/reflect/protodesc";"google.golang.org/protobuf/reflect/protoreflect";"google.golang.org/protobuf/types/descriptorpb";v1 "github.com/bytebase/bytebase/backend/generated-go/v1")
-func main(){files:=map[string]*descriptorpb.FileDescriptorProto{};var add func(protoreflect.FileDescriptor);add=func(f protoreflect.FileDescriptor){if files[f.Path()]!=nil{return};files[f.Path()]=protodesc.ToFileDescriptorProto(f);for i:=0;i<f.Imports().Len();i++{add(f.Imports().Get(i).FileDescriptor)}};add((&v1.LogoutRequest{}).ProtoReflect().Descriptor().ParentFile());names:=[]string{};for name:=range files{names=append(names,name)};sort.Strings(names);set:=&descriptorpb.FileDescriptorSet{};for _,name:=range names{set.File=append(set.File,files[name])};b,err:=proto.Marshal(set);if err!=nil{panic(err)};if err:=os.WriteFile(os.Args[1],b,0600);err!=nil{panic(err)}}
-''')
-        subprocess.run([args.go,'run','-mod=mod','.',str(descriptor)],cwd=generator,check=True)
+        descriptor=auth_descriptor(source,args.go,root)
         subprocess.run([pg_tool('initdb'),'-D',str(pg),'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
         subprocess.run([pg_tool('pg_ctl'),'-D',str(pg),'-l',str(root/'postgres.log'),'-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
         urls=[]

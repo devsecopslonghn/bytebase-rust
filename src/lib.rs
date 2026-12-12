@@ -20,13 +20,13 @@ pub struct Config {
 pub fn router(config: Config) -> Router {
     build_router(config, None)
 }
-pub fn router_with_logout(config: Config, logout: auth::logout::LogoutService) -> Router {
-    build_router(config, Some(logout))
+pub fn router_with_auth(config: Config, auth: auth::service::AuthService) -> Router {
+    build_router(config, Some(auth))
 }
-fn build_router(config: Config, logout: Option<auth::logout::LogoutService>) -> Router {
+fn build_router(config: Config, auth: Option<auth::service::AuthService>) -> Router {
     let mut router = Router::new().route("/healthz", any(health));
-    if let Some(logout) = logout {
-        router = router.merge(logout.routes());
+    if let Some(auth) = auth {
+        router = router.merge(auth.routes());
     }
     router
         .fallback(fallback)
