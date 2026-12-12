@@ -2,6 +2,7 @@
 pub mod authentication_info;
 mod discovery;
 mod email_login;
+mod gateway;
 pub mod headers;
 pub mod iam_condition;
 pub mod login;
@@ -15,3 +16,7 @@ pub mod refresh;
 pub mod service;
 pub mod session_policy;
 pub mod tokens;
+
+mod wire {
+    include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));
+}

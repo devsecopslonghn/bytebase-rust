@@ -1,12 +1,18 @@
 {
   "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-  "cases": 28,
-  "matched": 27,
+  "cases": 60,
+  "matched": 54,
   "known_differences": [
+    "wrong-type",
+    "duplicate",
+    "unfinished",
+    "empty",
+    "truncated",
     "abrupt-close"
   ],
   "oracle": "full Go app --ha",
-  "rust": "handler core",
+  "rust": "release HTTP server",
+  "web_calls": 16,
   "status": "reviewed differences",
   "services_cleaned": true
 }

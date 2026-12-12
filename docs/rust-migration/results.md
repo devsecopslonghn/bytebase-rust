@@ -655,3 +655,37 @@ covers self-hosted handler behavior. Public Connect and SaaS remain open.
 Cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
 cargo test --locked --workspace (372 passed, two ignored) and cargo build
 --locked --release --bins --examples passed. See m2-auth-info-*.
+
+### Public GetAuthenticationInfo on Rust HTTP
+
+This replaces the handler probe evidence above. Ran the following from the
+Rust repository with the pinned Go toolchain and Node 22.16.0 on PATH.
+
+```bash
+python3 benchmarks/export_auth_descriptors.py --source ../bytebase-source --check
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
+python3 benchmarks/verify_auth_info.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_logout.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_refresh.py --source ../bytebase-source --binary target/release/bytebase-rust --node node
+python3 benchmarks/verify_login.py --source ../bytebase-source --binary target/release/examples/login_probe
+```
+
+Local runs reused the installed locked JS packages and the pinned Go server
+via --go-binary for auth info and Login. Omitting the flag rebuilds it.
+All Cargo gates passed (372 tests passed, two ignored). See m2-auth-wire-*
+in benchmarks/results. The release HTTP server matched 54 of 60 scenarios
+including all 17 REST cases, four SaaS cases, binary bytes and gzip handling.
+Five malformed payloads returned the same HTTP 400 and invalid_argument with
+different diagnostics, pinned in benchmarks/fixtures/auth-info-diagnostics.json.
+The abrupt-close TLS difference remains. The oracle and Rust each received
+eight additional connect-web calls (JSON and binary) using the full pinned
+service registry. All matched. See auth-info-{cases,summary,web}.json.
+Neither self-hosted database acquired an audit row for these requests.
+The suite covers anonymous requests and excludes UI mounting, full credential
+interception and untested edge cases such as non-UTF8 query parameters.
+Regressions passed for Logout (42 plus 8 web), Refresh (105 plus 12 web,
+four reviewed parser differences) and the Login handler (54).

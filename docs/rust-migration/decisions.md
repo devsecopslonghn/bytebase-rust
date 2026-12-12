@@ -257,3 +257,20 @@ only, keeping provider credentials, remote error bodies and issuer URLs out of
 diagnostics. Retain rustls rejection of a truncated TLS stream, even though
 the Go fixture accepted an unframed response closed without close_notify.
 The differential permits only the missing endpoint in that specific case.
+
+### Generated authentication messages and HTTP bindings
+
+Use [buffa-build](https://docs.rs/buffa-build/0.9.2/buffa_build/) 0.9.2 with
+a precompiled descriptor set. This matches the buffa types expected by the
+current connectrpc runtime. Scope the acronym lint exception to the generated
+IdentityProviderType enum to preserve the source OIDC and LDAP spellings.
+Project provider data into generated v1 types, never a generic config object.
+The two pinned password restriction messages have identical fields 1 through 7.
+Decode the store message bytes as the generated API type. Recheck this mapping
+when the source revision changes.
+
+REST calls use the same service method. Parse query pairs with
+[form_urlencoded](https://docs.rs/form_urlencoded/1.2.2/form_urlencoded/fn.parse.html)
+after validating escapes and semicolon separators. The generated Go scoped
+binding uses the path parameter alone. Keep REST numeric errors separate from
+Connect string codes and its POST-only middleware.

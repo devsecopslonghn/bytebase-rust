@@ -779,3 +779,16 @@ Next expose GetAuthenticationInfo via Connect using pinned v1 message contracts
 and check binary, JSON and connect-web against Go. Continue external Login,
 public Login, authenticated callers, audit and the remaining backend matrix.
 No frontend changes. Migration remains active.
+
+### Public GetAuthenticationInfo after 25f20f5
+
+CI 48940233043 for 25f20f5 passed Cargo and IDP storage and reached credentials.
+The Rust release server now handles Connect JSON/protobuf and both REST GET
+bindings. The comparisons cover SaaS and self-hosted deployments, local TLS
+issuers and real connect-web clients. 54 of 60 HTTP cases matched, plus all
+16 web calls. Five diagnostic differences and one TLS difference remain.
+See results.md and benchmarks/results/m2-auth-wire-* for gates and regressions.
+Next extend the pinned v1 export for Login, verify request validation before
+credential handling and preserve IDP branch precedence. External sign-in,
+public Login, broader authentication middleware, UI and remaining backend
+features are still open. Source and React/TypeScript remain unchanged.

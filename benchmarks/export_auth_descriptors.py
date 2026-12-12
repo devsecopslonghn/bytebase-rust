@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Extract v1 messages used by the public authentication transport, preserving wire fields."""
+import argparse
+import hashlib
+from pathlib import Path
+import subprocess
+import tempfile
+from verify_http import PIN
+
+PROGRAM = r'''package main
+import (
+    "os"
+    v1 "github.com/bytebase/bytebase/backend/generated-go/v1"
+    "google.golang.org/protobuf/proto"
+    "google.golang.org/protobuf/reflect/protodesc"
+    d "google.golang.org/protobuf/types/descriptorpb"
+    "google.golang.org/protobuf/types/known/durationpb"
+)
+func message(m proto.Message) *d.DescriptorProto {
+    return protodesc.ToDescriptorProto(m.ProtoReflect().Descriptor())
+}
+func main() {
+    profile := &d.DescriptorProto{Name:proto.String("WorkspaceProfileSetting"),
+        NestedType:[]*d.DescriptorProto{message(&v1.WorkspaceProfileSetting_PasswordRestriction{})}}
+    duration := protodesc.ToFileDescriptorProto(durationpb.File_google_protobuf_duration_proto)
+    file := &d.FileDescriptorProto{
+        Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
+        Dependency:[]string{duration.GetName()},
+        MessageType:[]*d.DescriptorProto{
+            message(&v1.GetAuthenticationInfoRequest{}), message(&v1.AuthenticationInfo{}),
+            message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
+            message(&v1.AuthorizationRequest{}), profile,
+        },
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor())},
+    }
+    set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,file}}
+    if _,err:=protodesc.NewFiles(set);err!=nil{panic(err)}
+    data,err:=proto.MarshalOptions{Deterministic:true}.Marshal(set)
+    if err!=nil{panic(err)}
+    if err=os.WriteFile(os.Args[1],data,0644);err!=nil{panic(err)}
+}
+'''
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--source', required=True, type=Path)
+    parser.add_argument('--go', default='go')
+    parser.add_argument('--check', action='store_true')
+    args = parser.parse_args()
+    source = args.source.resolve()
+    assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
+    subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
+    target = Path('proto/auth-descriptors.bin')
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root/'main.go').write_text(PROGRAM)
+        (root/'go.mod').write_text(f'module auth-descriptors\ngo 1.27.5\nrequire github.com/bytebase/bytebase v0.0.0\nreplace github.com/bytebase/bytebase => {source}\n')
+        output = root/'auth.bin'
+        subprocess.run([args.go,'run','-mod=mod','.',output],cwd=root,check=True)
+        if args.check:
+            assert target.read_bytes()==output.read_bytes(), 'auth descriptor drift'
+        else:
+            target.write_bytes(output.read_bytes())
+    print('sha256', hashlib.sha256(target.read_bytes()).hexdigest())
+
+
+if __name__=='__main__':
+    main()

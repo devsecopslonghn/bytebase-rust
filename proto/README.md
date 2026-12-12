@@ -27,3 +27,17 @@ A descriptor-aware guard additionally rejects duplicate field names/aliases whic
 prost-reflect otherwise accepts. Current behavior coverage is scoped to the metadata
 types used by principal resolution; full API/Connect and all WKT/oneof corner cases
 still require interoperability tests before claiming general protobuf JSON parity.
+
+## Public authentication messages
+
+`auth-descriptors.bin` contains the pinned v1 GetAuthenticationInfo request and
+response messages, IdentityProviderType, the nested PasswordRestriction with
+its enclosing namespace and the imported protobuf Duration. The export groups
+the selected descriptors in auth.proto for code generation. It does not
+redeclare field numbers. build.rs generates Rust using buffa-build without
+invoking Go or protoc. The connect-web oracle independently reads the full
+source service descriptors.
+
+Regenerate with `python3 benchmarks/export_auth_descriptors.py --source ../bytebase-source`.
+Add `--check` for byte comparison. See benchmarks/results/m2-auth-wire-descriptors.log
+for the digest at this milestone.

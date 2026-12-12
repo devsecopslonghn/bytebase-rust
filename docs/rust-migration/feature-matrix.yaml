@@ -3012,7 +3012,7 @@
       "contracts": [
         "Resolve pre-auth workspace and restrictions before selecting providers. Project only public sign-in fields.",
         "Coalesce discovery misses by issuer and TLS mode, cache successes for five minutes and failures for one minute. Preserve the client ID and scopes on discovery failure.",
-        "Unframed TLS close difference tracked in results.md. Connect transport and full SaaS app coverage still open."
+        "Unframed TLS close difference tracked in results.md. See auth-info-transport for HTTP and SaaS tests."
       ],
       "dependencies": [
         "metadata-identity-providers",
@@ -3027,6 +3027,45 @@
         "benchmarks/verify_auth_info.py",
         "benchmarks/results/auth-info-summary.json",
         "benchmarks/results/auth-info-cases.json"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-info-transport",
+      "source_paths": [
+        "backend/server/grpc_routes.go",
+        "backend/generated-go/v1/auth_service.pb.gw.go",
+        "proto/v1/v1/auth_service.proto",
+        "frontend/src/stores/app/auth.ts"
+      ],
+      "source_symbols": [
+        "GetAuthenticationInfo",
+        "RegisterAuthServiceHandler",
+        "request_AuthService_GetAuthenticationInfo_0",
+        "request_AuthService_GetAuthenticationInfo_1",
+        "fetchAuthenticationInfo"
+      ],
+      "contracts": [
+        "Expose generated v1 Connect JSON and binary responses. Preserve message presence and omit scalar defaults.",
+        "Serve both REST GET bindings with numeric status codes and scoped path precedence. Self-hosted singleton and SaaS workspace/global selection run against isolated metadata.",
+        "Five malformed request diagnostics and one abrupt TLS shutdown differ. Full application mounting, authenticated caller middleware and broader protocol edge cases remain open."
+      ],
+      "dependencies": [
+        "auth-info-handler"
+      ],
+      "rust_paths": [
+        "build.rs",
+        "src/auth/service.rs",
+        "src/auth/authentication_info.rs",
+        "src/auth/gateway.rs",
+        "proto/auth-descriptors.bin"
+      ],
+      "checks": [
+        "benchmarks/export_auth_descriptors.py",
+        "benchmarks/verify_auth_info.py",
+        "benchmarks/connect-web-client/auth-info.mjs",
+        "benchmarks/results/auth-info-summary.json",
+        "benchmarks/results/auth-info-web.json"
       ],
       "status": "implemented"
     }

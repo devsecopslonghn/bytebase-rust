@@ -1,0 +1,338 @@
+[
+  {
+    "backend": "go",
+    "binary": false,
+    "workspace": "",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "go",
+    "binary": false,
+    "workspace": "workspaces/ws-a",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "go",
+    "binary": false,
+    "workspace": "workspaces/missing",
+    "result": {
+      "code": 3,
+      "message": "workspace \"workspaces/missing\" not found"
+    }
+  },
+  {
+    "backend": "go",
+    "binary": false,
+    "workspace": "bad",
+    "result": {
+      "code": 3,
+      "message": "invalid request \"bad\""
+    }
+  },
+  {
+    "backend": "go",
+    "binary": true,
+    "workspace": "",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "go",
+    "binary": true,
+    "workspace": "workspaces/ws-a",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "go",
+    "binary": true,
+    "workspace": "workspaces/missing",
+    "result": {
+      "code": 3,
+      "message": "workspace \"workspaces/missing\" not found"
+    }
+  },
+  {
+    "backend": "go",
+    "binary": true,
+    "workspace": "bad",
+    "result": {
+      "code": 3,
+      "message": "invalid request \"bad\""
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": false,
+    "workspace": "",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": false,
+    "workspace": "workspaces/ws-a",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": false,
+    "workspace": "workspaces/missing",
+    "result": {
+      "code": 3,
+      "message": "workspace \"workspaces/missing\" not found"
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": false,
+    "workspace": "bad",
+    "result": {
+      "code": 3,
+      "message": "invalid request \"bad\""
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": true,
+    "workspace": "",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": true,
+    "workspace": "workspaces/ws-a",
+    "result": {
+      "workspace": "workspaces/ws-a",
+      "restriction": {
+        "passwordRestriction": {
+          "minLength": 8
+        }
+      },
+      "identityProviders": [
+        {
+          "name": "idps/a",
+          "type": "OAUTH2",
+          "title": "OAuth",
+          "authorizationRequest": {
+            "endpoint": "https://public.example/start",
+            "clientId": "browser",
+            "scopes": [
+              "email",
+              "openid"
+            ]
+          }
+        },
+        {
+          "name": "idps/z",
+          "type": "LDAP",
+          "title": "Directory"
+        }
+      ]
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": true,
+    "workspace": "workspaces/missing",
+    "result": {
+      "code": 3,
+      "message": "workspace \"workspaces/missing\" not found"
+    }
+  },
+  {
+    "backend": "rust",
+    "binary": true,
+    "workspace": "bad",
+    "result": {
+      "code": 3,
+      "message": "invalid request \"bad\""
+    }
+  }
+]

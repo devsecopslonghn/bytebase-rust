@@ -1,47 +1,26 @@
 //! Browser-facing sign-in information. Only explicitly selected fields can leave the store.
+use super::wire::bytebase::v1::{
+    AuthenticationInfo, AuthorizationRequest, IdentityProviderType, LoginIdentityProvider,
+    Restriction, workspace_profile_setting::PasswordRestriction,
+};
 use super::{
-    discovery,
-    login_policy::{LoginPolicy, Restriction},
-    login_workspace::ProvisionSettings,
-    service::AuthService,
+    discovery, login_policy::LoginPolicy, login_workspace::ProvisionSettings, service::AuthService,
     session_policy::SessionPolicy,
 };
 use crate::store::identity_provider::{IdentityProviders, Provider};
+use buffa::Enumeration;
 use connectrpc::ConnectError;
-use serde::Serialize;
 
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AuthenticationInfo {
-    pub workspace: String,
-    pub restriction: Restriction,
-    pub identity_providers: Vec<LoginIdentityProvider>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct LoginIdentityProvider {
-    pub name: String,
-    #[serde(rename = "type")]
-    pub kind: String,
-    pub title: String,
-    pub authorization_request: Option<AuthorizationRequest>,
-}
-
-#[derive(Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct AuthorizationRequest {
-    pub endpoint: String,
-    pub client_id: String,
-    pub scopes: Vec<String>,
-}
+pub const INFO_PATH: &str = "/bytebase.v1.AuthService/GetAuthenticationInfo";
 
 async fn project(provider: Provider) -> LoginIdentityProvider {
     let mut result = LoginIdentityProvider {
         name: format!("idps/{}", provider.resource_id),
-        kind: provider.kind,
+        r#type: IdentityProviderType::from_proto_name(&provider.kind)
+            .unwrap_or_default()
+            .into(),
         title: provider.title,
-        authorization_request: None,
+        ..Default::default()
     };
     let Some(wrapper) = provider.config else {
         return result;
@@ -62,7 +41,7 @@ async fn project(provider: Provider) -> LoginIdentityProvider {
         .unwrap_or_default(),
         _ => return result,
     };
-    result.authorization_request = Some(AuthorizationRequest {
+    result.authorization_request = AuthorizationRequest {
         endpoint,
         client_id: string("client_id"),
         scopes: field_value("scopes")
@@ -71,12 +50,14 @@ async fn project(provider: Provider) -> LoginIdentityProvider {
             .iter()
             .map(|s| s.as_str().unwrap().to_owned())
             .collect(),
-    });
+        ..Default::default()
+    }
+    .into();
     result
 }
 
 impl AuthService {
-    pub async fn authentication_info(
+    pub(super) async fn authentication_info(
         &self,
         name: &str,
     ) -> Result<AuthenticationInfo, ConnectError> {
@@ -85,6 +66,24 @@ impl AuthService {
         let restriction = LoginPolicy::new(session, self.saas)
             .restriction(&workspace, &ProvisionSettings::from_env().email_config)
             .await?;
+        // Store and API password restrictions have the same seven protobuf fields.
+        let password_restriction = restriction
+            .password_restriction
+            .as_ref()
+            .map(|password| {
+                let bytes = prost_reflect::prost::Message::encode_to_vec(password);
+                <PasswordRestriction as buffa::Message>::decode_from_slice(&bytes)
+                    .map_err(|_| ConnectError::internal("invalid password restriction"))
+            })
+            .transpose()?;
+        let restriction = Restriction {
+            disallow_signup: restriction.disallow_signup,
+            disallow_password_signin: restriction.disallow_password_signin,
+            allow_email_code_signin: restriction.allow_email_code_signin,
+            password_reset_enabled: restriction.password_reset_enabled,
+            password_restriction: password_restriction.into(),
+            ..Default::default()
+        };
         let providers = IdentityProviders::new(self.pool.clone())
             .login_providers(&workspace, self.saas)
             .await
@@ -99,8 +98,9 @@ impl AuthService {
             } else {
                 format!("workspaces/{workspace}")
             },
-            restriction,
+            restriction: restriction.into(),
             identity_providers,
+            ..Default::default()
         })
     }
 }

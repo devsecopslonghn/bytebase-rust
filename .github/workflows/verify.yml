@@ -44,6 +44,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y postgresql
       - run: python3 benchmarks/verify_sessions.py --source reference-source --binary target/release/examples/session_probe
+      - run: python3 benchmarks/export_auth_descriptors.py --source reference-source --check
       - run: python3 benchmarks/export_metadata_descriptors.py --source reference-source --check
       - run: python3 benchmarks/verify_idp.py --source reference-source --binary target/release/examples/idp_probe
       - run: python3 benchmarks/verify_principals.py --source reference-source --binary target/release/examples/principal_probe
@@ -65,7 +66,6 @@ jobs:
       - run: python3 benchmarks/verify_login_policy.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login_finalize.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/examples/login_probe
-      - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/examples/login_probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -77,7 +77,6 @@ jobs:
             benchmarks/results/login-policy-*
             benchmarks/results/login-finalize-*
             benchmarks/results/login-core-*
-            benchmarks/results/auth-info-*
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()
@@ -101,6 +100,12 @@ jobs:
         with:
           node-version: '22'
       - run: npm --prefix benchmarks/connect-web-client ci --ignore-scripts --no-audit --no-fund
+      - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authentication-info-differential
+          path: benchmarks/results/auth-info-*
       - run: python3 benchmarks/verify_connect.py --source reference-source --binary target/release/examples/connect_probe --node node
       - uses: actions/upload-artifact@v4
         if: always()

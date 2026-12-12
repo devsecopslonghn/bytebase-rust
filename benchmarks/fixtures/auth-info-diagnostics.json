@@ -1,0 +1,22 @@
+{
+  "wrong-type": [
+    "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: 45",
+    "failed to decode JSON: invalid type: integer `45`, expected a string or null at line 1 column 15"
+  ],
+  "duplicate": [
+    "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:20): duplicate field \"workspace\"",
+    "failed to decode JSON: duplicate field `workspace` at line 1 column 30"
+  ],
+  "unfinished": [
+    "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: unexpected EOF",
+    "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+  ],
+  "empty": [
+    "unmarshal message: zero-length payload is not a valid JSON object",
+    "failed to decode JSON: EOF while parsing a value at line 1 column 0"
+  ],
+  "truncated": [
+    "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: cannot parse invalid wire-format data",
+    "failed to decode proto: unexpected end of buffer"
+  ]
+}

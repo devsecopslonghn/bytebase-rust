@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Real Go GetAuthenticationInfo vs Rust handler using local discovery fixtures."""
+"""Real Go GetAuthenticationInfo vs Rust HTTP using local discovery fixtures."""
 import argparse
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+import gzip
+import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -12,6 +14,7 @@ import tempfile
 from threading import Thread
 import time
 
+from verify_logout import auth_descriptor
 from verify_login import PIN, servers, call, sql
 
 METHOD = 'GetAuthenticationInfo'
@@ -63,7 +66,73 @@ func main() {
     server.socket=ctx.wrap_socket(server.socket,server_side=True)
 
 
-def verify(urls, port, probe, server, tls):
+def http_result(port, method, path, body=None, content_type='application/json', compress=False):
+    conn=http.client.HTTPConnection('127.0.0.1', port, timeout=10)
+    headers={}
+    if body is not None:
+        headers.update({'Content-Type':content_type,'Connect-Protocol-Version':'1'})
+    if compress:
+        body=gzip.compress(body,mtime=0)
+        headers.update({'Content-Encoding':'gzip','Accept-Encoding':'gzip'})
+    try:
+        conn.request(method,path,body,headers)
+        response=conn.getresponse()
+        data=response.read()
+        encoding=response.getheader('Content-Encoding')
+        if encoding=='gzip':
+            data=gzip.decompress(data)
+        assert b'hidden' not in data
+        mime=response.getheader('Content-Type')
+        if data and mime.startswith('application/json'):
+            data=json.loads(data)
+        else:
+            data=data.hex()
+        return dict(status=response.status,body=data,contentType=mime,encoding=encoding,
+                    cookies=response.headers.get_all('set-cookie',[]))
+    finally:
+        conn.close()
+
+
+def transports(ports, records):
+    for method,path in [('GET','/v1/auth/info'+query) for query in [
+        '', '?workspace=workspaces%2Fws-a', '?workspace=bad', '?workspace=x&workspace=y',
+        '?test=1', '?workspace=%zz','?workspace=a;b','?workspace=workspaces%2Fold',
+    ]] + [('GET','/v1/workspaces/'+key+'/auth/info?workspace=bad') for key in ['ws-a','missing','old']] + [
+        (method,'/v1/auth/info') for method in ['POST','PUT','HEAD','OPTIONS','DELETE']]:
+        left,right=[http_result(port,method,path) for port in ports]
+        assert left==right,(method,path,left,right)
+        records.append(dict(name='rest-'+method,path=path,go=left,rust=right))
+    fixtures=Path(__file__).parent/'fixtures/auth-info-diagnostics.json'
+    diagnostics=json.loads(fixtures.read_text())
+    for label,body,binary,compress in [
+        ('unknown-json',b'{"extra":true}',False,False),
+        ('null-json',b'{"workspace":null}',False,False),
+        ('gzip-json',b'{"workspace":"workspaces/ws-a"}',False,True),
+        ('binary-unknown',b'\x10\x01',True,False),
+        ('binary-gzip',b'\x0a\x0fworkspaces/ws-a',True,True),
+        ('binary-invalid-workspace',b'\x0a\x03abc',True,False),
+        ('wrong-type',b'{"workspace":45}',False,False),
+        ('duplicate',b'{"workspace":"bad","workspace":""}',False,False),
+        ('unfinished',b'{',False,False),
+        ('empty',b'',False,False),
+        ('truncated',b'\x0a\x03a',True,False),
+    ]:
+        mime='application/proto' if binary else 'application/json'
+        path='/bytebase.v1.AuthService/'+METHOD
+        left,right=[http_result(port,'POST',path,body,mime,compress) for port in ports]
+        if label in diagnostics:
+            for result in (left,right):
+                assert result['status']==400 and result['body']['code']=='invalid_argument'
+            messages = [r['body']['message'].replace('proto:\u00a0', 'proto: ') for r in (left,right)]
+            assert messages==diagnostics[label], (label,messages)
+            assert dict(left,body=right['body'])==right
+            assert set(left['body'])==set(right['body'])=={'code','message'}
+        else:
+            assert left==right,(label,left,right)
+        records.append(dict(name=label,requestHex=body.hex(),go=left,rust=right))
+
+
+def verify(urls, port, rust_port, server, tls, node, descriptor):
     records = []
 
     def mutate(statement):
@@ -73,34 +142,18 @@ def verify(urls, port, probe, server, tls):
     def compare(label, request, expected=200, calls=1, hits=None):
         outputs = []
         times = []
-        for reference in [True, False]:
+        for target in [port, rust_port]:
             before = server.requests.copy()
             start = time.monotonic()
-            if reference:
-                with ThreadPoolExecutor(calls) as workers:
-                    results = list(workers.map(lambda _: call(port, request, '', '/bytebase.v1.AuthService/'+METHOD), range(calls)))
-                assert all(v == results[0] for v in results)
-                response = results[0]
-            else:
-                response = probe.call(dict(method=METHOD, request=request, calls=calls))
+            with ThreadPoolExecutor(calls) as workers:
+                results = list(workers.map(lambda _: call(target, request, '', '/bytebase.v1.AuthService/'+METHOD), range(calls)))
+            assert all(v == results[0] for v in results)
+            response = results[0]
             times.append(time.monotonic()-start)
-            assert server.requests-before == Counter({('/'+k+'/.well-known/openid-configuration','application/json'): v for k,v in (hits or {}).items()}), (label, reference, server.requests-before)
+            assert server.requests-before == Counter({('/'+k+'/.well-known/openid-configuration','application/json'): v for k,v in (hits or {}).items()}), (label, target, server.requests-before)
             assert 'hidden' not in json.dumps(response)
             outputs.append(response)
         left, right = outputs
-        if expected == 200:
-            body = right['body']
-            for key, value in list(body['restriction'].items()):
-                if value is None or value is False:
-                    del body['restriction'][key]
-            for provider in body['identityProviders']:
-                auth = provider.get('authorizationRequest')
-                if auth is None:
-                    del provider['authorizationRequest']
-                else:
-                    provider['authorizationRequest'] = {k:v for k,v in auth.items() if v}
-            if not body['identityProviders']:
-                del body['identityProviders']
         if label == 'abrupt-close' and left != right:
             # A TLS close without framing or close_notify is rejected by rustls.
             normalized = json.loads(json.dumps(left))
@@ -123,6 +176,11 @@ def verify(urls, port, probe, server, tls):
         ('z','ws-a','Directory','hidden','LDAP','{"bindPassword":"hidden","host":"hidden"}'),
         ('a','ws-a','OAuth','hidden','OAUTH2','{"authUrl":"https://public.example/start","tokenUrl":"hidden","clientId":"browser","scopes":["email","openid"],"clientSecret":"hidden"}')""")
     compare('projection', explicit)
+    transports([port,rust_port],records)
+    script=Path(__file__).parent/'connect-web-client/auth-info.mjs'
+    web=json.loads(subprocess.check_output([node,script,f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust_port}',descriptor]))
+    assert len(web)==16 and 'hidden' not in json.dumps(web)
+    Path('benchmarks/results/auth-info-web.json').write_text(json.dumps(web,indent=2)+'\n')
     for name in ['ok','bad','wrong','missing','down','burst','slow']:
         issuer = f'http://127.0.0.1:{server.server_port}/{name}/'
         config = dict(issuer=issuer,clientId='public',clientSecret='hidden',scopes=['openid'])
@@ -147,14 +205,49 @@ def verify(urls, port, probe, server, tls):
     compare('abrupt-close', explicit, hits={'abrupt':1})
     mutate("ALTER TABLE idp RENAME TO unavailable_idp")
     compare('list-error', explicit, 500)
+    left,right=[http_result(p,'GET','/v1/auth/info') for p in [port,rust_port]]
+    assert left==right and left['status']==500
+    records.append(dict(name='rest-list-error',go=left,rust=right))
+    assert [sql(url,'select count(*) from audit_log') for url in urls]==['0','0']
     return records
+
+def verify_saas(urls, port, rust_port):
+    records = []
+    def compare(name, workspace, ids, email):
+        request = dict(workspace=workspace)
+        left, right = [call(p,request,'','/bytebase.v1.AuthService/'+METHOD) for p in [port,rust_port]]
+        assert left == right and left['status']==200, (name,left,right)
+        body = left['body']
+        assert body.get('workspace','') == workspace
+        assert [v['name'] for v in body.get('identityProviders',[])] == ids
+        restriction = body['restriction']
+        assert restriction['disallowSignup'] and restriction['disallowPasswordSignin']
+        assert restriction.get('allowEmailCodeSignin',False) == email
+        assert not restriction.get('passwordResetEnabled',False)
+        records.append(dict(name=name,request=request,go=left,rust=right))
+
+    for url in urls:
+        sql(url, """INSERT INTO idp(resource_id,workspace,name,domain,type,config)
+                    VALUES ('global',NULL,'Global','hidden','OAUTH2','{"clientSecret":"hidden"}');
+                    INSERT INTO setting(workspace,name,value) VALUES ('ws-a','EMAIL','{}');""")
+    compare('saas-deployment', '', ['idps/global'], False)
+    compare('saas-fallback', 'workspaces/ws-a', ['idps/global'], True)
+    for url in urls:
+        sql(url, """INSERT INTO idp(resource_id,workspace,name,domain,type,config)
+                    VALUES ('local','ws-a','Local','hidden','LDAP','{"bindPassword":"hidden"}')""")
+    compare('saas-local', 'workspaces/ws-a', ['idps/local'], True)
+    compare('saas-unscoped', '', ['idps/global'], False)
+    assert 'hidden' not in json.dumps(records)
+    return records
+
 
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
     parser.add_argument('--go',default='go')
+    parser.add_argument('--node',default='node')
     parser.add_argument('--go-binary',type=Path)
-    parser.add_argument('--binary',type=Path,default=Path('target/release/examples/login_probe'))
+    parser.add_argument('--binary',type=Path,default=Path('target/release/bytebase-rust'))
     args=parser.parse_args()
     source=args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -164,7 +257,12 @@ def main():
         go=args.go_binary or root/'go'
         if not args.go_binary:
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
-        with servers(root,go,args.binary.resolve()) as params, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as server, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as tls:
+        descriptor=auth_descriptor(source,args.go,root)
+        saas=root/'saas'
+        saas.mkdir()
+        with servers(saas,go,args.binary.resolve(),http=True,saas=True) as params:
+            records=verify_saas(*params)
+        with servers(root,go,args.binary.resolve(),http=True) as params, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as server, ThreadingHTTPServer(('127.0.0.1',0),Discovery) as tls:
             wrap_tls(tls,root,args.go)
             server.requests=tls.requests=Counter()
             tls_thread=Thread(target=tls.serve_forever)
@@ -172,7 +270,7 @@ def main():
             thread=Thread(target=server.serve_forever)
             thread.start()
             try:
-                records=verify(*params,server,tls)
+                records+=verify(*params,server,tls,args.node,descriptor)
             finally:
                 tls.shutdown()
                 tls_thread.join()
@@ -180,7 +278,7 @@ def main():
                 thread.join()
     Path('benchmarks/results/auth-info-cases.json').write_text(json.dumps(records,indent=2)+'\n')
     differences=[r['name'] for r in records if r['go']!=r['rust']]
-    summary=json.dumps(dict(source=PIN,cases=len(records),matched=len(records)-len(differences),known_differences=differences,oracle='full Go app --ha',rust='handler core',status='reviewed differences' if differences else 'passed',services_cleaned=True),indent=2)
+    summary=json.dumps(dict(source=PIN,cases=len(records),matched=len(records)-len(differences),known_differences=differences,oracle='full Go app --ha',rust='release HTTP server',web_calls=16,status='reviewed differences' if differences else 'passed',services_cleaned=True),indent=2)
     Path('benchmarks/results/auth-info-summary.json').write_text(summary+'\n')
     print(summary)
 

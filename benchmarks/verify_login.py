@@ -31,7 +31,8 @@ OTP='JBSWY3DPEHPK3PXP'
 
 
 @contextmanager
-def servers(root,go,rust):
+def servers(root,go,rust,*,http=False,saas=False):
+    prefix = ('auth-info-saas' if saas else 'auth-info') if http else 'login-core'
     pg=root/'pg'
     subprocess.run([pg_tool('initdb'),'-D',pg,'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
     subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-l',root/'postgres.log','-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
@@ -40,7 +41,7 @@ def servers(root,go,rust):
         for db in ['go_login','rust_login']:
             subprocess.run([pg_tool('createdb'),'-h',root,db],check=True)
             urls.append(f'postgresql:///{db}?host={root}&sslmode=disable')
-        with app(go,urls[0],root,go=True,prefix='login-core',logsuffix='-bootstrap',go_args=['--ha']):
+        with app(go,urls[0],root,go=True,prefix=prefix,logsuffix='-bootstrap',go_args=['--ha']):
             pass
         sql(urls[0],"""UPDATE server_config SET payload='{"authSecret":"synthetic-logout-fixture-key"}';
         INSERT INTO workspace(resource_id) VALUES ('ws-a');
@@ -54,7 +55,11 @@ def servers(root,go,rust):
         """.replace('HASH',HASH))
         dump=subprocess.check_output([pg_tool('pg_dump'),'-Fp','--no-owner','--no-acl',urls[0]])
         subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',urls[1]],input=dump,check=True,stdout=subprocess.DEVNULL)
-        with app(go,urls[0],root,go=True,prefix='login-core',go_args=['--ha']) as port:
+        with app(go,urls[0],root,go=True,prefix=prefix,go_args=['--ha','--saas'] if saas else ['--ha']) as port:
+            if http:
+                with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower()}) as rust_port:
+                    yield urls,port,rust_port
+                return
             with patch.dict(os.environ,{'EMAIL_CONFIG':'','GEMINI_API_KEY':''}):
                 probe=Probe(rust,urls[1])
             try:

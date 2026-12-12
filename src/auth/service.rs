@@ -137,8 +137,24 @@ impl AuthService {
         }
     }
     pub fn routes(self) -> axum::Router {
+        use super::wire::bytebase::v1::{AuthenticationInfo, GetAuthenticationInfoRequest};
+        let info = self.clone();
+        let gateway = super::gateway::routes(self.clone());
         let logout = self.clone();
         let connect = Router::new()
+            .route::<_, GetAuthenticationInfoRequest, AuthenticationInfo>(
+                "bytebase.v1.AuthService",
+                "GetAuthenticationInfo",
+                handler_fn(move |_, request: GetAuthenticationInfoRequest| {
+                    let service = info.clone();
+                    async move {
+                        service
+                            .authentication_info(&request.workspace)
+                            .await
+                            .map(Response::new)
+                    }
+                }),
+            )
             .route::<_, Empty, Empty>(
                 "bytebase.v1.AuthService",
                 "Logout",
@@ -162,9 +178,11 @@ impl AuthService {
                 connectrpc::compression::CompressionPolicy::default().with_min_size(0),
             );
         axum::Router::new()
+            .route_service(super::authentication_info::INFO_PATH, service.clone())
             .route_service(LOGOUT_PATH, service.clone())
             .route_service(super::refresh::REFRESH_PATH, service)
             .layer(axum::middleware::from_fn(compat))
+            .merge(gateway)
     }
 }
 async fn compat(mut request: Request, next: Next) -> HttpResponse {
