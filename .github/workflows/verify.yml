@@ -63,6 +63,7 @@ jobs:
       - run: python3 benchmarks/verify_login_provision.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login_policy.py --source reference-source --binary target/release/examples/login_workspace_probe
       - run: python3 benchmarks/verify_login_finalize.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/examples/login_probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -72,6 +73,7 @@ jobs:
             benchmarks/results/login-provision-*
             benchmarks/results/login-policy-*
             benchmarks/results/login-finalize-*
+            benchmarks/results/login-core-*
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

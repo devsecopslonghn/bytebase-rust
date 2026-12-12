@@ -2911,6 +2911,42 @@
         "benchmarks/results/login-finalize-cases.json"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-login-core",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/audit.go",
+        "backend/api/v1/audit_redact.go",
+        "backend/store/workspace.go"
+      ],
+      "source_symbols": [
+        "Login",
+        "resolveAuthenticationWorkspaceID",
+        "buildAuditRows",
+        "marshalAuditPayload"
+      ],
+      "contracts": [
+        "Validate explicit workspace before authentication, preserving a separate singleton audit fallback. Authenticate password or MFA, resolve and provision, enforce policy, finalize and audit.",
+        "Audit only the known workspace, normalize resource identity, redact credentials and user metadata, preserve optional challenge field presence and tolerate audit storage errors.",
+        "Anonymous handler context tested. Missing external authentication branches, transport, full validation, authenticated callers and audit streaming remain open."
+      ],
+      "dependencies": [
+        "auth-login-workspace-provision",
+        "auth-login-policy",
+        "auth-login-finalize"
+      ],
+      "rust_paths": [
+        "src/auth/login.rs",
+        "src/auth/service.rs",
+        "src/store/workspace_membership.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_login.py",
+        "benchmarks/results/login-core-summary.json",
+        "benchmarks/results/login-core-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

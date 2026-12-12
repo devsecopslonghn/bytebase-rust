@@ -1,0 +1,4234 @@
+[
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "bad"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "workspaces/"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid prefix \"workspaces/\" in request \"workspaces/\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid prefix \"workspaces/\" in request \"workspaces/\""
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "projects/ws-a"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid prefix \"workspaces/\" in request \"projects/ws-a\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid prefix \"workspaces/\" in request \"projects/ws-a\""
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "workspaces/a/b"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"workspaces/a/b\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"workspaces/a/b\""
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "workspaces/missing"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace \"workspaces/missing\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace \"workspaces/missing\" not found"
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-or-missing-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "workspace": "workspaces/old"
+    },
+    "go": {
+      "response": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace \"workspaces/old\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "invalid_argument",
+          "message": "workspace \"workspaces/old\" not found"
+        },
+        "cookies": [],
+        "status": 400
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "malformed-email",
+    "request": {
+      "email": "invalid address",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.000247905s",
+              "request": "{\"email\":\"invalid address\"}",
+              "resource": "invalid address",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.000324104s",
+              "request": "{\"email\":\"invalid address\"}",
+              "resource": "invalid address",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "unknown",
+    "request": {
+      "email": "unknown@example.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.003316962s",
+              "request": "{\"email\":\"unknown@example.com\"}",
+              "resource": "unknown@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.014584495s",
+              "request": "{\"email\":\"unknown@example.com\"}",
+              "resource": "unknown@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "denied",
+    "request": {
+      "email": " A@example.com ",
+      "password": "fixture-wrong",
+      "workspace": "workspaces/ws-a"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            1
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.005089087s",
+              "request": "{\"email\":\" A@example.com \", \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            1
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.069916044s",
+              "request": "{\"email\":\" A@example.com \",\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "cli",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.S3BqD4RtRzfn2AQ11IEonsbqTBQ-CKMUieWjPyboUdE",
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.129503150Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.008035810s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ab94HaDly4SoJNHeKMHUjDUVquaEJFdvJwKyWH1j_G4",
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [],
+        "status": 200
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.164423590Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.010682537s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "web",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "web": true,
+      "workspace": "workspaces/ws-a"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.S3BqD4RtRzfn2AQ11IEonsbqTBQ-CKMUieWjPyboUdE; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; Secure; SameSite=Strict",
+          "refresh-token=Zntb38PY8ILusKoR0Q7QQFli0CjiA0k1Vbr5ZEZ91Cc; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+        ]
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.216287804Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.007991121s",
+              "request": "{\"email\":\"a@example.com\", \"web\":true, \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "MnmySZTH7ciPVEmDp_gi5SeK13LrgkjwmX_dRzbZZuw",
+          "email": "a@example.com",
+          "expires_us": 1797659968215223
+        }
+      ]
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ab94HaDly4SoJNHeKMHUjDUVquaEJFdvJwKyWH1j_G4; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; Secure; SameSite=Strict",
+          "refresh-token=98VlMiFJ96pXg8YomCpNjkUSgI4VS3vPoPWoU4bxoFc; Path=/; Max-Age=604799; HttpOnly; Secure; SameSite=Strict"
+        ],
+        "status": 200
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.250434168Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.012679614s",
+              "request": "{\"email\":\"a@example.com\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "i-aLsxvK4iVt4Gt815QtDLYhLqoiWXIa5X31dUtRk44",
+          "email": "a@example.com",
+          "expires_us": 1797659968249068
+        }
+      ]
+    }
+  },
+  {
+    "name": "empty-workspace",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password",
+      "web": true,
+      "workspace": ""
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.S3BqD4RtRzfn2AQ11IEonsbqTBQ-CKMUieWjPyboUdE; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=Nezx3TCHYGzm_au0CML8lir9l3t1hNfzilk4-BYZwXg; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ]
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.303295927Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.007467453s",
+              "request": "{\"email\":\"a@example.com\", \"web\":true, \"workspace\":\"\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "5ozo8GpHqcg-mQ-T6Oe71PtKf06k3RidkxJlqTkzYKM",
+          "email": "a@example.com",
+          "expires_us": 1797659968302623
+        }
+      ]
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "user": {
+            "email": "a@example.com",
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.ab94HaDly4SoJNHeKMHUjDUVquaEJFdvJwKyWH1j_G4; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=8GfiDLhVHZ-m2445sKvIiE1ONKQDuxSoDbMD2IC-MJ8; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "status": 200
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.341247697Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.018441034s",
+              "request": "{\"email\":\"a@example.com\",\"web\":true,\"workspace\":\"\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"email\":\"a@example.com\",\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "L63xEee-H305c_YNTLC6Uf0cl2m3_YIwXk8AbKbIZPY",
+          "email": "a@example.com",
+          "expires_us": 1797659968340026
+        }
+      ]
+    }
+  },
+  {
+    "name": "deleted",
+    "request": {
+      "email": "deleted@example.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "user has been deactivated"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "user has been deactivated"
+              },
+              "latency": "0.003640292s",
+              "request": "{\"email\":\"deleted@example.com\"}",
+              "resource": "deleted@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "user has been deactivated"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "user has been deactivated"
+              },
+              "latency": "0.004850686s",
+              "request": "{\"email\":\"deleted@example.com\"}",
+              "resource": "deleted@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "sa-cli",
+    "request": {
+      "email": "robot@service.bytebase.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6InJvYm90QHNlcnZpY2UuYnl0ZWJhc2UuY29tIiwiYXVkIjpbImJiLnVzZXIuYWNjZXNzIl0sImV4cCI6MTc5NzA1ODc2OCwiaWF0IjoxNzk3MDU1MTY4LCJ3b3Jrc3BhY2VfaWQiOiJ3cy1hIn0.supAP9A2aQzvdjz-OEtL2-P9kffU2ElencC0EBCgkEQ"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.004053830s",
+              "request": "{\"email\":\"robot@service.bytebase.com\"}",
+              "resource": "robot@service.bytebase.com",
+              "response": "{}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoicm9ib3RAc2VydmljZS5ieXRlYmFzZS5jb20iLCJ3b3Jrc3BhY2VfaWQiOiJ3cy1hIn0.CGk97ct-TpcsRpBr-w47br4PfCWG6Z4XV_Qj_vgHJ9s"
+        },
+        "cookies": [],
+        "status": 200
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.006110532s",
+              "request": "{\"email\":\"robot@service.bytebase.com\"}",
+              "resource": "robot@service.bytebase.com",
+              "response": "{}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "sa-web",
+    "request": {
+      "email": "robot@service.bytebase.com",
+      "password": "fixture-password",
+      "web": true
+    },
+    "go": {
+      "response": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "only users can use web login"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 7,
+                "message": "only users can use web login"
+              },
+              "latency": "0.003034318s",
+              "request": "{\"email\":\"robot@service.bytebase.com\", \"web\":true}",
+              "resource": "robot@service.bytebase.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "permission_denied",
+          "message": "only users can use web login"
+        },
+        "cookies": [],
+        "status": 403
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 7,
+                "message": "only users can use web login"
+              },
+              "latency": "0.004345373s",
+              "request": "{\"email\":\"robot@service.bytebase.com\",\"web\":true}",
+              "resource": "robot@service.bytebase.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "join-singleton",
+    "request": {
+      "email": "b@example.com",
+      "password": "fixture-password",
+      "web": true
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "users/b@example.com",
+            "state": "ACTIVE",
+            "email": "b@example.com",
+            "title": "Synthetic B",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImJAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.kT8pP6wZ7YIpcVJ3lePJxrbbIopYQ1i9DbKY-wSBxTw; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=N5P38KePF9pabakbPBbFWJmCJA_DQsDKJO162xzWBh0; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ]
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.624329216Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/b@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.007921779s",
+              "request": "{\"email\":\"b@example.com\", \"web\":true}",
+              "resource": "b@example.com",
+              "response": "{\"user\":{\"name\":\"users/b@example.com\", \"state\":\"ACTIVE\", \"email\":\"b@example.com\", \"title\":\"Synthetic B\", \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "l6Ca9Vr4T5b_xSRxKSoQXmUbIw8IYJW9rvDWFl6OxwQ",
+          "email": "b@example.com",
+          "expires_us": 1797659968623662
+        }
+      ]
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "user": {
+            "email": "b@example.com",
+            "name": "users/b@example.com",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic B",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY4LCJpYXQiOjE3OTcwNTUxNjgsImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYkBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.AiXCBZFUSiXfkP8ZyJvvrxoyYRHLjMHTQiq909Ehp-8; Path=/; Expires=Sat, 19 Dec 2026 05:59:28 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=xBsPiJzEqWf7a6u5Irin8FiBaCjU9rk9F0HLQlZIqTQ; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "status": 200
+      },
+      "state": {
+        "attempts": [
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:28.658087685Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/b@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.012441441s",
+              "request": "{\"email\":\"b@example.com\",\"web\":true}",
+              "resource": "b@example.com",
+              "response": "{\"user\":{\"email\":\"b@example.com\",\"name\":\"users/b@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic B\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "_58XzrgOoF_ThbDsyblemfIOYdo7nVB7_STadAQpAlo",
+          "email": "b@example.com",
+          "expires_us": 1797659968657185
+        }
+      ]
+    }
+  },
+  {
+    "name": "lockout-0",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            1
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.002684731s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            1
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.003479133s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "lockout-1",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            2
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.002656562s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            2
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.004580557s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "lockout-2",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            3
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.003649343s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            3
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.004640209s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "lockout-3",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            4
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.002373383s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            4
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.005135839s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "lockout-4",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.002405556s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid email or password"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid email or password"
+              },
+              "latency": "0.003436754s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "lockout-5",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-wrong"
+    },
+    "go": {
+      "response": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many failed login attempts, please try again later"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 8,
+                "message": "too many failed login attempts, please try again later"
+              },
+              "latency": "0.000902323s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many failed login attempts, please try again later"
+        },
+        "cookies": [],
+        "status": 429
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 8,
+                "message": "too many failed login attempts, please try again later"
+              },
+              "latency": "0.001975228s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "locked",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 429,
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many failed login attempts, please try again later"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 8,
+                "message": "too many failed login attempts, please try again later"
+              },
+              "latency": "0.000870419s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "resource_exhausted",
+          "message": "too many failed login attempts, please try again later"
+        },
+        "cookies": [],
+        "status": 429
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "PASSWORD",
+            5
+          ],
+          [
+            "unknown@example.com",
+            "PASSWORD",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 8,
+                "message": "too many failed login attempts, please try again later"
+              },
+              "latency": "0.002391218s",
+              "request": "{\"email\":\"a@example.com\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "invalid-token",
+    "request": {
+      "mfaTempToken": "invalid-fixture-token",
+      "workspace": "workspaces/ws-a",
+      "web": true
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to parse claim"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP",
+              "recoveryCodes": [
+                "recovery-synthetic"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "failed to parse claim"
+              },
+              "latency": "0.000260848s",
+              "request": "{\"web\":true, \"mfaTempToken\":\"\", \"workspace\":\"workspaces/ws-a\"}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "failed to parse claim"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP",
+              "recoveryCodes": [
+                "recovery-synthetic"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "failed to parse claim"
+              },
+              "latency": "0.000398651s",
+              "request": "{\"mfaTempToken\":\"\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "missing-challenge",
+    "request": {
+      "mfaTempToken": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIn0.eyJzdWIiOiJhQGV4YW1wbGUuY29tIiwiYXVkIjpbImJiLnVzZXIubWZhLXRlbXAiXSwiZXhwIjoxNzk3MDU1NDY5LCJpYXQiOjE3OTcwNTUxNjksImxvZ2luX21ldGhvZCI6InBhc3N3b3JkIn0.FdFGO_17VDweDv9r78VtdRlvihXlyh8mfBCUP9sgDxM",
+      "workspace": "workspaces/ws-a",
+      "web": true
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "OTP or recovery code is required for MFA"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP",
+              "recoveryCodes": [
+                "recovery-synthetic"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "OTP or recovery code is required for MFA"
+              },
+              "latency": "0.000339695s",
+              "request": "{\"web\":true, \"mfaTempToken\":\"\", \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "OTP or recovery code is required for MFA"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP",
+              "recoveryCodes": [
+                "recovery-synthetic"
+              ]
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "OTP or recovery code is required for MFA"
+              },
+              "latency": "0.001090990s",
+              "request": "{\"mfaTempToken\":\"\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "recovery",
+    "request": {
+      "mfaTempToken": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIn0.eyJzdWIiOiJhQGV4YW1wbGUuY29tIiwiYXVkIjpbImJiLnVzZXIubWZhLXRlbXAiXSwiZXhwIjoxNzk3MDU1NDY5LCJpYXQiOjE3OTcwNTUxNjksImxvZ2luX21ldGhvZCI6InBhc3N3b3JkIn0.FdFGO_17VDweDv9r78VtdRlvihXlyh8mfBCUP9sgDxM",
+      "workspace": "workspaces/ws-a",
+      "web": true,
+      "recoveryCode": "recovery-synthetic"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "mfaEnabled": true,
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.qqnwK3lTLqjeQqGOilC8CUNgx45TCzvpho6oz0OITgY; Path=/; Expires=Sat, 19 Dec 2026 05:59:29 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=QF-pbPA0JKg6OfABAWSL3lCKsZ4-IUB55OZMeklYmds; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ]
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.381009321Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.008908403s",
+              "request": "{\"web\":true, \"recoveryCode\":\"\", \"mfaTempToken\":\"\", \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"mfaEnabled\":true, \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "IIodlNXnok6KQ7gwfP25ZkrwK-wqniZ4EufbVNWvFK4",
+          "email": "a@example.com",
+          "expires_us": 1797659969380000
+        }
+      ]
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "user": {
+            "email": "a@example.com",
+            "mfaEnabled": true,
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.T4TdC8JBcXDdgc9k3VLB6Ufg4fJhamEZrOoTM1rkCY0; Path=/; Expires=Sat, 19 Dec 2026 05:59:29 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=gGjcLYNUqJLnuv-73TxfzaFtggk4AG9xwWWPu8GmN3s; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "status": 200
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.417073722Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.009760221s",
+              "request": "{\"mfaTempToken\":\"\",\"recoveryCode\":\"\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"email\":\"a@example.com\",\"mfaEnabled\":true,\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "ilDwpO2fRCZ9bbpSeLNwzfaerTmIKk5Kna3UAP3yHBY",
+          "email": "a@example.com",
+          "expires_us": 1797659969414315
+        }
+      ]
+    }
+  },
+  {
+    "name": "recovery-replay",
+    "request": {
+      "mfaTempToken": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIn0.eyJzdWIiOiJhQGV4YW1wbGUuY29tIiwiYXVkIjpbImJiLnVzZXIubWZhLXRlbXAiXSwiZXhwIjoxNzk3MDU1NDY5LCJpYXQiOjE3OTcwNTUxNjksImxvZ2luX21ldGhvZCI6InBhc3N3b3JkIn0.FdFGO_17VDweDv9r78VtdRlvihXlyh8mfBCUP9sgDxM",
+      "workspace": "workspaces/ws-a",
+      "web": true,
+      "recoveryCode": "recovery-synthetic"
+    },
+    "go": {
+      "response": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid recovery code"
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "MFA",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid recovery code"
+              },
+              "latency": "0.001279870s",
+              "request": "{\"web\":true, \"recoveryCode\":\"\", \"mfaTempToken\":\"\", \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "code": "unauthenticated",
+          "message": "invalid recovery code"
+        },
+        "cookies": [],
+        "status": 401
+      },
+      "state": {
+        "attempts": [
+          [
+            "a@example.com",
+            "MFA",
+            1
+          ]
+        ],
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {},
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "status": {
+                "code": 16,
+                "message": "invalid recovery code"
+              },
+              "latency": "0.002297227s",
+              "request": "{\"mfaTempToken\":\"\",\"recoveryCode\":\"\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": []
+    }
+  },
+  {
+    "name": "otp",
+    "request": {
+      "mfaTempToken": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIn0.eyJzdWIiOiJhQGV4YW1wbGUuY29tIiwiYXVkIjpbImJiLnVzZXIubWZhLXRlbXAiXSwiZXhwIjoxNzk3MDU1NDY5LCJpYXQiOjE3OTcwNTUxNjksImxvZ2luX21ldGhvZCI6InBhc3N3b3JkIn0.FdFGO_17VDweDv9r78VtdRlvihXlyh8mfBCUP9sgDxM",
+      "workspace": "workspaces/ws-a",
+      "web": true,
+      "otpCode": "736270"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "mfaEnabled": true,
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.qqnwK3lTLqjeQqGOilC8CUNgx45TCzvpho6oz0OITgY; Path=/; Expires=Sat, 19 Dec 2026 05:59:29 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=F3PnM_h5trdOZZ7ommjtOjcZDVSbFNMoBdrlH0tUdmM; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ]
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.573279585Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.004983860s",
+              "request": "{\"web\":true, \"otpCode\":\"\", \"mfaTempToken\":\"\", \"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"name\":\"users/a@example.com\", \"state\":\"ACTIVE\", \"email\":\"a@example.com\", \"title\":\"Synthetic A\", \"mfaEnabled\":true, \"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "dNH9zESDnu9_BIS5z6gJfphClgDGJu3L4OcB_SbL3cI",
+          "email": "a@example.com",
+          "expires_us": 1797659969572470
+        }
+      ]
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "user": {
+            "email": "a@example.com",
+            "mfaEnabled": true,
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [
+          "access-token=eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.T4TdC8JBcXDdgc9k3VLB6Ufg4fJhamEZrOoTM1rkCY0; Path=/; Expires=Sat, 19 Dec 2026 05:59:29 GMT; HttpOnly; SameSite=Strict",
+          "refresh-token=QhuvpIa_TGeqhrtNh9dSj374BjWMgRPeNmYV-MDg910; Path=/; Max-Age=604799; HttpOnly; SameSite=Strict"
+        ],
+        "status": 200
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.602728569Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          },
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": [
+          {
+            "workspace": "ws-a",
+            "payload": {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.AuthService/Login",
+              "parent": "workspaces/ws-a",
+              "latency": "0.007296155s",
+              "request": "{\"mfaTempToken\":\"\",\"otpCode\":\"\",\"web\":true,\"workspace\":\"workspaces/ws-a\"}",
+              "resource": "a@example.com",
+              "response": "{\"user\":{\"email\":\"a@example.com\",\"mfaEnabled\":true,\"name\":\"users/a@example.com\",\"state\":\"ACTIVE\",\"title\":\"Synthetic A\",\"workspace\":\"workspaces/ws-a\"}}",
+              "severity": "INFO",
+              "requestMetadata": {
+                "callerIp": "127.0.0.1",
+                "callerSuppliedUserAgent": "migration-fixture"
+              }
+            }
+          }
+        ]
+      },
+      "sessions": [
+        {
+          "hash": "Z4tMkr9_o9l7xwLFpLALWdj0X4Cr2rS9ZzWA9FJTfg0",
+          "email": "a@example.com",
+          "expires_us": 1797659969601466
+        }
+      ]
+    }
+  },
+  {
+    "name": "audit-error-is-nonfatal",
+    "request": {
+      "email": "a@example.com",
+      "password": "fixture-password"
+    },
+    "go": {
+      "response": {
+        "status": 200,
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJpc3MiOiJieXRlYmFzZSIsInN1YiI6ImFAZXhhbXBsZS5jb20iLCJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksIndvcmtzcGFjZV9pZCI6IndzLWEifQ.qqnwK3lTLqjeQqGOilC8CUNgx45TCzvpho6oz0OITgY",
+          "user": {
+            "name": "users/a@example.com",
+            "state": "ACTIVE",
+            "email": "a@example.com",
+            "title": "Synthetic A",
+            "mfaEnabled": true,
+            "phone": "+123",
+            "profile": {},
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": []
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.676236863Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    },
+    "rust": {
+      "response": {
+        "body": {
+          "token": "eyJhbGciOiJIUzI1NiIsImtpZCI6InYxIiwidHlwIjoiSldUIn0.eyJhdWQiOlsiYmIudXNlci5hY2Nlc3MiXSwiZXhwIjoxNzk3MDU4NzY5LCJpYXQiOjE3OTcwNTUxNjksImlzcyI6ImJ5dGViYXNlIiwic3ViIjoiYUBleGFtcGxlLmNvbSIsIndvcmtzcGFjZV9pZCI6IndzLWEifQ.T4TdC8JBcXDdgc9k3VLB6Ufg4fJhamEZrOoTM1rkCY0",
+          "user": {
+            "email": "a@example.com",
+            "mfaEnabled": true,
+            "name": "users/a@example.com",
+            "phone": "+123",
+            "profile": {},
+            "state": "ACTIVE",
+            "title": "Synthetic A",
+            "workspace": "workspaces/ws-a"
+          }
+        },
+        "cookies": [],
+        "status": 200
+      },
+      "state": {
+        "attempts": null,
+        "users": {
+          "deleted@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "b@example.com": {
+            "profile": {},
+            "mfa": {}
+          },
+          "a@example.com": {
+            "profile": {
+              "lastLoginTime": "2026-12-12T05:59:29.707506772Z",
+              "lastLoginWorkspace": "ws-a"
+            },
+            "mfa": {
+              "otpSecret": "JBSWY3DPEHPK3PXP"
+            }
+          }
+        },
+        "iam": {
+          "ws-a": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "users/a@example.com",
+                  "users/deleted@example.com"
+                ]
+              },
+              {
+                "role": "roles/workspaceMember",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          }
+        },
+        "audit": null
+      },
+      "sessions": []
+    }
+  }
+]

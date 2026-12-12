@@ -110,29 +110,31 @@ impl AuthService {
             if let Some(actor) = claims.actor {
                 payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
             }
-            // Unary source auditing is best effort and outlives request cancellation.
-            let pool = self.pool.clone();
-            let workspace = claims.workspace_id;
-            let write = tokio::spawn(async move {
-                let parsed = metadata_json::decode("bytebase.store.AuditLog", &payload.to_string())
-                    .map_err(|e| e.to_string())?;
-                let canonical = serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
-                pool.get()
-                    .await
-                    .map_err(|e| e.to_string())?
-                    .execute(
-                        "INSERT INTO audit_log (workspace,payload) VALUES ($1,$2::text::jsonb)",
-                        &[&workspace, &canonical],
-                    )
-                    .await
-                    .map_err(|e| e.to_string())?;
-                Ok::<_, String>(())
-            });
-            if let Err(error) = write.await.unwrap_or_else(|e| Err(e.to_string())) {
-                eprintln!("audit interceptor: failed to create audit log: {error}");
-            }
+            self.write_audit(claims.workspace_id, payload).await;
         }
         Ok(response)
+    }
+    pub(super) async fn write_audit(&self, workspace: String, payload: serde_json::Value) {
+        // Unary source auditing is best effort and outlives request cancellation.
+        let pool = self.pool.clone();
+        let write = tokio::spawn(async move {
+            let parsed = metadata_json::decode("bytebase.store.AuditLog", &payload.to_string())
+                .map_err(|e| e.to_string())?;
+            let canonical = serde_json::to_string(&parsed).map_err(|e| e.to_string())?;
+            pool.get()
+                .await
+                .map_err(|e| e.to_string())?
+                .execute(
+                    "INSERT INTO audit_log (workspace,payload) VALUES ($1,$2::text::jsonb)",
+                    &[&workspace, &canonical],
+                )
+                .await
+                .map_err(|e| e.to_string())?;
+            Ok::<_, String>(())
+        });
+        if let Err(error) = write.await.unwrap_or_else(|e| Err(e.to_string())) {
+            eprintln!("audit interceptor: failed to create audit log: {error}");
+        }
     }
     pub fn routes(self) -> axum::Router {
         let logout = self.clone();

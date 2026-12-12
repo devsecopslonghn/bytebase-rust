@@ -8,20 +8,24 @@ use std::time::SystemTime;
 
 impl WorkspaceStore {
     pub async fn singleton_id(&self) -> Result<String, String> {
-        let rows = RequestDb::new(self.pool.clone(), None)
-            .query(
-                "SELECT resource_id,payload::text FROM workspace WHERE deleted=FALSE LIMIT 1"
-                    .into(),
-                vec![],
-            )
-            .await
-            .map_err(|e| format!("failed to get workspace: {e}"))?;
+        Ok(self.active_id(None).await?.unwrap_or_default())
+    }
+
+    pub(crate) async fn active_id(
+        &self,
+        requested: Option<&str>,
+    ) -> Result<Option<String>, String> {
+        let db = RequestDb::new(self.pool.clone(), None);
+        let rows=match requested{
+            Some(id)=>db.query("SELECT resource_id,payload::text FROM workspace WHERE resource_id=$1 AND deleted=FALSE".into(),vec![Box::new(id.to_owned())]).await,
+            None=>db.query("SELECT resource_id,payload::text FROM workspace WHERE deleted=FALSE LIMIT 1".into(),vec![]).await,
+        }.map_err(|e|format!("failed to get workspace: {e}"))?;
         let Some(row) = rows.first() else {
-            return Ok(String::new());
+            return Ok(None);
         };
         metadata_json::decode("bytebase.store.WorkspacePayload", row.get(1))
             .map_err(|e| format!("failed to unmarshal workspace payload: {e}"))?;
-        Ok(row.get(0))
+        Ok(Some(row.get(0)))
     }
 
     /// Only for a self-hosted nonmember. Replacing an invitee's roles would revoke grants.

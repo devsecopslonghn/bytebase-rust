@@ -729,3 +729,16 @@ and loadWorkspaceProfile. It uses the original user snapshot for isFirstLogin.
 MultiFactorPage.tsx sends the preferred workspace, temporary token and either
 OTP or recovery. Verify those follow-up APIs before claiming browser parity.
 Full backend replacement remains active.
+
+### Integrated password and MFA handler after 9784a26
+
+Pushed 9784a26, run 48938886699 reached release build. Integrated anonymous
+password and MFA Login through finalization and database audit. 29 comparisons
+passed against the real Go HTTP app. Rust still uses examples/login_probe.rs
+to call the handler directly. 42 Logout + 8 web calls and 24 provisioning
+regressions passed after sharing the audit writer and active workspace read.
+All four Cargo gates passed. See results.md and m2-login-core-* logs.
+Next authenticateEmailCodeLogin must preserve the source ordering around
+verification, workspace admission, provisioning and creation. Also pending
+external identity providers, public Connect transport, validation, authenticated
+context, audit streaming and the wider backend matrix. No React changes.

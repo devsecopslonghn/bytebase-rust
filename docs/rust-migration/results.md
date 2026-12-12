@@ -579,3 +579,28 @@ for name in login_policy login_provision login_workspace; do
   python3 "benchmarks/verify_$name.py" --source ../bytebase-source --go "$GO" --binary target/release/examples/login_workspace_probe
 done
 ```
+
+### Password and MFA Login handler integration, 2026-12-12
+
+```sh
+GO=$HOME/.local/share/bytebase-toolchains/go/bin/go
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_login.py --source ../bytebase-source --go "$GO" --binary target/release/examples/login_probe
+```
+
+29 calls against the pinned full Go app with HA enabled and the Rust handler
+via a JSON-lines adapter. The verifier can reuse the same locally built Go
+binary via --go-binary. It bootstraps a disposable metadata DB with the real Go
+migrator and clones its schema and fixtures into an isolated second DB. Explicit
+and omitted hints, missing and deleted workspaces, lockout, CLI, web, deactivation,
+service accounts, joining the singleton, OTP, recovery and replay, and a failing
+audit writer are covered. Compare response data, status mapping, login attempt
+counts, profiles, MFA state, IAM, signed access claims, refresh hashes and expiry,
+and audit payloads. Parse nested audit JSON before comparing, verify the absence
+of submitted secrets, and bound latency and new login timestamps by the call.
+Fixtures use synthetic credentials only. The Rust adapter bypasses the RPC codec,
+validation and middleware. Public transport, existing bearer identity, IDP,
+email code, audit streaming, SaaS integration and browser flows remain open.
