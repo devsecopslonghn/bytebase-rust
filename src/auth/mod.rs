@@ -1,6 +1,7 @@
 //! Authentication credentials and session services; protected APIs still require authorization.
 pub mod headers;
 pub mod iam_condition;
+pub mod login_policy;
 pub mod login_workspace;
 pub mod mfa_credentials;
 pub mod password_credentials;

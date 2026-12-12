@@ -61,6 +61,7 @@ jobs:
       - run: python3 benchmarks/export_workspace_defaults.py --source reference-source --check
       - run: python3 benchmarks/verify_workspace_creation.py --source reference-source --binary target/release/examples/workspace_create_probe
       - run: python3 benchmarks/verify_login_provision.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - run: python3 benchmarks/verify_login_policy.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -68,6 +69,7 @@ jobs:
           path: |
             benchmarks/results/workspace-create-*
             benchmarks/results/login-provision-*
+            benchmarks/results/login-policy-*
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
       - uses: actions/upload-artifact@v4
         if: always()

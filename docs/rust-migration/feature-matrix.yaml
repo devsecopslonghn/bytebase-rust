@@ -2827,6 +2827,44 @@
         "benchmarks/results/login-provision-cases.json"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-login-policy",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/api/v1/auth_service_email_code.go",
+        "backend/api/v1/user_service.go",
+        "backend/api/v1/actuator_service.go",
+        "backend/enterprise/license.go",
+        "backend/api/auth/tokens.go"
+      ],
+      "source_symbols": [
+        "getAccountRestriction",
+        "validateLoginPermissions",
+        "validateEmailWithDomains",
+        "checkMFARequired",
+        "GenerateMFATempTokenWithLoginMethod"
+      ],
+      "contracts": [
+        "Apply license, deployment and email setting overrides before checking credential type and end-user domain",
+        "Validate MFA feature entitlement and sign five-minute challenges with method and MFA audience. MFA completion bypasses the repeated gates.",
+        "Three malformed settings cases differ in inner parser error text. Public Login integration pending."
+      ],
+      "dependencies": [
+        "auth-login-workspace-provision",
+        "metadata"
+      ],
+      "rust_paths": [
+        "src/auth/login_policy.rs",
+        "src/auth/session_policy.rs",
+        "src/auth/tokens.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_login_policy.py",
+        "benchmarks/results/login-policy-summary.json",
+        "benchmarks/results/login-policy-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

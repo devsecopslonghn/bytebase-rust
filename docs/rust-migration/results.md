@@ -500,3 +500,30 @@ The probes use cold Go stores. Cache invalidation, log text, invitations arrivin
 the two lookups, and races that create multiple distinct new workspaces remain unverified.
 This stage does not expose Login or issue tokens. Public request validation, authentication
 dispatch, audit, restrictions, MFA challenge and finalization still require integration.
+
+### Login restriction and MFA challenge stage, 2026-12-12
+
+```sh
+GO=$HOME/.local/share/bytebase-toolchains/go/bin/go
+cargo fmt --all --check
+cargo clippy --locked --all-targets -- -D warnings
+cargo test --locked --workspace
+cargo build --locked --release --bins --examples
+python3 benchmarks/verify_login_policy.py --source ../bytebase-source --go "$GO" --binary target/release/examples/login_workspace_probe
+python3 benchmarks/verify_session_policy.py --source ../bytebase-source --go "$GO" --binary target/release/examples/session_policy_probe
+```
+
+85 release cases compare the source post-auth permission and MFA challenge functions
+with Rust. The Go executable uses the pinned license implementation and plan file, a
+temporary RSA fixture key, the real Store, and source token generation. Separate
+disposable databases exercise free, team, enterprise, expired, missing and invalid
+licenses. Tests cover password and email code precedence, IDP, MFA completion, SaaS,
+reserved machine addresses, exact domain suffixes, OTP presence and missing settings.
+For five challenges on each side, verify HS256 signatures, header, subject, audience,
+method, issuance window and lifetime (allowing the source's two clock reads to cross
+a whole second). Raw synthetic JWTs are in benchmarks/results/login-policy-cases.json.
+
+Three parser errors compare code and wrapper prefix. Inner JSON diagnostics differ for
+invalid deployment EMAIL_CONFIG, a malformed profile boolean and a malformed SMTP
+port. Other responses compare field values. This does not verify a public RPC, real
+IDP or email code authentication, warm cache behavior or profile updates.

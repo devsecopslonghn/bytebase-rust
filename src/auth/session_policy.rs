@@ -268,6 +268,16 @@ impl SessionPolicy {
         name: &str,
         message: &str,
     ) -> Result<DynamicMessage, String> {
+        self.optional_setting(workspace, name, message)
+            .await?
+            .ok_or_else(|| "missing setting".into())
+    }
+    pub(super) async fn optional_setting(
+        &self,
+        workspace: &str,
+        name: &str,
+        message: &str,
+    ) -> Result<Option<DynamicMessage>, String> {
         let rows = crate::store::request::RequestDb::new(self.pool.clone(), self.deadline)
             .query(
                 "SELECT value::text FROM setting WHERE workspace=$1 AND name=$2".into(),
@@ -275,12 +285,17 @@ impl SessionPolicy {
             )
             .await
             .map_err(|e| e.to_string())?;
-        let row = rows.first().ok_or("missing setting")?;
+        let Some(row) = rows.first() else {
+            return Ok(None);
+        };
         metadata_json::decode(
             message,
             &row.try_get::<_, String>(0).map_err(|e| e.to_string())?,
         )
-        .map_err(|e| e.to_string())
+        .map(Some)
+        .map_err(|e| {
+            format!("failed to unmarshal setting {name}: {e}: the stored setting value is invalid")
+        })
     }
 }
 fn duration(message: &DynamicMessage, field: &str) -> (i64, i64) {

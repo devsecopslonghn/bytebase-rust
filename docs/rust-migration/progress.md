@@ -683,3 +683,17 @@ fmt, clippy, 371 workspace tests and release bins/examples passed. CI now includ
 defaults drift, creation and provisioning. Next implement validateLoginPermissions,
 getAccountRestriction, domain/plan checks and MFA challenge with signed fixtures.
 Login remains unexposed. The rest of the backend inventory remains in scope.
+
+### Account restrictions and challenge after dfdd440
+
+Pushed dfdd440. CI 48937641004 on cba7473 was superseded, 48937972717 on
+dfdd440 was running during local verification. Check the current PR head.
+LoginPolicy compares 85 post-auth cases including five signed MFA challenges,
+with three known parser diagnostics in results.md. Workspace tests (371),
+fmt, clippy and release passed. Regressions ran from a temporary output
+directory against release examples, 74 session policy, 55 workspace selection
+and 24 provisioning passed. See benchmarks/results/m2-login-policy-*.
+Next cover password reset decisions (including group seats, missing invites,
+deleted accounts and MFA method), generateLoginToken, finalizeLogin, and the
+pre-auth workspace and audit paths. Integrate real credential dispatch including
+IDP and email codes. Public Login and the broader migration are incomplete.

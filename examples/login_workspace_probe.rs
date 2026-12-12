@@ -1,8 +1,10 @@
 use bytebase_rust::{
     auth::{
+        login_policy::{LoginFactors, LoginPolicy},
         login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
         password_credentials::PasswordCredentials,
         principal::{Principal, PrincipalKind},
+        session_policy::{LicenseVerifier, SessionPolicy},
     },
     store::metadata_json,
 };
@@ -45,10 +47,41 @@ async fn run(v: Value, pool: &Pool) -> Value {
             password_hash: String::new(),
             deleted: v["deleted"] == true,
             profile,
-            mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}").unwrap(),
+            mfa: metadata_json::decode(
+                "bytebase.store.MFAConfig",
+                &json!({"otpSecret":v["otp"].as_str().unwrap_or_default()}).to_string(),
+            )
+            .unwrap(),
             created_at: UNIX_EPOCH,
         }
     };
+    if v["op"] == "policy" {
+        let key =
+            std::fs::read_to_string(std::env::var("TEST_LICENSE_PUBLIC_KEY").unwrap()).unwrap();
+        let verifier = LicenseVerifier::from_public_key_pem(&key).unwrap();
+        let policy = LoginPolicy::new(
+            SessionPolicy::new(pool.clone(), verifier),
+            v["saas"] == true,
+        );
+        let workspace = v["workspace"].as_str().unwrap();
+        let factors = LoginFactors {
+            has_password: v["password"] == true,
+            has_email_code: v["emailCode"] == true,
+            has_idp: v["idp"] == true,
+            mfa_completion: v["second"] == true,
+        };
+        let config = v["config"].as_str().unwrap_or_default();
+        return match policy.validate(&user, workspace, &factors, config).await {
+            Err(e) => json!({"code":e.code.as_str(),"error":e.message}),
+            Ok(restriction) => match policy
+                .challenge(&user, workspace, &factors, b"synthetic-test-key")
+                .await
+            {
+                Ok(token) => json!({"restriction":restriction,"token":token}),
+                Err(e) => json!({"code":e.code.as_str(),"error":e.message}),
+            },
+        };
+    }
     if v["op"] == "login" {
         let settings = ProvisionSettings {
             gemini_api_key: v["key"].as_str().unwrap_or_default().into(),
