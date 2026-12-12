@@ -390,6 +390,38 @@ fn validate_fields<'a>(
     } else {
         format!("validation errors:\n - {}", messages.join("\n - "))
     };
+    violation_details(message, violations)
+}
+
+pub(super) fn workspace_parent(value: &str) -> Result<(), ConnectError> {
+    if value
+        .strip_prefix("workspaces/")
+        .is_some_and(|v| !v.is_empty() && !v.contains('/'))
+    {
+        return Ok(());
+    }
+    let (rule_id, rule, reason) = if value.is_empty() {
+        (
+            "required",
+            json!([{"fieldNumber":25,"fieldName":"required","fieldType":"TYPE_BOOL"}]),
+            "value is required",
+        )
+    } else {
+        (
+            "string.pattern",
+            json!([{"fieldNumber":14,"fieldName":"string","fieldType":"TYPE_MESSAGE"},{"fieldNumber":6,"fieldName":"pattern","fieldType":"TYPE_STRING"}]),
+            "does not match regex pattern `^workspaces/[^/]+$`",
+        )
+    };
+    violation_details(
+        format!("validation error: parent: {reason}"),
+        vec![
+            json!({"field":{"elements":[{"fieldNumber":1,"fieldName":"parent","fieldType":"TYPE_STRING"}]},"rule":{"elements":rule},"ruleId":rule_id,"message":reason}),
+        ],
+    )
+}
+
+fn violation_details(message: String, violations: Vec<Value>) -> Result<(), ConnectError> {
     let debug = json!({"violations":violations});
     let name = "buf.validate.Violations";
     let detail = DynamicMessage::deserialize(POOL.get_message_by_name(name).unwrap(), &debug)

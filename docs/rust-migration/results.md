@@ -1441,3 +1441,13 @@ the m2-group-write logs for descriptor, formatting, lint, tests (390
 passed, five ignored) and release gates. Release regressions passed 72
 group reads, 32 user creates and 79 Login cases. The existing REST
 audit user-agent difference remains.
+
+### Identity provider reads
+
+The pinned Go and release Rust servers passed 44 comparisons and 16
+Connect-Web calls across SaaS and self-hosted modes, with isolated
+PostgreSQL and loopback discovery. See benchmarks/results/provider-read-cases.json
+and the m2-provider-read logs for descriptor, formatting, Clippy, workspace
+tests (390 passed, five ignored) and release build evidence. Rerunning
+verify_auth_info.py matched 54 of 60 cases with the existing wrong-type,
+duplicate, unfinished, empty, truncated and abrupt-close differences.

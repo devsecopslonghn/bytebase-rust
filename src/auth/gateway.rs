@@ -20,6 +20,9 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/idps", any(providers))
+        .route("/v1/idps/{id}", any(provider))
+        .route("/v1/workspaces/{workspace}/idps", any(workspace_providers))
         .route("/v1/groups", any(groups))
         .route("/v1/groups/{id}", any(group))
         .route("/v1/groups:batchGet", any(batch_groups))
@@ -1446,6 +1449,82 @@ async fn batch_groups(
     gateway_response(
         service
             .batch_groups(RequestContext::new(headers), req)
+            .await,
+    )
+}
+
+async fn provider(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetIdentityProviderRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_provider(
+                ctx,
+                GetIdentityProviderRequest {
+                    name: format!("idps/{id}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn providers(State(service): State<AuthService>, request: Request) -> Response {
+    provider_list(service, None, request).await
+}
+
+async fn workspace_providers(
+    State(service): State<AuthService>,
+    Path(workspace): Path<String>,
+    request: Request,
+) -> Response {
+    provider_list(service, Some(format!("workspaces/{workspace}")), request).await
+}
+
+async fn provider_list(service: AuthService, parent: Option<String>, request: Request) -> Response {
+    use super::wire::bytebase::v1::ListIdentityProvidersRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let parent = match parent {
+        Some(name) => name,
+        None => {
+            let mut values: Vec<_> = form_urlencoded::parse(query.as_bytes())
+                .filter(|(k, _)| k == "parent")
+                .map(|(_, v)| v.into_owned())
+                .collect();
+            if values.len() > 1 {
+                return gateway_error(ConnectError::invalid_argument(format!(
+                    "too many values for field \"parent\": {}",
+                    values.join(", ")
+                )));
+            }
+            values.pop().unwrap_or_default()
+        }
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .list_providers(
+                ctx,
+                ListIdentityProvidersRequest {
+                    parent,
+                    ..Default::default()
+                },
+            )
             .await,
     )
 }

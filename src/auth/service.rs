@@ -280,6 +280,12 @@ impl AuthService {
         let create_group = self.clone();
         let update_group = self.clone();
         let delete_group = self.clone();
+        use super::wire::bytebase::v1::{
+            GetIdentityProviderRequest, IdentityProvider, ListIdentityProvidersRequest,
+            ListIdentityProvidersResponse,
+        };
+        let get_provider = self.clone();
+        let list_providers = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -580,6 +586,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = delete_group.clone();
                     async move { service.delete_group(ctx, req).await }
+                }),
+            )
+            .route::<_, GetIdentityProviderRequest, IdentityProvider>(
+                "bytebase.v1.IdentityProviderService",
+                "GetIdentityProvider",
+                handler_fn(move |ctx, req| {
+                    let service = get_provider.clone();
+                    async move { service.get_provider(ctx, req).await }
+                }),
+            )
+            .route::<_, ListIdentityProvidersRequest, ListIdentityProvidersResponse>(
+                "bytebase.v1.IdentityProviderService",
+                "ListIdentityProviders",
+                handler_fn(move |ctx, req| {
+                    let service = list_providers.clone();
+                    async move { service.list_providers(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -956,6 +978,8 @@ impl AuthService {
             .route_service(super::groups::CREATE, service.clone())
             .route_service(super::groups::UPDATE, service.clone())
             .route_service(super::groups::DELETE, service.clone())
+            .route_service(super::providers::GET, service.clone())
+            .route_service(super::providers::LIST, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

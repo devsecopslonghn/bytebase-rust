@@ -26,6 +26,7 @@ mod permissions;
 pub mod principal;
 mod project_create;
 mod projects;
+mod providers;
 pub mod refresh;
 mod reset;
 mod roles;

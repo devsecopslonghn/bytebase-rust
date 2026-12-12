@@ -397,7 +397,9 @@
       "id": "api-idp",
       "source_paths": [
         "proto/v1/v1/idp_service.proto",
-        "backend/api/v1/idp_service.go"
+        "backend/api/v1/idp_service.go",
+        "backend/store/idp.go",
+        "frontend/src/stores/app/identityProvider.ts"
       ],
       "source_symbols": [
         "IdentityProviderService",
@@ -409,18 +411,28 @@
         "TestIdentityProvider"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetIdentityProvider and ListIdentityProviders require workspace permissions, exclude global providers and return protocol-specific configuration without secrets.",
+        "Validate list parent and preserve OIDC discovery behavior. Write operations and connection testing remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/providers.rs",
+        "src/store/identity_provider.rs",
+        "src/auth/discovery.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_provider_read.py",
+        "benchmarks/connect-web-client/provider-read.mjs",
+        "benchmarks/results/provider-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-instance-role",

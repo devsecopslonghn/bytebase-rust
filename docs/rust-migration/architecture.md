@@ -376,3 +376,11 @@ creation permission separately. Create and update use the subscription
 policy. Group creation checks the configured email domains even when the
 workspace does not enforce domains during login. Only the members field
 is written to the membership payload for local groups.
+
+### Identity provider administration reads
+
+The React identityProvider store uses GetIdentityProvider and
+ListIdentityProviders. Both query only the authenticated workspace.
+Select public fields separately for OAuth2, OIDC and LDAP. OIDC discovery
+can populate the authorization endpoint. A failed discovery leaves that
+field empty and still returns the saved provider.

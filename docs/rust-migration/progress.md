@@ -1145,3 +1145,10 @@ Group reads reached a4cca63. CreateGroup, UpdateGroup and DeleteGroup
 passed 33 paired cases and 12 Connect-Web calls. The full service now has
 six routes. Continue IdentityProviderService, starting with scoped reads
 and redaction. Overall migration remains in progress.
+
+### Identity provider reads
+
+Group mutations reached 175c83e. GetIdentityProvider and ListIdentityProviders
+passed 44 release comparisons and 16 Connect-Web calls. Continue provider
+writes and connection testing. The separate sign-in information fixture
+still records six reviewed differences.

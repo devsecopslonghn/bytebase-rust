@@ -770,3 +770,11 @@ query bindings in one transaction. Bind complete quoted member values to
 avoid partial matches. Restrict the rewrite to projects owned by the group
 workspace. Resolve the group by ID when it has no email. Other workspaces
 can use the same email independently.
+
+### Separate provider administration from sign-in information
+
+The administration view includes field mappings and configuration but
+excludes client secrets and LDAP bind passwords. Its list requires a
+workspace parent and never falls back to global sign-in providers.
+Keep the Go protobuf oneof names in generated Rust. The Clippy exception
+for repeated Config suffixes applies only to this generated oneof.
