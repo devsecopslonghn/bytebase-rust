@@ -249,3 +249,9 @@ resource again and checks FEATURE_DIRECTORY_SYNC before creating a UUIDv4.
 Only its SHA-256 digest enters the store. PostgreSQL locks WORKSPACE_PROFILE
 through decode, replacement and commit. The RPC constructs its response
 after the audit writer serializes the redacted outcome.
+
+Workspace and project IAM writers share the validator, change calculation
+and advisory lock protocol. The workspace path also checks active admins
+and seats. The previous policy and seat lookup use the writer's transaction
+so competing replacements cannot race the limit check. SMTP invites expand
+groups and exclude existing members after a successful commit.

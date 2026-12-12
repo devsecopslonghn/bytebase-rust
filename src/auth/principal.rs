@@ -346,8 +346,15 @@ impl PrincipalResolver {
         workspace: &str,
         name: &str,
     ) -> Result<Vec<String>, ResolveError> {
-        let identifier = name.strip_prefix("groups/").unwrap_or(name);
         let client = self.pool.get().await?;
+        Self::group_on(&**client, workspace, name).await
+    }
+    async fn group_on(
+        client: &impl tokio_postgres::GenericClient,
+        workspace: &str,
+        name: &str,
+    ) -> Result<Vec<String>, ResolveError> {
+        let identifier = name.strip_prefix("groups/").unwrap_or(name);
         let by_email = identifier.contains('@');
         let row = if by_email {
             client
@@ -388,9 +395,18 @@ impl PrincipalResolver {
         workspace: &str,
         saas: bool,
     ) -> Result<usize, ResolveError> {
+        let policy = self.iam_policy(workspace).await?;
+        let client = self.pool.get().await?;
+        Self::count_policy_users(&**client, workspace, saas, &policy).await
+    }
+    pub(super) async fn count_policy_users(
+        client: &impl tokio_postgres::GenericClient,
+        workspace: &str,
+        saas: bool,
+        policy: &Value,
+    ) -> Result<usize, ResolveError> {
         use super::password_credentials::lowercase_email;
         use std::collections::HashSet;
-        let policy = self.iam_policy(workspace).await?;
         let mut emails = HashSet::new();
         let mut groups = Vec::new();
         for binding in policy["bindings"].as_array().into_iter().flatten() {
@@ -401,10 +417,7 @@ impl PrincipalResolver {
                 .filter_map(Value::as_str)
             {
                 if member == "allUsers" && !saas {
-                    let row = self
-                        .pool
-                        .get()
-                        .await?
+                    let row = client
                         .query_one("SELECT count(*) FROM principal WHERE deleted=FALSE", &[])
                         .await?;
                     return Ok(row.try_get::<_, i64>(0)? as usize);
@@ -417,7 +430,7 @@ impl PrincipalResolver {
             }
         }
         for group in groups {
-            if let Ok(members) = self.group_members(workspace, group).await {
+            if let Ok(members) = Self::group_on(client, workspace, group).await {
                 for member in members {
                     if let Some(email) = member.strip_prefix("users/") {
                         emails.insert(lowercase_email(email));
@@ -429,7 +442,7 @@ impl PrincipalResolver {
             return Ok(0);
         }
         let emails: Vec<_> = emails.into_iter().collect();
-        let rows=self.pool.get().await?.query("SELECT deleted,mfa_config::text,profile::text FROM principal WHERE email=ANY($1) ORDER BY created_at",&[&emails]).await?;
+        let rows=client.query("SELECT deleted,mfa_config::text,profile::text FROM principal WHERE email=ANY($1) ORDER BY created_at",&[&emails]).await?;
         let mut count = emails.len();
         for row in rows {
             // BatchGetUsersByEmails decodes even the deleted principals before returning.

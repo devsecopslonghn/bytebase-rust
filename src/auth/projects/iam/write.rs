@@ -5,6 +5,7 @@ use super::{
 use crate::auth::{
     iam_condition,
     permissions::ROLES,
+    principal::{PrincipalKind, PrincipalResolver},
     project_create::ProjectAudit,
     projects::SET_IAM_PATH,
     session_policy::{SessionPolicy, duration, now_seconds},
@@ -18,20 +19,24 @@ use bytebase_cel::{
 use std::{collections::HashSet, time::Instant};
 
 impl AuthService {
-    pub(in crate::auth) async fn set_project_iam(
+    pub(in crate::auth) async fn set_iam(
         &self,
         ctx: RequestContext,
         req: SetIamPolicyRequest,
+        workspace: bool,
     ) -> ServiceResult<IamPolicy> {
         let started = Instant::now();
         let name = req.resource.clone();
-        let access = self
-            .authorize_projects(
-                &ctx,
-                SET_IAM_PATH,
-                "bb.projects.setIamPolicy",
-                std::slice::from_ref(&name),
+        let (method, permission) = if workspace {
+            (
+                crate::auth::workspace::SET_IAM,
+                "bb.workspaces.setIamPolicy",
             )
+        } else {
+            (SET_IAM_PATH, "bb.projects.setIamPolicy")
+        };
+        let access = self
+            .authorize_projects(&ctx, method, permission, std::slice::from_ref(&name))
             .await?;
         let ws = &access.claims.workspace_id;
         let parent = access
@@ -40,7 +45,10 @@ impl AuthService {
             .map(|r| format!("projects/{}", r.id))
             .unwrap_or_else(|| format!("workspaces/{ws}"));
         let mut data = None;
-        let outcome = match self.replace_iam(&ctx, ws, access.rows, &req).await {
+        let outcome = match self
+            .replace_iam(&ctx, ws, access.rows, &req, workspace)
+            .await
+        {
             Ok((policy, delta)) => {
                 data = Some(delta);
                 Ok(policy)
@@ -49,7 +57,7 @@ impl AuthService {
         };
         ProjectAudit {
             started,
-            method: SET_IAM_PATH,
+            method,
             parent,
             resource: name,
             request: json!(req),
@@ -64,15 +72,28 @@ impl AuthService {
         ws: &str,
         rows: Vec<crate::store::projects::Project>,
         req: &SetIamPolicyRequest,
+        workspace: bool,
     ) -> Result<(IamPolicy, Value), ConnectError> {
-        let name = &req.resource;
-
-        let projects = ordered(rows, vec![name.clone()])?;
-        if projects[0].state == State::DELETED {
-            return Err(ConnectError::not_found(format!(
-                "project {name:?} has been deleted"
-            )));
-        }
+        let name = if workspace {
+            let target = format!("workspaces/{ws}");
+            if !req.resource.is_empty() && req.resource != "workspaces/-" && req.resource != target
+            {
+                return Err(ConnectError::invalid_argument(format!(
+                    "resource {:?} is not the workspace this request is authenticated to",
+                    req.resource
+                )));
+            }
+            target
+        } else {
+            let name = &req.resource;
+            let projects = ordered(rows, vec![name.clone()])?;
+            if projects[0].state == State::DELETED {
+                return Err(ConnectError::not_found(format!(
+                    "project {name:?} has been deleted"
+                )));
+            }
+            name.clone()
+        };
         let policy = req
             .policy
             .as_option()
@@ -115,28 +136,72 @@ impl AuthService {
         let payload = store_policy(policy)?;
         let saas = self.saas;
         let check = payload.clone();
+        let seats = if workspace {
+            let resolver = PrincipalResolver::new(self.pool.clone());
+            if !has_admin(&resolver, ws, saas, &payload).await? {
+                return Err(ConnectError::invalid_argument(
+                    "workspace must have at least one admin",
+                ));
+            }
+            let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
+                .with_deadline(ctx.deadline())
+                .effective(ws, now_seconds())
+                .await;
+            let client = self
+                .pool
+                .get()
+                .await
+                .map_err(|e| ConnectError::internal(e.to_string()))?;
+            let count = PrincipalResolver::count_policy_users(&**client, ws, saas, &payload)
+                .await
+                .map_err(|e| {
+                    ConnectError::internal(format!("failed to count users in IAM policy: {e}"))
+                })?;
+            (count > plan.user_limit()).then_some((ws.to_string(), count, plan.user_limit()))
+        } else {
+            None
+        };
         let result = project_policy::replace(
             &db,
             ws.to_string(),
-            name.clone(),
+            name,
             expected.into(),
             payload.clone(),
-            move |previous| async move {
-                super::on_cel_stack(move || {
-                    validate(&previous, &check, &roles, saas, maximum)?;
-                    // Prepare the wire response before committing. Unsupported conditions
-                    // must not leave a stored policy that the client cannot read back.
-                    convert(check, String::new())
+            move |previous, tx| {
+                Box::pin(async move {
+                    let old = previous.clone();
+                    let response = super::on_cel_stack(move || {
+                        validate(&old, &check, &roles, saas, maximum)?;
+                        convert(check, String::new())
+                    })
+                    .await?;
+                    if let Some((ws, count, limit)) = seats {
+                        let replaced =
+                            PrincipalResolver::count_policy_users(tx, &ws, saas, &previous)
+                                .await
+                                .map_err(|e| {
+                                    ConnectError::internal(format!(
+                                        "failed to count users in current IAM policy: {e}"
+                                    ))
+                                })?;
+                        if count > replaced {
+                            return Err(ConnectError::resource_exhausted(format!(
+                                "workspace has {count} users, exceeding the limit of {limit}"
+                            )));
+                        }
+                    }
+                    Ok(response)
                 })
-                .await
             },
         )
         .await
         .map_err(|e| ConnectError::internal(e.to_string()))?;
         match result {
-            Replacement::Stale => Err(ConnectError::aborted(
-                "there is concurrent update to the project iam policy, please refresh and try again",
-            )),
+            Replacement::Stale => Err(ConnectError::aborted(if workspace {
+                "there is concurrent update to the workspace iam policy, please refresh and try again"
+            } else {
+                "there is concurrent update to the project iam policy, please refresh and try again"
+            })),
             Replacement::Invalid(e) => Err(e),
             Replacement::Committed {
                 previous,
@@ -144,7 +209,11 @@ impl AuthService {
                 mut prepared,
             } => {
                 prepared.etag = etag;
-                Ok((prepared, deltas(&previous, &payload)))
+                let delta = deltas(&previous, &payload);
+                if workspace {
+                    self.queue_workspace_invites(ws, previous, &delta);
+                }
+                Ok((prepared, delta))
             }
         }
     }
@@ -355,4 +424,55 @@ fn deltas(previous: &Value, policy: &Value) -> Value {
         json!({"bindingDeltas":changes})
     };
     json!({"@type":"type.googleapis.com/bytebase.v1.AuditData","policyDelta":delta})
+}
+
+async fn has_admin(
+    resolver: &PrincipalResolver,
+    ws: &str,
+    saas: bool,
+    policy: &Value,
+) -> Result<bool, ConnectError> {
+    for binding in rows(policy).filter(|b| b["role"] == "roles/workspaceAdmin") {
+        let expr = binding["condition"]["expression"]
+            .as_str()
+            .unwrap_or_default();
+        if !iam_condition::evaluate(expr, std::time::SystemTime::now()).unwrap_or(false) {
+            continue;
+        }
+        for member in members(binding) {
+            if member == "allUsers" && !saas {
+                let client = resolver
+                    .pool
+                    .get()
+                    .await
+                    .map_err(|e| ConnectError::internal(e.to_string()))?;
+                let row = client
+                    .query_one(
+                        "SELECT EXISTS (SELECT FROM principal WHERE deleted=FALSE)",
+                        &[],
+                    )
+                    .await
+                    .map_err(|e| ConnectError::internal(e.to_string()))?;
+                return Ok(row.get(0));
+            }
+            let group;
+            let names = if member.starts_with("groups/") {
+                group = resolver.group_members(ws, member).await.unwrap_or_default();
+                group.iter().map(String::as_str).collect()
+            } else {
+                vec![member]
+            };
+            for name in names {
+                if let Some(email) = name.strip_prefix("users/")
+                    && let Ok(Some(account)) = resolver.account(email).await
+                    && account.kind == PrincipalKind::EndUser
+                    && !account.deleted
+                    && account.email == email
+                {
+                    return Ok(true);
+                }
+            }
+        }
+    }
+    Ok(false)
 }

@@ -1091,6 +1091,9 @@
         "proto/v1/v1/workspace_service.proto",
         "backend/common/directory_sync.go",
         "backend/store/setting.go",
+        "backend/api/v1/user_service.go",
+        "backend/api/v1/project_service.go",
+        "backend/utils/member.go",
         "backend/api/v1/workspace_service.go",
         "backend/store/workspace.go",
         "backend/store/policy.go"
@@ -1111,7 +1114,8 @@
         "GetIamPolicy requires bb.workspaces.getIamPolicy and returns the authenticated workspace policy with an etag.",
         "UpdateWorkspace requires bb.workspaces.update. Patch title or licensed logo in the authenticated workspace and audit the outcome.",
         "RotateDirectorySyncToken requires workspace permission, an exact name and FEATURE_DIRECTORY_SYNC. Lock WORKSPACE_PROFILE, replace the SHA-256 digest, redact audit and return a UUID once.",
-        "Deletion, leave and IAM replacement require additional acceptance coverage."
+        "SetIamPolicy checks for an active admin, compares etags and seats against the locked policy, records deltas and sends SMTP invitations after commit.",
+        "Deletion and leave require additional acceptance coverage."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1121,6 +1125,10 @@
       "rust_paths": [
         "src/auth/workspace.rs",
         "src/auth/workspace/rotate.rs",
+        "src/auth/workspace/invite.rs",
+        "src/auth/projects/iam/write.rs",
+        "src/auth/principal.rs",
+        "src/store/project_policy.rs",
         "src/store/directory_sync.rs",
         "src/auth/projects/iam.rs",
         "src/store/workspaces.rs",
@@ -1129,6 +1137,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_workspace_iam.py",
+        "benchmarks/connect-web-client/workspace-iam.mjs",
+        "benchmarks/results/workspace-iam-cases.json",
         "benchmarks/verify_workspace_rotate.py",
         "benchmarks/connect-web-client/workspace-rotate.mjs",
         "benchmarks/results/workspace-rotate-cases.json",

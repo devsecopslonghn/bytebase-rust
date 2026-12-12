@@ -1,0 +1,4317 @@
+{
+  "summary": {
+    "invites_per_server": 3,
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "saas": false,
+      "name": "anonymous",
+      "replies": [
+        {
+          "status": 401,
+          "body": {
+            "code": "unauthenticated",
+            "message": "access token not found"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": false,
+      "name": "denied",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "permission denied for method \"/bytebase.v1.WorkspaceService/SetIamPolicy\", user does not have permission \"bb.workspaces.setIamPolicy\", extra []",
+            "details": [
+              {
+                "type": "bytebase.v1.PermissionDeniedDetail",
+                "value": "CiovYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9TZXRJYW1Qb2xpY3kSGmJiLndvcmtzcGFjZXMuc2V0SWFtUG9saWN5",
+                "debug": {
+                  "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+                  "requiredPermissions": [
+                    "bb.workspaces.setIamPolicy"
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": false,
+      "name": "foreign",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "workspace mismatch"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": false,
+      "name": "wildcard",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "workspace mismatch"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": false,
+      "name": "bad resource",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "resource \"other\" is not the workspace this request is authenticated to"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "resource \"other\" is not the workspace this request is authenticated to"
+          },
+          "request": {
+            "resource": "other",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "other",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "missing policy",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Policy is required"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Policy is required"
+          },
+          "request": {
+            "resource": "workspaces/ws-a"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "empty policy",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding is empty"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding is empty"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {}
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "etag disagreement",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "request etag \"2\" and policy etag \"1\" disagree"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "request etag \"2\" and policy etag \"1\" disagree"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "1"
+            },
+            "etag": "2"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "stale",
+      "replies": [
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "99"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "no admin",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "deleted",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "invite only",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:pending@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "service only",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "expired admin",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ],
+                  "condition": {
+                    "expression": "false"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "unsupported member",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member bad"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member bad"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "bad"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "same etag race",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        },
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "1700000000000"
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "1700000000000"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "empty target",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "duplicate",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "unknown role",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding role roles/unknown does not exist"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding role roles/unknown does not exist"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/unknown",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "group admin",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "direct",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "all users",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "allUsers"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "allUsers"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "allUsers"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "allUsers",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "at limit",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:deleted@example.com",
+                  "user:P0@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:deleted@example.com",
+                    "user:P0@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:deleted@example.com",
+                  "user:P0@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/P0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/deleted@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p10@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p11@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p12@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p13@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p14@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p15@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p16@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p17@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p18@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p1@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p2@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p3@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p4@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p5@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p6@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p7@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p8@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p9@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "allUsers",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "over limit",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "group over limit",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "group:team@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "machine seat neutral",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/P0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/deleted@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "over limit reduction",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p10@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p11@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p12@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p13@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p14@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p15@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p16@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p17@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p18@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p1@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p2@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p3@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p4@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p5@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p6@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p7@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p8@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p9@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "over limit steady",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com",
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "over limit growth",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 22 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 22 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com",
+                    "user:c@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "seat comparison after lock",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "rollback",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": false,
+      "name": "reset",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "anonymous",
+      "replies": [
+        {
+          "status": 401,
+          "body": {
+            "code": "unauthenticated",
+            "message": "access token not found"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": true,
+      "name": "denied",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "permission denied for method \"/bytebase.v1.WorkspaceService/SetIamPolicy\", user does not have permission \"bb.workspaces.setIamPolicy\", extra []",
+            "details": [
+              {
+                "type": "bytebase.v1.PermissionDeniedDetail",
+                "value": "CiovYnl0ZWJhc2UudjEuV29ya3NwYWNlU2VydmljZS9TZXRJYW1Qb2xpY3kSGmJiLndvcmtzcGFjZXMuc2V0SWFtUG9saWN5",
+                "debug": {
+                  "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+                  "requiredPermissions": [
+                    "bb.workspaces.setIamPolicy"
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": true,
+      "name": "foreign",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "workspace mismatch"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": true,
+      "name": "wildcard",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "workspace mismatch"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "saas": true,
+      "name": "bad resource",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "resource \"other\" is not the workspace this request is authenticated to"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "resource \"other\" is not the workspace this request is authenticated to"
+          },
+          "request": {
+            "resource": "other",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "other",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "missing policy",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Policy is required"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Policy is required"
+          },
+          "request": {
+            "resource": "workspaces/ws-a"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "empty policy",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding is empty"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding is empty"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {}
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "etag disagreement",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "request etag \"2\" and policy etag \"1\" disagree"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "request etag \"2\" and policy etag \"1\" disagree"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "1"
+            },
+            "etag": "2"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "stale",
+      "replies": [
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "99"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "no admin",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceMember",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "deleted",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:deleted@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "invite only",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:pending@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "service only",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "expired admin",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "workspace must have at least one admin"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "workspace must have at least one admin"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ],
+                  "condition": {
+                    "expression": "false"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "unsupported member",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member bad"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member bad"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "bad"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "same etag race",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        },
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "1700000000000"
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the workspace iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "1700000000000"
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "empty target",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "duplicate",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "unknown role",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding role roles/unknown does not exist"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding role roles/unknown does not exist"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/unknown",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "group admin",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "direct",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "all users",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "allUsers is not allowed in workspace IAM policy in SaaS mode, add members explicitly"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "allUsers is not allowed in workspace IAM policy in SaaS mode, add members explicitly"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "allUsers"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "at limit",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:deleted@example.com",
+                  "user:P0@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:deleted@example.com",
+                    "user:P0@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:deleted@example.com",
+                  "user:P0@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/P0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/deleted@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p10@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p11@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p12@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p13@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p14@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p15@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p16@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p17@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p18@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p1@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p2@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p3@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p4@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p5@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p6@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p7@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p8@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p9@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "over limit",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "group over limit",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "group:team@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "machine seat neutral",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/P0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "REMOVE",
+                  "member": "users/deleted@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "over limit reduction",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/b@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p0@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p10@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p11@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p12@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p13@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p14@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p15@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p16@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p17@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p18@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p1@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p2@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p3@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p4@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p5@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p6@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p7@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p8@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/p9@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "over limit steady",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com",
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com",
+                  "user:p0@example.com",
+                  "user:p1@example.com",
+                  "user:p2@example.com",
+                  "user:p3@example.com",
+                  "user:p4@example.com",
+                  "user:p5@example.com",
+                  "user:p6@example.com",
+                  "user:p7@example.com",
+                  "user:p8@example.com",
+                  "user:p9@example.com",
+                  "user:p10@example.com",
+                  "user:p11@example.com",
+                  "user:p12@example.com",
+                  "user:p13@example.com",
+                  "user:p14@example.com",
+                  "user:p15@example.com",
+                  "user:p16@example.com",
+                  "user:p17@example.com",
+                  "user:p18@example.com",
+                  "user:b@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "over limit growth",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 22 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 22 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com",
+                    "user:c@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "seat comparison after lock",
+      "replies": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 8,
+            "message": "workspace has 21 users, exceeding the limit of 20"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com",
+                    "user:p0@example.com",
+                    "user:p1@example.com",
+                    "user:p2@example.com",
+                    "user:p3@example.com",
+                    "user:p4@example.com",
+                    "user:p5@example.com",
+                    "user:p6@example.com",
+                    "user:p7@example.com",
+                    "user:p8@example.com",
+                    "user:p9@example.com",
+                    "user:p10@example.com",
+                    "user:p11@example.com",
+                    "user:p12@example.com",
+                    "user:p13@example.com",
+                    "user:p14@example.com",
+                    "user:p15@example.com",
+                    "user:p16@example.com",
+                    "user:p17@example.com",
+                    "user:p18@example.com",
+                    "user:b@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "rollback",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "saas": true,
+      "name": "reset",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.WorkspaceService/SetIamPolicy",
+          "parent": "workspaces/ws-a",
+          "request": {
+            "resource": "workspaces/ws-a",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "workspaces/ws-a",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/workspaceAdmin",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/workspaceAdmin",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": false,
+      "backend": "go",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": false,
+      "backend": "rust",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": true,
+      "backend": "go",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "saas": true,
+      "backend": "rust",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    }
+  ]
+}

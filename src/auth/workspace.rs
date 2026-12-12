@@ -39,6 +39,7 @@ fn parse_workspace_name(name: &str) -> Result<&str, String> {
         .ok_or_else(|| format!(r#"invalid prefix "workspaces/" in request {name:?}"#))
 }
 
+mod invite;
 mod rotate;
 pub(super) const ROTATE: &str = "/bytebase.v1.WorkspaceService/RotateDirectorySyncToken";
 
@@ -128,6 +129,7 @@ use super::{
 use crate::store::request::RequestDb;
 use serde_json::json;
 
+pub(super) const SET_IAM: &str = "/bytebase.v1.WorkspaceService/SetIamPolicy";
 pub(super) const IAM: &str = "/bytebase.v1.WorkspaceService/GetIamPolicy";
 pub(super) const UPDATE: &str = "/bytebase.v1.WorkspaceService/UpdateWorkspace";
 

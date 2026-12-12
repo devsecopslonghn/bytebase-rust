@@ -16,7 +16,10 @@ pub(crate) enum Replacement<T, E> {
     },
 }
 
-pub(crate) async fn replace<T, E, F, Fut>(
+type Validation<'a, T, E> =
+    std::pin::Pin<Box<dyn std::future::Future<Output = Result<T, E>> + Send + 'a>>;
+
+pub(crate) async fn replace<T, E, F>(
     db: &RequestDb,
     workspace: String,
     resource: String,
@@ -27,8 +30,9 @@ pub(crate) async fn replace<T, E, F, Fut>(
 where
     E: Send + 'static,
     T: Send + 'static,
-    F: FnOnce(Value) -> Fut + Send + 'static,
-    Fut: std::future::Future<Output = Result<T, E>> + Send + 'static,
+    F: for<'a> FnOnce(Value, &'a tokio_postgres::Transaction<'_>) -> Validation<'a, T, E>
+        + Send
+        + 'static,
 {
     db.run(move |client| {
         Box::pin(replace_on(
@@ -38,7 +42,7 @@ where
     .await
 }
 
-async fn replace_on<T, E, F, Fut>(
+async fn replace_on<T, E, F>(
     client: &mut deadpool_postgres::Object,
     workspace: String,
     resource: String,
@@ -47,16 +51,20 @@ async fn replace_on<T, E, F, Fut>(
     validate: F,
 ) -> Result<Replacement<T, E>, Error>
 where
-    F: FnOnce(Value) -> Fut,
-    Fut: std::future::Future<Output = Result<T, E>>,
+    F: for<'a> FnOnce(Value, &'a tokio_postgres::Transaction<'_>) -> Validation<'a, T, E>,
 {
     let tx = client.transaction().await?;
-    let key = format!("{workspace}/PROJECT/{resource}");
+    let kind = if resource.starts_with("workspaces/") {
+        "WORKSPACE"
+    } else {
+        "PROJECT"
+    };
+    let key = format!("{workspace}/{kind}/{resource}");
     tx.query_one("SELECT pg_advisory_xact_lock(1008, hashtext($1))", &[&key])
         .await?;
     let row = tx.query_opt("SELECT payload::text, floor(extract(epoch FROM updated_at)*1000)::bigint
-            FROM policy WHERE workspace=$1 AND resource_type='PROJECT' AND resource=$2 AND type='IAM' FOR UPDATE",
-            &[&workspace,&resource]).await?;
+            FROM policy WHERE workspace=$1 AND resource_type=$3 AND resource=$2 AND type='IAM' FOR UPDATE",
+            &[&workspace,&resource,&kind]).await?;
     let (previous, etag) = match row {
         Some(row) => {
             let previous = metadata_json::decode("bytebase.store.IamPolicy", row.get(0))
@@ -73,16 +81,16 @@ where
     if !expected.is_empty() && expected != etag {
         return Ok(Replacement::Stale);
     }
-    let prepared = match validate(previous.clone()).await {
+    let prepared = match validate(previous.clone(), &tx).await {
         Ok(response) => response,
         Err(error) => return Ok(Replacement::Invalid(error)),
     };
     let saved=tx.query_one("INSERT INTO policy(workspace,resource_type,resource,type,payload,enforce,inherit_from_parent,updated_at)
-            VALUES ($1,'PROJECT',$2,'IAM',$3::text::jsonb,true,false,clock_timestamp())
+            VALUES ($1,$4,$2,'IAM',$3::text::jsonb,true,false,clock_timestamp())
             ON CONFLICT(workspace,resource_type,resource,type) DO UPDATE SET payload=excluded.payload,
             enforce=true,inherit_from_parent=false,updated_at=excluded.updated_at
             RETURNING floor(extract(epoch FROM updated_at)*1000)::bigint",
-            &[&workspace,&resource,&payload.to_string()]).await?;
+            &[&workspace,&resource,&payload.to_string(),&kind]).await?;
     tx.commit().await?;
     Ok(Replacement::Committed {
         previous,

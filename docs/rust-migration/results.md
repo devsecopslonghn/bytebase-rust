@@ -1212,3 +1212,19 @@ The shared loopback harness also passed the webhook regression suite
 (39 cases, four browser calls and 30 deliveries per server). Formatting,
 locked Clippy with warnings denied, 388 tests (five ignored) and the release
 build are recorded in benchmarks/results/m2-workspace-rotate-*.log.
+
+### Workspace IAM policy replacement
+
+The release comparison passed 64 cases across SaaS and self-hosted servers
+and 16 Connect-Web calls. On both pairs, exactly one writer with the same
+etag succeeded. A second test held the advisory lock, reduced the seat
+count and released an unversioned writer. Both servers rejected the new
+increase with HTTP 429. Tests also covered missing or inactive admins,
+groups, mixed-case deduplication, pending invitations, service accounts,
+deleted users, rollback and normalized audit deltas. Each loopback SMTP
+server received the same three messages, including the encoded login
+link. See benchmarks/results/workspace-iam-cases.json.
+
+The project replacement regression passed 27 cases and eight Connect-Web
+calls. Formatting, locked Clippy with warnings denied, 388 tests with five
+ignored and the release build passed. See benchmarks/results/m2-workspace-iam-*.log.

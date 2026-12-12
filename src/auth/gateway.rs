@@ -440,25 +440,7 @@ async fn get_project(
     if method == Method::POST
         && let Some(id) = id.strip_suffix(":setIamPolicy")
     {
-        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
-            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
-        };
-        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::SetIamPolicyRequest>(
-            "bytebase.v1.SetIamPolicyRequest",
-            &bytes,
-        ) {
-            Ok(req) => req,
-            Err(e) => return gateway_error(e),
-        };
-        req.resource = format!("projects/{id}");
-        return gateway_response(
-            service
-                .set_project_iam(
-                    RequestContext::new(headers).with_extensions(parts.extensions),
-                    req,
-                )
-                .await,
-        );
+        return set_policy(service, id, headers, parts.extensions, body, false).await;
     }
     if method == Method::DELETE {
         let query = uri.query().unwrap_or_default();
@@ -713,6 +695,36 @@ async fn list_workspaces(
             .await,
     )
 }
+async fn set_policy(
+    service: AuthService,
+    id: &str,
+    headers: HeaderMap,
+    extensions: axum::http::Extensions,
+    body: axum::body::Body,
+    workspace: bool,
+) -> Response {
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req = match gateway_json::decode::<super::wire::bytebase::v1::SetIamPolicyRequest>(
+        "bytebase.v1.SetIamPolicyRequest",
+        &bytes,
+    ) {
+        Ok(req) => req,
+        Err(e) => return gateway_error(e),
+    };
+    let parent = if workspace { "workspaces" } else { "projects" };
+    req.resource = format!("{parent}/{id}");
+    gateway_response(
+        service
+            .set_iam(
+                RequestContext::new(headers).with_extensions(extensions),
+                req,
+                workspace,
+            )
+            .await,
+    )
+}
 async fn get_workspace(
     State(service): State<AuthService>,
     Path(id): Path<String>,
@@ -721,6 +733,11 @@ async fn get_workspace(
     let (parts, body) = request.into_parts();
     let method = parts.method;
     let headers = parts.headers;
+    if method == Method::POST
+        && let Some(id) = id.strip_suffix(":setIamPolicy")
+    {
+        return set_policy(service, id, headers, parts.extensions, body, true).await;
+    }
     if method == Method::POST
         && let Some(id) = id.strip_suffix(":rotateDirectorySyncToken")
     {

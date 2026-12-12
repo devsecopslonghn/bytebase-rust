@@ -621,3 +621,12 @@ bound to loopback. Both routers still verify the signature and plan.
 Production binaries use their embedded keys. Check free-plan failures
 against both release servers. Save only case labels, status and audit
 presence for this suite. The digest comparisons run in memory.
+
+### Reuse the locked IAM row for seat checks
+
+An unversioned request can become a seat increase while it waits for
+another writer. Compare a proposed over-limit membership against the
+committed policy found after acquiring the Go advisory lock. Use the same
+database connection for the previous membership lookup to avoid exhausting
+the pool with waiting writers. Keep notification failures independent of
+the committed mutation.

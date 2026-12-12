@@ -1013,3 +1013,11 @@ brings WorkspaceService to five of eight routed methods. The paired suite
 passed 20 comparisons and four browser calls, including a licensed logo
 update. Live SCIM middleware and production licensing remain outside these
 fixtures. Next work covers workspace IAM replacement, leave and deletion.
+
+### Workspace IAM replacement
+
+Token rotation committed at 18b4b1c. SetIamPolicy brings WorkspaceService to
+six of eight routed methods. Evidence covers 64 comparisons, 16 browser
+calls and local SMTP invitation delivery. Continue with LeaveWorkspace
+and DeleteWorkspace, including refresh rotation or logout when membership
+ends. External billing and live notification providers remain unverified.
