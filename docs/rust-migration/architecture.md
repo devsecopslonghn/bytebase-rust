@@ -554,3 +554,14 @@ attributes and string extension. Validation runs on the same enlarged
 stack as IAM expressions. A rule with the same ID and unchanged algorithm
 can retain a legacy algorithm. Audit requests and responses omit masking
 salts. The ordinary API response retains the original mask configuration.
+
+### Database groups
+
+DatabaseGroupService authorizes the project before selecting db_group by
+project and resource ID. Basic responses carry the stored google.type.Expr.
+Full responses also select active databases on active instances in the
+workspace. Database environment overrides instance environment. Each CEL
+activation contains the effective environment, instance ID, database name
+and label map. A group compiles once per render when candidates exist.
+Matches follow instance and database name order. Project-owned instances
+add the owning project to each matched resource name.

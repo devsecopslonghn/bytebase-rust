@@ -1,0 +1,1124 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "plan": "FREE",
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "list",
+      "status": 200,
+      "body": {
+        "databaseGroups": [
+          {
+            "name": "projects/alpha/databaseGroups/every",
+            "title": "Every database",
+            "databaseExpr": {
+              "expression": "true",
+              "title": "everything"
+            }
+          },
+          {
+            "name": "projects/alpha/databaseGroups/names",
+            "title": "Names",
+            "databaseExpr": {
+              "expression": "resource.database_name.startsWith('de') && resource.instance_id == 'local'"
+            }
+          },
+          {
+            "name": "projects/alpha/databaseGroups/prod",
+            "title": "Production",
+            "databaseExpr": {
+              "expression": "resource.environment_id == 'prod'"
+            }
+          },
+          {
+            "name": "projects/alpha/databaseGroups/west",
+            "title": "Western",
+            "databaseExpr": {
+              "expression": "'region' in resource.database_labels && resource.database_labels['region'] == 'west'"
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "list full",
+      "status": 200,
+      "body": {
+        "databaseGroups": [
+          {
+            "name": "projects/alpha/databaseGroups/every",
+            "title": "Every database",
+            "databaseExpr": {
+              "expression": "true",
+              "title": "everything"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/sample"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/names",
+            "title": "Names",
+            "databaseExpr": {
+              "expression": "resource.database_name.startsWith('de') && resource.instance_id == 'local'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/prod",
+            "title": "Production",
+            "databaseExpr": {
+              "expression": "resource.environment_id == 'prod'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/west",
+            "title": "Western",
+            "databaseExpr": {
+              "expression": "'region' in resource.database_labels && resource.database_labels['region'] == 'west'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "list rest",
+      "status": 200,
+      "body": {
+        "databaseGroups": [
+          {
+            "name": "projects/alpha/databaseGroups/every",
+            "title": "Every database",
+            "databaseExpr": {
+              "expression": "true",
+              "title": "everything"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/sample"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/names",
+            "title": "Names",
+            "databaseExpr": {
+              "expression": "resource.database_name.startsWith('de') && resource.instance_id == 'local'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/prod",
+            "title": "Production",
+            "databaseExpr": {
+              "expression": "resource.environment_id == 'prod'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          {
+            "name": "projects/alpha/databaseGroups/west",
+            "title": "Western",
+            "databaseExpr": {
+              "expression": "'region' in resource.database_labels && resource.database_labels['region'] == 'west'"
+            },
+            "matchedDatabases": [
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "get",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/every",
+        "title": "Every database",
+        "databaseExpr": {
+          "expression": "true",
+          "title": "everything"
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "member",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/west",
+        "title": "Western",
+        "databaseExpr": {
+          "expression": "'region' in resource.database_labels && resource.database_labels['region'] == 'west'"
+        },
+        "matchedDatabases": [
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "outside",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"outside\" not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "missing project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "missing group",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database group \"unknown\" not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "archived",
+      "status": 200,
+      "body": {
+        "name": "projects/archived/databaseGroups/every",
+        "title": "Old",
+        "databaseExpr": {
+          "expression": "true"
+        }
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "view numeric",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/prod",
+        "title": "Production",
+        "databaseExpr": {
+          "expression": "resource.environment_id == 'prod'"
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "view enum",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/names",
+        "title": "Names",
+        "databaseExpr": {
+          "expression": "resource.database_name.startsWith('de') && resource.instance_id == 'local'"
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "archived member",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.DatabaseGroupService/GetDatabaseGroup\", user does not have permission \"bb.databaseGroups.get\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjIvYnl0ZWJhc2UudjEuRGF0YWJhc2VHcm91cFNlcnZpY2UvR2V0RGF0YWJhc2VHcm91cBIVYmIuZGF0YWJhc2VHcm91cHMuZ2V0GhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.DatabaseGroupService/GetDatabaseGroup",
+              "requiredPermissions": [
+                "bb.databaseGroups.get"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "archived denied",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup\", user does not have permission \"bb.databaseGroups.delete\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CjUvYnl0ZWJhc2UudjEuRGF0YWJhc2VHcm91cFNlcnZpY2UvRGVsZXRlRGF0YWJhc2VHcm91cBIYYmIuZGF0YWJhc2VHcm91cHMuZGVsZXRlGhFwcm9qZWN0cy9hcmNoaXZlZA",
+            "debug": {
+              "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+              "requiredPermissions": [
+                "bb.databaseGroups.delete"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "wildcard",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"-\" not found"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "bad view",
+      "status": 400,
+      "body": {
+        "code": 3,
+        "message": "parsing field \"view\": \"BAD_VIEW\" is not a valid value"
+      },
+      "audit": null
+    },
+    {
+      "plan": "FREE",
+      "name": "free create",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DATABASE_GROUPS is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DATABASE_GROUPS is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "databaseGroupId": "test"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "free update",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "feature FEATURE_DATABASE_GROUPS is a TEAM feature, please upgrade to access it"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_DATABASE_GROUPS is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/every",
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/databaseGroups/every",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "absent delete",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database group \"missing\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database group \"missing\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/databaseGroups/missing"
+          },
+          "resource": "projects/alpha/databaseGroups/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "archived delete",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"archived\" has been deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"archived\" has been deleted"
+          },
+          "request": {
+            "name": "projects/archived/databaseGroups/every"
+          },
+          "resource": "projects/archived/databaseGroups/every",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "delete",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/databaseGroups/prod"
+          },
+          "resource": "projects/alpha/databaseGroups/prod",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "FREE",
+      "name": "delete rest",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/databaseGroups/names"
+          },
+          "resource": "projects/alpha/databaseGroups/names",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "bad id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid database group id \"A\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid database group id \"A\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "databaseGroupId": "A"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "archived create",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"projects/archived\" has been deleted"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/archived",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archived\" has been deleted"
+          },
+          "request": {
+            "parent": "projects/archived",
+            "databaseGroup": {
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "databaseGroupId": "newgroup"
+          },
+          "resource": "projects/archived",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "blank title",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database group database placeholder is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database group database placeholder is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {},
+            "databaseGroupId": "newgroup"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "no expr",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database group database expression is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database group database expression is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {
+              "title": "empty"
+            },
+            "databaseGroupId": "newgroup"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "preview",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/newgroup",
+        "title": "New",
+        "databaseExpr": {
+          "expression": "resource.environment_id == \"prod\""
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "create",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/newgroup",
+        "title": "New",
+        "databaseExpr": {
+          "expression": "resource.environment_id == \"prod\""
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "databaseGroupId": "newgroup"
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/databaseGroups/newgroup",
+            "title": "New",
+            "databaseExpr": {
+              "expression": "resource.environment_id == \"prod\""
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "missing mask",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "internal error"
+      },
+      "audit": null
+    },
+    {
+      "plan": "TEAM",
+      "name": "unsupported",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported path: \"name\""
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "unsupported path: \"name\""
+          },
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/newgroup",
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "updateMask": "name"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "missing",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database group \"missing\" not found"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database group \"missing\" not found"
+          },
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/missing",
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/databaseGroups/missing",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "allow missing",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/missing",
+        "title": "New",
+        "databaseExpr": {
+          "expression": "resource.environment_id == \"prod\""
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/missing",
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "updateMask": "title",
+            "allowMissing": true
+          },
+          "resource": "projects/alpha/databaseGroups/missing",
+          "response": {
+            "name": "projects/alpha/databaseGroups/missing",
+            "title": "New",
+            "databaseExpr": {
+              "expression": "resource.environment_id == \"prod\""
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "change title",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/newgroup",
+        "title": "Changed",
+        "databaseExpr": {
+          "expression": "resource.environment_id == \"prod\""
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/newgroup",
+              "title": "Changed"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "response": {
+            "name": "projects/alpha/databaseGroups/newgroup",
+            "title": "Changed",
+            "databaseExpr": {
+              "expression": "resource.environment_id == \"prod\""
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "change expression",
+      "status": 200,
+      "body": {
+        "name": "projects/alpha/databaseGroups/newgroup",
+        "title": "Changed",
+        "databaseExpr": {
+          "expression": "true"
+        },
+        "matchedDatabases": [
+          {
+            "name": "projects/alpha/instances/local/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/demo"
+          },
+          {
+            "name": "instances/shared/databases/sample"
+          }
+        ]
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/newgroup",
+              "databaseExpr": {
+                "expression": "true"
+              }
+            },
+            "updateMask": "databaseExpr"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "response": {
+            "name": "projects/alpha/databaseGroups/newgroup",
+            "title": "Changed",
+            "databaseExpr": {
+              "expression": "true"
+            },
+            "matchedDatabases": [
+              {
+                "name": "projects/alpha/instances/local/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/demo"
+              },
+              {
+                "name": "instances/shared/databases/sample"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "empty expr",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database group expr is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database group expr is required"
+          },
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/newgroup",
+              "title": "other"
+            },
+            "updateMask": "databaseExpr"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "bad title",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database group database placeholder is required"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/UpdateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "database group database placeholder is required"
+          },
+          "request": {
+            "databaseGroup": {
+              "name": "projects/alpha/databaseGroups/newgroup"
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "duplicate",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to execute: ERROR: duplicate key value violates unique constraint \"db_group_pkey\" (SQLSTATE 23505)"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/CreateDatabaseGroup",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to execute: ERROR: duplicate key value violates unique constraint \"db_group_pkey\" (SQLSTATE 23505)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "databaseGroup": {
+              "title": "New",
+              "databaseExpr": {
+                "expression": "resource.environment_id == \"prod\""
+              }
+            },
+            "databaseGroupId": "newgroup"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "plan": "TEAM",
+      "name": "remove",
+      "status": 200,
+      "body": {},
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.DatabaseGroupService/DeleteDatabaseGroup",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/databaseGroups/newgroup"
+          },
+          "resource": "projects/alpha/databaseGroups/newgroup",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListDatabaseGroups",
+      "count": 2
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetDatabaseGroup",
+      "name": "projects/alpha/databaseGroups/west"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListDatabaseGroups",
+      "count": 2
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetDatabaseGroup",
+      "name": "projects/alpha/databaseGroups/west"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListDatabaseGroups",
+      "count": 2
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetDatabaseGroup",
+      "name": "projects/alpha/databaseGroups/west"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListDatabaseGroups",
+      "count": 2
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetDatabaseGroup",
+      "name": "projects/alpha/databaseGroups/west"
+    }
+  ]
+}

@@ -315,7 +315,8 @@
       "id": "api-database-group",
       "source_paths": [
         "proto/v1/v1/database_group_service.proto",
-        "backend/api/v1/database_group_service.go"
+        "backend/api/v1/database_group_service.go",
+        "frontend/src/stores/app/dbGroup.ts"
       ],
       "source_symbols": [
         "DatabaseGroupService",
@@ -326,18 +327,24 @@
         "DeleteDatabaseGroup"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Five database group methods with project IAM, basic and full views, CEL matching, preview and audited mutations"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/database_groups.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_database_groups.py",
+        "benchmarks/connect-web-client/database-groups.mjs",
+        "benchmarks/results/database-groups-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-database",

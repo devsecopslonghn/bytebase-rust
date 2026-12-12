@@ -1278,3 +1278,10 @@ CreatePolicy and UpdatePolicy passed 60 cases and eight Connect-Web calls.
 The feature remains implementing pending broader CEL diagnostics, MCP and
 frontend verification. Next is DatabaseGroupService, including CEL matching
 against effective environments, database labels and project-owned instances.
+
+### M2 Database groups
+
+After b9bd1ac, all five DatabaseGroupService RPCs are wired for Connect
+and REST. The group suite passed 38 comparisons and eight web calls.
+DatabaseCatalogService is next. Broader database, instance and engine
+integration, jobs, MCP and React workflows remain open.

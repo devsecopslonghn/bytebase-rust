@@ -20,6 +20,14 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route(
+            "/v1/projects/{project}/databaseGroups",
+            any(database_group_request),
+        )
+        .route(
+            "/v1/projects/{project}/databaseGroups/{group}",
+            any(database_group_request),
+        )
         .route("/v1/workspaces/{workspace}/policies", any(org_policies))
         .route(
             "/v1/workspaces/{workspace}/policies/{policy}",
@@ -2688,4 +2696,140 @@ async fn org_policy(
             )
             .await,
     )
+}
+
+async fn database_group_request(
+    State(service): State<AuthService>,
+    Path(parts): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        CreateDatabaseGroupRequest, DatabaseGroup, DeleteDatabaseGroupRequest,
+        GetDatabaseGroupRequest, ListDatabaseGroupsRequest, UpdateDatabaseGroupRequest,
+    };
+    let parent = format!("projects/{}", parts["project"]);
+    let name = parts
+        .get("group")
+        .map(|id| format!("{parent}/databaseGroups/{id}"));
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    if parts.method == Method::GET {
+        let mut view = Default::default();
+        for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+            if key == "view" {
+                let raw = value
+                    .parse::<i32>()
+                    .map_or_else(|_| json!(value), |n| json!(n));
+                view = match serde_json::from_value(raw) {
+                    Ok(v) => v,
+                    Err(_) => {
+                        return gateway_error(ConnectError::invalid_argument(format!(
+                            r#"parsing field "view": {value:?} is not a valid value"#
+                        )));
+                    }
+                };
+            }
+        }
+        return if let Some(name) = name {
+            gateway_response(
+                service
+                    .get_database_group(
+                        ctx,
+                        GetDatabaseGroupRequest {
+                            name,
+                            view,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        } else {
+            gateway_response(
+                service
+                    .list_database_groups(
+                        ctx,
+                        ListDatabaseGroupsRequest {
+                            parent,
+                            view,
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        };
+    }
+    if parts.method == Method::DELETE
+        && let Some(name) = name.as_ref()
+    {
+        return gateway_response(
+            service
+                .delete_database_group(
+                    ctx,
+                    DeleteDatabaseGroupRequest {
+                        name: name.clone(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    if !matches!(
+        (&parts.method, &name),
+        (&Method::PATCH, Some(_)) | (&Method::POST, None)
+    ) {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut group: DatabaseGroup =
+        match gateway_json::typed_body("bytebase.v1.DatabaseGroup", &bytes) {
+            Ok(g) => g,
+            Err(e) => return gateway_error(e),
+        };
+    if let Some(name) = name {
+        group.name = name;
+        let (allow_missing, paths) = match patch_options("bytebase.v1.DatabaseGroup", query, &bytes)
+        {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_database_group(
+                    ctx,
+                    UpdateDatabaseGroupRequest {
+                        database_group: group.into(),
+                        allow_missing,
+                        update_mask: mask.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let mut req = CreateDatabaseGroupRequest {
+        parent,
+        database_group: group.into(),
+        ..Default::default()
+    };
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        match key.as_ref() {
+            "databaseGroupId" | "database_group_id" => req.database_group_id = value.into_owned(),
+            "validateOnly" | "validate_only" => match parse_bool("validate_only", &value) {
+                Ok(v) => req.validate_only = v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            },
+            _ => {}
+        }
+    }
+    gateway_response(service.create_database_group(ctx, req).await)
 }

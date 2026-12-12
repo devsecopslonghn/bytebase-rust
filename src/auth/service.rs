@@ -370,11 +370,21 @@ impl AuthService {
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
         use super::wire::bytebase::v1::{
+            CreateDatabaseGroupRequest, DatabaseGroup, DeleteDatabaseGroupRequest,
+            GetDatabaseGroupRequest, ListDatabaseGroupsRequest, ListDatabaseGroupsResponse,
+            UpdateDatabaseGroupRequest,
+        };
+        use super::wire::bytebase::v1::{
             CreatePolicyRequest, DeletePolicyRequest, UpdatePolicyRequest,
         };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
         let org_create_policy = self.clone();
         let org_update_policy = self.clone();
+        let list_database_groups = self.clone();
+        let get_database_group = self.clone();
+        let create_database_group = self.clone();
+        let update_database_group = self.clone();
+        let delete_database_group = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -953,6 +963,46 @@ impl AuthService {
                     async move { service.update_policy(ctx, req).await }
                 }),
             )
+            .route::<_, ListDatabaseGroupsRequest, ListDatabaseGroupsResponse>(
+                "bytebase.v1.DatabaseGroupService",
+                "ListDatabaseGroups",
+                handler_fn(move |ctx, req| {
+                    let service = list_database_groups.clone();
+                    async move { service.list_database_groups(ctx, req).await }
+                }),
+            )
+            .route::<_, GetDatabaseGroupRequest, DatabaseGroup>(
+                "bytebase.v1.DatabaseGroupService",
+                "GetDatabaseGroup",
+                handler_fn(move |ctx, req| {
+                    let service = get_database_group.clone();
+                    async move { service.get_database_group(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateDatabaseGroupRequest, DatabaseGroup>(
+                "bytebase.v1.DatabaseGroupService",
+                "CreateDatabaseGroup",
+                handler_fn(move |ctx, req| {
+                    let service = create_database_group.clone();
+                    async move { service.create_database_group(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateDatabaseGroupRequest, DatabaseGroup>(
+                "bytebase.v1.DatabaseGroupService",
+                "UpdateDatabaseGroup",
+                handler_fn(move |ctx, req| {
+                    let service = update_database_group.clone();
+                    async move { service.update_database_group(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteDatabaseGroupRequest, Empty>(
+                "bytebase.v1.DatabaseGroupService",
+                "DeleteDatabaseGroup",
+                handler_fn(move |ctx, req| {
+                    let service = delete_database_group.clone();
+                    async move { service.delete_database_group(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1385,6 +1435,11 @@ impl AuthService {
             .route_service(super::review::DELETE, service.clone())
             .route_service(super::org_policy::CREATE, service.clone())
             .route_service(super::org_policy::UPDATE, service.clone())
+            .route_service(super::database_groups::LIST, service.clone())
+            .route_service(super::database_groups::GET, service.clone())
+            .route_service(super::database_groups::CREATE, service.clone())
+            .route_service(super::database_groups::UPDATE, service.clone())
+            .route_service(super::database_groups::DELETE, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

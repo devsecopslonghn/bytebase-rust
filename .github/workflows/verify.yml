@@ -108,6 +108,7 @@ jobs:
       - run: python3 benchmarks/verify_sheet.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_history.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_saved_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_database_groups.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_org_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_org_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_org_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -176,6 +177,7 @@ jobs:
             benchmarks/results/sheet-cases.json
             benchmarks/results/history-cases.json
             benchmarks/results/saved-read-cases.json
+            benchmarks/results/database-groups-cases.json
             benchmarks/results/org-write-cases.json
             benchmarks/results/org-delete-cases.json
             benchmarks/results/org-read-cases.json

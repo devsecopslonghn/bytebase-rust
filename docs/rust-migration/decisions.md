@@ -935,3 +935,12 @@ be encoded as a protobuf field mask in audit JSON. Keep the Go audit
 placeholder in this case and validate the original path in the handler.
 The SQL update preserves unselected columns even if another writer has
 changed them since the permission and validation reads.
+
+### Database group previews and persistence
+
+The TEAM feature check applies to create and update. Existing groups remain
+readable and removable on the free plan subject to project IAM. For
+validateOnly, evaluate the submitted expression and return full matches
+without inserting a group or recording a mutation audit. For writes,
+follow the Go store's order of persistence followed by matching. A runtime
+CEL error during rendering may therefore follow a committed change.

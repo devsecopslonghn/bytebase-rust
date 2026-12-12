@@ -2,6 +2,7 @@
 mod audits;
 pub mod authentication_info;
 mod cel;
+mod database_groups;
 mod discovery;
 mod email_login;
 mod exchange;

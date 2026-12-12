@@ -1671,3 +1671,21 @@ runs of org_read, org_delete, project_iam and review_write passed 126
 comparisons and 28 Connect-Web calls. The tests do not establish exact
 CEL diagnostic parity for arbitrary expressions, malformed oneof error
 text, concurrent deletion during update, MCP or browser workflows.
+
+### M2 DatabaseGroupService
+
+Against 746a8d401e9ecce10deec8e0069efe67660cef11, verify_database_groups.py
+passed 38 comparisons on disposable PostgreSQL databases and eight
+Connect-Web calls. The release binary handled 22 free cases and a test
+server with a synthetic TEAM key handled 16. The suite compares responses,
+group rows and audit records. It covers project authorization, basic and
+full views, inherited and overridden environment, label membership, deleted
+database exclusion, archived projects, validateOnly, duplicate IDs, update
+masks and allowMissing. See benchmarks/results/database-groups-cases.json.
+Arbitrary CEL compiler diagnostics, query timeouts and concurrent
+group modifications remain outside the comparisons.
+
+The m2-database-groups logs cover descriptor reproduction, formatting,
+strict Clippy, 391 passed tests with five ignored and a release build.
+Regressions for org_read, org_delete, project_iam and project_delete passed
+104 comparisons, 24 web calls and two Rust sample guards.
