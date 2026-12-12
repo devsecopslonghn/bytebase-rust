@@ -974,3 +974,11 @@ and builds one pinned reference executable for compatible test suites.
 Overlay-based comparisons keep their own binaries. Next cover conditional
 SetIamPolicy writes, role and expiration validation, audit deltas and
 concurrent writes, followed by the four webhook methods.
+
+### Project IAM writes
+
+GetIamPolicy pushed at 94a8274. SetIamPolicy brings ProjectService to
+eleven of fifteen RPCs. The remaining four are AddWebhook, UpdateWebhook,
+RemoveWebhook and TestWebhook. Check the provider URL rules, URL redaction
+in responses and audits, and local delivery fixtures before claiming parity.
+The larger backend migration and full client integration remain in progress.

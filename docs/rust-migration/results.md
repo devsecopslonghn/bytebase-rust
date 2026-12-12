@@ -1129,3 +1129,21 @@ snapshots for changes. See benchmarks/results/project-iam-cases.json.
 Formatting, locked Clippy with warnings denied, 388 workspace tests
 (4 ignored) and the locked release build passed. The same build passed
 the 20 deletion and 32 update cases with 12 additional browser calls.
+
+### SetIamPolicy
+
+The fixture checks each successful etag against its own PostgreSQL row
+before replacing the clock value for comparison. Audit deltas are sorted
+because Go iterates a map for removals. Tests cover request and policy
+etags, invalid roles, deduplication, principal conversion, archived and
+foreign projects, conditional grants, tightened expiration rules, a failed
+insert and competing writers. A missing v1.AuditData descriptor initially
+caused Rust to omit successful audits. The suite compares persisted audit
+records including serviceData. See benchmarks/results/project-policy-cases.json.
+
+The release rerun passed 27 policy replacement cases and eight browser
+calls. Two requests using the same old etag produced one success and one
+409 on each server. Read, delete, update, creation and restore regressions
+passed 94 cases and 24 browser calls. Both descriptor regeneration checks,
+formatting, locked Clippy with warnings denied, 388 workspace tests
+(4 ignored) and the locked release build passed.

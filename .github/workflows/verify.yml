@@ -91,6 +91,7 @@ jobs:
       - run: python3 benchmarks/verify_project_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_delete.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_iam.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_project_policy.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
       - uses: actions/upload-artifact@v4
@@ -118,6 +119,7 @@ jobs:
             benchmarks/results/project-update-*.json
             benchmarks/results/project-delete-*.json
             benchmarks/results/project-iam-*.json
+            benchmarks/results/project-policy-*.json
             benchmarks/results/sharepoint-url.json
             benchmarks/results/sharepoint-graph.json
       - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe

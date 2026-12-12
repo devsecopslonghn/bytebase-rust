@@ -182,6 +182,18 @@ impl ProjectAudit {
         claims: super::tokens::VerifiedClaims,
         outcome: &Result<T, ConnectError>,
     ) {
+        self.write_with_data(service, ctx, user, claims, outcome, None)
+            .await
+    }
+    pub(super) async fn write_with_data<T: serde::Serialize>(
+        self,
+        service: &AuthService,
+        ctx: &RequestContext,
+        user: &super::principal::Principal,
+        claims: super::tokens::VerifiedClaims,
+        outcome: &Result<T, ConnectError>,
+        data: Option<serde_json::Value>,
+    ) {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
             PrincipalKind::ServiceAccount => "serviceAccounts",
@@ -192,6 +204,9 @@ impl ProjectAudit {
             "severity":"INFO","request":self.request.to_string(),
             "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
             "requestMetadata":{"callerIp":caller_ip(ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
+        if let Some(data) = data {
+            payload["serviceData"] = data;
+        }
         if !self.resource.is_empty() {
             payload["resource"] = json!(self.resource);
         }

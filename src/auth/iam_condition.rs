@@ -18,6 +18,15 @@ static ENV: LazyLock<Env> = LazyLock::new(|| {
     env.with_variable("request.time", CelType::Timestamp)
 });
 
+pub(super) fn validate(expression: &str) -> Result<(), String> {
+    if expression.chars().take(1_048_577).count() > 1_048_576 {
+        return Err("expression exceeds source code point limit".into());
+    }
+    let ast = ENV.compile(expression).map_err(|e| e.to_string())?;
+    ENV.program(&ast).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 pub fn evaluate_at(expression: &str, seconds: i64, nanos: i32) -> Result<bool, String> {
     if expression.is_empty() {
         return Ok(true);

@@ -1,0 +1,1540 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 27,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "replies": [
+        {
+          "status": 401,
+          "body": {
+            "code": "unauthenticated",
+            "message": "access token not found"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "name": "denied",
+      "replies": [
+        {
+          "status": 403,
+          "body": {
+            "code": "permission_denied",
+            "message": "permission denied for method \"/bytebase.v1.ProjectService/SetIamPolicy\", user does not have permission \"bb.projects.setIamPolicy\", extra [projects/alpha]",
+            "details": [
+              {
+                "type": "bytebase.v1.PermissionDeniedDetail",
+                "value": "CigvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvU2V0SWFtUG9saWN5EhhiYi5wcm9qZWN0cy5zZXRJYW1Qb2xpY3kaDnByb2plY3RzL2FscGhh",
+                "debug": {
+                  "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+                  "requiredPermissions": [
+                    "bb.projects.setIamPolicy"
+                  ],
+                  "resources": [
+                    "projects/alpha"
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "name": "outside",
+      "replies": [
+        {
+          "status": 404,
+          "body": {
+            "code": "not_found",
+            "message": "project \"outside\" not found"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "replies": [
+        {
+          "status": 404,
+          "body": {
+            "code": "not_found",
+            "message": "project \"missing\" not found"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": null
+    },
+    {
+      "name": "archived",
+      "replies": [
+        {
+          "status": 404,
+          "body": {
+            "code": "not_found",
+            "message": "project \"projects/archive\" has been deleted"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/archive",
+          "status": {
+            "code": 5,
+            "message": "project \"projects/archive\" has been deleted"
+          },
+          "request": {
+            "resource": "projects/archive",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/archive",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "policy absent",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Policy is required"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "IAM Policy is required"
+          },
+          "request": {
+            "resource": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding is empty"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding is empty"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {}
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "etag conflict",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "request etag \"two\" and policy etag \"one\" disagree"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "request etag \"two\" and policy etag \"one\" disagree"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ],
+              "etag": "one"
+            },
+            "etag": "two"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing etag",
+      "replies": [
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "stale"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unsupported principal",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member unknown"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to convert iam member with error: invalid_argument: unsupported member unknown"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "unknown"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no role",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding role is required"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding role is required"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unknown role",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "IAM Binding role roles/bad does not exist"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "IAM Binding role roles/bad does not exist"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/bad",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollback",
+      "replies": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/failure",
+          "status": {
+            "code": 13,
+            "message": "ERROR: fixture failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "resource": "projects/failure",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/failure",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "initial",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com",
+                  "allUsers",
+                  "group:team@example.com",
+                  "workloadIdentity:w@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com",
+                    "user:a@example.com",
+                    "allUsers",
+                    "group:team@example.com",
+                    "workloadIdentity:w@example.com",
+                    "serviceAccount:robot@service.bytebase.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com",
+                  "allUsers",
+                  "group:team@example.com",
+                  "workloadIdentity:w@example.com",
+                  "serviceAccount:robot@service.bytebase.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "allUsers",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "workloadIdentities/w@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "stale",
+      "replies": [
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "123"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "replace",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "allUsers",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "serviceAccounts/robot@service.bytebase.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "workloadIdentities/w@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unchanged",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "custom role",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/local",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/local",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "retain after tightening",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/local",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {}
+          }
+        }
+      ]
+    },
+    {
+      "name": "new grant needs expiration",
+      "replies": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "failed to validate expiration for binding roles/local: request.time is required"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to validate expiration for binding roles/local: request.time is required"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/local",
+                  "members": [
+                    "user:a@example.com",
+                    "group:team@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "owner exempt",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/local",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "expiration accepted",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {
+                  "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+                },
+                "parsedExpr": {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_<_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "1",
+                            "identExpr": {
+                              "name": "request"
+                            }
+                          },
+                          "field": "time"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "callExpr": {
+                          "function": "timestamp",
+                          "args": [
+                            {
+                              "id": "5",
+                              "constExpr": {
+                                "stringValue": "2020-01-01T00:00:00Z"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/local",
+                  "members": [
+                    "user:a@example.com"
+                  ],
+                  "condition": {
+                    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/local",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {
+                  "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+                },
+                "parsedExpr": {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_<_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "1",
+                            "identExpr": {
+                              "name": "request"
+                            }
+                          },
+                          "field": "time"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "callExpr": {
+                          "function": "timestamp",
+                          "args": [
+                            {
+                              "id": "5",
+                              "constExpr": {
+                                "stringValue": "2020-01-01T00:00:00Z"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/local",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {
+                    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+                  }
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "stale before role validation",
+      "replies": [
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/missing",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            },
+            "etag": "stale"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "condition",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {
+                  "expression": "resource.database == \"instances/test/databases/one\""
+                },
+                "parsedExpr": {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_==_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "1",
+                            "identExpr": {
+                              "name": "resource"
+                            }
+                          },
+                          "field": "database"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "constExpr": {
+                          "stringValue": "instances/test/databases/one"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ],
+                  "condition": {
+                    "expression": "resource.database == \"instances/test/databases/one\""
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {
+                  "expression": "resource.database == \"instances/test/databases/one\""
+                },
+                "parsedExpr": {
+                  "id": "3",
+                  "callExpr": {
+                    "function": "_==_",
+                    "args": [
+                      {
+                        "id": "2",
+                        "selectExpr": {
+                          "operand": {
+                            "id": "1",
+                            "identExpr": {
+                              "name": "resource"
+                            }
+                          },
+                          "field": "database"
+                        }
+                      },
+                      {
+                        "id": "4",
+                        "constExpr": {
+                          "stringValue": "instances/test/databases/one"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {
+                    "expression": "resource.database == \"instances/test/databases/one\""
+                  }
+                },
+                {
+                  "role": "roles/local",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {
+                    "expression": "request.time < timestamp(\"2020-01-01T00:00:00Z\")"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "clear",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/alpha",
+          "request": {
+            "resource": "projects/alpha",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner"
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {
+                    "expression": "resource.database == \"instances/test/databases/one\""
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "prepare race",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/race",
+          "request": {
+            "resource": "projects/race",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "user:a@example.com"
+                  ]
+                }
+              ]
+            }
+          },
+          "resource": "projects/race",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "user:a@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "concurrent conditional",
+      "replies": [
+        {
+          "status": 200,
+          "body": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "cookies": []
+        },
+        {
+          "status": 409,
+          "body": {
+            "code": "aborted",
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "cookies": []
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/race",
+          "request": {
+            "resource": "projects/race",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ],
+              "etag": "1700000000123"
+            }
+          },
+          "resource": "projects/race",
+          "response": {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "group:team@example.com"
+                ],
+                "condition": {}
+              }
+            ],
+            "etag": "<committed-ms>"
+          },
+          "severity": "INFO",
+          "serviceData": {
+            "@type": "type.googleapis.com/bytebase.v1.AuditData",
+            "policyDelta": {
+              "bindingDeltas": [
+                {
+                  "role": "roles/projectOwner",
+                  "action": "ADD",
+                  "member": "groups/team@example.com",
+                  "condition": {}
+                },
+                {
+                  "role": "roles/projectOwner",
+                  "action": "REMOVE",
+                  "member": "users/a@example.com",
+                  "condition": {}
+                }
+              ]
+            }
+          }
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.ProjectService/SetIamPolicy",
+          "parent": "projects/race",
+          "status": {
+            "code": 10,
+            "message": "there is concurrent update to the project iam policy, please refresh and try again"
+          },
+          "request": {
+            "resource": "projects/race",
+            "policy": {
+              "bindings": [
+                {
+                  "role": "roles/projectOwner",
+                  "members": [
+                    "group:team@example.com"
+                  ]
+                }
+              ],
+              "etag": "1700000000123"
+            }
+          },
+          "resource": "projects/race",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "methods": [
+        "setIamPolicy",
+        "getIamPolicy"
+      ]
+    }
+  ]
+}

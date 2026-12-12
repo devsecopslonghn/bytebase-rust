@@ -1,0 +1,92 @@
+//! Serialize IAM replacements using the same transaction key as Go's
+//! AcquireAdvisoryXactLockWithStringKey, including when no row exists.
+use super::{
+    metadata_json,
+    request::{Error, RequestDb},
+};
+use serde_json::Value;
+
+pub(crate) enum Replacement<T, E> {
+    Stale,
+    Invalid(E),
+    Committed {
+        previous: Value,
+        etag: String,
+        prepared: T,
+    },
+}
+
+pub(crate) async fn replace<T, E, F, Fut>(
+    db: &RequestDb,
+    workspace: String,
+    resource: String,
+    expected: String,
+    payload: Value,
+    validate: F,
+) -> Result<Replacement<T, E>, Error>
+where
+    E: Send + 'static,
+    T: Send + 'static,
+    F: FnOnce(Value) -> Fut + Send + 'static,
+    Fut: std::future::Future<Output = Result<T, E>> + Send + 'static,
+{
+    db.run(move |client| {
+        Box::pin(replace_on(
+            client, workspace, resource, expected, payload, validate,
+        ))
+    })
+    .await
+}
+
+async fn replace_on<T, E, F, Fut>(
+    client: &mut deadpool_postgres::Object,
+    workspace: String,
+    resource: String,
+    expected: String,
+    payload: Value,
+    validate: F,
+) -> Result<Replacement<T, E>, Error>
+where
+    F: FnOnce(Value) -> Fut,
+    Fut: std::future::Future<Output = Result<T, E>>,
+{
+    let tx = client.transaction().await?;
+    let key = format!("{workspace}/PROJECT/{resource}");
+    tx.query_one("SELECT pg_advisory_xact_lock(1008, hashtext($1))", &[&key])
+        .await?;
+    let row = tx.query_opt("SELECT payload::text, floor(extract(epoch FROM updated_at)*1000)::bigint
+            FROM policy WHERE workspace=$1 AND resource_type='PROJECT' AND resource=$2 AND type='IAM' FOR UPDATE",
+            &[&workspace,&resource]).await?;
+    let (previous, etag) = match row {
+        Some(row) => {
+            let previous = metadata_json::decode("bytebase.store.IamPolicy", row.get(0))
+                .and_then(serde_json::to_value)
+                .map_err(|e| {
+                    Error::Other(format!(
+                        "failed to unmarshal iam policy for {resource}: {e}"
+                    ))
+                })?;
+            (previous, row.get::<_, i64>(1).to_string())
+        }
+        None => (serde_json::json!({}), String::new()),
+    };
+    if !expected.is_empty() && expected != etag {
+        return Ok(Replacement::Stale);
+    }
+    let prepared = match validate(previous.clone()).await {
+        Ok(response) => response,
+        Err(error) => return Ok(Replacement::Invalid(error)),
+    };
+    let saved=tx.query_one("INSERT INTO policy(workspace,resource_type,resource,type,payload,enforce,inherit_from_parent,updated_at)
+            VALUES ($1,'PROJECT',$2,'IAM',$3::text::jsonb,true,false,clock_timestamp())
+            ON CONFLICT(workspace,resource_type,resource,type) DO UPDATE SET payload=excluded.payload,
+            enforce=true,inherit_from_parent=false,updated_at=excluded.updated_at
+            RETURNING floor(extract(epoch FROM updated_at)*1000)::bigint",
+            &[&workspace,&resource,&payload.to_string()]).await?;
+    tx.commit().await?;
+    Ok(Replacement::Committed {
+        previous,
+        prepared,
+        etag: saved.get::<_, i64>(0).to_string(),
+    })
+}

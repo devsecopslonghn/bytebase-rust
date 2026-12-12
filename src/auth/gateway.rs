@@ -389,6 +389,29 @@ async fn get_project(
     let method = parts.method;
     let uri = parts.uri;
     let headers = parts.headers;
+    if method == Method::POST
+        && let Some(id) = id.strip_suffix(":setIamPolicy")
+    {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req = match gateway_json::decode::<super::wire::bytebase::v1::SetIamPolicyRequest>(
+            "bytebase.v1.SetIamPolicyRequest",
+            &bytes,
+        ) {
+            Ok(req) => req,
+            Err(e) => return gateway_error(e),
+        };
+        req.resource = format!("projects/{id}");
+        return gateway_response(
+            service
+                .set_project_iam(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
     if method == Method::DELETE {
         let query = uri.query().unwrap_or_default();
         if let Err(error) = validate_query(query) {

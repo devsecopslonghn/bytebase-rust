@@ -138,6 +138,13 @@ fn object(
             )
         };
         let parsed = match field.kind() {
+            Kind::Message(_) if field.is_list() => {
+                let obj = format!("{{{key:?}:{value}}}");
+                let mut data = serde_json::Deserializer::from_str(&obj);
+                let tmp = DynamicMessage::deserialize(desc.clone(), &mut data)
+                    .map_err(|_| invalid("message"))?;
+                tmp.get_field(&field).into_owned()
+            }
             Kind::Message(child) => Value::Message(object(source, raw, root, child)?),
             Kind::String if field.is_list() => Value::List(
                 serde_json::from_str::<Vec<String>>(value)

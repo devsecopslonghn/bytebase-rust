@@ -7,6 +7,7 @@ use crate::store::metadata_json;
 use serde_json::{Value, json};
 
 mod expression;
+mod write;
 
 impl AuthService {
     pub(in crate::auth) async fn get_project_iam(
@@ -40,20 +41,27 @@ impl AuthService {
                 ))
             })?;
         let etag = row.get::<_, i64>(1).to_string();
-        // Use the IAM evaluator's stack size for recursive CEL parsing.
-        tokio::task::spawn_blocking(move || {
-            std::thread::Builder::new()
-                .name("project-iam-cel".into())
-                .stack_size(16 * 1024 * 1024)
-                .spawn(move || convert(raw, etag))
-                .map_err(|e| ConnectError::internal(e.to_string()))?
-                .join()
-                .map_err(|_| ConnectError::internal("IAM conversion failed"))?
-        })
-        .await
-        .map_err(|_| ConnectError::internal("IAM conversion cancelled"))?
-        .map(Response::new)
+        on_cel_stack(move || convert(raw, etag))
+            .await
+            .map(Response::new)
     }
+}
+
+async fn on_cel_stack<T: Send + 'static>(
+    f: impl FnOnce() -> Result<T, ConnectError> + Send + 'static,
+) -> Result<T, ConnectError> {
+    // Use the IAM evaluator's stack size for recursive CEL parsing.
+    tokio::task::spawn_blocking(move || {
+        std::thread::Builder::new()
+            .name("project-iam-cel".into())
+            .stack_size(16 * 1024 * 1024)
+            .spawn(f)
+            .map_err(|e| ConnectError::internal(e.to_string()))?
+            .join()
+            .map_err(|_| ConnectError::internal("IAM conversion failed"))?
+    })
+    .await
+    .map_err(|_| ConnectError::internal("IAM conversion cancelled"))?
 }
 
 fn member(name: &str) -> String {

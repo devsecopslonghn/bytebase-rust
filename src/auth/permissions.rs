@@ -15,7 +15,7 @@ use std::{
     time::SystemTime,
 };
 
-static ROLES: LazyLock<HashMap<String, HashSet<String>>> = LazyLock::new(|| {
+pub(super) static ROLES: LazyLock<HashMap<String, HashSet<String>>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../resources/roles.json"))
         .expect("pinned role permissions")
 });

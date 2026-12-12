@@ -572,3 +572,13 @@ General CEL constructs including comprehensions, map literals, optional
 selection, indexing and ternaries remain incomplete. Unsupported trees
 return an error. Invalid expression diagnostics and deep trees still need
 differential checks. This conversion does not grant permissions.
+
+### Policy write compatibility
+
+A missing etag permits replacement. A mismatched etag aborts the write.
+As in Go, two writes in one millisecond can share a version. The contention
+fixture sets an older version before racing two clients. A role or expiry
+rule introduced after a grant does not prevent preserving that grant.
+Rust rejects conditions it cannot render before commit to avoid storing
+an unreadable policy. Go converts the response after commit. Full CEL
+syntax, parse diagnostics and SaaS-specific writes remain open.

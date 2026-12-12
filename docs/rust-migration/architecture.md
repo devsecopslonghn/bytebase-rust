@@ -194,3 +194,14 @@ members and preserves condition metadata. The CEL parser produces the
 expression tree for the response independently of permission evaluation.
 The encoder assigns comparison IDs before the right operand and logical
 operator IDs after both operands to match the Go parser.
+
+### Project IAM replacements
+
+SetIamPolicy acquires PostgreSQL advisory transaction lock 1008 with
+hashtext of the workspace, PROJECT and resource joined by slashes. This
+serializes writes even before a policy row exists. Under SELECT FOR UPDATE
+it checks the expected etag and validates bindings gaining members against
+the policy being replaced. Rust prepares the response before the upsert.
+The audit log carries a v1.AuditData value with added and removed members
+and conditions. The metadata descriptor set includes that type for Any
+decoding.

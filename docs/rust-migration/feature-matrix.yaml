@@ -607,6 +607,7 @@
         "CreateProject checks bb.projects.create, applies classification defaults, writes project and owner atomically, and suppresses webhook URLs in audit records.",
         "UndeleteProject checks bb.projects.undelete, restores archived rows, leaves active projects unchanged and audits successful handler admission.",
         "DeleteProject and BatchDeleteProjects require bb.projects.delete on all targets. Archive idempotently, protect defaults and roll back the entire purge unless every target is archived in the caller workspace. Managed sample cleanup remains open.",
+        "SetIamPolicy requires bb.projects.setIamPolicy. Serialize replacements with the shared advisory key and check etags against the locked row. Validate newly granted members and audit the committed binding delta.",
         "GetIamPolicy requires bb.projects.getIamPolicy. Return the stored timestamp in milliseconds as etag, member prefixes and parsed CEL conditions, including on archived projects.",
         "UpdateProject requires bb.projects.update and, for allow_missing, bb.projects.create. Preserve field masks, workspace classification, export licensing, audit and reload semantics."
       ],
@@ -626,6 +627,8 @@
         "src/auth/validation.rs",
         "src/auth/projects/update.rs",
         "src/auth/projects/iam.rs",
+        "src/auth/projects/iam/write.rs",
+        "src/store/project_policy.rs",
         "src/auth/projects/iam/expression.rs",
         "src/auth/projects/delete.rs",
         "src/store/project_delete.rs",
@@ -645,7 +648,9 @@
         "benchmarks/verify_project_delete.py",
         "benchmarks/results/project-delete-cases.json",
         "benchmarks/verify_project_iam.py",
-        "benchmarks/results/project-iam-cases.json"
+        "benchmarks/results/project-iam-cases.json",
+        "benchmarks/verify_project_policy.py",
+        "benchmarks/results/project-policy-cases.json"
       ],
       "status": "implementing"
     },
