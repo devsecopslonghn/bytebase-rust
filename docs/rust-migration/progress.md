@@ -936,3 +936,10 @@ SharePoint resolution, archive and purge, IAM policy reads and writes,
 and four webhook operations. The remaining service, engine, job, full
 frontend and performance gates are still open. See results.md for the
 most recent full CI pass and local evidence.
+
+UndeleteProject pushed at dc2e1d6. The SharePoint URL normalization dependency
+for UpdateProject matched 60 offline cases. Next compare the Graph folder
+lookup against a local synthetic transport, including missing drive IDs,
+non-folder results, credential errors and retries. Verify allow_missing
+requires both create and update permissions before enabling updates. No
+live tenant access is needed for the differential fixtures.

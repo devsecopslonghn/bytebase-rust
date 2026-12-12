@@ -1059,3 +1059,13 @@ The release build and rerun of both project suites passed, including
 16 Connect-Web read calls and eight creation and restoration calls across
 Go and Rust. The previously documented role and token differences remain.
 See benchmarks/results/m2-project-restore-*.log and project-create-summary.json.
+
+### SharePoint URL normalization
+
+Ran python3 benchmarks/verify_sharepoint_url.py --source ../bytebase-source
+against the pinned Go sharepoint.NormalizeURL package. All 60 results matched
+including 27 source test inputs. All 29 accepted URLs remained unchanged on
+a second Rust pass. No tenant access, Graph authorization or uploads were
+attempted. Raw output is in benchmarks/results/sharepoint-url.json.
+The four Cargo gates passed, including 387 tests with three ignored and
+the release build of all binaries and examples. See m2-sharepoint-url-*.log.

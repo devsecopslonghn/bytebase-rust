@@ -523,3 +523,12 @@ For restoration, mirror the separate update and reload in the Go service.
 A read failure after a successful write can still fail the RPC. No claim is
 made about concurrent archive or purge operations racing with restoration.
 Keep failed permission checks outside stored handler audits.
+
+### SharePoint URL handling
+
+Check the explicit port and decoded dot segments before any browser-style
+normalization. A conventional URL parser may drop a default port or collapse
+the path first. Preserve the distinction between literal path plus signs and
+form-encoded query spaces. Invalid UTF-8 octets, scoped IPv6 and unusual
+authority forms remain outside measured coverage. A normalized URL must
+still be resolved through the workspace Graph client before persistence.

@@ -145,3 +145,11 @@ projects update only the deleted flag and then reload settings and webhooks.
 The REST path takes precedence over the body's project name. Project audit
 entries use the resolved project as parent for restoration, while creation
 uses the workspace.
+
+### SharePoint destination inputs
+
+The Rust normalizer processes a pasted library, browser view or copied
+folder path offline. It inspects the original authority and decoded segments
+before constructing the canonical URL. It neither connects to the supplied
+host nor establishes that a folder is readable. The Graph resolver and
+export client remain separate work.

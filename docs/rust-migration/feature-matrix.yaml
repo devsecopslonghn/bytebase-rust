@@ -2106,18 +2106,28 @@
       "source_paths": [
         "backend/plugin/sharepoint"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "NormalizeURL",
+        "Resolve",
+        "ResolveRecent",
+        "Upload"
+      ],
       "contracts": [
+        "Normalize pasted library paths and browser views, reject token shares and page links, and preserve canonical escapes.",
         "Configuration, authentication, failure and side effects need independent coverage"
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/sharepoint.rs",
+        "examples/sharepoint_url_probe.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_sharepoint_url.py",
+        "benchmarks/results/sharepoint-url.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "integration-stripe",

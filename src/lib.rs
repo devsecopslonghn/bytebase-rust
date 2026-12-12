@@ -1,4 +1,5 @@
 mod actuator;
+pub mod sharepoint;
 pub mod store;
 
 pub mod auth;
