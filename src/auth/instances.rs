@@ -1,3 +1,7 @@
+mod data_source;
+pub(super) const ADD_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/AddDataSource";
+pub(super) const REMOVE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/RemoveDataSource";
+pub(super) const UPDATE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/UpdateDataSource";
 mod create;
 pub(super) const CREATE: &str = "/bytebase.v1.InstanceService/CreateInstance";
 mod sources;

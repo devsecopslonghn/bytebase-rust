@@ -101,3 +101,7 @@ Instance writes add CreateInstanceRequest, UpdateInstanceRequest,
 BatchUpdateInstancesRequest and BatchUpdateInstancesResponse. The
 transport shares Instance and DataSource with reads. The descriptor
 hash is recorded in m2-instance-update-descriptors.log.
+
+AddDataSourceRequest, RemoveDataSourceRequest and UpdateDataSourceRequest
+reuse the existing Instance and DataSource transport definitions. The pinned
+descriptor hash is recorded in m2-instance-sources-descriptors.log.

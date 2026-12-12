@@ -380,19 +380,20 @@ impl AuthService {
             SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
         };
         use super::wire::bytebase::v1::{
-            BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
-            GetRevisionRequest, ListRevisionsRequest, ListRevisionsResponse, Revision,
-        };
-        use super::wire::bytebase::v1::{
-            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchUpdateDatabasesRequest,
-            BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
+            AddDataSourceRequest, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
+            BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
             BatchUpdateInstancesResponse, CreateInstanceRequest, Database, DatabaseCatalog,
             DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
             GetInstanceRequest, Instance, ListDatabasesRequest, ListDatabasesResponse,
-            ListInstancesRequest, ListInstancesResponse, SearchDatabasesRequest,
-            SearchDatabasesResponse, UndeleteInstanceRequest, UpdateDatabaseCatalogRequest,
-            UpdateDatabaseRequest, UpdateInstanceRequest,
+            ListInstancesRequest, ListInstancesResponse, RemoveDataSourceRequest,
+            SearchDatabasesRequest, SearchDatabasesResponse, UndeleteInstanceRequest,
+            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            UpdateInstanceRequest,
+        };
+        use super::wire::bytebase::v1::{
+            BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
+            GetRevisionRequest, ListRevisionsRequest, ListRevisionsResponse, Revision,
         };
         use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
@@ -434,6 +435,9 @@ impl AuthService {
         let update_instance = self.clone();
         let batch_update_instances = self.clone();
         let create_instance = self.clone();
+        let add_data_source = self.clone();
+        let remove_data_source = self.clone();
+        let update_data_source = self.clone();
         let get_instance = self.clone();
         let list_instances = self.clone();
         let get_database = self.clone();
@@ -1173,6 +1177,30 @@ impl AuthService {
                     async move { service.create_instance(ctx, req).await }
                 }),
             )
+            .route::<_, AddDataSourceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "AddDataSource",
+                handler_fn(move |ctx, req| {
+                    let service = add_data_source.clone();
+                    async move { service.add_data_source(ctx, req).await }
+                }),
+            )
+            .route::<_, RemoveDataSourceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "RemoveDataSource",
+                handler_fn(move |ctx, req| {
+                    let service = remove_data_source.clone();
+                    async move { service.remove_data_source(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateDataSourceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "UpdateDataSource",
+                handler_fn(move |ctx, req| {
+                    let service = update_data_source.clone();
+                    async move { service.update_data_source(ctx, req).await }
+                }),
+            )
             .route::<_, GetInstanceRequest, Instance>(
                 "bytebase.v1.InstanceService",
                 "GetInstance",
@@ -1885,6 +1913,9 @@ impl AuthService {
             .route_service(super::instances::UPDATE, service.clone())
             .route_service(super::instances::BATCH_UPDATE, service.clone())
             .route_service(super::instances::CREATE, service.clone())
+            .route_service(super::instances::ADD_DATA_SOURCE, service.clone())
+            .route_service(super::instances::REMOVE_DATA_SOURCE, service.clone())
+            .route_service(super::instances::UPDATE_DATA_SOURCE, service.clone())
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::database::GET, service.clone())

@@ -3817,6 +3817,75 @@ async fn instance_resource(
         let name = parent
             .map(|p| format!("{p}/instances/{id}"))
             .unwrap_or_else(|| format!("instances/{id}"));
+        if parts.method == Method::POST
+            && let Some(name) = name.strip_suffix(":addDataSource")
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::AddDataSourceRequest =
+                match gateway_json::typed_body("bytebase.v1.AddDataSourceRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = name.to_owned();
+            return gateway_response(service.add_data_source(ctx, req).await);
+        }
+        if parts.method == Method::POST
+            && let Some(name) = name.strip_suffix(":removeDataSource")
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::RemoveDataSourceRequest =
+                match gateway_json::typed_body("bytebase.v1.RemoveDataSourceRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = name.to_owned();
+            return gateway_response(service.remove_data_source(ctx, req).await);
+        }
+        if parts.method == Method::PATCH
+            && let Some(name) = name.strip_suffix(":updateDataSource")
+        {
+            use super::wire::bytebase::v1::{DataSource, UpdateDataSourceRequest};
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let source: DataSource =
+                match gateway_json::typed_body("bytebase.v1.DataSource", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            let query = parts.uri.query().unwrap_or_default();
+            let (allow_missing, paths) =
+                match patch_options("bytebase.v1.DataSource", query, &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            let mut validate_only = false;
+            for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+                if matches!(key.as_ref(), "validateOnly" | "validate_only") {
+                    validate_only = match parse_bool("validate_only", &value) {
+                        Ok(v) => v,
+                        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+                    };
+                }
+            }
+            let req = UpdateDataSourceRequest {
+                name: name.to_owned(),
+                data_source: source.into(),
+                update_mask: buffa_types::google::protobuf::FieldMask {
+                    paths,
+                    ..Default::default()
+                }
+                .into(),
+                allow_missing,
+                validate_only,
+                ..Default::default()
+            };
+            return gateway_response(service.update_data_source(ctx, req).await);
+        }
         if parts.method == Method::PATCH {
             let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
                 return StatusCode::PAYLOAD_TOO_LARGE.into_response();

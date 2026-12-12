@@ -624,7 +624,8 @@
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
         "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks.",
         "UpdateInstance and BatchUpdateInstances with masked metadata changes, basic password data sources, batch preflight, partial commits and audit redaction.",
-        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Live connection validation and background sync remain pending."
+        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Live connection validation and background sync remain pending.",
+        "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -643,7 +644,8 @@
         "src/auth/instances/update.rs",
         "src/auth/instances/sources.rs",
         "src/auth/project_create.rs",
-        "src/auth/instances/create.rs"
+        "src/auth/instances/create.rs",
+        "src/auth/instances/data_source.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_read.py",
@@ -657,7 +659,10 @@
         "benchmarks/results/instance-update-cases.json",
         "benchmarks/verify_instance_create.py",
         "benchmarks/connect-web-client/instance-create.mjs",
-        "benchmarks/results/instance-create-cases.json"
+        "benchmarks/results/instance-create-cases.json",
+        "benchmarks/verify_instance_sources.py",
+        "benchmarks/connect-web-client/instance-sources.mjs",
+        "benchmarks/results/instance-sources-cases.json"
       ],
       "status": "implementing"
     },

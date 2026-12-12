@@ -1953,3 +1953,20 @@ harness, with replies and audits in instance-{create,update}-cases.json.
 Lifecycle, instance reads, database writes, project creation and project
 restoration passed 161 regression cases and 32 web calls, including the
 two previously reviewed instance filter differences.
+
+### Instance data source methods
+
+Against Go 746a8d4, verify_instance_sources.py compared 50 paired cases
+and 12 Connect-Web calls. Free-plan checks used the release binaries.
+TEAM and ENTERPRISE used disposable public keys in a Go build overlay and
+the Rust loopback test server. Each paid suite covered inactive instances,
+edits, removal, re-addition, REST and allowMissing. The harness compared
+stored metadata and redacted audit payloads after each call and checked
+password clearing. See benchmarks/results/instance-sources-cases.json.
+The update, creation, lifecycle, read and database-write regressions
+passed 224 cases and 40 web calls, including the two reviewed instance
+filter differences. The release build used an isolated copy checked
+against the main checkout. A stale generated transport initially failed
+compilation. Regenerating from the current descriptor fixed the build.
+The m2-instance-sources logs cover descriptor reproduction, formatting,
+strict Clippy, 395 passing tests, five ignored tests and the release build.

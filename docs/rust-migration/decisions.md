@@ -1114,3 +1114,11 @@ Go treats the default project differently in two IAM paths. Direct
 CreateInstance resolves workspace permissions before rejecting a default
 project as an owner. BatchUpdateInstances resolves the named project
 before validating the collection. Preserve both error and audit outcomes.
+
+### Scoped data source patches
+
+A patch to a simple password connection preserves untouched metadata.
+Reject writes that would require keytab retention, external secret or
+other unsupported credential handling. Use disposable signing keys and
+the test server when exercising paid plans. No signing material is
+included in the recorded cases.

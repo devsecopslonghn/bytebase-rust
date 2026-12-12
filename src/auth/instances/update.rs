@@ -16,9 +16,9 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
 
-struct Target {
-    owner: Option<String>,
-    id: String,
+pub(super) struct Target {
+    pub(super) owner: Option<String>,
+    pub(super) id: String,
     deleted: bool,
 }
 const SCOPE: &str =
@@ -54,7 +54,7 @@ pub(super) fn vendor(data: &Value) -> Result<(), ConnectError> {
     Ok(())
 }
 impl Target {
-    async fn resolve(
+    pub(super) async fn resolve(
         db: &RequestDb,
         ws: &str,
         name: &str,
@@ -100,6 +100,54 @@ impl Target {
         }))
     }
 
+    // Always recheck the workspace and owner after waiting for concurrent writers.
+    pub(super) async fn lock(
+        &self,
+        tx: &tokio_postgres::Transaction<'_>,
+        ws: &str,
+    ) -> Result<Option<tokio_postgres::Row>, Error> {
+        tx.query_one("SELECT pg_advisory_xact_lock(1009,hashtext($1))", &[&ws])
+            .await?;
+        let sql = format!("{READ} {SCOPE} FOR NO KEY UPDATE OF i");
+        Ok(tx.query_opt(&sql, &[&ws, &self.id, &self.owner]).await?)
+    }
+
+    pub(super) fn check_live(
+        &self,
+        row: &tokio_postgres::Row,
+        name: &str,
+    ) -> Result<(), ConnectError> {
+        if row.get::<_, bool>(2) {
+            return Err(ConnectError::not_found(format!(
+                "instance {name:?} has been deleted"
+            )));
+        }
+        if let Some(p) = &self.owner
+            && row.get::<_, Option<bool>>(5) != Some(false)
+        {
+            return Err(ConnectError::not_found(format!("project {p:?} not found")));
+        }
+        Ok(())
+    }
+
+    pub(super) async fn persist(
+        &self,
+        tx: &tokio_postgres::Transaction<'_>,
+        ws: &str,
+        env: Option<&str>,
+        data: &Value,
+        plan: &Subscription,
+    ) -> Result<Result<Instance, ConnectError>, Error> {
+        let id = &self.id;
+        let sql = format!("{READ} {SCOPE}");
+        tx.execute(
+            "UPDATE instance SET metadata=$1::text::jsonb, environment=$2 WHERE workspace=$3 AND resource_id=$4",
+            &[&data.to_string(),&env,&ws,id],
+        ).await?;
+        let row = tx.query_one(&sql, &[&ws, id, &self.owner]).await?;
+        Ok(convert(&row, plan.unified_instances()))
+    }
+
     async fn write(
         &self,
         tx: &tokio_postgres::Transaction<'_>,
@@ -115,10 +163,7 @@ impl Target {
         };
         let name = &req.instance.name;
         let id = &self.id;
-        tx.query_one("SELECT pg_advisory_xact_lock(1009,hashtext($1))", &[&ws])
-            .await?;
-        let sql = format!("{READ} {SCOPE} FOR NO KEY UPDATE OF i");
-        let Some(row) = tx.query_opt(&sql, &[&ws, id, &self.owner]).await? else {
+        let Some(row) = self.lock(tx, ws).await? else {
             if req.allow_missing {
                 let create = super::create::Creation {
                     id,
@@ -132,17 +177,8 @@ impl Target {
                 "instance {name:?} not found"
             ))));
         };
-        if row.get::<_, bool>(2) {
-            return Ok(Err(ConnectError::not_found(format!(
-                "instance {name:?} has been deleted"
-            ))));
-        }
-        if let Some(p) = &self.owner
-            && row.get::<_, Option<bool>>(5) != Some(false)
-        {
-            return Ok(Err(ConnectError::not_found(format!(
-                "project {p:?} not found"
-            ))));
+        if let Err(e) = self.check_live(&row, name) {
+            return Ok(Err(e));
         }
         let mut env: Option<String> = row.get(3);
         let mut data: Value =
@@ -229,9 +265,7 @@ impl Target {
                 return Ok(Err(e));
             }
         }
-        tx.execute("UPDATE instance SET metadata=$1::text::jsonb, environment=$2 WHERE workspace=$3 AND resource_id=$4",&[&data.to_string(),&env,&ws,id]).await?;
-        let row = tx.query_one(&sql, &[&ws, id, &self.owner]).await?;
-        Ok(convert(&row, plan.unified_instances()))
+        self.persist(tx, ws, env.as_deref(), &data, plan).await
     }
 }
 

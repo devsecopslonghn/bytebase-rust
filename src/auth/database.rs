@@ -689,7 +689,50 @@ pub(in crate::auth) fn redact(mut request: serde_json::Value) -> serde_json::Val
             }
         }
     }
+    fn redact_source(source: &mut serde_json::Value) {
+        remove(
+            source,
+            "",
+            &[
+                "password",
+                "sslCa",
+                "sslCert",
+                "sslKey",
+                "sslCaPath",
+                "sslCertPath",
+                "sslKeyPath",
+                "sshPassword",
+                "sshPrivateKey",
+                "authenticationPrivateKey",
+                "authenticationPrivateKeyPassphrase",
+                "masterPassword",
+            ],
+        );
+        remove(
+            source,
+            "/externalSecret",
+            &["token", "vaultSslCa", "vaultSslCert", "vaultSslKey"],
+        );
+        remove(source, "/externalSecret/appRole", &["roleId", "secretId"]);
+        remove(source, "/azureCredential", &["clientSecret"]);
+        remove(
+            source,
+            "/awsCredential",
+            &[
+                "accessKeyId",
+                "secretAccessKey",
+                "sessionToken",
+                "roleArn",
+                "externalId",
+            ],
+        );
+        remove(source, "/gcpCredential", &["content"]);
+        remove(source, "/saslConfig/krbConfig", &["keytab"]);
+    }
     fn single(request: &mut serde_json::Value) {
+        if let Some(source) = request.get_mut("dataSource") {
+            redact_source(source)
+        }
         let path = if request.get("instance").is_some() {
             "/instance/dataSources"
         } else {
@@ -697,44 +740,7 @@ pub(in crate::auth) fn redact(mut request: serde_json::Value) -> serde_json::Val
         };
         if let Some(sources) = request.pointer_mut(path).and_then(|v| v.as_array_mut()) {
             for source in sources {
-                remove(
-                    source,
-                    "",
-                    &[
-                        "password",
-                        "sslCa",
-                        "sslCert",
-                        "sslKey",
-                        "sslCaPath",
-                        "sslCertPath",
-                        "sslKeyPath",
-                        "sshPassword",
-                        "sshPrivateKey",
-                        "authenticationPrivateKey",
-                        "authenticationPrivateKeyPassphrase",
-                        "masterPassword",
-                    ],
-                );
-                remove(
-                    source,
-                    "/externalSecret",
-                    &["token", "vaultSslCa", "vaultSslCert", "vaultSslKey"],
-                );
-                remove(source, "/externalSecret/appRole", &["roleId", "secretId"]);
-                remove(source, "/azureCredential", &["clientSecret"]);
-                remove(
-                    source,
-                    "/awsCredential",
-                    &[
-                        "accessKeyId",
-                        "secretAccessKey",
-                        "sessionToken",
-                        "roleArn",
-                        "externalId",
-                    ],
-                );
-                remove(source, "/gcpCredential", &["content"]);
-                remove(source, "/saslConfig/krbConfig", &["keytab"]);
+                redact_source(source);
             }
         }
     }

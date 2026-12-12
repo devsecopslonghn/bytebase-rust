@@ -6,10 +6,60 @@ use std::collections::HashSet;
 // Convert only supported password-based configurations. Never copy the
 // entire transport message into metadata, even for unused credential fields.
 pub(super) fn convert(sources: &[Value], secret: &str) -> Result<Value, ConnectError> {
+    validate(sources)?;
+    sources
+        .iter()
+        .map(|s| store_source(s, secret))
+        .collect::<Result<Vec<_>, _>>()
+        .map(Value::Array)
+}
+
+pub(super) fn store_source(source: &Value, secret: &str) -> Result<Value, ConnectError> {
+    let mut stored = json!({"authenticationType":"PASSWORD"});
+    let fields = source
+        .as_object()
+        .ok_or_else(|| ConnectError::invalid_argument("invalid data source"))?;
+    for (key, value) in fields {
+        match key.as_str() {
+            "id"
+            | "type"
+            | "username"
+            | "host"
+            | "port"
+            | "database"
+            | "useSsl"
+            | "verifyTlsCertificate" => stored[key] = value.clone(),
+            "authenticationType" if value == "PASSWORD" => {}
+            "password" => {
+                let password = value.as_str().unwrap_or_default();
+                if !password.is_empty() {
+                    if secret.is_empty() {
+                        return Err(ConnectError::internal("server auth secret is missing"));
+                    }
+                    // Bytebase store/credential.go compatibility. This is reversible obfuscation.
+                    let bytes: Vec<u8> = password
+                        .bytes()
+                        .zip(secret.bytes().cycle())
+                        .map(|(b, k)| b ^ k)
+                        .collect();
+                    stored["obfuscatedPassword"] = json!(STANDARD.encode(bytes));
+                }
+            }
+            _ => {
+                return Err(ConnectError::unimplemented(
+                    "unsupported data source configuration",
+                ));
+            }
+        }
+    }
+    Ok(stored)
+}
+
+pub(super) fn validate(sources: &[Value]) -> Result<(), ConnectError> {
     let mut ids = HashSet::new();
     let mut admins = 0;
     let mut readers = 0;
-    let mut result = Vec::new();
+
     for source in sources {
         match source["type"].as_str() {
             Some("ADMIN") => admins += 1,
@@ -33,44 +83,6 @@ pub(super) fn convert(sources: &[Value], secret: &str) -> Result<Value, ConnectE
                 "duplicate data source ID {id}"
             )));
         }
-        let mut stored = json!({"authenticationType":"PASSWORD"});
-        let fields = source
-            .as_object()
-            .ok_or_else(|| ConnectError::invalid_argument("invalid data source"))?;
-        for (key, value) in fields {
-            match key.as_str() {
-                "id"
-                | "type"
-                | "username"
-                | "host"
-                | "port"
-                | "database"
-                | "useSsl"
-                | "verifyTlsCertificate" => stored[key] = value.clone(),
-                "authenticationType" if value == "PASSWORD" => {}
-                "password" => {
-                    let password = value.as_str().unwrap_or_default();
-                    if !password.is_empty() {
-                        if secret.is_empty() {
-                            return Err(ConnectError::internal("server auth secret is missing"));
-                        }
-                        // Bytebase store/credential.go compatibility. This is reversible obfuscation.
-                        let bytes: Vec<u8> = password
-                            .bytes()
-                            .zip(secret.bytes().cycle())
-                            .map(|(b, k)| b ^ k)
-                            .collect();
-                        stored["obfuscatedPassword"] = json!(STANDARD.encode(bytes));
-                    }
-                }
-                _ => {
-                    return Err(ConnectError::unimplemented(
-                        "unsupported data source configuration",
-                    ));
-                }
-            }
-        }
-        result.push(stored);
     }
     if admins != 1 {
         return Err(ConnectError::invalid_argument(
@@ -82,5 +94,5 @@ pub(super) fn convert(sources: &[Value], secret: &str) -> Result<Value, ConnectE
             "require at most one read-only data source",
         ));
     }
-    Ok(Value::Array(result))
+    Ok(())
 }

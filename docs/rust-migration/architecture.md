@@ -734,3 +734,13 @@ stores the Go-compatible obfuscated password and omits credentials from
 responses and audit records. Stored password obfuscation is reversible.
 Connection validation, background sync, external secret providers,
 inline TLS materials, SSH and IAM configurations are still pending.
+
+### Data source changes
+
+The instance and data source write paths share a row lock, owner and
+deletion checks, metadata update and public response conversion. A mask
+updates only selected fields. The password is obfuscated when supplied
+and cleared on an explicit empty update. A direct data source request
+passes through the same audit redactor as a nested batch request.
+Read-only additions and edits check the plan and effective activation.
+Removing a read-only source remains possible on the Free plan.

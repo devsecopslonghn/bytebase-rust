@@ -1421,3 +1421,10 @@ for default projects, basic PostgreSQL and MySQL password sources, rollback,
 partial batches and quota races. CI cancelled 49022160810 after the
 lifecycle push. Run 49022786978 was still running for 3a4996e. Next
 complete the data source API checks and PostgreSQL preview fixtures.
+
+### Instance data sources
+
+AddDataSource, RemoveDataSource and UpdateDataSource passed 50 cases
+and 12 web calls. Run 49022786978 was cancelled after f4bd8bb and
+49024840403 reached revision verification. Next record PostgreSQL
+preview and validateOnly checks, then verified TLS.
