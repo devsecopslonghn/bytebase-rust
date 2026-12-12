@@ -18,7 +18,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - WorkloadIdentityService CreateWorkloadIdentity, GetWorkloadIdentity, ListWorkloadIdentities, UpdateWorkloadIdentity, DeleteWorkloadIdentity and UndeleteWorkloadIdentity.
 - AuditLogService SearchAuditLogs and ExportAuditLogs (CSV, JSON and XLSX).
 - QueryHistoryService GetQueryHistory, SearchQueryHistories and ListQueryHistories.
-- SavedQueryService GetSavedQuery, GetSavedQueryPolicy and UpdateSavedQueryStar.
+- SavedQueryService GetSavedQuery, GetSavedQueryPolicy, SetSavedQueryPolicy and UpdateSavedQueryStar.
 - SheetService CreateSheet, BatchCreateSheets and GetSheet.
 - ProjectService ListProjects, SearchProjects, GetProject, BatchGetProjects,
   CreateProject, UpdateProject, DeleteProject, BatchDeleteProjects,

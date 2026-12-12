@@ -14,6 +14,8 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use tokio_postgres::Row;
 
+mod set_policy;
+pub(super) const SET: &str = "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy";
 pub(super) const GET: &str = "/bytebase.v1.SavedQueryService/GetSavedQuery";
 pub(super) const POLICY: &str = "/bytebase.v1.SavedQueryService/GetSavedQueryPolicy";
 pub(super) const STAR: &str = "/bytebase.v1.SavedQueryService/UpdateSavedQueryStar";
@@ -147,37 +149,10 @@ impl AuthService {
     ) -> Result<(Stored, String), ConnectError> {
         let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
         let (user, claims) = self.authenticate_access(&token).await?;
-        let [project, id] = resource_ids(name, ["projects", "savedQueries"])?;
-        let ws = claims.workspace_id;
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-        if project != "-"
-            && db
-                .query(
-                    "SELECT 1 FROM project WHERE workspace=$1 AND resource_id=$2".into(),
-                    vec![Box::new(ws.clone()), Box::new(project.to_owned())],
-                )
-                .await
-                .map_err(internal)?
-                .is_empty()
-        {
-            return Err(ConnectError::not_found(format!(
-                "project {project:?} not found"
-            )));
-        }
-        let rows = db
-            .query(
-                format!("{FIELDS} AND q.project=$4 AND q.resource_id=$5"),
-                vec![
-                    Box::new(ws.clone()),
-                    Box::new(user.email.clone()),
-                    Box::new(method == GET),
-                    Box::new(project.to_owned()),
-                    Box::new(id.to_owned()),
-                ],
-            )
-            .await
-            .map_err(internal)?;
-        let stored = decode(rows.first().ok_or_else(missing)?)?;
+        let ws = claims.workspace_id;
+        let [project, id] = resolve(&db, &ws, name).await?;
+        let stored = load(&db, &ws, &user.email, project, id, method == GET).await?;
         let permission = if method == POLICY {
             "bb.savedQueries.getIamPolicy"
         } else {
@@ -236,4 +211,53 @@ impl AuthService {
         row.query.starred = req.starred;
         Ok(Response::new(row.query))
     }
+}
+
+async fn resolve<'a>(
+    db: &RequestDb,
+    ws: &str,
+    name: &'a str,
+) -> Result<[&'a str; 2], ConnectError> {
+    let [project, id] = resource_ids(name, ["projects", "savedQueries"])?;
+
+    if project != "-"
+        && db
+            .query(
+                "SELECT 1 FROM project WHERE workspace=$1 AND resource_id=$2".into(),
+                vec![Box::new(ws.to_owned()), Box::new(project.to_owned())],
+            )
+            .await
+            .map_err(internal)?
+            .is_empty()
+    {
+        return Err(ConnectError::not_found(format!(
+            "project {project:?} not found"
+        )));
+    }
+
+    Ok([project, id])
+}
+async fn load(
+    db: &RequestDb,
+    ws: &str,
+    email: &str,
+    project: &str,
+    id: &str,
+    full: bool,
+) -> Result<Stored, ConnectError> {
+    let rows = db
+        .query(
+            format!("{FIELDS} AND q.project=$4 AND q.resource_id=$5"),
+            vec![
+                Box::new(ws.to_owned()),
+                Box::new(email.to_owned()),
+                Box::new(full),
+                Box::new(project.to_owned()),
+                Box::new(id.to_owned()),
+            ],
+        )
+        .await
+        .map_err(internal)?;
+    let stored = decode(rows.first().ok_or_else(missing)?)?;
+    Ok(stored)
 }

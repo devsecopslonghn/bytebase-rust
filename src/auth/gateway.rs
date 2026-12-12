@@ -2096,6 +2096,22 @@ async fn saved_query(
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let name = |id: &str| format!("projects/{project}/savedQueries/{id}");
+    use super::wire::bytebase::v1::SetSavedQueryPolicyRequest;
+    if let Some(id) = key.strip_suffix(":setPolicy") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: SetSavedQueryPolicyRequest =
+            match gateway_json::typed_body("bytebase.v1.SetSavedQueryPolicyRequest", &bytes) {
+                Ok(r) => r,
+                Err(e) => return gateway_error(e),
+            };
+        req.resource = name(id);
+        return gateway_response(service.set_saved_policy(ctx, req).await);
+    }
     if let Some(id) = key.strip_suffix(":updateStar") {
         if parts.method != Method::POST {
             return method_error(parts.method, parts.uri);

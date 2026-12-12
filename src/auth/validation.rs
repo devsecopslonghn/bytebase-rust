@@ -421,7 +421,10 @@ pub(super) fn workspace_parent(value: &str) -> Result<(), ConnectError> {
     )
 }
 
-fn violation_details(message: String, violations: Vec<Value>) -> Result<(), ConnectError> {
+pub(super) fn violation_details(
+    message: String,
+    violations: Vec<Value>,
+) -> Result<(), ConnectError> {
     let debug = json!({"violations":violations});
     let name = "buf.validate.Violations";
     let detail = DynamicMessage::deserialize(POOL.get_message_by_name(name).unwrap(), &debug)

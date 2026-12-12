@@ -842,3 +842,9 @@ inside a macro. Existing general IAM checks keep partial evaluation.
 Star changes use one PostgreSQL statement with a scoped target and
 idempotent insert or delete. Simultaneous project deletion and revocation
 during an in-flight star request remain unverified.
+
+### Hidden policy denials
+
+Keep the same not-found response for an absent saved query and an
+unauthorized policy edit. Carry the denial marker separately for the audit
+warning. Project IAM policy deltas continue to use the service data field.

@@ -447,3 +447,11 @@ group token. Only end users participate. The policy etag hashes the ordered
 stored bindings before member names are converted for the API.
 Star updates use the principal and saved query as a composite key. Get
 returns full content while star responses use the preview length.
+
+### Saved query policy replacement
+
+Only the creator or a caller with project-wide setIamPolicy access may
+replace grants. Validate levels and unique members, then compare the
+submitted etag against the current grants under FOR UPDATE. Constrain
+both the lock and the update by project and saved query ID. A moved row
+therefore cannot be updated through its former parent.

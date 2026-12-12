@@ -62,7 +62,14 @@ impl AuthService {
             resource: name,
             request: json!(req),
         }
-        .write_with_data(self, &ctx, &access.user, access.claims, &outcome, data)
+        .write_with_data(
+            self,
+            &ctx,
+            &access.user,
+            access.claims,
+            &outcome,
+            data.map(crate::auth::project_create::AuditDetail::ServiceData),
+        )
         .await;
         outcome.map(Response::new)
     }

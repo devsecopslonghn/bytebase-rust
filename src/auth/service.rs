@@ -328,6 +328,8 @@ impl AuthService {
         let get_saved_query = self.clone();
         let get_saved_policy = self.clone();
         let star_saved_query = self.clone();
+        use super::wire::bytebase::v1::SetSavedQueryPolicyRequest;
+        let set_saved_policy = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -766,6 +768,14 @@ impl AuthService {
                     async move { service.star_saved_query(ctx, req).await }
                 }),
             )
+            .route::<_, SetSavedQueryPolicyRequest, SavedQueryPolicy>(
+                "bytebase.v1.SavedQueryService",
+                "SetSavedQueryPolicy",
+                handler_fn(move |ctx, req| {
+                    let service = set_saved_policy.clone();
+                    async move { service.set_saved_policy(ctx, req).await }
+                }),
+            )
             .route::<_, ListRolesRequest, ListRolesResponse>(
                 "bytebase.v1.RoleService",
                 "ListRoles",
@@ -1157,6 +1167,7 @@ impl AuthService {
             .route_service(super::saved_queries::GET, service.clone())
             .route_service(super::saved_queries::POLICY, service.clone())
             .route_service(super::saved_queries::STAR, service.clone())
+            .route_service(super::saved_queries::SET, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

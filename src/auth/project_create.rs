@@ -175,6 +175,11 @@ pub(super) struct ProjectAudit {
     pub request: serde_json::Value,
 }
 
+pub(super) enum AuditDetail {
+    ServiceData(serde_json::Value),
+    HiddenDenial,
+}
+
 impl ProjectAudit {
     pub(super) async fn write<T: serde::Serialize>(
         self,
@@ -194,7 +199,7 @@ impl ProjectAudit {
         user: &super::principal::Principal,
         claims: super::tokens::VerifiedClaims,
         outcome: &Result<T, ConnectError>,
-        data: Option<serde_json::Value>,
+        data: Option<AuditDetail>,
     ) {
         let prefix = match user.kind {
             PrincipalKind::EndUser => "users",
@@ -206,7 +211,10 @@ impl ProjectAudit {
             "severity":"INFO","request":self.request.to_string(),
             "latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
             "requestMetadata":{"callerIp":caller_ip(ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|v|v.to_str().ok()).unwrap_or("")}});
-        if let Some(data) = data {
+        if matches!(data, Some(AuditDetail::HiddenDenial)) {
+            payload["severity"] = json!("WARNING");
+        }
+        if let Some(AuditDetail::ServiceData(data)) = data {
             payload["serviceData"] = data;
         }
         if !self.resource.is_empty() {

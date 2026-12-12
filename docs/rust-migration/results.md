@@ -1538,3 +1538,14 @@ with time and resource conditions, private stars, full reads and preview
 sizes. The m2-saved-read logs cover descriptor verification, formatting,
 strict Clippy, 391 passing tests, five ignored tests and release builds.
 Regression suites passed 12 project IAM, 27 policy and 49 history cases.
+
+### Saved query policy writes
+
+The release comparison in benchmarks/results/saved-policy-cases.json
+passed 22 cases and 12 Connect-Web calls. Competing writes using the
+same etag yielded one success and one aborted response. Injected failure
+preserved the stored grants. The suite also checks validation details,
+duplicate members and levels, and warning severity for hidden denials.
+The m2-saved-policy logs cover descriptor verification, formatting, strict
+Clippy, 391 passing tests, five ignored tests and release builds. Rechecked
+40 saved query reads, 27 project policy cases and 12 project IAM cases.

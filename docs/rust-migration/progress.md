@@ -1202,3 +1202,9 @@ project-wide checks for GetSavedQuery, GetSavedQueryPolicy and
 UpdateSavedQueryStar. Continue with policy replacement under concurrent
 edits, then the remaining saved query operations. The full backend
 migration and React client acceptance remain open.
+
+### Saved query policy replacement
+
+Reads and stars reached 151c090. Added SetSavedQueryPolicy, including
+etag conflict handling, hidden authorization failures and rollback.
+Next cover personal folder moves and deletion with dependent stars.

@@ -955,6 +955,7 @@
         "GetSavedQuery returns full content to the creator, object readers or callers with a project-wide grant",
         "GetSavedQueryPolicy returns the binding representation and an etag over canonical stored grants",
         "UpdateSavedQueryStar changes only the caller star and returns preview content",
+        "SetSavedQueryPolicy replaces grants under a row lock and rejects stale etags",
         "Other saved query RPCs pending"
       ],
       "dependencies": [
@@ -967,12 +968,17 @@
         "src/auth/iam_condition.rs",
         "src/auth/permissions.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/auth/saved_queries/set_policy.rs",
+        "src/auth/project_create.rs"
       ],
       "checks": [
         "benchmarks/verify_saved_read.py",
         "benchmarks/connect-web-client/saved-read.mjs",
-        "benchmarks/results/saved-read-cases.json"
+        "benchmarks/results/saved-read-cases.json",
+        "benchmarks/verify_saved_policy.py",
+        "benchmarks/connect-web-client/saved-policy.mjs",
+        "benchmarks/results/saved-policy-cases.json"
       ],
       "status": "implementing"
     },
