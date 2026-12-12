@@ -60,3 +60,8 @@ M0/M1 implementation commit: c477813, pushed to origin/migration/m0-m1-http.
 Destination default branch is master. Local checks passed; GitHub Actions run list
 was empty immediately after push, so remote CI is not yet verified. No merge or
 deployment performed. Runtime logs have only trailing blank lines removed.
+
+Partial M2 source tracing is saved in m2-contract-notes.md; auth and project matrix
+statuses remain discovered until dependencies and executable fixtures are specified.
+Remote GitHub CI was observed live: runs 48925727023 and 48925757207 for M0/M1;
+check their authoritative state before reporting a remote result.
