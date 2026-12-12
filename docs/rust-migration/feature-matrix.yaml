@@ -290,7 +290,8 @@
       "id": "api-database-catalog",
       "source_paths": [
         "proto/v1/v1/database_catalog_service.proto",
-        "backend/api/v1/database_catalog_service.go"
+        "backend/api/v1/database_catalog_service.go",
+        "frontend/src/stores/app/databaseCatalog.ts"
       ],
       "source_symbols": [
         "DatabaseCatalogService",
@@ -298,18 +299,24 @@
         "UpdateDatabaseCatalog"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Catalog reads and replacement with project IAM, schema names, semantic types, nested objects and database ownership checks"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/database_catalog.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_database_catalog.py",
+        "benchmarks/connect-web-client/database-catalog.mjs",
+        "benchmarks/results/database-catalog-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-database-group",

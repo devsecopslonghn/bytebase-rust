@@ -1285,3 +1285,11 @@ After b9bd1ac, all five DatabaseGroupService RPCs are wired for Connect
 and REST. The group suite passed 38 comparisons and eight web calls.
 DatabaseCatalogService is next. Broader database, instance and engine
 integration, jobs, MCP and React workflows remain open.
+
+### M2 Database catalogs
+
+After d68bff5, GetDatabaseCatalog and UpdateDatabaseCatalog passed
+32 comparisons and eight Connect-Web calls, including rollback on a
+fixture trigger failure. A deleted instance can still expose a read-only
+catalog. An archived project owning an instance prevents resolution.
+Instance role projection and database changelogs are next.

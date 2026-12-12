@@ -944,3 +944,14 @@ validateOnly, evaluate the submitted expression and return full matches
 without inserting a group or recording a mutation audit. For writes,
 follow the Go store's order of persistence followed by matching. A runtime
 CEL error during rendering may therefore follow a committed change.
+
+### Catalog ownership during replacement
+
+Lock the db_schema row before its db row to match the Go write order.
+Recheck workspace, database project, instance ownership and deletion
+before replacing config. If an ownership change invalidates the previously
+authorized target, Rust returns NotFound. Go locks database ownership
+but its catalog update callback ignores the resulting owner. A concurrent
+transfer can therefore produce a different outcome. The ordinary update
+path keeps the source rule that a schema with an empty name is accepted
+only if such a schema exists in current metadata.

@@ -21,6 +21,14 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route(
+            "/v1/instances/{instance}/databases/{database}/catalog",
+            any(database_catalog),
+        )
+        .route(
+            "/v1/projects/{project}/instances/{instance}/databases/{database}/catalog",
+            any(database_catalog),
+        )
+        .route(
             "/v1/projects/{project}/databaseGroups",
             any(database_group_request),
         )
@@ -2832,4 +2840,60 @@ async fn database_group_request(
         }
     }
     gateway_response(service.create_database_group(ctx, req).await)
+}
+
+async fn database_catalog(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{
+        DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
+    };
+    let prefix = ids
+        .get("project")
+        .map(|id| format!("projects/{id}/"))
+        .unwrap_or_default();
+    let name = format!(
+        "{prefix}instances/{}/databases/{}/catalog",
+        ids["instance"], ids["database"]
+    );
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_database_catalog(
+                    ctx,
+                    GetDatabaseCatalogRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut catalog: DatabaseCatalog =
+                match gateway_json::typed_body("bytebase.v1.DatabaseCatalog", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            catalog.name = name;
+            gateway_response(
+                service
+                    .update_database_catalog(
+                        ctx,
+                        UpdateDatabaseCatalogRequest {
+                            catalog: catalog.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
+            )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
 }

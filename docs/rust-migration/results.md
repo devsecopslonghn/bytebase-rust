@@ -1689,3 +1689,19 @@ The m2-database-groups logs cover descriptor reproduction, formatting,
 strict Clippy, 391 passed tests with five ignored and a release build.
 Regressions for org_read, org_delete, project_iam and project_delete passed
 104 comparisons, 24 web calls and two Rust sample guards.
+
+### M2 DatabaseCatalogService
+
+On separate disposable PostgreSQL databases against
+746a8d401e9ecce10deec8e0069efe67660cef11, verify_database_catalog.py
+compared 32 release cases and eight JSON or binary Connect-Web calls.
+The suite checks scoped paths, deleted databases and instances, archived
+instance owners, project grants, absent schema, columns and object
+representations, recursive semantic types, clearing and a forced PostgreSQL
+write error followed by a read. It compares complete schema table snapshots
+and audit records. See benchmarks/results/database-catalog-cases.json.
+The m2-database-catalog logs cover descriptor reproduction, formatting,
+strict Clippy, 391 tests passed with five ignored and the release build.
+Concurrent ownership transfer and malformed legacy configurations remain
+outside this suite.
+The database_groups, project_iam and saved_write regression suites passed 98 comparisons and 20 web calls.

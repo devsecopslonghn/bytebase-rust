@@ -565,3 +565,15 @@ activation contains the effective environment, instance ID, database name
 and label map. A group compiles once per render when candidates exist.
 Matches follow instance and database name order. Project-owned instances
 add the owning project to each matched resource name.
+
+### Database catalogs
+
+DatabaseCatalogService resolves the instance in the session workspace and
+requires the resource path to match the owning project or workspace.
+The database project controls catalog IAM. Reads can return a deleted
+database's catalog and synthesize an empty catalog when the schema is
+absent. Updates require a live database and existing schema metadata.
+The API columns wrapper maps to the repeated column field in store JSON.
+Nested array and struct semantic types are checked recursively against
+the workspace setting and built-in IDs. The database configuration is
+replaced independently of the schema projection, raw dump and sync stamp.

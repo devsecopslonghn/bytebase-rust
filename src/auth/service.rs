@@ -377,6 +377,9 @@ impl AuthService {
         use super::wire::bytebase::v1::{
             CreatePolicyRequest, DeletePolicyRequest, UpdatePolicyRequest,
         };
+        use super::wire::bytebase::v1::{
+            DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
+        };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
         let org_create_policy = self.clone();
         let org_update_policy = self.clone();
@@ -385,6 +388,8 @@ impl AuthService {
         let create_database_group = self.clone();
         let update_database_group = self.clone();
         let delete_database_group = self.clone();
+        let get_database_catalog = self.clone();
+        let update_database_catalog = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1003,6 +1008,22 @@ impl AuthService {
                     async move { service.delete_database_group(ctx, req).await }
                 }),
             )
+            .route::<_, GetDatabaseCatalogRequest, DatabaseCatalog>(
+                "bytebase.v1.DatabaseCatalogService",
+                "GetDatabaseCatalog",
+                handler_fn(move |ctx, req| {
+                    let service = get_database_catalog.clone();
+                    async move { service.get_database_catalog(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateDatabaseCatalogRequest, DatabaseCatalog>(
+                "bytebase.v1.DatabaseCatalogService",
+                "UpdateDatabaseCatalog",
+                handler_fn(move |ctx, req| {
+                    let service = update_database_catalog.clone();
+                    async move { service.update_database_catalog(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1440,6 +1461,8 @@ impl AuthService {
             .route_service(super::database_groups::CREATE, service.clone())
             .route_service(super::database_groups::UPDATE, service.clone())
             .route_service(super::database_groups::DELETE, service.clone())
+            .route_service(super::database_catalog::GET, service.clone())
+            .route_service(super::database_catalog::UPDATE, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())
