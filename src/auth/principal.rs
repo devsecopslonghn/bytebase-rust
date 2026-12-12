@@ -243,20 +243,30 @@ impl PrincipalResolver {
         user: &Principal,
         config: &DynamicMessage,
     ) -> Result<(), crate::store::request::Error> {
-        self.patch_principal(user, config, "mfa_config").await
+        self.patch_principal(user, config, "mfa_config", None).await
     }
     pub(super) async fn update_login_profile(
         &self,
         user: &Principal,
         profile: &DynamicMessage,
     ) -> Result<(), crate::store::request::Error> {
-        self.patch_principal(user, profile, "profile").await
+        self.patch_principal(user, profile, "profile", None).await
+    }
+    pub(super) async fn update_password(
+        &self,
+        user: &Principal,
+        profile: &DynamicMessage,
+        hash: String,
+    ) -> Result<(), crate::store::request::Error> {
+        self.patch_principal(user, profile, "profile", Some(hash))
+            .await
     }
     async fn patch_principal(
         &self,
         user: &Principal,
         config: &DynamicMessage,
         column: &'static str,
+        password_hash: Option<String>,
     ) -> Result<(), crate::store::request::Error> {
         use crate::store::request::{Error, RequestDb};
         let id = user.id;
@@ -264,9 +274,11 @@ impl PrincipalResolver {
         let config = serde_json::to_string(config).map_err(|e| Error::Other(e.to_string()))?;
         RequestDb::new(self.pool.clone(), None).run(move |client| Box::pin(async move {
             let transaction = client.transaction().await?;
+            let mut params:Vec<&(dyn tokio_postgres::types::ToSql+Sync)>=vec![&config,&id];
+            let extra=if let Some(hash)=&password_hash {params.push(hash);",password_hash=$3"}else{""};
             let row = transaction.query_opt(
-                &format!("UPDATE principal SET {column}=$1::text::jsonb WHERE id=$2 RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at"),
-                &[&config, &id],
+                &format!("UPDATE principal SET {column}=$1::text::jsonb{extra} WHERE id=$2 RETURNING id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at"),
+                &params,
             ).await?.ok_or_else(|| Error::Other("sql: no rows in result set".into()))?;
             decode_users(vec![row], &email).map_err(|e| Error::Other(e.to_string()))?;
             transaction.commit().await?;

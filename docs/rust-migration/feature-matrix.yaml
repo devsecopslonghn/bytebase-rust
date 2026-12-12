@@ -160,7 +160,7 @@
       ],
       "contracts": [
         "Preserve all AuthService transports, gates, audit, sessions and storage effects. See individual slices for evidence and exceptions.",
-        "GetAuthenticationInfo, Login, Refresh, Logout, Signup, SwitchWorkspace and ExchangeToken have handlers. RequestPasswordReset, ResetPassword and SendEmailLoginCode remain open."
+        "GetAuthenticationInfo, Login, Refresh, Logout, Signup, SwitchWorkspace, ExchangeToken and ResetPassword have handlers. RequestPasswordReset and SendEmailLoginCode remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -182,7 +182,8 @@
         "benchmarks/verify_refresh.py",
         "benchmarks/verify_switch.py",
         "benchmarks/verify_exchange.py",
-        "benchmarks/verify_exchange_cached.py"
+        "benchmarks/verify_exchange_cached.py",
+        "benchmarks/verify_reset.py"
       ],
       "status": "implementing"
     },
@@ -3489,6 +3490,43 @@
       "checks": [
         "benchmarks/verify_exchange.py",
         "benchmarks/verify_exchange_cached.py"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-reset-password",
+      "source_paths": [
+        "backend/api/v1/auth_service_email_code.go",
+        "backend/api/v1/audit.go",
+        "backend/store/principal.go",
+        "backend/store/web_refresh_token.go",
+        "proto/v1/v1/auth_service.proto"
+      ],
+      "source_symbols": [
+        "ResetPassword",
+        "verifyEmailCode",
+        "UpdateUser",
+        "DeleteWebRefreshTokensByUser"
+      ],
+      "contracts": [
+        "Verify a purpose-bound code under the email lockout. Resolve policy from membership. Update password and profile together, revoke sessions and clear the password lockout."
+      ],
+      "dependencies": [
+        "auth-login-attempt-store",
+        "auth-login-workspace-selection",
+        "auth-signup",
+        "auth-web-refresh-store"
+      ],
+      "rust_paths": [
+        "src/auth/reset.rs",
+        "src/auth/email_login.rs",
+        "src/auth/principal.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_reset.py"
       ],
       "status": "implemented"
     }

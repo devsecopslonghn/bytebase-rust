@@ -17,7 +17,12 @@ use std::time::SystemTime;
 use subtle::ConstantTimeEq;
 
 impl AuthService {
-    async fn verify_login_code(&self, email: &str, code: &str) -> Result<(), ConnectError> {
+    pub(super) async fn verify_email_code(
+        &self,
+        email: &str,
+        code: &str,
+        purpose: &str,
+    ) -> Result<(), ConnectError> {
         let invalid = || ConnectError::unauthenticated("invalid or expired code");
         if !valid_email(email) {
             return Err(invalid());
@@ -34,9 +39,12 @@ impl AuthService {
         }
         let db = RequestDb::new(self.pool.clone(), None);
         let lookup = "SELECT code_hash,expires_at FROM email_verification_code
-                    WHERE email=$1 AND purpose='LOGIN'";
+                    WHERE email=$1 AND purpose=$2";
         let rows = db
-            .query(lookup.into(), vec![Box::new(email.to_owned())])
+            .query(
+                lookup.into(),
+                vec![Box::new(email.to_owned()), Box::new(purpose.to_owned())],
+            )
             .await
             .map_err(|e| {
                 let context = "failed to get email verification code";
@@ -56,11 +64,15 @@ impl AuthService {
         // Match verifyEmailCode's best-effort conditional delete. Credential
         // changes use a separate atomic operation in the source.
         let delete = "DELETE FROM email_verification_code
-                    WHERE email=$1 AND purpose='LOGIN' AND code_hash=$2";
+                    WHERE email=$1 AND purpose=$3 AND code_hash=$2";
         let _ = db
             .query(
                 delete.into(),
-                vec![Box::new(email.to_owned()), Box::new(stored)],
+                vec![
+                    Box::new(email.to_owned()),
+                    Box::new(stored),
+                    Box::new(purpose.to_owned()),
+                ],
             )
             .await;
         if expired {
@@ -85,7 +97,7 @@ impl AuthService {
         if email.is_empty() {
             return Err(ConnectError::invalid_argument("email is required"));
         }
-        self.verify_login_code(&email, code).await?;
+        self.verify_email_code(&email, code, "LOGIN").await?;
         if let Some(user) = PrincipalResolver::new(self.pool.clone())
             .user(&email)
             .await

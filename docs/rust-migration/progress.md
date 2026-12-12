@@ -875,3 +875,8 @@ and 28 cached-key cases. Next implement ResetPassword using purpose-bound
 verification codes, membership-based policy, password updates, session
 revocation and lockout clearing. RequestPasswordReset and SendEmailLoginCode
 still require mail and sender budgets. Other services and benchmarks remain.
+
+ExchangeToken pushed at 3a2311b. ResetPassword passed 48 Connect and REST
+comparisons with isolated PostgreSQL. Next implement the two remaining
+AuthService mail RPCs, including SMTP delivery, audit admission, cooldown,
+send budget and delivery failure cleanup. Full migration remains open.

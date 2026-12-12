@@ -67,3 +67,11 @@ and credential issuance. AuthService clones share a KeyCache. The lookup
 decodes the stored protobuf configuration and releases the database
 connection before issuer discovery. A successful exchange returns a one-hour
 access token with a federated actor. It creates no browser session.
+
+## ResetPassword
+
+Connect and POST /v1/auth:resetPassword share the email-code verifier with
+Login. Each lookup and conditional delete includes the purpose. Both use
+the EMAIL_CODE attempt budget. Only the workspace resolved from the verified
+user determines policy and audit. Bcrypt uses the bounded worker pool.
+PrincipalResolver updates the password hash and profile in one transaction.

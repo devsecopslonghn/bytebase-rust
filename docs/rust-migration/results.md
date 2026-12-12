@@ -917,3 +917,20 @@ See benchmarks/results/m2-exchange-*.log for pinned descriptor export,
 format, strict Clippy, locked workspace tests (384 passed and three ignored
 including the separately launched fixture), release build, 33 OIDC Login
 and 100 SwitchWorkspace cases plus 64 browser calls.
+
+## ResetPassword
+
+Ran python3 benchmarks/verify_reset.py --source ../bytebase-source --binary
+target/release/bytebase-rust with --go-binary pointing to the pinned Go
+HA build. All 48 self-hosted and SaaS cases passed. Tested validation,
+purpose isolation, expiration, attempts, replay, missing account, password
+policy, redaction, authenticated callers, password storage and revocation
+faults. Verified new passwords through subsequent self-hosted Login.
+The replay comparison checks the preceding login timestamp before replacing
+it with a marker. REST retains the reviewed audit agent difference.
+Concurrent redemption and paid-plan policy were outside this run.
+
+See benchmarks/results/reset-{cases,summary}.json and m2-reset-*.log.
+Repeated descriptor check, format, strict Clippy, locked workspace tests
+(384 passed, three ignored), release builds, Login (79 Connect, 31 REST,
+24 browser calls) and Signup (39 cases and 24 browser calls).

@@ -16,7 +16,7 @@ use prost_reflect::DynamicMessage;
 
 pub(super) const SIGNUP_PATH: &str = "/bytebase.v1.AuthService/Signup";
 
-fn validate_password(
+pub(super) fn validate_password(
     password: &str,
     restriction: Option<&DynamicMessage>,
 ) -> Result<(), ConnectError> {

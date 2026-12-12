@@ -22,6 +22,7 @@ mod oidc_signature;
 pub mod password_credentials;
 pub mod principal;
 pub mod refresh;
+mod reset;
 pub mod service;
 pub mod session_policy;
 mod signup;

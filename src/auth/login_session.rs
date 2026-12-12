@@ -25,6 +25,21 @@ pub struct LoginSession {
     pub response: Value,
 }
 
+pub(super) fn timestamp_now() -> prost_reflect::DynamicMessage {
+    let mut timestamp =
+        metadata_json::decode("google.protobuf.Timestamp", r#""1970-01-01T00:00:00Z""#)
+            .expect("timestamp");
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default();
+    timestamp.set_field_by_name("seconds", prost_reflect::Value::I64(now.as_secs() as i64));
+    timestamp.set_field_by_name(
+        "nanos",
+        prost_reflect::Value::I32(now.subsec_nanos() as i32),
+    );
+    timestamp
+}
+
 impl SessionPolicy {
     pub async fn finalize_login(
         &self,
@@ -58,17 +73,7 @@ impl SessionPolicy {
         };
         if user.kind == PrincipalKind::EndUser {
             let mut profile = user.profile.clone();
-            let mut timestamp =
-                metadata_json::decode("google.protobuf.Timestamp", r#""1970-01-01T00:00:00Z""#)
-                    .expect("timestamp");
-            let now = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .unwrap_or_default();
-            timestamp.set_field_by_name("seconds", prost_reflect::Value::I64(now.as_secs() as i64));
-            timestamp.set_field_by_name(
-                "nanos",
-                prost_reflect::Value::I32(now.subsec_nanos() as i32),
-            );
+            let timestamp = timestamp_now();
             profile.set_field_by_name("last_login_time", prost_reflect::Value::Message(timestamp));
             profile.set_field_by_name(
                 "last_login_workspace",

@@ -170,10 +170,11 @@ impl AuthService {
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
             AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, SignupRequest,
-            SwitchWorkspaceRequest,
+            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, ResetPasswordRequest,
+            SignupRequest, SwitchWorkspaceRequest,
         };
         let switch = self.clone();
+        let reset = self.clone();
         let exchange = self.clone();
         let signup = self.clone();
         let login = self.clone();
@@ -187,6 +188,14 @@ impl AuthService {
                 handler_fn(move |ctx, request| {
                     let service = switch.clone();
                     async move { service.switch_workspace(ctx, request).await }
+                }),
+            )
+            .route::<_, ResetPasswordRequest, Empty>(
+                "bytebase.v1.AuthService",
+                "ResetPassword",
+                handler_fn(move |ctx, request| {
+                    let service = reset.clone();
+                    async move { service.reset_password(ctx, request).await }
                 }),
             )
             .route::<_, ExchangeTokenRequest, ExchangeTokenResponse>(
@@ -254,6 +263,7 @@ impl AuthService {
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())
+            .route_service(super::reset::PATH, service.clone())
             .route_service(super::exchange::PATH, service.clone())
             .route_service(super::signup::SIGNUP_PATH, service.clone())
             .route_service(super::login::LOGIN_PATH, service.clone())

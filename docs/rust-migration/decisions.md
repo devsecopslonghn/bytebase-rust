@@ -434,3 +434,12 @@ subject, even if a user credential accompanies the request. Failures retain
 the optional caller. Construct audit request and response from allowed fields
 to exclude both tokens. The cached issuer test uses a Go source overlay and
 a Rust test-only server. Neither production binary exposes key injection.
+
+## Password reset order
+
+Follow verifyEmailCode and ResetPassword. A correct code is consumed before
+policy checks and password storage. The conditional delete is best effort
+and separate from the read, so concurrent redemption remains a risk.
+After the password commit, revocation failure leaves prior sessions intact
+and still returns success. Clear PASSWORD attempts independently and preserve
+MFA attempts. Do not use a caller workspace as an audit fallback for reset.
