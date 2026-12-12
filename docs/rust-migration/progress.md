@@ -767,3 +767,15 @@ suites passed. See results.md and benchmarks/results/m2-idp-*.
 Next implement discovery and the explicit browser field projection in
 GetAuthenticationInfo. Public Connect Login, authentication plugins, audit,
 frontend interoperability and remaining backend features are still open.
+
+### GetAuthenticationInfo handler after cc97df3
+
+Pushed cc97df3 for IDP metadata. CI 48939892526 reached release compilation.
+The handler now projects browser-visible fields and discovers OIDC endpoints.
+Compared 28 cases against the Go app. 27 matched and one abrupt TLS close
+difference remains documented. Login regression 54 passed. Cargo gates passed
+with 372 tests and two ignored. See results.md and decisions.md.
+Next expose GetAuthenticationInfo via Connect using pinned v1 message contracts
+and check binary, JSON and connect-web against Go. Continue external Login,
+public Login, authenticated callers, audit and the remaining backend matrix.
+No frontend changes. Migration remains active.

@@ -633,3 +633,25 @@ for output including cargo fmt --all --check, cargo clippy --locked --all-target
 -- -D warnings, cargo test --locked --workspace (371 passed) and cargo build
 --locked --release --bins --examples. Public responses and external sign-in
 were outside this store comparison.
+
+### Authentication information and OIDC discovery
+
+Ran python3 benchmarks/verify_auth_info.py --source ../bytebase-source --binary
+target/release/examples/login_probe with --go-binary pointing to the pinned
+release oracle built for verify_login.py. Omit that flag to rebuild from source.
+The Go HTTP server ran with --ha against isolated PostgreSQL. The Rust handler
+used the cloned database. The probe removes omitted proto3 defaults for JSON
+comparison. Secrets in synthetic OAuth, LDAP and OIDC fixtures must stay hidden.
+The local issuer counts requests and verifies the JSON request content type.
+Of 28 cases, 27 matched. The remaining abrupt-close case preserved the client
+ID but omitted the endpoint on Rust when a TLS response had neither explicit
+length nor clean TLS shutdown. Both implementations accepted the framed
+self-signed fixture only with the provider opt-in. Eight concurrent requests
+produced one lookup per implementation. The slow fixture exercised the
+three-second deadline. Cache unit coverage includes TTL and eviction.
+See benchmarks/results/auth-info-{cases,summary}.json. No external IDP was used.
+Repeated verify_login.py with the same binaries (54 passed). This evidence
+covers self-hosted handler behavior. Public Connect and SaaS remain open.
+Cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (372 passed, two ignored) and cargo build
+--locked --release --bins --examples passed. See m2-auth-info-*.

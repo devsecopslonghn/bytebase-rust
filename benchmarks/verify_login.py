@@ -65,10 +65,10 @@ def servers(root,go,rust):
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 
 
-def call(port,request,origin):
+def call(port,request,origin,path=PATH):
     conn=http.client.HTTPConnection('127.0.0.1',port,timeout=15)
     try:
-        conn.request('POST',PATH,body=json.dumps(request),headers={'Content-Type':'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture','Origin':origin})
+        conn.request('POST',path,body=json.dumps(request),headers={'Content-Type':'application/json','Connect-Protocol-Version':'1','User-Agent':'migration-fixture','Origin':origin})
         response=conn.getresponse()
         return dict(status=response.status,body=json.loads(response.read()),cookies=response.headers.get_all('Set-Cookie',[]))
     finally:

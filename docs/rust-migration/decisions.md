@@ -245,3 +245,15 @@ changes have a distinct atomic ConsumeEmailVerificationCode path. Do not reuse
 the Login helper to authorize credential changes. The onboarding password is
 32 random bytes, hashed by a bounded blocking worker using cost 10 and Go's
 bcrypt 2a serialization. It is never sent to the user or logged.
+
+### OIDC discovery before authentication
+
+Use reqwest 0.12.28 with rustls native roots and gzip for discovery.
+The [client builder](https://docs.rs/reqwest/0.12.28/reqwest/struct.ClientBuilder.html)
+allows the Go custom transport's direct requests and three-second total timeout.
+Construct a client per miss. Only a stored provider can opt out of certificate
+verification. TLS modes never share results. Cache a public endpoint or failure
+only, keeping provider credentials, remote error bodies and issuer URLs out of
+diagnostics. Retain rustls rejection of a truncated TLS stream, even though
+the Go fixture accepted an unframed response closed without close_notify.
+The differential permits only the missing endpoint in that specific case.

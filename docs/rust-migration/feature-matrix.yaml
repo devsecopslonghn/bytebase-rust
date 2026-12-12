@@ -2992,6 +2992,43 @@
         "benchmarks/results/idp-store-cases.json"
       ],
       "status": "implemented"
+    },
+    {
+      "id": "auth-info-handler",
+      "source_paths": [
+        "backend/api/v1/auth_service.go",
+        "backend/plugin/idp/oidc/oidc.go",
+        "proto/v1/v1/auth_service.proto"
+      ],
+      "source_symbols": [
+        "GetAuthenticationInfo",
+        "resolveAuthenticationWorkspaceID",
+        "getAccountRestriction",
+        "listLoginIdentityProviders",
+        "convertToLoginIdentityProvider",
+        "GetOpenIDConfiguration",
+        "fetchOpenIDConfiguration"
+      ],
+      "contracts": [
+        "Resolve pre-auth workspace and restrictions before selecting providers. Project only public sign-in fields.",
+        "Coalesce discovery misses by issuer and TLS mode, cache successes for five minutes and failures for one minute. Preserve the client ID and scopes on discovery failure.",
+        "Unframed TLS close difference tracked in results.md. Connect transport and full SaaS app coverage still open."
+      ],
+      "dependencies": [
+        "metadata-identity-providers",
+        "auth-login-policy",
+        "auth-login-core"
+      ],
+      "rust_paths": [
+        "src/auth/authentication_info.rs",
+        "src/auth/discovery.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_auth_info.py",
+        "benchmarks/results/auth-info-summary.json",
+        "benchmarks/results/auth-info-cases.json"
+      ],
+      "status": "implemented"
     }
   ]
 }

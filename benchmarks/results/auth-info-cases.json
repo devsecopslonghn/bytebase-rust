@@ -1,0 +1,2187 @@
+[
+  {
+    "name": "singleton",
+    "calls": 1,
+    "request": {},
+    "hits": null,
+    "seconds": [
+      0.02020942885428667,
+      0.003751206211745739
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        }
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "explicit",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0025104349479079247,
+      0.0016800519078969955
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        }
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "invalid",
+    "calls": 1,
+    "request": {
+      "workspace": "bad"
+    },
+    "hits": null,
+    "seconds": [
+      0.0013777362182736397,
+      0.00018827803432941437
+    ],
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid request \"bad\""
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid request \"bad\""
+      },
+      "cookies": [],
+      "status": 400
+    }
+  },
+  {
+    "name": "invalid",
+    "calls": 1,
+    "request": {
+      "workspace": "projects/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0011234302073717117,
+      0.00011375546455383301
+    ],
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"workspaces/\" in request \"projects/ws-a\""
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"workspaces/\" in request \"projects/ws-a\""
+      },
+      "cookies": [],
+      "status": 400
+    }
+  },
+  {
+    "name": "invalid",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/"
+    },
+    "hits": null,
+    "seconds": [
+      0.0010831141844391823,
+      0.00013198982924222946
+    ],
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"workspaces/\" in request \"workspaces/\""
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"workspaces/\" in request \"workspaces/\""
+      },
+      "cookies": [],
+      "status": 400
+    }
+  },
+  {
+    "name": "invalid",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/missing"
+    },
+    "hits": null,
+    "seconds": [
+      0.0019801249727606773,
+      0.00044211745262145996
+    ],
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "workspace \"workspaces/missing\" not found"
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "invalid_argument",
+        "message": "workspace \"workspaces/missing\" not found"
+      },
+      "cookies": [],
+      "status": 400
+    }
+  },
+  {
+    "name": "invalid",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/old"
+    },
+    "hits": null,
+    "seconds": [
+      0.0012593315914273262,
+      0.00041265320032835007
+    ],
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "workspace \"workspaces/old\" not found"
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "invalid_argument",
+        "message": "workspace \"workspaces/old\" not found"
+      },
+      "cookies": [],
+      "status": 400
+    }
+  },
+  {
+    "name": "projection",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0028208205476403236,
+      0.001345834694802761
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "ok",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "ok": 1
+    },
+    "seconds": [
+      0.0040997713804244995,
+      0.03421987872570753
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "ok-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.003365057520568371,
+      0.0015091653913259506
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "tls-mode",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "ok": 1
+    },
+    "seconds": [
+      0.005705021321773529,
+      0.01281973347067833
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "bad",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "bad": 1
+    },
+    "seconds": [
+      0.005372798070311546,
+      0.02467008586972952
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "bad-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.00247782189399004,
+      0.0014044716954231262
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "wrong",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "wrong": 1
+    },
+    "seconds": [
+      0.0033890455961227417,
+      0.020191458985209465
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "wrong-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0025549354031682014,
+      0.0014005135744810104
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "missing",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "missing": 1
+    },
+    "seconds": [
+      0.0030968310311436653,
+      0.020269892178475857
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "missing-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0023596379905939102,
+      0.001195625402033329
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "down",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "down": 1
+    },
+    "seconds": [
+      0.0038540447130799294,
+      0.02426540944725275
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "down-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.003531397320330143,
+      0.001627560704946518
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "burst",
+    "calls": 8,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "burst": 1
+    },
+    "seconds": [
+      0.31470613833516836,
+      0.34146550484001637
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "burst-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0032702600583434105,
+      0.005156844854354858
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "slow",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "slow": 1
+    },
+    "seconds": [
+      3.008337628096342,
+      3.0214524334296584
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "slow-cached",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0035468731075525284,
+      0.004201827570796013
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "scopes": [
+                "openid"
+              ]
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "untrusted",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.09992164559662342,
+      0.02870449796319008
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public"
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public"
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "untrusted-opt-in",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "self-signed": 1
+    },
+    "seconds": [
+      0.0076270271092653275,
+      0.021062460727989674
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public"
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public",
+              "endpoint": "https://public.example/authorize"
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "untrusted-again",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.015712322667241096,
+      0.01052871160209179
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "clientId": "public"
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public"
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "abrupt-close",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": {
+      "abrupt": 1
+    },
+    "seconds": [
+      0.006619857624173164,
+      0.031677051447331905
+    ],
+    "go": {
+      "status": 200,
+      "body": {
+        "workspace": "workspaces/ws-a",
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "identityProviders": [
+          {
+            "name": "idps/a",
+            "type": "OAUTH2",
+            "title": "OAuth",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/start",
+              "clientId": "browser",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            }
+          },
+          {
+            "name": "idps/m",
+            "type": "OIDC",
+            "title": "Issuer",
+            "authorizationRequest": {
+              "endpoint": "https://public.example/authorize",
+              "clientId": "public"
+            }
+          },
+          {
+            "name": "idps/z",
+            "type": "LDAP",
+            "title": "Directory"
+          }
+        ]
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "identityProviders": [
+          {
+            "authorizationRequest": {
+              "clientId": "browser",
+              "endpoint": "https://public.example/start",
+              "scopes": [
+                "email",
+                "openid"
+              ]
+            },
+            "name": "idps/a",
+            "title": "OAuth",
+            "type": "OAUTH2"
+          },
+          {
+            "authorizationRequest": {
+              "clientId": "public"
+            },
+            "name": "idps/m",
+            "title": "Issuer",
+            "type": "OIDC"
+          },
+          {
+            "name": "idps/z",
+            "title": "Directory",
+            "type": "LDAP"
+          }
+        ],
+        "restriction": {
+          "passwordRestriction": {
+            "minLength": 8
+          }
+        },
+        "workspace": "workspaces/ws-a"
+      },
+      "cookies": [],
+      "status": 200
+    }
+  },
+  {
+    "name": "list-error",
+    "calls": 1,
+    "request": {
+      "workspace": "workspaces/ws-a"
+    },
+    "hits": null,
+    "seconds": [
+      0.0033222800120711327,
+      0.006108889356255531
+    ],
+    "go": {
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to list identity providers: ERROR: relation \"idp\" does not exist (SQLSTATE 42P01)"
+      },
+      "cookies": []
+    },
+    "rust": {
+      "body": {
+        "code": "internal",
+        "message": "failed to list identity providers: ERROR: relation \"idp\" does not exist (SQLSTATE 42P01)"
+      },
+      "cookies": [],
+      "status": 500
+    }
+  }
+]

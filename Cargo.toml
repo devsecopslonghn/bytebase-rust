@@ -26,6 +26,7 @@ subtle = "2.6"
 data-encoding = "=2.11.1"
 
 bytebase-cel = { path = "crates/bytebase-cel" }
+reqwest = { version = "=0.12.28", default-features = false, features = ["rustls-tls-native-roots", "gzip"] }
 
 [dev-dependencies]
 cel-core = "=0.5.1"

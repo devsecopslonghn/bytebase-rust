@@ -15,9 +15,12 @@ remain undecided pending executable probes. Do not create empty domain layers.
 No Go subprocess/FFI will be used by the Rust application in M1; the Go reference
 probe is a development-only oracle. No scheduler or database is touched in M1.
 
-Current M2 slice: the runtime is provisionally mounted for one actual Logout RPC,
-using shared bounded PostgreSQL metadata pooling, loaded server secret, token parsing,
-principal/membership, refresh revocation and DB audit. Other auth/product methods are
-not registered. Runtime/strict-codec/cancellation/config/cache gaps remain explicit;
-see logout-slice.md and connect-runtime-evaluation.md. No fake successful service
-implementations or Go runtime sidecar is introduced.
+### Observed M2 runtime
+
+Axum mounts Logout and Refresh via connectrpc. Both use pooled PostgreSQL
+metadata and server credentials. Local Login and GetAuthenticationInfo run as
+Rust handler cores in differential probes. Browser transport for those two
+methods, authenticated caller context and full audit integration remain open.
+GetAuthenticationInfo selects public fields explicitly and uses reqwest for
+OIDC discovery. Go runs only in development comparisons and fixture generation.
+See logout-slice.md, connect-runtime-evaluation.md and results.md for limits.
