@@ -1458,3 +1458,9 @@ Verified UpdateDataSource with retained and replaced certificates
 and keys. All 30 paired TLS cases, eight web calls and 164 regressions
 passed. CI 49028500524 is running for 351e121. Next verify IssueService
 comment and review status reads. Initial instance sync is still pending.
+
+### Issue comment reads
+
+GetIssueComment and ListIssueComments passed 38 paired cases and eight
+web calls on release binaries. Added CI coverage and retained React and
+TypeScript unchanged. Next verify GetReviewRun and port comment writes.

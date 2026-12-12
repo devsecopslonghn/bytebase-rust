@@ -782,3 +782,12 @@ stored values. The converter validates the final certificate and key
 together and writes obfuscated fields only after successful validation.
 Turning TLS off removes all three inline fields. Server filesystem
 paths and connectors with unsupported credentials remain out of scope.
+
+### Issue threads
+
+Both transports use the project IAM check for bb.issueComments.list.
+Reads restrict the issue and comment rows to the authenticated workspace,
+project and numeric issue ID. Listing orders by creation time then ID.
+Top-level rows include review events. A root filter selects replies.
+Statement anchors and plan sheet names are converted to public resources.
+Review metadata excludes the internal fingerprint.

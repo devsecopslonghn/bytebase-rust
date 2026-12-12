@@ -20,6 +20,8 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/issues/{issue}/issueComments",any(issue_comments))
+        .route("/v1/projects/{project}/issues/{issue}/issueComments/{comment}",any(issue_comments))
         .route("/v1/workspaces/{workspace}/settings/EMAIL:test",any(test_email_setting))
         .route("/v1/settings",any(list_settings))
         .route("/v1/ai/chat",any(ai_chat))
@@ -3999,6 +4001,51 @@ async fn instance_resource(
                     order_by: q.order_by,
                     filter: q.filter,
                     show_deleted: q.show_deleted,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn issue_comments(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{GetIssueCommentRequest, ListIssueCommentsRequest};
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let parent = format!("projects/{}/issues/{}", ids["project"], ids["issue"]);
+    if let Some(id) = ids.get("comment") {
+        return gateway_response(
+            service
+                .get_issue_comment(
+                    ctx,
+                    GetIssueCommentRequest {
+                        name: format!("{parent}/issueComments/{id}"),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(q) => q,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    gateway_response(
+        service
+            .list_issue_comments(
+                ctx,
+                ListIssueCommentsRequest {
+                    parent,
+                    page_token: q.page_token,
+                    page_size: q.page_size,
+                    filter: q.filter,
                     ..Default::default()
                 },
             )

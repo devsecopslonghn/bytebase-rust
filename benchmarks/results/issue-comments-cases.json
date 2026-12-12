@@ -1,0 +1,990 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "get a",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/a",
+          "comment": "Hello \u4e16\u754c",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/a@example.com"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get b",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/b",
+          "comment": "review",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/b@example.com",
+          "threadState": "OPEN",
+          "statementAnchor": {
+            "spec": "spec",
+            "sheetSha256": "sha",
+            "startPosition": {
+              "line": 1,
+              "column": 2
+            }
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get c",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/c",
+          "comment": "bot",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "threadState": "RESOLVED",
+          "reviewMetadata": {
+            "priority": "P1",
+            "targets": [
+              "db"
+            ],
+            "attempt": "3",
+            "codes": [
+              "code"
+            ],
+            "title": "Check"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get d",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/d",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "reviewRunCompletion": {
+            "attempt": "4",
+            "postedCount": 3,
+            "keptCount": 1,
+            "supersededCount": 2
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get e",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/e",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/b@example.com",
+          "approval": {
+            "status": "APPROVED"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get f",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/f",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/b@example.com",
+          "issueUpdate": {
+            "fromTitle": "",
+            "toTitle": "updated",
+            "fromStatus": "OPEN",
+            "toStatus": "DONE",
+            "fromLabels": [
+              "one"
+            ]
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get g",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/g",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/b@example.com",
+          "reviewSubmission": {}
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get h",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/h",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/a@example.com",
+          "planUpdate": {
+            "toSpecs": [
+              {
+                "id": "spec",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "db"
+                  ],
+                  "sheet": "projects/alpha/sheets/abc"
+                }
+              }
+            ]
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "get r1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/r1",
+          "comment": "reply",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/a@example.com",
+          "root": "projects/alpha/issues/1/issueComments/b"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "top",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/a",
+              "comment": "Hello \u4e16\u754c",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/b",
+              "comment": "review",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "threadState": "OPEN",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "sha",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                }
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/c",
+              "comment": "bot",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "threadState": "RESOLVED",
+              "reviewMetadata": {
+                "priority": "P1",
+                "targets": [
+                  "db"
+                ],
+                "attempt": "3",
+                "codes": [
+                  "code"
+                ],
+                "title": "Check"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/d",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 3,
+                "keptCount": 1,
+                "supersededCount": 2
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/e",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "approval": {
+                "status": "APPROVED"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/f",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "issueUpdate": {
+                "fromTitle": "",
+                "toTitle": "updated",
+                "fromStatus": "OPEN",
+                "toStatus": "DONE",
+                "fromLabels": [
+                  "one"
+                ]
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/g",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "reviewSubmission": {}
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/h",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "planUpdate": {
+                "toSpecs": [
+                  {
+                    "id": "spec",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "db"
+                      ],
+                      "sheet": "projects/alpha/sheets/abc"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST reply",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/r1",
+          "comment": "reply",
+          "createTime": "2025-04-02T00:00:00.123456Z",
+          "updateTime": "2025-04-03T00:00:00Z",
+          "creator": "users/a@example.com",
+          "root": "projects/alpha/issues/1/issueComments/b"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/a",
+              "comment": "Hello \u4e16\u754c",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/b",
+              "comment": "review",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "threadState": "OPEN",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "sha",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                }
+              }
+            }
+          ],
+          "nextPageToken": "CAIQAg=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/a",
+              "comment": "Hello \u4e16\u754c",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/b",
+              "comment": "review",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "threadState": "OPEN",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "sha",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                }
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/c",
+              "comment": "bot",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "threadState": "RESOLVED",
+              "reviewMetadata": {
+                "priority": "P1",
+                "targets": [
+                  "db"
+                ],
+                "attempt": "3",
+                "codes": [
+                  "code"
+                ],
+                "title": "Check"
+              }
+            }
+          ],
+          "nextPageToken": "CAMQAw=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "next",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/d",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 3,
+                "keptCount": 1,
+                "supersededCount": 2
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/e",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "approval": {
+                "status": "APPROVED"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/f",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "issueUpdate": {
+                "fromTitle": "",
+                "toTitle": "updated",
+                "fromStatus": "OPEN",
+                "toStatus": "DONE",
+                "fromLabels": [
+                  "one"
+                ]
+              }
+            }
+          ],
+          "nextPageToken": "CAMQBg=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad token",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "page size must be non-negative: -1"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty issue",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "wrong issue",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue comment \"projects/alpha/issues/2/issueComments/a\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing comment",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue comment \"projects/alpha/issues/1/issueComments/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing issue",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue \"projects/alpha/issues/99\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing issue get",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 99 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid id",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid issue ID \"x\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "invalid name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid comment name \"projects/alpha/issues/x/issueComments/a\": invalid issue ID \"x\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/a",
+              "comment": "Hello \u4e16\u754c",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/b",
+              "comment": "review",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "threadState": "OPEN",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "sha",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                }
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/c",
+              "comment": "bot",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "threadState": "RESOLVED",
+              "reviewMetadata": {
+                "priority": "P1",
+                "targets": [
+                  "db"
+                ],
+                "attempt": "3",
+                "codes": [
+                  "code"
+                ],
+                "title": "Check"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/d",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 3,
+                "keptCount": 1,
+                "supersededCount": 2
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/e",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "approval": {
+                "status": "APPROVED"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/f",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "issueUpdate": {
+                "fromTitle": "",
+                "toTitle": "updated",
+                "fromStatus": "OPEN",
+                "toStatus": "DONE",
+                "fromLabels": [
+                  "one"
+                ]
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/g",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "reviewSubmission": {}
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/h",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "planUpdate": {
+                "toSpecs": [
+                  {
+                    "id": "spec",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "db"
+                      ],
+                      "sheet": "projects/alpha/sheets/abc"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/ListIssueComments\", user does not have permission \"bb.issueComments.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL0xpc3RJc3N1ZUNvbW1lbnRzEhViYi5pc3N1ZUNvbW1lbnRzLmxpc3QaD3Byb2plY3RzL2hpZGRlbg",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/ListIssueComments",
+                "requiredPermissions": [
+                  "bb.issueComments.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root == null",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/a",
+              "comment": "Hello \u4e16\u754c",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/b",
+              "comment": "review",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "threadState": "OPEN",
+              "statementAnchor": {
+                "spec": "spec",
+                "sheetSha256": "sha",
+                "startPosition": {
+                  "line": 1,
+                  "column": 2
+                }
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/c",
+              "comment": "bot",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "threadState": "RESOLVED",
+              "reviewMetadata": {
+                "priority": "P1",
+                "targets": [
+                  "db"
+                ],
+                "attempt": "3",
+                "codes": [
+                  "code"
+                ],
+                "title": "Check"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/d",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 3,
+                "keptCount": 1,
+                "supersededCount": 2
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/e",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "approval": {
+                "status": "APPROVED"
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/f",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "issueUpdate": {
+                "fromTitle": "",
+                "toTitle": "updated",
+                "fromStatus": "OPEN",
+                "toStatus": "DONE",
+                "fromLabels": [
+                  "one"
+                ]
+              }
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/g",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/b@example.com",
+              "reviewSubmission": {}
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/h",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "planUpdate": {
+                "toSpecs": [
+                  {
+                    "id": "spec",
+                    "changeDatabaseConfig": {
+                      "targets": [
+                        "db"
+                      ],
+                      "sheet": "projects/alpha/sheets/abc"
+                    }
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root == \"projects/alpha/issues/1/issueComments/b\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/r1",
+              "comment": "reply",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "root": "projects/alpha/issues/1/issueComments/b"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root in [\"projects/alpha/issues/1/issueComments/b\",\"projects/alpha/issues/1/issueComments/c\"]",
+      "reply": {
+        "status": 200,
+        "body": {
+          "issueComments": [
+            {
+              "name": "projects/alpha/issues/1/issueComments/r1",
+              "comment": "reply",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "root": "projects/alpha/issues/1/issueComments/b"
+            },
+            {
+              "name": "projects/alpha/issues/1/issueComments/r2",
+              "comment": "other",
+              "createTime": "2025-04-02T00:00:00.123456Z",
+              "updateTime": "2025-04-03T00:00:00Z",
+              "creator": "users/a@example.com",
+              "root": "projects/alpha/issues/1/issueComments/c"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root in []",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "root == 1",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "root must be a string comment name"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root == other",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "root must be a literal comment name"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root != null",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported root filter operator"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root in null",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "root in requires a list of comment names"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad == null",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expected root == null, root == a comment name, or root in a list of comment names"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "true",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expected a root comparison"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "root == \"projects/alpha/issues/2/issueComments/b\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "root \"projects/alpha/issues/2/issueComments/b\" must name a comment in the parent issue"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetIssueComment"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetIssueComment"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetIssueComment"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListIssueComments"
+    }
+  ]
+}

@@ -45,10 +45,10 @@ pub(super) fn contains_pattern(s: &str) -> String {
     pattern.push('%');
     pattern
 }
-pub(super) fn parse_filter(
+pub(super) fn parse_filter<T: Send>(
     filter: &str,
-    visit: impl FnOnce(&Expr) -> Result<String, String> + Send,
-) -> Result<String, String> {
+    visit: impl FnOnce(&Expr) -> Result<T, String> + Send,
+) -> Result<T, String> {
     if filter.chars().take(100001).count() > 100000 {
         return Err("filter exceeds the maximum supported size of 100000 code points".into());
     }

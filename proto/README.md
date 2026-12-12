@@ -109,3 +109,8 @@ descriptor hash is recorded in m2-instance-sources-descriptors.log.
 ListInstanceDatabaseRequest and ListInstanceDatabaseResponse are included
 in the pinned InstanceService transport export. The descriptor digest
 is in m2-pg-preview-descriptors.log.
+
+GetIssueComment and ListIssueComments include the public IssueComment,
+StatementAnchor and Position types. The export retains the nested Plan
+specification types referenced by plan changes. See the pinned digest
+in m2-issue-comments-descriptors.log.

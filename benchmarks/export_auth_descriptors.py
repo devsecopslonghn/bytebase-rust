@@ -165,6 +165,15 @@ func main() {
             message(&v1.ListInstancesRequest{}),
             message(&v1.ListInstancesResponse{}),
             message(&v1.SyncDatabases{}),
+            message(&v1.GetIssueCommentRequest{}),
+            message(&v1.ListIssueCommentsRequest{}),
+            message(&v1.ListIssueCommentsResponse{}),
+            message(&v1.StatementAnchor{}),
+            message(&v1.Position{}),
+            {Name:proto.String("Plan"),NestedType:[]*d.DescriptorProto{
+                message(&v1.Plan_Spec{}),message(&v1.Plan_CreateDatabaseConfig{}),message(&v1.Plan_ChangeDatabaseConfig{}),
+            }},
+            message(&v1.IssueComment{}),
             message(&v1.GetDatabaseRequest{}),
             message(&v1.BatchGetDatabasesRequest{}),
             message(&v1.BatchGetDatabasesResponse{}),
@@ -272,7 +281,7 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.AIChatMessageRole(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Vendor(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DataSourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.SyncStatus(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseChangeMode(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.IssueStatus(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.AIChatMessageRole(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Vendor(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DataSourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.SyncStatus(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PlanType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseChangeMode(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.VCSType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ChangelogView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.DatabaseGroupView(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ReviewRuleType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.PolicyResourceType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
     }
     set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.

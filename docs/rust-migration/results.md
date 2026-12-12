@@ -2018,3 +2018,13 @@ targets were used. The preview, creation, update and source suites
 passed 164 regression cases and 36 web calls. See m2-pg-tls-patch
 for formatting, strict Clippy, 397 tests passed, five ignored and
 the release build.
+
+### Issue comment reads
+
+The release passed 38 comparisons with Go 746a8d4 and eight Connect-Web
+calls. Cases cover thread filtering, authorless review events, private
+fingerprint omission, project permissions, pagination with tied timestamps,
+missing resources and read audit counts. Database reads and lists passed
+101 regression cases and 16 web calls. See issue-comments-cases.json
+and m2-issue-comments logs for descriptor verification, formatting,
+strict Clippy, 399 tests passed, five ignored and release compilation.

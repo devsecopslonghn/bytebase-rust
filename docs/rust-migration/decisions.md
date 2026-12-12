@@ -1156,3 +1156,11 @@ Check the merged certificate pair after applying the full mask. An
 intermediate mismatch during rotation must not reject a valid pair
 submitted in the same call. A rejected change leaves the prior stored
 credentials and connection settings intact.
+
+### Thread filters
+
+Represent an omitted root comparison separately from an empty list.
+The former returns events and root comments. An empty list matches no
+replies. Validate each resource name against the requested issue before
+binding the IDs as a PostgreSQL text array. The CEL parser runs on the
+same bounded stack used by the other metadata filters.

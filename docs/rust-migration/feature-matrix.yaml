@@ -675,7 +675,13 @@
       "id": "api-issue",
       "source_paths": [
         "proto/v1/v1/issue_service.proto",
-        "backend/api/v1/issue_service.go"
+        "backend/api/v1/issue_service.go",
+        "backend/api/v1/issue_service_converter.go",
+        "backend/api/v1/plan_service.go",
+        "backend/store/issue_comment.go",
+        "backend/store/issue_comment_filter.go",
+        "proto/store/store/issue_comment.proto",
+        "frontend/src/stores/app/issueComment.ts"
       ],
       "source_symbols": [
         "IssueService",
@@ -697,18 +703,25 @@
         "RunReview"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/issue_comments.rs",
+        "src/store/issue_comment_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_issue_comments.py",
+        "benchmarks/connect-web-client/issue-comments.mjs",
+        "benchmarks/results/issue-comments-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-org-policy",
