@@ -211,7 +211,7 @@ impl Default for SessionDurations {
 }
 #[derive(Clone)]
 pub struct SessionPolicy {
-    pool: Pool,
+    pub(super) pool: Pool,
     verifier: LicenseVerifier,
     deadline: Option<std::time::Instant>,
 }
@@ -298,7 +298,7 @@ impl SessionPolicy {
         })
     }
 }
-fn duration(message: &DynamicMessage, field: &str) -> (i64, i64) {
+pub(super) fn duration(message: &DynamicMessage, field: &str) -> (i64, i64) {
     let value = message.get_field_by_name(field).unwrap();
     let ProtoValue::Message(inner) = value.as_ref() else {
         unreachable!()

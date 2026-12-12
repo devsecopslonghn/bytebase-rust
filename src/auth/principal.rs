@@ -277,9 +277,9 @@ impl PrincipalResolver {
                 // Source ignores failed group lookups and continues with the remaining bindings.
                 if name.starts_with("groups/")
                     && self
-                        .group_contains(workspace, name, &member)
+                        .group_members(workspace, name)
                         .await
-                        .unwrap_or(false)
+                        .is_ok_and(|members| members.contains(&member))
                 {
                     return Ok(());
                 }
@@ -299,12 +299,11 @@ impl PrincipalResolver {
         let message = metadata_json::decode("bytebase.store.IamPolicy", &payload)?;
         Ok(serde_json::to_value(message)?)
     }
-    async fn group_contains(
+    async fn group_members(
         &self,
         workspace: &str,
         name: &str,
-        member: &str,
-    ) -> Result<bool, ResolveError> {
+    ) -> Result<Vec<String>, ResolveError> {
         let identifier = name.strip_prefix("groups/").unwrap_or(name);
         let client = self.pool.get().await?;
         let by_email = identifier.contains('@');
@@ -328,7 +327,9 @@ impl PrincipalResolver {
         } else {
             row
         };
-        let Some(row) = row else { return Ok(false) };
+        let Some(row) = row else {
+            return Ok(Vec::new());
+        };
         let group =
             metadata_json::decode("bytebase.store.GroupPayload", &row.try_get::<_, String>(0)?)?;
         let json = serde_json::to_value(group)?;
@@ -336,7 +337,67 @@ impl PrincipalResolver {
             .as_array()
             .into_iter()
             .flatten()
-            .any(|m| m["member"].as_str() == Some(member)))
+            .filter_map(|m| m["member"].as_str().map(str::to_owned))
+            .collect())
+    }
+    // Source countUsersInIamPolicy includes pending invitations and ignores binding conditions.
+    pub(super) async fn count_iam_users(
+        &self,
+        workspace: &str,
+        saas: bool,
+    ) -> Result<usize, ResolveError> {
+        use super::password_credentials::lowercase_email;
+        use std::collections::HashSet;
+        let policy = self.iam_policy(workspace).await?;
+        let mut emails = HashSet::new();
+        let mut groups = Vec::new();
+        for binding in policy["bindings"].as_array().into_iter().flatten() {
+            for member in binding["members"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+            {
+                if member == "allUsers" && !saas {
+                    let row = self
+                        .pool
+                        .get()
+                        .await?
+                        .query_one("SELECT count(*) FROM principal WHERE deleted=FALSE", &[])
+                        .await?;
+                    return Ok(row.try_get::<_, i64>(0)? as usize);
+                }
+                if let Some(email) = member.strip_prefix("users/") {
+                    emails.insert(lowercase_email(email));
+                } else if member.starts_with("groups/") {
+                    groups.push(member);
+                }
+            }
+        }
+        for group in groups {
+            if let Ok(members) = self.group_members(workspace, group).await {
+                for member in members {
+                    if let Some(email) = member.strip_prefix("users/") {
+                        emails.insert(lowercase_email(email));
+                    }
+                }
+            }
+        }
+        if emails.is_empty() {
+            return Ok(0);
+        }
+        let emails: Vec<_> = emails.into_iter().collect();
+        let rows=self.pool.get().await?.query("SELECT deleted,mfa_config::text,profile::text FROM principal WHERE email=ANY($1) ORDER BY created_at",&[&emails]).await?;
+        let mut count = emails.len();
+        for row in rows {
+            // BatchGetUsersByEmails decodes even the deleted principals before returning.
+            metadata_json::decode("bytebase.store.MFAConfig", row.try_get(1)?)?;
+            metadata_json::decode("bytebase.store.UserProfile", row.try_get(2)?)?;
+            if row.try_get::<_, bool>(0)? {
+                count -= 1;
+            }
+        }
+        Ok(count)
     }
 }
 fn decode_users(
@@ -367,7 +428,7 @@ fn decode_users(
     Ok(found)
 }
 
-fn machine_email(email: &str, suffix: &str) -> bool {
+pub(super) fn machine_email(email: &str, suffix: &str) -> bool {
     email.ends_with(&format!("@{suffix}")) || {
         let parts: Vec<_> = email.split('@').collect();
         parts.len() == 2 && parts[1].ends_with(&format!(".{suffix}"))

@@ -2,6 +2,7 @@ use bytebase_rust::{
     auth::{
         login_policy::{LoginFactors, LoginPolicy},
         login_workspace::{LoginWorkspaceResolver, ProvisionSettings},
+        mfa_credentials::LoginMethod,
         password_credentials::PasswordCredentials,
         principal::{Principal, PrincipalKind},
         session_policy::{LicenseVerifier, SessionPolicy},
@@ -35,7 +36,7 @@ async fn run(v: Value, pool: &Pool) -> Value {
         };
         let profile = metadata_json::decode(
             "bytebase.store.UserProfile",
-            &json!({"lastLoginWorkspace":v["last_workspace"].as_str().unwrap_or("")}).to_string(),
+            &json!({"lastLoginWorkspace":v["last_workspace"].as_str().unwrap_or(""),"lastLoginTime":v["last"],"lastChangePasswordTime":v["changed"]}).to_string(),
         )
         .unwrap();
         Principal {
@@ -52,7 +53,8 @@ async fn run(v: Value, pool: &Pool) -> Value {
                 &json!({"otpSecret":v["otp"].as_str().unwrap_or_default()}).to_string(),
             )
             .unwrap(),
-            created_at: UNIX_EPOCH,
+            created_at: UNIX_EPOCH
+                + std::time::Duration::from_secs(v["created"].as_u64().unwrap_or_default()),
         }
     };
     if v["op"] == "policy" {
@@ -77,6 +79,30 @@ async fn run(v: Value, pool: &Pool) -> Value {
                 .challenge(&user, workspace, &factors, b"synthetic-test-key")
                 .await
             {
+                Ok(None) if v["issue"] == true => {
+                    let access = match policy
+                        .generate_login_token(&user, workspace, b"synthetic-test-key")
+                        .await
+                    {
+                        Ok(token) => token,
+                        Err(e) => return json!({"code":e.code.as_str(),"error":e.message}),
+                    };
+                    let method = match v["method"].as_str() {
+                        Some("idp") => LoginMethod::Idp,
+                        Some("email_code") => LoginMethod::EmailCode,
+                        _ => LoginMethod::Password,
+                    };
+                    let reset = policy
+                        .needs_password_reset(
+                            &user,
+                            workspace,
+                            method,
+                            restriction.as_ref(),
+                            config,
+                        )
+                        .await;
+                    json!({"restriction":restriction,"token":null,"access":access,"reset":reset})
+                }
                 Ok(token) => json!({"restriction":restriction,"token":token}),
                 Err(e) => json!({"code":e.code.as_str(),"error":e.message}),
             },

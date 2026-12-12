@@ -2836,19 +2836,27 @@
         "backend/api/v1/user_service.go",
         "backend/api/v1/actuator_service.go",
         "backend/enterprise/license.go",
-        "backend/api/auth/tokens.go"
+        "backend/api/auth/tokens.go",
+        "backend/store/principal.go",
+        "backend/store/group.go",
+        "backend/api/auth/header.go"
       ],
       "source_symbols": [
         "getAccountRestriction",
         "validateLoginPermissions",
         "validateEmailWithDomains",
         "checkMFARequired",
-        "GenerateMFATempTokenWithLoginMethod"
+        "GenerateMFATempTokenWithLoginMethod",
+        "needResetPassword",
+        "countUsersInIamPolicy",
+        "generateLoginToken",
+        "GetAccessTokenDuration"
       ],
       "contracts": [
         "Apply license, deployment and email setting overrides before checking credential type and end-user domain",
         "Validate MFA feature entitlement and sign five-minute challenges with method and MFA audience. MFA completion bypasses the repeated gates.",
-        "Three malformed settings cases differ in inner parser error text. Public Login integration pending."
+        "Three malformed settings cases differ in inner parser error text. Public Login integration pending.",
+        "Issue workspace-bound user and service account access tokens with licensed and fixed durations respectively. Password-only reset decisions include first-login seats, pending invites, groups, deleted principals, rotation and reload after MFA."
       ],
       "dependencies": [
         "auth-login-workspace-provision",
@@ -2857,7 +2865,8 @@
       "rust_paths": [
         "src/auth/login_policy.rs",
         "src/auth/session_policy.rs",
-        "src/auth/tokens.rs"
+        "src/auth/tokens.rs",
+        "src/auth/principal.rs"
       ],
       "checks": [
         "benchmarks/verify_login_policy.py",

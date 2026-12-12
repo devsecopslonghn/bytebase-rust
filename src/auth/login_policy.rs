@@ -2,14 +2,16 @@
 use super::{
     mfa_credentials::LoginMethod,
     password_credentials::valid_email,
-    principal::{Principal, PrincipalKind},
+    principal::{Principal, PrincipalKind, PrincipalResolver, machine_email},
     session_policy::{PASSWORD_FEATURE, SessionPolicy, now_seconds},
     tokens::{self, TokenKind},
 };
 use crate::store::metadata_json;
 use connectrpc::ConnectError;
+use prost_reflect::DynamicMessage;
 use serde::Serialize;
-use serde_json::{Value, json};
+use serde_json::Value;
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -18,7 +20,7 @@ pub struct Restriction {
     pub disallow_password_signin: bool,
     pub allow_email_code_signin: bool,
     pub password_reset_enabled: bool,
-    pub password_restriction: Option<Value>,
+    pub password_restriction: Option<DynamicMessage>,
 }
 
 pub struct LoginFactors {
@@ -50,7 +52,7 @@ impl LoginPolicy {
         Self { session, saas }
     }
 
-    async fn profile(&self, workspace: &str) -> Result<Value, String> {
+    async fn profile(&self, workspace: &str) -> Result<DynamicMessage, String> {
         let profile = self
             .session
             .optional_setting(
@@ -61,7 +63,7 @@ impl LoginPolicy {
             .await
             .map_err(|e| format!("failed to get setting WORKSPACE_PROFILE: {e}"))?
             .ok_or("cannot find setting WORKSPACE_PROFILE")?;
-        serde_json::to_value(profile).map_err(|e| e.to_string())
+        Ok(profile)
     }
 
     pub async fn restriction(
@@ -90,7 +92,13 @@ impl LoginPolicy {
             disallow_password_signin: false,
             allow_email_code_signin: false,
             password_reset_enabled: false,
-            password_restriction: Some(json!({"minLength":8})),
+            password_restriction: Some(
+                metadata_json::decode(
+                    "bytebase.store.WorkspaceProfileSetting.PasswordRestriction",
+                    r#"{"minLength":8}"#,
+                )
+                .expect("pinned password restriction"),
+            ),
         };
         if !workspace.is_empty() {
             let profile = self.profile(workspace).await.map_err(|e| {
@@ -99,13 +107,22 @@ impl LoginPolicy {
                 ))
             })?;
             let plan = self.session.effective(workspace, now_seconds()).await;
-            result.disallow_signup = profile["disallowSignup"] == true
+            let flag = |name: &str| profile.get_field_by_name(name).unwrap().as_bool().unwrap();
+            result.disallow_signup = flag("disallow_signup")
                 && plan.feature_enabled("FEATURE_DISALLOW_SELF_SERVICE_SIGNUP");
-            result.disallow_password_signin = profile["disallowPasswordSignin"] == true
+            result.disallow_password_signin = flag("disallow_password_signin")
                 && plan.feature_enabled("FEATURE_DISALLOW_PASSWORD_SIGNIN");
-            result.allow_email_code_signin = profile["allowEmailCodeSignin"] == true;
+            result.allow_email_code_signin = flag("allow_email_code_signin");
             if plan.feature_enabled(PASSWORD_FEATURE) {
-                result.password_restriction = profile.get("passwordRestriction").cloned();
+                result.password_restriction =
+                    profile.has_field_by_name("password_restriction").then(|| {
+                        profile
+                            .get_field_by_name("password_restriction")
+                            .unwrap()
+                            .as_message()
+                            .unwrap()
+                            .clone()
+                    });
             }
         }
         if self.saas {
@@ -148,11 +165,7 @@ impl LoginPolicy {
         }
         let email = &user.email;
         for suffix in ["service.bytebase.com", "workload.bytebase.com"] {
-            if email.ends_with(&format!("@{suffix}"))
-                || email.split_once('@').is_some_and(|(_, domain)| {
-                    !domain.contains('@') && domain.ends_with(&format!(".{suffix}"))
-                })
-            {
+            if machine_email(email, suffix) {
                 return Err(ConnectError::invalid_argument(format!(
                     "email for end users cannot end with {suffix}"
                 )));
@@ -172,6 +185,8 @@ impl LoginPolicy {
             let profile = self.profile(workspace).await.map_err(|e| {
                 ConnectError::internal(format!("failed to find workspace setting: {e}"))
             })?;
+            let profile: Value =
+                serde_json::to_value(profile).map_err(|e| ConnectError::internal(e.to_string()))?;
             if profile["enforceIdentityDomain"] == true
                 && let Some(domains) = profile["domains"].as_array()
                 && !domains.is_empty()
@@ -226,5 +241,128 @@ impl LoginPolicy {
         )
         .map(Some)
         .map_err(|_| ConnectError::internal("failed to generate MFA temp token"))
+    }
+}
+
+fn unix_nanos(time: SystemTime) -> i128 {
+    match time.duration_since(UNIX_EPOCH) {
+        Ok(d) => d.as_nanos() as i128,
+        Err(e) => -(e.duration().as_nanos() as i128),
+    }
+}
+
+impl LoginPolicy {
+    /// MFA completion must pass the original, signed method even when the request has no password.
+    pub async fn needs_password_reset(
+        &self,
+        user: &Principal,
+        workspace: &str,
+        method: LoginMethod,
+        restriction: Option<&Restriction>,
+        email_config: &str,
+    ) -> bool {
+        if user.kind != PrincipalKind::EndUser || method != LoginMethod::Password {
+            return false;
+        }
+        let loaded;
+        let restriction = match restriction {
+            Some(r) => r,
+            None => {
+                loaded = match self.restriction(workspace, email_config).await {
+                    Ok(r) => r,
+                    Err(_) => {
+                        eprintln!("failed to get workspace restriction for password reset");
+                        return false;
+                    }
+                };
+                &loaded
+            }
+        };
+        if restriction.disallow_password_signin {
+            return false;
+        }
+        let Some(password) = &restriction.password_restriction else {
+            return false;
+        };
+        if !user.profile.has_field_by_name("last_login_time") {
+            if !password
+                .get_field_by_name("require_reset_password_for_first_login")
+                .unwrap()
+                .as_bool()
+                .unwrap()
+            {
+                return false;
+            }
+            return match PrincipalResolver::new(self.session.pool.clone())
+                .count_iam_users(workspace, self.saas)
+                .await
+            {
+                Ok(count) => count > 1,
+                Err(_) => {
+                    eprintln!("failed to count workspace IAM users for password reset");
+                    false
+                }
+            };
+        }
+        if !password.has_field_by_name("password_rotation") {
+            return false;
+        }
+        let changed = if user.profile.has_field_by_name("last_change_password_time") {
+            let field = user
+                .profile
+                .get_field_by_name("last_change_password_time")
+                .unwrap();
+            let timestamp = field.as_message().unwrap();
+            i128::from(
+                timestamp
+                    .get_field_by_name("seconds")
+                    .unwrap()
+                    .as_i64()
+                    .unwrap(),
+            ) * 1_000_000_000
+                + i128::from(
+                    timestamp
+                        .get_field_by_name("nanos")
+                        .unwrap()
+                        .as_i32()
+                        .unwrap(),
+                )
+        } else {
+            unix_nanos(user.created_at)
+        };
+        let (_, rotation) = super::session_policy::duration(password, "password_rotation");
+        changed + i128::from(rotation) < unix_nanos(SystemTime::now())
+    }
+}
+
+impl LoginPolicy {
+    pub async fn generate_login_token(
+        &self,
+        user: &Principal,
+        workspace: &str,
+        secret: &[u8],
+    ) -> Result<String, ConnectError> {
+        let durations = self.session.durations(workspace, now_seconds()).await;
+        let kind = match user.kind {
+            PrincipalKind::EndUser => TokenKind::Web,
+            PrincipalKind::ServiceAccount => TokenKind::Api,
+            PrincipalKind::WorkloadIdentity => {
+                return Err(ConnectError::unauthenticated(
+                    "user type WORKLOAD_IDENTITY cannot login",
+                ));
+            }
+        };
+        let now = unix_nanos(SystemTime::now());
+        let issued = (now / 1_000_000_000) as i64;
+        let expires = ((now + i128::from(durations.access_ns)) / 1_000_000_000) as i64;
+        tokens::mint(
+            &user.email,
+            workspace,
+            secret,
+            issued,
+            expires - issued,
+            kind,
+        )
+        .map_err(|e| ConnectError::internal(format!("failed to generate access token: {e}")))
     }
 }

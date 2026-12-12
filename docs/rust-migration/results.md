@@ -527,3 +527,19 @@ Three parser errors compare code and wrapper prefix. Inner JSON diagnostics diff
 invalid deployment EMAIL_CONFIG, a malformed profile boolean and a malformed SMTP
 port. Other responses compare field values. This does not verify a public RPC, real
 IDP or email code authentication, warm cache behavior or profile updates.
+
+### Login token issuance and reset decisions, 2026-12-12
+
+Reran the Login policy commands above with the expanded release probe. The 111
+cases include the earlier 85 plus 26 signed access tokens. Verify HS256 signature,
+key ID, workspace, audience, subject and issued/expiration times against the expected
+123-second licensed or one-hour default/API duration. The test uses authenticated
+method and principal inputs. MFA completion here assumes the method has already
+been recovered from a verified temporary token.
+
+The first-login threshold counts pending invitations and deduplicates case variants
+and group emails. Tests exercise group ID, email, legacy ID, cross-workspace isolation,
+allUsers, deleted principals, broken metadata, nil profile setting after MFA, zero
+rotation, creation-time fallback and last-change override. Source count/reload errors
+log and return false for the reset flag. The access token and reset flag precede
+session cookies and profile updates, which are still pending.

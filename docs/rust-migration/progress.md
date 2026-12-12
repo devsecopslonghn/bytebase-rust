@@ -697,3 +697,17 @@ Next cover password reset decisions (including group seats, missing invites,
 deleted accounts and MFA method), generateLoginToken, finalizeLogin, and the
 pre-auth workspace and audit paths. Integrate real credential dispatch including
 IDP and email codes. Public Login and the broader migration are incomplete.
+
+### Login reset and access token checkpoint after 8fb2253
+
+Pushed 8fb2253. Its CI 48938282164 reached the release build. Earlier patch
+runs were superseded by the PR concurrency group. Check the latest head.
+Expanded Login policy differential passed 111 cases (26 access tokens, five
+challenges, three disclosed parser differences). Cargo fmt/clippy/workspace
+tests/release passed. Rechecked principals (40 membership, 24 metadata),
+session policy (74), selection (55), and provisioning (24) with temporary
+result directories and release examples. See m2-login-reset-* logs.
+Next finalizeLogin uses the authenticated snapshot for the response even after
+writing last login fields. GetUserGroupsSnapshot uses the context workspace,
+which can differ from the selected workspace. Test cookies, refresh rows,
+nonfatal profile errors and post-write conversion errors before public wiring.
