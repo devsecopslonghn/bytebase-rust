@@ -230,3 +230,16 @@ The differential harness compiles a temporary Go entry point with a local
 HTTP transport and runs the Rust router in a unit test executable. Both
 send to a Python loopback receiver that compares content type and decoded
 request JSON. The endpoint override is compiled out of Rust release builds.
+
+### Workspace branding and policy reads
+
+GetWorkspace resolves workspaces/- from the verified session. Anonymous
+self-hosted callers get the first active workspace. SaaS returns an empty
+message for an anonymous default read and verifies membership for named
+reads. ListWorkspaces delegates to the existing membership store and its
+condition evaluation. Only name, title and logo are exposed.
+
+Workspace IAM reads use the same policy projection as project reads after
+workspace authorization. UpdateWorkspace merges the selected fields into
+the active row, preserves other settings and reloads it before auditing.
+The custom logo field requires the enterprise feature.

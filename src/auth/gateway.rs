@@ -40,6 +40,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects:batchGet", any(batch_get_projects))
         .route("/v1/projects:search", any(session))
         .route("/v1/auth/info", any(info))
+        .route("/v1/workspaces", any(list_workspaces))
+        .route("/v1/workspaces/{workspace}", any(get_workspace))
         .route("/v1/workspaces/{workspace}/auth/info", any(scoped_info))
         .with_state(service)
 }
@@ -694,4 +696,73 @@ async fn webhook_request(
         return gateway_response(service.remove_webhook(ctx, req).await);
     }
     method_error(parts.method, parts.uri)
+}
+
+async fn list_workspaces(
+    State(service): State<AuthService>,
+    method: Method,
+    uri: Uri,
+    headers: HeaderMap,
+) -> Response {
+    if method != Method::GET {
+        return method_error(method, uri);
+    }
+    gateway_response(
+        service
+            .list_workspaces(RequestContext::new(headers), Default::default())
+            .await,
+    )
+}
+async fn get_workspace(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    let (parts, body) = request.into_parts();
+    let method = parts.method;
+    let headers = parts.headers;
+    if method == Method::PATCH {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::UpdateWorkspaceRequest =
+            match gateway_json::typed_body("bytebase.v1.UpdateWorkspaceRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        let mut workspace = req.workspace.as_option().cloned().unwrap_or_default();
+        workspace.name = format!("workspaces/{id}");
+        req.workspace = workspace.into();
+        return gateway_response(
+            service
+                .update_workspace(
+                    RequestContext::new(headers).with_extensions(parts.extensions),
+                    req,
+                )
+                .await,
+        );
+    }
+    if method != Method::GET {
+        return method_error(method, parts.uri);
+    }
+    if let Some(id) = id.strip_suffix(":getIamPolicy") {
+        let req = super::wire::bytebase::v1::GetIamPolicyRequest {
+            resource: format!("workspaces/{id}"),
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .workspace_iam(RequestContext::new(headers), req)
+                .await,
+        );
+    }
+    let req = super::wire::bytebase::v1::GetWorkspaceRequest {
+        name: format!("workspaces/{id}"),
+        ..Default::default()
+    };
+    gateway_response(
+        service
+            .get_workspace(RequestContext::new(headers), req)
+            .await,
+    )
 }

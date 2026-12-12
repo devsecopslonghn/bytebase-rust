@@ -1089,7 +1089,9 @@
       "id": "api-workspace",
       "source_paths": [
         "proto/v1/v1/workspace_service.proto",
-        "backend/api/v1/workspace_service.go"
+        "backend/api/v1/workspace_service.go",
+        "backend/store/workspace.go",
+        "backend/store/policy.go"
       ],
       "source_symbols": [
         "WorkspaceService",
@@ -1103,18 +1105,30 @@
         "RotateDirectorySyncToken"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetWorkspace exposes login branding for the default workspace. SaaS named reads require membership. ListWorkspaces returns active memberships in creation order.",
+        "GetIamPolicy requires bb.workspaces.getIamPolicy and returns the authenticated workspace policy with an etag.",
+        "UpdateWorkspace requires bb.workspaces.update. Patch title or licensed logo in the authenticated workspace and audit the outcome.",
+        "Deletion, leave, IAM replacement and directory token rotation require additional acceptance coverage."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/workspace.rs",
+        "src/auth/projects/iam.rs",
+        "src/store/workspaces.rs",
+        "src/store/workspace_membership.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_workspace_read.py",
+        "benchmarks/connect-web-client/workspace-read.mjs",
+        "benchmarks/results/workspace-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "transport-connect-gateway",

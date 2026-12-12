@@ -54,7 +54,8 @@ Their empty field sets drive strict REST parsing and unknown-field errors.
 The session milestone digest is in benchmarks/results/m2-auth-rest-descriptors.log.
 
 The current export also covers the remaining AuthService messages,
-GetActuatorInfo and the fifteen project methods listed in the root README.
+GetActuatorInfo, the fifteen project methods and the four workspace methods
+listed in the root README.
 It includes PermissionDeniedDetail, WebhookType, Activity, Label and the
 imported CEL syntax, Expr, Color, FieldMask and protobuf wrapper definitions. See
-benchmarks/results/m2-project-delivery-auth-descriptors.log for the digest.
+benchmarks/results/m2-workspace-read-auth-descriptors.log for the digest.

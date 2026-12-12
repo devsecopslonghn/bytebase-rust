@@ -602,3 +602,13 @@ clients can follow redirects. Transport diagnostics, malformed provider
 responses and Unicode transliteration in generated links are not fully
 equivalent. No live provider received a test notification. General event
 delivery, retries and application-based direct messaging remain open.
+
+### Workspace name and authorization scope
+
+The pinned UpdateWorkspace handler echoes the requested workspace name but
+selects the write target from the authenticated context. Retain that
+behavior and check all stored workspace rows after each operation. A named
+self-hosted GetWorkspace is public, including for callers outside the named
+workspace. The response exposes branding only. GetIamPolicy rejects an
+explicit workspace mismatch. A project role alone never grants a workspace
+permission in Rust.

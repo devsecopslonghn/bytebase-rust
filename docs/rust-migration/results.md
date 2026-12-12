@@ -1177,3 +1177,21 @@ scope differences, 12 IAM reads, 27 replacements and 40 browser calls
 across these suites. Formatting, descriptor regeneration, locked Clippy,
 388 workspace tests (5 ignored) and the locked release build passed.
 The delivery suite explicitly invoked the ignored loopback server test.
+
+### Workspace reads and updates
+
+The self-hosted and SaaS fixtures matched 68 comparisons and 32 Connect-Web
+calls. Both checked anonymous and invalid-token branding, active and deleted
+workspaces, conditional membership, allUsers, explicit mismatch, workspace
+IAM etags, title patches, free-plan logo denial, audit payloads and database
+errors. Every update compared all workspace payloads. A request naming
+another workspace changed only the authenticated workspace. See
+benchmarks/results/workspace-read-cases.json.
+
+Two additional Rust-only checks verified that a role bound to a project
+cannot grant access to the workspace policy. Formatting, locked Clippy
+with warnings denied, descriptor regeneration, 388 workspace tests
+(5 ignored) and the release build passed. Regression suites passed 55 login
+workspace selections, 47 workspace membership comparisons, 100 workspace
+switch cases, 12 project IAM reads and 50 webhook cases with 80 additional
+browser calls. CI run 48956367286 passed on cd50605.

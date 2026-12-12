@@ -200,8 +200,17 @@ impl AuthService {
             SwitchWorkspaceRequest, UndeleteProjectRequest, UpdateProjectRequest,
         };
         let actuator = self.clone();
-        use super::wire::bytebase::v1::{GetIamPolicyRequest, IamPolicy};
+        use super::wire::bytebase::v1::{
+            AddWebhookRequest, GetIamPolicyRequest, GetWorkspaceRequest, IamPolicy,
+            ListWorkspacesRequest, ListWorkspacesResponse, RemoveWebhookRequest,
+            SetIamPolicyRequest, TestWebhookRequest, TestWebhookResponse, UpdateWebhookRequest,
+            UpdateWorkspaceRequest, Workspace,
+        };
         let test_webhook = self.clone();
+        let get_workspace = self.clone();
+        let list_workspaces = self.clone();
+        let workspace_iam = self.clone();
+        let update_workspace = self.clone();
         let add_webhook = self.clone();
         let update_webhook = self.clone();
         let remove_webhook = self.clone();
@@ -259,7 +268,7 @@ impl AuthService {
                     async move { service.create_project(ctx, req).await }
                 }),
             )
-            .route::<_, super::wire::bytebase::v1::SetIamPolicyRequest, IamPolicy>(
+            .route::<_, SetIamPolicyRequest, IamPolicy>(
                 "bytebase.v1.ProjectService",
                 "SetIamPolicy",
                 handler_fn(move |ctx, req| {
@@ -267,7 +276,7 @@ impl AuthService {
                     async move { service.set_project_iam(ctx, req).await }
                 }),
             )
-            .route::<_, super::wire::bytebase::v1::AddWebhookRequest, Project>(
+            .route::<_, AddWebhookRequest, Project>(
                 "bytebase.v1.ProjectService",
                 "AddWebhook",
                 handler_fn(move |ctx, req| {
@@ -275,7 +284,7 @@ impl AuthService {
                     async move { service.add_webhook(ctx, req).await }
                 }),
             )
-            .route::<_, super::wire::bytebase::v1::UpdateWebhookRequest, Project>(
+            .route::<_, UpdateWebhookRequest, Project>(
                 "bytebase.v1.ProjectService",
                 "UpdateWebhook",
                 handler_fn(move |ctx, req| {
@@ -283,7 +292,7 @@ impl AuthService {
                     async move { service.update_webhook(ctx, req).await }
                 }),
             )
-            .route::<_, super::wire::bytebase::v1::RemoveWebhookRequest, Project>(
+            .route::<_, RemoveWebhookRequest, Project>(
                 "bytebase.v1.ProjectService",
                 "RemoveWebhook",
                 handler_fn(move |ctx, req| {
@@ -291,10 +300,47 @@ impl AuthService {
                     async move { service.remove_webhook(ctx, req).await }
                 }),
             )
-            .route::<_,super::wire::bytebase::v1::TestWebhookRequest,super::wire::bytebase::v1::TestWebhookResponse>("bytebase.v1.ProjectService","TestWebhook",handler_fn(move |ctx,req|{
- let service=test_webhook.clone(); async move{service.test_webhook(ctx,req).await}
- }))
- .route::<_, GetIamPolicyRequest, IamPolicy>(
+            .route::<_, TestWebhookRequest, TestWebhookResponse>(
+                "bytebase.v1.ProjectService",
+                "TestWebhook",
+                handler_fn(move |ctx, req| {
+                    let service = test_webhook.clone();
+                    async move { service.test_webhook(ctx, req).await }
+                }),
+            )
+            .route::<_, GetWorkspaceRequest, Workspace>(
+                "bytebase.v1.WorkspaceService",
+                "GetWorkspace",
+                handler_fn(move |ctx, req| {
+                    let service = get_workspace.clone();
+                    async move { service.get_workspace(ctx, req).await }
+                }),
+            )
+            .route::<_, ListWorkspacesRequest, ListWorkspacesResponse>(
+                "bytebase.v1.WorkspaceService",
+                "ListWorkspaces",
+                handler_fn(move |ctx, req| {
+                    let service = list_workspaces.clone();
+                    async move { service.list_workspaces(ctx, req).await }
+                }),
+            )
+            .route::<_, GetIamPolicyRequest, IamPolicy>(
+                "bytebase.v1.WorkspaceService",
+                "GetIamPolicy",
+                handler_fn(move |ctx, req| {
+                    let service = workspace_iam.clone();
+                    async move { service.workspace_iam(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateWorkspaceRequest, Workspace>(
+                "bytebase.v1.WorkspaceService",
+                "UpdateWorkspace",
+                handler_fn(move |ctx, req| {
+                    let service = update_workspace.clone();
+                    async move { service.update_workspace(ctx, req).await }
+                }),
+            )
+            .route::<_, GetIamPolicyRequest, IamPolicy>(
                 "bytebase.v1.ProjectService",
                 "GetIamPolicy",
                 handler_fn(move |ctx, req| {
@@ -474,6 +520,10 @@ impl AuthService {
             .route_service(super::projects::webhook::UPDATE, service.clone())
             .route_service(super::projects::webhook::REMOVE, service.clone())
             .route_service(super::projects::webhook::TEST, service.clone())
+            .route_service(super::workspace::GET, service.clone())
+            .route_service(super::workspace::LIST, service.clone())
+            .route_service(super::workspace::IAM, service.clone())
+            .route_service(super::workspace::UPDATE, service.clone())
             .route_service(super::projects::IAM_PATH, service.clone())
             .route_service(super::projects::DELETE_PATH, service.clone())
             .route_service(super::projects::BATCH_DELETE_PATH, service.clone())

@@ -1,4 +1,4 @@
-mod iam;
+pub(super) mod iam;
 pub(super) mod webhook;
 pub(super) const SET_IAM_PATH: &str = "/bytebase.v1.ProjectService/SetIamPolicy";
 pub(super) const IAM_PATH: &str = "/bytebase.v1.ProjectService/GetIamPolicy";
@@ -167,7 +167,7 @@ impl AuthService {
         ordered(resolved.rows, names)
     }
 
-    async fn authorize_projects(
+    pub(super) async fn authorize_projects(
         &self,
         ctx: &RequestContext,
         method: &str,
@@ -180,7 +180,8 @@ impl AuthService {
         let ws = claims.workspace_id.clone();
         // Resolve the resource prefix before IAM. Full name validation runs
         // after authorization, as it does in the Go service handler.
-        let mut workspace_required = names.is_empty();
+        // Project roles cannot grant workspace permissions, even if the request names a project.
+        let mut workspace_required = names.is_empty() || permission.starts_with("bb.workspaces.");
         let mut ids = BTreeSet::new();
         for name in names {
             let mut parts = name.split('/');
@@ -313,9 +314,9 @@ impl AuthService {
     }
 }
 
-struct ResolvedProjects {
-    user: super::principal::Principal,
-    claims: super::tokens::VerifiedClaims,
+pub(super) struct ResolvedProjects {
+    pub(super) user: super::principal::Principal,
+    pub(super) claims: super::tokens::VerifiedClaims,
     rows: Vec<crate::store::projects::Project>,
 }
 

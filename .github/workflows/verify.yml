@@ -93,6 +93,7 @@ jobs:
       - run: python3 benchmarks/verify_project_iam.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_policy.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_webhook.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_workspace_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_project_delivery.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
       - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
@@ -123,6 +124,7 @@ jobs:
             benchmarks/results/project-iam-*.json
             benchmarks/results/project-policy-*.json
             benchmarks/results/project-webhook-*.json
+            benchmarks/results/workspace-read-*.json
             benchmarks/results/project-delivery-*.json
             benchmarks/results/sharepoint-url.json
             benchmarks/results/sharepoint-graph.json

@@ -26,10 +26,26 @@ impl AuthService {
             .await?;
         ordered(access.rows, vec![resource.clone()])?;
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-        let rows=db.query("SELECT payload::text, floor(extract(epoch FROM updated_at)*1000)::bigint
-            FROM policy WHERE workspace=$1 AND resource_type='PROJECT' AND resource=$2 AND type='IAM'".into(),
-            vec![Box::new(access.claims.workspace_id),Box::new(resource.clone())]).await
-            .map_err(|e|ConnectError::internal(e.to_string()))?;
+        self.read_iam(&db, access.claims.workspace_id, resource, "PROJECT")
+            .await
+    }
+
+    pub(in crate::auth) async fn read_iam(
+        &self,
+        db: &RequestDb,
+        ws: String,
+        resource: String,
+        kind: &'static str,
+    ) -> ServiceResult<IamPolicy> {
+        let rows = db
+            .query(
+                "SELECT payload::text, floor(extract(epoch FROM updated_at)*1000)::bigint
+            FROM policy WHERE workspace=$1 AND resource_type=$3 AND resource=$2 AND type='IAM'"
+                    .into(),
+                vec![Box::new(ws), Box::new(resource.clone()), Box::new(kind)],
+            )
+            .await
+            .map_err(|e| ConnectError::internal(e.to_string()))?;
         let Some(row) = rows.first() else {
             return Ok(Response::new(IamPolicy::default()));
         };

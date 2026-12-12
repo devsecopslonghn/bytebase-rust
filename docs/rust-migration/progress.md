@@ -997,3 +997,11 @@ the sample manager lifecycle, complete CEL handling and live integration
 coverage. Test notifications have separate local receipt evidence. General
 event delivery and direct messages remain open. Continue tracing the next
 workspace and project dependencies from the feature matrix.
+
+### Workspace reads, branding and policy
+
+TestWebhook committed at c0d29f2. GetWorkspace, ListWorkspaces,
+GetIamPolicy and UpdateWorkspace cover four of eight WorkspaceService RPCs.
+Continue with directory sync token rotation, workspace IAM replacement,
+leave and deletion. Paid custom logo writes and real provider integrations
+remain unverified.

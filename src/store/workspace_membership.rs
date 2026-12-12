@@ -15,7 +15,18 @@ impl WorkspaceStore {
         &self,
         requested: Option<&str>,
     ) -> Result<Option<String>, String> {
-        let db = RequestDb::new(self.pool.clone(), None);
+        Ok(self
+            .active_until(requested, None)
+            .await?
+            .map(|ws| ws.resource_id))
+    }
+
+    pub(crate) async fn active_until(
+        &self,
+        requested: Option<&str>,
+        deadline: Option<std::time::Instant>,
+    ) -> Result<Option<super::workspaces::Workspace>, String> {
+        let db = RequestDb::new(self.pool.clone(), deadline);
         let rows=match requested{
             Some(id)=>db.query("SELECT resource_id,payload::text FROM workspace WHERE resource_id=$1 AND deleted=FALSE".into(),vec![Box::new(id.to_owned())]).await,
             None=>db.query("SELECT resource_id,payload::text FROM workspace WHERE deleted=FALSE LIMIT 1".into(),vec![]).await,
@@ -23,9 +34,12 @@ impl WorkspaceStore {
         let Some(row) = rows.first() else {
             return Ok(None);
         };
-        metadata_json::decode("bytebase.store.WorkspacePayload", row.get(1))
+        let payload = metadata_json::decode("bytebase.store.WorkspacePayload", row.get(1))
             .map_err(|e| format!("failed to unmarshal workspace payload: {e}"))?;
-        Ok(Some(row.get(0)))
+        Ok(Some(super::workspaces::Workspace {
+            resource_id: row.get(0),
+            payload,
+        }))
     }
 
     /// Only for a verified nonmember. Replacing an invitee's roles would revoke grants.
