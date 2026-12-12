@@ -9,7 +9,7 @@ use serde_json::json;
 
 pub(in crate::auth) const CREATE: &str = "/bytebase.v1.UserService/CreateUser";
 
-fn validate_phone(phone: &str) -> Result<(), ConnectError> {
+pub(super) fn validate_phone(phone: &str, field: &str) -> Result<(), ConnectError> {
     if phone.is_empty() {
         return Ok(());
     }
@@ -25,7 +25,7 @@ fn validate_phone(phone: &str) -> Result<(), ConnectError> {
         Err(_) => "the string supplied is too long to be a phone number",
     };
     Err(ConnectError::invalid_argument(format!(
-        "invalid phone {phone:?}: {reason}"
+        "invalid {field} {phone:?}: {reason}"
     )))
 }
 
@@ -58,7 +58,7 @@ impl AuthService {
         outcome.map(Response::new)
     }
 
-    async fn create_account(
+    pub(super) async fn create_account(
         &self,
         ctx: &RequestContext,
         ws: &str,
@@ -76,7 +76,7 @@ impl AuthService {
         if user.title.is_empty() {
             return Err(ConnectError::invalid_argument("user title must be set"));
         }
-        validate_phone(&user.phone)?;
+        validate_phone(&user.phone, "phone")?;
         let policy = LoginPolicy::new(
             SessionPolicy::new(self.pool.clone(), self.license.clone()),
             false,

@@ -971,6 +971,42 @@ async fn get_user(
 ) -> Response {
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::PATCH {
+        use super::wire::bytebase::v1::{UpdateUserRequest, User};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut user: User = match gateway_json::typed_body("bytebase.v1.User", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        user.name = format!("users/{email}");
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.User",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let mask = buffa_types::google::protobuf::FieldMask {
+            paths,
+            ..Default::default()
+        };
+        return gateway_response(
+            service
+                .update_user(
+                    ctx,
+                    UpdateUserRequest {
+                        user: user.into(),
+                        allow_missing,
+                        update_mask: mask.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method == Method::DELETE {
         return gateway_response(
             service

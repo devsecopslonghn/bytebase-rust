@@ -689,3 +689,13 @@ random passwords. Rust checks capacity before hashing and Go checks
 after hashing. Neither stores a new principal if the seat check fails.
 Phone parsing uses the existing Rust phonenumber dependency. Exhaustive
 country metadata parity has not been established.
+
+### User updates
+
+Preserve the Go order for administrative password resets. Check the
+workspace policy and reject password reuse, hash with bounded workers,
+revoke the target's refresh tokens and then write the principal. These
+last two operations are separate. A failed principal write can leave
+sessions revoked. Self-service password changes require ChangePassword.
+The SaaS self-only response remains informational in the audit log,
+while permission-check failures produce warnings.

@@ -1078,3 +1078,10 @@ to seven of sixteen methods with 32 paired cases and four Connect-Web
 calls. Continue UpdateUser field masks, self-service edits, admin reset,
 session invalidation and allowMissing. Other services, metadata migrations,
 SQL engines, jobs and full browser flows remain open.
+
+### User updates
+
+CreateUser reached 7060bad. UpdateUser now covers the eighth of sixteen
+user methods. Continue UpdateEmail, including task lock order and rollback
+of all references, then the self-service credential methods. UserService
+remains in progress.

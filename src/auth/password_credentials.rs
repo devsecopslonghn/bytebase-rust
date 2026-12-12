@@ -130,19 +130,7 @@ impl PasswordCredentials {
                 ConnectError::internal(format!("failed to get user by email {email:?}: {e}"))
             })?
             .ok_or_else(denied)?;
-        let permit = PASSWORD_WORKERS
-            .clone()
-            .acquire_owned()
-            .await
-            .map_err(|e| ConnectError::internal(e.to_string()))?;
-        let submitted = password.to_vec();
-        let hash = account.password_hash.clone();
-        let valid = tokio::task::spawn_blocking(move || {
-            let _permit = permit;
-            verify_password(&submitted, &hash)
-        })
-        .await
-        .map_err(|e| ConnectError::internal(e.to_string()))?;
+        let valid = password_matches(password, &account.password_hash).await?;
         if !valid {
             return Err(denied());
         }
@@ -223,4 +211,20 @@ pub(super) async fn onboarding_hash(source: Onboarding) -> Result<String, Connec
     })
     .await
     .map_err(|e| ConnectError::internal(e.to_string()))?
+}
+
+pub(super) async fn password_matches(password: &[u8], hash: &str) -> Result<bool, ConnectError> {
+    let permit = PASSWORD_WORKERS
+        .clone()
+        .acquire_owned()
+        .await
+        .map_err(|e| ConnectError::internal(e.to_string()))?;
+    let submitted = password.to_vec();
+    let hash = hash.to_owned();
+    tokio::task::spawn_blocking(move || {
+        let _permit = permit;
+        verify_password(&submitted, &hash)
+    })
+    .await
+    .map_err(|e| ConnectError::internal(e.to_string()))
 }

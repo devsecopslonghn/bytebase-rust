@@ -305,3 +305,9 @@ self-hosted account rules. It shares domain and password restrictions
 with login and signup. Administrative creation inserts a principal
 without issuing a login session or granting a role. Creation and
 restoration use the same allowlist for user audit fields.
+
+UpdateUser separates self-edits from administrative changes. A missing
+target with allowMissing enters account creation after a create permission
+check. REST PATCH can infer the field mask from the body. SQL assignments
+come from selected, supported fields so unrelated column triggers stay
+idle. Profile and password metadata are decoded before commit.

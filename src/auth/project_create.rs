@@ -220,13 +220,15 @@ impl ProjectAudit {
                 payload["response"] = json!(serde_json::to_string(project).unwrap_or_default())
             }
             Err(e) => {
-                // Custom permission denials are warnings in the pinned audit interceptor.
+                // Only IAM denials use the Go warning marker. The SaaS self-only rule returns an ordinary status.
                 if matches!(
                     self.method,
                     super::workspace::DELETE
                         | super::users::lifecycle::DELETE
                         | super::users::lifecycle::RESTORE
+                        | super::users::update::UPDATE
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
+                    && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)
                 {
                     payload["severity"] = json!("WARNING");
                 }

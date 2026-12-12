@@ -1330,3 +1330,18 @@ See benchmarks/results/user-create-cases.json. The lifecycle and signup
 regressions passed 42 and 39 cases plus eight and 24 Connect-Web calls.
 Formatting, Clippy, 389 workspace tests with five ignored, release builds
 and descriptor regeneration passed. See benchmarks/results/m2-user-create-*.log.
+
+### UpdateUser
+
+Against pinned Go 746a8d401e9ecce10deec8e0069efe67660cef11, 44 release
+comparisons and eight Connect-Web calls passed. A trigger rejecting
+password_hash updates exposed an extra assignment on title changes.
+The corrected implementation passed with that trigger enabled. The suite
+also checked password reuse, reset timestamps, target-only session
+revocation, missing accounts, field masks and normalized audits.
+See benchmarks/results/user-update-cases.json and m2-user-update-*.log
+under benchmarks/results. Formatting, Clippy, 389 tests with five ignored,
+release builds and descriptor regeneration passed. Login passed 79 Connect
+and 31 REST cases plus 24 Connect-Web calls. CreateUser passed 32 cases
+and four calls. The lifecycle regression timed out during a REST request
+and passed all 42 cases and eight calls on a fresh isolated run.
