@@ -101,6 +101,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         )
         .route("/v1/cel/batchParse", any(batch_parse))
         .route("/v1/cel/batchDeparse", any(batch_deparse))
+        .route("/v1/reviewConfigs", any(review_configs))
+        .route("/v1/reviewConfigs/{id}", any(review_config))
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2410,6 +2412,39 @@ async fn batch_deparse(State(service): State<AuthService>, request: Request) -> 
             .batch_deparse(
                 RequestContext::new(parts.headers).with_extensions(parts.extensions),
                 req,
+            )
+            .await,
+    )
+}
+
+async fn review_configs(State(service): State<AuthService>, request: Request) -> Response {
+    let (parts, _) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    gateway_response(service.list_review_configs(ctx, Default::default()).await)
+}
+async fn review_config(
+    State(service): State<AuthService>,
+    Path(id): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::GetReviewConfigRequest;
+    let (parts, _) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = format!("reviewConfigs/{id}");
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    gateway_response(
+        service
+            .get_review_config(
+                ctx,
+                GetReviewConfigRequest {
+                    name,
+                    ..Default::default()
+                },
             )
             .await,
     )

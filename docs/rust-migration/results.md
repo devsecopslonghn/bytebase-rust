@@ -1605,3 +1605,13 @@ tests and release builds. Rechecked 2,488 IAM condition comparisons,
 42 logout cases. The fork patch matches its pinned upstream hashes.
 Malformed CEL diagnostics outside the fixtures and optional syntax
 remain unverified. Comprehension deparsing errors omit Go addresses.
+
+### SQL review configuration reads
+
+benchmarks/results/review-read-cases.json records 14 passing release
+comparisons and eight Connect-Web calls. The cases cover anonymous
+access, member reads, disabled configurations, typed payloads, tag
+references, malformed names and workspace boundaries. The m2-review-read
+logs cover descriptor verification, formatting, strict Clippy, 391 passing
+tests, five ignored tests and release builds. Rechecked 103 CEL and
+90 role comparisons with synthetic test fixtures.

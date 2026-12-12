@@ -1,0 +1,513 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "anonymous get",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      }
+    },
+    {
+      "name": "list",
+      "status": 200,
+      "body": {
+        "reviewConfigs": [
+          {
+            "name": "reviewConfigs/sample",
+            "title": "Sample",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "NAMING_TABLE",
+                "level": "WARNING",
+                "namingPayload": {
+                  "maxLength": 32,
+                  "format": "^[a-z]+$"
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_INSERT_ROW_LIMIT",
+                "level": "WARNING",
+                "numberPayload": {
+                  "number": 100
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_REQUIRED",
+                "level": "WARNING",
+                "stringArrayPayload": {
+                  "list": [
+                    "id",
+                    "created_at"
+                  ]
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_COMMENT",
+                "level": "WARNING",
+                "commentConventionPayload": {
+                  "required": true,
+                  "maxLength": 80
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "NAMING_IDENTIFIER_CASE",
+                "level": "WARNING",
+                "namingCasePayload": {
+                  "upper": true
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "WARNING",
+                "engine": "POSTGRES"
+              }
+            ],
+            "resources": [
+              "environments/prod",
+              "projects/alpha",
+              "projects/archived"
+            ]
+          },
+          {
+            "name": "reviewConfigs/empty",
+            "title": "Disabled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "get",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/sample",
+        "title": "Sample",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "NAMING_TABLE",
+            "level": "WARNING",
+            "namingPayload": {
+              "maxLength": 32,
+              "format": "^[a-z]+$"
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_INSERT_ROW_LIMIT",
+            "level": "WARNING",
+            "numberPayload": {
+              "number": 100
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_REQUIRED",
+            "level": "WARNING",
+            "stringArrayPayload": {
+              "list": [
+                "id",
+                "created_at"
+              ]
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_COMMENT",
+            "level": "WARNING",
+            "commentConventionPayload": {
+              "required": true,
+              "maxLength": 80
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "NAMING_IDENTIFIER_CASE",
+            "level": "WARNING",
+            "namingCasePayload": {
+              "upper": true
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "WARNING",
+            "engine": "POSTGRES"
+          }
+        ],
+        "resources": [
+          "environments/prod",
+          "projects/alpha",
+          "projects/archived"
+        ]
+      }
+    },
+    {
+      "name": "disabled",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/empty",
+        "title": "Disabled"
+      }
+    },
+    {
+      "name": "workspace member",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/sample",
+        "title": "Sample",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "NAMING_TABLE",
+            "level": "WARNING",
+            "namingPayload": {
+              "maxLength": 32,
+              "format": "^[a-z]+$"
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_INSERT_ROW_LIMIT",
+            "level": "WARNING",
+            "numberPayload": {
+              "number": 100
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_REQUIRED",
+            "level": "WARNING",
+            "stringArrayPayload": {
+              "list": [
+                "id",
+                "created_at"
+              ]
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_COMMENT",
+            "level": "WARNING",
+            "commentConventionPayload": {
+              "required": true,
+              "maxLength": 80
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "NAMING_IDENTIFIER_CASE",
+            "level": "WARNING",
+            "namingCasePayload": {
+              "upper": true
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "WARNING",
+            "engine": "POSTGRES"
+          }
+        ],
+        "resources": [
+          "environments/prod",
+          "projects/alpha",
+          "projects/archived"
+        ]
+      }
+    },
+    {
+      "name": "member list",
+      "status": 200,
+      "body": {
+        "reviewConfigs": [
+          {
+            "name": "reviewConfigs/sample",
+            "title": "Sample",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "NAMING_TABLE",
+                "level": "WARNING",
+                "namingPayload": {
+                  "maxLength": 32,
+                  "format": "^[a-z]+$"
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_INSERT_ROW_LIMIT",
+                "level": "WARNING",
+                "numberPayload": {
+                  "number": 100
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_REQUIRED",
+                "level": "WARNING",
+                "stringArrayPayload": {
+                  "list": [
+                    "id",
+                    "created_at"
+                  ]
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_COMMENT",
+                "level": "WARNING",
+                "commentConventionPayload": {
+                  "required": true,
+                  "maxLength": 80
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "NAMING_IDENTIFIER_CASE",
+                "level": "WARNING",
+                "namingCasePayload": {
+                  "upper": true
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "WARNING",
+                "engine": "POSTGRES"
+              }
+            ],
+            "resources": [
+              "environments/prod",
+              "projects/alpha",
+              "projects/archived"
+            ]
+          },
+          {
+            "name": "reviewConfigs/empty",
+            "title": "Disabled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST list",
+      "status": 200,
+      "body": {
+        "reviewConfigs": [
+          {
+            "name": "reviewConfigs/sample",
+            "title": "Sample",
+            "enabled": true,
+            "rules": [
+              {
+                "type": "NAMING_TABLE",
+                "level": "WARNING",
+                "namingPayload": {
+                  "maxLength": 32,
+                  "format": "^[a-z]+$"
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_INSERT_ROW_LIMIT",
+                "level": "WARNING",
+                "numberPayload": {
+                  "number": 100
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_REQUIRED",
+                "level": "WARNING",
+                "stringArrayPayload": {
+                  "list": [
+                    "id",
+                    "created_at"
+                  ]
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "COLUMN_COMMENT",
+                "level": "WARNING",
+                "commentConventionPayload": {
+                  "required": true,
+                  "maxLength": 80
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "NAMING_IDENTIFIER_CASE",
+                "level": "WARNING",
+                "namingCasePayload": {
+                  "upper": true
+                },
+                "engine": "POSTGRES"
+              },
+              {
+                "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+                "level": "WARNING",
+                "engine": "POSTGRES"
+              }
+            ],
+            "resources": [
+              "environments/prod",
+              "projects/alpha",
+              "projects/archived"
+            ]
+          },
+          {
+            "name": "reviewConfigs/empty",
+            "title": "Disabled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "REST get",
+      "status": 200,
+      "body": {
+        "name": "reviewConfigs/sample",
+        "title": "Sample",
+        "enabled": true,
+        "rules": [
+          {
+            "type": "NAMING_TABLE",
+            "level": "WARNING",
+            "namingPayload": {
+              "maxLength": 32,
+              "format": "^[a-z]+$"
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_INSERT_ROW_LIMIT",
+            "level": "WARNING",
+            "numberPayload": {
+              "number": 100
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_REQUIRED",
+            "level": "WARNING",
+            "stringArrayPayload": {
+              "list": [
+                "id",
+                "created_at"
+              ]
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "COLUMN_COMMENT",
+            "level": "WARNING",
+            "commentConventionPayload": {
+              "required": true,
+              "maxLength": 80
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "NAMING_IDENTIFIER_CASE",
+            "level": "WARNING",
+            "namingCasePayload": {
+              "upper": true
+            },
+            "engine": "POSTGRES"
+          },
+          {
+            "type": "STATEMENT_SELECT_NO_SELECT_ALL",
+            "level": "WARNING",
+            "engine": "POSTGRES"
+          }
+        ],
+        "resources": [
+          "environments/prod",
+          "projects/alpha",
+          "projects/archived"
+        ]
+      }
+    },
+    {
+      "name": "absent",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "cannot found review config reviewConfigs/missing"
+      }
+    },
+    {
+      "name": "outside",
+      "status": 404,
+      "body": {
+        "code": 5,
+        "message": "cannot found review config reviewConfigs/foreign"
+      }
+    },
+    {
+      "name": "empty name",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid request \"\""
+      }
+    },
+    {
+      "name": "wrong prefix",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid prefix \"reviewConfigs/\" in request \"roles/sample\""
+      }
+    },
+    {
+      "name": "nested",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid request \"reviewConfigs/sample/extra\""
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

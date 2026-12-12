@@ -890,3 +890,11 @@ and its arguments. Synthetic accumulator nodes therefore follow the
 original IDs. Group tracking is opt-in so existing condition evaluation
 continues to use its original parser path. Unsupported comprehension
 deparsing returns a stable error without copying a Go memory address.
+
+### Preserve review tags on archived projects
+
+The Go review converter passes ShowDeleted false, but GetProject
+overrides it and returns archived projects. The Go comparison confirmed
+their inclusion. Keep these references until the project or tag disappears.
+Rust orders resources by name. The Go store has no explicit tag ordering,
+so broader ordering compatibility remains open.

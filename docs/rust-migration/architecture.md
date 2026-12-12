@@ -499,3 +499,11 @@ encoder. The service records grouping at logical operator offsets and
 allocates expression IDs in parser order. BatchDeparse formats protobuf
 expressions recursively, preserving precedence and grouping of right
 operands. Neither method evaluates the submitted expression.
+
+### SQL review configuration reads
+
+GetReviewConfig and ListReviewConfigs authorize workspace permissions
+before reading review_config. The API and store use matching symbolic
+names for the tested rule types and payloads. A second query resolves
+enforced TAG policies against projects and the ENVIRONMENT setting
+within the same workspace. It skips references to missing resources.

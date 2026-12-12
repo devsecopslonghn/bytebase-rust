@@ -803,7 +803,8 @@
       "id": "api-review-config",
       "source_paths": [
         "proto/v1/v1/review_config_service.proto",
-        "backend/api/v1/review_config_service.go"
+        "backend/api/v1/review_config_service.go",
+        "frontend/src/stores/sqlReview.ts"
       ],
       "source_symbols": [
         "ReviewConfigService",
@@ -814,18 +815,22 @@
         "DeleteReviewConfig"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetReviewConfig and ListReviewConfigs check workspace IAM, decode typed rules and resolve enforced TAG policies to existing project and environment resources"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/review.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_review_read.py",
+        "benchmarks/connect-web-client/review-read.mjs",
+        "benchmarks/results/review-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-revision",

@@ -73,6 +73,9 @@ func main() {
             message(&v1.UpdateSavedQueryRequest{}),
             message(&v1.BatchParseRequest{}),message(&v1.BatchParseResponse{}),
             message(&v1.BatchDeparseRequest{}),message(&v1.BatchDeparseResponse{}),
+            message(&v1.ListReviewConfigsRequest{}),
+            message(&v1.GetReviewConfigRequest{}),
+            message(&v1.ListReviewConfigsResponse{}),message(&v1.ReviewConfig{}),message(&v1.SQLReviewRule{}),
             message(&v1.Sheet{}), message(&v1.CreateSheetRequest{}), message(&v1.BatchCreateSheetsRequest{}), message(&v1.BatchCreateSheetsResponse{}), message(&v1.GetSheetRequest{}),
             message(&v1.Group{}), message(&v1.CreateGroupRequest{}), message(&v1.UpdateGroupRequest{}), message(&v1.DeleteGroupRequest{}), message(&v1.GroupMember{}), message(&v1.GetGroupRequest{}), message(&v1.ListGroupsRequest{}), message(&v1.ListGroupsResponse{}), message(&v1.BatchGetGroupsRequest{}), message(&v1.BatchGetGroupsResponse{}),
             message(&v1.ServiceAccount{}), message(&v1.GetServiceAccountRequest{}), message(&v1.ListServiceAccountsRequest{}), message(&v1.ListServiceAccountsResponse{}), message(&v1.CreateServiceAccountRequest{}), message(&v1.UpdateServiceAccountRequest{}), message(&v1.DeleteServiceAccountRequest{}), message(&v1.UndeleteServiceAccountRequest{}),
@@ -88,7 +91,7 @@ func main() {
             message(&v1.IdentityProviderContext{}),message(&v1.OAuth2IdentityProviderContext{}),
             message(&v1.OIDCIdentityProviderContext{}),
         },
-        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
+        EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.Engine(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.ExportFormat(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.WebhookType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.State(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.IdentityProviderType(0).Descriptor()),protodesc.ToEnumDescriptorProto(v1.OAuth2AuthStyle(0).Descriptor())},
     }
     set := &d.FileDescriptorSet{File:[]*d.FileDescriptorProto{duration,timestamp,mask,protodesc.ToFileDescriptorProto(wrappers),protodesc.ToFileDescriptorProto(color),file}}
     // The validation detail uses the real buf.validate wire format and enums.

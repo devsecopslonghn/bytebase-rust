@@ -23,6 +23,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ".google.api.expr.v1alpha1",
             "#[allow(clippy::enum_variant_names)]",
         )
+        .oneof_attribute(
+            ".bytebase.v1.SQLReviewRule",
+            "#[allow(clippy::enum_variant_names)]",
+        )
         .enum_attribute(
             ".bytebase.v1.WebhookType",
             "#[allow(clippy::upper_case_acronyms)]",

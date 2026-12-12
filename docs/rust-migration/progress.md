@@ -1240,3 +1240,9 @@ Saved query writes reached e9afff4 and CI run 48993600897 passed.
 Added BatchParse and BatchDeparse over Connect and REST. Extended
 malformed input diagnostics, optional syntax and full React workflows
 remain open. Next trace ReviewConfigService and its stored rules.
+
+### SQL review configuration reads
+
+CEL batch conversion reached aa1da03. Added GetReviewConfig and
+ListReviewConfigs. Next cover rule validation, create, masked update,
+allow_missing and removing tag references on delete.
