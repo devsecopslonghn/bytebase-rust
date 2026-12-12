@@ -1,0 +1,260 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "method": "Create",
+      "licensed": false,
+      "status": 401,
+      "rest": false
+    },
+    {
+      "label": "no create permission",
+      "method": "Create",
+      "licensed": false,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "title length",
+      "method": "Create",
+      "licensed": false,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "delete denied",
+      "method": "Delete",
+      "licensed": false,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "delete missing",
+      "method": "Delete",
+      "licensed": false,
+      "status": 404,
+      "rest": false
+    },
+    {
+      "label": "license create",
+      "method": "Create",
+      "licensed": false,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "license update",
+      "method": "Update",
+      "licensed": false,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "owner delete",
+      "method": "Delete",
+      "licensed": false,
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "anonymous",
+      "method": "Create",
+      "licensed": true,
+      "status": 401,
+      "rest": false
+    },
+    {
+      "label": "no create permission",
+      "method": "Create",
+      "licensed": true,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "title length",
+      "method": "Create",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "delete denied",
+      "method": "Delete",
+      "licensed": true,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "delete missing",
+      "method": "Delete",
+      "licensed": true,
+      "status": 404,
+      "rest": false
+    },
+    {
+      "label": "member create",
+      "method": "Create",
+      "licensed": true,
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "missing email",
+      "method": "Create",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "bad email",
+      "method": "Create",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "bad role",
+      "method": "Create",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "restricted domain",
+      "method": "Create",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "create",
+      "method": "Create",
+      "licensed": true,
+      "status": 200,
+      "rest": true
+    },
+    {
+      "label": "duplicate",
+      "method": "Create",
+      "licensed": true,
+      "status": 500,
+      "rest": false
+    },
+    {
+      "label": "unknown",
+      "method": "Update",
+      "licensed": true,
+      "status": 404,
+      "rest": false
+    },
+    {
+      "label": "external",
+      "method": "Update",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "ordinary member",
+      "method": "Update",
+      "licensed": true,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "allow missing denied",
+      "method": "Update",
+      "licensed": true,
+      "status": 403,
+      "rest": false
+    },
+    {
+      "label": "allow missing",
+      "method": "Update",
+      "licensed": true,
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "invalid mask",
+      "method": "Update",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "owner rename title",
+      "method": "Update",
+      "licensed": true,
+      "status": 200,
+      "rest": true
+    },
+    {
+      "label": "invalid member role",
+      "method": "Update",
+      "licensed": true,
+      "status": 400,
+      "rest": false
+    },
+    {
+      "label": "members",
+      "method": "Update",
+      "licensed": true,
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "rollback",
+      "method": "Update",
+      "licensed": true,
+      "status": 500,
+      "rest": false
+    },
+    {
+      "label": "rename",
+      "method": "Update",
+      "licensed": true,
+      "status": 200,
+      "rest": false
+    },
+    {
+      "label": "owner delete",
+      "method": "Delete",
+      "licensed": true,
+      "status": 200,
+      "rest": true
+    },
+    {
+      "label": "external delete",
+      "method": "Delete",
+      "licensed": true,
+      "status": 200,
+      "rest": false
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false
+    },
+    {
+      "backend": "rust",
+      "binary": false
+    },
+    {
+      "backend": "go",
+      "binary": true
+    },
+    {
+      "backend": "rust",
+      "binary": true
+    }
+  ]
+}

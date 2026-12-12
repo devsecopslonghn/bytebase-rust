@@ -369,7 +369,7 @@
       ],
       "contracts": [
         "GetGroup resolves email before legacy ID and checks group membership or workspace permission. BatchGetGroups preserves order and duplicates, mapping denied and missing groups to the same error.",
-        "ListGroups uses workspace IAM, CEL filters and stable email and ID ordering. Group writes remain open."
+        "ListGroups uses workspace IAM, CEL filters and stable email and ID ordering. Create and update check FEATURE_USER_GROUPS. Owner or IAM permissions govern existing groups. Email changes rewrite saved query grants in one transaction."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -378,6 +378,7 @@
       ],
       "rust_paths": [
         "src/auth/groups.rs",
+        "src/auth/groups/write.rs",
         "src/store/account_filter.rs",
         "src/auth/service.rs",
         "src/auth/gateway.rs"
@@ -385,7 +386,10 @@
       "checks": [
         "benchmarks/verify_group_read.py",
         "benchmarks/connect-web-client/group-read.mjs",
-        "benchmarks/results/group-read-cases.json"
+        "benchmarks/results/group-read-cases.json",
+        "benchmarks/verify_group_write.py",
+        "benchmarks/connect-web-client/group-write.mjs",
+        "benchmarks/results/group-write-cases.json"
       ],
       "status": "implementing"
     },

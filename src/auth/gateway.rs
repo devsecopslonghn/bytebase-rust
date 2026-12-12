@@ -1450,54 +1450,140 @@ async fn batch_groups(
     )
 }
 
+async fn groups(State(service): State<AuthService>, request: Request) -> Response {
+    use super::wire::bytebase::v1::{CreateGroupRequest, Group, ListGroupsRequest};
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    if parts.method == Method::GET {
+        let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+            Ok(q) => q,
+            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+        };
+        return gateway_response(
+            service
+                .list_groups(
+                    ctx,
+                    ListGroupsRequest {
+                        page_size: q.page_size,
+                        page_token: q.page_token,
+                        filter: q.filter,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut ids: Vec<_> = form_urlencoded::parse(query.as_bytes())
+        .filter(|(k, _)| matches!(k.as_ref(), "groupEmail" | "group_email"))
+        .map(|(_, v)| v.into_owned())
+        .collect();
+    if ids.len() > 1 {
+        return gateway_error(ConnectError::invalid_argument(format!(
+            "too many values for field \"group_email\": {}",
+            ids.join(", ")
+        )));
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let group: Group = match gateway_json::typed_body("bytebase.v1.Group", &bytes) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(e),
+    };
+    gateway_response(
+        service
+            .create_group(
+                ctx,
+                CreateGroupRequest {
+                    group: group.into(),
+                    group_email: ids.pop().unwrap_or_default(),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
 async fn group(
     State(service): State<AuthService>,
     Path(id): Path<String>,
     request: Request,
 ) -> Response {
-    use super::wire::bytebase::v1::GetGroupRequest;
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
-        return method_error(parts.method, parts.uri);
-    }
-    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
-    gateway_response(
-        service
-            .get_group(
-                ctx,
-                GetGroupRequest {
-                    name: format!("groups/{id}"),
-                    ..Default::default()
-                },
-            )
-            .await,
-    )
-}
-async fn groups(State(service): State<AuthService>, request: Request) -> Response {
-    use super::wire::bytebase::v1::ListGroupsRequest;
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
-        return method_error(parts.method, parts.uri);
-    }
-    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
-    let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
-        Ok(q) => q,
-        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    use super::wire::bytebase::v1::{
+        DeleteGroupRequest, GetGroupRequest, Group, UpdateGroupRequest,
     };
-    gateway_response(
-        service
-            .list_groups(
-                ctx,
-                ListGroupsRequest {
-                    page_size: q.page_size,
-                    page_token: q.page_token,
-                    filter: q.filter,
-                    ..Default::default()
-                },
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let name = format!("groups/{id}");
+    match parts.method {
+        Method::GET => gateway_response(
+            service
+                .get_group(
+                    ctx,
+                    GetGroupRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::DELETE => gateway_response(
+            service
+                .delete_group(
+                    ctx,
+                    DeleteGroupRequest {
+                        name,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        ),
+        Method::PATCH => {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut group: Group = match gateway_json::typed_body("bytebase.v1.Group", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            group.name = name;
+            let (allow_missing, paths) = match patch_options(
+                "bytebase.v1.Group",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let mask = buffa_types::google::protobuf::FieldMask {
+                paths,
+                ..Default::default()
+            };
+            gateway_response(
+                service
+                    .update_group(
+                        ctx,
+                        UpdateGroupRequest {
+                            group: group.into(),
+                            allow_missing,
+                            update_mask: mask.into(),
+                            ..Default::default()
+                        },
+                    )
+                    .await,
             )
-            .await,
-    )
+        }
+        _ => method_error(parts.method, parts.uri),
+    }
 }
+
 async fn batch_users(
     State(service): State<AuthService>,
     method: Method,

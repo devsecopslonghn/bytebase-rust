@@ -1,3 +1,4 @@
+mod write;
 use super::{
     headers, permissions,
     principal::PrincipalResolver,
@@ -13,6 +14,7 @@ use crate::store::{
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::json;
 use std::collections::HashMap;
+pub(super) use write::{CREATE, DELETE, UPDATE};
 
 pub(super) const GET: &str = "/bytebase.v1.GroupService/GetGroup";
 pub(super) const BATCH: &str = "/bytebase.v1.GroupService/BatchGetGroups";
@@ -60,7 +62,14 @@ impl AuthService {
             .iter()
             .map(|name| identifier(name).to_owned())
             .collect();
-        let rows=RequestDb::new(self.pool.clone(),ctx.deadline()).query(format!("SELECT {FIELDS} FROM user_group WHERE workspace=$1 AND (id=ANY($2) OR email=ANY($2))"),vec![Box::new(ws.clone()),Box::new(ids)]).await.map_err(internal)?;
+        let sql = format!(
+            "SELECT {FIELDS} FROM user_group
+            WHERE workspace=$1 AND (id=ANY($2) OR email=ANY($2))"
+        );
+        let rows = RequestDb::new(self.pool.clone(), ctx.deadline())
+            .query(sql, vec![Box::new(ws.clone()), Box::new(ids)])
+            .await
+            .map_err(internal)?;
         let mut by_id = HashMap::new();
         let mut by_email = HashMap::new();
         for row in &rows {
@@ -160,10 +169,10 @@ impl AuthService {
         if let Some(project) = filter.project.take() {
             let project = filter.bind(format!("projects/{project}"));
             sql.push_str(&format!(" AND EXISTS(SELECT 1 FROM policy p
- CROSS JOIN LATERAL jsonb_array_elements(p.payload->'bindings') b
- CROSS JOIN LATERAL jsonb_array_elements_text(b->'members') m(member)
- WHERE p.workspace={ws} AND p.type='IAM' AND (p.resource_type='WORKSPACE' OR (p.resource_type='PROJECT' AND p.resource={project}))
- AND b->>'role' NOT LIKE 'roles/workspace%' AND m.member IN ('allUsers',concat('groups/',g.id),concat('groups/',g.email)))"));
+                CROSS JOIN LATERAL jsonb_array_elements(p.payload->'bindings') b
+                CROSS JOIN LATERAL jsonb_array_elements_text(b->'members') m(member)
+                WHERE p.workspace={ws} AND p.type='IAM' AND (p.resource_type='WORKSPACE' OR (p.resource_type='PROJECT' AND p.resource={project}))
+                AND b->>'role' NOT LIKE 'roles/workspace%' AND m.member IN ('allUsers',concat('groups/',g.id),concat('groups/',g.email)))"));
         }
         let limit = filter.bind(i64::from(page.limit) + 1);
         let offset = filter.bind(i64::from(page.offset));

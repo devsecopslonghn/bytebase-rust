@@ -274,6 +274,12 @@ impl AuthService {
         let get_group = self.clone();
         let batch_groups = self.clone();
         let list_groups = self.clone();
+        use super::wire::bytebase::v1::{
+            CreateGroupRequest, DeleteGroupRequest, UpdateGroupRequest,
+        };
+        let create_group = self.clone();
+        let update_group = self.clone();
+        let delete_group = self.clone();
         let list_roles = self.clone();
         let get_role = self.clone();
         let create_role = self.clone();
@@ -550,6 +556,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = list_groups.clone();
                     async move { service.list_groups(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateGroupRequest, Group>(
+                "bytebase.v1.GroupService",
+                "CreateGroup",
+                handler_fn(move |ctx, req| {
+                    let service = create_group.clone();
+                    async move { service.create_group(ctx, req).await }
+                }),
+            )
+            .route::<_, UpdateGroupRequest, Group>(
+                "bytebase.v1.GroupService",
+                "UpdateGroup",
+                handler_fn(move |ctx, req| {
+                    let service = update_group.clone();
+                    async move { service.update_group(ctx, req).await }
+                }),
+            )
+            .route::<_, DeleteGroupRequest, Empty>(
+                "bytebase.v1.GroupService",
+                "DeleteGroup",
+                handler_fn(move |ctx, req| {
+                    let service = delete_group.clone();
+                    async move { service.delete_group(ctx, req).await }
                 }),
             )
             .route::<_, ListRolesRequest, ListRolesResponse>(
@@ -923,6 +953,9 @@ impl AuthService {
             .route_service(super::groups::GET, service.clone())
             .route_service(super::groups::BATCH, service.clone())
             .route_service(super::groups::LIST, service.clone())
+            .route_service(super::groups::CREATE, service.clone())
+            .route_service(super::groups::UPDATE, service.clone())
+            .route_service(super::groups::DELETE, service.clone())
             .route_service(super::roles::LIST, service.clone())
             .route_service(super::users::GET, service.clone())
             .route_service(super::users::CURRENT, service.clone())

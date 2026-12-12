@@ -172,6 +172,15 @@ impl LoginPolicy {
         email: &str,
         workspace: &str,
     ) -> Result<(), ConnectError> {
+        self.validate_email_domains(email, workspace, false).await
+    }
+
+    pub(super) async fn validate_email_domains(
+        &self,
+        email: &str,
+        workspace: &str,
+        always_check: bool,
+    ) -> Result<(), ConnectError> {
         validate_end_user_email(email)?;
         if self
             .session
@@ -184,7 +193,7 @@ impl LoginPolicy {
             })?;
             let profile: Value =
                 serde_json::to_value(profile).map_err(|e| ConnectError::internal(e.to_string()))?;
-            if profile["enforceIdentityDomain"] == true
+            if (always_check || profile["enforceIdentityDomain"] == true)
                 && let Some(domains) = profile["domains"].as_array()
                 && !domains.is_empty()
                 && !domains.iter().any(|d| {

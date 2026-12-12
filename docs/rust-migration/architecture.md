@@ -367,3 +367,12 @@ loads batch candidates in one workspace-scoped query and resolves them
 in request order. It checks membership first, then workspace permission
 when needed. ListGroups uses the account CEL parser with group-specific
 fields and an EXISTS clause for policy membership, including allUsers.
+
+### Group changes
+
+CreateGroup checks workspace IAM. UpdateGroup and DeleteGroup use the
+stored group owner or workspace permissions. The allowMissing path checks
+creation permission separately. Create and update use the subscription
+policy. Group creation checks the configured email domains even when the
+workspace does not enforce domains during login. Only the members field
+is written to the membership payload for local groups.

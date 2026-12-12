@@ -519,6 +519,19 @@ pub(super) fn role(
     })
 }
 
+pub(super) fn group(
+    name: &str,
+    group: Option<&super::wire::bytebase::v1::Group>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |field| match field {
+        "group.title" => Some(&group?.title),
+        "group.description" => Some(&group?.description),
+        _ => None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

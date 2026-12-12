@@ -762,3 +762,11 @@ A single forbidden read includes the permission detail. Batch reads map
 forbidden and missing entries to the same not-found response. Preserve
 the legacy SCIM ID fallback and use the ID to break pagination ties
 between groups without email addresses, as in backend/store/group.go.
+
+### Keep group renames atomic
+
+Read the previous email under a row lock, then update the group and saved
+query bindings in one transaction. Bind complete quoted member values to
+avoid partial matches. Restrict the rewrite to projects owned by the group
+workspace. Resolve the group by ID when it has no email. Other workspaces
+can use the same email independently.

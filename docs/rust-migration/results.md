@@ -1427,3 +1427,17 @@ and the m2-group-read logs for descriptor, formatting, Clippy, tests
 (390 passed and five ignored) and release build evidence.
 The same release also passed 94 user list, 82 service account and 116
 workload identity comparisons after the account filter change.
+
+### Group mutations
+
+Run benchmarks/verify_group_write.py with the pinned source and release
+server. The free plan uses the release binary. Licensed operations use
+the loopback Rust test server and a Go build with a temporary test public
+key. The 33 comparisons and 12 Connect-Web calls include owner access,
+workspace member creation permission, domain restrictions, external
+groups and a failing saved_query trigger. The failed rename left both
+tables unchanged. See benchmarks/results/group-write-cases.json and
+the m2-group-write logs for descriptor, formatting, lint, tests (390
+passed, five ignored) and release gates. Release regressions passed 72
+group reads, 32 user creates and 79 Login cases. The existing REST
+audit user-agent difference remains.

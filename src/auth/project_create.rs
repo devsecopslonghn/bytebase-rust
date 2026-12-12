@@ -224,12 +224,18 @@ impl ProjectAudit {
                 if matches!(
                     self.method,
                     super::workspace::DELETE
+                        | super::groups::DELETE
+                        | super::groups::UPDATE
                         | super::users::lifecycle::DELETE
                         | super::users::lifecycle::RESTORE
                         | super::users::update::UPDATE
                         | super::users::factor::DISABLE
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
                     && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)
+                    && (self.method != super::groups::UPDATE
+                        || e.message
+                            .as_deref()
+                            .is_some_and(|m| m.starts_with("user does not have permission")))
                 {
                     payload["severity"] = json!("WARNING");
                 }

@@ -1138,3 +1138,10 @@ Workload identity administration reached bfdc5b8. GetGroup, BatchGetGroups
 and ListGroups passed 72 paired checks and 24 Connect-Web calls. Next
 cover group mutations, owner permissions, external groups, licensing and
 transactional rewrites of saved query grants.
+
+### Group mutations
+
+Group reads reached a4cca63. CreateGroup, UpdateGroup and DeleteGroup
+passed 33 paired cases and 12 Connect-Web calls. The full service now has
+six routes. Continue IdentityProviderService, starting with scoped reads
+and redaction. Overall migration remains in progress.
