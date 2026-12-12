@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "json"] }
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
+tokio = { version = "1", features = ["io-util", "macros", "rt-multi-thread", "net", "signal", "time", "sync"] }
 base64 = "0.22"
 getrandom = "0.4"
 ring = "0.17"
@@ -33,6 +33,11 @@ phonenumber = "=0.3.10"
 p521 = { version = "=0.14.1", default-features = false, features = ["ecdsa"] }
 ldap3 = { version = "=0.12.1", default-features = false, features = ["tls-rustls-ring"] }
 rustls = { version = "=0.23.49", default-features = false, features = ["ring", "tls12", "std"] }
+
+tokio-rustls = { version = "=0.26.6", default-features = false, features = ["ring", "tls12"] }
+rustls-native-certs = "=0.8.5"
+hmac = "=0.13.0"
+md-5 = "=0.11.0"
 
 [dev-dependencies]
 cel-core = "=0.5.1"

@@ -934,3 +934,24 @@ See benchmarks/results/reset-{cases,summary}.json and m2-reset-*.log.
 Repeated descriptor check, format, strict Clippy, locked workspace tests
 (384 passed, three ignored), release builds, Login (79 Connect, 31 REST,
 24 browser calls) and Signup (39 cases and 24 browser calls).
+
+## RequestPasswordReset and SendEmailLoginCode
+
+Ran python3 benchmarks/verify_mail.py --source ../bytebase-source --binary
+target/release/bytebase-rust with --go-binary pointing at the pinned Go
+HA build. See benchmarks/results/mail-{cases,summary}.json. Across SaaS
+and self-hosted deployments, each server handled 72 send requests in 66
+cases and delivered 23 messages to loopback only. Compared envelopes,
+headers, UTF-8 bodies, code hashes, lifetimes, attempts, audit and responses.
+Redeemed delivered codes through Login and ResetPassword. Four concurrent
+login requests yielded one delivery per deployment. Covered cooldown,
+budget exhaustion and renewal, silent failures, conditional cleanup,
+sender construction errors, HELO fallback, STARTTLS with LOGIN, implicit
+TLS with PLAIN, and CRAM-MD5. Used ephemeral test certificates. REST audit
+agent and upstream SMTP failure text are normalized. No external mail sent.
+
+See benchmarks/results/m2-mail-*.log for descriptor export, formatting,
+strict Clippy, locked workspace tests (384 passed, three ignored), release
+build and regressions for ResetPassword (48), Login (79 Connect, 31 REST,
+24 browser calls). The cached-key ExchangeToken test is launched separately
+by CI. No general-purpose mailer parity claim.

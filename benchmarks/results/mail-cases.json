@@ -1,0 +1,3023 @@
+[
+  {
+    "name": "required",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "email is required"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-workspace",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid request \"bad\""
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: email: must be at most 254 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 1,
+                            "fieldName": "email",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 254 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-workspace",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: workspace: must be at most 256 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "CmISDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqEQoPCAISCXdvcmtzcGFjZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 2,
+                            "fieldName": "workspace",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 256 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "required",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "email is required"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-workspace",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid request \"bad\""
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: email: must be at most 254 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 1,
+                            "fieldName": "email",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 254 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-workspace",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: workspace: must be at most 256 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "CmISDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqEQoPCAISCXdvcmtzcGFjZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 2,
+                            "fieldName": "workspace",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 256 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "silent-unconfigured",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "failed_precondition",
+            "message": "email code login is not enabled for this workspace"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 9,
+              "message": "email code login is not enabled for this workspace"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-email",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid email: invalid email address"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "unknown-reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "deleted-reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "machine-reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@EXAMPLE.COM ",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "reset-cooldown",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "concurrent-login",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          4
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "login-cooldown",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          5
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "new-login",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<fresh@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: fresh@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "environment-reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<b@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: b@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "environment-login",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "failed_precondition",
+            "message": "email code login is not enabled for this workspace"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "exhausted",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "too many sign-in codes requested, please try again later"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1000
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 8,
+              "message": "too many sign-in codes requested, please try again later"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "delivery-failure",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "<delivery failure>"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "<delivery failure>"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "silent-failure",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "retry",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          2
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "LOGIN",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          3
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "LOGIN",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "PLAIN",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          4
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "PLAIN",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "CRAM_MD5",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          5
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "CRAM-MD5",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "legacy",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com>",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "redeem-reset",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "redeem-login",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          7
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to create mail sender: unsupported email type: TYPE_UNSPECIFIED"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          8
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "failed to create mail sender: unsupported email type: TYPE_UNSPECIFIED"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "unsupported-cooldown",
+    "saas": false,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          9
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "required",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "email is required"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-workspace",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid request \"bad\""
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: email: must be at most 254 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 1,
+                            "fieldName": "email",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 254 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-workspace",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: workspace: must be at most 256 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "CmISDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqEQoPCAISCXdvcmtzcGFjZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 2,
+                            "fieldName": "workspace",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 256 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "required",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "email is required"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-workspace",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid request \"bad\""
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-email",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: email: must be at most 254 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "Cl4SDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU0IGNoYXJhY3RlcnMqDQoLCAESBWVtYWlsGAkyHQoMCA4SBnN0cmluZxgLCg0IAxIHbWF4X2xlbhgE",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 1,
+                            "fieldName": "email",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 254 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "long-workspace",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "validation error: workspace: must be at most 256 characters",
+            "details": [
+              {
+                "type": "buf.validate.Violations",
+                "value": "CmISDnN0cmluZy5tYXhfbGVuGh5tdXN0IGJlIGF0IG1vc3QgMjU2IGNoYXJhY3RlcnMqEQoPCAISCXdvcmtzcGFjZRgJMh0KDAgOEgZzdHJpbmcYCwoNCAMSB21heF9sZW4YBA",
+                "debug": {
+                  "violations": [
+                    {
+                      "field": {
+                        "elements": [
+                          {
+                            "fieldNumber": 2,
+                            "fieldName": "workspace",
+                            "fieldType": "TYPE_STRING"
+                          }
+                        ]
+                      },
+                      "rule": {
+                        "elements": [
+                          {
+                            "fieldNumber": 14,
+                            "fieldName": "string",
+                            "fieldType": "TYPE_MESSAGE"
+                          },
+                          {
+                            "fieldNumber": 3,
+                            "fieldName": "max_len",
+                            "fieldType": "TYPE_UINT64"
+                          }
+                        ]
+                      },
+                      "ruleId": "string.max_len",
+                      "message": "must be at most 256 characters"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "silent-unconfigured",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "disabled",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "failed_precondition",
+            "message": "email code login is not enabled for this workspace"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 9,
+              "message": "email code login is not enabled for this workspace"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "bad-email",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 400,
+          "body": {
+            "code": "invalid_argument",
+            "message": "invalid email: invalid email address"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "unknown-reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "deleted-reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "machine-reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": " A@EXAMPLE.COM ",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "reset-cooldown",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": null,
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "concurrent-login",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        },
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          4
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        },
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "login-cooldown",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          5
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "new-login",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<fresh@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: fresh@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "environment-reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<b@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: b@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "environment-login",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          7
+        ]
+      ],
+      "audit": [],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "env@example.com",
+          "LOGIN"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<env@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: env@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "exhausted",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 429,
+          "body": {
+            "code": "resource_exhausted",
+            "message": "too many sign-in codes requested, please try again later"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1000
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 8,
+              "message": "too many sign-in codes requested, please try again later"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ],
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "b@example.com",
+          "PASSWORD_RESET"
+        ],
+        [
+          "env@example.com",
+          "LOGIN"
+        ],
+        [
+          "fresh@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "delivery-failure",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "<delivery failure>"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "<delivery failure>"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "silent-failure",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          1
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [],
+      "messages": []
+    }
+  },
+  {
+    "name": "retry",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          2
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "LOGIN",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          3
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "LOGIN",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "PLAIN",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          4
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "PLAIN",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "CRAM_MD5",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          5
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "CRAM-MD5",
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "legacy",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com>",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "redeem-reset",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          6
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/RequestPasswordReset",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "PASSWORD_RESET"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Reset your password\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour password reset code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "redeem-login",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          7
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": [
+        [
+          [
+            "MAIL FROM:<fixture@example.com> BODY=8BITMIME",
+            "RCPT TO:<a@example.com>"
+          ],
+          "From: =?utf-8?q?M=C3=A3_th=E1=BB=AD?= <fixture@example.com>\r\nTo: a@example.com\r\nSubject: [Bytebase] Your sign-in code\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nHi,\r\n\r\nYour sign-in code is: <checked>\r\n\r\nThis code expires in 10 minutes. If you didn't request this, you can safely ignore this email.\r\n\r\n\u2014 Bytebase\r\n"
+        ]
+      ]
+    }
+  },
+  {
+    "name": "unsupported",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 500,
+          "body": {
+            "code": "internal",
+            "message": "failed to create mail sender: unsupported email type: TYPE_UNSPECIFIED"
+          },
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          8
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "status": {
+              "code": 13,
+              "message": "failed to create mail sender: unsupported email type: TYPE_UNSPECIFIED"
+            },
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  },
+  {
+    "name": "unsupported-cooldown",
+    "saas": true,
+    "matched": {
+      "results": [
+        {
+          "status": 200,
+          "body": {},
+          "cookies": []
+        }
+      ],
+      "attempts": [
+        [
+          "signin-code",
+          "EMAIL_CODE_SEND",
+          9
+        ]
+      ],
+      "audit": [
+        {
+          "workspace": "ws-a",
+          "payload": {
+            "method": "/bytebase.v1.AuthService/SendEmailLoginCode",
+            "parent": "workspaces/ws-a",
+            "request": {
+              "email": "a@example.com",
+              "workspace": "workspaces/ws-a"
+            },
+            "resource": "a@example.com",
+            "response": {},
+            "severity": "INFO",
+            "requestMetadata": {
+              "callerIp": "127.0.0.1",
+              "callerSuppliedUserAgent": "migration-fixture"
+            }
+          }
+        }
+      ],
+      "codes": [
+        [
+          "a@example.com",
+          "LOGIN"
+        ]
+      ],
+      "messages": []
+    }
+  }
+]

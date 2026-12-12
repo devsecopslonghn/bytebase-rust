@@ -54,9 +54,7 @@ impl AuthService {
         let stored: String = row.get(0);
         let expired = SystemTime::now() > row.get::<_, SystemTime>(1);
         if !expired {
-            let key = hmac::Key::new(hmac::HMAC_SHA256, self.secret.as_bytes());
-            let submitted =
-                data_encoding::HEXLOWER.encode(hmac::sign(&key, code.as_bytes()).as_ref());
+            let submitted = code_hash(self.secret.as_bytes(), code);
             if !bool::from(submitted.as_bytes().ct_eq(stored.as_bytes())) {
                 return Err(invalid());
             }
@@ -173,4 +171,9 @@ impl AuthService {
             mfa: metadata_json::decode("bytebase.store.MFAConfig", "{}").expect("empty MFA config"),
         })
     }
+}
+
+pub(super) fn code_hash(secret: &[u8], code: &str) -> String {
+    let key = hmac::Key::new(hmac::HMAC_SHA256, secret);
+    data_encoding::HEXLOWER.encode(hmac::sign(&key, code.as_bytes()).as_ref())
 }

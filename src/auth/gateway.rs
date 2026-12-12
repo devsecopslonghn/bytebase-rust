@@ -3,8 +3,8 @@ use super::{
     gateway_json,
     service::AuthService,
     wire::bytebase::v1::{
-        ExchangeTokenRequest, LoginRequest, ResetPasswordRequest, SignupRequest,
-        SwitchWorkspaceRequest,
+        ExchangeTokenRequest, LoginRequest, RequestPasswordResetRequest, ResetPasswordRequest,
+        SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
     },
 };
 use axum::{
@@ -21,6 +21,8 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route("/v1/auth:switchWorkspace", any(session))
+        .route("/v1/auth:requestPasswordReset", any(session))
+        .route("/v1/auth:sendEmailLoginCode", any(session))
         .route("/v1/auth:resetPassword", any(session))
         .route("/v1/auth:exchangeToken", any(session))
         .route("/v1/auth/signup", any(session))
@@ -78,6 +80,42 @@ async fn session(State(service): State<AuthService>, request: Request) -> Respon
                 &body,
             ) {
                 Ok(input) => gateway_response(service.switch_workspace(ctx, input).await),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/auth:requestPasswordReset" => {
+            match gateway_json::decode::<RequestPasswordResetRequest>(
+                "bytebase.v1.RequestPasswordResetRequest",
+                &body,
+            ) {
+                Ok(input) => gateway_response(
+                    service
+                        .send_code(
+                            ctx,
+                            input.email,
+                            input.workspace,
+                            super::send_code::Purpose::Reset,
+                        )
+                        .await,
+                ),
+                Err(error) => gateway_error(error),
+            }
+        }
+        "/v1/auth:sendEmailLoginCode" => {
+            match gateway_json::decode::<SendEmailLoginCodeRequest>(
+                "bytebase.v1.SendEmailLoginCodeRequest",
+                &body,
+            ) {
+                Ok(input) => gateway_response(
+                    service
+                        .send_code(
+                            ctx,
+                            input.email,
+                            input.workspace,
+                            super::send_code::Purpose::Login,
+                        )
+                        .await,
+                ),
                 Err(error) => gateway_error(error),
             }
         }

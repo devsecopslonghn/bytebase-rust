@@ -160,7 +160,7 @@
       ],
       "contracts": [
         "Preserve all AuthService transports, gates, audit, sessions and storage effects. See individual slices for evidence and exceptions.",
-        "GetAuthenticationInfo, Login, Refresh, Logout, Signup, SwitchWorkspace, ExchangeToken and ResetPassword have handlers. RequestPasswordReset and SendEmailLoginCode remain open."
+        "All ten RPCs have Connect and REST handlers. Internal MCP delegation, audit streaming, live providers, paid-plan coverage and reviewed diagnostic differences remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -183,7 +183,8 @@
         "benchmarks/verify_switch.py",
         "benchmarks/verify_exchange.py",
         "benchmarks/verify_exchange_cached.py",
-        "benchmarks/verify_reset.py"
+        "benchmarks/verify_reset.py",
+        "benchmarks/verify_mail.py"
       ],
       "status": "implementing"
     },
@@ -3527,6 +3528,45 @@
       ],
       "checks": [
         "benchmarks/verify_reset.py"
+      ],
+      "status": "implemented"
+    },
+    {
+      "id": "auth-mail-codes",
+      "source_paths": [
+        "backend/api/v1/auth_service_email_code.go",
+        "backend/api/v1/audit.go",
+        "backend/store/email_verification_code.go",
+        "backend/plugin/mailer/mail.go",
+        "backend/plugin/mailer/smtp.go",
+        "proto/v1/v1/auth_service.proto"
+      ],
+      "source_symbols": [
+        "RequestPasswordReset",
+        "SendEmailLoginCode",
+        "parseAndSetAuditWorkspace",
+        "sendEmailVerificationCode",
+        "UpsertEmailVerificationCodeIfCooldownExpired",
+        "NewSender"
+      ],
+      "contracts": [
+        "Silent reset requests, conditional workspace audit, deployment-wide login budget, per-address and purpose cooldown, SMTP delivery and failed delivery cleanup."
+      ],
+      "dependencies": [
+        "auth-login-attempt-store",
+        "auth-login-policy",
+        "auth-reset-password"
+      ],
+      "rust_paths": [
+        "src/auth/send_code.rs",
+        "src/auth/smtp.rs",
+        "src/auth/reset.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs",
+        "src/auth/validation.rs"
+      ],
+      "checks": [
+        "benchmarks/verify_mail.py"
       ],
       "status": "implemented"
     }

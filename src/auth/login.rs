@@ -106,17 +106,7 @@ impl AuthService {
             };
             return Ok(("", id));
         }
-        let mut parts = name.split('/');
-        let (Some(prefix), Some(id), None) = (parts.next(), parts.next(), parts.next()) else {
-            return Err(ConnectError::invalid_argument(format!(
-                "invalid request {name:?}"
-            )));
-        };
-        if prefix != "workspaces" || id.is_empty() {
-            return Err(ConnectError::invalid_argument(format!(
-                "invalid prefix \"workspaces/\" in request {name:?}"
-            )));
-        }
+        let id = workspace_id(name)?;
         let workspace = workspaces
             .active_id(Some(id))
             .await
@@ -371,4 +361,19 @@ impl AuthService {
             })
             .await
     }
+}
+
+pub(super) fn workspace_id(name: &str) -> Result<&str, ConnectError> {
+    let mut parts = name.split('/');
+    let (Some(prefix), Some(id), None) = (parts.next(), parts.next(), parts.next()) else {
+        return Err(ConnectError::invalid_argument(format!(
+            "invalid request {name:?}"
+        )));
+    };
+    if prefix != "workspaces" || id.is_empty() {
+        return Err(ConnectError::invalid_argument(format!(
+            "invalid prefix \"workspaces/\" in request {name:?}"
+        )));
+    }
+    Ok(id)
 }

@@ -35,6 +35,7 @@ func main() {
             message(&v1.Restriction{}), message(&v1.LoginIdentityProvider{}),
             message(&v1.AuthorizationRequest{}), profile,
             message(&v1.SwitchWorkspaceRequest{}),
+            message(&v1.RequestPasswordResetRequest{}),message(&v1.SendEmailLoginCodeRequest{}),
             message(&v1.ResetPasswordRequest{}),
             message(&v1.ExchangeTokenRequest{}),message(&v1.ExchangeTokenResponse{}),
             message(&v1.SignupRequest{}),message(&v1.LoginRequest{}),message(&v1.LoginResponse{}),message(&v1.User{}),

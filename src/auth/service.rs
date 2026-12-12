@@ -170,10 +170,12 @@ impl AuthService {
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
             AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, ResetPasswordRequest,
-            SignupRequest, SwitchWorkspaceRequest,
+            GetAuthenticationInfoRequest, LoginRequest, LoginResponse, RequestPasswordResetRequest,
+            ResetPasswordRequest, SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
         };
         let switch = self.clone();
+        let request_reset = self.clone();
+        let send_login_code = self.clone();
         let reset = self.clone();
         let exchange = self.clone();
         let signup = self.clone();
@@ -188,6 +190,40 @@ impl AuthService {
                 handler_fn(move |ctx, request| {
                     let service = switch.clone();
                     async move { service.switch_workspace(ctx, request).await }
+                }),
+            )
+            .route::<_, RequestPasswordResetRequest, Empty>(
+                "bytebase.v1.AuthService",
+                "RequestPasswordReset",
+                handler_fn(move |ctx, request: RequestPasswordResetRequest| {
+                    let service = request_reset.clone();
+                    async move {
+                        service
+                            .send_code(
+                                ctx,
+                                request.email,
+                                request.workspace,
+                                super::send_code::Purpose::Reset,
+                            )
+                            .await
+                    }
+                }),
+            )
+            .route::<_, SendEmailLoginCodeRequest, Empty>(
+                "bytebase.v1.AuthService",
+                "SendEmailLoginCode",
+                handler_fn(move |ctx, request: SendEmailLoginCodeRequest| {
+                    let service = send_login_code.clone();
+                    async move {
+                        service
+                            .send_code(
+                                ctx,
+                                request.email,
+                                request.workspace,
+                                super::send_code::Purpose::Login,
+                            )
+                            .await
+                    }
                 }),
             )
             .route::<_, ResetPasswordRequest, Empty>(
@@ -263,6 +299,8 @@ impl AuthService {
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())
+            .route_service(super::send_code::Purpose::Reset.path(), service.clone())
+            .route_service(super::send_code::Purpose::Login.path(), service.clone())
             .route_service(super::reset::PATH, service.clone())
             .route_service(super::exchange::PATH, service.clone())
             .route_service(super::signup::SIGNUP_PATH, service.clone())

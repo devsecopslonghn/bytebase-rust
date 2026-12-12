@@ -880,3 +880,13 @@ ExchangeToken pushed at 3a2311b. ResetPassword passed 48 Connect and REST
 comparisons with isolated PostgreSQL. Next implement the two remaining
 AuthService mail RPCs, including SMTP delivery, audit admission, cooldown,
 send budget and delivery failure cleanup. Full migration remains open.
+
+ResetPassword pushed at bf7ba5f. RequestPasswordReset and SendEmailLoginCode
+passed 66 local comparisons. All ten AuthService methods now have public
+transport bindings. The aggregate feature remains implementing pending the
+documented gaps. Frontend React and TypeScript remain unchanged.
+
+Next trace ActuatorService.GetActuatorInfo, called by the frontend workspace
+store after authentication. Cover membership, settings, license-derived
+feature reporting, project selection, counts and sample state. Continue the
+remaining backend inventory, authorization and performance gates.

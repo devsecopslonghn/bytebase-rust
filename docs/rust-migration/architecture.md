@@ -75,3 +75,14 @@ Login. Each lookup and conditional delete includes the purpose. Both use
 the EMAIL_CODE attempt budget. Only the workspace resolved from the verified
 user determines policy and audit. Bcrypt uses the bounded worker pool.
 PrincipalResolver updates the password hash and profile in one transaction.
+
+## Verification mail
+
+RequestPasswordReset and SendEmailLoginCode resolve EMAIL from the specified
+workspace or EMAIL_CONFIG when unscoped. Only an active end user with
+membership in the named workspace establishes an audit parent. The server
+stores HMAC-SHA256 of a six-digit code. A conditional upsert arbitrates
+concurrent sends. The database connection is released before SMTP.
+ResetPassword and Login verify codes using the same digest and separate
+purposes. SMTP supports plain text verification messages, implicit TLS,
+STARTTLS and unauthenticated, PLAIN, LOGIN and CRAM-MD5 configurations.

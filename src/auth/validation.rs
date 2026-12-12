@@ -121,6 +121,32 @@ pub(super) fn exchange(input: &ExchangeTokenRequest) -> Result<(), ConnectError>
     })
 }
 
+pub(super) fn send_code(
+    email: &str,
+    workspace: Option<&str>,
+    purpose: super::send_code::Purpose,
+) -> Result<(), ConnectError> {
+    fn fields(name: &str) -> Vec<Limit> {
+        let mut out = Vec::new();
+        limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut out);
+        assert_eq!(out.len(), 2);
+        out
+    }
+    static LOGIN: LazyLock<Vec<Limit>> =
+        LazyLock::new(|| fields("bytebase.v1.SendEmailLoginCodeRequest"));
+    static RESET: LazyLock<Vec<Limit>> =
+        LazyLock::new(|| fields("bytebase.v1.RequestPasswordResetRequest"));
+    let rules = match purpose {
+        super::send_code::Purpose::Reset => &RESET,
+        super::send_code::Purpose::Login => &LOGIN,
+    };
+    validate(rules, |name| match name {
+        "email" => Some(email),
+        "workspace" => workspace,
+        _ => unreachable!(),
+    })
+}
+
 pub(super) fn reset(input: &ResetPasswordRequest) -> Result<(), ConnectError> {
     static RESET: LazyLock<Vec<Limit>> = LazyLock::new(|| {
         let mut out = Vec::new();

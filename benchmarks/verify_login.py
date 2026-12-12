@@ -29,7 +29,7 @@ OTP='JBSWY3DPEHPK3PXP'
 
 
 @contextmanager
-def servers(root,go,rust,*,info=False,saas=False,external="",prefix=None):
+def servers(root,go,rust,*,info=False,saas=False,external="",prefix=None,fixture_env=None):
     prefix = prefix or (('auth-info-saas' if saas else 'auth-info') if info else 'login-core')
     pg=root/'pg'
     subprocess.run([pg_tool('initdb'),'-D',pg,'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
@@ -54,8 +54,8 @@ def servers(root,go,rust,*,info=False,saas=False,external="",prefix=None):
         dump=subprocess.check_output([pg_tool('pg_dump'),'-Fp','--no-owner','--no-acl',urls[0]])
         subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',urls[1]],input=dump,check=True,stdout=subprocess.DEVNULL)
         flags=['--ha'] + (['--saas'] if saas else []) + (['--external-url',external] if external else [])
-        with app(go,urls[0],root,go=True,prefix=prefix,go_args=flags) as port:
-            with app(rust,urls[1],root,prefix=prefix,extra_env={'BYTEBASE_SAAS':str(saas).lower(),'BYTEBASE_EXTERNAL_URL':external}) as rust_port:
+        with app(go,urls[0],root,go=True,prefix=prefix,go_args=flags,extra_env=fixture_env) as port:
+            with app(rust,urls[1],root,prefix=prefix,extra_env={**(fixture_env or {}),'BYTEBASE_SAAS':str(saas).lower(),'BYTEBASE_EXTERNAL_URL':external}) as rust_port:
                 yield urls,port,rust_port
     finally:
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)

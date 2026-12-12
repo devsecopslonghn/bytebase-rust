@@ -89,26 +89,57 @@ impl AuthService {
             Ok(())
         }
         .await;
+        EmailAudit {
+            start,
+            caller,
+            email: &input.email,
+            hint: None,
+            method: PATH,
+        }
+        .write(self, &ctx, workspace, &result)
+        .await;
+        result?;
+        Ok(Response::new(Empty::default()))
+    }
+}
+
+pub(super) struct EmailAudit<'a> {
+    pub start: Instant,
+    pub caller: Option<super::service::Caller>,
+    pub email: &'a str,
+    pub hint: Option<&'a str>,
+    pub method: &'static str,
+}
+impl EmailAudit<'_> {
+    pub async fn write(
+        self,
+        service: &AuthService,
+        ctx: &RequestContext,
+        workspace: String,
+        result: &Result<(), ConnectError>,
+    ) {
         if !workspace.is_empty() {
-            let elapsed = start.elapsed();
-            let mut payload = json!({"parent":format!("workspaces/{workspace}"),"method":PATH,"resource":email,
-            "severity":"INFO","request":json!({"email":input.email}).to_string(),"latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
-            "requestMetadata":{"callerIp":caller_ip(&ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|h|h.to_str().ok()).unwrap_or_default()}});
-            if let Some(caller) = caller {
+            let elapsed = self.start.elapsed();
+            let mut request = json!({"email":self.email});
+            if let Some(name) = self.hint {
+                request["workspace"] = json!(name);
+            }
+            let mut payload = json!({"parent":format!("workspaces/{workspace}"),"method":self.method,"resource":normalize_email(self.email),
+            "severity":"INFO","request":request.to_string(),"latency":format!("{}.{:09}s",elapsed.as_secs(),elapsed.subsec_nanos()),
+            "requestMetadata":{"callerIp":caller_ip(ctx),"callerSuppliedUserAgent":ctx.header("user-agent").and_then(|h|h.to_str().ok()).unwrap_or_default()}});
+            if let Some(caller) = self.caller {
                 payload["user"] = json!(caller.name);
                 if let Some(actor) = caller.actor {
                     payload["federatedIdentity"] = json!({"issuer":actor.iss,"subject":actor.sub});
                 }
             }
-            match &result {
+            match result {
                 Ok(()) => payload["response"] = json!("{}"),
                 Err(e) => {
                     payload["status"] = json!({"code":e.code.grpc_code(),"message":e.message})
                 }
             }
-            self.write_audit(workspace, payload).await;
+            service.write_audit(workspace, payload).await;
         }
-        result?;
-        Ok(Response::new(Empty::default()))
     }
 }

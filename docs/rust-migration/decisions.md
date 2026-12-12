@@ -443,3 +443,19 @@ and separate from the read, so concurrent redemption remains a risk.
 After the password commit, revocation failure leaves prior sessions intact
 and still returns success. Clear PASSWORD attempts independently and preserve
 MFA attempts. Do not use a caller workspace as an audit fallback for reset.
+
+## SMTP delivery
+
+Use the locked Tokio I/O, tokio-rustls and native roots for the SMTP client.
+Keep the existing ring provider with certificate validation. HMAC and MD5
+implement only the legacy CRAM-MD5 challenge. No additional package versions
+were needed. Cap parallel deliveries at 32 and total wait at 30 seconds.
+Reject header line breaks and refuse unencrypted LOGIN off loopback. Go
+allows LOGIN on plaintext connections. Avoid echoing upstream SMTP text in
+errors. The verification sender currently supports a single recipient and
+plain text. General HTML mail and multipart delivery remain open.
+
+A login send spends a deployment budget slot before the cooldown check.
+Reset sends are silent for unknown users and failures. Construction failure
+leaves the cooldown record. Delivery failure conditionally deletes the same
+code hash so a retry can proceed without removing a newer code.
