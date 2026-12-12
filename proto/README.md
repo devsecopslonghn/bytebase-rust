@@ -126,3 +126,6 @@ m2-issue-comment-update-descriptors.log for the digest.
 
 GetIssue use the pinned Issue resource and approval enums.
 See m2-issue-read-descriptors.log for the digest.
+
+ListIssues and SearchIssues use the pinned Issue resource and approval enums.
+See m2-issue-list-descriptors.log for the digest.

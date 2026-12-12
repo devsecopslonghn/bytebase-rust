@@ -83,12 +83,7 @@ impl AuthService {
         let id = issue_id(i)?;
         let rows = RequestDb::new(self.pool.clone(), ctx.deadline())
             .query(
-                "SELECT i.project,i.id,i.name,i.description,i.type,i.status,i.creator,
- to_char(i.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
- to_char(i.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
- i.payload::text,i.plan_id FROM issue i JOIN project p ON p.resource_id=i.project
- WHERE p.workspace=$1 AND i.project=$2 AND i.id=$3"
-                    .into(),
+                format!("{SELECT} WHERE p.workspace=$1 AND i.project=$2 AND i.id=$3"),
                 vec![
                     Box::new(access.claims.workspace_id),
                     Box::new(project.to_owned()),
@@ -103,6 +98,15 @@ impl AuthService {
         issue(row).map(Response::new)
     }
 }
+
+const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status,i.creator,
+ to_char(i.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
+ to_char(i.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
+ i.payload::text,i.plan_id FROM issue i JOIN project p ON p.resource_id=i.project
+";
+mod list;
+pub(super) const LIST: &str = "/bytebase.v1.IssueService/ListIssues";
+pub(super) const SEARCH: &str = "/bytebase.v1.IssueService/SearchIssues";
 
 #[cfg(test)]
 mod tests {

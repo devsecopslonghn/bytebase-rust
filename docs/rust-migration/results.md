@@ -2068,3 +2068,14 @@ approval states, project membership and missing issues. The comment and
 review suites passed 118 regressions and 20 web calls. See issue-read-cases.json
 and m2-issue-read logs for descriptor checks, formatting, strict Clippy,
 403 tests passed, five ignored and release compilation.
+
+### Issue lists and search
+
+The Rust release and Go 746a8d4 matched on 60 paired cases and eight
+web calls. Tests cover project scopes, drafts, tied IDs, full-text and
+punctuation queries, next approvers, filters, pagination and invalid
+requests. The comparison caught mixed-case query ranking and four filter
+diagnostics. All five matched on rerun. Other issue suites passed 137
+regression cases and 24 web calls. See issue-list-cases.json and
+m2-issue-list logs for descriptor checks, formatting, strict Clippy,
+404 tests passed, five ignored and release compilation.

@@ -1192,3 +1192,10 @@ bind text so NULL tests work in state-only and text-only updates.
 Approval finding takes precedence. A completed search without a template
 skips approval. Empty decisions are pending, a rejection wins, and all
 steps need approvals before the issue reports APPROVED.
+
+### Issue search text
+
+Use bound PostgreSQL prefix terms and an escaped title substring.
+The local tokenizer splits on non-alphanumeric characters. Go uses
+a separate segmenter. Complex multilingual terms and punctuation
+combinations need further comparison before claiming search parity.

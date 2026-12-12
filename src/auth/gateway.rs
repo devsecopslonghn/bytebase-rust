@@ -20,6 +20,8 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/issues",any(issue_collection))
+        .route("/v1/projects/{project}/issues:search",any(issue_collection))
         .route("/v1/projects/{project}/issues/{action}",any(comment_action))
         .route("/v1/projects/{project}/issues/{issue}/reviewRun",any(review_run))
         .route("/v1/projects/{project}/issues/{issue}/issueComments",any(issue_comments))
@@ -4149,6 +4151,60 @@ async fn comment_action(
                 CreateIssueCommentRequest {
                     parent: format!("projects/{project}/issues/{issue}"),
                     issue_comment: comment.into(),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn issue_collection(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{ListIssuesRequest, SearchIssuesRequest};
+    let (parts, body) = request.into_parts();
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let parent = format!("projects/{project}");
+    if parts.uri.path().ends_with(":search") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: SearchIssuesRequest =
+            match gateway_json::typed_body("bytebase.v1.SearchIssuesRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        return gateway_response(service.search_issues(ctx, req).await);
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let input = parts.uri.query().unwrap_or_default();
+    let q = match list_query(input, true) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    let query = form_urlencoded::parse(input.as_bytes())
+        .find(|(k, _)| k == "query")
+        .map(|(_, v)| v.into_owned())
+        .unwrap_or_default();
+    gateway_response(
+        service
+            .list_issues(
+                ctx,
+                ListIssuesRequest {
+                    parent,
+                    query,
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    filter: q.filter,
+                    order_by: q.order_by,
                     ..Default::default()
                 },
             )

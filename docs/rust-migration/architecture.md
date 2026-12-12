@@ -819,3 +819,13 @@ GetIssue checks bb.issues.get and reads the issue by workspace, project
 and per-project ID. Public issue resources include labels, draft state,
 role grant details, access grant and plan names, approval flow and
 decisions. Internal approval input versions remain private.
+
+### Issue lists and search
+
+ListIssues checks bb.issues.list for its parent. SearchIssues computes
+the caller's projects with bb.issues.get. The database query always
+binds the project set, even if empty. Both exclude drafts and filter
+before pagination. A current approver filter matches the next flow
+role against the requested account's workspace and project bindings.
+Rank takes precedence over requested sorting for full-text searches.
+Issue ID and project ID break ties across project counters.

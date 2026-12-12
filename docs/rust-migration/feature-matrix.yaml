@@ -712,6 +712,7 @@
         "RunReview"
       ],
       "contracts": [
+        "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
@@ -724,6 +725,9 @@
         "authorization"
       ],
       "rust_paths": [
+        "src/auth/issues/list.rs",
+        "src/store/issue_filter.rs",
+        "src/auth/permissions.rs",
         "src/auth/issues.rs",
         "src/auth/issue_comments/update.rs",
         "src/auth/issue_comments/create.rs",
@@ -735,6 +739,9 @@
         "src/auth/gateway.rs"
       ],
       "checks": [
+        "benchmarks/verify_issue_list.py",
+        "benchmarks/connect-web-client/issue-list.mjs",
+        "benchmarks/results/issue-list-cases.json",
         "benchmarks/verify_issue_read.py",
         "benchmarks/connect-web-client/issue-read.mjs",
         "benchmarks/results/issue-read-cases.json",

@@ -1491,3 +1491,9 @@ and SearchIssues. CI 49031985953 is running for 2eb76a5.
 GetIssue passed 19 paired comparisons, four web calls and 118 regression
 cases on release. Next verify list and search filters, approval role
 resolution and metadata edits. Other issue transitions remain open.
+
+### Issue lists and search
+
+ListIssues and SearchIssues passed 60 comparisons and eight web calls
+on release. Complex text segmentation remains open. Continue metadata
+edits, draft allocation and the SQL review lifecycle.

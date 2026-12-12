@@ -8,6 +8,7 @@ pub(crate) mod email_references;
 mod filter;
 pub mod identity_provider;
 pub(crate) mod issue_comment_filter;
+pub(crate) mod issue_filter;
 pub mod login_attempts;
 pub mod metadata_json;
 pub mod pagination;

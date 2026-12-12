@@ -195,6 +195,27 @@ impl PrincipalResolver {
         }
         false
     }
+    pub(super) async fn approval_roles(
+        &self,
+        ws: &str,
+        member: &str,
+        policy: &Value,
+    ) -> HashSet<String> {
+        let mut result = HashSet::new();
+        for binding in policy["bindings"].as_array().into_iter().flatten() {
+            let condition = binding["condition"]["expression"]
+                .as_str()
+                .unwrap_or_default();
+            if let Some(role) = binding["role"].as_str()
+                && iam_condition::evaluate(condition, SystemTime::now()).unwrap_or(false)
+                && self.binding_matches(ws, member, false, binding).await
+            {
+                result.insert(role.to_owned());
+            }
+        }
+        result
+    }
+
     async fn binding_matches(
         &self,
         ws: &str,
