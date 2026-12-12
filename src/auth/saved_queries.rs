@@ -14,7 +14,10 @@ use serde_json::json;
 use sha2::{Digest, Sha256};
 use tokio_postgres::Row;
 
+mod organize;
 mod set_policy;
+pub(super) const MOVE: &str = "/bytebase.v1.SavedQueryService/MoveMySavedQueries";
+pub(super) const DELETE: &str = "/bytebase.v1.SavedQueryService/DeleteSavedQuery";
 pub(super) const SET: &str = "/bytebase.v1.SavedQueryService/SetSavedQueryPolicy";
 pub(super) const GET: &str = "/bytebase.v1.SavedQueryService/GetSavedQuery";
 pub(super) const POLICY: &str = "/bytebase.v1.SavedQueryService/GetSavedQueryPolicy";
@@ -85,7 +88,7 @@ fn policy(mut bindings: Vec<SavedQueryBinding>) -> Result<SavedQueryPolicy, Conn
 }
 
 impl AuthService {
-    async fn can_read_saved(
+    async fn saved_permission(
         &self,
         ws: &str,
         user: &Principal,
@@ -105,7 +108,13 @@ impl AuthService {
         let members: Vec<_> = row
             .bindings
             .iter()
-            .filter(|b| matches!(b.level.to_i32(), 1 | 2))
+            .filter(|binding| match permission {
+                "bb.savedQueries.get" | "bb.savedQueries.getIamPolicy" => {
+                    matches!(binding.level.to_i32(), 1 | 2)
+                }
+                "bb.savedQueries.update" => binding.level.to_i32() == 2,
+                _ => false,
+            })
             .flat_map(|b| b.members.iter())
             .collect();
         if members.contains(&&member) {
@@ -158,7 +167,10 @@ impl AuthService {
         } else {
             "bb.savedQueries.get"
         };
-        if !self.can_read_saved(&ws, &user, &stored, permission).await? {
+        if !self
+            .saved_permission(&ws, &user, &stored, permission)
+            .await?
+        {
             return Err(missing());
         }
         Ok((stored, user.email))
@@ -220,6 +232,11 @@ async fn resolve<'a>(
 ) -> Result<[&'a str; 2], ConnectError> {
     let [project, id] = resource_ids(name, ["projects", "savedQueries"])?;
 
+    resolve_project(db, ws, project).await?;
+    Ok([project, id])
+}
+
+async fn resolve_project(db: &RequestDb, ws: &str, project: &str) -> Result<(), ConnectError> {
     if project != "-"
         && db
             .query(
@@ -235,7 +252,7 @@ async fn resolve<'a>(
         )));
     }
 
-    Ok([project, id])
+    Ok(())
 }
 async fn load(
     db: &RequestDb,

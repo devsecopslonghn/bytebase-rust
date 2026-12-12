@@ -1,7 +1,6 @@
 use super::{
-    AuthService, ConnectError, PrincipalResolver, RequestContext, RequestDb, Response,
-    SavedQueryBinding, SavedQueryPolicy, ServiceResult, headers, json, load, missing, policy,
-    resolve,
+    AuthService, ConnectError, RequestContext, RequestDb, Response, SavedQueryBinding,
+    SavedQueryPolicy, ServiceResult, headers, json, load, missing, policy, resolve,
 };
 use crate::auth::{
     project_create::{AuditDetail, ProjectAudit},
@@ -143,21 +142,9 @@ impl AuthService {
                 .policy
                 .ok_or_else(|| ConnectError::invalid_argument("policy cannot be empty"))?;
             let stored = load(&db, ws, &user.email, project, id, false).await?;
-            if stored.query.creator.strip_prefix("users/") != Some(user.email.as_str())
-                && !PrincipalResolver::new(self.pool.clone())
-                    .project_wide_permission(
-                        ws,
-                        &user,
-                        self.saas,
-                        "bb.savedQueries.setIamPolicy",
-                        Some(project),
-                    )
-                    .await
-                    .map_err(|e| {
-                        ConnectError::internal(format!(
-                            "failed to check permission with error: {e}"
-                        ))
-                    })?
+            if !self
+                .saved_permission(ws, &user, &stored, "bb.savedQueries.setIamPolicy")
+                .await?
             {
                 detail = Some(AuditDetail::HiddenDenial);
                 return Err(missing());

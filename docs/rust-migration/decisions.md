@@ -848,3 +848,12 @@ during an in-flight star request remain unverified.
 Keep the same not-found response for an absent saved query and an
 unauthorized policy edit. Carry the denial marker separately for the audit
 warning. Project IAM policy deltas continue to use the service data field.
+
+### Match folder boundaries literally
+
+Use PostgreSQL starts_with on the normalized source plus a slash.
+Percent and underscore are literal folder characters. Equal paths are
+a no-op and moving into a descendant is invalid. Follow the pinned Go
+move handler's project resolution without adding an active-project
+filter to the move statement. Object editors cannot delete a query
+or replace its sharing policy on the strength of that binding alone.

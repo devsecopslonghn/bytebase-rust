@@ -83,6 +83,10 @@ pub(super) fn routes(service: AuthService) -> Router {
             "/v1/projects/{project}/savedQueries/{key}",
             any(saved_query),
         )
+        .route(
+            "/v1/projects/{project}/savedQueries:moveMy",
+            any(move_saved_queries),
+        )
         .route("/v1/projects/{project}", any(get_project))
         .route(
             "/v1/projects/{project}/webhooks/{action}",
@@ -2096,6 +2100,19 @@ async fn saved_query(
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let name = |id: &str| format!("projects/{project}/savedQueries/{id}");
+    if parts.method == Method::DELETE {
+        return gateway_response(
+            service
+                .delete_saved_query(
+                    ctx,
+                    super::wire::bytebase::v1::DeleteSavedQueryRequest {
+                        name: name(&key),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     use super::wire::bytebase::v1::SetSavedQueryPolicyRequest;
     if let Some(id) = key.strip_suffix(":setPolicy") {
         if parts.method != Method::POST {
@@ -2151,6 +2168,35 @@ async fn saved_query(
                     name: name(&key),
                     ..Default::default()
                 },
+            )
+            .await,
+    )
+}
+
+async fn move_saved_queries(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::MoveMySavedQueriesRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: MoveMySavedQueriesRequest =
+        match gateway_json::typed_body("bytebase.v1.MoveMySavedQueriesRequest", &bytes) {
+            Ok(r) => r,
+            Err(e) => return gateway_error(e),
+        };
+    req.parent = format!("projects/{project}");
+    gateway_response(
+        service
+            .move_saved_queries(
+                RequestContext::new(parts.headers).with_extensions(parts.extensions),
+                req,
             )
             .await,
     )

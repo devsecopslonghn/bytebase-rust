@@ -1208,3 +1208,9 @@ migration and React client acceptance remain open.
 Reads and stars reached 151c090. Added SetSavedQueryPolicy, including
 etag conflict handling, hidden authorization failures and rollback.
 Next cover personal folder moves and deletion with dependent stars.
+
+### Saved query folders and deletion
+
+Policy replacement reached 5d9363b. Added MoveMySavedQueries and
+DeleteSavedQuery, including rollback and per-principal star cleanup.
+Next cover ListSavedQueries, discovery, creation and updates.

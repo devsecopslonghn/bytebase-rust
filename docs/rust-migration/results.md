@@ -1549,3 +1549,13 @@ duplicate members and levels, and warning severity for hidden denials.
 The m2-saved-policy logs cover descriptor verification, formatting, strict
 Clippy, 391 passing tests, five ignored tests and release builds. Rechecked
 40 saved query reads, 27 project policy cases and 12 project IAM cases.
+
+### Saved query folders and deletion
+
+benchmarks/results/saved-organize-cases.json records 25 passing release
+comparisons and eight Connect-Web calls. Injected failures preserved
+folders, query rows and stars. Cases include literal wildcard characters,
+nested paths, editor denial, repeated deletion and audit severity.
+The m2-saved-organize logs cover descriptor verification, formatting,
+strict Clippy, 391 passing tests, five ignored tests and release builds.
+Rechecked 40 read, 22 policy and 20 project deletion cases.

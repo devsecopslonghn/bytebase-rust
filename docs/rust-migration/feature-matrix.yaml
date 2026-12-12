@@ -956,6 +956,7 @@
         "GetSavedQueryPolicy returns the binding representation and an etag over canonical stored grants",
         "UpdateSavedQueryStar changes only the caller star and returns preview content",
         "SetSavedQueryPolicy replaces grants under a row lock and rejects stale etags",
+        "MoveMySavedQueries changes only caller-owned paths and DeleteSavedQuery removes stars transactionally",
         "Other saved query RPCs pending"
       ],
       "dependencies": [
@@ -970,7 +971,8 @@
         "src/auth/service.rs",
         "src/auth/gateway.rs",
         "src/auth/saved_queries/set_policy.rs",
-        "src/auth/project_create.rs"
+        "src/auth/project_create.rs",
+        "src/auth/saved_queries/organize.rs"
       ],
       "checks": [
         "benchmarks/verify_saved_read.py",
@@ -978,7 +980,10 @@
         "benchmarks/results/saved-read-cases.json",
         "benchmarks/verify_saved_policy.py",
         "benchmarks/connect-web-client/saved-policy.mjs",
-        "benchmarks/results/saved-policy-cases.json"
+        "benchmarks/results/saved-policy-cases.json",
+        "benchmarks/verify_saved_organize.py",
+        "benchmarks/connect-web-client/saved-organize.mjs",
+        "benchmarks/results/saved-organize-cases.json"
       ],
       "status": "implementing"
     },

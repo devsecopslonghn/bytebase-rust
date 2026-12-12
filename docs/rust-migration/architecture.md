@@ -455,3 +455,12 @@ replace grants. Validate levels and unique members, then compare the
 submitted etag against the current grants under FOR UPDATE. Constrain
 both the lock and the update by project and saved query ID. A moved row
 therefore cannot be updated through its former parent.
+
+### Personal folders and saved query deletion
+
+Folder moves lock the caller's matching rows in resource ID order. The
+update rewrites the prefix and preserves each descendant suffix in one
+statement. Deletion loads the query in its active project and checks
+creator or project-wide delete permission. A transaction removes stars
+in principal order and then deletes the query. Hidden denials use the
+same warning audit detail as policy replacement.
