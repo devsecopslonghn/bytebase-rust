@@ -205,6 +205,65 @@ def search_tests(urls,ports,saas):
     return records
 
 
+def get_tests(ports):
+    records=[]
+    def compare(name,req,status=200,*,member=False,rest=None):
+        workspace='search-ws' if member else 'ws-a'
+        headers={'Authorization':'Bearer '+jwt(workspace=workspace)}
+        method='BatchGetProjects' if 'names' in req else 'GetProject'
+        results=[]
+        for port in ports:
+            if rest is None:
+                result=call(port,req,'','/bytebase.v1.ProjectService/'+method,headers)
+            else:
+                conn=http.client.HTTPConnection('127.0.0.1',port,timeout=10)
+                try:
+                    conn.request('GET','/v1/'+rest,headers=headers)
+                    res=conn.getresponse()
+                    result=dict(status=res.status,body=json.loads(res.read()),cookies=res.headers.get_all('Set-Cookie',[]))
+                finally:
+                    conn.close()
+            results.append(result)
+        if name=='mixed-grants':
+            # Go iterates a map. Compare both denied resource sets before normalizing order.
+            for response in results:
+                body=response['body']
+                resources=body['details'][0]['resources']
+                assert sorted(resources)==['projects/pr-a','projects/pr-b']
+                assert body['message'].endswith('extra ['+' '.join(resources)+']')
+                body['message']=body['message'].split('extra [')[0]+'extra [projects/pr-a projects/pr-b]'
+                resources.sort()
+        assert results[0]==results[1] and results[0]['status']==status,(name,*(str(v)[:580] for v in results))
+        body=results[0]['body']
+        assert 'hidden-fixture' not in json.dumps(body)
+        records.append(dict(name=name,status=status,matched=body))
+        return body
+    for i,(name,status) in enumerate([
+        ('projects/alpha',200),('projects/archive',200),('projects/outside',404),('projects/missing',404),
+        ('projects/',400),('projects',400),('projects/-',404),('foo/alpha',400),
+        ('projects/alpha/invalid',400),('',400)]):
+        compare('single-'+str(i),dict(name=name),status)
+    compare('rest-single',{},rest='projects/alpha')
+    compare('rest-missing',{},404,rest='projects/missing')
+    compare('batch-empty',dict(names=[]))
+    ids=['projects/alpha','projects/archive','projects/alpha']
+    result=compare('batch-order',dict(names=ids))
+    assert [p['name'] for p in result['projects']]==ids
+    compare('rest-batch',dict(names=ids),rest='projects:batchGet?names='+'&names='.join(ids))
+    compare('batch-bad',dict(names=ids+['bad']),400)
+    compare('batch-missing',dict(names=ids+['projects/outside']),404)
+    compare('member-empty',dict(names=[]),403,member=True)
+    compare('member-allowed',dict(name='projects/pr-b'),member=True)
+    compare('member-denied',dict(name='projects/pr-a'),403,member=True)
+    compare('rest-member-denied',{},403,member=True,rest='projects/pr-a')
+    compare('member-malformed',dict(name='bad'),403,member=True)
+    compare('member-missing',dict(name='projects/unknown'),404,member=True)
+    compare('member-batch-allowed',dict(names=['projects/pr-b','projects/pr-c']),member=True)
+    compare('mixed-grants',{},403,member=True,rest='projects:batchGet?names=projects/pr-b&names=projects/pr-a')
+    compare('member-batch-denied',dict(names=['projects/pr-d','projects/pr-d']),403,member=True)
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -230,6 +289,7 @@ def main():
                 assert probe.wait(timeout=10)==0
             access=access_tests(urls,[port,rust])
             search=search_tests(urls,[port,rust],False)
+            gets=get_tests([port,rust])
             desc=auth_descriptor(source,args.go,root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/projects.mjs',
                 f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc],input=jwt(),text=True))
@@ -237,12 +297,13 @@ def main():
             with servers(Path(other),go,args.binary.resolve(),prefix='project-saas',saas=True) as (urls,port,rust):
                 access+=access_tests(urls,[port,rust],True)
                 search+=search_tests(urls,[port,rust],True)
+    Path('benchmarks/results/project-list-get.json').write_text(json.dumps(gets,indent=2)+'\n')
     Path('benchmarks/results/project-list-search.json').write_text(json.dumps(search,indent=2)+'\n')
     Path('benchmarks/results/project-list-access.json').write_text(json.dumps(access,indent=2)+'\n')
     Path('benchmarks/results/project-list-web.json').write_text(json.dumps(web,indent=2)+'\n')
     Path('benchmarks/results/project-list-cases.json').write_text(json.dumps(records,indent=2)+'\n')
-    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='Go HA ListProjects and SearchProjects',
-        rust='project query probe, ListProjects and SearchProjects RPCs',access=len(access),search=len(search),reviewed_role_differences=sum("reviewed" in a for a in access),web_calls=len(web)*2,services_cleaned=True,status='passed'),indent=2)
+    summary=json.dumps(dict(source=PIN,cases=len(records),oracle='Go HA ProjectService reads',
+        rust='project query probe and four ProjectService RPCs',access=len(access),search=len(search),get=len(gets),reviewed_role_differences=sum("reviewed" in a for a in access),web_calls=len(web)*4,services_cleaned=True,status='passed'),indent=2)
     Path('benchmarks/results/project-list-summary.json').write_text(summary+'\n')
     print(summary)
 

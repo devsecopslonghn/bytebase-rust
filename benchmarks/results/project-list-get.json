@@ -1,0 +1,552 @@
+[
+  {
+    "name": "single-0",
+    "status": 200,
+    "matched": {
+      "name": "projects/alpha",
+      "state": "ACTIVE",
+      "title": "Alpha mixed_%",
+      "webhooks": [
+        {
+          "name": "projects/alpha/webhooks/hook-a",
+          "type": "TEAMS",
+          "title": "workflow",
+          "notificationTypes": [
+            "ISSUE_APPROVED"
+          ]
+        }
+      ],
+      "issueLabels": [
+        {
+          "value": "a",
+          "color": {
+            "red": 0.5,
+            "blue": 1,
+            "alpha": 0.25
+          },
+          "group": "Team"
+        }
+      ],
+      "forceIssueLabels": true,
+      "executionRetryPolicy": {
+        "maximumRetries": 2
+      },
+      "labels": {
+        "cost-center": "finance",
+        "env": "prod"
+      },
+      "enforceSqlReview": true,
+      "allowRequestRole": true,
+      "exportSetting": {
+        "sharepoint": {
+          "url": "https://sharepoint.example.invalid"
+        }
+      }
+    }
+  },
+  {
+    "name": "single-1",
+    "status": 200,
+    "matched": {
+      "name": "projects/archive",
+      "state": "DELETED",
+      "title": "Hidden",
+      "executionRetryPolicy": {}
+    }
+  },
+  {
+    "name": "single-2",
+    "status": 404,
+    "matched": {
+      "code": "not_found",
+      "message": "project \"outside\" not found"
+    }
+  },
+  {
+    "name": "single-3",
+    "status": 404,
+    "matched": {
+      "code": "not_found",
+      "message": "project \"missing\" not found"
+    }
+  },
+  {
+    "name": "single-4",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid projects resource \"projects/\""
+    }
+  },
+  {
+    "name": "single-5",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid projects resource \"projects\""
+    }
+  },
+  {
+    "name": "single-6",
+    "status": 404,
+    "matched": {
+      "code": "not_found",
+      "message": "project \"projects/-\" not found"
+    }
+  },
+  {
+    "name": "single-7",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid prefix \"projects/\" in request \"foo/alpha\""
+    }
+  },
+  {
+    "name": "single-8",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid request \"projects/alpha/invalid\""
+    }
+  },
+  {
+    "name": "single-9",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid request \"\""
+    }
+  },
+  {
+    "name": "rest-single",
+    "status": 200,
+    "matched": {
+      "name": "projects/alpha",
+      "state": "ACTIVE",
+      "title": "Alpha mixed_%",
+      "webhooks": [
+        {
+          "name": "projects/alpha/webhooks/hook-a",
+          "type": "TEAMS",
+          "title": "workflow",
+          "notificationTypes": [
+            "ISSUE_APPROVED"
+          ]
+        }
+      ],
+      "issueLabels": [
+        {
+          "value": "a",
+          "color": {
+            "red": 0.5,
+            "blue": 1,
+            "alpha": 0.25
+          },
+          "group": "Team"
+        }
+      ],
+      "forceIssueLabels": true,
+      "executionRetryPolicy": {
+        "maximumRetries": 2
+      },
+      "labels": {
+        "cost-center": "finance",
+        "env": "prod"
+      },
+      "enforceSqlReview": true,
+      "allowRequestRole": true,
+      "exportSetting": {
+        "sharepoint": {
+          "url": "https://sharepoint.example.invalid"
+        }
+      }
+    }
+  },
+  {
+    "name": "rest-missing",
+    "status": 404,
+    "matched": {
+      "code": 5,
+      "message": "project \"missing\" not found"
+    }
+  },
+  {
+    "name": "batch-empty",
+    "status": 200,
+    "matched": {}
+  },
+  {
+    "name": "batch-order",
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-batch",
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        },
+        {
+          "name": "projects/archive",
+          "state": "DELETED",
+          "title": "Hidden",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/alpha",
+          "state": "ACTIVE",
+          "title": "Alpha mixed_%",
+          "webhooks": [
+            {
+              "name": "projects/alpha/webhooks/hook-a",
+              "type": "TEAMS",
+              "title": "workflow",
+              "notificationTypes": [
+                "ISSUE_APPROVED"
+              ]
+            }
+          ],
+          "issueLabels": [
+            {
+              "value": "a",
+              "color": {
+                "red": 0.5,
+                "blue": 1,
+                "alpha": 0.25
+              },
+              "group": "Team"
+            }
+          ],
+          "forceIssueLabels": true,
+          "executionRetryPolicy": {
+            "maximumRetries": 2
+          },
+          "labels": {
+            "cost-center": "finance",
+            "env": "prod"
+          },
+          "enforceSqlReview": true,
+          "allowRequestRole": true,
+          "exportSetting": {
+            "sharepoint": {
+              "url": "https://sharepoint.example.invalid"
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "batch-bad",
+    "status": 400,
+    "matched": {
+      "code": "invalid_argument",
+      "message": "invalid request \"bad\""
+    }
+  },
+  {
+    "name": "batch-missing",
+    "status": 404,
+    "matched": {
+      "code": "not_found",
+      "message": "project \"outside\" not found"
+    }
+  },
+  {
+    "name": "member-empty",
+    "status": 403,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/BatchGetProjects\", user does not have permission \"bb.projects.get\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CiwvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvQmF0Y2hHZXRQcm9qZWN0cxIPYmIucHJvamVjdHMuZ2V0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/BatchGetProjects",
+            "requiredPermissions": [
+              "bb.projects.get"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "member-allowed",
+    "status": 200,
+    "matched": {
+      "name": "projects/pr-b",
+      "state": "ACTIVE",
+      "title": "B",
+      "executionRetryPolicy": {}
+    }
+  },
+  {
+    "name": "member-denied",
+    "status": 403,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/GetProject\", user does not have permission \"bb.projects.get\", extra [projects/pr-a]",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CiYvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvR2V0UHJvamVjdBIPYmIucHJvamVjdHMuZ2V0Gg1wcm9qZWN0cy9wci1h",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/GetProject",
+            "requiredPermissions": [
+              "bb.projects.get"
+            ],
+            "resources": [
+              "projects/pr-a"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "rest-member-denied",
+    "status": 403,
+    "matched": {
+      "code": 7,
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/GetProject\", user does not have permission \"bb.projects.get\", extra [projects/pr-a]",
+      "details": [
+        {
+          "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+          "method": "/bytebase.v1.ProjectService/GetProject",
+          "requiredPermissions": [
+            "bb.projects.get"
+          ],
+          "resources": [
+            "projects/pr-a"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "member-malformed",
+    "status": 403,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/GetProject\", user does not have permission \"bb.projects.get\", extra []",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CiYvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvR2V0UHJvamVjdBIPYmIucHJvamVjdHMuZ2V0",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/GetProject",
+            "requiredPermissions": [
+              "bb.projects.get"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "member-missing",
+    "status": 404,
+    "matched": {
+      "code": "not_found",
+      "message": "project \"unknown\" not found"
+    }
+  },
+  {
+    "name": "member-batch-allowed",
+    "status": 200,
+    "matched": {
+      "projects": [
+        {
+          "name": "projects/pr-b",
+          "state": "ACTIVE",
+          "title": "B",
+          "executionRetryPolicy": {}
+        },
+        {
+          "name": "projects/pr-c",
+          "state": "ACTIVE",
+          "title": "C",
+          "executionRetryPolicy": {}
+        }
+      ]
+    }
+  },
+  {
+    "name": "mixed-grants",
+    "status": 403,
+    "matched": {
+      "code": 7,
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/BatchGetProjects\", user does not have permission \"bb.projects.get\", extra [projects/pr-a projects/pr-b]",
+      "details": [
+        {
+          "@type": "type.googleapis.com/bytebase.v1.PermissionDeniedDetail",
+          "method": "/bytebase.v1.ProjectService/BatchGetProjects",
+          "requiredPermissions": [
+            "bb.projects.get"
+          ],
+          "resources": [
+            "projects/pr-a",
+            "projects/pr-b"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "name": "member-batch-denied",
+    "status": 403,
+    "matched": {
+      "code": "permission_denied",
+      "message": "permission denied for method \"/bytebase.v1.ProjectService/BatchGetProjects\", user does not have permission \"bb.projects.get\", extra [projects/pr-d]",
+      "details": [
+        {
+          "type": "bytebase.v1.PermissionDeniedDetail",
+          "value": "CiwvYnl0ZWJhc2UudjEuUHJvamVjdFNlcnZpY2UvQmF0Y2hHZXRQcm9qZWN0cxIPYmIucHJvamVjdHMuZ2V0Gg1wcm9qZWN0cy9wci1k",
+          "debug": {
+            "method": "/bytebase.v1.ProjectService/BatchGetProjects",
+            "requiredPermissions": [
+              "bb.projects.get"
+            ],
+            "resources": [
+              "projects/pr-d"
+            ]
+          }
+        }
+      ]
+    }
+  }
+]

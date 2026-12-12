@@ -149,11 +149,23 @@ impl PrincipalResolver {
 }
 
 pub(super) fn denied(method: &str, permission: &str) -> ConnectError {
+    denied_resources(method, permission, &[])
+}
+
+pub(super) fn denied_resources(
+    method: &str,
+    permission: &str,
+    resources: &[String],
+) -> ConnectError {
+    let names = resources.join(" ");
     let error = ConnectError::permission_denied(format!(
-        "permission denied for method {method:?}, user does not have permission {permission:?}, extra []"
+        "permission denied for method {method:?}, user does not have permission {permission:?}, extra [{names}]"
     ));
     let name = "bytebase.v1.PermissionDeniedDetail";
-    let debug = json!({"method":method,"requiredPermissions":[permission]});
+    let mut debug = json!({"method":method,"requiredPermissions":[permission]});
+    if !resources.is_empty() {
+        debug["resources"] = json!(resources);
+    }
     let Ok(detail) = DynamicMessage::deserialize(POOL.get_message_by_name(name).unwrap(), &debug)
     else {
         return error;

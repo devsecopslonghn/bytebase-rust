@@ -3,8 +3,8 @@ use super::{
     principal::PrincipalResolver,
     service::AuthService,
     wire::bytebase::v1::{
-        ListProjectsRequest, ListProjectsResponse, Project, SearchProjectsRequest,
-        SearchProjectsResponse,
+        BatchGetProjectsRequest, BatchGetProjectsResponse, GetProjectRequest, ListProjectsRequest,
+        ListProjectsResponse, Project, SearchProjectsRequest, SearchProjectsResponse,
     },
 };
 use crate::store::{projects::ProjectQuery, request::RequestDb};
@@ -117,4 +117,149 @@ fn project_fields(
         .map(|p| serde_json::from_value(p.public_fields()?))
         .collect::<Result<Vec<_>, _>>()
         .map_err(|e| ConnectError::internal(e.to_string()))
+}
+
+pub(super) const GET_PATH: &str = "/bytebase.v1.ProjectService/GetProject";
+pub(super) const BATCH_PATH: &str = "/bytebase.v1.ProjectService/BatchGetProjects";
+
+impl AuthService {
+    pub(super) async fn get_project(
+        &self,
+        ctx: RequestContext,
+        req: GetProjectRequest,
+    ) -> ServiceResult<Project> {
+        let mut projects = self.read_projects(ctx, GET_PATH, vec![req.name]).await?;
+        projects
+            .pop()
+            .map(Response::new)
+            .ok_or_else(|| ConnectError::internal("missing project"))
+    }
+
+    pub(super) async fn batch_get_projects(
+        &self,
+        ctx: RequestContext,
+        req: BatchGetProjectsRequest,
+    ) -> ServiceResult<BatchGetProjectsResponse> {
+        let projects = self.read_projects(ctx, BATCH_PATH, req.names).await?;
+        Ok(Response::new(BatchGetProjectsResponse {
+            projects,
+            ..Default::default()
+        }))
+    }
+
+    async fn read_projects(
+        &self,
+        ctx: RequestContext,
+        method: &str,
+        names: Vec<String>,
+    ) -> Result<Vec<Project>, ConnectError> {
+        use std::collections::{BTreeSet, HashMap};
+        let access = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
+        let (user, claims) = self.authenticate_access(&access).await?;
+        let ws = claims.workspace_id;
+        // Resolve the resource prefix before IAM. Full name validation runs
+        // after authorization, as it does in the Go service handler.
+        let mut workspace_required = names.is_empty();
+        let mut ids = BTreeSet::new();
+        for name in &names {
+            let mut parts = name.split('/');
+            match parts.next() {
+                Some("projects") if name != "projects/-" => {
+                    let id = parts.next().filter(|id| !id.is_empty()).ok_or_else(|| {
+                        ConnectError::invalid_argument(format!(
+                            "invalid projects resource {name:?}"
+                        ))
+                    })?;
+                    ids.insert(id.to_string());
+                }
+                Some("workspaces") => {
+                    let id = parts.next().filter(|id| !id.is_empty()).ok_or_else(|| {
+                        ConnectError::invalid_argument(format!(
+                            "invalid workspaces resource {name:?}"
+                        ))
+                    })?;
+                    if id != ws {
+                        return Err(ConnectError::permission_denied("workspace mismatch"));
+                    }
+                    workspace_required = true;
+                }
+                _ => workspace_required = true,
+            }
+        }
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let rows = if ids.is_empty() {
+            Vec::new()
+        } else {
+            ProjectQuery::by_ids(&ws, ids.iter().cloned().collect())
+                .execute(&db)
+                .await
+                .map_err(|e| ConnectError::internal(format!("failed to get project: {e}")))?
+                .projects
+        };
+        if rows.len() != ids.len() {
+            let found: std::collections::HashSet<_> = rows.iter().map(|p| p.id.as_str()).collect();
+            for name in &names {
+                if let Some(id) = name
+                    .strip_prefix("projects/")
+                    .and_then(|path| path.split('/').next())
+                    && ids.contains(id)
+                    && !found.contains(id)
+                {
+                    return Err(ConnectError::not_found(format!("project {id:?} not found")));
+                }
+            }
+        }
+        let resolver = PrincipalResolver::new(self.pool.clone());
+        let internal = |e| {
+            ConnectError::internal(format!(
+                "failed to check permission for method {method:?}, extra [], err: {e}"
+            ))
+        };
+        if !resolver
+            .check_workspace_permission(&ws, &user, self.saas, GET)
+            .await
+            .map_err(internal)?
+        {
+            if workspace_required {
+                return Err(permissions::denied(method, GET));
+            }
+            let allowed = resolver
+                .project_grants(&ws, &user, GET, &rows)
+                .await
+                .map_err(internal)?;
+            if ids.iter().any(|id| !allowed.contains(id)) {
+                let resources = ids
+                    .iter()
+                    .map(|id| format!("projects/{id}"))
+                    .collect::<Vec<_>>();
+                return Err(permissions::denied_resources(method, GET, &resources));
+            }
+        }
+        let mut indexed: HashMap<_, _> = project_fields(rows)?
+            .into_iter()
+            .map(|p| (p.name.clone(), p))
+            .collect();
+        let single = names.len() == 1;
+        names
+            .into_iter()
+            .map(|name| {
+                if name.split('/').count() != 2 {
+                    return Err(ConnectError::invalid_argument(format!(
+                        "invalid request {name:?}"
+                    )));
+                }
+                if !name.starts_with("projects/") {
+                    return Err(ConnectError::invalid_argument(format!(
+                        "invalid prefix \"projects/\" in request {name:?}"
+                    )));
+                }
+                let row = if single {
+                    indexed.remove(&name)
+                } else {
+                    indexed.get(&name).cloned()
+                };
+                row.ok_or_else(|| ConnectError::not_found(format!("project {name:?} not found")))
+            })
+            .collect()
+    }
 }

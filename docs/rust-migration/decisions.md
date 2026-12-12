@@ -499,3 +499,10 @@ For SearchProjects, batch policy reads over the exact page IDs in place of
 Go's per-project snapshot lookups. Never fill a partially visible page
 with later rows. No equivalent cache freshness or timing claim. Errors
 while decoding a policy in the batch use a shared internal failure message.
+
+BatchGetProjects uses one project query and one webhook query for the
+distinct names. Permission denial lists use sorted project names because
+Go iterates a map. The mixed-grant test checks the original message against
+the returned resources before comparing sorted sets. Error precedence for
+multiple invalid names and malformed instance or database paths remains
+unverified. No project cache is shared across workspaces.

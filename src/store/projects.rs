@@ -279,6 +279,14 @@ impl ProjectQuery {
         })
     }
 
+    pub(crate) fn by_ids(workspace: &str, ids: Vec<String>) -> Self {
+        Self{
+            sql:"SELECT resource_id,name,deleted,setting::text FROM project WHERE workspace=$1 AND resource_id=ANY($2) ORDER BY resource_id".into(),
+            args:vec![Box::new(workspace.to_owned()),Box::new(ids)],
+            page:Page{limit:i32::MAX,offset:0,upper_bound:None}
+        }
+    }
+
     pub async fn execute(self, db: &RequestDb) -> Result<ProjectPage, Error> {
         let rows = db.query(self.sql, self.args).await?;
         let mut projects = Vec::with_capacity(rows.len());

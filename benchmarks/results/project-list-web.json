@@ -129,7 +129,13 @@
         }
       ],
       "nextPageToken": "CAIQAg=="
-    }
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
   },
   {
     "backend": "go",
@@ -261,7 +267,13 @@
         }
       ],
       "nextPageToken": "CAIQAg=="
-    }
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
   },
   {
     "backend": "rust",
@@ -298,8 +310,8 @@
             "maximumRetries": 2
           },
           "labels": {
-            "cost-center": "finance",
-            "env": "prod"
+            "env": "prod",
+            "cost-center": "finance"
           },
           "enforceSqlReview": true,
           "allowRequestRole": true,
@@ -393,7 +405,13 @@
         }
       ],
       "nextPageToken": "CAIQAg=="
-    }
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
   },
   {
     "backend": "rust",
@@ -494,8 +512,8 @@
             "maximumRetries": 2
           },
           "labels": {
-            "env": "prod",
-            "cost-center": "finance"
+            "cost-center": "finance",
+            "env": "prod"
           },
           "enforceSqlReview": true,
           "allowRequestRole": true,
@@ -525,6 +543,12 @@
         }
       ],
       "nextPageToken": "CAIQAg=="
-    }
+    },
+    "single": "projects/alpha",
+    "batch": [
+      "projects/beta",
+      "projects/alpha",
+      "projects/beta"
+    ]
   }
 ]

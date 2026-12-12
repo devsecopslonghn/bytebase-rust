@@ -593,7 +593,8 @@
       ],
       "contracts": [
         "Preserve all listed RPC contracts, access controls, errors and side effects. ListProjects requires workspace bb.projects.list.",
-        "SearchProjects checks bb.projects.get at workspace and project scope after pagination, retaining the continuation even for an empty page."
+        "SearchProjects checks bb.projects.get at workspace and project scope after pagination, retaining the continuation even for an empty page.",
+        "GetProject and BatchGetProjects include archived rows, require access to every requested project and preserve duplicates and order."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -611,7 +612,8 @@
         "benchmarks/verify_project_list.py",
         "benchmarks/results/project-list-summary.json",
         "benchmarks/results/project-list-web.json",
-        "benchmarks/results/project-list-search.json"
+        "benchmarks/results/project-list-search.json",
+        "benchmarks/results/project-list-get.json"
       ],
       "status": "implementing"
     },

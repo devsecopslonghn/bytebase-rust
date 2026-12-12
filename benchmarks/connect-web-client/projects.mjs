@@ -33,7 +33,14 @@ for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const search=toJson(registry.getMessage("bytebase.v1.SearchProjectsResponse"),
       await client.searchProjects({pageSize:2},{headers:{Authorization:"Bearer "+token}}));
     assert.deepEqual(search,first);
-    records.push({backend,binary,first,search});
+    const options={headers:{Authorization:"Bearer "+token}};
+    const single=toJson(registry.getMessage("bytebase.v1.Project"),
+      await client.getProject({name:"projects/alpha"},options));
+    assert.deepEqual(single,first.projects[0]);
+    const batch=toJson(registry.getMessage("bytebase.v1.BatchGetProjectsResponse"),
+      await client.batchGetProjects({names:["projects/beta","projects/alpha","projects/beta"]},options));
+    assert.deepEqual(batch.projects,[first.projects[1],single,first.projects[1]]);
+    records.push({backend,binary,first,search,single:single.name,batch:batch.projects.map(p=>p.name)});
   }
 }
 console.log(JSON.stringify(records));

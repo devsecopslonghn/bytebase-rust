@@ -188,14 +188,18 @@ impl AuthService {
     }
     pub fn routes(self) -> axum::Router {
         use super::wire::bytebase::v1::{
-            ActuatorInfo, AuthenticationInfo, ExchangeTokenRequest, ExchangeTokenResponse,
-            GetActuatorInfoRequest, GetAuthenticationInfoRequest, ListProjectsRequest,
-            ListProjectsResponse, LoginRequest, LoginResponse, RequestPasswordResetRequest,
-            ResetPasswordRequest, SearchProjectsRequest, SearchProjectsResponse,
-            SendEmailLoginCodeRequest, SignupRequest, SwitchWorkspaceRequest,
+            ActuatorInfo, AuthenticationInfo, BatchGetProjectsRequest, BatchGetProjectsResponse,
+            ExchangeTokenRequest, ExchangeTokenResponse, GetActuatorInfoRequest,
+            GetAuthenticationInfoRequest, GetProjectRequest, ListProjectsRequest,
+            ListProjectsResponse, LoginRequest, LoginResponse, Project,
+            RequestPasswordResetRequest, ResetPasswordRequest, SearchProjectsRequest,
+            SearchProjectsResponse, SendEmailLoginCodeRequest, SignupRequest,
+            SwitchWorkspaceRequest,
         };
         let actuator = self.clone();
         let projects = self.clone();
+        let get = self.clone();
+        let batch = self.clone();
         let search = self.clone();
         let switch = self.clone();
         let request_reset = self.clone();
@@ -214,6 +218,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = search.clone();
                     async move { service.search_projects(ctx, req).await }
+                }),
+            )
+            .route::<_, GetProjectRequest, Project>(
+                "bytebase.v1.ProjectService",
+                "GetProject",
+                handler_fn(move |ctx, req| {
+                    let service = get.clone();
+                    async move { service.get_project(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchGetProjectsRequest, BatchGetProjectsResponse>(
+                "bytebase.v1.ProjectService",
+                "BatchGetProjects",
+                handler_fn(move |ctx, req| {
+                    let service = batch.clone();
+                    async move { service.batch_get_projects(ctx, req).await }
                 }),
             )
             .route::<_, ListProjectsRequest, ListProjectsResponse>(
@@ -347,6 +367,8 @@ impl AuthService {
         axum::Router::new()
             .route_service(super::authentication_info::INFO_PATH, service.clone())
             .route_service(super::projects::SEARCH_PATH, service.clone())
+            .route_service(super::projects::GET_PATH, service.clone())
+            .route_service(super::projects::BATCH_PATH, service.clone())
             .route_service(super::projects::PATH, service.clone())
             .route_service(crate::actuator::PATH, service.clone())
             .route_service(super::switch::SWITCH_PATH, service.clone())

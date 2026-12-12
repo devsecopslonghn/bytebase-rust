@@ -1017,3 +1017,13 @@ sizes. Eight Connect-Web calls covered both RPCs with both codecs on
 both backends. ListProjects kept the documented differences. The four
 Cargo gates passed (387 tests passed, three ignored). See project-list-
 search.json, project-list-web.json and m2-project-search-*.log.
+
+### GetProject and BatchGetProjects
+
+Ran the same verify_project_list.py command for all four reads. The 26
+additional checks include workspace isolation, duplicate IDs, archived
+projects, empty batches, REST repeated names, mixed grants, and error
+details. The mixed-grant case compares resource sets as documented in
+decisions.md. Sixteen Connect-Web calls cover four methods using JSON and
+binary on both backends. The four Cargo gates passed. Evidence is in
+project-list-get.json, project-list-summary.json and m2-project-get-*.log.

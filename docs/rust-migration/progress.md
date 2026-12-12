@@ -915,3 +915,8 @@ ListProjects committed at 5905106. SearchProjects passed 21 additional
 comparisons and shares the existing Connect-Web checks. Next port GetProject
 and BatchGetProjects, covering archived rows, workspace boundaries, mixed
 grants, order, duplicates and empty batches. Other services remain open.
+
+SearchProjects committed at 977c45d. GetProject and BatchGetProjects now
+cover four project read methods with ListProjects and SearchProjects.
+Next port CreateProject, including owner policy, classification defaults,
+validation, audit redaction, duplicate requests and rollback.

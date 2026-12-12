@@ -122,3 +122,8 @@ bb.projects.get after pagination, first at workspace scope. Without that
 grant, one workspace-scoped policy read covers the page. The response
 retains the original row order and token. Project-level allUsers includes
 authenticated workspace members in both deployment modes.
+
+GetProject and BatchGetProjects resolve project IDs in the caller's
+workspace with deleted rows included. Authorization checks all distinct
+IDs before projecting any results. The response restores input order
+and duplicates. An empty batch requires a workspace-level grant.
