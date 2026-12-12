@@ -42,7 +42,7 @@ def go_reference(source, go, temp):
     auth_end = auth.index('\n\tuser, err := resolvePrincipal', auth_start)
     verification = auth[auth.index('\tclaims := &claimsMessage{}', auth_start):auth_end]
     verification = verification.replace('in.secret','secret').replace('return nil, nil,','return nil,')
-    access = 'func verifyAccess(accessTokenStr, secret string) (*claimsMessage,error) {\n' + verification + '\nreturn claims,nil\n}\n' 
+    access = 'func verifyAccess(accessTokenStr, secret string) (*claimsMessage,error) {\n' + verification + '\nreturn claims,nil\n}\n'
     (temp/'main.go').write_text('''package main
 import ("encoding/json";"bufio";"os";"fmt";"time";"slices";"errors";"log/slog";"strings";"github.com/golang-jwt/jwt/v5";"connectrpc.com/connect";errs "github.com/pkg/errors")
 type FederatedIdentity struct { Issuer, Subject string }
