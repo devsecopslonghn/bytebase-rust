@@ -719,3 +719,18 @@ Restore evaluates quota usage inside the lock. Purge removes dependents
 and the archived row in one transaction. The expired self-hosted sample
 guard uses stored setup state. Sample process control and SaaS provisioning
 remain pending.
+
+### Instance writes
+
+Direct creation and implicit creation via allowMissing share a PostgreSQL
+insert path. The transaction holds the same workspace advisory lock as
+restore, rechecks the owning project and counts active instances. Batch
+updates authorize all targets and check scope and deletion before the
+first write. Each patch rechecks the row owner under lock and commits
+independently. A later invalid mask leaves earlier writes committed.
+
+The password data source converter accepts an explicit set of fields,
+stores the Go-compatible obfuscated password and omits credentials from
+responses and audit records. Stored password obfuscation is reversible.
+Connection validation, background sync, external secret providers,
+inline TLS materials, SSH and IAM configurations are still pending.

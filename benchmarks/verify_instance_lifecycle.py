@@ -37,15 +37,19 @@ def rollback(url,port):
 
 
 def quota_race(url,port):
-    from concurrent.futures import ThreadPoolExecutor
-    from verify_sessions import pg_tool
-    import time
-    headers={'Authorization':'Bearer '+jwt(OWNER)}
     count=int(sql(url,"SELECT count(*) FROM instance WHERE workspace='ws-a' AND NOT deleted"))
     assert count<9
     sql(url,f"""INSERT INTO instance(resource_id,workspace,metadata,deleted)
         SELECT 'race-'||n,'ws-a','{{}}',n>9-{count} FROM generate_series(1,11-{count}) n""")
     names=[f'instances/race-{n-count}' for n in (10,11)]
+    attempts=[("UndeleteInstance",dict(name=name)) for name in names]
+    return race_for_last_slot(url,port,attempts)
+
+def race_for_last_slot(url,port,attempts):
+    from concurrent.futures import ThreadPoolExecutor
+    from verify_sessions import pg_tool
+    import time
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
     with ThreadPoolExecutor(2) as pool, subprocess.Popen(
         [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
         stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
@@ -54,7 +58,7 @@ def quota_race(url,port):
             lock.stdin.write("BEGIN; SELECT pg_backend_pid() FROM pg_advisory_xact_lock(1009,hashtext('ws-a'));\n")
             lock.stdin.flush()
             pid=int(lock.stdout.readline())
-            requests=[pool.submit(call,port,dict(name=name),'','/bytebase.v1.InstanceService/UndeleteInstance',headers) for name in names]
+            requests=[pool.submit(call,port,req,'','/bytebase.v1.InstanceService/'+method,headers) for method,req in attempts]
             deadline=time.monotonic()+8
             while time.monotonic()<deadline:
                 waiting=sql(url,"SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND NOT granted AND classid=1009 AND objid=hashtext('ws-a')::oid AND database=(SELECT oid FROM pg_database WHERE datname=current_database())")

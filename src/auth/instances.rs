@@ -1,3 +1,9 @@
+mod create;
+pub(super) const CREATE: &str = "/bytebase.v1.InstanceService/CreateInstance";
+mod sources;
+mod update;
+pub(super) const UPDATE: &str = "/bytebase.v1.InstanceService/UpdateInstance";
+pub(super) const BATCH_UPDATE: &str = "/bytebase.v1.InstanceService/BatchUpdateInstances";
 mod lifecycle;
 pub(super) const DELETE: &str = "/bytebase.v1.InstanceService/DeleteInstance";
 pub(super) const UNDELETE: &str = "/bytebase.v1.InstanceService/UndeleteInstance";
@@ -208,4 +214,37 @@ impl AuthService {
             ..Default::default()
         }))
     }
+}
+
+// The caller holds the workspace quota lock through the subsequent write.
+async fn check_quota(
+    tx: &tokio_postgres::Transaction<'_>,
+    ws: &str,
+    plan: &super::session_policy::Subscription,
+    adding: bool,
+    activating: bool,
+) -> Result<Option<ConnectError>, crate::store::request::Error> {
+    let usage = tx
+        .query_one(
+            "SELECT count(*),count(*) FILTER(WHERE (metadata->>'activation')::boolean)
+         FROM instance WHERE workspace=$1 AND NOT deleted",
+            &[&ws],
+        )
+        .await?;
+    let limit = plan.instance_limit();
+    if adding && limit >= 0 && usage.get::<_, i64>(0) >= limit {
+        return Ok(Some(ConnectError::resource_exhausted(format!(
+            "reached the maximum instance count {limit}"
+        ))));
+    }
+    if activating
+        && !plan.unified_instances()
+        && usage.get::<_, i64>(1) >= i64::from(plan.active_instances)
+    {
+        return Ok(Some(ConnectError::resource_exhausted(format!(
+            "activation instance count has reached the limit ({})",
+            plan.active_instances
+        ))));
+    }
+    Ok(None)
 }

@@ -96,3 +96,8 @@ with the role service. Both hashes are in the m2-database-metadata logs.
 Instance lifecycle adds DeleteInstanceRequest and UndeleteInstanceRequest
 from the pinned InstanceService. Restore returns Instance and deletion
 returns google.protobuf.Empty. See m2-instance-lifecycle-descriptors.log.
+
+Instance writes add CreateInstanceRequest, UpdateInstanceRequest,
+BatchUpdateInstancesRequest and BatchUpdateInstancesResponse. The
+transport shares Instance and DataSource with reads. The descriptor
+hash is recorded in m2-instance-update-descriptors.log.

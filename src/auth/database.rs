@@ -678,3 +678,72 @@ async fn stored_schema(
         "live database schema synchronization is unavailable",
     ))
 }
+
+// Mirror the SENSITIVE annotations on the pinned DataSource and nested messages.
+// Restrict traversal to data sources so arbitrary label keys retain their meaning.
+pub(in crate::auth) fn redact(mut request: serde_json::Value) -> serde_json::Value {
+    fn remove(source: &mut serde_json::Value, path: &str, keys: &[&str]) {
+        if let Some(fields) = source.pointer_mut(path).and_then(|v| v.as_object_mut()) {
+            for key in keys {
+                fields.remove(*key);
+            }
+        }
+    }
+    fn single(request: &mut serde_json::Value) {
+        let path = if request.get("instance").is_some() {
+            "/instance/dataSources"
+        } else {
+            "/database/instanceResource/dataSources"
+        };
+        if let Some(sources) = request.pointer_mut(path).and_then(|v| v.as_array_mut()) {
+            for source in sources {
+                remove(
+                    source,
+                    "",
+                    &[
+                        "password",
+                        "sslCa",
+                        "sslCert",
+                        "sslKey",
+                        "sslCaPath",
+                        "sslCertPath",
+                        "sslKeyPath",
+                        "sshPassword",
+                        "sshPrivateKey",
+                        "authenticationPrivateKey",
+                        "authenticationPrivateKeyPassphrase",
+                        "masterPassword",
+                    ],
+                );
+                remove(
+                    source,
+                    "/externalSecret",
+                    &["token", "vaultSslCa", "vaultSslCert", "vaultSslKey"],
+                );
+                remove(source, "/externalSecret/appRole", &["roleId", "secretId"]);
+                remove(source, "/azureCredential", &["clientSecret"]);
+                remove(
+                    source,
+                    "/awsCredential",
+                    &[
+                        "accessKeyId",
+                        "secretAccessKey",
+                        "sessionToken",
+                        "roleArn",
+                        "externalId",
+                    ],
+                );
+                remove(source, "/gcpCredential", &["content"]);
+                remove(source, "/saslConfig/krbConfig", &["keytab"]);
+            }
+        }
+    }
+    if let Some(items) = request.get_mut("requests").and_then(|v| v.as_array_mut()) {
+        for item in items {
+            single(item)
+        }
+    } else {
+        single(&mut request)
+    }
+    request
+}

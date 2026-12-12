@@ -594,6 +594,9 @@
         "backend/api/v1/instance_service_converter.go",
         "backend/api/v1/read_redaction.go",
         "backend/store/instance.go",
+        "backend/store/credential.go",
+        "backend/enterprise/license.go",
+        "backend/api/v1/acl.go",
         "backend/store/advisory_lock.go",
         "backend/component/sample/selfhost/manager.go",
         "frontend/src/stores/app/instance.ts"
@@ -619,7 +622,9 @@
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
-        "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks."
+        "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks.",
+        "UpdateInstance and BatchUpdateInstances with masked metadata changes, basic password data sources, batch preflight, partial commits and audit redaction.",
+        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Live connection validation and background sync remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -634,7 +639,11 @@
         "src/auth/service.rs",
         "src/auth/gateway.rs",
         "src/auth/instances/lifecycle.rs",
-        "src/auth/session_policy.rs"
+        "src/auth/session_policy.rs",
+        "src/auth/instances/update.rs",
+        "src/auth/instances/sources.rs",
+        "src/auth/project_create.rs",
+        "src/auth/instances/create.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_read.py",
@@ -642,7 +651,13 @@
         "benchmarks/results/instance-read-cases.json",
         "benchmarks/verify_instance_lifecycle.py",
         "benchmarks/connect-web-client/instance-lifecycle.mjs",
-        "benchmarks/results/instance-lifecycle-cases.json"
+        "benchmarks/results/instance-lifecycle-cases.json",
+        "benchmarks/verify_instance_update.py",
+        "benchmarks/connect-web-client/instance-update.mjs",
+        "benchmarks/results/instance-update-cases.json",
+        "benchmarks/verify_instance_create.py",
+        "benchmarks/connect-web-client/instance-create.mjs",
+        "benchmarks/results/instance-create-cases.json"
       ],
       "status": "implementing"
     },

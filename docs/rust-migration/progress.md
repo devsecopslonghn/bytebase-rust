@@ -1412,3 +1412,12 @@ workspace and project scope, archive, force, restore, purge rollback and
 quota contention. Live sample management remains open. CI cancelled
 49019935710 after the metadata push and started 49022160810 for 3e9e608.
 Next verify direct creation, implicit creation and masked batch updates.
+
+### Direct and implicit instance creation and updates
+
+CreateInstance, UpdateInstance and BatchUpdateInstances passed 93 paired
+release cases and 16 web calls. Coverage includes separate IAM handling
+for default projects, basic PostgreSQL and MySQL password sources, rollback,
+partial batches and quota races. CI cancelled 49022160810 after the
+lifecycle push. Run 49022786978 was still running for 3a4996e. Next
+complete the data source API checks and PostgreSQL preview fixtures.

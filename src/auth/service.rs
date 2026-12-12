@@ -385,13 +385,14 @@ impl AuthService {
         };
         use super::wire::bytebase::v1::{
             BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchUpdateDatabasesRequest,
-            BatchUpdateDatabasesResponse, Database, DatabaseCatalog, DatabaseMetadata,
-            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
+            BatchUpdateInstancesResponse, CreateInstanceRequest, Database, DatabaseCatalog,
+            DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
             GetInstanceRequest, Instance, ListDatabasesRequest, ListDatabasesResponse,
             ListInstancesRequest, ListInstancesResponse, SearchDatabasesRequest,
             SearchDatabasesResponse, UndeleteInstanceRequest, UpdateDatabaseCatalogRequest,
-            UpdateDatabaseRequest,
+            UpdateDatabaseRequest, UpdateInstanceRequest,
         };
         use super::wire::bytebase::v1::{
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
@@ -430,6 +431,9 @@ impl AuthService {
         let get_database_schema = self.clone();
         let delete_instance = self.clone();
         let undelete_instance = self.clone();
+        let update_instance = self.clone();
+        let batch_update_instances = self.clone();
+        let create_instance = self.clone();
         let get_instance = self.clone();
         let list_instances = self.clone();
         let get_database = self.clone();
@@ -1145,6 +1149,30 @@ impl AuthService {
                     async move { service.undelete_instance(ctx, req).await }
                 }),
             )
+            .route::<_, UpdateInstanceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "UpdateInstance",
+                handler_fn(move |ctx, req| {
+                    let service = update_instance.clone();
+                    async move { service.update_instance(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchUpdateInstancesRequest, BatchUpdateInstancesResponse>(
+                "bytebase.v1.InstanceService",
+                "BatchUpdateInstances",
+                handler_fn(move |ctx, req| {
+                    let service = batch_update_instances.clone();
+                    async move { service.batch_update_instances(ctx, req).await }
+                }),
+            )
+            .route::<_, CreateInstanceRequest, Instance>(
+                "bytebase.v1.InstanceService",
+                "CreateInstance",
+                handler_fn(move |ctx, req| {
+                    let service = create_instance.clone();
+                    async move { service.create_instance(ctx, req).await }
+                }),
+            )
             .route::<_, GetInstanceRequest, Instance>(
                 "bytebase.v1.InstanceService",
                 "GetInstance",
@@ -1854,6 +1882,9 @@ impl AuthService {
             .route_service(super::database::SCHEMA, service.clone())
             .route_service(super::instances::DELETE, service.clone())
             .route_service(super::instances::UNDELETE, service.clone())
+            .route_service(super::instances::UPDATE, service.clone())
+            .route_service(super::instances::BATCH_UPDATE, service.clone())
+            .route_service(super::instances::CREATE, service.clone())
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::database::GET, service.clone())

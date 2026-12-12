@@ -122,23 +122,12 @@ impl Target {
             ))));
         }
         if change.restore {
-            let usage=tx.query_one("SELECT count(*),count(*) FILTER(WHERE (metadata->>'activation')::boolean) FROM instance WHERE workspace=$1 AND NOT deleted",&[ws]).await?;
-            let limit = plan.instance_limit();
-            if limit >= 0 && usage.get::<_, i64>(0) >= limit {
-                return Ok(Err(ConnectError::resource_exhausted(format!(
-                    "reached the maximum instance count {limit}"
-                ))));
-            }
             let data: Value =
                 serde_json::from_str(row.get(4)).map_err(|e| Error::Other(e.to_string()))?;
-            if data["activation"] == true
-                && !plan.unified_instances()
-                && usage.get::<_, i64>(1) >= i64::from(plan.active_instances)
+            if let Some(e) =
+                super::check_quota(tx, ws, plan, true, data["activation"] == true).await?
             {
-                return Ok(Err(ConnectError::resource_exhausted(format!(
-                    "activation instance count has reached the limit ({})",
-                    plan.active_instances
-                ))));
+                return Ok(Err(e));
             }
         }
         if transfer && change.force {

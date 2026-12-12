@@ -1100,3 +1100,17 @@ Match resource path components literally when removing history. An
 underscore in an instance ID must never match a different instance.
 Keep the archived-state predicate on the final delete and roll back
 dependent deletes if that predicate fails.
+
+### Instance creation and update parity
+
+Use Go's single transaction per patch and compare the persisted rows
+after failed batches. Preserve unknown stored metadata on unrelated
+changes. Reject unsupported data source configurations before writing.
+A validateOnly connection test that requires a driver returns
+Unimplemented. Creation fixtures target a closed loopback port and
+cover the stored result when Go cannot sync the new instance.
+
+Go treats the default project differently in two IAM paths. Direct
+CreateInstance resolves workspace permissions before rejecting a default
+project as an owner. BatchUpdateInstances resolves the named project
+before validating the collection. Preserve both error and audit outcomes.

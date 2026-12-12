@@ -35,13 +35,18 @@ fn validate_id(id: &str) -> Result<(), ConnectError> {
 }
 
 pub(super) fn validate_labels(project: &Project) -> Result<(), ConnectError> {
-    if project.labels.len() > 64 {
+    validate_label_map(&project.labels)
+}
+pub(super) fn validate_label_map(
+    labels: &std::collections::HashMap<String, String, impl std::hash::BuildHasher>,
+) -> Result<(), ConnectError> {
+    if labels.len() > 64 {
         return Err(ConnectError::invalid_argument(format!(
             "maximum 64 labels allowed, got {}",
-            project.labels.len()
+            labels.len()
         )));
     }
-    for (key, value) in &project.labels {
+    for (key, value) in labels {
         if key.len() > 63
             || !key.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
             || !key

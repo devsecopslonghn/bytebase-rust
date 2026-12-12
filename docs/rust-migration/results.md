@@ -1937,3 +1937,19 @@ finished with ten active instances.
 Instance reads, roles, database writes, stored metadata and subscriptions
 passed 192 regression cases and 40 web calls, including the two reviewed
 instance filter differences.
+
+### Instance creation and masked updates
+
+The m2-instance-update logs record descriptor reproduction, formatting,
+strict Clippy, 395 passing tests, five ignored tests and the release build.
+Against Go 746a8d4, verify_instance_create.py passed 29 cases and eight web
+calls. With nine active instances and one slot left, direct creation and
+allowMissing competed for the same workspace lock. Each implementation
+returned one HTTP 200 and one 429. verify_instance_update.py passed 64
+cases and eight web calls. A trigger forced rollback on both databases.
+A Rust-only ownership race rejected a stale writer. Evidence includes
+persisted state comparisons and redacted audit payloads in the test
+harness, with replies and audits in instance-{create,update}-cases.json.
+Lifecycle, instance reads, database writes, project creation and project
+restoration passed 161 regression cases and 32 web calls, including the
+two previously reviewed instance filter differences.

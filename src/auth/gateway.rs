@@ -190,6 +190,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
         .route("/v1/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
+        .route("/v1/instances:batchUpdate",any(instance_resource))
+        .route("/v1/projects/{project}/instances:batchUpdate",any(instance_resource))
         .route("/v1/instances",any(instance_resource))
         .route("/v1/instances/{instance}",any(instance_resource))
         .route("/v1/projects/{project}/instances",any(instance_resource))
@@ -3750,18 +3752,101 @@ async fn instance_resource(
     Path(ids): Path<std::collections::HashMap<String, String>>,
     request: Request,
 ) -> Response {
+    use super::wire::bytebase::v1::{BatchUpdateInstancesRequest, Instance, UpdateInstanceRequest};
     use super::wire::bytebase::v1::{DeleteInstanceRequest, UndeleteInstanceRequest};
     use super::wire::bytebase::v1::{GetInstanceRequest, ListInstancesRequest};
     let (parts, body) = request.into_parts();
-    if parts.method != Method::GET && !ids.contains_key("instance") {
-        return method_error(parts.method, parts.uri);
-    }
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let parent = ids.get("project").map(|p| format!("projects/{p}"));
+    if !ids.contains_key("instance") {
+        if parts.uri.path().ends_with("instances:batchUpdate") {
+            if parts.method != Method::POST {
+                return method_error(parts.method, parts.uri);
+            }
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: BatchUpdateInstancesRequest =
+                match gateway_json::typed_body("bytebase.v1.BatchUpdateInstancesRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            if parent.is_some() {
+                req.parent = parent
+            }
+            return gateway_response(service.batch_update_instances(ctx, req).await);
+        }
+        if parts.method == Method::POST {
+            use super::wire::bytebase::v1::CreateInstanceRequest;
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let instance: Instance = match gateway_json::typed_body("bytebase.v1.Instance", &bytes)
+            {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let query = parts.uri.query().unwrap_or_default();
+            if let Err(e) = validate_query(query) {
+                return gateway_error(ConnectError::invalid_argument(e));
+            }
+            let mut req = CreateInstanceRequest {
+                instance: instance.into(),
+                parent,
+                ..Default::default()
+            };
+            for (name, value) in form_urlencoded::parse(query.as_bytes()) {
+                match name.as_ref() {
+                    "instanceId" | "instance_id" => req.instance_id = value.into_owned(),
+                    "validateOnly" | "validate_only" => {
+                        req.validate_only = match parse_bool("validate_only", &value) {
+                            Ok(v) => v,
+                            Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            return gateway_response(service.create_instance(ctx, req).await);
+        }
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
+    }
     if let Some(id) = ids.get("instance") {
         let name = parent
             .map(|p| format!("{p}/instances/{id}"))
             .unwrap_or_else(|| format!("instances/{id}"));
+        if parts.method == Method::PATCH {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut instance: Instance =
+                match gateway_json::typed_body("bytebase.v1.Instance", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            instance.name = name;
+            let (allow_missing, paths) = match patch_options(
+                "bytebase.v1.Instance",
+                parts.uri.query().unwrap_or_default(),
+                &bytes,
+            ) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+            let req = UpdateInstanceRequest {
+                instance: instance.into(),
+                allow_missing,
+                update_mask: buffa_types::google::protobuf::FieldMask {
+                    paths,
+                    ..Default::default()
+                }
+                .into(),
+                ..Default::default()
+            };
+            return gateway_response(service.update_instance(ctx, req).await);
+        }
         if parts.method == Method::DELETE {
             let mut req = DeleteInstanceRequest {
                 name,
