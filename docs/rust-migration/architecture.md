@@ -577,3 +577,18 @@ The API columns wrapper maps to the repeated column field in store JSON.
 Nested array and struct semantic types are checked recursively against
 the workspace setting and built-in IDs. The database configuration is
 replaced independently of the schema projection, raw dump and sync stamp.
+
+### Instance roles and changelogs
+
+InstanceRoleService projects cached role names and optional attributes
+from instance metadata. It preserves the difference between absent and
+empty attributes. The grant display masks the quoted credential portion
+of IDENTIFIED BY and IDENTIFIED VIA on each line. The projection selects
+neither role passwords nor datasource configuration.
+
+Catalog and changelog methods share database path and ownership resolution.
+Changelog reads recheck the database scope in their SQL query and sort by
+creation time and resource ID descending. Only the full view selects the
+raw snapshot text. Its size counts UTF-8 bytes. The plan title comes from
+the task reference in the changelog payload. CEL comparisons produce bound
+values for status, snapshot presence and creation time.

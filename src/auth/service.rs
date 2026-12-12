@@ -370,6 +370,9 @@ impl AuthService {
         use super::wire::bytebase::v1::DeleteReviewConfigRequest;
         let delete_review_config = self.clone();
         use super::wire::bytebase::v1::{
+            Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
+        };
+        use super::wire::bytebase::v1::{
             CreateDatabaseGroupRequest, DatabaseGroup, DeleteDatabaseGroupRequest,
             GetDatabaseGroupRequest, ListDatabaseGroupsRequest, ListDatabaseGroupsResponse,
             UpdateDatabaseGroupRequest,
@@ -381,6 +384,7 @@ impl AuthService {
             DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
         };
         use super::wire::bytebase::v1::{GetPolicyRequest, Policy};
+        use super::wire::bytebase::v1::{ListInstanceRolesRequest, ListInstanceRolesResponse};
         let org_create_policy = self.clone();
         let org_update_policy = self.clone();
         let list_database_groups = self.clone();
@@ -390,6 +394,9 @@ impl AuthService {
         let delete_database_group = self.clone();
         let get_database_catalog = self.clone();
         let update_database_catalog = self.clone();
+        let instance_roles = self.clone();
+        let list_changelogs = self.clone();
+        let get_changelog = self.clone();
         let org_delete_policy = self.clone();
         let org_get_policy = self.clone();
         use super::wire::bytebase::v1::{ListPoliciesRequest, ListPoliciesResponse};
@@ -1024,6 +1031,30 @@ impl AuthService {
                     async move { service.update_database_catalog(ctx, req).await }
                 }),
             )
+            .route::<_, ListInstanceRolesRequest, ListInstanceRolesResponse>(
+                "bytebase.v1.InstanceRoleService",
+                "ListInstanceRoles",
+                handler_fn(move |ctx, req| {
+                    let service = instance_roles.clone();
+                    async move { service.list_instance_roles(ctx, req).await }
+                }),
+            )
+            .route::<_, ListChangelogsRequest, ListChangelogsResponse>(
+                "bytebase.v1.ChangelogService",
+                "ListChangelogs",
+                handler_fn(move |ctx, req| {
+                    let service = list_changelogs.clone();
+                    async move { service.list_changelogs(ctx, req).await }
+                }),
+            )
+            .route::<_, GetChangelogRequest, Changelog>(
+                "bytebase.v1.ChangelogService",
+                "GetChangelog",
+                handler_fn(move |ctx, req| {
+                    let service = get_changelog.clone();
+                    async move { service.get_changelog(ctx, req).await }
+                }),
+            )
             .route::<_, DeletePolicyRequest, Empty>(
                 "bytebase.v1.OrgPolicyService",
                 "DeletePolicy",
@@ -1463,6 +1494,9 @@ impl AuthService {
             .route_service(super::database_groups::DELETE, service.clone())
             .route_service(super::database_catalog::GET, service.clone())
             .route_service(super::database_catalog::UPDATE, service.clone())
+            .route_service(super::instance_roles::LIST, service.clone())
+            .route_service(super::changelog::LIST, service.clone())
+            .route_service(super::changelog::GET, service.clone())
             .route_service(super::org_policy::DELETE, service.clone())
             .route_service(super::org_policy::GET, service.clone())
             .route_service(super::org_policy::LIST, service.clone())

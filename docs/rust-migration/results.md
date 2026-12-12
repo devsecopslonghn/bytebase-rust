@@ -1705,3 +1705,21 @@ strict Clippy, 391 tests passed with five ignored and the release build.
 Concurrent ownership transfer and malformed legacy configurations remain
 outside this suite.
 The database_groups, project_iam and saved_write regression suites passed 98 comparisons and 20 web calls.
+
+### M2 Instance roles and changelogs
+
+Against 746a8d401e9ecce10deec8e0069efe67660cef11 on separate disposable
+PostgreSQL databases, the release binary passed 20 instance role cases
+and 36 changelog cases. Each suite also passed eight Connect-Web calls.
+See benchmarks/results/instance-roles-cases.json and changelog-cases.json.
+The tests cover role attribute presence, grant masking with synthetic
+markers, shared and project instances, simultaneous timestamps, continuation
+tokens, status and time filters, snapshot restrictions, plan title joins
+and non-ASCII schema size. They do not exercise live engine grants or
+every malformed filter diagnostic.
+
+The m2-database-reads logs cover descriptor reproduction, formatting,
+strict Clippy, 391 passed tests with five ignored and a release build.
+Regressions passed database_catalog (32 cases), project_iam (12) and
+project_list (48 probe cases, plus RPC checks including two documented
+role differences). These three suites made 28 Connect-Web calls.

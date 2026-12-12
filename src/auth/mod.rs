@@ -2,8 +2,10 @@
 mod audits;
 pub mod authentication_info;
 mod cel;
+mod changelog;
 mod database_catalog;
 mod database_groups;
+mod database_target;
 mod discovery;
 mod email_login;
 mod exchange;
@@ -15,6 +17,7 @@ mod histories;
 pub mod iam_condition;
 mod idp_groups;
 mod idp_login;
+mod instance_roles;
 mod ldap;
 mod ldap_tls;
 pub mod login;

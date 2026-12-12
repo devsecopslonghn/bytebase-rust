@@ -1293,3 +1293,11 @@ After d68bff5, GetDatabaseCatalog and UpdateDatabaseCatalog passed
 fixture trigger failure. A deleted instance can still expose a read-only
 catalog. An archived project owning an instance prevents resolution.
 Instance role projection and database changelogs are next.
+
+### M2 Instance roles and changelogs
+
+After f671647, ListInstanceRoles, GetChangelog and ListChangelogs passed
+56 release comparisons and 16 Connect-Web calls. Catalog regression tests
+also passed after extracting database scope resolution. RevisionService
+is next. Live database synchronization, other services, jobs, MCP and
+the complete browser workflow remain open.

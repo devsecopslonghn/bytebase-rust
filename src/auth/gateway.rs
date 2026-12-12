@@ -21,6 +21,27 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route(
+            "/v1/instances/{instance}/databases/{database}/changelogs",
+            any(changelog),
+        )
+        .route(
+            "/v1/instances/{instance}/databases/{database}/changelogs/{entry}",
+            any(changelog),
+        )
+        .route(
+            "/v1/projects/{project}/instances/{instance}/databases/{database}/changelogs",
+            any(changelog),
+        )
+        .route(
+            "/v1/projects/{project}/instances/{instance}/databases/{database}/changelogs/{entry}",
+            any(changelog),
+        )
+        .route("/v1/instances/{instance}/roles", any(instance_roles))
+        .route(
+            "/v1/projects/{project}/instances/{instance}/roles",
+            any(instance_roles),
+        )
+        .route(
             "/v1/instances/{instance}/databases/{database}/catalog",
             any(database_catalog),
         )
@@ -410,20 +431,7 @@ fn list_query(
         let value = values[0].as_ref();
         match field {
             "page_size" => {
-                req.page_size = value.parse::<i32>().map_err(|e| {
-                    use std::num::IntErrorKind;
-                    let reason = if matches!(
-                        e.kind(),
-                        IntErrorKind::PosOverflow | IntErrorKind::NegOverflow
-                    ) {
-                        "value out of range"
-                    } else {
-                        "invalid syntax"
-                    };
-                    format!(
-                        "parsing field {field:?}: strconv.ParseInt: parsing {value:?}: {reason}"
-                    )
-                })?
+                req.page_size = parse_page_size(value)?;
             }
             "show_deleted" => req.show_deleted = parse_bool(field, value)?,
             "page_token" => req.page_token = value.into(),
@@ -2896,4 +2904,148 @@ async fn database_catalog(
         }
         _ => method_error(parts.method, parts.uri),
     }
+}
+
+async fn instance_roles(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::ListInstanceRolesRequest;
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let prefix = ids
+        .get("project")
+        .map(|id| format!("projects/{id}/"))
+        .unwrap_or_default();
+    let parent = format!("{prefix}instances/{}", ids["instance"]);
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut req = ListInstanceRolesRequest {
+        parent,
+        ..Default::default()
+    };
+    let mut fields = std::collections::BTreeMap::<_, Vec<_>>::new();
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        let field = match key.as_ref() {
+            "pageSize" | "page_size" => "page_size",
+            "pageToken" | "page_token" => "page_token",
+            "refresh" => "refresh",
+            _ => continue,
+        };
+        fields.entry(field).or_default().push(value);
+    }
+    for (field, values) in fields {
+        if values.len() > 1 {
+            return gateway_error(ConnectError::invalid_argument(format!(
+                "too many values for field {field:?}: {}",
+                values.join(", ")
+            )));
+        }
+        let value = values[0].as_ref();
+        match field {
+            "refresh" => match parse_bool(field, value) {
+                Ok(v) => req.refresh = v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            },
+            "page_size" => match parse_page_size(value) {
+                Ok(v) => req.page_size = v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            },
+            "page_token" => req.page_token = value.into(),
+            _ => unreachable!(),
+        }
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.list_instance_roles(ctx, req).await)
+}
+
+fn parse_page_size(value: &str) -> Result<i32, String> {
+    let field = "page_size";
+    value.parse::<i32>().map_err(|e| {
+        use std::num::IntErrorKind;
+        let reason = if matches!(
+            e.kind(),
+            IntErrorKind::PosOverflow | IntErrorKind::NegOverflow
+        ) {
+            "value out of range"
+        } else {
+            "invalid syntax"
+        };
+        format!("parsing field {field:?}: strconv.ParseInt: parsing {value:?}: {reason}")
+    })
+}
+
+async fn changelog(
+    State(service): State<AuthService>,
+    Path(ids): Path<std::collections::HashMap<String, String>>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::{GetChangelogRequest, ListChangelogsRequest};
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    let prefix = ids
+        .get("project")
+        .map(|id| format!("projects/{id}/"))
+        .unwrap_or_default();
+    let parent = format!(
+        "{prefix}instances/{}/databases/{}",
+        ids["instance"], ids["database"]
+    );
+    let query = parts.uri.query().unwrap_or_default();
+    if let Err(e) = validate_query(query) {
+        return gateway_error(ConnectError::invalid_argument(e));
+    }
+    let mut req = ListChangelogsRequest {
+        parent,
+        ..Default::default()
+    };
+    for (key, value) in form_urlencoded::parse(query.as_bytes()) {
+        match key.as_ref() {
+            "view" => {
+                let raw = value
+                    .parse::<i32>()
+                    .map_or_else(|_| json!(value), |n| json!(n));
+                req.view = match serde_json::from_value(raw) {
+                    Ok(v) => v,
+                    Err(_) => {
+                        return gateway_error(ConnectError::invalid_argument(format!(
+                            r#"parsing field "view": {value:?} is not a valid value"#
+                        )));
+                    }
+                };
+            }
+            _ if ids.contains_key("entry") => {}
+            "pageSize" | "page_size" => match parse_page_size(&value) {
+                Ok(v) => req.page_size = v,
+                Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+            },
+            "pageToken" | "page_token" => req.page_token = value.into_owned(),
+            "filter" => req.filter = value.into_owned(),
+            _ => {}
+        }
+    }
+    if let Some(id) = ids.get("entry") {
+        let name = format!("{}/changelogs/{id}", req.parent);
+        return gateway_response(
+            service
+                .get_changelog(
+                    ctx,
+                    GetChangelogRequest {
+                        name,
+                        view: req.view,
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
+    gateway_response(service.list_changelogs(ctx, req).await)
 }

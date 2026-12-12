@@ -955,3 +955,12 @@ but its catalog update callback ignores the resulting owner. A concurrent
 transfer can therefore produce a different outcome. The ordinary update
 path keeps the source rule that a schema with an empty name is accepted
 only if such a schema exists in current metadata.
+
+### Follow observed instance role and history reads
+
+Go accepts unused paging and refresh fields on instance role requests.
+Use cached metadata and avoid a live connector call. A soft-deleted
+workspace instance remains addressable. An archived owning project blocks
+resolution. Changelog filters use the Go fallback of DONE for unknown
+status names and reject a false snapshot predicate. Stable ordering uses
+the resource ID as a tie breaker even for entries created simultaneously.

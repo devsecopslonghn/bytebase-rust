@@ -1,13 +1,11 @@
 use super::{
-    headers,
+    database_target::DatabaseTarget,
     project_create::ProjectAudit,
-    projects::{ResolvedProjects, resource_ids},
     service::AuthService,
     wire::bytebase::v1::{
         DatabaseCatalog, GetDatabaseCatalogRequest, UpdateDatabaseCatalogRequest,
     },
 };
-use crate::store::request::RequestDb;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::{collections::HashSet, time::Instant};
@@ -15,11 +13,6 @@ use std::{collections::HashSet, time::Instant};
 pub(super) const GET: &str = "/bytebase.v1.DatabaseCatalogService/GetDatabaseCatalog";
 pub(super) const UPDATE: &str = "/bytebase.v1.DatabaseCatalogService/UpdateDatabaseCatalog";
 
-const LOOKUP: &str = "SELECT d.project,d.deleted OR i.deleted, p.deleted FROM instance i
-    LEFT JOIN project p ON p.resource_id=i.project AND p.workspace=i.workspace
-    LEFT JOIN db d ON d.instance=i.resource_id AND d.name=$3
-    WHERE i.workspace=$1 AND i.resource_id=$2
-    AND i.project IS NOT DISTINCT FROM $4::text";
 const READ_SCHEMA: &str = "SELECT s.metadata::text,s.config::text FROM db_schema s
     JOIN db d ON d.instance=s.instance AND d.name=s.db_name
     JOIN instance i ON i.resource_id=d.instance
@@ -148,16 +141,7 @@ fn store_config(
     Ok(config)
 }
 
-struct Target {
-    db: RequestDb,
-    access: ResolvedProjects,
-    project: String,
-    instance: String,
-    database: String,
-    deleted: bool,
-    owner: Option<String>,
-}
-impl Target {
+impl DatabaseTarget {
     async fn schema(&self) -> Result<Option<(Value, Value)>, ConnectError> {
         let rows = self
             .db
@@ -260,96 +244,14 @@ impl Target {
 }
 
 impl AuthService {
-    async fn catalog_target(
-        &self,
-        ctx: &RequestContext,
-        name: &str,
-        method: &'static str,
-    ) -> Result<Target, ConnectError> {
-        let token = headers::access_token(ctx.headers()).map_err(ConnectError::unauthenticated)?;
-        let (user, claims) = self.authenticate_access(&token).await?;
-        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-        let path = name.strip_suffix("/catalog").ok_or_else(|| {
-            ConnectError::invalid_argument(format!(
-                "failed to parse {name:?}: invalid request {name:?} with suffix \"/catalog\""
-            ))
-        })?;
-        let (owner, instance, database) =
-            if let Ok([i, d]) = resource_ids(path, ["instances", "databases"]) {
-                (None, i, d)
-            } else {
-                let [p, i, d] = resource_ids(path, ["projects", "instances", "databases"])
-                    .map_err(|e| {
-                        ConnectError::invalid_argument(format!(
-                            "failed to parse {name:?}: {}",
-                            e.message.unwrap_or_default()
-                        ))
-                    })?;
-                (Some(p), i, d)
-            };
-        let rows = db
-            .query(
-                LOOKUP.into(),
-                vec![
-                    Box::new(claims.workspace_id.clone()),
-                    Box::new(instance.to_owned()),
-                    Box::new(database.to_owned()),
-                    Box::new(owner.map(str::to_owned)),
-                ],
-            )
-            .await
-            .map_err(internal)?;
-        let row = rows.first().ok_or_else(|| {
-            let key = owner
-                .map(|p| format!("projects/{p}/instances/{instance}"))
-                .unwrap_or_else(|| instance.to_owned());
-            ConnectError::not_found(format!("instance {key:?} not found"))
-        })?;
-        if let Some(p) = owner
-            && row.get::<_, Option<bool>>(2) != Some(false)
-        {
-            return Err(ConnectError::not_found(format!("project {p:?} not found")));
-        }
-        let project: String = row
-            .get::<_, Option<String>>(0)
-            .ok_or_else(|| ConnectError::not_found(format!("database {path:?} not found")))?;
-        if owner.is_some_and(|p| p != project) {
-            return Err(ConnectError::not_found(format!(
-                "database {path:?} not found"
-            )));
-        }
-        let deleted = row.get(1);
-        let perm = if method == GET {
-            "bb.databaseCatalogs.get"
-        } else {
-            "bb.databaseCatalogs.update"
-        };
-        let rows = self
-            .authorize_project_principal(
-                ctx,
-                method,
-                perm,
-                &[format!("projects/{project}")],
-                &user,
-                &claims,
-            )
-            .await?;
-        Ok(Target {
-            db,
-            access: ResolvedProjects { user, claims, rows },
-            project,
-            instance: instance.into(),
-            database: database.into(),
-            deleted,
-            owner: owner.map(str::to_owned),
-        })
-    }
     pub(super) async fn get_database_catalog(
         &self,
         ctx: RequestContext,
         req: GetDatabaseCatalogRequest,
     ) -> ServiceResult<DatabaseCatalog> {
-        let target = self.catalog_target(&ctx, &req.name, GET).await?;
+        let target = self
+            .database_target(&ctx, &req.name, GET, "bb.databaseCatalogs.get", "/catalog")
+            .await?;
         let config = target
             .schema()
             .await?
@@ -363,7 +265,15 @@ impl AuthService {
         req: UpdateDatabaseCatalogRequest,
     ) -> ServiceResult<DatabaseCatalog> {
         let started = Instant::now();
-        let target = self.catalog_target(&ctx, &req.catalog.name, UPDATE).await?;
+        let target = self
+            .database_target(
+                &ctx,
+                &req.catalog.name,
+                UPDATE,
+                "bb.databaseCatalogs.update",
+                "/catalog",
+            )
+            .await?;
         let result = target.replace(&req.catalog).await;
         ProjectAudit {
             started,

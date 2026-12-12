@@ -265,7 +265,8 @@
       "id": "api-changelog",
       "source_paths": [
         "proto/v1/v1/changelog_service.proto",
-        "backend/api/v1/changelog_service.go"
+        "backend/api/v1/changelog_service.go",
+        "frontend/src/stores/app/changelog.ts"
       ],
       "source_symbols": [
         "ChangelogService",
@@ -273,18 +274,26 @@
         "GetChangelog"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetChangelog and ListChangelogs with project IAM, stable paging, filters, plan titles and schema snapshots"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/changelog.rs",
+        "src/auth/database_target.rs",
+        "src/store/changelog_filter.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_changelog.py",
+        "benchmarks/connect-web-client/changelog.mjs",
+        "benchmarks/results/changelog-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-database-catalog",
@@ -490,25 +499,32 @@
       "id": "api-instance-role",
       "source_paths": [
         "proto/v1/v1/instance_role_service.proto",
-        "backend/api/v1/instance_role_service.go"
+        "backend/api/v1/instance_role_service.go",
+        "frontend/src/routes/project/issue-detail/components/IssueDetailDatabaseChangeView.tsx"
       ],
       "source_symbols": [
         "InstanceRoleService",
         "ListInstanceRoles"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "ListInstanceRoles projects cached roles under scoped names and redacts grant credentials"
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instance_roles.rs",
+        "src/auth/gateway.rs",
+        "src/auth/service.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_instance_roles.py",
+        "benchmarks/connect-web-client/instance-roles.mjs",
+        "benchmarks/results/instance-roles-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-instance",
