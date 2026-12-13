@@ -1,0 +1,649 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "missing instance",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/absent/databases/db",
+              "content": "instance absent not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/absent/databases/db",
+              "content": "instance absent not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/30/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance absent not found",
+              "code": 1,
+              "target": "instances/absent/databases/db",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance absent not found",
+              "code": 1,
+              "target": "instances/absent/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "deleted instance",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/deleted/databases/db",
+              "content": "instance deleted has been deleted",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/deleted/databases/db",
+              "content": "instance deleted has been deleted",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/31/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance deleted has been deleted",
+              "code": 1,
+              "target": "instances/deleted/databases/db",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance deleted has been deleted",
+              "code": 1,
+              "target": "instances/deleted/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing database",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/absent",
+              "content": "database not found \"absent\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/absent",
+              "content": "database not found \"absent\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/32/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database not found \"absent\"",
+              "code": 1,
+              "target": "instances/local/databases/absent",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database not found \"absent\"",
+              "code": 1,
+              "target": "instances/local/databases/absent",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "deleted database",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/retired",
+              "content": "database not found \"retired\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/retired",
+              "content": "database not found \"retired\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/33/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database not found \"retired\"",
+              "code": 1,
+              "target": "instances/local/databases/retired",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database not found \"retired\"",
+              "code": 1,
+              "target": "instances/local/databases/retired",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "owner prefix required",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/scoped/databases/db",
+              "content": "project instance \"scoped\" must be addressed through its project",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/scoped/databases/db",
+              "content": "project instance \"scoped\" must be addressed through its project",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/34/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "project instance \"scoped\" must be addressed through its project",
+              "code": 1,
+              "target": "instances/scoped/databases/db",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "project instance \"scoped\" must be addressed through its project",
+              "code": 1,
+              "target": "instances/scoped/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unexpected owner",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "projects/alpha/instances/local/databases/a",
+              "content": "instance \"local\" does not belong to project \"alpha\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "projects/alpha/instances/local/databases/a",
+              "content": "instance \"local\" does not belong to project \"alpha\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/35/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance \"local\" does not belong to project \"alpha\"",
+              "code": 1,
+              "target": "projects/alpha/instances/local/databases/a",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "instance \"local\" does not belong to project \"alpha\"",
+              "code": 1,
+              "target": "projects/alpha/instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "ClickHouse",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "status": "SUCCESS",
+              "target": "instances/columnar/databases/db",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/36/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "Statement advise is not supported for CLICKHOUSE",
+              "target": "instances/columnar/databases/db",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "SUCCESS",
+              "title": "Statement report is not supported for CLICKHOUSE",
+              "target": "instances/columnar/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "Redis",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Statement advise is not supported for REDIS",
+              "status": "SUCCESS",
+              "target": "instances/cache/databases/db",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for REDIS",
+              "status": "SUCCESS",
+              "target": "instances/cache/databases/db",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/37/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "Statement advise is not supported for REDIS",
+              "target": "instances/cache/databases/db",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            },
+            {
+              "status": "SUCCESS",
+              "title": "Statement report is not supported for REDIS",
+              "target": "instances/cache/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "Snowflake",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Statement report is not supported for SNOWFLAKE",
+              "status": "SUCCESS",
+              "target": "instances/warehouse/databases/db",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/38/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "Statement report is not supported for SNOWFLAKE",
+              "target": "instances/warehouse/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "large report",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 7,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Report for large SQL is not supported",
+              "status": "WARNING",
+              "target": "instances/local/databases/a",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/39/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING",
+              "title": "Report for large SQL is not supported",
+              "code": 7,
+              "target": "instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "large missing target",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/absent",
+              "content": "database not found \"absent\"",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            },
+            {
+              "code": 7,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Report for large SQL is not supported",
+              "status": "WARNING",
+              "target": "instances/local/databases/absent",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/40/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database not found \"absent\"",
+              "code": 1,
+              "target": "instances/local/databases/absent",
+              "type": "STATEMENT_ADVISE",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            },
+            {
+              "status": "WARNING",
+              "title": "Report for large SQL is not supported",
+              "code": 7,
+              "target": "instances/local/databases/absent",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "large project target",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 7,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Report for large SQL is not supported",
+              "status": "WARNING",
+              "target": "projects/alpha/instances/scoped/databases/db",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/41/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "WARNING",
+              "title": "Report for large SQL is not supported",
+              "code": 7,
+              "target": "projects/alpha/instances/scoped/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    }
+  ]
+}

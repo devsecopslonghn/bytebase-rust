@@ -928,3 +928,11 @@ active project, status and approval version. It skips locked check rows
 and records RUNNING followed by the guarded terminal update. A missing
 sheet produces error advice on a completed check. The V2 engine list
 and enforced review rules determine whether V1 advice also runs.
+
+### Report preconditions
+
+The plan worker batches instance and database resolution per spec.
+It resolves each requested target in order, checks instance ownership
+and distinguishes missing databases from deleted instances. Sheets
+larger than 2 MiB receive a report warning before target resolution
+errors are projected. Advice and report checks have independent rules.

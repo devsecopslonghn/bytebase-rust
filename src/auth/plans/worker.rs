@@ -34,31 +34,7 @@ const FINISH: &str = "UPDATE plan_check_run SET status=$4,result=$5::text::jsonb
 
 struct Outcome(&'static str, Value);
 
-fn missing_sheet(target: &str, sha: &str, kind: &str) -> Value {
-    let mut advice = json!({"status":"ERROR","target":target,"type":kind,"title":"Check failed",
-        "content":format!("sheet full {sha} not found"),"code":1});
-    if !sha.is_empty() {
-        advice["sheetSha256"] = json!(sha)
-    }
-    advice
-}
-
-// Rule review V2 replaces advice on supported engines. In development,
-// turning off the SYNTAX rule restores the V1 advice executor.
-const COVERED:&str="SELECT CASE WHEN i.project IS NULL THEN '' ELSE 'projects/'||i.project||'/' END
- ||'instances/'||i.resource_id||'/databases/'||d.name
- FROM db d JOIN instance i ON i.resource_id=d.instance
- WHERE i.workspace=$1 AND d.project=$2 AND NOT i.deleted AND NOT d.deleted
- AND (i.project IS NULL OR i.project=d.project)
- AND i.metadata->>'engine' IN ('POSTGRES','MSSQL','MYSQL','MARIADB','TIDB','SNOWFLAKE','OCEANBASE','ORACLE')
- AND ($3::boolean OR COALESCE((SELECT EXISTS (
-    SELECT 1 FROM jsonb_array_elements_text(pol.payload->'rules') rule WHERE rule IN ('SYNTAX','1'))
-    FROM policy pol WHERE pol.workspace=$1 AND pol.type='REVIEW_RULE' AND pol.enforce
-    AND ((pol.resource_type='PROJECT' AND pol.resource='projects/'||$2)
-    OR (pol.resource_type='WORKSPACE' AND pol.resource='workspaces/'||$1))
-    ORDER BY pol.resource_type LIMIT 1),true))
- AND (CASE WHEN i.project IS NULL THEN '' ELSE 'projects/'||i.project||'/' END
- ||'instances/'||i.resource_id||'/databases/'||d.name)=ANY($4)";
+mod reports;
 
 #[derive(Clone, Copy)]
 enum Review {
@@ -119,48 +95,7 @@ async fn evaluate(review: Review, db: &RequestDb, row: &tokio_postgres::Row) -> 
             continue;
         }
         let sha = change["sheetSha256"].as_str().unwrap_or_default();
-        if sha.len() == 64 && sha.bytes().all(|b| b.is_ascii_hexdigit()) {
-            let sheets = db
-                .query(
-                    "SELECT 1 FROM sheet_blob WHERE sha256=decode($1,'hex')".into(),
-                    vec![Box::new(sha.to_owned())],
-                )
-                .await
-                .ok()?;
-            if !sheets.is_empty() {
-                return None;
-            }
-        }
-        let mut covered = std::collections::HashSet::new();
-        if !matches!(review, Review::Legacy) {
-            let rows = db
-                .query(
-                    COVERED.into(),
-                    vec![
-                        Box::new(ws.to_owned()),
-                        Box::new(project.to_owned()),
-                        Box::new(matches!(review, Review::Cloud)),
-                        Box::new(targets.clone()),
-                    ],
-                )
-                .await
-                .ok()?;
-            covered.extend(rows.iter().map(|r| r.get::<_, String>(0)));
-        }
-        for target in targets {
-            if !covered.contains(&target) {
-                results.push(missing_sheet(
-                    &target,
-                    sha,
-                    "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
-                ));
-            }
-            results.push(missing_sheet(
-                &target,
-                sha,
-                "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
-            ));
-        }
+        results.extend(reports::evaluate(review, db, ws, project, sha, &targets).await?);
     }
     let mut report = json!({});
     if !results.is_empty() {

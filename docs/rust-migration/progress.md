@@ -1604,3 +1604,11 @@ CI 49058567494 passed for c09fb4b. Both queue commits are pushed through
 release cases and four web calls, plus 568 regression cases and 100 web
 calls. Next cover existing sheets and target resolution. SQL analysis,
 approval handoff, local worker interruption and recovery remain open.
+
+### Plan check target and sheet reports
+
+CI 49061937944 passed on 2ee49c6. The worker now resolves existing sheet
+sizes and targets and persists reports for the covered errors. The release
+comparison passed 12 cases and four web calls plus 581 regression cases
+and 104 web calls. Next verify gh-ost directives at enqueue and execution.
+Ordinary SQL analysis and approval handoff remain open.

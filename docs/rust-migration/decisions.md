@@ -1298,3 +1298,11 @@ both state changes together. This prevents stranded RUNNING rows on
 shutdown. Go commits the claim separately, so other readers can see its
 intermediate RUNNING status. Rust currently has no immediate queue wakeup,
 approval handoff, interruption of long-running analysis or orphan recovery.
+
+### Existing SQL sheets
+
+A worker may finalize a check only when all results are known. Sheet
+size, missing targets and selected unsupported engines can determine a
+result without parsing SQL. Defer the entire run when a spec still needs
+analysis. Sheets containing the gh-ost marker are conservatively left
+queued until directive parsing and migration checks are available.

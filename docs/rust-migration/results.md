@@ -2294,3 +2294,18 @@ cargo test --locked --workspace (410 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_worker.py
 with the pinned --source, --go-binary and release --binary. See
 benchmarks/results/plan-worker-cases.json and m2-plan-worker-*.log.
+
+### Plan check target and sheet reports
+
+The pinned Go and Rust release workers passed 12 paired PostgreSQL cases
+and four Connect-Web calls. They cover target lookup, missing instances,
+deleted databases, selected unsupported engines, the 2 MiB boundary and
+warning order. Another 21 suites passed 581 cases and 104 web calls.
+These results do not measure SQL analysis or throughput.
+
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (411 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_reports.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/plan-reports-cases.json and m2-plan-reports-*.log.
