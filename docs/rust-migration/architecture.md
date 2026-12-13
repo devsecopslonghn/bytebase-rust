@@ -979,3 +979,14 @@ deletion to the remaining codes and tokens for removed clients. The next
 steps remove expired web refresh tokens and email verification codes,
 login attempts and heartbeats older than one hour, then VCS provider
 users inactive for 90 days.
+
+### Approval evaluation after plan checks
+
+A committed DONE transition sends the project, plan, input version and
+PostgreSQL row generation to a bounded in-process queue for submitted
+database issues. The consumer observes the issue, takes the shared plan
+advisory lock and rechecks the issue, plan and check under row locks.
+This separates the approval transaction from the check commit.
+A missing approval setting leaves the issue unchanged. Without workflow
+entitlement the evaluator records a completed finding with low risk and
+no template. It leaves licensed workflows for subsequent implementation.

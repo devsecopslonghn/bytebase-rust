@@ -1339,3 +1339,13 @@ the OAuth client cutoff using server time as in Go. Use database time
 for the remaining cutoffs. Express 90 days as 2160 hours to preserve
 elapsed time across daylight saving changes. The one-hour login attempt
 retention period must remain longer than all active lockout windows.
+
+### Approval finding after a check
+
+Keep a single consumer and send only after commit and connection release.
+A new check with the same approval input version changes PostgreSQL xmin,
+so a version check alone cannot protect against a concurrent rerun.
+Recheck the approval payload and change labels after waiting for the
+advisory lock. Raw JSON comparisons conservatively defer equivalent
+label reorderings. Events are local and do not survive process exit.
+Rollout creation and webhook delivery remain separate work.

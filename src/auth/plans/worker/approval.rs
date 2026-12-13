@@ -1,0 +1,167 @@
+//! Post-commit approval finding for database changes.
+use super::{AuthService, RequestDb, now_seconds};
+use crate::store::{metadata_json, request::Error};
+use serde_json::json;
+use std::time::{Duration, Instant};
+use tokio::sync::mpsc;
+
+pub(super) struct Completion {
+    pub project: String,
+    pub plan: i64,
+    pub version: i64,
+    pub generation: i64,
+}
+
+// Serialize findings separately from the check scan. Never wait on the
+// bounded queue with a database connection or plan lock held.
+pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
+    let (send, mut receive) = mpsc::channel(64);
+    tokio::spawn(async move {
+        while let Some(event) = receive.recv().await {
+            if apply(&service, event).await.is_err() {
+                eprintln!("failed to evaluate plan approval");
+            }
+        }
+    });
+    send
+}
+
+async fn apply(service: &AuthService, event: Completion) -> Result<(), Error> {
+    let db = RequestDb::new(
+        service.pool.clone(),
+        Some(Instant::now() + Duration::from_secs(20)),
+    );
+    let service = service.clone();
+    db.run(move |client| {
+        Box::pin(async move {
+            let tx = client.transaction().await?;
+            if evaluate(&service, &tx, event).await? {
+                tx.commit().await?;
+            }
+            Ok(())
+        })
+    })
+    .await
+}
+
+const OBSERVE: &str = "SELECT i.id, (i.payload->'approval')::text AS approval,
+    CASE WHEN jsonb_path_exists(pl.config,'$.specs[*].changeDatabaseConfig')
+         THEN (i.payload->'labels')::text END AS labels
+    FROM issue i JOIN plan pl ON pl.project=i.project AND pl.id=i.plan_id
+    WHERE i.project=$1 AND i.plan_id=$2 AND i.type='DATABASE_CHANGE'
+    AND NOT COALESCE((i.payload->>'draft')::boolean,false)
+    AND NOT (COALESCE((i.payload#>>'{approval,approvalFindingDone}')::boolean,false)
+        AND COALESCE((i.payload#>>'{approval,approvalInputVersion}')::bigint,0)=$3)";
+
+const LOCK_PLAN: &str = r#"SELECT p.workspace FROM plan pl JOIN project p ON p.resource_id=pl.project
+    WHERE pl.project=$1 AND pl.id=$2 AND NOT p.deleted AND NOT pl.deleted
+    AND COALESCE((pl.config->>'approvalInputVersion')::bigint,0)=$3
+    AND NOT (p.setting @> '{"requireIssueApproval":true}' AND pl.config @> '{"hasRollout":true}')
+    FOR UPDATE OF pl"#;
+
+async fn evaluate(
+    service: &AuthService,
+    tx: &tokio_postgres::Transaction<'_>,
+    event: Completion,
+) -> Result<bool, Error> {
+    let Completion {
+        project,
+        plan,
+        version,
+        generation,
+    } = event;
+    let keys: &[&(dyn tokio_postgres::types::ToSql + Sync)] = &[&project, &plan, &version];
+    let Some(observed) = tx.query_opt(OBSERVE, keys).await? else {
+        return Ok(false);
+    };
+    tx.query_one(
+        "SELECT pg_advisory_xact_lock(1005,hashtext($1))",
+        &[&format!("{project}/{plan}")],
+    )
+    .await?;
+    // Match Go's lock order. The issue can change while we wait for
+    // a concurrent edit. Preserve unrelated fields with a JSON merge.
+    let Some(locked) = tx
+        .query_opt(&format!("{OBSERVE} FOR UPDATE OF i"), keys)
+        .await?
+    else {
+        return Ok(false);
+    };
+    let issue: i64 = locked.get(0);
+    if issue != observed.get::<_, i64>(0)
+        || [1, 2]
+            .into_iter()
+            .any(|n| locked.get::<_, Option<&str>>(n) != observed.get::<_, Option<&str>>(n))
+    {
+        return Ok(false);
+    }
+    let Some(row) = tx.query_opt(LOCK_PLAN, keys).await? else {
+        return Ok(false);
+    };
+    let workspace: &str = row.get(0);
+    // A rerun can replace this generation without changing the version.
+    let check = "SELECT 1 FROM plan_check_run WHERE project=$1 AND plan_id=$2
+        AND status='DONE' AND xmin::text::bigint=$3 FOR UPDATE";
+    if tx
+        .query_opt(check, &[&project, &plan, &generation])
+        .await?
+        .is_none()
+    {
+        return Ok(false);
+    }
+    let settings = tx
+        .query(
+            "SELECT name,value::text FROM setting
+        WHERE workspace=$1 AND name IN ('SYSTEM','WORKSPACE_APPROVAL') FOR SHARE",
+            &[&workspace],
+        )
+        .await?;
+    if !settings
+        .iter()
+        .any(|row| row.get::<_, &str>(0) == "WORKSPACE_APPROVAL")
+    {
+        return Ok(false);
+    }
+    let mut license = String::new();
+    for setting in settings {
+        let system = setting.get::<_, &str>(0) == "SYSTEM";
+        let kind = if system {
+            "bytebase.store.SystemSetting"
+        } else {
+            "bytebase.store.WorkspaceApprovalSetting"
+        };
+        let value = metadata_json::decode(kind, setting.get(1))
+            .map_err(|_| Error::Other("invalid approval settings".into()))?;
+        if system {
+            license = value
+                .get_field_by_name("license")
+                .unwrap()
+                .as_str()
+                .unwrap()
+                .to_owned();
+        }
+    }
+    let subscription = service
+        .license
+        .effective(&license, workspace, now_seconds());
+    // Do not synthesize a skipped decision for a licensed workflow.
+    if subscription.feature_enabled("FEATURE_APPROVAL_WORKFLOW") {
+        return Ok(false);
+    }
+    let multiple =
+        "SELECT count(*)>1 FROM replica_heartbeat WHERE last_heartbeat>now()-interval '30 seconds'";
+    if !service.saas && !subscription.ha && tx.query_one(multiple, &[]).await?.get::<_, bool>(0) {
+        return Ok(false);
+    }
+    let mut patch = json!({"approval":{"approvalFindingDone":true},"riskLevel":"LOW"});
+    if version != 0 {
+        patch["approval"]["approvalInputVersion"] = json!(version.to_string());
+    }
+    tx.execute(
+        "UPDATE issue SET updated_at=clock_timestamp(),payload=payload || $3::text::jsonb
+        WHERE project=$1 AND id=$2",
+        &[&project, &issue, &patch.to_string()],
+    )
+    .await?;
+    Ok(true)
+}

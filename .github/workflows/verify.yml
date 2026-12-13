@@ -137,6 +137,7 @@ jobs:
       - run: python3 benchmarks/verify_plan_reports.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_directive.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_wakeup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_finding.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_retention.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -259,6 +260,7 @@ jobs:
             benchmarks/results/plan-reports-cases.json
             benchmarks/results/plan-directive-cases.json
             benchmarks/results/plan-wakeup-cases.json
+            benchmarks/results/plan-finding-cases.json
             benchmarks/results/plan-recovery-cases.json
             benchmarks/results/retention-cases.json
             benchmarks/results/rollout-read-cases.json

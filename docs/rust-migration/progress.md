@@ -1648,3 +1648,12 @@ retention function. A full hourly interval has not been observed.
 Next trace approval evaluation for submitted issues after plan checks,
 including stale versions and explicit draft exclusion. SQL analysis,
 task execution and other backend runners remain incomplete.
+
+### Post-commit approval finding
+
+CI 49072825061 is running on 07b4587. Completed plan checks now feed a
+bounded consumer for submitted database issues. The unlicensed path
+passed 16 release cases and four web calls, including locked concurrent
+edits. Another 26 suites passed 667 cases and 120 web calls. Actuator
+and Login also passed. Next evaluate licensed CEL templates and share
+the replica-count cache. Rollout creation and SQL analysis remain open.

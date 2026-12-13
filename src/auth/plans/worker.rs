@@ -30,10 +30,14 @@ const CLAIM: &str = "UPDATE plan_check_run r SET status='RUNNING',updated_at=now
  AND pl.config=$4::text::jsonb FOR UPDATE OF c SKIP LOCKED)";
 const FINISH: &str = "UPDATE plan_check_run SET status=$4,result=$5::text::jsonb,updated_at=now()
  WHERE project=$1 AND id=$2 AND status='RUNNING'
- AND COALESCE((result->>'approvalInputVersion')::bigint,0)=$3";
+ AND COALESCE((result->>'approvalInputVersion')::bigint,0)=$3
+ RETURNING plan_id,xmin::text::bigint,EXISTS(SELECT 1 FROM issue i
+ WHERE i.project=plan_check_run.project AND i.plan_id=plan_check_run.plan_id
+ AND i.type='DATABASE_CHANGE' AND NOT i.payload @> '{\"draft\":true}')";
 
 struct Outcome(&'static str, Value);
 
+mod approval;
 mod reports;
 
 #[derive(Clone, Copy)]
@@ -118,6 +122,7 @@ impl AuthService {
             _ if self.saas => Review::Cloud,
             _ => Review::Legacy,
         };
+        let approvals = approval::start(self.clone());
         let mut cursor = (String::new(), 0i64);
         // Keep the fallback poll on its own cadence even under steady writes.
         // A permit stored during a scan causes one more pass after it ends.
@@ -170,23 +175,39 @@ impl AuthService {
                             if tx
                                 .execute(CLAIM, &[&project, &id, &version, &original])
                                 .await?
-                                == 1
-                                && tx
-                                    .execute(
-                                        FINISH,
-                                        &[&project, &id, &version, &status, &result.to_string()],
-                                    )
-                                    .await?
-                                    == 1
+                                != 1
                             {
-                                tx.commit().await?;
+                                return Ok(None);
                             }
-                            Ok(())
+                            let Some(row) = tx
+                                .query_opt(
+                                    FINISH,
+                                    &[&project, &id, &version, &status, &result.to_string()],
+                                )
+                                .await?
+                            else {
+                                return Ok(None);
+                            };
+                            tx.commit().await?;
+                            Ok(
+                                (status == "DONE" && row.get(2)).then(|| approval::Completion {
+                                    project,
+                                    plan: row.get(0),
+                                    version,
+                                    generation: row.get(1),
+                                }),
+                            )
                         })
                     })
                     .await;
-                if write.is_err() {
-                    eprintln!("failed to finalize plan check")
+                match write {
+                    Ok(Some(event)) => {
+                        if approvals.send(event).await.is_err() {
+                            return;
+                        }
+                    }
+                    Ok(None) => {}
+                    Err(_) => eprintln!("failed to finalize plan check"),
                 }
             }
             if rows.len() < 64 {

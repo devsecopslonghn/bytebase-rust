@@ -2383,3 +2383,28 @@ cargo test --locked --workspace (412 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_retention.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/retention-cases.json and m2-retention-*.log.
+
+### Post-commit approval finding
+
+The pinned Go and Rust release workers passed 16 paired cases and four
+Connect-Web calls. Database triggers record writes. The comparison checks
+drafts, missing workspace settings, prior decisions, version zero, stale
+and failed checks, existing rollouts, preserved metadata and races with
+reruns, plan versions, approval decisions and labels. It checks the
+finding and resulting issue reads. It does not verify automatic rollout.
+
+The initial recovery regression exposed Go's 30-second replica cache.
+The fixture now maintains a second heartbeat through a full cache window
+before inserting abandoned work and verifies the next periodic scan.
+The corrected recovery test and remaining suites ran against the same
+release binaries. In total 26 regression suites passed 667 cases and
+120 web calls. Actuator passed 36 cases and eight web calls. Login passed
+79 cases, 31 REST cases and 24 web calls with the known REST audit
+user-agent difference.
+
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (412 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_finding.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/plan-finding-cases.json and m2-plan-finding-*.log.

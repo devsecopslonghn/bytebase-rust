@@ -27,8 +27,8 @@ def batch(url,offset):
         INSERT INTO issue(project,id,creator,name,type,status,payload)
         SELECT 'alpha',i+OFFSET_ID,'a@example.com','Issue '||i,'DATABASE_CHANGE','OPEN','{"draft":true}'
           FROM generate_series(1,5) i;
-        INSERT INTO task(project,id,plan_id,instance,type)
-        SELECT 'alpha',i+OFFSET_ID,i+OFFSET_ID,'local','DATABASE_MIGRATE' FROM generate_series(1,5) i;
+        INSERT INTO task(project,id,plan_id,instance,environment,type)
+        SELECT 'alpha',i+OFFSET_ID,i+OFFSET_ID,'local','test','DATABASE_MIGRATE' FROM generate_series(1,5) i;
         INSERT INTO plan_check_run(project,id,plan_id,status,updated_at,result)
         SELECT 'alpha',i+OFFSET_ID,i+OFFSET_ID,CASE WHEN i=5 THEN 'DONE' ELSE 'RUNNING' END,
           now()-CASE WHEN i IN (3,4) THEN interval '8 minutes' ELSE interval '11 minutes' END,
@@ -88,15 +88,24 @@ def verify(urls):
     for url,(replica,first) in zip(urls,initial):
         current,last=registration(url)
         assert current==replica and last>first
+    def heartbeat_for(seconds):
+        deadline=time.monotonic()+seconds
+        while time.monotonic()<deadline:
+            for url in urls:
+                sql(url,"UPDATE replica_heartbeat SET last_heartbeat=now() WHERE replica_id='live-owner'")
+            time.sleep(max(0,min(8,deadline-time.monotonic())))
+
+    # Go caches the replica count for 30 seconds. Establish the new
+    # topology before inserting abandoned runs, then cover a full scan.
+    heartbeat_for(33)
+    for url in urls:
         batch(url,20)
-        # Keep a second active replica visible through the next scan.
-        sql(url,"UPDATE replica_heartbeat SET last_heartbeat=now()+interval '15 seconds' WHERE replica_id='live-owner'")
-    time.sleep(33)
+    heartbeat_for(33)
     for table,key in [('plan_check_run','id'),('task_run','id'),('review_run','issue_id')]:
         for url in urls:
             states=sql(url,f"""SELECT string_agg(status,',' ORDER BY {key}) FROM {table}
                 WHERE project='alpha' AND {key} BETWEEN 21 AND 25""")
-            assert states=='RUNNING,RUNNING,RUNNING,RUNNING,DONE',(table,states)
+            assert states=='RUNNING,RUNNING,RUNNING,RUNNING,DONE',(urls.index(url),table,states)
         records.append(dict(phase='replica guard',table=table,states=states))
     return records
 

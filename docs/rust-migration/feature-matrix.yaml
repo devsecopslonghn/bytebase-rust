@@ -880,7 +880,7 @@
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
-        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. SQL execution and approval handoff remain pending. The cleaner fails checks running for more than ten minutes.",
+        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution, licensed rule evaluation and rollout creation remain pending. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. SQL syntax, summary estimation, prior backup and live review still need the analyzer."
       ],
@@ -2182,20 +2182,38 @@
     {
       "id": "runner-plancheck",
       "source_paths": [
-        "backend/runner/plancheck"
+        "backend/runner/plancheck",
+        "backend/component/review/approval.go",
+        "backend/component/review/finding.go",
+        "backend/component/review/evaluator.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "Scheduler.markPlanCheckRunDone",
+        "Runner.processIssue",
+        "ApprovalEvaluator.ApplyApprovalTemplate",
+        "evaluateApprovalTemplateForIssue"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
+        "Without the approval workflow feature, record low risk and no template when workspace approval settings are available. Licensed templates and automatic rollout remain pending."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/plans/worker.rs",
+        "src/auth/plans/worker/approval.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_plan_worker.py",
+        "benchmarks/verify_plan_reports.py",
+        "benchmarks/verify_plan_directive.py",
+        "benchmarks/verify_plan_wakeup.py",
+        "benchmarks/verify_plan_finding.py",
+        "benchmarks/connect-web-client/plan-finding.mjs",
+        "benchmarks/results/plan-finding-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-reviewrun",
