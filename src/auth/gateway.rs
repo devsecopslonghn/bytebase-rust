@@ -36,6 +36,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
         .route("/v1/projects/{project}/issues/{action}",any(comment_action))
         .route("/v1/projects/{project}/issues/{issue}/reviewRun",any(review_run))
+        .route("/v1/projects/{project}/issues/{issue}/reviewRun:run",any(run_review))
         .route("/v1/projects/{project}/issues/{issue}/issueComments",any(issue_comments))
         .route("/v1/projects/{project}/issues/{issue}/issueComments/{comment}",any(issue_comments))
         .route("/v1/workspaces/{workspace}/settings/EMAIL:test",any(test_email_setting))
@@ -4697,4 +4698,30 @@ async fn run_plan_checks(
     req.name = format!("projects/{project}/plans/{plan}");
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     gateway_response(service.run_plan_checks(ctx, req).await)
+}
+
+async fn run_review(
+    State(service): State<AuthService>,
+    Path((project, issue)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::RunReviewRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: RunReviewRequest = if bytes.is_empty() {
+        Default::default()
+    } else {
+        match gateway_json::typed_body("bytebase.v1.RunReviewRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        }
+    };
+    req.name = format!("projects/{project}/issues/{issue}/reviewRun");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.run_review(ctx, req).await)
 }

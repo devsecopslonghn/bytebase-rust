@@ -2553,3 +2553,26 @@ calls. Separate Actuator, Login and approval settings checks passed 36,
 79 and 17 cases respectively. Login also covered 31 REST cases with the
 known audit user-agent difference. See m2-rollout-automatic-*.log and
 m2-rollout-automatic-regressions.json.
+
+### Manual reviews
+
+The debug comparison found that the missing group error and its audit
+used plan check wording. RunReview now resolves the group in the plan's
+project and reports the full target as in Go. A diagnostic probe also
+identified a fixture trigger that held a superseding attempt across cases.
+The verifier now drops it immediately after proving rollback.
+
+Sequential orca-build checks passed both descriptor exports with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (415 passed and five ignored) and cargo build
+--locked --release --bins --examples. With --source, --go-binary and
+--binary, verify_review_start.py passed 19 paired cases and four Connect-Web
+calls using isolated PostgreSQL metadata and development profiles.
+Cases include REST, denial, a colliding issue ID, versions above 2^53,
+draft and frozen plans, replacement during a held finding lock and
+completion without SYNTAX. See benchmarks/results/review-start-cases.json.
+
+The other 36 workflow suites passed 1,003 cases and 208 web calls plus
+eight Rust-only automatic rollout guards. Actuator, Login and approval
+settings passed separately. The Login REST audit user-agent difference
+persists. See m2-review-start-regressions.json and m2-review-start-*.log.

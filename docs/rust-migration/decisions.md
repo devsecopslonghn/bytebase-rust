@@ -1426,3 +1426,17 @@ order, supersedes them and writes the completion event in the transaction.
 On a write error the prior slot and findings survive. Go can retain a
 RUNNING claim after a completion failure. Other evaluators stay queued.
 The in-memory handoff cannot recover a lost notification on restart.
+
+### Review execution without an evaluator
+
+The pinned scheduler claims the full queue. Rust processes up to 64
+eligible attempts per scan, one at a time, while engine analysis and AI
+execution are incomplete. The nearest enforced REVIEW_RULE policy wins.
+Without SYNTAX, Go skips standard analysis, even for unsynced databases.
+With rules enabled the worker limits empty completion to direct targets
+without a reviewer or plans with no SQL to review. AI-enabled reviews and
+unsupported targets remain queued. The inline automatic path and queued
+worker share the same empty finding and completion event transaction.
+The separate worker can leave RUNNING claims on interruption. The stale
+replica cleaner handles abandoned claims. External AI calls and result
+fingerprint retention still require separate verification.

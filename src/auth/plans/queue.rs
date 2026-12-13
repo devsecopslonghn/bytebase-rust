@@ -47,7 +47,7 @@ pub(super) async fn group_matches(
     Ok(!group.matched_databases.is_empty())
 }
 
-pub(super) fn targets(specs: &Value, group: Option<(&str, bool)>) -> bool {
+pub(in crate::auth) fn targets(specs: &Value, group: Option<(&str, bool)>) -> bool {
     specs.as_array().into_iter().flatten().any(|spec| {
         let change = &spec["changeDatabaseConfig"];
         if change["release"].as_str().is_some_and(|v| !v.is_empty()) {

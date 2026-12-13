@@ -21,6 +21,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 pub struct AuthService {
     pub(super) pool: Pool,
     pub(super) plan_checks: Arc<tokio::sync::Notify>,
+    pub(super) review_runs: Arc<tokio::sync::Notify>,
     pub(super) replica_id: Arc<str>,
     pub(super) review_v2: bool,
     pub(super) pending_tasks: Arc<tokio::sync::Notify>,
@@ -82,6 +83,7 @@ impl AuthService {
             pool,
             keys: Arc::default(),
             plan_checks: Arc::default(),
+            review_runs: Arc::default(),
             pending_tasks: Arc::default(),
             replica_id: row.try_get::<_, String>(1)?.into(),
             review_v2: saas || matches!(mode, super::session_policy::LicenseMode::Development),
@@ -408,7 +410,7 @@ impl AuthService {
             ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
             ListPlansResponse, ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest,
             ListTaskRunsResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
-            RunPlanChecksRequest, RunPlanChecksResponse, SearchDatabasesRequest,
+            RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
             SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
             TaskRunLog, UndeleteInstanceRequest, UpdateDataSourceRequest,
             UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
@@ -490,6 +492,7 @@ impl AuthService {
         let create_comment = self.clone();
         let update_comment = self.clone();
         let get_review_run = self.clone();
+        let run_review = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1281,6 +1284,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = get_review_run.clone();
                     async move { service.get_review_run(ctx, req).await }
+                }),
+            )
+            .route::<_, RunReviewRequest, ReviewRun>(
+                "bytebase.v1.IssueService",
+                "RunReview",
+                handler_fn(move |ctx, req| {
+                    let service = run_review.clone();
+                    async move { service.run_review(ctx, req).await }
                 }),
             )
             .route::<_, UpdateIssueCommentRequest, IssueComment>(
@@ -2186,6 +2197,7 @@ impl AuthService {
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::review_run::GET, service.clone())
+            .route_service(super::review_run::RUN, service.clone())
             .route_service(super::issue_comments::UPDATE, service.clone())
             .route_service(super::issue_comments::CREATE, service.clone())
             .route_service(super::issues::LIST, service.clone())

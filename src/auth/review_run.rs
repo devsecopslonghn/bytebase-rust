@@ -1,3 +1,7 @@
+pub(super) mod completion;
+mod run;
+mod worker;
+pub(super) const RUN: &str = "/bytebase.v1.IssueService/RunReview";
 use super::{
     issue_comments::issue_id,
     projects::resource_ids,

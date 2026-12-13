@@ -1722,3 +1722,12 @@ replacement, open threads, task admission and the replica heartbeat.
 CI 49083631669 passed on fdf3160. CI 49087532651 on bde4ac3 was still
 running at local verification. Next implement IssueService.RunReview and
 independent claims of queued reviews, including superseded attempts.
+
+### Manual review and worker ownership
+
+CI 49087532651 passed for bde4ac3. Automatic rollout was pushed as
+21ab495 and CI 49092970861 started on PR #1. RunReview and the independent
+review worker passed 19 paired release cases, four Connect-Web calls and
+36 workflow regression suites. The worker handles empty reviews and leaves
+targets requiring real evaluators queued. Next verify the HA grace period,
+task claims and pre-execution drift. Driver execution remains open.

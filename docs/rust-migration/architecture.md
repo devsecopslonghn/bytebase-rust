@@ -1079,3 +1079,18 @@ and version, linked issue, current approval, plan specs and open threads.
 It reuses the explicit rollout writer for task allocation, issue events
 and the handoff to the pending scheduler. Development and SaaS use SQL
 Review V2. Each service clone shares the process heartbeat identifier.
+
+### Manual review and queued completion
+
+RunReview checks the issue and resolves review targets under the caller's
+project permission. A single upsert captures the plan approval version,
+increments an existing attempt and clears its prior owner. The API returns
+RUNNING even if the worker has already completed the new attempt. The
+response timestamp comes from the upsert, and the actor is in the audit.
+
+The worker wakes on notification and polls every five seconds. A claim
+uses FOR UPDATE SKIP LOCKED, then commits RUNNING with the heartbeat ID.
+Completion locks earlier findings by resource ID and updates the slot only
+if project, issue, owner, attempt and state still match. Losing ownership
+rolls back finding edits. A successful completion can resume the rollout
+when the current check has finished.

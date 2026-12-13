@@ -83,12 +83,12 @@ pub(in crate::auth) fn object(content: &str) -> Result<Option<&str>, String> {
     Ok(Some(object))
 }
 
-pub(super) struct Sheet {
+pub(in crate::auth) struct Sheet {
     pub size: i32,
     pub ghost: bool,
 }
 
-pub(super) async fn load(db: &RequestDb, sha: &str) -> Result<Option<Sheet>, String> {
+pub(in crate::auth) async fn load(db: &RequestDb, sha: &str) -> Result<Option<Sheet>, String> {
     if sha.len() != 64 || !sha.bytes().all(|b| b.is_ascii_hexdigit()) {
         return Ok(None);
     }

@@ -677,6 +677,9 @@
         "backend/component/review/submission.go",
         "backend/store/advisory_lock.go",
         "backend/api/v1/issue_service_review_run.go",
+        "backend/api/v1/issue_service_review_run_test.go",
+        "backend/runner/plancheck/derive.go",
+        "frontend/src/routes/project/plan-detail/hooks/useReviewRerun.ts",
         "backend/bin/server/cmd/profile_dev.go",
         "backend/component/review/metadata.go",
         "backend/store/issue.go",
@@ -723,6 +726,7 @@
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
+        "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
         "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
       ],
@@ -742,6 +746,7 @@
         "src/auth/issue_comments/create.rs",
         "src/auth/validation.rs",
         "src/auth/review_run.rs",
+        "src/auth/review_run/run.rs",
         "src/auth/issue_comments.rs",
         "src/store/issue_comment_filter.rs",
         "src/auth/service.rs",
@@ -767,6 +772,9 @@
         "benchmarks/connect-web-client/issue-comment-create.mjs",
         "benchmarks/results/issue-comment-create-cases.json",
         "benchmarks/verify_review_run.py",
+        "benchmarks/verify_review_start.py",
+        "benchmarks/connect-web-client/review-start.mjs",
+        "benchmarks/results/review-start-cases.json",
         "benchmarks/connect-web-client/review-run.mjs",
         "benchmarks/results/review-run-cases.json",
         "benchmarks/verify_issue_comments.py",
@@ -2294,7 +2302,8 @@
       ],
       "contracts": [
         "On automatic creation, replace outdated review slots, share the heartbeat owner and atomically complete empty reviews for ClickHouse and Redis without AI.",
-        "Independent scheduling, engine findings, AI, cancellation and restart recovery remain open."
+        "Claim eligible queued runs with SKIP LOCKED and fence completion on attempt, replica and status. Complete empty reviews on supported targets or when SYNTAX is disabled.",
+        "Engine findings, AI execution, cancellation of active analysis and full restart recovery remain open."
       ],
       "dependencies": [
         "metadata"
@@ -2302,11 +2311,17 @@
       "rust_paths": [
         "src/auth/heartbeat.rs",
         "src/auth/service.rs",
-        "src/auth/rollouts/create/automatic/review.rs"
+        "src/auth/rollouts/create/automatic/review.rs",
+        "src/auth/review_run/completion.rs",
+        "src/auth/review_run/worker.rs",
+        "src/main.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/verify_review_run.py",
+        "benchmarks/verify_review_start.py",
+        "benchmarks/connect-web-client/review-start.mjs",
+        "benchmarks/results/review-start-cases.json",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json"
