@@ -2428,7 +2428,7 @@
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
-        "Run a restricted PostgreSQL UPDATE sheet in one transaction against a managed target with prior history. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID.",
+        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet in one transaction against a managed target with prior history. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID. Retry lock timeouts after rollback within the project retry policy.",
         "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
@@ -2456,8 +2456,10 @@
         "benchmarks/verify_task_drift.py",
         "benchmarks/verify_task_executor.py",
         "benchmarks/verify_task_pg.py",
+        "benchmarks/verify_task_pg_retry.py",
         "benchmarks/verify_task_pg_recovery.py",
         "benchmarks/results/task-pg-cases.json",
+        "benchmarks/results/task-pg-retry-cases.json",
         "benchmarks/results/task-pg-recovery-cases.json",
         "benchmarks/results/task-executor-cases.json",
         "benchmarks/verify_task_ha.py",

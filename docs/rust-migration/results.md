@@ -2799,3 +2799,36 @@ with the Go helper compiled using -p=1. See m2-task-perf-principals.json.
 The 53 regression suites passed 1,459 cases and 336 web calls.
 Actuator, Login and approval settings also passed with the previously
 recorded REST audit user-agent difference. See m2-task-perf-regressions.json.
+
+### PostgreSQL lock timeout and DML
+
+Run benchmarks/verify_task_pg_retry.py with --source ../bytebase-source,
+--go-binary pointing to the pinned development server and --binary pointing
+to target/release/bytebase-rust. Each isolated PostgreSQL target uses
+a 250 ms lock timeout. The project permits two retries.
+
+All five debug and release comparisons passed. The first transaction
+inserted and deleted rows. A subsequent duplicate key violation rolled
+back a deletion without retry. A held row lock exhausted both retries
+and rolled back the preceding insert each time. Releasing the lock
+after the next run's first rollback allowed one retry to commit. A
+replica signal during the final retry delay canceled that attempt.
+The harness compared target rows after every run and all command logs,
+changelog states, attempt results and delivery claims. See
+benchmarks/results/task-pg-retry-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See benchmarks/results/m2-task-retry-*.log.
+
+On the retry build, the HA fixture first observed failure at 638.24 s
+for Go and 613.29 s for Rust since PostgreSQL startup. The final states
+matched. In earlier runs the order was reversed. These wall times include
+startup, polling and cached replica counts. They do not establish equal
+scheduler timing.
+
+The other 53 regression suites passed 1,459 cases and 336 web calls.
+Actuator, Login and approval settings passed with the existing REST
+audit user-agent difference. See m2-task-retry-regressions.json and
+m2-task-retry-ha.json for the timing sample.

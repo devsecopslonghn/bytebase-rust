@@ -1,0 +1,193 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "state": {
+    "attempts": [
+      [
+        "alpha",
+        1,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        2,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        3,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        4,
+        "RUNNING",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        5,
+        "DONE",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        6,
+        "CANCELED",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "alpha",
+        7,
+        "FAILED",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        1,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        2,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        3,
+        "FAILED",
+        {
+          "detail": "multiple Bytebase server replicas detected (2) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        4,
+        "RUNNING",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        5,
+        "DONE",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        6,
+        "CANCELED",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ],
+      [
+        "beta",
+        7,
+        "FAILED",
+        {
+          "detail": "before"
+        },
+        {
+          "skipPriorBackup": true
+        }
+      ]
+    ],
+    "claims": [
+      [
+        "alpha",
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        "alpha",
+        2,
+        "PIPELINE_FAILED"
+      ],
+      [
+        "beta",
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        "beta",
+        2,
+        "PIPELINE_COMPLETED"
+      ]
+    ]
+  },
+  "first_failure_seconds_since_pg_start": {
+    "go": 638.24,
+    "rust": 613.29
+  }
+}

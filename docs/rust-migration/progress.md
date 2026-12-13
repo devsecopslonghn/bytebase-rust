@@ -1787,3 +1787,12 @@ transactions. The GetTaskRun pilot measured median Rust throughput
 of 781 requests/s after optimization, up from 367 on 8d21ba4.
 The real store principal probe and 53 regression suites passed.
 Broader workload benchmarks and coverage of other SQL operations remain open.
+
+### PostgreSQL retries and additional DML
+
+Local checks passed for five transaction and retry cases and 53
+regression suites on top of 4d67e75. The worker now accepts an explicit
+column list with one integer tuple for INSERT and a single integer
+predicate for DELETE. Lock timeout retries replay the rolled-back
+transaction. General SQL and retry policies for other drivers remain
+open. Next cover SQL Review V2 when schema metadata is unavailable.

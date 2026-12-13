@@ -150,6 +150,7 @@ jobs:
       - run: python3 benchmarks/verify_task_drift.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_executor.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_pg.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_pg_retry.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_pg_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_ha.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -289,6 +290,7 @@ jobs:
             benchmarks/results/task-drift-cases.json
             benchmarks/results/task-executor-cases.json
             benchmarks/results/task-pg-cases.json
+            benchmarks/results/task-pg-retry-cases.json
             benchmarks/results/task-pg-recovery-cases.json
             benchmarks/results/task-ha-cases.json
             benchmarks/results/task-run-batch-cases.json

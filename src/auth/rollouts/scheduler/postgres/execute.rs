@@ -5,16 +5,29 @@ use tokio_postgres::config::SslMode;
 
 // Match the entire sheet before claiming. An unsupported command must
 // never cause a supported prefix to run on its own.
-static UPDATE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-    r"(?i)^[ ]*UPDATE +[a-z_][a-z_0-9]*\.[a-z_][a-z_0-9]* +SET +[a-z_][a-z_0-9]* *= *-?[0-9]+ +WHERE +[a-z_][a-z_0-9]* *= *-?[0-9]+;$"
-).unwrap()
+static WRITE: LazyLock<Regex> = LazyLock::new(|| {
+    let id = "[a-z_][a-z_0-9]*";
+    let table = format!(r"{id}\.{id}");
+    let assignment = format!(r"{id} *= *-?[0-9]+");
+    let update = format!("UPDATE +{table} +SET +{assignment} +WHERE +{assignment}");
+    let delete = format!("DELETE +FROM +{table} +WHERE +{assignment}");
+    let insert = format!(
+        r"INSERT +INTO +{table} *\( *{id}(?: *, *{id})* *\) +VALUES *\( *-?[0-9]+(?: *, *-?[0-9]+)* *\)"
+    );
+    Regex::new(&format!("(?i)^ *(?:{update}|{delete}|{insert});$")).unwrap()
 });
+
+// Only a command timeout followed by successful rollback can retry.
+// Metadata and COMMIT failures must never replay a transaction.
+enum AttemptResult {
+    Committed,
+    LockTimeout(Error),
+}
 
 pub(super) fn supported(script: &str) -> bool {
     script.is_ascii()
         && !script.is_empty()
-        && script.split_inclusive(';').all(|s| UPDATE.is_match(s))
+        && script.split_inclusive(';').all(|s| WRITE.is_match(s))
 }
 
 impl Attempt {
@@ -52,7 +65,7 @@ impl Attempt {
             return Err(Error::Cancelled);
         }
         let history = self.history(db).await?;
-        let result = self.transact(db, &mut client, &mut canceled, tls).await;
+        let result = self.with_retries(db, &mut client, &mut canceled, tls).await;
         let status = if result.is_ok() { "DONE" } else { "FAILED" };
         db.execute(
             "UPDATE changelog SET status=$2 WHERE resource_id=$1 AND status='PENDING'",
@@ -62,13 +75,46 @@ impl Attempt {
         result
     }
 
-    async fn transact(
+    async fn with_retries(
         &self,
         db: &Client,
         client: &mut Client,
         canceled: &mut oneshot::Receiver<()>,
         tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
     ) -> Result<(), Error> {
+        let mut count = 0u32;
+        loop {
+            let err = match self.transact(db, client, canceled, tls.clone()).await? {
+                AttemptResult::Committed => return Ok(()),
+                AttemptResult::LockTimeout(err) if count < self.retries => err,
+                AttemptResult::LockTimeout(err) => return Err(err),
+            };
+            count += 1;
+            let delay = 150 + u64::from(count) * 100 / u64::from(self.retries);
+            tokio::select! {
+                _=&mut *canceled=>return Err(Error::Cancelled),
+                _=tokio::time::sleep(Duration::from_millis(delay))=>{}
+            }
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            self.log(
+                db,
+                json!({"type":"RETRY_INFO","retryInfo":{
+                    "error":err.to_string(),"retryCount":count,"maximumRetries":self.retries
+                }}),
+            )
+            .await?;
+        }
+    }
+
+    async fn transact(
+        &self,
+        db: &Client,
+        client: &mut Client,
+        canceled: &mut oneshot::Receiver<()>,
+        tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
+    ) -> Result<AttemptResult, Error> {
         let tx = client.transaction().await?;
         self.log(
             db,
@@ -120,6 +166,12 @@ impl Attempt {
                     self.log(db,json!({"type":"COMMAND_RESPONSE","commandResponse":{"error":err.to_string()}})).await?;
                     tx.rollback().await?;
                     self.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK"}})).await?;
+                    if err
+                        .to_string()
+                        .contains("canceling statement due to lock timeout")
+                    {
+                        return Ok(AttemptResult::LockTimeout(err));
+                    }
                     return Err(err);
                 }
             }
@@ -149,7 +201,7 @@ impl Attempt {
         {
             eprintln!("failed to append committed transaction log");
         }
-        Ok(())
+        Ok(AttemptResult::Committed)
     }
 }
 
@@ -171,5 +223,12 @@ mod tests {
             assert!(!supported(&format!("{statement}{rest}")));
         }
         assert!(!supported(""));
+        assert!(supported(
+            "INSERT INTO public.entries(id, balance) VALUES (2, -5); DELETE FROM public.entries WHERE id=2;"
+        ));
+        assert!(!supported("DELETE FROM public.entries;"));
+        assert!(!supported(
+            "INSERT INTO public.entries(id) VALUES (nextval('seq'));"
+        ));
     }
 }

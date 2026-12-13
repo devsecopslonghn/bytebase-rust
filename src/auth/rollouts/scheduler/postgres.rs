@@ -10,7 +10,9 @@ use tokio_postgres::{AsyncMessage, Client, Config, NoTls, Row};
 
 // Lock only the attempt. Never hold a metadata transaction over target I/O.
 const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.environment,
- b.content,b.sha256,i.metadata::text
+ b.content,b.sha256,i.metadata::text,COALESCE(
+ p.setting#>>'{executionRetryPolicy,maximumRetries}',p.setting#>>'{execution_retry_policy,maximum_retries}',
+ p.setting#>>'{executionRetryPolicy,maximum_retries}',p.setting#>>'{execution_retry_policy,maximumRetries}','0')
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -25,7 +27,6 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND COALESCE(t.payload->>'release','')=''
  AND COALESCE(t.payload->>'enablePriorBackup',t.payload->>'enable_prior_backup','false')='false'
  AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
- AND NOT (p.setting ?| ARRAY['executionRetryPolicy','execution_retry_policy'])
  AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)
  AND (r.project,r.id)>($1::text,$2::bigint)
  AND octet_length(b.content) BETWEEN 1 AND 8192
@@ -46,6 +47,7 @@ struct Attempt {
     script: String,
     source: Value,
     config: Config,
+    retries: u32,
 }
 
 impl Attempt {
@@ -69,6 +71,7 @@ impl Attempt {
             .dbname(&database)
             .application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
+            retries: row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32,
             project: row.get(0),
             id,
             plan: row.get(2),

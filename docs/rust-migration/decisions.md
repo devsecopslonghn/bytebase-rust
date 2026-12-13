@@ -1513,3 +1513,14 @@ that could observe a concurrent account edit. Subsequent requests read
 the new state. Cache only prepared SQL on each metadata connection,
 never users, membership, permission decisions or response data. The
 fixed SQL entry point accepts a static string to bound the cache.
+
+### PostgreSQL transaction retries
+
+The pinned omni PostgreSQL driver recognizes the server message
+"canceling statement due to lock timeout". Retry a command failure
+matching that message only after rollback succeeds. Reuse the same
+changelog for all attempts. Before retry number i, wait 150 ms plus
+the integer quotient of 100 × i and the project's maximum retries in
+milliseconds. A cancellation can interrupt the wait. Recheck ownership
+before logging RETRY_INFO and starting the next transaction. Errors
+from the metadata connection or COMMIT do not enter the retry path.

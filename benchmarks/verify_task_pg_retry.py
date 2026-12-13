@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Exercise transactional DML, rollback and PostgreSQL lock timeout retries."""
+import argparse
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+
+from verify_login import PIN,pg_tool,servers,sql
+from verify_org_read import seed as seed_org
+from verify_pg_preview import target
+from verify_task_pg import seed,add,state,wait_for
+
+
+def hold(stack,managed):
+    lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
+        stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+    lock.stdin.write('BEGIN; SELECT id FROM accounts WHERE id=1 FOR UPDATE;\n')
+    lock.stdin.flush()
+    assert lock.stdout.readline().strip()=='1'
+    return lock
+
+
+def exercise(urls,targets):
+    seed_org(urls)
+    for url,(number,managed) in zip(urls,targets):
+        sql(managed,"""CREATE TABLE accounts(id integer PRIMARY KEY,balance integer);
+                       INSERT INTO accounts VALUES(1,42),(2,7)""")
+        sql(managed,"ALTER DATABASE alpha SET lock_timeout='250ms'")
+        seed(url,number)
+        sql(url,"""UPDATE project SET setting='{"executionRetryPolicy":{"maximumRetries":2}}' WHERE resource_id='alpha'""")
+    scripts=[
+        'INSERT INTO public.accounts(id, balance) VALUES (3, 12); DELETE FROM public.accounts WHERE id=2;',
+        'DELETE FROM public.accounts WHERE id=3; INSERT INTO public.accounts(id,balance) VALUES (1, 30);',
+        'INSERT INTO public.accounts(id,balance) VALUES (4, 15); UPDATE public.accounts SET balance=0 WHERE id=1;',
+        'DELETE FROM public.accounts WHERE id=3; UPDATE public.accounts SET balance=77 WHERE id=1;',
+        'UPDATE public.accounts SET balance=13 WHERE id=1;',
+    ]
+    samples=[]
+    for i,stmt in enumerate(scripts,1):
+        with ExitStack() as stack:
+            locks=[hold(stack,managed) for _,managed in targets] if i>=3 else []
+            for url in urls:
+                add(url,i,stmt)
+            if i in [4,5]:
+                # Each server has its own poll cadence. React independently
+                # to the first rollback before the next driver attempt.
+                waiting=set(range(2))
+                deadline=time.monotonic()+30
+                while waiting:
+                    for index in list(waiting):
+                        url=urls[index]
+                        if sql(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={i} AND payload#>>'{{transactionControl,type}}'='ROLLBACK'")=='0':
+                            continue
+                        if i==4:
+                            locks[index].communicate('ROLLBACK;\n',timeout=5)
+                        else:
+                            sql(url,"""SELECT pg_notify('bytebase_signal','{"type":"CANCEL_TASK_RUN","project":"alpha","uid":"5"}')""")
+                        waiting.remove(index)
+                    assert time.monotonic()<deadline
+                    time.sleep(.01)
+            for url in urls:
+                if i==5:
+                    wait_for(url,"SELECT status FROM task_run WHERE id=5",'CANCELED')
+                else:
+                    wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+        data=[json.loads(sql(managed,"SELECT json_agg(json_build_array(id,balance) ORDER BY id) FROM accounts")) for _,managed in targets]
+        assert data[0]==data[1]==([[1,42],[3,12]] if i<4 else [[1,77]]),(i,data)
+        samples.append(data[0])
+    go,rust=[state(url,managed) for url,(_,managed) in zip(urls,targets)]
+    assert go==rust,(go,rust)
+    assert [r[1] for r in go['runs']]==['DONE','FAILED','FAILED','DONE','CANCELED']
+    assert [h[0] for h in go['history']]==['DONE','DONE','FAILED','FAILED','DONE','FAILED']
+    assert [i for i,event in go['logs'] if event['type']=='RETRY_INFO']==[3,3,4]
+    assert len(go['delivery'])==4
+    return dict(state=go,rows_after_each_run=samples)
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    for key in ('source','go-binary','binary'):
+        parser.add_argument('--'+key,required=True,type=Path)
+    args=parser.parse_args()
+    assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
+    subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-retry-') as tmp,ExitStack() as stack:
+        root=Path(tmp)
+        targets=[]
+        for key in ('a','b'):
+            (root/key).mkdir()
+            port=stack.enter_context(target(root/key))
+            targets.append((port,f'postgresql://preview@/alpha?host={root}/{key}&port={port}'))
+        urls,_,_=stack.enter_context(servers(root,args.go_binary.resolve(),args.binary.resolve(),prefix='task-retry'))
+        result=exercise(urls,targets)
+    summary=dict(source=PIN,cases=5,web_calls=0,status='passed',services_cleaned=True)
+    Path('benchmarks/results/task-pg-retry-cases.json').write_text(json.dumps(dict(summary=summary,**result),indent=2)+'\n')
+    print(summary)
+
+
+if __name__=='__main__':
+    main()

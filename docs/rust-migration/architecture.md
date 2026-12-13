@@ -1143,15 +1143,16 @@ replica and the admin lookup error. With history, look up the active
 release or the full sheet by its canonical digest. No managed database
 connection is opened for these failures.
 
-### Managed PostgreSQL UPDATE transactions
+### Managed PostgreSQL transactions
 
 A single worker per replica scans available attempts every five seconds.
 It verifies project, instance, environment, non-deleted plan, target
 ownership, existing history, project sheet reference, SHA-256 digest and
 the complete statement list before claiming an attempt. This path handles
-ASCII schema-qualified UPDATEs with one integer assignment and one integer
-equality predicate, each ending in a semicolon. It skips tenant mode,
-retries, releases and prior backup requests.
+ASCII schema-qualified writes ending in a semicolon. INSERT accepts one
+integer tuple and explicit columns. UPDATE and DELETE require one integer
+equality predicate. UPDATE accepts one integer assignment. The worker
+skips tenant mode, releases and prior backup requests.
 
 The worker listens on bytebase_signal before committing its metadata
 claim. It matches cancellation by project and attempt. A separate managed
