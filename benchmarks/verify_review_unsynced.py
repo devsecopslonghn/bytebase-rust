@@ -17,14 +17,21 @@ def verify(urls,ports):
         sql(url,f"""INSERT INTO instance(workspace,resource_id,metadata) VALUES
             ('ws-a','pg','{{"engine":"POSTGRES"}}'),('ws-a','mysql','{{"engine":"MYSQL"}}'),
             ('ws-a','analytics','{{"engine":"CLICKHOUSE"}}');
+            INSERT INTO instance(workspace,project,resource_id,metadata) VALUES ('ws-a','alpha','scoped','{{"engine":"POSTGRES"}}');
+            INSERT INTO instance(workspace,resource_id,metadata,deleted) VALUES ('ws-a','retired','{{"engine":"POSTGRES"}}',true);
             INSERT INTO db(instance,project,name) VALUES ('pg','alpha','one'),('pg','alpha','two'),
-              ('mysql','alpha','a'),('mysql','alpha','b'),('analytics','alpha','warehouse');
+              ('mysql','alpha','a'),('mysql','alpha','b'),('analytics','alpha','warehouse'),('scoped','alpha','one');
             INSERT INTO sheet_blob(sha256,content) VALUES(decode('{SHA}','hex'),'{SHEET}');
             INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));
             UPDATE project SET setting='{{"ciSamplingSize":5}}' WHERE resource_id='alpha';""")
     targets=['instances/'+name.replace('/','/databases/') for name in ['pg/one','analytics/warehouse','mysql/b','pg/two','mysql/a','pg/one']]
     records=[]
-    for i,subset in enumerate([[targets[0]],[targets[2]],targets[:3],targets],1):
+    missing=['instances/gone/databases/one','instances/retired/databases/one','instances/pg/databases/missing',
+             'instances/scoped/databases/one','projects/alpha/instances/pg/databases/one']
+    cases=[[targets[0]],[targets[2]],targets[:3],targets]
+    cases.extend([[name] for name in missing])
+    cases.extend([missing,missing[:3]+[targets[0]],['projects/alpha/instances/scoped/databases/one']])
+    for i,subset in enumerate(cases,1):
         config=dict(approvalInputVersion='9007199254740993',specs=[dict(id='s',changeDatabaseConfig=dict(targets=subset,sheetSha256=SHA))])
         answers=[]
         for url,port in zip(urls,ports):
@@ -41,7 +48,8 @@ def verify(urls,ports):
             assert response['status']==200,response
             wait_for(url,f"SELECT status FROM review_run WHERE issue_id={i}",'FAILED')
             result=call(port,req,'','/bytebase.v1.IssueService/GetReviewRun',headers)
-            assert result['status']==200 and result['body']['error']['code']==9,result
+            expected=2 if all(name in missing for name in subset) else 9
+            assert result['status']==200 and result['body']['error']['code']==expected,result
             for key in ('createTime','endTime'):
                 assert result['body'].pop(key)
             stored=json.loads(sql(url,f"""SELECT json_build_object(

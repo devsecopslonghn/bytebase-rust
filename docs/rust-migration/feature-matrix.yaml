@@ -2310,6 +2310,7 @@
       "id": "runner-reviewrun",
       "source_paths": [
         "backend/runner/reviewrun",
+        "backend/runner/plancheck/target.go",
         "backend/store/review_run.go",
         "backend/bin/server/cmd/profile_dev.go",
         "backend/bin/server/cmd/profile.go"
@@ -2322,12 +2323,14 @@
         "Store.CompleteReviewRun",
         "ReviewExecutor.RunOnce",
         "RuleExecutor.resolveReviewTarget",
+        "ResolveDatabaseTarget",
         "aggregateUnitErrors"
       ],
       "contracts": [
         "On automatic creation, replace outdated review slots, share the heartbeat owner and atomically complete empty reviews for ClickHouse and Redis without AI.",
         "Claim eligible queued runs with SKIP LOCKED and fence completion on attempt, replica and status. Complete empty reviews on supported targets or when SYNTAX is disabled.",
         "Fail missing PostgreSQL or MySQL schema metadata with FAILED_PRECONDITION and preserve previous threads and approval generation.",
+        "Report missing or deleted direct targets and noncanonical project scope. Aggregate failures in plan order and retain the status code for unsynced units outside the displayed reasons.",
         "Engine findings, AI execution, cancellation of active analysis and full restart recovery remain open."
       ],
       "dependencies": [

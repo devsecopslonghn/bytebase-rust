@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 5,
+    "cases": 13,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -142,6 +142,286 @@
           "error": {
             "code": 9,
             "message": "4 of 5 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced; instances/pg/databases/two: metadata not synced (+1 more)"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/gone/databases/one: instance gone not found",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/5/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/gone/databases/one: instance gone not found"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/retired/databases/one: instance retired has been deleted",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/6/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/retired/databases/one: instance retired has been deleted"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/pg/databases/missing: database not found \"missing\"",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/7/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/pg/databases/missing: database not found \"missing\""
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/scoped/databases/one: project instance \"scoped\" must be addressed through its project",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/8/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/scoped/databases/one: project instance \"scoped\" must be addressed through its project"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: projects/alpha/instances/pg/databases/one: instance \"pg\" does not belong to project \"alpha\"",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/9/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: projects/alpha/instances/pg/databases/one: instance \"pg\" does not belong to project \"alpha\""
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "UNKNOWN",
+          "error": "5 of 5 review units failed: instances/gone/databases/one: instance gone not found; instances/retired/databases/one: instance retired has been deleted; instances/pg/databases/missing: database not found \"missing\" (+2 more)",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/10/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "5 of 5 review units failed: instances/gone/databases/one: instance gone not found; instances/retired/databases/one: instance retired has been deleted; instances/pg/databases/missing: database not found \"missing\" (+2 more)"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "4 of 4 review units failed: instances/gone/databases/one: instance gone not found; instances/retired/databases/one: instance retired has been deleted; instances/pg/databases/missing: database not found \"missing\" (+1 more)",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/11/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "4 of 4 review units failed: instances/gone/databases/one: instance gone not found; instances/retired/databases/one: instance retired has been deleted; instances/pg/databases/missing: database not found \"missing\" (+1 more)"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "1 of 1 review units failed: projects/alpha/instances/scoped/databases/one: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/12/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "1 of 1 review units failed: projects/alpha/instances/scoped/databases/one: metadata not synced"
           }
         },
         "cookies": []

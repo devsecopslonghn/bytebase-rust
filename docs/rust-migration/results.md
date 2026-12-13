@@ -2981,3 +2981,19 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,498 cases and 344 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-task-autocommit-*.
+
+### Review target failures (2026-12-14)
+
+verify_review_unsynced.py passed 13 paired cases. Missing instances,
+deleted instances, noncanonical project scope and missing databases
+returned UNKNOWN with matching status, audit and activity. A fourth
+failure caused by unsynced metadata selected FAILED_PRECONDITION even
+though only three reasons were displayed. Existing threads stayed
+open. CI archives review-unsynced-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,510 cases and 344 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-review-targets-*.

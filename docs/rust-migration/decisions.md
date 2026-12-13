@@ -1603,3 +1603,11 @@ when the project retry count is zero. Other such sheets remain available.
 This is a deliberate compatibility gap. A single timed-out autocommit
 statement can retry. Only target lock timeout errors are eligible.
 Metadata log failures cannot trigger replay.
+
+### Report target failures before SQL evaluation
+
+Preserve previous findings and open threads on a failed review. Keep
+the attempt and replica guards for the terminal update. Restrict
+resolution failures to supported direct resource forms within the
+workspace. Leave cross-workspace matches and plans requiring live
+evaluation outside this worker path.

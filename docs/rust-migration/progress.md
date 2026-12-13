@@ -1859,3 +1859,10 @@ CI 49146073150 passed on 3562ee3. Pushed cd272ac and observed run
 partial commits and supports single-statement lock timeout retries.
 Multi-command autocommit with retries remains unsupported. Next
 compare ReviewRun failures when direct database targets no longer exist.
+
+### Review target failures
+
+On top of f4dd10e the review worker reports supported direct target
+resolution errors alongside missing schema metadata. All local gates
+passed. CI 49153274652 was still running on cd272ac. Next requeue
+review on edits to draft SQL specs.

@@ -1252,3 +1252,13 @@ ownership before each statement. Each command emits its original
 byte range and a response, including a zero-row entry on failure.
 There are no transaction-control log entries in this mode. A task
 can fail after a preceding statement has committed.
+
+### SQL Review V2 target resolution failures
+
+The worker resolves canonical direct resource names inside the claim
+query. Missing or deleted instances, missing databases and mismatched
+instance scopes produce per-target errors. It counts failures across
+the sampled targets and selects the first three reasons in spec and
+target order. An unsynced target anywhere in the sample selects
+FAILED_PRECONDITION, including after the displayed reasons. Other
+supported resolution failures select UNKNOWN.
