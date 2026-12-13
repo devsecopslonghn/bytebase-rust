@@ -1142,3 +1142,20 @@ source, append DATABASE_SYNC_START and DATABASE_SYNC_END with the owner
 replica and the admin lookup error. With history, look up the active
 release or the full sheet by its canonical digest. No managed database
 connection is opened for these failures.
+
+### Managed PostgreSQL UPDATE transactions
+
+A single worker per replica scans available attempts every five seconds.
+It verifies project, instance, environment, non-deleted plan, target
+ownership, existing history, project sheet reference, SHA-256 digest and
+the complete statement list before claiming an attempt. This path handles
+ASCII schema-qualified UPDATEs with one integer assignment and one integer
+equality predicate, each ending in a semicolon. It skips tenant mode,
+retries, releases and prior backup requests.
+
+The worker listens on bytebase_signal before committing its metadata
+claim. It matches cancellation by project and attempt. A separate managed
+connection uses the task run application name. The worker records a
+pending changelog, executes all commands in one PostgreSQL transaction
+and checks ownership again before commit. The metadata transaction used
+to claim work ends before opening the managed connection.

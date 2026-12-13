@@ -1,0 +1,175 @@
+use super::{Attempt, Client, Duration, Error, NoTls, json, oneshot, preview};
+use regex::Regex;
+use std::sync::LazyLock;
+use tokio_postgres::config::SslMode;
+
+// Match the entire sheet before claiming. An unsupported command must
+// never cause a supported prefix to run on its own.
+static UPDATE: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(
+    r"(?i)^[ ]*UPDATE +[a-z_][a-z_0-9]*\.[a-z_][a-z_0-9]* +SET +[a-z_][a-z_0-9]* *= *-?[0-9]+ +WHERE +[a-z_][a-z_0-9]* *= *-?[0-9]+;$"
+).unwrap()
+});
+
+pub(super) fn supported(script: &str) -> bool {
+    script.is_ascii()
+        && !script.is_empty()
+        && script.split_inclusive(';').all(|s| UPDATE.is_match(s))
+}
+
+impl Attempt {
+    pub(super) async fn execute(
+        &self,
+        db: &Client,
+        secret: &str,
+        mut canceled: oneshot::Receiver<()>,
+    ) -> Result<(), Error> {
+        let tls = if self.config.get_ssl_mode() == SslMode::Require {
+            Some(
+                preview::connector(&self.source, secret)
+                    .await
+                    .map_err(|_| Error::Other("failed to configure PostgreSQL TLS".into()))?,
+            )
+        } else {
+            None
+        };
+        let target = async {
+            if let Some(tls) = tls.clone() {
+                let (client, conn) = self.config.connect(tls).await?;
+                tokio::spawn(conn);
+                Ok::<_, tokio_postgres::Error>(client)
+            } else {
+                let (client, conn) = self.config.connect(NoTls).await?;
+                tokio::spawn(conn);
+                Ok(client)
+            }
+        };
+        let mut client = tokio::time::timeout(Duration::from_secs(10), target)
+            .await
+            .map_err(|_| Error::Deadline(false))?
+            .map_err(|_| Error::Other("PostgreSQL connection failed".into()))?;
+        if !self.owned(db).await? {
+            return Err(Error::Cancelled);
+        }
+        let history = self.history(db).await?;
+        let result = self.transact(db, &mut client, &mut canceled, tls).await;
+        let status = if result.is_ok() { "DONE" } else { "FAILED" };
+        db.execute(
+            "UPDATE changelog SET status=$2 WHERE resource_id=$1 AND status='PENDING'",
+            &[&history, &status],
+        )
+        .await?;
+        result
+    }
+
+    async fn transact(
+        &self,
+        db: &Client,
+        client: &mut Client,
+        canceled: &mut oneshot::Receiver<()>,
+        tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
+    ) -> Result<(), Error> {
+        let tx = client.transaction().await?;
+        self.log(
+            db,
+            json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"BEGIN"}}),
+        )
+        .await?;
+        let mut start = 0;
+        for command in self.script.split_inclusive(';') {
+            let end = start + command.len();
+            let mut range = json!({"end":end});
+            if start > 0 {
+                range["start"] = json!(start);
+            }
+            self.log(
+                db,
+                json!({"type":"COMMAND_EXECUTE","commandExecute":{"range":range}}),
+            )
+            .await?;
+            start = end;
+            let response = tokio::select! {
+                biased;
+                _=&mut *canceled=>{
+                    let token=tx.cancel_token();
+                    let interrupt=async{
+                        if let Some(secure)=tls{token.cancel_query(secure).await}else{token.cancel_query(NoTls).await}
+                    };
+                    let _=tokio::time::timeout(Duration::from_secs(3),interrupt).await;
+                    drop(tx);
+                    self.log(db,json!({"type":"COMMAND_RESPONSE","commandResponse":{"error":"context canceled"}})).await?;
+                    self.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK","error":"conn closed"}})).await?;
+                    return Err(Error::Cancelled)
+                },
+                result=tx.execute(command,&[])=>result,
+            };
+            match response {
+                Ok(count) => {
+                    let mut data = json!({"allAffectedRows":[count.to_string()]});
+                    if count > 0 {
+                        data["affectedRows"] = json!(count.to_string());
+                    }
+                    self.log(
+                        db,
+                        json!({"type":"COMMAND_RESPONSE","commandResponse":data}),
+                    )
+                    .await?;
+                }
+                Err(err) => {
+                    let err = Error::Database(err);
+                    self.log(db,json!({"type":"COMMAND_RESPONSE","commandResponse":{"error":err.to_string()}})).await?;
+                    tx.rollback().await?;
+                    self.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK"}})).await?;
+                    return Err(err);
+                }
+            }
+        }
+        if !self.owned(db).await?
+            || !matches!(
+                canceled.try_recv(),
+                Err(oneshot::error::TryRecvError::Empty)
+            )
+        {
+            tx.rollback().await?;
+            self.log(
+                db,
+                json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK"}}),
+            )
+            .await?;
+            return Err(Error::Cancelled);
+        }
+        tx.commit().await?;
+        if self
+            .log(
+                db,
+                json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"COMMIT"}}),
+            )
+            .await
+            .is_err()
+        {
+            eprintln!("failed to append committed transaction log");
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::supported;
+    #[test]
+    fn validate_all_commands_before_claiming() {
+        let statement = "UPDATE public.entries SET balance=3 WHERE id=1;";
+        assert!(supported(statement));
+        assert!(supported(&format!("{statement} {statement}")));
+        for rest in [
+            " COMMIT;",
+            " -- comment",
+            "DELETE FROM public.entries;",
+            "UPDATE entries SET balance=0;",
+            ";",
+        ] {
+            assert!(!supported(&format!("{statement}{rest}")));
+        }
+        assert!(!supported(""));
+    }
+}

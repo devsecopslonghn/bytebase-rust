@@ -1,0 +1,170 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 2,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 49
+              }
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "42"
+    },
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          2,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 49
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 49
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "22"
+    }
+  ]
+}

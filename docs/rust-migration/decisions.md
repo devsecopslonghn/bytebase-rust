@@ -1486,3 +1486,19 @@ process crash between those writes can leave a failed attempt without
 a delivery claim. The current claim takes a snapshot of missing inputs,
 so a concurrent metadata repair can be observed at a different time
 than in Go. Attempts requiring a live driver remain available.
+
+### Managed transaction and history boundaries
+
+Execute only fully recognized sheets. A statement outside the supported
+subset leaves the entire attempt available. This avoids applying a prefix
+before finding unsupported SQL. One metadata listener and one PostgreSQL
+target connection serve the current attempt. A canceled query is interrupted
+and its transaction discarded. The Go client exposes a closed connection
+during cancellation. The Rust driver returns the same log representation
+for that path.
+
+Target commit and metadata completion are independent. A crash after
+commit can leave a pending changelog and a running attempt. A stale owner
+can be failed by the existing cleaner. Never infer that replay is safe
+from the absence of a successful changelog. Automatic reconciliation
+and general recovery remain open.

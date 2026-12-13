@@ -5,7 +5,7 @@ pub(crate) use session::SESSION;
 mod batch;
 pub(crate) use batch::RUN;
 pub(super) use batch::pending;
-mod skip;
+pub(super) mod skip;
 pub(crate) use skip::SKIP;
 mod cancel;
 pub(crate) use cancel::CANCEL;

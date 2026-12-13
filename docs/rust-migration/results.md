@@ -2683,3 +2683,46 @@ The other 42 workflow suites passed 1,103 cases and 228 web calls
 plus eight automatic rollout and two PostgreSQL transport guards.
 Actuator, Login and approval settings passed with the existing REST
 audit user-agent difference. See m2-task-executor-regressions.json.
+
+### Managed PostgreSQL execution and restart
+
+Run benchmarks/verify_task_pg.py and benchmarks/verify_task_pg_recovery.py
+with --source ../bytebase-source, --go-binary pointing to the pinned
+development server and --binary pointing to target/release/bytebase-rust.
+Each server has its own metadata database and managed PostgreSQL cluster.
+
+The initial Clippy run flagged an unnecessary borrow and an allocating
+comparison. The first live attempt failed before executing any SQL because
+the log table uses integer for task_run_id and the task run key is bigint.
+Binding the parameter as bigint before assignment fixed this. The final
+debug and release comparisons matched three cases and two Rust guards.
+
+- A committed UPDATE changed 42 to 25. The next transaction changed 25 to
+  10 before a constraint violation on its second statement rolled back
+  both statements. The balance remained 25.
+- BatchCancelTaskRuns interrupted a blocked query. Both servers returned
+  CANCELED for the run, FAILED for the changelog and no new delivery
+  claim. Command ranges, transaction events, results and audit counts
+  matched. The verifier checks that the session disappears.
+- Rust skipped 33 mixed sheets without executing their supported prefixes.
+  The next eligible transaction rolled back after a trigger canceled
+  the attempt between the command response and commit.
+
+Two release recovery cases used advisory locks to block a metadata write
+and killed only the managed fixture server processes. The blocked write
+was forced to abort, and fixture heartbeats were aged two minutes before
+restart. Both implementations preserved 42 after interruption before
+commit and 22 after interruption following commit. Both failed the stale
+attempt and left its changelog pending. This proves neither automatic
+reconciliation nor exactly-once execution. See task-pg-cases.json and
+task-pg-recovery-cases.json in benchmarks/results.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See benchmarks/results/m2-task-pg-*.log.
+
+The remaining 43 workflow suites passed 1,110 cases and 228 web calls
+plus eight automatic rollout and two PostgreSQL transport guards.
+Actuator, Login and approval settings passed with the existing REST
+audit user-agent difference. See m2-task-pg-regressions.json.

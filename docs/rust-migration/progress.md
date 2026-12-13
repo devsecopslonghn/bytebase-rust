@@ -1767,3 +1767,14 @@ executor checks passed seven release cases and 42 workflow regressions.
 A cancellation after start prevented both the failure update and its
 notification claim. Next verify managed transactions, changelog writes,
 driver logs, cancellation and recovery with isolated PostgreSQL targets.
+
+### First managed PostgreSQL transactions
+
+CI 49108927020 was running on 5aec0b8 at local verification. Local
+dc4ea78 covers previews and 8e116f4 covers prerequisite failures.
+Transactional execution passed three paired cases, two Rust guards,
+two real restart cases and 43 workflow regressions. Execution is limited
+to schema-qualified integer UPDATEs with prior history and no retry,
+tenant or backup settings. A stale attempt can fail after a successful
+target commit. Reconciliation, baseline creation, general SQL, additional
+drivers and full workload benchmarks remain open.

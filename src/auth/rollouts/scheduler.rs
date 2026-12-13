@@ -2,6 +2,7 @@
 mod drift;
 mod executor;
 mod ha;
+mod postgres;
 use super::{AuthService, RequestDb};
 use crate::store::request::Error;
 use std::{

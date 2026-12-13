@@ -1,0 +1,238 @@
+//! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
+mod execute;
+
+use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
+use crate::auth::{instances::preview, rollouts::runs::skip};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use tokio::sync::oneshot;
+use tokio_postgres::{AsyncMessage, Client, Config, NoTls, Row};
+
+// Lock only the attempt. Never hold a metadata transaction over target I/O.
+const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.environment,
+ b.content,b.sha256,i.metadata::text
+ FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
+ JOIN project p ON p.resource_id=r.project AND NOT p.deleted
+ JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
+ JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
+ JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
+ JOIN sheet_blob_ref ref ON ref.project=t.project AND ref.sha256=CASE
+ WHEN t.payload->>'sheetSha256' ~ '^[A-Fa-f0-9]{64}$' THEN decode(t.payload->>'sheetSha256','hex') END
+ JOIN sheet_blob b ON b.sha256=ref.sha256
+ WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine'='POSTGRES'
+ AND t.environment=COALESCE(d.environment,i.environment)
+ AND (i.project IS NULL OR i.project=t.project)
+ AND COALESCE(t.payload->>'release','')=''
+ AND COALESCE(t.payload->>'enablePriorBackup',t.payload->>'enable_prior_backup','false')='false'
+ AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
+ AND NOT (p.setting ?| ARRAY['executionRetryPolicy','execution_retry_policy'])
+ AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)
+ AND (r.project,r.id)>($1::text,$2::bigint)
+ AND octet_length(b.content) BETWEEN 1 AND 8192
+ ORDER BY r.project,r.id LIMIT 32 FOR UPDATE OF r SKIP LOCKED";
+const CLAIM: &str =
+    "UPDATE task_run SET status='RUNNING',replica_id=$3,started_at=now(),updated_at=now()
+ WHERE project=$1 AND id=$2 AND status='AVAILABLE'";
+
+struct Attempt {
+    project: String,
+    id: i64,
+    plan: i64,
+    task: i64,
+    instance: String,
+    database: String,
+    environment: String,
+    replica: String,
+    script: String,
+    source: Value,
+    config: Config,
+}
+
+impl Attempt {
+    fn parse(row: Row, service: &AuthService) -> Option<Self> {
+        let script: String = row.get(7);
+        if !execute::supported(&script)
+            || Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8)
+        {
+            return None;
+        }
+        let meta: Value = serde_json::from_str(row.get(9)).ok()?;
+        let source = meta["dataSources"]
+            .as_array()?
+            .iter()
+            .find(|s| s["type"] == "ADMIN")?
+            .clone();
+        let mut config = preview::connection(&source, &service.secret).ok()?;
+        let database: String = row.get(5);
+        let id: i64 = row.get(1);
+        config
+            .dbname(&database)
+            .application_name(format!("bytebase-taskrun-{id}"));
+        Some(Self {
+            project: row.get(0),
+            id,
+            plan: row.get(2),
+            task: row.get(3),
+            instance: row.get(4),
+            database,
+            environment: row.get(6),
+            replica: service.replica_id.to_string(),
+            script,
+            source,
+            config,
+        })
+    }
+
+    async fn owned(&self, db: &Client) -> Result<bool, Error> {
+        Ok(db.query_opt("SELECT 1 FROM task_run WHERE project=$1 AND id=$2 AND replica_id=$3 AND status='RUNNING'",
+            &[&self.project,&self.id,&self.replica]).await?.is_some())
+    }
+
+    async fn log(&self, db: &Client, mut event: Value) -> Result<(), Error> {
+        event["replicaId"] = json!(self.replica);
+        db.execute(
+            "INSERT INTO task_run_log(project,task_run_id,payload) VALUES ($1,$2::bigint,$3::text::jsonb)",
+            &[&self.project, &self.id, &event.to_string()],
+        )
+        .await?;
+        Ok(())
+    }
+
+    async fn history(&self, db: &Client) -> Result<String, Error> {
+        let name = format!(
+            "projects/{}/plans/{}/rollout/stages/{}/tasks/{}/taskRuns/{}",
+            self.project, self.plan, self.environment, self.task, self.id
+        );
+        let payload = json!({"taskRun":name,"gitCommit":option_env!("BYTEBASE_GIT_COMMIT").unwrap_or("unknown")});
+        Ok(db.query_one("INSERT INTO changelog(instance,db_name,status,payload) VALUES($1,$2,'PENDING',$3::text::jsonb) RETURNING resource_id",
+            &[&self.instance,&self.database,&payload.to_string()]).await?.get(0))
+    }
+
+    async fn finish(&self, db: &Client, result: Result<(), Error>) -> Result<(), Error> {
+        let (status, payload) = match result {
+            Ok(()) => ("DONE", json!({})),
+            Err(Error::Cancelled) => ("CANCELED", json!({})),
+            Err(err) => ("FAILED", json!({"detail":err.to_string()})),
+        };
+        if db
+            .execute(
+                "UPDATE task_run SET status=$4,result=$5::text::jsonb,updated_at=now()
+            WHERE project=$1 AND id=$2 AND replica_id=$3 AND status='RUNNING'",
+                &[
+                    &self.project,
+                    &self.id,
+                    &self.replica,
+                    &status,
+                    &payload.to_string(),
+                ],
+            )
+            .await?
+            != 1
+        {
+            return Ok(());
+        }
+        let params: &[&(dyn tokio_postgres::types::ToSql + Sync)] = &[&self.project, &self.plan];
+        if status == "FAILED" {
+            db.execute(ha::CLAIM, params).await?;
+        }
+        if status == "DONE" && db.query_opt(skip::CLAIM, params).await?.is_some() {
+            db.execute(skip::RESOLVE, params).await?;
+        }
+        Ok(())
+    }
+}
+
+impl AuthService {
+    pub async fn run_postgres_tasks(self, config: Config) {
+        let mut poll = tokio::time::interval(Duration::from_secs(5));
+        poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        // Resume beyond an unsupported page so eligible work cannot starve.
+        let mut cursor = (String::new(), 0_i64);
+        loop {
+            poll.tick().await;
+            let check = RequestDb::new(
+                self.pool.clone(),
+                Some(Instant::now() + Duration::from_secs(5)),
+            );
+            let Ok(rows) = check
+                .query(
+                    "SELECT 1 FROM task_run WHERE status='AVAILABLE' LIMIT 1".into(),
+                    vec![],
+                )
+                .await
+            else {
+                continue;
+            };
+            if rows.is_empty() || !self.can_scan_runs(&check).await {
+                continue;
+            }
+            if self.postgres_once(&config, &mut cursor).await.is_err() {
+                eprintln!("PostgreSQL task worker could not process an attempt")
+            }
+        }
+    }
+
+    async fn postgres_once(
+        &self,
+        config: &Config,
+        cursor: &mut (String, i64),
+    ) -> Result<(), Error> {
+        let (mut db, mut conn) = config.connect(NoTls).await?;
+        let (send, mut receive) = oneshot::channel::<(String, i64)>();
+        let (cancel, canceled) = oneshot::channel();
+        tokio::spawn(async move {
+            let mut key = None;
+            while let Some(Ok(msg)) = std::future::poll_fn(|cx| conn.poll_message(cx)).await {
+                let AsyncMessage::Notification(n) = msg else {
+                    continue;
+                };
+                if key.is_none() {
+                    key = receive.try_recv().ok();
+                }
+                let Some((project, id)) = &key else { continue };
+                let Ok(event) = serde_json::from_str::<Value>(n.payload()) else {
+                    continue;
+                };
+                if event["type"] == "CANCEL_TASK_RUN"
+                    && event["project"] == *project
+                    && event["uid"].as_str().and_then(|v| v.parse::<i64>().ok()) == Some(*id)
+                {
+                    let _ = cancel.send(());
+                    // Keep driving the metadata connection through cleanup.
+                    while let Some(Ok(_)) = std::future::poll_fn(|cx| conn.poll_message(cx)).await {
+                    }
+                    break;
+                }
+            }
+        });
+        db.batch_execute("LISTEN bytebase_signal").await?;
+        let tx = db.transaction().await?;
+        let rows = tx.query(NEXT, &[&cursor.0, &cursor.1]).await?;
+        let full_page = rows.len() == 32;
+        let mut next = None;
+        for row in rows {
+            *cursor = (row.get(0), row.get(1));
+            if let Some(job) = Attempt::parse(row, self) {
+                next = Some(job);
+                break;
+            }
+        }
+        let Some(job) = next else {
+            if !full_page {
+                *cursor = Default::default();
+            }
+            return Ok(());
+        };
+        if tx
+            .execute(CLAIM, &[&job.project, &job.id, &job.replica])
+            .await?
+            != 1
+        {
+            return Ok(());
+        }
+        let _ = send.send((job.project.clone(), job.id));
+        tx.commit().await?;
+        let outcome = job.execute(&db, &self.secret, canceled).await;
+        job.finish(&db, outcome).await
+    }
+}

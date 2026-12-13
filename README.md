@@ -34,9 +34,9 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - GetTaskRunSession reads PostgreSQL activity, including sessions blocked by a task and sessions blocking it. The connection uses the same transport restrictions as database preview.
 - PreviewTaskRunRollback generates PostgreSQL restore SQL for a single simple DELETE or UPDATE with integer literals. The API only returns a preview.
 - RolloutService CreateRollout for change sheets with direct targets and database groups. An omitted or empty target selects all stages in the pinned implementation. Database creation specs generate project sheets and tasks for the 14 engines enabled by the reference server. Versioned releases retain per-database snapshots of pending files, applied counts and deleted revisions.
-- RolloutService BatchRunTasks queues manual and scheduled attempts, including retries. The pending scheduler promotes due attempts to AVAILABLE under rollout and database limits. SQL execution remains open.
+- RolloutService BatchRunTasks queues manual and scheduled attempts, including retries. The pending scheduler promotes due attempts to AVAILABLE under rollout and database limits.
 - The task scheduler tracks the ten-minute HA grace period and checks migration target drift before execution. Failure notification delivery remains pending.
-- The PostgreSQL migration worker records baseline sync failures for instances without data sources and missing sheets or releases after a baseline. Successful managed SQL execution remains pending.
+- The PostgreSQL migration worker records baseline sync failures for instances without data sources and missing sheets or releases after a baseline. It can execute schema-qualified integer UPDATE sheets with an existing changelog, including rollback on error and cancellation via replica signals.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans that need no automatic SQL review.

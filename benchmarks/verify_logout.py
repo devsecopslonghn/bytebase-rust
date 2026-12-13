@@ -28,7 +28,7 @@ def jwt(subject='a@example.com',workspace='ws-a',expiry=None,**extra):
     return signed+'.'+b64(hmac.new(SECRET.encode(),signed.encode(),hashlib.sha256).digest())
 
 @contextmanager
-def app(binary,url,root,go=False,logsuffix='',prefix='logout',go_args=(),extra_env=None):
+def app(binary,url,root,go=False,logsuffix='',prefix='logout',go_args=(),extra_env=None,with_process=False):
     port=free_port();logpath=Path('benchmarks/results')/(prefix+'-'+('go' if go else 'rust')+logsuffix+'.log')
     env={k:v for k,v in os.environ.items() if k in ['PATH','HOME','LANG']}
     if go:env['PG_URL']=url;command=[str(binary),'--port',str(port),'--data',str(root),*go_args]
@@ -46,7 +46,7 @@ def app(binary,url,root,go=False,logsuffix='',prefix='logout',go_args=(),extra_e
                 except OSError:pass
                 assert time.monotonic()<deadline,logpath.read_text()
                 time.sleep(.1)
-            yield port
+            yield (port,process) if with_process else port
         finally:
             if process.poll() is None:process.send_signal(signal.SIGTERM)
             try:process.wait(timeout=15)

@@ -26,7 +26,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             return Err("metadata TLS is not configured yet; this slice requires explicit sslmode=disable on disposable/local metadata".into());
         }
         let pool = deadpool_postgres::Pool::builder(deadpool_postgres::Manager::new(
-            config,
+            config.clone(),
             tokio_postgres::NoTls,
         ))
         .max_size(4)
@@ -43,6 +43,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         tokio::spawn(auth.clone().run_cleaner());
         tokio::spawn(auth.clone().run_pending_tasks());
         tokio::spawn(auth.clone().run_available_tasks());
+        tokio::spawn(auth.clone().run_postgres_tasks(config));
         tokio::spawn(auth.clone().run_plan_check_worker(mode));
         tokio::spawn(auth.clone().run_review_worker());
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)

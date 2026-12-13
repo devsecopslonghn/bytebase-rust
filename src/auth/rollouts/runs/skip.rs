@@ -45,7 +45,8 @@ const MARK: &str = "UPDATE task SET payload=payload || jsonb_build_object(
  'skipped',true,'skippedReason',$3::text,'skipper',$4::text,
  'skipTime',to_char(now() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'))
  WHERE project=$1 AND id=ANY($2)";
-const CLAIM: &str = "INSERT INTO plan_webhook_delivery(project,plan_id,event_type)
+pub(in crate::auth::rollouts) const CLAIM: &str =
+    "INSERT INTO plan_webhook_delivery(project,plan_id,event_type)
  SELECT pl.project,pl.id,'PIPELINE_COMPLETED' FROM plan pl
  WHERE pl.project=$1 AND pl.id=$2 AND NOT EXISTS (
    SELECT 1 FROM task t WHERE t.project=pl.project AND t.plan_id=pl.id
@@ -53,7 +54,8 @@ const CLAIM: &str = "INSERT INTO plan_webhook_delivery(project,plan_id,event_typ
    AND (SELECT status FROM task_run r WHERE r.project=t.project AND r.task_id=t.id
         ORDER BY id DESC LIMIT 1) IS DISTINCT FROM 'DONE')
  ON CONFLICT (project,plan_id) DO NOTHING RETURNING plan_id";
-const RESOLVE: &str = "UPDATE issue i SET status='DONE',updated_at=now()
+pub(in crate::auth::rollouts) const RESOLVE: &str =
+    "UPDATE issue i SET status='DONE',updated_at=now()
  FROM plan pl WHERE i.project=$1 AND i.plan_id=$2 AND i.status='OPEN'
  AND pl.project=i.project AND pl.id=i.plan_id
  AND jsonb_array_length(pl.config->'specs')>0
