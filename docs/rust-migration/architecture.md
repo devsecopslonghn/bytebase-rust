@@ -1131,3 +1131,14 @@ generator reads the cached database schema, quotes identifiers and emits
 one restore per backup item in log order. The handler opens no connection
 to a managed PostgreSQL server. Only the differential harness executes
 the output, on two disposable targets populated with synthetic rows.
+
+### Migration executor prerequisites
+
+The available task loop checks freshness first. Its next claim selects
+up to 64 active PostgreSQL attempts with known prerequisite failures
+under SKIP LOCKED. Presence of any changelog for the instance and
+database skips baseline sync. With no history and no configured data
+source, append DATABASE_SYNC_START and DATABASE_SYNC_END with the owner
+replica and the admin lookup error. With history, look up the active
+release or the full sheet by its canonical digest. No managed database
+connection is opened for these failures.

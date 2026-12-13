@@ -1475,3 +1475,14 @@ predicate against an integer. Reject unsupported SQL before generating a
 partial restore. UPDATE requires a unique key disjoint from the changed
 column. A full parser, search path changes, multiple statements and
 other engines remain open.
+
+### Migration failures after admission
+
+Separate freshness rejection from executor failure. Only the latter
+sets started_at and can claim PIPELINE_FAILED for a plan. Recheck the
+owning replica and RUNNING status on start and terminal writes. Preserve
+the independent commits of the status change and delivery claim. A
+process crash between those writes can leave a failed attempt without
+a delivery claim. The current claim takes a snapshot of missing inputs,
+so a concurrent metadata repair can be observed at a different time
+than in Go. Attempts requiring a live driver remain available.

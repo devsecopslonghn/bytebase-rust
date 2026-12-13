@@ -1,5 +1,6 @@
 //! Admit due task runs. Claiming AVAILABLE tasks belongs to the executor.
 mod drift;
+mod executor;
 mod ha;
 use super::{AuthService, RequestDb};
 use crate::store::request::Error;

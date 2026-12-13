@@ -2657,3 +2657,29 @@ The remaining 41 workflow suites passed 1,079 cases and 224 web calls,
 plus eight automatic rollout and two PostgreSQL transport guards.
 Actuator, Login and approval settings passed with the recorded REST audit
 user-agent difference. See m2-task-rollback-regressions.json.
+
+### PostgreSQL migration prerequisites
+
+Run benchmarks/verify_task_executor.py with --source ../bytebase-source,
+--go-binary pointing to the pinned development server and --binary pointing
+to target/release/bytebase-rust. Debug and release both matched seven
+attempts on isolated metadata. Five failed after start and two remained
+canceled, including one canceled by a trigger immediately after start.
+
+The first migration logged baseline sync start and end with the owning
+replica and admin lookup error. Four attempts with existing history
+reported missing sheets or releases. The two projects reused attempt
+ID 1. Three new failure claims preserved the existing completion claim.
+The preexisting two changelogs remained unchanged and no audit records
+were created. See benchmarks/results/task-executor-cases.json. This
+fixture exercises failure before connecting to a managed target.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (416 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See benchmarks/results/m2-task-executor-*.log.
+
+The other 42 workflow suites passed 1,103 cases and 228 web calls
+plus eight automatic rollout and two PostgreSQL transport guards.
+Actuator, Login and approval settings passed with the existing REST
+audit user-agent difference. See m2-task-executor-regressions.json.

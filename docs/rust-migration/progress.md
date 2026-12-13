@@ -1758,3 +1758,12 @@ Local 5aec0b8 covers PostgreSQL task sessions. Rollback previews passed
 The current generator is limited to single simple PostgreSQL writes.
 Next compare task executor failures before SQL execution, including
 baseline sync and missing inputs on databases with a changelog.
+
+### PostgreSQL migration prerequisites
+
+CI 49102397512 succeeded for f718712. Pushed 5aec0b8 for live sessions.
+Local dc4ea78 covers simple rollback previews. The first migration
+executor checks passed seven release cases and 42 workflow regressions.
+A cancellation after start prevented both the failure update and its
+notification claim. Next verify managed transactions, changelog writes,
+driver logs, cancellation and recovery with isolated PostgreSQL targets.

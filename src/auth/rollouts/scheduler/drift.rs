@@ -62,12 +62,20 @@ impl AuthService {
                 self.pool.clone(),
                 Some(Instant::now() + Duration::from_secs(20)),
             );
-            if self.can_scan_runs(&db).await
-                && check_targets(&db, self.replica_id.to_string())
-                    .await
-                    .is_err()
+            if !self.can_scan_runs(&db).await {
+                continue;
+            }
+            if check_targets(&db, self.replica_id.to_string())
+                .await
+                .is_err()
             {
                 eprintln!("failed to check task targets");
+            }
+            if super::executor::process(&db, self.replica_id.to_string())
+                .await
+                .is_err()
+            {
+                eprintln!("failed to check migration prerequisites");
             }
         }
     }

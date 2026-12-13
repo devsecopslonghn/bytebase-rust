@@ -1,0 +1,125 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 7,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "state": {
+    "runs": [
+      [
+        "alpha",
+        1,
+        "FAILED",
+        {
+          "detail": "failed to ensure baseline changelog: failed to sync database schema for baseline: admin data source not found for instance \"local\""
+        },
+        true,
+        true
+      ],
+      [
+        "alpha",
+        2,
+        "FAILED",
+        {
+          "detail": "sheet not found: FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"
+        },
+        true,
+        true
+      ],
+      [
+        "alpha",
+        3,
+        "FAILED",
+        {
+          "detail": "release gone not found"
+        },
+        true,
+        true
+      ],
+      [
+        "alpha",
+        4,
+        "FAILED",
+        {
+          "detail": "release unknown not found"
+        },
+        true,
+        true
+      ],
+      [
+        "alpha",
+        5,
+        "CANCELED",
+        {},
+        null,
+        false
+      ],
+      [
+        "beta",
+        1,
+        "FAILED",
+        {
+          "detail": "sheet not found: bad"
+        },
+        true,
+        true
+      ],
+      [
+        "beta",
+        6,
+        "CANCELED",
+        {},
+        true,
+        true
+      ]
+    ],
+    "logs": [
+      [
+        "alpha",
+        1,
+        true,
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        }
+      ],
+      [
+        "alpha",
+        1,
+        true,
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {
+            "error": "admin data source not found for instance \"local\""
+          }
+        }
+      ]
+    ],
+    "delivery": [
+      [
+        "alpha",
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        "alpha",
+        2,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        "alpha",
+        3,
+        "PIPELINE_FAILED"
+      ],
+      [
+        "beta",
+        1,
+        "PIPELINE_FAILED"
+      ]
+    ],
+    "history": 2,
+    "audit": 0
+  }
+}

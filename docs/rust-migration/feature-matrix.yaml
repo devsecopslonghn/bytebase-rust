@@ -2381,6 +2381,8 @@
       "source_paths": [
         "backend/runner/taskrun/pending_scheduler.go",
         "backend/runner/taskrun/running_scheduler.go",
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/store/task_run_log.go",
         "backend/runner/taskrun/running_scheduler_test.go",
         "backend/enterprise/license.go",
         "backend/store/plan_webhook_delivery.go",
@@ -2398,6 +2400,9 @@
         "ClaimAvailableTaskRuns",
         "validateTaskFreshness",
         "checkTaskDrift",
+        "runTaskRunOnce",
+        "DatabaseMigrateExecutor.RunOnce",
+        "ensureBaselineChangelog",
         "ClaimPipelineFailureNotification",
         "schedulePendingTaskRuns",
         "schedulePendingTaskRun",
@@ -2414,6 +2419,7 @@
         "Count active and newly promoted attempts per project and plan. Serialize release migrations on the same instance and database. Record parallel limit waits and only promote PENDING attempts.",
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. Live execution, interruption, webhook delivery and full restart recovery remain open.",
+        "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
         "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
@@ -2425,6 +2431,7 @@
         "src/auth/service.rs",
         "src/auth/rollouts/scheduler.rs",
         "src/auth/rollouts/scheduler/drift.rs",
+        "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/rollouts/scheduler/ha.rs",
         "src/auth/rollouts/create.rs",
         "src/auth/rollouts/runs/batch.rs",
@@ -2436,6 +2443,8 @@
       "checks": [
         "benchmarks/verify_task_pending.py",
         "benchmarks/verify_task_drift.py",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/task-executor-cases.json",
         "benchmarks/verify_task_ha.py",
         "benchmarks/results/task-drift-cases.json",
         "benchmarks/results/task-ha-cases.json",

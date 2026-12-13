@@ -32,7 +32,7 @@ const WAITING: &str = "SELECT r.project,r.id,t.plan_id FROM task_run r
 const FAIL: &str = "UPDATE task_run SET status='FAILED',updated_at=clock_timestamp(),
  result=jsonb_build_object('detail',$3::text) WHERE project=$1 AND id=$2
  AND status IN ('PENDING','AVAILABLE')";
-const CLAIM: &str = "INSERT INTO plan_webhook_delivery(project,plan_id,event_type)
+pub(super) const CLAIM: &str = "INSERT INTO plan_webhook_delivery(project,plan_id,event_type)
  VALUES ($1,$2,'PIPELINE_FAILED') ON CONFLICT(project,plan_id) DO NOTHING";
 
 pub(super) async fn fail_waiting(db: &RequestDb, count: i32) -> Result<(), Error> {
