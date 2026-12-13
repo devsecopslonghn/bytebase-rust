@@ -1837,3 +1837,10 @@ without checks and change drafts with current failed or canceled checks
 if review enforcement is off. The automatic rollout still requires a
 successful check. CI 49137582605 on 4d67e75 was in progress. Next
 expand the scoped PostgreSQL task executor.
+
+### PostgreSQL literal writes
+
+CI 49137582605 passed on 4d67e75. Pushed 3562ee3 and confirmed CI
+49146073150. On top of 50d62d5 the PostgreSQL worker accepts multiple
+literal rows, multiple assignments and compound equality predicates.
+Next compare transactional isolation directives and sheet log offsets.

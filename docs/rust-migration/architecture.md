@@ -1226,3 +1226,12 @@ that observed no row. For changes, submission still requires a current
 check. With SQL review enforcement disabled, failed and canceled
 checks allow approval evaluation. Automatic rollout independently
 requires a successful check without errors.
+
+### PostgreSQL literal writes
+
+The worker checks every command before claiming the task. The accepted
+subset includes multi-row VALUES with explicit columns, multiple SET
+assignments and equality predicates separated by AND. Values may be
+integers, booleans or NULL. Identifiers remain unquoted and tables
+schema-qualified. The original sheet bytes go to PostgreSQL and define
+the logged command offsets, including line breaks.

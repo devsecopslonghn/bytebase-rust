@@ -26,7 +26,7 @@ def hold(stack,managed):
 def exercise(urls,targets):
     seed_org(urls)
     for url,(number,managed) in zip(urls,targets):
-        sql(managed,"""CREATE TABLE accounts(id integer PRIMARY KEY,balance integer);
+        sql(managed,"""CREATE TABLE accounts(id integer PRIMARY KEY,balance integer,enabled boolean);
                        INSERT INTO accounts VALUES(1,42),(2,7)""")
         sql(managed,"ALTER DATABASE alpha SET lock_timeout='250ms'")
         seed(url,number)
@@ -37,11 +37,15 @@ def exercise(urls,targets):
         'INSERT INTO public.accounts(id,balance) VALUES (4, 15); UPDATE public.accounts SET balance=0 WHERE id=1;',
         'DELETE FROM public.accounts WHERE id=3; UPDATE public.accounts SET balance=77 WHERE id=1;',
         'UPDATE public.accounts SET balance=13 WHERE id=1;',
+        'INSERT INTO public.accounts(id,balance,enabled) VALUES (2,8,true),\n(3,-5,false),(4,NULL,true);',
+        'UPDATE public.accounts SET balance=6,enabled=false WHERE id=2 AND enabled=true;\nDELETE FROM public.accounts WHERE id=4 AND enabled=true;',
+        'UPDATE public.accounts SET balance=NULL,enabled=true WHERE id=3; INSERT INTO public.accounts(id,balance) VALUES (5,12),(1,0);',
+        'DELETE FROM public.accounts WHERE id=3 AND enabled=true;',
     ]
     samples=[]
     for i,stmt in enumerate(scripts,1):
         with ExitStack() as stack:
-            locks=[hold(stack,managed) for _,managed in targets] if i>=3 else []
+            locks=[hold(stack,managed) for _,managed in targets] if 3<=i<=5 else []
             for url in urls:
                 add(url,i,stmt)
             if i in [4,5]:
@@ -67,14 +71,20 @@ def exercise(urls,targets):
                 else:
                     wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
         data=[json.loads(sql(managed,"SELECT json_agg(json_build_array(id,balance) ORDER BY id) FROM accounts")) for _,managed in targets]
-        assert data[0]==data[1]==([[1,42],[3,12]] if i<4 else [[1,77]]),(i,data)
+        expected=[[1,42],[3,12]] if i<4 else [[1,77]]
+        if i==6:expected.extend([[2,8],[3,-5],[4,None]])
+        if i>=7:expected.extend([[2,6],[3,-5]])
+        assert data[0]==data[1]==expected,(i,data)
+        if i>=6:
+            flags=[json.loads(sql(managed,'SELECT json_agg(enabled ORDER BY id) FROM accounts')) for _,managed in targets]
+            assert flags[0]==flags[1]==([None,True,False,True] if i==6 else [None,False,False]),flags
         samples.append(data[0])
     go,rust=[state(url,managed) for url,(_,managed) in zip(urls,targets)]
     assert go==rust,(go,rust)
-    assert [r[1] for r in go['runs']]==['DONE','FAILED','FAILED','DONE','CANCELED']
-    assert [h[0] for h in go['history']]==['DONE','DONE','FAILED','FAILED','DONE','FAILED']
+    assert [r[1] for r in go['runs']]==['DONE','FAILED','FAILED','DONE','CANCELED','DONE','DONE','FAILED','DONE']
+    assert [h[0] for h in go['history']]==['DONE','DONE','FAILED','FAILED','DONE','FAILED','DONE','DONE','FAILED','DONE']
     assert [i for i,event in go['logs'] if event['type']=='RETRY_INFO']==[3,3,4]
-    assert len(go['delivery'])==4
+    assert len(go['delivery'])==8
     return dict(state=go,rows_after_each_run=samples)
 
 
@@ -94,7 +104,7 @@ def main():
             targets.append((port,f'postgresql://preview@/alpha?host={root}/{key}&port={port}'))
         urls,_,_=stack.enter_context(servers(root,args.go_binary.resolve(),args.binary.resolve(),prefix='task-retry'))
         result=exercise(urls,targets)
-    summary=dict(source=PIN,cases=5,web_calls=0,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=9,web_calls=0,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-pg-retry-cases.json').write_text(json.dumps(dict(summary=summary,**result),indent=2)+'\n')
     print(summary)
 

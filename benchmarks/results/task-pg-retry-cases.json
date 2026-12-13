@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 5,
+    "cases": 9,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -39,6 +39,32 @@
       [
         5,
         "CANCELED",
+        {},
+        true
+      ],
+      [
+        6,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        7,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        8,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        9,
+        "DONE",
         {},
         true
       ]
@@ -85,6 +111,38 @@
         "FAILED",
         {
           "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/9/rollout/stages/prod/tasks/9/taskRuns/9",
           "gitCommit": "unknown"
         },
         true
@@ -601,6 +659,214 @@
             "type": "ROLLBACK"
           }
         }
+      ],
+      [
+        6,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        6,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 94
+            }
+          }
+        }
+      ],
+      [
+        6,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "3",
+            "allAffectedRows": [
+              "3"
+            ]
+          }
+        }
+      ],
+      [
+        6,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 79
+            }
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 136,
+              "start": 79
+            }
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        7,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 64
+            }
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 125,
+              "start": 64
+            }
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        8,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        9,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        9,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 56
+            }
+          }
+        }
+      ],
+      [
+        9,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
+      ],
+      [
+        9,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
       ]
     ],
     "delivery": [
@@ -618,6 +884,22 @@
       ],
       [
         4,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        6,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        7,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        8,
+        "PIPELINE_FAILED"
+      ],
+      [
+        9,
         "PIPELINE_COMPLETED"
       ]
     ],
@@ -664,6 +946,66 @@
       [
         1,
         77
+      ]
+    ],
+    [
+      [
+        1,
+        77
+      ],
+      [
+        2,
+        8
+      ],
+      [
+        3,
+        -5
+      ],
+      [
+        4,
+        null
+      ]
+    ],
+    [
+      [
+        1,
+        77
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
+    ],
+    [
+      [
+        1,
+        77
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
+    ],
+    [
+      [
+        1,
+        77
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
       ]
     ]
   ]

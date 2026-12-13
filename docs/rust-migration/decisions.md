@@ -1576,3 +1576,12 @@ evaluation. Keep the DONE requirement at rollout creation. Use an
 optional generation for a create database plan with no check row.
 This extends the initial submission scope. Projects with webhooks
 still need delivery support.
+
+### Expand DML only within the existing transactional path
+
+The pinned computeNeedDump skips the schema dump for a DML-only sheet.
+Extend that subset without claiming DDL that needs schema history.
+Reject expressions, comments and transaction control across the
+entire sheet before executing any prefix. Keep the existing size and
+ASCII limits. Semicolon splitting is valid only for this restricted
+grammar, which excludes quoted values.

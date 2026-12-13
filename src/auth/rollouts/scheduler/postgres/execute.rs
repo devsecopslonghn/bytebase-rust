@@ -8,13 +8,18 @@ use tokio_postgres::config::SslMode;
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     let id = "[a-z_][a-z_0-9]*";
     let table = format!(r"{id}\.{id}");
-    let assignment = format!(r"{id} *= *-?[0-9]+");
-    let update = format!("UPDATE +{table} +SET +{assignment} +WHERE +{assignment}");
-    let delete = format!("DELETE +FROM +{table} +WHERE +{assignment}");
-    let insert = format!(
-        r"INSERT +INTO +{table} *\( *{id}(?: *, *{id})* *\) +VALUES *\( *-?[0-9]+(?: *, *-?[0-9]+)* *\)"
+    let literal = "(?:-?[0-9]+|NULL|TRUE|FALSE)";
+    let assignment = format!(r"{id}\s*=\s*{literal}");
+    let predicate = format!(r"{assignment}(?:\s+AND\s+{assignment})*");
+    let update = format!(
+        r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
     );
-    Regex::new(&format!("(?i)^ *(?:{update}|{delete}|{insert});$")).unwrap()
+    let delete = format!(r"DELETE\s+FROM\s+{table}\s+WHERE\s+{predicate}");
+    let tuple = format!(r"\(\s*{literal}(?:\s*,\s*{literal})*\s*\)");
+    let insert = format!(
+        r"INSERT\s+INTO\s+{table}\s*\(\s*{id}(?:\s*,\s*{id})*\s*\)\s+VALUES\s*{tuple}(?:\s*,\s*{tuple})*"
+    );
+    Regex::new(&format!(r"(?i-u)^\s*(?:{update}|{delete}|{insert})\s*;$")).unwrap()
 });
 
 // Only a command timeout followed by successful rollback can retry.
@@ -208,6 +213,25 @@ impl Attempt {
 #[cfg(test)]
 mod tests {
     use super::supported;
+    #[test]
+    fn literal_lists_are_bounded_by_the_statement() {
+        assert!(supported(
+            "INSERT INTO public.t(a,b) VALUES (1,TRUE),\n(2,NULL);\nUPDATE public.t SET a=-3,b=false WHERE a=1 AND b=true;"
+        ));
+        for suffix in [
+            " OR id=2;",
+            " AND id=abs(1);",
+            "; COMMIT;",
+            "; -- skip",
+            " AND flag=true; DELETE FROM public.t;",
+        ] {
+            assert!(!supported(&format!(
+                "DELETE FROM public.t WHERE id=1{suffix}"
+            )));
+        }
+        assert!(!supported("INSERT INTO public.t(a) VALUES (1),(now());"));
+    }
+
     #[test]
     fn validate_all_commands_before_claiming() {
         let statement = "UPDATE public.entries SET balance=3 WHERE id=1;";

@@ -1,0 +1,510 @@
+{
+  "task_pg_retry": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 9,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_edit": {
+    "contention": [
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      },
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      }
+    ],
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 46,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_automatic": {
+    "rust_guards": 8,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 25,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_draft": {
+    "contention": [
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ],
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ]
+    ],
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comment_update": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_unsynced": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 5,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "user_read": {
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 72,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "workspace_read": {
+    "rust_scope_checks": 2,
+    "web_calls": 32,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 68,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "workspace_iam": {
+    "invites_per_server": 3,
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_iam": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_policy": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 27,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_create": {
+    "restore_cases": 11,
+    "restore_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "web_calls": 8,
+    "cases": 19,
+    "calls": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_update": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_webhook": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 50,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 3,
+    "rust_guards": 2,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pg_recovery": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 2,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_executor": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 7,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_rollback": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_session": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 13,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "pg_preview": {
+    "rust_transport_guards": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_drift": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 9,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_ha": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_start": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_release": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "releases": {
+    "web_calls": 28,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 45,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "revisions": {
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 36,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_database": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_pending": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "sheet": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_batch": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 37,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_create": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 41,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_finding": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "retention": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_recovery": {
+    "heartbeat": "registered, refreshed, expired row removed, deregistered",
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_wakeup": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_directive": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_reports": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_worker": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 13,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_queue": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_skip": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_read": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 40,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_run_read": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 49,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_edit": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_create": {
+    "sql_target": "AVAILABLE with worker claims held",
+    "contention": [
+      [
+        110,
+        111
+      ],
+      [
+        110,
+        111
+      ]
+    ],
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_specs": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 9,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_check_cancel": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_check_read": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_list": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 47,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_read": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_list": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_read": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comment_create": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 35,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comments": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_run": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "actuator": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "web_calls": 8,
+    "cases": 36,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 79,
+    "oracle": "full Go app --ha",
+    "rust": "release Connect server",
+    "rest_cases": 31,
+    "rest_audit_agent_difference": "internal grpc-go vs original HTTP client",
+    "web_flows": 4,
+    "web_calls": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "approval_write": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  }
+}

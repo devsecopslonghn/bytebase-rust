@@ -2932,3 +2932,19 @@ five ignored) and cargo build --locked --release --bins --examples
 passed via orca-build. Another 54 suites passed 1,457 cases and 336
 web calls. Actuator, Login and approval settings passed with the known
 REST audit user-agent difference. See benchmarks/results/m2-issue-optional-*.
+
+### PostgreSQL literal writes (2026-12-14)
+
+verify_task_pg_retry.py passed nine cases on the pinned Go and Rust
+servers against independent PostgreSQL targets. The same nested
+transaction logs, affected row counts, changelog and delivery records
+were observed. Duplicate keys rolled back a preceding UPDATE including
+its NULL and boolean writes. The compound DELETE with a mismatching
+predicate removed no rows. CI archives task-pg-retry-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (418 passed,
+five ignored) and cargo build --locked --release --bins --examples
+passed via orca-build. Another 54 suites passed 1,498 cases and 344
+web calls. Actuator, Login and approval settings passed with the known
+REST audit user-agent difference. See benchmarks/results/m2-task-literals-*.
