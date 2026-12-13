@@ -162,6 +162,7 @@ jobs:
       - run: python3 benchmarks/verify_task_skip.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_comments.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_start.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_review_unsynced.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_run.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -302,6 +303,7 @@ jobs:
             benchmarks/results/task-skip-cases.json
             benchmarks/results/issue-comments-cases.json
             benchmarks/results/review-start-cases.json
+            benchmarks/results/review-unsynced-cases.json
             benchmarks/results/review-run-cases.json
             benchmarks/results/database-read-cases.json
             benchmarks/results/ai-chat-cases.json

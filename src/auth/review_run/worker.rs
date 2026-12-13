@@ -1,4 +1,5 @@
 //! Claim review slots that need neither a live SQL evaluator nor a model.
+mod unsynced;
 use super::{AuthService, RequestDb, completion};
 use crate::store::request::Error;
 use std::time::{Duration, Instant};
@@ -91,7 +92,13 @@ impl AuthService {
             .query(CLAIM.into(), vec![Box::new(replica.clone())])
             .await?;
         let Some(row) = rows.first() else {
-            return Ok(false);
+            let Some((project, issue, completed)) = unsynced::process(&db, replica).await? else {
+                return Ok(false);
+            };
+            if completed {
+                self.check_review_rollout(&db, project, issue).await?;
+            }
+            return Ok(true);
         };
         let project: String = row.get(0);
         let issue: i64 = row.get(1);
@@ -111,18 +118,28 @@ impl AuthService {
             })
             .await?;
         if completed {
-            let checks = db
-                .query(
-                    CHECK.into(),
-                    vec![Box::new(project.clone()), Box::new(issue)],
-                )
-                .await?;
-            if let Some(check) = checks.first() {
-                self.rollout_after_check(project, check.get(0), check.get(1), check.get(2))
-                    .await
-                    .map_err(|_| Error::Other("review rollout failed".into()))?;
-            }
+            self.check_review_rollout(&db, project, issue).await?;
         }
         Ok(true)
+    }
+
+    async fn check_review_rollout(
+        &self,
+        db: &RequestDb,
+        project: String,
+        issue: i64,
+    ) -> Result<(), Error> {
+        let checks = db
+            .query(
+                CHECK.into(),
+                vec![Box::new(project.clone()), Box::new(issue)],
+            )
+            .await?;
+        if let Some(check) = checks.first() {
+            self.rollout_after_check(project, check.get(0), check.get(1), check.get(2))
+                .await
+                .map_err(|_| Error::Other("review rollout failed".into()))?;
+        }
+        Ok(())
     }
 }

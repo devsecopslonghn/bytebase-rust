@@ -2832,3 +2832,26 @@ The other 53 regression suites passed 1,459 cases and 336 web calls.
 Actuator, Login and approval settings passed with the existing REST
 audit user-agent difference. See m2-task-retry-regressions.json and
 m2-task-retry-ha.json for the timing sample.
+
+### Review runs without synchronized schema metadata
+
+Run benchmarks/verify_review_unsynced.py with --source ../bytebase-source,
+--go-binary pointing to the pinned development server and --binary pointing
+to target/release/bytebase-rust. Four paired debug cases and five release
+cases passed. The worker reported FAILED_PRECONDITION for unsynced
+PostgreSQL and MySQL targets, preserved the approval input version above
+the JavaScript safe integer range and left open threads unchanged.
+A mixed-engine sample included one ClickHouse target and four unsynced
+databases. Both servers returned three error details and a remainder
+count. The fifth case replaced a claim before completion and checked
+the newer slot after a subsequent worker pass. Audit counts matched.
+See benchmarks/results/review-unsynced-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See m2-review-unsynced-*.log.
+
+The remaining 54 regression suites passed 1,464 cases and 336 web calls.
+Actuator, Login and approval settings passed with the existing REST
+audit user-agent difference. See m2-review-unsynced-regressions.json.

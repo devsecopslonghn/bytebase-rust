@@ -773,8 +773,10 @@
         "benchmarks/results/issue-comment-create-cases.json",
         "benchmarks/verify_review_run.py",
         "benchmarks/verify_review_start.py",
+        "benchmarks/verify_review_unsynced.py",
         "benchmarks/connect-web-client/review-start.mjs",
         "benchmarks/results/review-start-cases.json",
+        "benchmarks/results/review-unsynced-cases.json",
         "benchmarks/connect-web-client/review-run.mjs",
         "benchmarks/results/review-run-cases.json",
         "benchmarks/verify_issue_comments.py",
@@ -2313,11 +2315,14 @@
         "Store.CreateReviewRun",
         "Store.ClaimAvailableReviewRuns",
         "Store.CompleteReviewRun",
-        "ReviewExecutor.RunOnce"
+        "ReviewExecutor.RunOnce",
+        "RuleExecutor.resolveReviewTarget",
+        "aggregateUnitErrors"
       ],
       "contracts": [
         "On automatic creation, replace outdated review slots, share the heartbeat owner and atomically complete empty reviews for ClickHouse and Redis without AI.",
         "Claim eligible queued runs with SKIP LOCKED and fence completion on attempt, replica and status. Complete empty reviews on supported targets or when SYNTAX is disabled.",
+        "Fail missing PostgreSQL or MySQL schema metadata with FAILED_PRECONDITION and preserve previous threads and approval generation.",
         "Engine findings, AI execution, cancellation of active analysis and full restart recovery remain open."
       ],
       "dependencies": [
@@ -2329,14 +2334,17 @@
         "src/auth/rollouts/create/automatic/review.rs",
         "src/auth/review_run/completion.rs",
         "src/auth/review_run/worker.rs",
+        "src/auth/review_run/worker/unsynced.rs",
         "src/main.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/verify_review_run.py",
         "benchmarks/verify_review_start.py",
+        "benchmarks/verify_review_unsynced.py",
         "benchmarks/connect-web-client/review-start.mjs",
         "benchmarks/results/review-start-cases.json",
+        "benchmarks/results/review-unsynced-cases.json",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json"

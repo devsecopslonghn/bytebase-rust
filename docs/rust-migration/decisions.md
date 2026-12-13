@@ -1524,3 +1524,12 @@ the integer quotient of 100 × i and the project's maximum retries in
 milliseconds. A cancellation can interrupt the wait. Recheck ownership
 before logging RETRY_INFO and starting the next transaction. Errors
 from the metadata connection or COMMIT do not enter the retry path.
+
+### Report missing review metadata conservatively
+
+A missing schema is a failed precondition, distinct from a completed
+review with zero findings. Keep the input generation as stored and show
+at most three failing targets in the error, with the remaining count.
+The SQL claim observes schema availability at claim time. A concurrent
+schema sync can change the result of a later review. Groups, mixed
+evaluations with synchronized targets and malformed sheets remain open.

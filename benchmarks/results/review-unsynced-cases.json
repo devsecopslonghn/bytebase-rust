@@ -1,0 +1,163 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 5,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "1 of 1 review units failed: instances/pg/databases/one: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "1 of 1 review units failed: instances/pg/databases/one: metadata not synced"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "1 of 1 review units failed: instances/mysql/databases/b: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/2/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "1 of 1 review units failed: instances/mysql/databases/b: metadata not synced"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "2 of 3 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/3/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "2 of 3 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "stored": {
+        "payload": {
+          "code": "FAILED_PRECONDITION",
+          "error": "4 of 5 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced; instances/pg/databases/two: metadata not synced (+1 more)",
+          "approvalInputVersion": "9007199254740993"
+        },
+        "attempt": 0,
+        "owned": true,
+        "threads": [
+          [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "old"
+              }
+            }
+          ]
+        ],
+        "audit": 1,
+        "tasks": 0
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/4/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 9,
+            "message": "4 of 5 review units failed: instances/pg/databases/one: metadata not synced; instances/mysql/databases/b: metadata not synced; instances/pg/databases/two: metadata not synced (+1 more)"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "replacement": [
+        "DONE",
+        2,
+        "replacement",
+        {
+          "approvalInputVersion": "9007199254740994"
+        },
+        1,
+        2
+      ]
+    }
+  ]
+}

@@ -1796,3 +1796,11 @@ column list with one integer tuple for INSERT and a single integer
 predicate for DELETE. Lock timeout retries replay the rolled-back
 transaction. General SQL and retry policies for other drivers remain
 open. Next cover SQL Review V2 when schema metadata is unavailable.
+
+### Missing schema during review
+
+CI 49117185853 passed on dc4ea78. Pushed 8e116f4 and observed CI
+49123861988. Missing schema review failures passed five release cases
+and 54 regression suites. Existing findings remain open. SQL analysis
+for synchronized databases remains pending. Next wake the automatic
+rollout worker when resolving a thread on an issue linked to a plan.

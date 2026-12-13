@@ -1171,3 +1171,14 @@ The refresh path keeps its explicit transaction. The metadata pool
 reuses prepared statements for fixed principal, workspace IAM, project
 webhook, plan existence and task run reads. SQL assembled from dynamic
 filters remains outside the statement cache.
+
+### Unsynced review targets
+
+The review worker checks eligible direct targets in spec and target
+order, applying the project sample limit per spec. A PostgreSQL or MySQL
+target without a db_schema row fails before SQL evaluation. ClickHouse
+and Redis count toward total units even when no rule reviewer runs.
+If a unit needs a live evaluator the worker leaves the run available.
+A failed review preserves earlier findings and open threads. Its terminal
+update checks the attempt, status and replica before requesting another
+rollout check.
