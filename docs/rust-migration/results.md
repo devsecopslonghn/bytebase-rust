@@ -2171,3 +2171,27 @@ descriptor export with --check, cargo fmt --all --check, cargo clippy
 (407 passed and five ignored), cargo build --locked --release --bins
 --examples and python3 benchmarks/verify_plan_check_cancel.py with the
 pinned --source, --go-binary and release --binary.
+
+### CreatePlan and UpdatePlan
+
+Against pinned Go 746a8d401e9ecce10deec8e0069efe67660cef11 and separate
+PostgreSQL databases, the Rust release passed 39 create, 26 metadata
+edit and 9 spec cases plus 12 Connect-Web calls. Both servers allocated
+IDs 110 and 111 under contention. The fixtures compare durable plan,
+draft, history and audit effects, allowing for request clocks and
+latency. They exercise rollback on a linked draft write failure and a
+rollout appearing during a spec update. Twelve related plan, issue,
+comment and review suites passed 333 cases and 56 web calls.
+
+A separate SQL-target probe confirms an outstanding difference. Go
+inserts the plan and schedules a check. Rust returns Unimplemented
+before inserting either row. Submitted spec edits that require approval
+resets are outside this milestone.
+
+See benchmarks/results/plan-{create,edit,specs}-cases.json and
+m2-plan-write-*.log. Sequential orca-build invocations passed descriptor
+export with --check, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (408 passed,
+five ignored), cargo build --locked --release --bins --examples and
+benchmarks/verify_plan_{edit,create,specs}.py using the pinned --source,
+--go-binary and release --binary.

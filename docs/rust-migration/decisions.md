@@ -1241,3 +1241,13 @@ Keep the cancellation update independent of signal delivery. Go
 broadcasts after persistence and also cancels its local worker. Rust
 does not yet run a local plan check scheduler. Replica signal delivery
 can be observed using LISTEN in the isolated PostgreSQL fixture.
+
+### Plan writes and dependent review work
+
+CreatePlan and UpdatePlan with allowMissing share validation and ID
+allocation. A creation through UpdatePlan retains the update audit
+method and needs create permission. A change with SQL check targets
+needs a scheduler, and changes to submitted issue specs can reset
+approvals and start a review. Until these workflows are implemented,
+return Unimplemented before mutating those plans. Preserve the existing
+PostgreSQL simple text search limitation for synchronized draft issues.

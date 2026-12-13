@@ -246,6 +246,7 @@ impl ProjectAudit {
                         | super::users::factor::DISABLE
                         | super::issue_comments::UPDATE
                         | super::issues::UPDATE
+                        | super::plans::UPDATE
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
                     && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)
                     && (self.method != super::groups::UPDATE

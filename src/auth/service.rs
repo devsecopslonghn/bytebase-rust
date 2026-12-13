@@ -383,19 +383,20 @@ impl AuthService {
             AddDataSourceRequest, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
             BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
             BatchUpdateInstancesResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
-            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest, Database,
-            DatabaseCatalog, DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest,
-            GetDatabaseCatalogRequest, GetDatabaseMetadataRequest, GetDatabaseRequest,
-            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
-            GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, Instance, Issue,
-            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
-            ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
-            ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
-            ListIssuesResponse, ListPlansRequest, ListPlansResponse, Plan, PlanCheckRun,
-            RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest, SearchDatabasesResponse,
-            SearchIssuesRequest, SearchIssuesResponse, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
+            CreatePlanRequest, Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema,
+            DeleteInstanceRequest, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
+            GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest,
+            GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest, GetPlanRequest,
+            GetReviewRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
+            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
+            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
+            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
+            ListPlansResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -453,6 +454,8 @@ impl AuthService {
         let list_plans = self.clone();
         let cancel_plan_check_run = self.clone();
         let get_plan_check_run = self.clone();
+        let update_plan = self.clone();
+        let create_plan = self.clone();
         let get_plan = self.clone();
         let update_issue = self.clone();
         let create_issue = self.clone();
@@ -1326,6 +1329,22 @@ impl AuthService {
                     async move { service.get_plan_check_run(ctx, req).await }
                 }),
             )
+            .route::<_, UpdatePlanRequest, Plan>(
+                "bytebase.v1.PlanService",
+                "UpdatePlan",
+                handler_fn(move |ctx, req| {
+                    let service = update_plan.clone();
+                    async move { service.update_plan(ctx, req).await }
+                }),
+            )
+            .route::<_, CreatePlanRequest, Plan>(
+                "bytebase.v1.PlanService",
+                "CreatePlan",
+                handler_fn(move |ctx, req| {
+                    let service = create_plan.clone();
+                    async move { service.create_plan(ctx, req).await }
+                }),
+            )
             .route::<_, GetPlanRequest, Plan>(
                 "bytebase.v1.PlanService",
                 "GetPlan",
@@ -2070,6 +2089,8 @@ impl AuthService {
             .route_service(super::plans::LIST, service.clone())
             .route_service(super::plans::CANCEL, service.clone())
             .route_service(super::plans::CHECK, service.clone())
+            .route_service(super::plans::UPDATE, service.clone())
+            .route_service(super::plans::CREATE, service.clone())
             .route_service(super::plans::GET, service.clone())
             .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())

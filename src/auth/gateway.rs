@@ -4280,7 +4280,44 @@ async fn plan_resource(
     Path((project, plan)): Path<(String, String)>,
     request: Request,
 ) -> Response {
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::PATCH {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut input: super::wire::bytebase::v1::Plan =
+            match gateway_json::typed_body("bytebase.v1.Plan", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        input.name = format!("projects/{project}/plans/{plan}");
+        let (allow_missing, paths) = match patch_options(
+            "bytebase.v1.Plan",
+            parts.uri.query().unwrap_or_default(),
+            &bytes,
+        ) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .update_plan(
+                    ctx,
+                    super::wire::bytebase::v1::UpdatePlanRequest {
+                        plan: input.into(),
+                        allow_missing,
+                        update_mask: buffa_types::google::protobuf::FieldMask {
+                            paths,
+                            ..Default::default()
+                        }
+                        .into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }
@@ -4302,7 +4339,30 @@ async fn plan_collection(
     Path(project): Path<String>,
     request: Request,
 ) -> Response {
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::POST {
+        use super::wire::bytebase::v1::{CreatePlanRequest, Plan};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let input: Plan = match gateway_json::typed_body("bytebase.v1.Plan", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(
+            service
+                .create_plan(
+                    ctx,
+                    CreatePlanRequest {
+                        parent: format!("projects/{project}"),
+                        plan: input.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }

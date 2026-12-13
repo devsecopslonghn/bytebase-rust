@@ -635,6 +635,19 @@ pub(super) fn issue_write(
     })
 }
 
+pub(super) fn plan_write(
+    name: &str,
+    plan: Option<&super::wire::bytebase::v1::Plan>,
+) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(POOL.get_message_by_name(name).unwrap(), "", &[], &mut rules);
+    validate(&rules, |path| match path {
+        "plan.title" => Some(&plan?.title),
+        "plan.description" => Some(&plan?.description),
+        _ => None,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

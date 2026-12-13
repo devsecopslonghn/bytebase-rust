@@ -1550,3 +1550,13 @@ gates. Cancellation passed 14 paired cases and four web calls including
 the stale version race and replica notification checks. Next verify the
 shared CreatePlan and UpdatePlan paths. Local worker execution, signal
 handling, recovery and submitted issue approval resets remain pending.
+
+### Plan creation and versioned edits
+
+523cc24 was pushed with plan listing and check reads. CI 49051688908
+is running. Local release verification of CreatePlan and UpdatePlan
+passed 74 paired cases and 12 web calls plus 333 regression cases and
+56 web calls. See results.md for the separate SQL scheduling divergence.
+Continue with rollout and task history reads. Check workers, replica
+signal consumption and approval resets for submitted spec edits remain
+open.

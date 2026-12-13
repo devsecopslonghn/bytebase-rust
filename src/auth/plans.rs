@@ -1,3 +1,8 @@
+mod create;
+mod specs;
+pub(super) const CREATE: &str = "/bytebase.v1.PlanService/CreatePlan";
+mod update;
+pub(super) const UPDATE: &str = "/bytebase.v1.PlanService/UpdatePlan";
 use super::{
     issues::approval_status,
     projects::resource_ids,

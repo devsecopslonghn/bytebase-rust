@@ -148,3 +148,7 @@ See m2-plan-check-read-descriptors.log for the digest.
 
 CancelPlanCheckRun includes the request and empty response.
 See m2-plan-check-cancel-descriptors.log for the digest.
+
+CreatePlanRequest and UpdatePlanRequest share the Plan descriptor.
+UpdatePlan uses the protobuf field mask and the allowMissing flag.
+See m2-plan-write-descriptors.log for the digest.

@@ -185,6 +185,7 @@ func main() {
             message(&v1.Position{}),
             message(&v1.ListPlansRequest{}),message(&v1.ListPlansResponse{}),
             message(&v1.CancelPlanCheckRunRequest{}),message(&v1.CancelPlanCheckRunResponse{}),
+            message(&v1.CreatePlanRequest{}),message(&v1.UpdatePlanRequest{}),
             message(&v1.GetPlanCheckRunRequest{}),message(&v1.PlanCheckRun{}),
             {Name:proto.String("Advice"),EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.Advice_Level(0).Descriptor())}},
             message(&v1.GetPlanRequest{}),message(&v1.Plan{}),

@@ -841,7 +841,13 @@
         "proto/store/store/plan_check_run.proto",
         "backend/store/signal.go",
         "proto/store/store/signal.proto",
-        "backend/api/v1/audit_test.go"
+        "backend/api/v1/audit_test.go",
+        "backend/component/review/plan.go",
+        "backend/store/advisory_lock.go",
+        "backend/store/id.go",
+        "backend/runner/plancheck/derive.go",
+        "backend/api/v1/instance_service.go",
+        "backend/api/v1/plan_service_test.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -857,7 +863,9 @@
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
         "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries.",
         "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions.",
-        "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local scheduling and worker interruption pending."
+        "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local scheduling and worker interruption pending.",
+        "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock. Plans requiring asynchronous SQL checks remain pending.",
+        "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -868,7 +876,10 @@
         "src/auth/plans.rs",
         "src/auth/service.rs",
         "src/auth/gateway.rs",
-        "src/store/plan_filter.rs"
+        "src/store/plan_filter.rs",
+        "src/auth/plans/create.rs",
+        "src/auth/plans/specs.rs",
+        "src/auth/plans/update.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
@@ -882,7 +893,16 @@
         "benchmarks/results/plan-check-read-cases.json",
         "benchmarks/verify_plan_check_cancel.py",
         "benchmarks/connect-web-client/plan-check-cancel.mjs",
-        "benchmarks/results/plan-check-cancel-cases.json"
+        "benchmarks/results/plan-check-cancel-cases.json",
+        "benchmarks/verify_plan_create.py",
+        "benchmarks/connect-web-client/plan-create.mjs",
+        "benchmarks/results/plan-create-cases.json",
+        "benchmarks/verify_plan_edit.py",
+        "benchmarks/connect-web-client/plan-edit.mjs",
+        "benchmarks/results/plan-edit-cases.json",
+        "benchmarks/verify_plan_specs.py",
+        "benchmarks/connect-web-client/plan-specs.mjs",
+        "benchmarks/results/plan-specs-cases.json"
       ],
       "status": "implementing"
     },

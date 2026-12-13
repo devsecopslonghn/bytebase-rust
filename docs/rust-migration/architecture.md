@@ -864,3 +864,13 @@ CancelPlanCheckRun reads the run ID and approval input version, then
 conditionally updates the same active version. Only a successful update
 triggers a best-effort bytebase_signal notification. Use protobuf JSON
 int64 strings and omit a zero version, matching the Go subscriber.
+
+CreatePlan validates unique spec IDs, configuration types, project
+ownership and references before acquiring the active project row lock.
+The next statement allocates a project-local ID from 101 upward.
+UpdatePlan checks the creator exception or project update permission,
+then takes the plan advisory lock and locks the linked issue before
+writing the plan. Draft title, description, status and search vector
+change together with the plan. Spec changes recheck rollout state
+under lock and increment approvalInputVersion. Compare specs by ID
+before appending an ordered before/after snapshot after commit.
