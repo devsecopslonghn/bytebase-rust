@@ -1667,3 +1667,13 @@ worker shares the cached replica count with Actuator. Findings needing
 SQL classification, database group expansion or release resolution
 still need work. Next verify explicit rollout creation under the same
 review lock and preserve distinct omitted and empty targets.
+
+### Explicit change rollout creation
+
+CI 49072825061 passed on 07b4587. Both approval commits are pushed
+through 195c9b8 with CI 49077388418 running. Explicit CreateRollout
+passed 41 paired cases and four web calls. The pinned implementation
+creates all stages for both omitted and empty targets. A nonmatching
+named environment creates none. Next cover BatchRunTasks. Release-backed
+and creation specs, automatic rollout after approval and task execution
+remain open.

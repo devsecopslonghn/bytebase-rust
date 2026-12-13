@@ -163,3 +163,8 @@ in the descriptor. See m2-task-skip-descriptors.log for the digest.
 
 RunPlanChecksRequest and RunPlanChecksResponse include the optional spec
 selector in the request. See m2-plan-queue-descriptors.log for the digest.
+
+CreateRolloutRequest preserves presence of the optional target in Connect
+and REST. The storage descriptors include PlanConfig and Issue to check
+stored approval versions and normalized field names. See
+m2-rollout-create-descriptors.log and m2-rollout-create-metadata.log.

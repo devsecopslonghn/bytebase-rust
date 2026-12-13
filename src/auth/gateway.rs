@@ -4450,7 +4450,23 @@ async fn rollout_resource(
     Path((project, plan)): Path<(String, String)>,
     request: Request,
 ) -> Response {
-    let (parts, _) = request.into_parts();
+    let (parts, body) = request.into_parts();
+    if parts.method == Method::POST {
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::CreateRolloutRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.CreateRolloutRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.parent = format!("projects/{project}/plans/{plan}");
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(service.create_rollout(ctx, req).await);
+    }
     if parts.method != Method::GET {
         return method_error(parts.method, parts.uri);
     }

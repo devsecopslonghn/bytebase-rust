@@ -43,11 +43,15 @@ impl<'de> serde::de::Visitor<'de> for Flags {
 }
 
 fn parse(content: &str) -> Result<bool, String> {
+    object(content).map(|v| v.is_some())
+}
+
+pub(in crate::auth) fn object(content: &str) -> Result<Option<&str>, String> {
     let Some(captures) = DIRECTIVE.captures(content.strip_prefix('\u{feff}').unwrap_or(content))
     else {
-        return Ok(false);
+        return Ok(None);
     };
-    let object = &captures[1];
+    let object = captures.get(1).expect("directive object").as_str();
     let error = serde::Deserializer::deserialize_map(
         &mut serde_json::Deserializer::from_str(object),
         Flags,
@@ -76,7 +80,7 @@ fn parse(content: &str) -> Result<bool, String> {
     if let Some(error) = error {
         return Err(error);
     }
-    Ok(true)
+    Ok(Some(object))
 }
 
 pub(super) struct Sheet {

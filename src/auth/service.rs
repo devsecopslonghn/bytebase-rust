@@ -387,8 +387,8 @@ impl AuthService {
             BatchSkipTasksResponse, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse,
             BatchUpdateInstancesRequest, BatchUpdateInstancesResponse, CancelPlanCheckRunRequest,
             CancelPlanCheckRunResponse, CreateInstanceRequest, CreateIssueCommentRequest,
-            CreateIssueRequest, CreatePlanRequest, Database, DatabaseCatalog, DatabaseMetadata,
-            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            CreateIssueRequest, CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog,
+            DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
             GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
             GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
@@ -464,6 +464,7 @@ impl AuthService {
         let update_plan = self.clone();
         let create_plan = self.clone();
         let get_rollout = self.clone();
+        let create_rollout = self.clone();
         let batch_skip_tasks = self.clone();
         let batch_cancel_task_runs = self.clone();
         let get_task_run_log = self.clone();
@@ -1415,6 +1416,14 @@ impl AuthService {
                     async move { service.get_task_run(ctx, req).await }
                 }),
             )
+            .route::<_, CreateRolloutRequest, Rollout>(
+                "bytebase.v1.RolloutService",
+                "CreateRollout",
+                handler_fn(move |ctx, req| {
+                    let service = create_rollout.clone();
+                    async move { service.create_rollout(ctx, req).await }
+                }),
+            )
             .route::<_, GetRolloutRequest, Rollout>(
                 "bytebase.v1.RolloutService",
                 "GetRollout",
@@ -2170,6 +2179,7 @@ impl AuthService {
             .route_service(super::plans::CHECK, service.clone())
             .route_service(super::plans::UPDATE, service.clone())
             .route_service(super::plans::CREATE, service.clone())
+            .route_service(super::rollouts::CREATE, service.clone())
             .route_service(super::rollouts::GET, service.clone())
             .route_service(super::rollouts::runs::SKIP, service.clone())
             .route_service(super::rollouts::runs::CANCEL, service.clone())

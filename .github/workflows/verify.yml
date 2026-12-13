@@ -142,6 +142,7 @@ jobs:
       - run: python3 benchmarks/verify_plan_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_retention.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_cancel.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_skip.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -266,6 +267,7 @@ jobs:
             benchmarks/results/plan-recovery-cases.json
             benchmarks/results/retention-cases.json
             benchmarks/results/rollout-read-cases.json
+            benchmarks/results/rollout-create-cases.json
             benchmarks/results/task-run-read-cases.json
             benchmarks/results/task-run-cancel-cases.json
             benchmarks/results/task-skip-cases.json

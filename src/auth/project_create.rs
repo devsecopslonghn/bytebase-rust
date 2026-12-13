@@ -247,6 +247,7 @@ impl ProjectAudit {
                         | super::issue_comments::UPDATE
                         | super::issues::UPDATE
                         | super::plans::UPDATE
+                        | super::rollouts::CREATE
                         | super::rollouts::runs::CANCEL
                         | super::rollouts::runs::SKIP
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied

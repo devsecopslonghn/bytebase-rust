@@ -1005,3 +1005,18 @@ No approval decision is inferred for these deferred cases.
 Plan checks, approval evaluation and periodic cleanup use the shared
 Actuator replica count with a 30-second cache. SaaS and subscriptions
 with HA enabled can bypass the count check.
+
+### Explicit rollout creation
+
+CreateRollout resolves change targets and checks project sheet access
+before opening a transaction. For a database group it evaluates live
+membership. The transaction uses the plan advisory lock, then locks
+the linked issue and plan and verifies the approval version again.
+A project row lock protects task ID allocation. Existing tasks are
+identified by instance, database and sheet digest. A failed insert
+rolls back the plan marker and the newly inserted tasks together.
+
+After commit the handler completes a linked issue and records a status
+comment. Environments with automatic rollout enabled receive pending
+attempts for newly created tasks. The response uses the same projection
+as GetRollout. Task scheduling and live execution are separate work.

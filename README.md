@@ -31,6 +31,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - Startup and hourly cleanup of expired authentication records, idle OAuth clients, old login attempts and inactive VCS provider users.
 - PlanService validates gh-ost flags on change sheets. The worker reports unsupported engines. Live MySQL and MariaDB migration checks remain pending.
 - RolloutService GetRollout, ListRollouts, GetTaskRun, ListTaskRuns and GetTaskRunLog.
+- RolloutService CreateRollout for change sheets with direct targets and database groups. An omitted or empty target selects all stages in the pinned implementation. Creation specs and release-backed tasks remain pending.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans that need no automatic SQL review.

@@ -1,5 +1,5 @@
 mod create;
-mod directive;
+pub(super) mod directive;
 pub(super) mod queue;
 mod specs;
 mod worker;

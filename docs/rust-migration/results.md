@@ -2432,3 +2432,25 @@ cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
 cargo test --locked --workspace (414 passed, five ignored) and cargo
 build --locked --release --bins --examples. Evidence is in
 benchmarks/results/plan-rules-cases.json and m2-plan-rules-*.log.
+
+### Explicit change rollout creation
+
+The Go and Rust release servers passed 41 paired PostgreSQL comparisons
+and four Connect-Web calls. They cover direct and grouped changes, stage
+filters, automatic pending attempts, stored approval aliases, denials,
+drafts, issue completion, gh-ost flags, concurrent duplicates, stale
+inputs and rollback after the second insert fails. A trigger holds
+pending attempts for inspection. SQL execution is outside this test.
+
+Another 27 suites passed 683 cases and 124 web calls. Actuator passed
+36 cases and eight web calls. Login passed 79 cases, 31 REST cases and
+24 web calls with the known REST audit user-agent difference. Approval
+settings passed 17 cases and four web calls.
+
+Sequential orca-build invocations passed both descriptor exports with
+--check, cargo fmt --all --check, cargo clippy --locked --all-targets
+-- -D warnings, cargo test --locked --workspace (414 passed, five ignored),
+cargo build --locked --release --bins --examples and
+benchmarks/verify_rollout_create.py with the pinned --source, --go-binary
+and release --binary. See benchmarks/results/rollout-create-cases.json
+and m2-rollout-create-*.log.

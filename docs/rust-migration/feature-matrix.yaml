@@ -1264,7 +1264,11 @@
         "backend/store/signal.go",
         "backend/store/plan_webhook_delivery.go",
         "backend/runner/taskrun/scheduler.go",
-        "frontend/src/routes/project/issue-detail/components/IssueDetailTaskRolloutActionPanel.tsx"
+        "frontend/src/routes/project/issue-detail/components/IssueDetailTaskRolloutActionPanel.tsx",
+        "backend/api/v1/rollout_service_task.go",
+        "backend/component/review/rollout.go",
+        "backend/component/ghost/config.go",
+        "backend/store/id.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1286,7 +1290,8 @@
         "GetTaskRunLog reads events in timestamp and ctid order, pairing each end with the latest open entry of its type.",
         "BatchCancelTaskRuns checks environment access and verifies all requested attempts before notifying replicas about running work and conditionally canceling queued attempts.",
         "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. External webhook dispatch and worker interruption are pending.",
-        "Rollout creation, BatchRunTasks, live session reads and rollback previews remain pending."
+        "CreateRollout resolves live groups and change targets, validates sheets, filters stages, locks the linked issue and plan, and inserts missing tasks. It completes linked issues and schedules pending automatic attempts after commit.",
+        "Creation specs, release-backed tasks, BatchRunTasks, live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1304,7 +1309,12 @@
         "src/auth/rollouts/runs/skip.rs",
         "src/auth/permissions.rs",
         "src/auth/project_create.rs",
-        "src/auth/validation.rs"
+        "src/auth/validation.rs",
+        "src/auth/rollouts/create.rs",
+        "src/auth/rollouts/create/pipeline.rs",
+        "src/auth/rollouts/create/write.rs",
+        "src/auth/rollouts/create/flags.rs",
+        "src/auth/plans/directive.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1318,7 +1328,10 @@
         "benchmarks/results/task-run-cancel-cases.json",
         "benchmarks/verify_task_skip.py",
         "benchmarks/connect-web-client/task-skip.mjs",
-        "benchmarks/results/task-skip-cases.json"
+        "benchmarks/results/task-skip-cases.json",
+        "benchmarks/verify_rollout_create.py",
+        "benchmarks/connect-web-client/rollout-create.mjs",
+        "benchmarks/results/rollout-create-cases.json"
       ],
       "status": "implementing"
     },

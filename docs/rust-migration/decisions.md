@@ -1357,3 +1357,18 @@ and web reads. The replica fixture assigns live work to the process UUID
 before periodic cleanup, then introduces a second heartbeat for the
 separate replica restriction check. This keeps the one-minute ownership
 window independent of the 30-second cached replica limit.
+
+### Empty rollout targets
+
+The pinned proto comment describes an empty target as selecting no stages.
+The Go filter returns a nil slice in that case and the downstream task
+builder regenerates all stages. An explicit environment with no matching
+tasks produces an empty slice that survives the builder. Preserve this
+observed distinction in Rust. Repeated requests can add another stage
+without duplicating tasks from earlier calls.
+
+The current path requires targets to belong to the plan project.
+Database creation and release-backed specs return unimplemented until
+their task builders are available. gh-ost flag conversion covers ordinary
+decimal values. Exotic floating point formats and errors for multiple
+simultaneous unknown flags still need comparison.
