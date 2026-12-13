@@ -193,7 +193,7 @@ impl AuthService {
                                     project,
                                     plan: row.get(0),
                                     version,
-                                    generation: row.get(1),
+                                    generation: Some(row.get(1)),
                                 }),
                             )
                         })

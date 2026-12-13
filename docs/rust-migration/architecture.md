@@ -1216,3 +1216,13 @@ the version and generation again before recording approval.
 Review target resolution includes databases without an environment.
 Building a task still requires an environment. Review completion can
 therefore appear in activity even if task creation fails.
+
+### Approvals with optional checks
+
+For create database drafts the approval event records whether a plan
+check existed. The evaluator compares the optional PostgreSQL xmin
+against the current row under lock. A new check invalidates an event
+that observed no row. For changes, submission still requires a current
+check. With SQL review enforcement disabled, failed and canceled
+checks allow approval evaluation. Automatic rollout independently
+requires a successful check without errors.

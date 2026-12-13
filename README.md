@@ -40,7 +40,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans. New drafts with SQL targets request a review after commit.
-- IssueService UpdateIssue for title, description, labels and submission of change drafts with completed plan checks in projects without webhooks. Approval resets remain pending.
+- IssueService UpdateIssue for title, description, labels and submission of database drafts in projects without webhooks. Approval resets remain pending.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.

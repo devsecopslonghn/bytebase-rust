@@ -1829,3 +1829,11 @@ with completed checks in projects without webhooks. The new cases
 exercise stale checks, required SQL review, concurrent label edits,
 approval, review completion and automatic rollout. Next cover database
 creation and terminal checks when enforcement is off.
+
+### Draft submission with optional checks
+
+On top of 8bd3d1c, approval evaluation accepts create database drafts
+without checks and change drafts with current failed or canceled checks
+if review enforcement is off. The automatic rollout still requires a
+successful check. CI 49137582605 on 4d67e75 was in progress. Next
+expand the scoped PostgreSQL task executor.

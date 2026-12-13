@@ -1567,3 +1567,12 @@ explicit unsupported response before mutation. Activity is best effort.
 The notification can be lost between commit and worker processing.
 The current activity batch combines label and submission events, so
 partial activity-write failures can differ from Go's two inserts.
+
+### Distinguish submission from rollout eligibility
+
+The pinned validatePlanCheckRun accepts a failed or canceled current
+check when enforceSqlReview is off. Carry that generation to approval
+evaluation. Keep the DONE requirement at rollout creation. Use an
+optional generation for a create database plan with no check row.
+This extends the initial submission scope. Projects with webhooks
+still need delivery support.

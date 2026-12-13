@@ -83,11 +83,7 @@ fn check(
             ));
         }
         "FAILED" | "CANCELED" if enforce => return Err(failed()),
-        "FAILED" | "CANCELED" => {
-            return Err(ConnectError::unimplemented(
-                "submission after failed or canceled checks is pending",
-            ));
-        }
+        "FAILED" | "CANCELED" => return Ok(version_id),
         "DONE" => {}
         _ => {
             return Err(ConnectError::failed_precondition(
@@ -182,24 +178,25 @@ pub(super) async fn submit(
                     "cannot submit an issue after rollout has started",
                 )));
             }
-            match validate(&config) {
+            let requires_check = match validate(&config) {
                 Err(e) => return Ok(Err(e)),
-                Ok(false) => {
-                    return Ok(Err(ConnectError::unimplemented(
-                        "create database submission requires approval without checks",
+                Ok(v) => v,
+            };
+            let run = tx.query_opt(CHECK, &[&p, &plan]).await?;
+            let checked = if requires_check {
+                let Some(run) = run.as_ref() else {
+                    return Ok(Err(ConnectError::failed_precondition(
+                        "Plan checks have not run",
                     )));
-                }
-                Ok(true) => {}
-            }
-            let Some(run) = tx.query_opt(CHECK, &[&p, &plan]).await? else {
-                return Ok(Err(ConnectError::failed_precondition(
-                    "Plan checks have not run",
-                )));
+                };
+                let Ok(result) = serde_json::from_str::<Value>(run.get(1)) else {
+                    return Ok(Err(ConnectError::internal("invalid plan check result")));
+                };
+                check(&config, &settings, run.get(0), &result)
+            } else {
+                version(&config)
             };
-            let Ok(result) = serde_json::from_str::<Value>(run.get(1)) else {
-                return Ok(Err(ConnectError::internal("invalid plan check result")));
-            };
-            let version = match check(&config, &settings, run.get(0), &result) {
+            let version = match checked {
                 Ok(v) => v,
                 Err(e) => return Ok(Err(e)),
             };
@@ -227,7 +224,7 @@ pub(super) async fn submit(
                     project: p,
                     plan,
                     version,
-                    generation: run.get(2),
+                    generation: run.map(|r| r.get(2)),
                 }),
             }))
         })

@@ -11,7 +11,7 @@ pub(in crate::auth) struct Completion {
     pub project: String,
     pub plan: i64,
     pub version: i64,
-    pub generation: i64,
+    pub generation: Option<i64>,
 }
 
 // Serialize findings separately from the check scan. Never wait on the
@@ -22,10 +22,11 @@ pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
     let worker = service.clone();
     tokio::spawn(async move {
         while let Some(job) = jobs.recv().await {
-            if worker
-                .rollout_after_check(job.project, job.plan, job.version, job.generation)
-                .await
-                .is_err()
+            if let Some(generation) = job.generation
+                && worker
+                    .rollout_after_check(job.project, job.plan, job.version, generation)
+                    .await
+                    .is_err()
             {
                 eprintln!("failed to create automatic rollout");
             }
@@ -122,13 +123,13 @@ async fn evaluate(
         return Ok(false);
     }
     // A rerun can replace this generation without changing the version.
-    let check = "SELECT 1 FROM plan_check_run WHERE project=$1 AND plan_id=$2
-        AND status='DONE' AND xmin::text::bigint=$3 FOR UPDATE";
-    if tx
-        .query_opt(check, &[&project, &plan, &generation])
+    let check =
+        "SELECT xmin::text::bigint FROM plan_check_run WHERE project=$1 AND plan_id=$2 FOR UPDATE";
+    let current = tx
+        .query_opt(check, &[&project, &plan])
         .await?
-        .is_none()
-    {
+        .map(|r| r.get::<_, i64>(0));
+    if current != generation {
         return Ok(false);
     }
     let Some(row) = tx.query_opt(LOCK_PLAN, keys).await? else {

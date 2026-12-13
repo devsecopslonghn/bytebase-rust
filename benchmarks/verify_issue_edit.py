@@ -125,16 +125,24 @@ def submissions(urls,ports):
             INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));""")
     records=[]
     for i,label in enumerate(['missing plan','closed','rollout','no targets','no sheet','labels','checks missing',
-            'stale','running','failed','canceled','advice','submit','submit labels','submit concurrent edit','submit with environment'],101):
+            'stale','running','failed','canceled','advice','submit','submit labels','submit concurrent edit','submit with environment',
+            'missing instance','missing database','submit create','submit failed','submit canceled'],101):
         change=dict(targets=[TARGET],sheetSha256=SHA)
         if label=='no targets':change.pop('targets')
         if label=='no sheet':change.pop('sheetSha256')
         config=dict(approvalInputVersion='7',specs=[dict(id='sql',changeDatabaseConfig=change)])
+        if label in ('missing instance','missing database','submit create'):
+            create=dict(target='instances/columnar',database='newdb',environment='environments/test')
+            if label=='missing instance':create.pop('target')
+            if label=='missing database':create.pop('database')
+            config['specs']=[dict(id='new',createDatabaseConfig=create)]
         if label=='rollout':config['hasRollout']=True
         result=dict(approvalInputVersion='8' if label=='stale' else '7')
         if label=='advice':
             result['results']=[dict(status='ERROR',type='PLAN_CHECK_TYPE_STATEMENT_ADVISE')]
         status=label.upper() if label in ('running','failed','canceled') else 'DONE'
+        optional=label in ('submit failed','submit canceled')
+        if optional:status=label.split()[1].upper()
         body=dict(name=f'projects/alpha/issues/{i}',draft=False,labels=[' z ','z','a'])
         mask='draft'
         if label in ('submit labels','labels'):mask='draft,labels'
@@ -148,7 +156,9 @@ def submissions(urls,ports):
                 INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload,created_at,updated_at)
                 VALUES ('alpha',{i},{plan},'Test','OPEN','DATABASE_CHANGE','a@example.com',
                   '{{"labels":["old"],"draft":true,"approval":{{}}}}','2025-01-01','2025-01-01')""")
-            if label!='checks missing':
+            if optional:
+                sql(url,"UPDATE project SET setting=setting-'enforceSqlReview' WHERE resource_id='alpha'")
+            if label not in ('checks missing','submit create'):
                 sql(url,f"""INSERT INTO plan_check_run(project,id,plan_id,status,result)
                     VALUES ('alpha',{i},{i},'{status}','{json.dumps(result)}')""")
             req=dict(issue=body,updateMask=mask)
@@ -192,13 +202,18 @@ def submissions(urls,ports):
                 reply['body']['updateTime']='<updated>'
                 deadline=time.monotonic()+12
                 expected_events=3 if label in ('submit labels','submit with environment') else 2
+                approval_only=optional or label=='submit create'
+                if approval_only:expected_events=1
                 while not current[0]['approval'].get('approvalFindingDone') or len(current[2] or []) < expected_events:
                     assert time.monotonic()<deadline,(label,port,current)
                     time.sleep(.1)
                     current=state()
                 offset=int(label=='submit labels')
                 assert current[0]['draft'] is False and current[2][offset][1]=={'reviewSubmission':{}},current
-                assert 'reviewRunCompletion' in current[2][offset+1][1],current
+                if approval_only:
+                    assert len(current[2])==1,current
+                else:
+                    assert 'reviewRunCompletion' in current[2][offset+1][1],current
                 if label=='submit with environment':
                     assert current[2][-1][1]['issueUpdate']['toStatus']=='DONE',current
                 assert current[0]['labels']==(['fresh'] if label=='submit concurrent edit' else ['old'] if mask=='draft' else ['a','z'])
@@ -216,13 +231,13 @@ def submissions(urls,ports):
         records.append(dict(name=label,**answers[0]))
     for url in urls:
         sql(url,"""INSERT INTO plan(project,id,name,description,creator,config)
-            SELECT project,n,name,description,creator,config FROM plan CROSS JOIN generate_series(121,122) n
+            SELECT project,n,name,description,creator,config FROM plan CROSS JOIN generate_series(301,302) n
             WHERE project='alpha' AND id=113;
             INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload)
             SELECT 'alpha',n,n,'Web','OPEN','DATABASE_CHANGE','a@example.com',
-                '{"draft":true,"labels":["current"],"approval":{}}' FROM generate_series(121,122) n;
+                '{"draft":true,"labels":["current"],"approval":{}}' FROM generate_series(301,302) n;
             INSERT INTO plan_check_run(project,id,plan_id,status,result)
-            SELECT 'alpha',n,n,'DONE','{"approvalInputVersion":"7"}' FROM generate_series(121,122) n""")
+            SELECT 'alpha',n,n,'DONE','{"approvalInputVersion":"7"}' FROM generate_series(301,302) n""")
     return records
 
 

@@ -2915,3 +2915,20 @@ five ignored) and cargo build --locked --release --bins --examples passed
 sequentially via orca-build. The other 53 suites passed 1,432 cases
 and 328 web calls. Actuator, Login and approval settings passed with
 the known REST audit user-agent difference. See benchmarks/results/m2-issue-submit-*.
+
+### Draft submission with optional checks (2026-12-14)
+
+verify_issue_edit.py passed 46 paired cases and eight Connect-Web
+calls. A web fixture originally reused plan 121 after adding five cases.
+Moving web plans to 301 and 302 removed the conflict. Both servers
+rejected missing creation inputs, recorded approval for creation
+without checks and kept failed and canceled checks from starting
+rollout even where enforcement allowed submission. CI runs this
+verifier and archives issue-edit-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples
+passed via orca-build. Another 54 suites passed 1,457 cases and 336
+web calls. Actuator, Login and approval settings passed with the known
+REST audit user-agent difference. See benchmarks/results/m2-issue-optional-*.

@@ -30,7 +30,7 @@ for(const binary of [false,true]){
     assert.equal(result.title,"web title");
     assert.equal(result.description,"before");
     records.push({backend,binary,method:"UpdateIssue"});
-    const draft="projects/alpha/issues/"+(binary?122:121);
+    const draft="projects/alpha/issues/"+(binary?302:301);
     const submitted=await client.updateIssue({issue:{name:draft,draft:false,labels:["stale"]},updateMask:{paths:["draft"]}},opts);
     assert.equal(submitted.draft,false);
     assert.deepEqual(submitted.labels,["current"]);
