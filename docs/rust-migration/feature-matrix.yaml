@@ -879,7 +879,8 @@
         "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock.",
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
-        "The polling worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. SQL execution, approval handoff and recovery are pending.",
+        "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
+        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. SQL execution, approval handoff and recovery are pending.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. SQL syntax, summary estimation, prior backup and live review still need the analyzer."
       ],
@@ -937,7 +938,10 @@
         "benchmarks/results/plan-reports-cases.json",
         "benchmarks/verify_plan_directive.py",
         "benchmarks/connect-web-client/plan-directive.mjs",
-        "benchmarks/results/plan-directive-cases.json"
+        "benchmarks/results/plan-directive-cases.json",
+        "benchmarks/verify_plan_wakeup.py",
+        "benchmarks/connect-web-client/plan-wakeup.mjs",
+        "benchmarks/results/plan-wakeup-cases.json"
       ],
       "status": "implementing"
     },

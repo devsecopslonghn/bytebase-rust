@@ -945,3 +945,11 @@ The parser accepts a leading BOM and a trailing block comment.
 Invalid flags prevent enqueue and fail an already queued check.
 For a supported report path on an incompatible engine, the worker
 appends the ghost sync error after the statement reports.
+
+### Local worker wakeup
+
+CreatePlan, UpdatePlan and RunPlanChecks notify the local worker after
+a successful queue transaction. The worker serializes scans and skips
+missed timer ticks. Replicas without a local signal continue to poll
+every five seconds. Wakeup does not guarantee immediate completion,
+especially for large queues or unsupported checks.

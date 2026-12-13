@@ -38,6 +38,7 @@ impl AuthService {
             let [project] = resource_ids(&req.parent, ["projects"])?;
             let db = RequestDb::new(self.pool.clone(), ctx.deadline());
             insert_plan(
+                &self.plan_checks,
                 &db,
                 &access.claims.workspace_id,
                 project,
@@ -61,6 +62,7 @@ impl AuthService {
 }
 
 pub(super) async fn insert_plan(
+    wake: &tokio::sync::Notify,
     db: &RequestDb,
     ws: &str,
     project: &str,
@@ -124,7 +126,7 @@ pub(super) async fn insert_plan(
         .map_err(|_| ConnectError::internal("failed to create plan"))??;
     super::directive::validate(db, &serde_json::json!(plan.specs)).await?;
     if checks {
-        super::queue::schedule(db, ws, scope, id, 0, plan).await
+        super::queue::schedule(wake, db, ws, scope, id, 0, plan).await
     } else {
         Ok(plan)
     }

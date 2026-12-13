@@ -1296,7 +1296,7 @@ Leave checks that need an SQL analyzer available for a compatible worker.
 For supported outcomes, compute the result before claiming and commit
 both state changes together. This prevents stranded RUNNING rows on
 shutdown. Go commits the claim separately, so other readers can see its
-intermediate RUNNING status. Rust currently has no immediate queue wakeup,
+intermediate RUNNING status. Rust currently has no
 approval handoff, interruption of long-running analysis or orphan recovery.
 
 ### Existing SQL sheets
@@ -1313,3 +1313,10 @@ before queuing checks. This preserves the saved edit and prior check
 when flags are invalid. Read JSON fields in source order so a duplicate
 key cannot hide a type error. Keep checks requiring live MySQL or
 MariaDB access queued.
+
+### Plan check wakeup
+
+Use a shared Tokio Notify per service. One permit is enough to request
+the next scan while a worker is busy. Keep the timer independent of
+notifications so a stream of local writes cannot postpone fallback polls.
+The cursor still advances one page per scan.

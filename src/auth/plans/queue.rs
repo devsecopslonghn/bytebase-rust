@@ -145,6 +145,7 @@ pub(super) async fn enqueue(
 }
 
 pub(super) async fn schedule(
+    wake: &tokio::sync::Notify,
     db: &RequestDb,
     ws: &str,
     project: &str,
@@ -153,6 +154,7 @@ pub(super) async fn schedule(
     mut plan: Plan,
 ) -> Result<Plan, ConnectError> {
     enqueue(db, ws, project, id, version).await?;
+    wake.notify_one();
     // Load actual check state. A duplicate request or a concurrent edit
     // can leave a different run in place.
     let query = "SELECT status,result::text FROM plan_check_run WHERE project=$1 AND plan_id=$2";
@@ -208,7 +210,10 @@ impl AuthService {
             }
             let needed=existing_targets(&db,ws,project,specs).await?;
             super::directive::validate(&db,specs).await?;
-            if needed{enqueue(&db,ws,project,id,row.get(2)).await?}
+            if needed {
+                enqueue(&db,ws,project,id,row.get(2)).await?;
+                self.plan_checks.notify_one();
+            }
             Ok(RunPlanChecksResponse::default())
         }.await;
         ProjectAudit {

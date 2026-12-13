@@ -119,8 +119,16 @@ impl AuthService {
             _ => Review::Legacy,
         };
         let mut cursor = (String::new(), 0i64);
+        // Keep the fallback poll on its own cadence even under steady writes.
+        // A permit stored during a scan causes one more pass after it ends.
+        let period = Duration::from_secs(5);
+        let mut poll = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
+        poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         loop {
-            tokio::time::sleep(Duration::from_secs(5)).await;
+            tokio::select! {
+                _ = self.plan_checks.notified() => {}
+                _ = poll.tick() => {}
+            }
             let db = RequestDb::new(
                 self.pool.clone(),
                 Some(std::time::Instant::now() + Duration::from_secs(20)),

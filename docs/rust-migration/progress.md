@@ -1621,3 +1621,11 @@ calls plus 593 regression cases and 108 web calls. Malformed directives
 can leave a saved edit with its previous check intact. Next implement
 local worker wakeup. Live migration checks, general SQL analysis,
 approval handoff and recovery remain open.
+
+### Local plan check wakeup
+
+CI 49065624404 passed on ba310aa. The release worker passed 12 paired
+wakeup cases and four web calls plus 608 regression cases and 112 web
+calls. Creation, retry and spec updates now signal the worker after
+enqueue. Other replicas still poll. Next examine worker recovery and
+approval handoff. SQL analysis and live execution remain incomplete.

@@ -20,6 +20,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
 pub struct AuthService {
     pub(super) pool: Pool,
+    pub(super) plan_checks: Arc<tokio::sync::Notify>,
     pub(super) graph: Arc<crate::sharepoint::graph::Clients>,
     actuator: Arc<crate::actuator::Snapshots>,
     pub(super) keys: Arc<super::wif_keys::KeyCache>,
@@ -74,6 +75,7 @@ impl AuthService {
         Ok(Self {
             pool,
             keys: Arc::default(),
+            plan_checks: Arc::default(),
             graph: Arc::default(),
             actuator: Arc::default(),
             secret: secret.into(),

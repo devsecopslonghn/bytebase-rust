@@ -2326,3 +2326,21 @@ cargo test --locked --workspace (412 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_directive.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/plan-directive-cases.json and m2-plan-directive-*.log.
+
+### Local plan check wakeup
+
+The release verifier observed 12 paired RUNNING to DONE transitions
+and four web calls against pinned Go and Rust on isolated PostgreSQL.
+It required four successive completions within ten seconds for each
+of CreatePlan, RunPlanChecks and UpdatePlan. The trigger counts distinct
+transitions so an earlier DONE cannot satisfy a retry. This distinguishes
+local wakeup from waiting for a five-second poll on every request.
+It does not establish a latency target. Another 23 suites passed 608
+cases and 112 web calls, including delayed locks and queue contention.
+
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (412 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_wakeup.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/plan-wakeup-cases.json and m2-plan-wakeup-*.log.

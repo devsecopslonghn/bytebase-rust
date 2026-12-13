@@ -87,6 +87,7 @@ impl Patch {
 
     async fn apply(
         self,
+        wake: &tokio::sync::Notify,
         db: &RequestDb,
         workspace: String,
         project: String,
@@ -104,7 +105,8 @@ impl Patch {
             super::directive::validate(db, &json!(plan.specs)).await?
         }
         if checks {
-            plan = super::queue::schedule(db, &scope, &event_project, id, version, plan).await?;
+            plan =
+                super::queue::schedule(wake, db, &scope, &event_project, id, version, plan).await?;
         }
         if let (Some((issue, payload)), Some(actor)) = (event, actor) {
             // Activity is best effort and follows the committed plan change.
@@ -299,7 +301,15 @@ impl AuthService {
                         e
                     }
                 })?;
-                return super::create::insert_plan(&db, ws, project, &user.email, input).await;
+                return super::create::insert_plan(
+                    &self.plan_checks,
+                    &db,
+                    ws,
+                    project,
+                    &user.email,
+                    input,
+                )
+                .await;
             }
             return Err(ConnectError::not_found(format!(
                 "plan {:?} not found",
@@ -332,7 +342,7 @@ impl AuthService {
         }
         let mut plan = Patch::parse(input, paths, project, old, &db, ws, &user.email)
             .await?
-            .apply(&db, ws.clone(), project.to_owned(), id)
+            .apply(&self.plan_checks, &db, ws.clone(), project.to_owned(), id)
             .await?;
         summaries(&db, ws, project, std::iter::once((id, &mut plan))).await?;
         Ok(plan)
