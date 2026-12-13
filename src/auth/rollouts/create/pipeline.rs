@@ -3,6 +3,7 @@ use super::{ConnectError, RequestDb, Value, json, resource_ids};
 use crate::auth::{database_groups, plans::directive};
 
 mod database;
+mod release;
 
 pub(super) struct Task {
     pub kind: &'static str,
@@ -146,14 +147,12 @@ pub(super) async fn build(
             return Err(invalid("invalid spec config type <nil>".into()));
         };
         change = true;
-        if cfg["release"].as_str().is_some_and(|v| !v.is_empty()) {
-            return Err(ConnectError::unimplemented(
-                "release task planning is unavailable",
-            ));
-        }
         let id = spec["id"].as_str().unwrap_or_default();
         let sha = cfg["sheetSha256"].as_str().unwrap_or_default();
-        let mut payload = json!({"sheetSha256":sha});
+        let mut payload = match cfg["release"].as_str().filter(|v| !v.is_empty()) {
+            Some(name) => json!({"release":name}),
+            None => json!({"sheetSha256":sha}),
+        };
         if !id.is_empty() {
             payload["specId"] = json!(id);
         }
@@ -180,5 +179,6 @@ pub(super) async fn build(
         let [env]=resource_ids(target,["environments"]).map_err(|e|ConnectError::internal(format!("failed to filter tasks with stage id: failed to get environment id from {target:?}: {}",e.message.as_deref().unwrap_or_default())))?;
         result.retain(|task| task.environment == env);
     }
+    release::attach(db, &mut result).await;
     Ok(result)
 }

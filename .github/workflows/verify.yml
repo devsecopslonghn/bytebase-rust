@@ -144,6 +144,7 @@ jobs:
       - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_database.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_rollout_release.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_pending.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -272,6 +273,7 @@ jobs:
             benchmarks/results/rollout-read-cases.json
             benchmarks/results/rollout-create-cases.json
             benchmarks/results/rollout-database-cases.json
+            benchmarks/results/rollout-release-cases.json
             benchmarks/results/task-pending-cases.json
             benchmarks/results/task-run-batch-cases.json
             benchmarks/results/task-run-read-cases.json

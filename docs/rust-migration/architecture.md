@@ -1054,3 +1054,13 @@ then processes due attempts by project and run ID. A release migration
 reserves its instance and database across plans. Other tasks only consume
 rollout capacity. Parallel limit waits include a fresh report time.
 Status promotion is conditional on the attempt still being PENDING.
+
+### Versioned release snapshots
+
+The rollout builder groups filtered tasks by release, then groups target
+databases by instance. For each instance it fetches versioned revisions
+for the requested database names and file versions in one query. A live
+row takes precedence. Where only deleted rows exist, the newest deletion
+wins with descending resource ID as the tie breaker. A pass in release
+file order produces half-open pending ranges and counts applied files.
+All tasks for one release receive the same computation timestamp.

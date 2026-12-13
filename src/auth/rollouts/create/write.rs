@@ -61,7 +61,7 @@ async fn persist(
         }
         Some((id, row.get(1)))
     } else {
-        if required {
+        if required && !super::has_release(&current) {
             return Ok(Err(ConnectError::failed_precondition(REQUIRED)));
         }
         None

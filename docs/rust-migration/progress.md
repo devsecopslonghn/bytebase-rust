@@ -1706,3 +1706,9 @@ is running. All 30 regression suites plus Actuator, Login and approval
 settings passed with the pending scheduler. Next cover release-backed
 rollout planning and revision snapshots. Executor and driver parity,
 automatic rollout after approval and HA failure handling remain open.
+
+Database creation and admission scheduler committed at 031eebb.
+Release-backed rollouts passed 16 debug comparisons and four Connect-Web
+calls, including repeated creation after later revisions. Release checks
+passed, including 34 regression suites. Next connect successful approval
+finding to rollout creation.

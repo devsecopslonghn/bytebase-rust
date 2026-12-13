@@ -2506,3 +2506,23 @@ cargo test --locked --workspace (414 passed and five ignored), cargo build
 --locked --release --bins --examples and verify_rollout_database.py and
 verify_task_pending.py with --source, --go-binary and --binary. Build logs
 are in benchmarks/results/m2-rollout-database-*.log.
+
+### Release-backed rollouts
+
+Go and Rust release servers passed 16 paired cases and four web reads or
+writes for versioned, empty, missing, archived and declarative releases.
+Verified stage filtering, group expansion, scoped instances, active and
+deleted revisions, file order, approvals, retained snapshots and audits.
+The workspace tests include a 500-file contiguous range. See
+benchmarks/results/rollout-release-cases.json.
+
+The other 34 suites passed 967 cases and 196 web calls. Actuator passed
+36 cases and eight web calls. Login passed 79 cases, 31 REST cases and
+24 web calls with the known REST audit user-agent difference. Approval
+settings passed 17 cases and four web calls.
+
+Sequential orca-build commands passed both descriptor exports with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (415 passed and five ignored), cargo build
+--locked --release --bins --examples and verify_rollout_release.py with
+--source, --go-binary and --binary. See m2-rollout-release-*.log.

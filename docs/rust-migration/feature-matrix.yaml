@@ -1273,6 +1273,10 @@
         "backend/store/sheet.go",
         "backend/api/v1/rollout_service_task_test.go",
         "frontend/src/components/database/CreateDatabaseSheet.tsx",
+        "backend/api/v1/rollout_service_test.go",
+        "backend/store/revision.go",
+        "backend/store/release.go",
+        "frontend/src/components/task-run-log/model.ts",
         "go.mod"
       ],
       "source_symbols": [
@@ -1289,6 +1293,9 @@
         "BatchCancelTaskRuns",
         "PreviewTaskRunRollback",
         "getTaskCreatesFromCreateDatabaseConfig",
+        "attachReleaseStates",
+        "computeReleaseStates",
+        "ListPendingReleaseVersions",
         "CreateSheets"
       ],
       "contracts": [
@@ -1300,7 +1307,8 @@
         "CreateRollout resolves live groups and change targets, validates sheets, filters stages, locks the linked issue and plan, and inserts missing tasks. It completes linked issues and schedules pending automatic attempts after commit.",
         "BatchRunTasks validates stage access and issue approval, resets delivery state and creates pending attempts under task and project locks. Scheduled execution is pending.",
         "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
-        "Release-backed tasks, live session reads and rollback previews remain pending."
+        "Release tasks record pending file ranges in release order, applied counts and latest deleted revisions. Missing or unreadable releases can still create tasks without a snapshot.",
+        "Live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1326,6 +1334,7 @@
         "src/auth/rollouts/create/flags.rs",
         "src/auth/plans/directive.rs",
         "src/auth/rollouts/create/pipeline/database.rs",
+        "src/auth/rollouts/create/pipeline/release.rs",
         "src/auth/sheets.rs"
       ],
       "checks": [
@@ -1349,7 +1358,10 @@
         "benchmarks/results/task-run-batch-cases.json",
         "benchmarks/verify_rollout_database.py",
         "benchmarks/connect-web-client/rollout-database.mjs",
-        "benchmarks/results/rollout-database-cases.json"
+        "benchmarks/results/rollout-database-cases.json",
+        "benchmarks/verify_rollout_release.py",
+        "benchmarks/connect-web-client/rollout-release.mjs",
+        "benchmarks/results/rollout-release-cases.json"
       ],
       "status": "implementing"
     },

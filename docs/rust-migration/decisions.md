@@ -1400,3 +1400,13 @@ The Rust worker reads candidates and active counts from one joined snapshot
 per scan. Go performs multiple store reads. Changes to project or instance
 state during that snapshot can be observed on different scans. Execution,
 failure notifications and the ten-minute HA grace policy remain open.
+
+### Release history at creation time
+
+The Rust query reads existing revisions using DISTINCT ON and reconstructs
+missing versions in file order. The pinned store enumerates a cross
+product of databases and versions. Both keep the snapshot optional for
+missing, archived or non-versioned releases and discard a partial lookup
+if another instance fails. Existing tasks retain their creation snapshot
+on retries. A release-backed plan without a linked issue can pass a required
+approval policy. A linked issue still needs a current approval.
