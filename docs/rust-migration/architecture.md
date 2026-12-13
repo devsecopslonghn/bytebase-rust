@@ -1035,3 +1035,22 @@ instance moves and archived instances, then locks the project to allocate
 run IDs. A separate statement sees committed skips and blocking attempts
 after the lock wait. Failed and canceled attempts remain available for
 retry. The automatic path leaves creator null.
+
+### Database creation and task admission
+
+The database creator resolves the instance within its workspace or project,
+checks engine support and finds its ADMIN data source. It generates a sheet
+from the creation spec using the rules in the pinned Omni DatabaseCreator.
+The sheet uses the same active-project check, SHA-256 blob and reference
+transaction as SheetService. The rollout transaction stores DATABASE_CREATE,
+the effective environment, final database name, spec ID and sheet digest.
+
+A successful CreateRollout or BatchRunTasks wakes the pending task scheduler.
+A five-second poll also handles external writes and due schedules. After the
+replica check, one connection holds advisory transaction lock 1001.
+Independent updates on a second pooled connection expose each promotion
+as it commits. The worker counts AVAILABLE and RUNNING attempts first,
+then processes due attempts by project and run ID. A release migration
+reserves its instance and database across plans. Other tasks only consume
+rollout capacity. Parallel limit waits include a fresh report time.
+Status promotion is conditional on the attempt still being PENDING.

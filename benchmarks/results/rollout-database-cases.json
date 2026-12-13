@@ -1,0 +1,2244 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 33,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "POSTGRES",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/201/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-postgres",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            101,
+            "create-postgres",
+            "App_POSTGRES",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 1,
+        "refs": 1,
+        "statement": "CREATE DATABASE \"App_POSTGRES\" ENCODING \"UTF8\" LC_COLLATE \"en_US\";\nALTER DATABASE \"App_POSTGRES\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/201"
+          },
+          "resource": "projects/alpha/plans/201",
+          "response": {
+            "name": "projects/alpha/plans/201/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-postgres",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "COCKROACHDB",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/202/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/202/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/202/rollout/stages/test/tasks/102",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-cockroachdb",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/d687e634b5d649ba0b73919aebb5efda9711f007fc172fddb95726b31330cc88"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            102,
+            "create-cockroachdb",
+            "App_COCKROACHDB",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "d687e634b5d649ba0b73919aebb5efda9711f007fc172fddb95726b31330cc88"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 2,
+        "refs": 2,
+        "statement": "CREATE DATABASE \"App_COCKROACHDB\" ENCODING \"UTF8\" LC_COLLATE \"en_US\";\nALTER DATABASE \"App_COCKROACHDB\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/202"
+          },
+          "resource": "projects/alpha/plans/202",
+          "response": {
+            "name": "projects/alpha/plans/202/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/202/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/202/rollout/stages/test/tasks/102",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-cockroachdb",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/d687e634b5d649ba0b73919aebb5efda9711f007fc172fddb95726b31330cc88"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "MYSQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/203/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/203/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/203/rollout/stages/test/tasks/103",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-mysql",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/cf12b72e566ea59d29bdb490bed85326c8d3e0fb180f4782cb228e154b3ada3e"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            103,
+            "create-mysql",
+            "my`app_mysql",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "cf12b72e566ea59d29bdb490bed85326c8d3e0fb180f4782cb228e154b3ada3e"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 3,
+        "refs": 3,
+        "statement": "CREATE DATABASE `my``app_mysql` CHARACTER SET UTF8 COLLATE en_US;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/203"
+          },
+          "resource": "projects/alpha/plans/203",
+          "response": {
+            "name": "projects/alpha/plans/203/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/203/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/203/rollout/stages/test/tasks/103",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-mysql",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/cf12b72e566ea59d29bdb490bed85326c8d3e0fb180f4782cb228e154b3ada3e"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "TIDB",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/204/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/204/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/204/rollout/stages/test/tasks/104",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-tidb",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/91b6e42d19a4721be672b77d76d350289db6018d519e3cc0141261243c3fab5e"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            104,
+            "create-tidb",
+            "My`App_TIDB",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "91b6e42d19a4721be672b77d76d350289db6018d519e3cc0141261243c3fab5e"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 4,
+        "refs": 4,
+        "statement": "CREATE DATABASE `My``App_TIDB` CHARACTER SET UTF8 COLLATE en_US;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/204"
+          },
+          "resource": "projects/alpha/plans/204",
+          "response": {
+            "name": "projects/alpha/plans/204/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/204/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/204/rollout/stages/test/tasks/104",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-tidb",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/91b6e42d19a4721be672b77d76d350289db6018d519e3cc0141261243c3fab5e"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "MARIADB",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/205/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/205/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/205/rollout/stages/test/tasks/105",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-mariadb",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/b4c1ac53125bbfbe8f2a8311a2ede6f4dd7b553da3b50ff8fd10dcfc16338d4e"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            105,
+            "create-mariadb",
+            "my`app_mariadb",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "b4c1ac53125bbfbe8f2a8311a2ede6f4dd7b553da3b50ff8fd10dcfc16338d4e"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 5,
+        "refs": 5,
+        "statement": "CREATE DATABASE `my``app_mariadb` CHARACTER SET UTF8 COLLATE en_US;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/205"
+          },
+          "resource": "projects/alpha/plans/205",
+          "response": {
+            "name": "projects/alpha/plans/205/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/205/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/205/rollout/stages/test/tasks/105",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-mariadb",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/b4c1ac53125bbfbe8f2a8311a2ede6f4dd7b553da3b50ff8fd10dcfc16338d4e"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "OCEANBASE",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/206/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/206/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/206/rollout/stages/test/tasks/106",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-oceanbase",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/6b09865e5aa516cfcd8eb46ab1921aa992cae046fa10a5f4096b749315b9b2cf"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            106,
+            "create-oceanbase",
+            "my`app_oceanbase",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "6b09865e5aa516cfcd8eb46ab1921aa992cae046fa10a5f4096b749315b9b2cf"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 6,
+        "refs": 6,
+        "statement": "CREATE DATABASE `my``app_oceanbase` CHARACTER SET UTF8 COLLATE en_US;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/206"
+          },
+          "resource": "projects/alpha/plans/206",
+          "response": {
+            "name": "projects/alpha/plans/206/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/206/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/206/rollout/stages/test/tasks/106",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-oceanbase",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/6b09865e5aa516cfcd8eb46ab1921aa992cae046fa10a5f4096b749315b9b2cf"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "MSSQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/207/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/207/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/207/rollout/stages/test/tasks/107",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-mssql",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/adaa43f67d885f89e36aac40ce7b4ad61c1892797ffa0ee24c90ddfd0d3bcf27"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            107,
+            "create-mssql",
+            "App_MSSQL",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "adaa43f67d885f89e36aac40ce7b4ad61c1892797ffa0ee24c90ddfd0d3bcf27"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 7,
+        "refs": 7,
+        "statement": "CREATE DATABASE \"App_MSSQL\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/207"
+          },
+          "resource": "projects/alpha/plans/207",
+          "response": {
+            "name": "projects/alpha/plans/207/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/207/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/207/rollout/stages/test/tasks/107",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-mssql",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/adaa43f67d885f89e36aac40ce7b4ad61c1892797ffa0ee24c90ddfd0d3bcf27"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "REDSHIFT",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/208/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/208/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/208/rollout/stages/test/tasks/108",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-redshift",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/5a60fe1af3bfcf246391c150f6d257a00a3301967e543a1b993a4ab350360edf"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            108,
+            "create-redshift",
+            "App_REDSHIFT",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "5a60fe1af3bfcf246391c150f6d257a00a3301967e543a1b993a4ab350360edf"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 8,
+        "refs": 8,
+        "statement": "CREATE DATABASE \"App_REDSHIFT\" WITH\n\tOWNER=\"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/208"
+          },
+          "resource": "projects/alpha/plans/208",
+          "response": {
+            "name": "projects/alpha/plans/208/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/208/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/208/rollout/stages/test/tasks/108",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-redshift",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/5a60fe1af3bfcf246391c150f6d257a00a3301967e543a1b993a4ab350360edf"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "MONGODB",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/209/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/209/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/209/rollout/stages/test/tasks/109",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-mongodb",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/f8abad268028bc871b13d2f2734091bd80a8e64da1b062fe818c12174427957c"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            109,
+            "create-mongodb",
+            "App_MONGODB",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "f8abad268028bc871b13d2f2734091bd80a8e64da1b062fe818c12174427957c"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 9,
+        "refs": 9,
+        "statement": "db.createCollection(\"my\\\"collection\\\\name\\n\");"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/209"
+          },
+          "resource": "projects/alpha/plans/209",
+          "response": {
+            "name": "projects/alpha/plans/209/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/209/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/209/rollout/stages/test/tasks/109",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-mongodb",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/f8abad268028bc871b13d2f2734091bd80a8e64da1b062fe818c12174427957c"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "CLICKHOUSE",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/210/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/210/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/210/rollout/stages/test/tasks/110",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-clickhouse",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/dd21a0f51ab98a5381c4f774068611ee2d47181c5f524fd5ead23748bbd1c08f"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            110,
+            "create-clickhouse",
+            "My`App_CLICKHOUSE",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "dd21a0f51ab98a5381c4f774068611ee2d47181c5f524fd5ead23748bbd1c08f"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 10,
+        "refs": 10,
+        "statement": "CREATE DATABASE `My\\`App_CLICKHOUSE` ON CLUSTER `cluster\\`one`;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/210"
+          },
+          "resource": "projects/alpha/plans/210",
+          "response": {
+            "name": "projects/alpha/plans/210/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/210/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/210/rollout/stages/test/tasks/110",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-clickhouse",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/dd21a0f51ab98a5381c4f774068611ee2d47181c5f524fd5ead23748bbd1c08f"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "SNOWFLAKE",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/211/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/211/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/211/rollout/stages/test/tasks/111",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-snowflake",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/ed924a613ffae67eba69fcf2e9fcd8e8e4ab0ec2e1ff986e5134fff7203f3a3e"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            111,
+            "create-snowflake",
+            "APP_SNOWFLAKE",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "ed924a613ffae67eba69fcf2e9fcd8e8e4ab0ec2e1ff986e5134fff7203f3a3e"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 11,
+        "refs": 11,
+        "statement": "CREATE DATABASE APP_SNOWFLAKE;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/211"
+          },
+          "resource": "projects/alpha/plans/211",
+          "response": {
+            "name": "projects/alpha/plans/211/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/211/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/211/rollout/stages/test/tasks/111",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-snowflake",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/ed924a613ffae67eba69fcf2e9fcd8e8e4ab0ec2e1ff986e5134fff7203f3a3e"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "STARROCKS",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/212/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/212/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/212/rollout/stages/test/tasks/112",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-starrocks",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/8952ae6ca70af15e41e61efc382e2222b5b22439be65d65fa81bf5e3c2198537"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            112,
+            "create-starrocks",
+            "My`App_STARROCKS",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "8952ae6ca70af15e41e61efc382e2222b5b22439be65d65fa81bf5e3c2198537"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 12,
+        "refs": 12,
+        "statement": "CREATE DATABASE `My``App_STARROCKS`;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/212"
+          },
+          "resource": "projects/alpha/plans/212",
+          "response": {
+            "name": "projects/alpha/plans/212/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/212/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/212/rollout/stages/test/tasks/112",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-starrocks",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/8952ae6ca70af15e41e61efc382e2222b5b22439be65d65fa81bf5e3c2198537"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "DORIS",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/213/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/213/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/213/rollout/stages/test/tasks/113",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-doris",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/9595f3d5683c00ac9219e86e266c6e60e3e12e1aae684aa8da1aee26ea9a9263"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            113,
+            "create-doris",
+            "App_DORIS",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "9595f3d5683c00ac9219e86e266c6e60e3e12e1aae684aa8da1aee26ea9a9263"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 13,
+        "refs": 13,
+        "statement": "CREATE DATABASE App_DORIS;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/213"
+          },
+          "resource": "projects/alpha/plans/213",
+          "response": {
+            "name": "projects/alpha/plans/213/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/213/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/213/rollout/stages/test/tasks/113",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-doris",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/9595f3d5683c00ac9219e86e266c6e60e3e12e1aae684aa8da1aee26ea9a9263"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "HIVE",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/214/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/214/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/214/rollout/stages/test/tasks/114",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-hive",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/a21bf9688cb849e404cf31a6f7808127360d9272c9529d73ef026c423bd1b451"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            114,
+            "create-hive",
+            "App_HIVE",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "a21bf9688cb849e404cf31a6f7808127360d9272c9529d73ef026c423bd1b451"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 14,
+        "refs": 14,
+        "statement": "CREATE DATABASE App_HIVE;"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/214"
+          },
+          "resource": "projects/alpha/plans/214",
+          "response": {
+            "name": "projects/alpha/plans/214/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/214/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/214/rollout/stages/test/tasks/114",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-hive",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/a21bf9688cb849e404cf31a6f7808127360d9272c9529d73ef026c423bd1b451"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "repeat",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/201/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/201/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-postgres",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            101,
+            "create-postgres",
+            "App_POSTGRES",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 14,
+        "refs": 14,
+        "statement": "CREATE DATABASE \"App_POSTGRES\" ENCODING \"UTF8\" LC_COLLATE \"en_US\";\nALTER DATABASE \"App_POSTGRES\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/201"
+          },
+          "resource": "projects/alpha/plans/201",
+          "response": {
+            "name": "projects/alpha/plans/201/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/201/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/201/rollout/stages/test/tasks/101",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-postgres",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "override environment",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/216/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/216/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/216/rollout/stages/prod/tasks/115",
+                  "specId": "new",
+                  "status": "PENDING",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-postgres",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                  },
+                  "updateTime": "<pending>"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            115,
+            "create-postgres",
+            "App_POSTGRES",
+            "prod",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+            }
+          ]
+        ],
+        "runs": [
+          [
+            115,
+            null,
+            0,
+            "PENDING",
+            {}
+          ]
+        ],
+        "issue": "DONE",
+        "blobs": 14,
+        "refs": 14,
+        "statement": "CREATE DATABASE \"App_POSTGRES\" ENCODING \"UTF8\" LC_COLLATE \"en_US\";\nALTER DATABASE \"App_POSTGRES\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/216",
+            "target": "environments/test"
+          },
+          "resource": "projects/alpha/plans/216",
+          "response": {
+            "name": "projects/alpha/plans/216/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/216/rollout/stages/prod",
+                "id": "prod",
+                "environment": "environments/prod",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/216/rollout/stages/prod/tasks/115",
+                    "specId": "new",
+                    "status": "PENDING",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-postgres",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                    },
+                    "updateTime": "<pending>"
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "project scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/217/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/217/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/217/rollout/stages/test/tasks/116",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "projects/alpha/instances/create-scoped",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            116,
+            "create-scoped",
+            "App_POSTGRES",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 14,
+        "refs": 14,
+        "statement": "CREATE DATABASE \"App_POSTGRES\" ENCODING \"UTF8\" LC_COLLATE \"en_US\";\nALTER DATABASE \"App_POSTGRES\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/217"
+          },
+          "resource": "projects/alpha/plans/217",
+          "response": {
+            "name": "projects/alpha/plans/217/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/217/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/217/rollout/stages/test/tasks/116",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "projects/alpha/instances/create-scoped",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/de6d26f7ec50101192dccbf4b223d48757501bc603bbfe33ce8e8d0348d174cc"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "quoted name",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/218/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/218/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/218/rollout/stages/test/tasks/117",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-postgres",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/df45de4c0603bcbe18dc310b797820ac4523040f222ef3e3a1e747ad93cfba56"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            117,
+            "create-postgres",
+            "App\"DB",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "df45de4c0603bcbe18dc310b797820ac4523040f222ef3e3a1e747ad93cfba56"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 15,
+        "refs": 15,
+        "statement": "CREATE DATABASE \"App\"\"DB\" ENCODING \"UTF8\";\nALTER DATABASE \"App\"\"DB\" OWNER TO \"db\"\"owner\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/218"
+          },
+          "resource": "projects/alpha/plans/218",
+          "response": {
+            "name": "projects/alpha/plans/218/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/218/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/218/rollout/stages/test/tasks/117",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-postgres",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/df45de4c0603bcbe18dc310b797820ac4523040f222ef3e3a1e747ad93cfba56"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "redshift connected owner",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/219/rollout",
+          "title": "Example",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/219/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/219/rollout/stages/test/tasks/118",
+                  "specId": "new",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/create-redshift",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/856fc044e05dc2e1692a400247082de5dd6708976e976d6b9c27a4af641a957d"
+                  }
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": true,
+        "tasks": [
+          [
+            118,
+            "create-redshift",
+            "App_REDSHIFT",
+            "test",
+            "DATABASE_CREATE",
+            {
+              "specId": "new",
+              "sheetSha256": "856fc044e05dc2e1692a400247082de5dd6708976e976d6b9c27a4af641a957d"
+            }
+          ]
+        ],
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16,
+        "statement": "CREATE DATABASE \"App_REDSHIFT\";"
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/219"
+          },
+          "resource": "projects/alpha/plans/219",
+          "response": {
+            "name": "projects/alpha/plans/219/rollout",
+            "title": "Example",
+            "stages": [
+              {
+                "name": "projects/alpha/plans/219/rollout/stages/test",
+                "id": "test",
+                "environment": "environments/test",
+                "tasks": [
+                  {
+                    "name": "projects/alpha/plans/219/rollout/stages/test/tasks/118",
+                    "specId": "new",
+                    "status": "NOT_STARTED",
+                    "type": "DATABASE_CREATE",
+                    "target": "instances/create-redshift",
+                    "databaseCreate": {
+                      "sheet": "projects/alpha/sheets/856fc044e05dc2e1692a400247082de5dd6708976e976d6b9c27a4af641a957d"
+                    }
+                  }
+                ]
+              }
+            ],
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "unsupported",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: creating database is not supported for engine SPANNER"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: creating database is not supported for engine SPANNER"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/220"
+          },
+          "resource": "projects/alpha/plans/220",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "no admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: admin data source not found for instance \"create-bare\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: admin data source not found for instance \"create-bare\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/221"
+          },
+          "resource": "projects/alpha/plans/221",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "invalid instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: invalid_argument: invalid instance name \"bad\""
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: invalid_argument: invalid instance name \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/222"
+          },
+          "resource": "projects/alpha/plans/222",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing instance",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: not_found: instance \"instances/missing\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: not_found: instance \"instances/missing\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/223"
+          },
+          "resource": "projects/alpha/plans/223",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wrong scope",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: not_found: instance \"instances/create-scoped\" not found"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: not_found: instance \"instances/create-scoped\" not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/224"
+          },
+          "resource": "projects/alpha/plans/224",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: database name is required"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: database name is required"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/225"
+          },
+          "resource": "projects/alpha/plans/225",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing owner",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: database owner is required for PostgreSQL"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: database owner is required for PostgreSQL"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/226"
+          },
+          "resource": "projects/alpha/plans/226",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing charset",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: character set missing for MYSQL"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: character set missing for MYSQL"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/227"
+          },
+          "resource": "projects/alpha/plans/227",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing collation",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: collation missing for TIDB"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: collation missing for TIDB"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/228"
+          },
+          "resource": "projects/alpha/plans/228",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "collection required",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: collection name is required for MongoDB"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: collection name is required for MongoDB"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/229"
+          },
+          "resource": "projects/alpha/plans/229",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "collation unsupported",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: ClickHouse does not support collation, but got en_US"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: ClickHouse does not support collation, but got en_US"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/230"
+          },
+          "resource": "projects/alpha/plans/230",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "charset unsupported",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: Snowflake does not support character set, but got abc"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: Snowflake does not support character set, but got abc"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/231"
+          },
+          "resource": "projects/alpha/plans/231",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sheet rollback",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get pipeline create: failed to get task creates from spec: failed to create database creation sheet: failed to insert sheet blob refs: ERROR: synthetic failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 16,
+        "refs": 16
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "failed to get pipeline create: failed to get task creates from spec: failed to create database creation sheet: failed to insert sheet blob refs: ERROR: synthetic failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/232"
+          },
+          "resource": "projects/alpha/plans/232",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sheet survives task rollback",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to create rollout tasks: failed to create tasks: failed to query: ERROR: synthetic failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "state": {
+        "rollout": null,
+        "tasks": null,
+        "runs": null,
+        "issue": null,
+        "blobs": 17,
+        "refs": 17
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create rollout tasks: failed to create tasks: failed to query: ERROR: synthetic failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/233"
+          },
+          "resource": "projects/alpha/plans/233",
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CreateRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateRollout"
+    }
+  ]
+}

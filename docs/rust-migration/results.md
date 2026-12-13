@@ -2478,3 +2478,31 @@ cargo test --locked --workspace (414 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_task_run_batch.py
 with --source, --go-binary and --binary. Evidence is in
 benchmarks/results/task-run-batch-cases.json and m2-task-run-batch-*.log.
+
+### Database creation sheets and pending scheduler
+
+The release servers passed 33 paired creation cases and four Connect-Web
+calls covering all 14 enabled builders, environment fallback, admin source
+and engine validation, duplicate sheets, sheet rollback and task insertion
+failure. The PostgreSQL fixture compared stored statements, SHA-256 hashes,
+tasks, linked issue state, replies and audits. It did not execute the SQL.
+
+The scheduler fixture compared ten rows across six phases and four web
+reads. It verified advisory lock contention, due dates, archived resources,
+parallel waits and report times, release exclusion within and across plans,
+the fallback poll and four consecutive wakeups within ten seconds per server.
+The fixture blocks claims after promotion. See rollout-database-cases.json
+and task-pending-cases.json under benchmarks/results.
+
+Thirty regression suites passed 793 cases and 144 web calls, including
+32 SheetService cases and 12 web calls. Actuator passed 36 cases and eight
+web calls. Login passed 79 cases, 31 REST cases and 24 web calls with the
+known REST audit user-agent difference. Approval settings passed 17 cases
+and four web calls.
+
+Sequential orca-build checks passed both descriptor exports with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (414 passed and five ignored), cargo build
+--locked --release --bins --examples and verify_rollout_database.py and
+verify_task_pending.py with --source, --go-binary and --binary. Build logs
+are in benchmarks/results/m2-rollout-database-*.log.

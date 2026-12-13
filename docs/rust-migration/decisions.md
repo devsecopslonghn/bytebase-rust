@@ -1382,3 +1382,21 @@ by task ID. Compare the dense project ID sequence and the exact attempts
 per task separately. A client matching a generated ID to a specific task
 can observe a different order. The queue fixture holds PENDING updates
 to isolate admission from the asynchronous Go scheduler.
+
+### Creation sheet and pending worker boundaries
+
+The Go server pins Omni at 39506855859e. Rust implements the statement
+builders for the 14 engines enabled for database creation in the source.
+The sheet transaction commits before the rollout transaction. A task
+insert failure therefore leaves the sheet and project reference intact.
+The isolated fixture compares SQL text and digest without opening live
+engine connections.
+
+The pending scheduler replaces the entire attempt payload on a capacity
+wait or promotion, including any skipPriorBackup flag. This follows
+UpdateTaskRunPayload in the pinned source. A test trigger rejects transitions
+from AVAILABLE to RUNNING to observe admission without invoking a driver.
+The Rust worker reads candidates and active counts from one joined snapshot
+per scan. Go performs multiple store reads. Changes to project or instance
+state during that snapshot can be observed on different scans. Execution,
+failure notifications and the ten-minute HA grace policy remain open.

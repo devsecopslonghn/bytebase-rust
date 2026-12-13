@@ -187,6 +187,9 @@ impl AuthService {
                 .ok_or_else(super::conversion_error)
         }
         .await;
+        if result.is_ok() {
+            self.pending_tasks.notify_one();
+        }
         ProjectAudit {
             started,
             method: CREATE,

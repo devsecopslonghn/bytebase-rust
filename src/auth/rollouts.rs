@@ -1,5 +1,6 @@
 mod create;
 pub(super) mod runs;
+mod scheduler;
 pub(super) const CREATE: &str = "/bytebase.v1.RolloutService/CreateRollout";
 use super::{
     projects::resource_ids,

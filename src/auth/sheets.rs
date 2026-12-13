@@ -223,6 +223,19 @@ pub(super) async fn insert(
         });
     }
     let ws = resolved.claims.workspace_id.clone();
+    persist(&db, ws, id, hashes, contents)
+        .await
+        .map_err(|e| ConnectError::internal(format!("failed to create sheet: {e}")))?;
+    Ok(sheets)
+}
+
+pub(super) async fn persist(
+    db: &RequestDb,
+    ws: String,
+    id: String,
+    hashes: Vec<Vec<u8>>,
+    contents: Vec<String>,
+) -> Result<(), Error> {
     const ACTIVE: &str =
         "SELECT 1 FROM project WHERE resource_id=$1 AND workspace=$2 AND NOT deleted FOR SHARE";
     const BLOBS: &str = "INSERT INTO sheet_blob(sha256,content)
@@ -251,8 +264,6 @@ pub(super) async fn insert(
         })
     })
     .await
-    .map_err(|e| ConnectError::internal(format!("failed to create sheet: {e}")))?;
-    Ok(sheets)
 }
 
 pub(super) async fn check_refs(

@@ -1694,3 +1694,15 @@ the previously failing plan wakeup step and the new rollout creation
 checks. Next cover creation sheets and PENDING to AVAILABLE scheduling.
 Release planning, task execution, session reads and rollback previews
 remain incomplete.
+
+BatchRunTasks is committed at fdf3160. Database creation and the pending
+scheduler passed 33 paired debug cases and 60 paired run snapshots across
+six phases, with eight Connect-Web calls. The latter includes a held
+scheduler lock, release serialization across plans and four successive
+wakeups per server. The same checks passed on release.
+
+CI 49080156568 passed on 1f4b239. Pushed fdf3160, CI 49083631669
+is running. All 30 regression suites plus Actuator, Login and approval
+settings passed with the pending scheduler. Next cover release-backed
+rollout planning and revision snapshots. Executor and driver parity,
+automatic rollout after approval and HA failure handling remain open.

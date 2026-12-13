@@ -114,7 +114,7 @@ async fn persist(
             id += 1;
             tx.query_one(
                 "INSERT INTO task(project,id,plan_id,instance,db_name,environment,type,payload)
-              VALUES ($1,$2,$3,$4,$5,$6,'DATABASE_MIGRATE',$7::text::jsonb) RETURNING id",
+              VALUES ($1,$2,$3,$4,$5,$6,$7,$8::text::jsonb) RETURNING id",
                 &[
                     &project,
                     &id,
@@ -122,10 +122,17 @@ async fn persist(
                     &task.instance,
                     &task.database,
                     &task.environment,
+                    &task.kind,
                     &task.payload.to_string(),
                 ],
             )
-            .await?;
+            .await
+            .map_err(|e| {
+                Error::Other(format!(
+                    "failed to create tasks: failed to query: {}",
+                    Error::Database(e)
+                ))
+            })?;
             if !task.environment.is_empty()
                 && policies
                     .iter()
@@ -157,7 +164,7 @@ pub(super) async fn commit(
             })
         })
         .await
-        .map_err(|_| ConnectError::internal("failed to create rollout tasks"))??;
+        .map_err(|e| ConnectError::internal(format!("failed to create rollout tasks: {e}")))??;
     if let Some((issue, status)) = created.issue {
         db.query("UPDATE issue SET status='DONE',updated_at=clock_timestamp() WHERE project=$1 AND id=$2 RETURNING id".into(),
             vec![Box::new(project.clone()),Box::new(issue)]).await.map_err(|_|ConnectError::internal("failed to update issue status"))?;

@@ -191,6 +191,9 @@ impl AuthService {
             Ok(BatchRunTasksResponse::default())
         }
         .await;
+        if result.is_ok() {
+            self.pending_tasks.notify_one();
+        }
         ProjectAudit {
             started,
             method: RUN,

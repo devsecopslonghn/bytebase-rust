@@ -1268,7 +1268,12 @@
         "backend/api/v1/rollout_service_task.go",
         "backend/component/review/rollout.go",
         "backend/component/ghost/config.go",
-        "backend/store/id.go"
+        "backend/store/id.go",
+        "backend/common/engines/engines.go",
+        "backend/store/sheet.go",
+        "backend/api/v1/rollout_service_task_test.go",
+        "frontend/src/components/database/CreateDatabaseSheet.tsx",
+        "go.mod"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1282,7 +1287,9 @@
         "BatchRunTasks",
         "BatchSkipTasks",
         "BatchCancelTaskRuns",
-        "PreviewTaskRunRollback"
+        "PreviewTaskRunRollback",
+        "getTaskCreatesFromCreateDatabaseConfig",
+        "CreateSheets"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1292,7 +1299,8 @@
         "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. External webhook dispatch and worker interruption are pending.",
         "CreateRollout resolves live groups and change targets, validates sheets, filters stages, locks the linked issue and plan, and inserts missing tasks. It completes linked issues and schedules pending automatic attempts after commit.",
         "BatchRunTasks validates stage access and issue approval, resets delivery state and creates pending attempts under task and project locks. Scheduled execution is pending.",
-        "Creation specs, release-backed tasks, live session reads and rollback previews remain pending."
+        "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
+        "Release-backed tasks, live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1316,7 +1324,9 @@
         "src/auth/rollouts/create/pipeline.rs",
         "src/auth/rollouts/create/write.rs",
         "src/auth/rollouts/create/flags.rs",
-        "src/auth/plans/directive.rs"
+        "src/auth/plans/directive.rs",
+        "src/auth/rollouts/create/pipeline/database.rs",
+        "src/auth/sheets.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1336,7 +1346,10 @@
         "benchmarks/results/rollout-create-cases.json",
         "benchmarks/verify_task_run_batch.py",
         "benchmarks/connect-web-client/task-run-batch.mjs",
-        "benchmarks/results/task-run-batch-cases.json"
+        "benchmarks/results/task-run-batch-cases.json",
+        "benchmarks/verify_rollout_database.py",
+        "benchmarks/connect-web-client/rollout-database.mjs",
+        "benchmarks/results/rollout-database-cases.json"
       ],
       "status": "implementing"
     },
@@ -2305,20 +2318,45 @@
     {
       "id": "runner-taskrun",
       "source_paths": [
-        "backend/runner/taskrun"
+        "backend/runner/taskrun/pending_scheduler.go",
+        "backend/runner/taskrun/scheduler.go",
+        "backend/runner/taskrun/scheduler_test.go",
+        "backend/store/advisory_lock.go",
+        "backend/store/task_run.go",
+        "backend/api/v1/rollout_service.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "runPendingTaskRunsScheduler",
+        "schedulePendingTaskRuns",
+        "schedulePendingTaskRun",
+        "newSchedulingContext",
+        "promoteTaskRun",
+        "storeParallelLimitCause",
+        "isSequentialTask"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
+        "Count active and newly promoted attempts per project and plan. Serialize release migrations on the same instance and database. Record parallel limit waits and only promote PENDING attempts.",
+        "The ten-minute HA failure policy, executor claims, live execution, interruption, failure notifications and restart parity remain open."
       ],
       "dependencies": [
-        "metadata"
+        "metadata",
+        "authorization"
       ],
-      "rust_paths": [],
+      "rust_paths": [
+        "src/main.rs",
+        "src/auth/service.rs",
+        "src/auth/rollouts/scheduler.rs",
+        "src/auth/rollouts/create.rs",
+        "src/auth/rollouts/runs/batch.rs",
+        "src/auth/cleaner.rs"
+      ],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "benchmarks/verify_task_pending.py",
+        "benchmarks/connect-web-client/task-pending.mjs",
+        "benchmarks/results/task-pending-cases.json"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "engine-bigquery",

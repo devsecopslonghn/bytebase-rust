@@ -2,7 +2,10 @@
 use super::{ConnectError, RequestDb, Value, json, resource_ids};
 use crate::auth::{database_groups, plans::directive};
 
+mod database;
+
 pub(super) struct Task {
+    pub kind: &'static str,
     pub instance: String,
     pub database: String,
     pub environment: String,
@@ -117,6 +120,7 @@ async fn resolve(
         return Err(invalid(format!("instance {instance:?} has been deleted")));
     }
     Ok(row.get::<_, Option<String>>(3).map(|environment| Task {
+        kind: "DATABASE_MIGRATE",
         instance: instance.to_owned(),
         database: database.to_owned(),
         environment,
@@ -134,10 +138,12 @@ pub(super) async fn build(
     let mut result = Vec::new();
     let mut change = false;
     for spec in config["specs"].as_array().into_iter().flatten() {
+        if let Some(create) = spec.get("createDatabaseConfig") {
+            result.push(database::build(db, ws, project, spec, create).await?);
+            continue;
+        }
         let Some(cfg) = spec.get("changeDatabaseConfig") else {
-            return Err(ConnectError::unimplemented(
-                "database creation tasks are unavailable",
-            ));
+            return Err(invalid("invalid spec config type <nil>".into()));
         };
         change = true;
         if cfg["release"].as_str().is_some_and(|v| !v.is_empty()) {
