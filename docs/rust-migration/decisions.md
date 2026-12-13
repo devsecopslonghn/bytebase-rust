@@ -1246,10 +1246,10 @@ can be observed using LISTEN in the isolated PostgreSQL fixture.
 
 CreatePlan and UpdatePlan with allowMissing share validation and ID
 allocation. A creation through UpdatePlan retains the update audit
-method and needs create permission. A change with SQL check targets
-needs a scheduler, and changes to submitted issue specs can reset
-approvals and start a review. Until these workflows are implemented,
-return Unimplemented before mutating those plans. Preserve the existing
+method and needs create permission. Direct SQL targets enqueue checks
+after the plan commit. Changes to submitted issue specs can reset
+approvals and start a review. Return Unimplemented before mutating
+those specs or attempting database group sampling. Preserve the existing
 PostgreSQL simple text search limitation for synchronized draft issues.
 
 ### Task run names and log reconstruction
@@ -1272,3 +1272,12 @@ issue. Rust performs this best-effort check inline. Go uses the task
 scheduler channel. Actual webhook dispatch, replica signal consumption
 and local execution cancellation remain pending. The ledger records
 claims and provides no evidence of delivery.
+
+### Isolating queue writes from execution
+
+A PostgreSQL fixture trigger suppresses only AVAILABLE to RUNNING
+transitions on both test databases. This keeps the queued row observable
+while the Go scheduler is active. Tests can verify version changes,
+retries, allocation and contention without counting a worker result.
+Rust still needs the scheduler, SQL analysis and approval integration.
+An isolated Rust server leaves these rows queued.

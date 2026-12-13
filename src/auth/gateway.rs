@@ -4287,6 +4287,9 @@ async fn plan_resource(
     Path((project, plan)): Path<(String, String)>,
     request: Request,
 ) -> Response {
+    if request.method() == Method::POST && plan.ends_with(":runPlanChecks") {
+        return run_plan_checks(State(service), Path((project, plan)), request).await;
+    }
     let (parts, body) = request.into_parts();
     if parts.method == Method::PATCH {
         let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
@@ -4622,4 +4625,33 @@ async fn batch_skip_tasks(
     req.parent = format!("projects/{project}/plans/{plan}/rollout/stages/{stage}");
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     gateway_response(service.batch_skip_tasks(ctx, req).await)
+}
+
+async fn run_plan_checks(
+    State(service): State<AuthService>,
+    Path((project, plan)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::RunPlanChecksRequest;
+    let (parts, body) = request.into_parts();
+    let Some(plan) = plan.strip_suffix(":runPlanChecks") else {
+        return method_error(parts.method, parts.uri);
+    };
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: RunPlanChecksRequest = if bytes.is_empty() {
+        Default::default()
+    } else {
+        match gateway_json::typed_body("bytebase.v1.RunPlanChecksRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        }
+    };
+    req.name = format!("projects/{project}/plans/{plan}");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.run_plan_checks(ctx, req).await)
 }

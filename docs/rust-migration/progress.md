@@ -1579,3 +1579,12 @@ plus 496 regression cases and 88 web calls. CI 49055194742 remains
 in progress on d2164eb. Next verify RunPlanChecks and versioned queue
 writes for direct SQL targets. Worker execution and external webhook
 delivery remain pending.
+
+### Direct SQL plan check queue
+
+CI 49055194742 passed on d2164eb. Rollout reads and actions were pushed
+through c09fb4b and CI 49058567494 started. The direct SQL queue passed
+59 paired release cases and eight web calls plus 502 regression cases
+and 92 web calls. RunPlanChecks and plan writes now persist AVAILABLE
+checks for direct SQL targets. Continue with database group membership
+and worker execution. No background Rust worker consumes these rows yet.

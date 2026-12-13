@@ -898,3 +898,12 @@ Skip authorization uses each task's stored environment. After locking
 task IDs in ascending order, a separate statement checks every attempt
 under Read Committed. The transaction writes the actor, reason and time
 together. A failed transaction leaves the notification ledger intact.
+
+### Plan check queue
+
+RunPlanChecks and direct SQL plan writes use the plan review advisory lock,
+then lock the existing check run, plan and active project in that order.
+A version mismatch discards stale work. A project lock protects allocation
+of new IDs. A retry updates the single row for the plan, preserving its ID.
+After an edit the response reloads the persisted status and advice counts.
+Queue insertion follows the plan commit and precedes draft history.

@@ -23,7 +23,7 @@ const PATCH: &str =
  config=CASE WHEN $7::text IS NULL THEN pl.config ELSE pl.config ||
  jsonb_build_object('specs',$7::text::jsonb,'approvalInputVersion',
  (COALESCE((pl.config->>'approvalInputVersion')::bigint,0)+1)::text) END FROM project p
- WHERE p.workspace=$1 AND p.resource_id=pl.project AND pl.project=$2 AND pl.id=$3 RETURNING pl.id";
+ WHERE p.workspace=$1 AND p.resource_id=pl.project AND pl.project=$2 AND pl.id=$3 RETURNING COALESCE((pl.config->>'approvalInputVersion')::bigint,0)";
 const SYNC:&str="UPDATE issue SET name=COALESCE($3,name),description=COALESCE($4,description),
  status=CASE WHEN $5::boolean THEN 'CANCELED' WHEN NOT $5::boolean THEN 'OPEN' ELSE status END,
  updated_at=clock_timestamp(),ts_vector=to_tsvector('simple',COALESCE($3,name)||' '||COALESCE($4,description))
@@ -90,12 +90,22 @@ impl Patch {
         project: String,
         id: i64,
     ) -> Result<Plan, ConnectError> {
+        let checks = self
+            .specs
+            .as_ref()
+            .map(super::queue::targets)
+            .transpose()?
+            .unwrap_or(false);
+        let scope = workspace.clone();
         let actor = self.editor.clone();
         let event_project = project.clone();
-        let (plan, event) = db
+        let (mut plan, event, version) = db
             .run(move |client| Box::pin(self.write_locked(client, workspace, project, id)))
             .await
             .map_err(|_| ConnectError::internal("failed to update plan"))??;
+        if checks {
+            plan = super::queue::schedule(db, &scope, &event_project, id, version, plan).await?;
+        }
         if let (Some((issue, payload)), Some(actor)) = (event, actor) {
             // Activity is best effort and follows the committed plan change.
             let sql = "INSERT INTO issue_comment(creator,project,issue_id,payload)
@@ -121,7 +131,7 @@ impl Patch {
         workspace: String,
         project: String,
         id: i64,
-    ) -> Result<Result<(Plan, Option<(i64, Value)>), ConnectError>, crate::store::request::Error>
+    ) -> Result<Result<(Plan, Option<(i64, Value)>, i64), ConnectError>, crate::store::request::Error>
     {
         let tx = client.transaction().await?;
         tx.query_one(
@@ -156,20 +166,22 @@ impl Patch {
             }
         }
         let encoded = self.specs.map(|v| v.to_string());
-        tx.query_one(
-            PATCH,
-            &[
-                &workspace,
-                &project,
-                &id,
-                &self.title,
-                &self.description,
-                &self.deleted,
-                &encoded,
-                &self.editor,
-            ],
-        )
-        .await?;
+        let version: i64 = tx
+            .query_one(
+                PATCH,
+                &[
+                    &workspace,
+                    &project,
+                    &id,
+                    &self.title,
+                    &self.description,
+                    &self.deleted,
+                    &encoded,
+                    &self.editor,
+                ],
+            )
+            .await?
+            .get(0);
         if draft
             && tx
                 .query_opt(
@@ -193,7 +205,7 @@ impl Patch {
         if plan.is_ok() {
             tx.commit().await?
         }
-        Ok(plan.map(|plan| (plan, event)))
+        Ok(plan.map(|plan| (plan, event, version)))
     }
 }
 

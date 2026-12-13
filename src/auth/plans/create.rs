@@ -78,45 +78,54 @@ pub(super) async fn insert_plan(
             "project \"projects/{project}\" requires a manual plan title (enforce_issue_title is enabled)"
         )));
     }
-    let config = validated_config(db, ws, project, input).await?.to_string();
+    let config = validated_config(db, ws, project, input).await?;
+    let checks = super::queue::targets(&config["specs"])?;
+    let config = config.to_string();
+    let scope = project;
     let (workspace, project, creator, description) = (
         ws.to_owned(),
         project.to_owned(),
         email.to_owned(),
         input.description.clone(),
     );
-    db.run(move |client| {
-        Box::pin(async move {
-            let tx = client.transaction().await?;
-            let lock = tx.query_one(LOCK, &[&workspace, &project]).await?;
-            if lock.get::<_, bool>(0) {
-                return Ok(Err(ConnectError::internal(format!(
-                    "failed to create plan: project {project} is deleted"
-                ))));
-            }
-            let editor = creator.to_lowercase();
-            // Allocate in a separate statement after acquiring the project lock so
-            // the snapshot includes any preceding creator's committed ID.
-            let id: i64 = tx
-                .query_one(
-                    INSERT,
-                    &[&project, &title, &description, &creator, &editor, &config],
-                )
-                .await?
-                .get(0);
-            let row = tx
-                .query_one(
-                    &format!("{SELECT} WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3"),
-                    &[&workspace, &project, &id],
-                )
-                .await?;
-            let plan = convert(&row);
-            if plan.is_ok() {
-                tx.commit().await?;
-            }
-            Ok(plan)
+    let (plan, id) = db
+        .run(move |client| {
+            Box::pin(async move {
+                let tx = client.transaction().await?;
+                let lock = tx.query_one(LOCK, &[&workspace, &project]).await?;
+                if lock.get::<_, bool>(0) {
+                    return Ok(Err(ConnectError::internal(format!(
+                        "failed to create plan: project {project} is deleted"
+                    ))));
+                }
+                let editor = creator.to_lowercase();
+                // Allocate in a separate statement after acquiring the project lock so
+                // the snapshot includes any preceding creator's committed ID.
+                let id: i64 = tx
+                    .query_one(
+                        INSERT,
+                        &[&project, &title, &description, &creator, &editor, &config],
+                    )
+                    .await?
+                    .get(0);
+                let row = tx
+                    .query_one(
+                        &format!("{SELECT} WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3"),
+                        &[&workspace, &project, &id],
+                    )
+                    .await?;
+                let plan = convert(&row);
+                if plan.is_ok() {
+                    tx.commit().await?;
+                }
+                Ok(plan.map(|p| (p, id)))
+            })
         })
-    })
-    .await
-    .map_err(|_| ConnectError::internal("failed to create plan"))?
+        .await
+        .map_err(|_| ConnectError::internal("failed to create plan"))??;
+    if checks {
+        super::queue::schedule(db, ws, scope, id, 0, plan).await
+    } else {
+        Ok(plan)
+    }
 }

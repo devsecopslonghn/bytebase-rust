@@ -2237,3 +2237,23 @@ benchmarks/verify_{task_skip,task_run_cancel}.py with --source,
 --go-binary and release --binary. See benchmarks/results/m2-task-skip-*.log
 and {task-skip,task-run-cancel}-cases.json. No live delivery or worker
 interruption was tested.
+
+### Direct SQL plan check queue
+
+The direct SQL insertion difference recorded at d2164eb is resolved
+for queue persistence. Go and Rust both stored an AVAILABLE check with
+ID 101 in the isolated create fixture. The release passed 40 creation
+cases and 19 queue cases plus eight JSON and binary web calls. Eighteen
+regression suites passed 502 cases and 92 web calls. Tests verify that a
+running duplicate keeps prior results, a spec change replaces the active
+version, a stale caller blocked by another edit preserves the previous
+row, and a retry uses the current version and existing ID.
+
+The fixtures suppress background claims on both PostgreSQL databases.
+They do not measure worker execution. See benchmarks/results/m2-plan-queue-*.log
+and {plan-queue,plan-create}-cases.json. Sequential orca-build invocations
+passed descriptor export with --check, cargo fmt --all --check,
+cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
+--workspace (410 passed and five ignored), cargo build --locked --release
+--bins --examples and benchmarks/verify_{plan_queue,plan_create}.py
+using --source, --go-binary and the release --binary.

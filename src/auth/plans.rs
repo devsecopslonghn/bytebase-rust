@@ -1,4 +1,5 @@
 mod create;
+pub(super) mod queue;
 mod specs;
 pub(super) const CREATE: &str = "/bytebase.v1.PlanService/CreatePlan";
 mod update;
@@ -91,6 +92,22 @@ fn invalid() -> ConnectError {
     ConnectError::internal("failed to convert to plan")
 }
 
+fn check_counts(status: &str, raw: &str) -> Result<BTreeMap<String, i32>, ConnectError> {
+    let mut counts = BTreeMap::from([(status.to_owned(), 1)]);
+    let result: Value = serde_json::from_str(raw).map_err(|_| invalid())?;
+    for advice in result["results"].as_array().into_iter().flatten() {
+        let status = match &advice["status"] {
+            Value::String(s) => s.as_str(),
+            v if *v == 1 => "SUCCESS",
+            v if *v == 2 => "WARNING",
+            v if *v == 3 => "ERROR",
+            _ => "STATUS_UNSPECIFIED",
+        };
+        *counts.entry(status.to_owned()).or_default() += 1;
+    }
+    Ok(counts)
+}
+
 fn convert(row: &tokio_postgres::Row) -> Result<Plan, ConnectError> {
     let project: &str = row.get(0);
     let id: i64 = row.get(1);
@@ -114,19 +131,7 @@ fn convert(row: &tokio_postgres::Row) -> Result<Plan, ConnectError> {
         }
     }
     if let Some(status) = row.get::<_, Option<&str>>(13) {
-        let mut counts = BTreeMap::from([(status.to_owned(), 1)]);
-        let result: Value = serde_json::from_str(row.get(14)).map_err(|_| invalid())?;
-        for advice in result["results"].as_array().into_iter().flatten() {
-            let status = match &advice["status"] {
-                Value::String(s) => s.as_str(),
-                v if *v == 1 => "SUCCESS",
-                v if *v == 2 => "WARNING",
-                v if *v == 3 => "ERROR",
-                _ => "STATUS_UNSPECIFIED",
-            };
-            *counts.entry(status.to_owned()).or_default() += 1;
-        }
-        v["planCheckRunStatusCount"] = json!(counts);
+        v["planCheckRunStatusCount"] = json!(check_counts(status, row.get(14))?);
     }
     serde_json::from_value(v).map_err(|_| invalid())
 }

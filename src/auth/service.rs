@@ -396,11 +396,11 @@ impl AuthService {
             ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
             ListPlansResponse, ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest,
             ListTaskRunsResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
-            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
-            SearchIssuesResponse, TaskRun, TaskRunLog, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
-            UpdatePlanRequest,
+            RunPlanChecksRequest, RunPlanChecksResponse, SearchDatabasesRequest,
+            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
+            TaskRunLog, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -456,6 +456,7 @@ impl AuthService {
         let get_comment = self.clone();
         let get_issue = self.clone();
         let list_plans = self.clone();
+        let run_plan_checks = self.clone();
         let cancel_plan_check_run = self.clone();
         let get_plan_check_run = self.clone();
         let update_plan = self.clone();
@@ -1340,6 +1341,14 @@ impl AuthService {
                     async move { service.list_plans(ctx, req).await }
                 }),
             )
+            .route::<_, RunPlanChecksRequest, RunPlanChecksResponse>(
+                "bytebase.v1.PlanService",
+                "RunPlanChecks",
+                handler_fn(move |ctx, req| {
+                    let service = run_plan_checks.clone();
+                    async move { service.run_plan_checks(ctx, req).await }
+                }),
+            )
             .route::<_, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse>(
                 "bytebase.v1.PlanService",
                 "CancelPlanCheckRun",
@@ -2154,6 +2163,7 @@ impl AuthService {
             .route_service(super::issues::CREATE, service.clone())
             .route_service(super::issues::UPDATE, service.clone())
             .route_service(super::plans::LIST, service.clone())
+            .route_service(super::plans::queue::RUN, service.clone())
             .route_service(super::plans::CANCEL, service.clone())
             .route_service(super::plans::CHECK, service.clone())
             .route_service(super::plans::UPDATE, service.clone())

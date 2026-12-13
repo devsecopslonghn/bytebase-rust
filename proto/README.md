@@ -160,3 +160,6 @@ task, task run and log descriptors for PostgreSQL JSON decoding.
 BatchCancelTaskRuns and BatchSkipTasks use the pinned RolloutService
 request and response messages. The skip reason uses the validation limit
 in the descriptor. See m2-task-skip-descriptors.log for the digest.
+
+RunPlanChecksRequest and RunPlanChecksResponse include the optional spec
+selector in the request. See m2-plan-queue-descriptors.log for the digest.

@@ -73,7 +73,7 @@ def verify(urls,ports):
            INSERT INTO release(project,release_id,creator) VALUES ('alpha','test','a@example.com')""")
     records=[]
 
-    def check(label,*,specs=None,subject=OWNER,parent=PARENT,rest=False,upsert=False,title='  Example  ',enforce=False,**fields):
+    def check(label,*,specs=None,subject=OWNER,parent=PARENT,rest=False,upsert=False,title='  Example  ',enforce=False,queued=False,**fields):
         headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
         plan=dict(title=title,description='demo',specs=[create()] if specs is None else specs,**fields)
         method=METHOD
@@ -100,7 +100,7 @@ def verify(urls,ports):
                 assert sql(url,'SELECT count(*) FROM plan')==before
             row=json.loads(sql(url,"""SELECT json_build_array(project,id,name,description,creator,last_plan_editor,deleted,config)
             FROM plan WHERE project='alpha' ORDER BY id DESC LIMIT 1"""))
-            assert sql(url,'SELECT count(*) FROM plan_check_run')=='2'
+            assert int(sql(url,'SELECT count(*) FROM plan_check_run'))==2+int(queued)
             answers.append(dict(reply=reply,audit=audit,row=row))
         assert answers[0]==answers[1],(label,[str(x)[:1250] for x in answers])
         records.append(dict(name=label,**answers[0]))
@@ -160,14 +160,16 @@ def verify(urls,ports):
     check('missing group',specs=[change(targets=[group])])
     races=[contention(url,port) for url,port in zip(urls,ports)]
     assert races[0]==races[1]
-    # Keep this known divergence separate from the matching cases.
-    headers={'Authorization':'Bearer '+jwt(OWNER)}
-    req=dict(parent=PARENT,plan=dict(title='Pending checks',specs=[change(targets=[target],sheet=path)]))
-    before=sql(urls[1],"SELECT count(*) FROM plan")
-    go,rust=[call(port,req,'',METHOD,headers) for port in ports]
-    assert go['status']==200 and sql(urls[0],"SELECT count(*) FROM plan_check_run")=='3',go
-    assert rust['body']['code']=='unimplemented' and sql(urls[1],"SELECT count(*) FROM plan")==before,rust
-    assert sql(urls[1],"SELECT count(*) FROM plan_check_run")=='2'
+    from verify_plan_queue import hold_queue
+    for url in urls:
+        hold_queue(url)
+    assert check('direct SQL target',queued=True,specs=[change(targets=[target],sheet=path)])==200
+    allocated=records[-1]['row'][1]
+    for url in urls:
+        row=json.loads(sql(url,f"""SELECT json_build_array(id,status,result)
+            FROM plan_check_run WHERE project='alpha' AND plan_id={allocated}"""))
+        assert row==[101,'AVAILABLE',{}],row
+    records[-1]['queue']=row
     return records,races
 
 def main():
@@ -192,7 +194,7 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(sql_target='Go schedules checks, Rust declines before insertion',contention=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(sql_target='AVAILABLE with worker claims held',contention=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/plan-create-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

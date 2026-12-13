@@ -23,7 +23,6 @@ struct Resources {
     groups: Vec<String>,
     releases: Vec<String>,
     sheets: Vec<String>,
-    checks: bool,
 }
 
 fn owner(name: &str, kind: &str, project: &str, actual: &str) -> Result<(), ConnectError> {
@@ -79,8 +78,6 @@ impl Resources {
         }
         if !release.is_empty() {
             self.releases.push(release.to_owned())
-        } else if db || group {
-            self.checks = true
         }
         if let Some(sheet) = cfg.as_object_mut().and_then(|v| v.remove("sheet")) {
             let name = sheet.as_str().unwrap_or_default();
@@ -261,10 +258,5 @@ pub(super) async fn validated_config(
     sheets::check_refs(db, project, refs.sheets)
         .await
         .map_err(|e| reference(e.message.unwrap_or_default()))?;
-    if refs.checks {
-        return Err(ConnectError::unimplemented(
-            "SQL plan check scheduling is pending",
-        ));
-    }
     Ok(json!({"specs":specs}))
 }
