@@ -725,7 +725,7 @@
       ],
       "contracts": [
         "CreateIssue and allowMissing support draft database plans. New drafts request SQL review after commit. Engine evaluation, AI execution, grant issues and submission remain incomplete.",
-        "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Submission supports database creation without a check and database changes with current terminal checks. Failed and canceled checks block enforced reviews. Webhook delivery and approval resets remain open.",
+        "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Submission supports database creation without a check and database changes with current terminal checks. Failed and canceled checks block enforced reviews. Changed labels reset approval for submitted change plans before rollout. Webhook delivery remains open.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolving a linked thread requests a fresh rollout check. Remaining open threads block creation.",
@@ -892,7 +892,7 @@
         "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions.",
         "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local worker interruption pending.",
         "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock.",
-        "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs, replace a linked draft SQL Review V2 attempt on reviewable targets and record draft history. Submitted database spec changes with check targets reset approval in the plan transaction. Submitted changes without check targets remain pending.",
+        "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs, replace a linked draft SQL Review V2 attempt on reviewable targets and record draft history. Submitted database spec changes reset approval in the plan transaction. Removing the last check target triggers approval evaluation.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
         "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution and statement risk analysis remain pending. Approved changes can create rollouts after review. The cleaner fails checks running for more than ten minutes.",
@@ -2451,7 +2451,7 @@
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
         "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Accept multiple literal tuples, assignments and AND predicates. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID. Retry lock timeouts after rollback within the project retry policy.",
-        "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
+        "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
         "metadata",

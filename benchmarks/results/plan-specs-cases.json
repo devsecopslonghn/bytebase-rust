@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 17,
+    "cases": 18,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1747,6 +1747,109 @@
       "name": "reset rollback",
       "status": 500,
       "unchanged": true
+    },
+    {
+      "name": "submitted removes targets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Changed",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "untargeted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "approvalStatus": "CHECKING",
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "specs": [
+                {
+                  "id": "untargeted",
+                  "changeDatabaseConfig": {}
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Changed",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "untargeted",
+                "changeDatabaseConfig": {}
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "approvalStatus": "CHECKING",
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "draft": false,
+          "labels": [
+            "keep"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "27"
+          },
+          "riskLevel": "LOW"
+        },
+        {
+          "specs": [
+            {
+              "id": "untargeted",
+              "changeDatabaseConfig": {}
+            }
+          ],
+          "approvalInputVersion": "27"
+        },
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "26"
+        },
+        "AVAILABLE",
+        5,
+        {
+          "approvalInputVersion": "27"
+        }
+      ]
     }
   ],
   "web": [

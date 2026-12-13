@@ -3030,3 +3030,21 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,514 cases and 340 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-plan-reset-*.
+
+### Submitted labels and removal of the last check target
+
+Against pinned Go 746a8d401e9ecce10deec8e0069efe67660cef11 and separate
+synthetic PostgreSQL databases, verify_issue_edit.py, verify_plan_specs.py
+and verify_rollout_automatic.py passed 53, 18 and 25 paired cases,
+20 Connect-Web calls and eight Rust guards. Debug comparisons first
+exposed rollout with a failed check for an older approval input and
+replacement of the previous review after all SQL targets disappeared.
+Both are covered in the release comparisons. Current failed checks
+still prevent rollout.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 52 suites passed 1,443 cases and 324 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-label-reset-*.

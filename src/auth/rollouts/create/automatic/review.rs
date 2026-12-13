@@ -6,7 +6,7 @@ pub(super) struct Review {
     pub project: String,
     pub plan: i64,
     pub issue: i64,
-    pub generation: i64,
+    pub generation: Option<i64>,
     pub expected: i64,
     pub instances: Vec<String>,
     pub replica: String,
@@ -19,8 +19,8 @@ const CURRENT: &str = "SELECT
  WHERE coalesce(i.metadata->>'engine','') NOT IN ('CLICKHOUSE','REDIS'))
  FROM plan pl JOIN project p ON p.resource_id=pl.project
  JOIN issue u ON u.project=pl.project AND u.plan_id=pl.id
- JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
- WHERE pl.project=$1 AND pl.id=$2 AND u.id=$3 AND c.xmin::text::bigint=$4
+ LEFT JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+ WHERE pl.project=$1 AND pl.id=$2 AND u.id=$3 AND c.xmin::text::bigint IS NOT DISTINCT FROM $4
  AND COALESCE((pl.config->>'approvalInputVersion')::bigint,0)=$5
  AND NOT p.deleted AND NOT pl.deleted AND u.status<>'CANCELED'
  AND NOT COALESCE((u.payload->>'draft')::bool,false)
@@ -89,6 +89,8 @@ impl Review {
                 let owner: &[&(dyn tokio_postgres::types::ToSql + Sync)] =
                     &[&project, &issue, &replica, &attempt];
                 if tx.execute(CLAIM, owner).await? != 1 {
+                    // A deferred claim still leaves the replacement queued.
+                    tx.commit().await?;
                     return Ok(false);
                 }
                 if !completion::finish_empty(&tx, &project, issue, &replica, attempt).await? {

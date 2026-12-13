@@ -7,7 +7,7 @@ mod review;
 
 #[derive(Clone, Copy)]
 pub(super) struct Guard {
-    pub generation: i64,
+    pub generation: Option<i64>,
     pub review_v2: bool,
     pub needs_review: bool,
 }
@@ -16,12 +16,13 @@ const ELIGIBLE: &str = r#"SELECT p.workspace,pl.config::text,i.id,i.creator,i.pa
  COALESCE((p.setting->>'requireIssueApproval')::bool,false),r.status,r.payload::text
  FROM plan pl JOIN project p ON p.resource_id=pl.project
  JOIN issue i ON i.project=pl.project AND i.plan_id=pl.id
- JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+ LEFT JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
  LEFT JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
  WHERE pl.project=$1 AND pl.id=$2 AND NOT p.deleted AND NOT pl.deleted
  AND i.type='DATABASE_CHANGE' AND i.status<>'CANCELED'
- AND c.status='DONE' AND c.xmin::text::bigint=$3
- AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(c.result->'results') a WHERE a->>'status' IN ('ERROR','3'))
+ AND c.xmin::text::bigint IS NOT DISTINCT FROM $3
+ AND (c.plan_id IS NULL OR COALESCE((c.result->>'approvalInputVersion')::bigint,0)<>COALESCE((pl.config->>'approvalInputVersion')::bigint,0)
+ OR (c.status='DONE' AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(c.result->'results') a WHERE a->>'status' IN ('ERROR','3'))))
 "#;
 
 impl AuthService {
@@ -67,7 +68,7 @@ impl AuthService {
         project: String,
         plan: i64,
         expected: i64,
-        generation: i64,
+        generation: Option<i64>,
     ) -> Result<(), ConnectError> {
         let db = RequestDb::new(
             self.pool.clone(),
@@ -127,7 +128,7 @@ impl AuthService {
                 _ => {
                     let instances =
                         pipeline::review_instances(&db, row.get(0), &project, specs).await?;
-                    if instances.is_empty() && needs_review {
+                    if instances.is_empty() && needs_review && latest.is_none() {
                         return Ok(());
                     }
                     let request = review::Review {
@@ -140,6 +141,7 @@ impl AuthService {
                         replica: self.replica_id.to_string(),
                     };
                     if !request.complete(&db).await? {
+                        self.review_runs.notify_one();
                         return Ok(());
                     }
                 }

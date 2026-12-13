@@ -206,6 +206,34 @@ def review_edits(urls,ports):
         reply=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
         assert reply['status']==500 and reply['body']['code']=='internal' and before==persisted(),reply
     records.append(dict(name='reset rollback',status=500,unchanged=True))
+    answers=[]
+    for url,port in zip(urls,ports):
+        sql(url,"""DROP TRIGGER fail_reset ON issue;
+            DELETE FROM audit_log;
+            INSERT INTO setting(workspace,name,value) VALUES ('ws-a','WORKSPACE_APPROVAL','{}')""")
+        req=dict(plan=dict(name=NAME,specs=[change('untargeted')]),updateMask='specs')
+        reply=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+        assert reply['status']==200,reply
+        audit=snapshot(url)['audit']
+        for entry in audit or []:
+            assert entry['response']==reply['body']
+            entry['response']['updateTime']='<updated>'
+        reply['body']['updateTime']='<updated>'
+        wait_for(url,"SELECT payload#>>'{approval,approvalFindingDone}' FROM issue WHERE id=106",'true')
+        wait_for(url,"SELECT attempt FROM review_run WHERE issue_id=106",'5')
+        data=json.loads(sql(url,"""SELECT json_build_array(i.payload,p.config,c.status,c.result,r.status,r.attempt,r.payload)
+            FROM issue i JOIN plan p ON p.project=i.project AND p.id=i.plan_id
+            JOIN plan_check_run c ON c.project=p.project AND c.plan_id=p.id
+            JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
+            WHERE i.project='alpha' AND i.id=106"""))
+        assert data[0]['approval']['approvalInputVersion']==data[1]['approvalInputVersion']=='27',data
+        assert data[3]['approvalInputVersion']=='26' and data[6]['approvalInputVersion']=='27',data
+        assert data[4:6]==['AVAILABLE',5],data
+        sql(url,'DROP TRIGGER hold_review ON review_run')
+        wait_for(url,"SELECT status FROM review_run WHERE issue_id=106 AND attempt=5",'DONE')
+        answers.append(dict(reply=reply,audit=audit,state=data))
+    assert answers[0]==answers[1],answers
+    records.append(dict(name='submitted removes targets',**answers[0]))
     return records
 
 

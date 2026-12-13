@@ -1880,3 +1880,11 @@ CI 49160121251 passed on a045c78. Pushed d15000e and confirmed run
 49167758857. On top of fa4c207, checked spec edits now replace the
 old issue approval inside the plan transaction. Next re-evaluate
 label changes and edits that remove the last check target.
+
+### Recheck submitted changes after label edits and target removal
+
+Local gates passed on top of 9a486db. Label edits now invalidate
+submitted findings and queue reevaluation. Removing the last target
+also replaces the previous review. CI 49167758857 for d15000e was
+running task HA at verification time. The creator-only approval retry
+RPC is next. License-specific workflows and grant activation remain open.

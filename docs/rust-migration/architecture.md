@@ -1279,3 +1279,18 @@ the plan and linked issue update share the advisory lock, row locks
 and transaction. The issue replaces only its approval object. Labels,
 risk level and submitted issue metadata remain intact. The new check
 and SQL review are scheduled after commit.
+
+### Approval after label edits and removing plan targets
+
+Changing canonical labels on a submitted database change resets approval
+to the current plan version in the issue write. Draft labels, unchanged
+sets, database creation and plans with rollouts retain approval. The
+worker reads the current version after commit. Licensed approval
+workflows can enqueue missing or stale checks before evaluation.
+
+A check blocks rollout when its approval input version matches the
+plan and it is incomplete or has errors. The approval path carries
+the observed xmin or the absence of a row. Rollout creation compares
+that observation again under lock, in addition to checking plan
+specs, issue approval, review freshness and open threads. An old review
+can be replaced even after an edit removes the last target.

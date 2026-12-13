@@ -24,7 +24,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - PlanService ListPlans with project permissions, CEL filters, pagination and batched rollout summaries.
 - PlanService GetPlanCheckRun with report details, advice levels, positions and affected row counts.
 - PlanService CancelPlanCheckRun with version checks and PostgreSQL replica notifications. Local worker interruption remains pending.
-- PlanService CreatePlan and UpdatePlan for metadata and specs, including draft synchronization and SQL Review V2 replacement on targeted spec edits. Targeted spec edits invalidate approval on submitted database changes. Submitted edits without check targets remain pending.
+- PlanService CreatePlan and UpdatePlan for metadata and specs, including draft synchronization and SQL Review V2 replacement on targeted spec edits. Spec edits invalidate approval on submitted database changes, including edits that remove the last target.
 - PlanService RunPlanChecks and SQL queue writes from plan creation and edits for direct targets and nonempty database groups. Local writes wake the worker after enqueue. The Rust worker handles stale versions, empty targets, missing groups and missing sheets. It reports missing targets, oversized sheets and unsupported checks on selected engines. Checks requiring SQL analysis remain queued.
 - Submitted database issues enter approval evaluation after a completed check. Workspaces without the approval workflow feature can record a skipped approval. Licensed rules cover creation and direct changes without SQL classification. After a successful check, an approved change plan can create a rollout when its review is current and no threads are open. The worker can finish reviews without a SQL evaluator on ClickHouse and Redis when AI is unconfigured.
 - Replica heartbeats and stale run detection for plan checks, tasks and reviews, with a replica limit check on periodic scans.
@@ -40,7 +40,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans. New drafts with SQL targets request a review after commit.
-- IssueService UpdateIssue for title, description, labels and submission of database drafts in projects without webhooks. Approval resets remain pending.
+- IssueService UpdateIssue for title, description, labels and submission of database drafts in projects without webhooks. Changing labels before rollout resets approval on submitted change plans.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing or incorrectly scoped direct targets and missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.

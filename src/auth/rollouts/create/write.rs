@@ -32,13 +32,14 @@ async fn persist(
     let stale = || Ok(Err(ConnectError::failed_precondition(STALE)));
     if let Some(guard) = automatic {
         let Some(id) = issue else { return stale() };
-        let check = "SELECT 1 FROM plan_check_run WHERE project=$1 AND plan_id=$2
-            AND status='DONE' AND xmin::text::bigint=$3 FOR SHARE";
-        if tx
-            .query_opt(check, &[&project, &plan, &guard.generation])
+        // ELIGIBLE validated the observed row. Reject any replacement,
+        // deletion or insertion while resolving the target databases.
+        let check = "SELECT xmin::text::bigint FROM plan_check_run WHERE project=$1 AND plan_id=$2 FOR SHARE";
+        let current = tx
+            .query_opt(check, &[&project, &plan])
             .await?
-            .is_none()
-        {
+            .map(|r| r.get::<_, i64>(0));
+        if current != guard.generation {
             return stale();
         }
         if guard.review_v2 {

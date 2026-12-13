@@ -98,7 +98,7 @@ impl Patch {
         let scope = workspace.clone();
         let actor = self.editor.clone();
         let event_project = project.clone();
-        let (mut plan, event, version, review) = db
+        let (mut plan, event, version, review, reset) = db
             .run(move |client| Box::pin(self.write_locked(client, workspace, project, id)))
             .await
             .map_err(|_| ConnectError::internal("failed to update plan"))??;
@@ -123,6 +123,15 @@ impl Patch {
             }
             service.plan_checks.notify_one();
             plan = super::queue::load_status(db, &event_project, id, plan).await?;
+        }
+        if reset
+            && !checks
+            && service
+                .recheck_approval(db, &scope, &event_project, id)
+                .await
+                .is_err()
+        {
+            eprintln!("failed to recheck approval after plan edit");
         }
         if let (Some((issue, payload)), Some(actor)) = (event, actor) {
             // Activity is best effort and follows the committed plan change.
@@ -150,7 +159,7 @@ impl Patch {
         project: String,
         id: i64,
     ) -> Result<
-        Result<(Plan, Option<(i64, Value)>, i64, Option<i64>), ConnectError>,
+        Result<(Plan, Option<(i64, Value)>, i64, Option<i64>, bool), ConnectError>,
         crate::store::request::Error,
     > {
         let tx = client.transaction().await?;
@@ -172,9 +181,9 @@ impl Patch {
                 )));
             }
             if let Some(link) = issue.as_ref() {
-                if !draft && (!self.checks || link.get::<_, &str>(2) != "DATABASE_CHANGE") {
+                if !draft && link.get::<_, &str>(2) != "DATABASE_CHANGE" {
                     return Ok(Err(ConnectError::unimplemented(
-                        "submitted spec changes without database checks require separate approval evaluation",
+                        "submitted non-database plan changes are pending",
                     )));
                 }
                 let Ok(previous) = serde_json::from_str::<Value>(row.get(1)) else {
@@ -243,7 +252,15 @@ impl Patch {
         let review = issue
             .filter(|link| link.get::<_, &str>(2) == "DATABASE_CHANGE")
             .map(|link| link.get(1));
-        Ok(plan.map(|plan| (plan, event, version, review)))
+        Ok(plan.map(|plan| {
+            (
+                plan,
+                event,
+                version,
+                review,
+                !draft && encoded.is_some() && review.is_some(),
+            )
+        }))
     }
 }
 

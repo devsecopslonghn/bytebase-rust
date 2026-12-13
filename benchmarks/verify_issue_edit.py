@@ -241,6 +241,57 @@ def submissions(urls,ports):
     return records
 
 
+def label_resets(urls,ports):
+    from verify_task_pg import wait_for
+    from verify_plan_queue import hold_queue
+    from verify_rollout_automatic import TARGET,SHA
+    for url in urls:
+        hold_queue(url)
+    records=[]
+    for i,label in enumerate(['no check targets','current terminal','stale check','absent check','rollout started','unchanged labels','database creation'],201):
+        change=dict(targets=[TARGET],sheetSha256=SHA)
+        cfg=dict(approvalInputVersion='8',specs=[dict(id='s',changeDatabaseConfig=change)])
+        if i==201:cfg['specs'][0]['changeDatabaseConfig']={}
+        if i==205:cfg['hasRollout']=True
+        if i==207:cfg['specs']=[dict(id='new',createDatabaseConfig=dict(target='instances/columnar',database='fresh'))]
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO plan(project,id,name,description,creator,config)
+                VALUES ('alpha',{i},'Review','','a@example.com','{json.dumps(cfg)}');
+                INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload,created_at,updated_at)
+                VALUES ('alpha',{i},{i},'Review','OPEN','DATABASE_CHANGE','a@example.com',
+                    '{{"labels":["old"],"approval":{{"approvalInputVersion":"8","approvalFindingDone":true,
+                    "approvers":[{{"principal":"users/a@example.com","status":"APPROVED"}}]}}}}','2025-01-01','2025-01-01')""")
+            if i in (202,203):
+                sql(url,f"""INSERT INTO plan_check_run(project,id,plan_id,status,result)
+                    VALUES ('alpha',{i},{i},'FAILED','{{"approvalInputVersion":"{8 if i==202 else 7}"}}')""")
+            req=dict(issue=dict(name=f'projects/alpha/issues/{i}',labels=[' old '] if i==206 else ['b','a','a']),updateMask='labels')
+            reply=call(port,req,'','/bytebase.v1.IssueService/UpdateIssue',{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200,(label,reply)
+            audit=snapshot(url)['audit']
+            for entry in audit or []:
+                assert entry['response']==reply['body']
+                entry['response']['updateTime']='<updated>'
+            reply['body']['updateTime']='<updated>'
+            if i in (201,202):
+                wait_for(url,f"SELECT payload#>>'{{approval,approvalFindingDone}}' FROM issue WHERE id={i}",'true')
+            if i in (203,204):
+                wait_for(url,f"SELECT status FROM issue WHERE id={i}",'DONE')
+            data=json.loads(sql(url,f"""SELECT json_build_array(i.payload,c.status,c.result,
+                (SELECT json_agg(payload ORDER BY created_at) FROM issue_comment WHERE issue_id={i}),
+                (SELECT count(*) FROM task WHERE plan_id={i})) FROM issue i
+                LEFT JOIN plan_check_run c ON c.project=i.project AND c.plan_id=i.plan_id
+                WHERE i.project='alpha' AND i.id={i}"""))
+            assert ('approvers' in data[0]['approval'])==(i>=205) and data[4]==int(i in (203,204)),data
+            if i==203:assert data[2]['approvalInputVersion']=='7' and data[1]=='FAILED',data
+            if i==204:assert data[2] is None,data
+            answers.append(dict(reply=reply,audit=audit,state=data))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name=label,**answers[0]))
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -261,6 +312,7 @@ def main():
             races=[contention(url,p) for url,p in zip(urls,[port,rust])]
             assert races[0]==races[1],races
             records.extend(submissions(urls,[port,rust]))
+            records.extend(label_resets(urls,[port,rust]))
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-edit.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

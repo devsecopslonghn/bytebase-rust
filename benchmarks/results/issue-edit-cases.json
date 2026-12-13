@@ -12,7 +12,7 @@
     ],
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 46,
+    "cases": 53,
     "status": "passed",
     "services_cleaned": true
   },
@@ -3606,6 +3606,664 @@
               "reviewSubmission": {}
             }
           ]
+        ],
+        0
+      ]
+    },
+    {
+      "name": "no check targets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/201",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/201",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/201",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/201",
+          "response": {
+            "name": "projects/alpha/issues/201",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/201",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          },
+          "riskLevel": "LOW"
+        },
+        null,
+        null,
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "current terminal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/202",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/202",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/202",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/202",
+          "response": {
+            "name": "projects/alpha/issues/202",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/202",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          },
+          "riskLevel": "LOW"
+        },
+        "FAILED",
+        {
+          "approvalInputVersion": "8"
+        },
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "stale check",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/203",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/203",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/203",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/203",
+          "response": {
+            "name": "projects/alpha/issues/203",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/203",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          },
+          "riskLevel": "LOW"
+        },
+        "FAILED",
+        {
+          "approvalInputVersion": "7"
+        },
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          {
+            "reviewRunCompletion": {}
+          },
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ],
+        1
+      ]
+    },
+    {
+      "name": "absent check",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/204",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/204",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "CHECKING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/204",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/204",
+          "response": {
+            "name": "projects/alpha/issues/204",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/204",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "CHECKING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          },
+          "riskLevel": "LOW"
+        },
+        null,
+        null,
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          },
+          {
+            "reviewRunCompletion": {}
+          },
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ],
+        1
+      ]
+    },
+    {
+      "name": "rollout started",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/205",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/205",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/205",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/205",
+          "response": {
+            "name": "projects/alpha/issues/205",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/205",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "SKIPPED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          }
+        },
+        null,
+        null,
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "unchanged labels",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/206",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/206",
+          "labels": [
+            "old"
+          ],
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/206",
+              "labels": [
+                " old "
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/206",
+          "response": {
+            "name": "projects/alpha/issues/206",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/206",
+            "labels": [
+              "old"
+            ],
+            "approvalStatus": "SKIPPED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "old"
+          ],
+          "approval": {
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          }
+        },
+        null,
+        null,
+        null,
+        0
+      ]
+    },
+    {
+      "name": "database creation",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/207",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "plan": "projects/alpha/plans/207",
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "issue": {
+              "name": "projects/alpha/issues/207",
+              "labels": [
+                "b",
+                "a",
+                "a"
+              ]
+            },
+            "updateMask": "labels"
+          },
+          "resource": "projects/alpha/issues/207",
+          "response": {
+            "name": "projects/alpha/issues/207",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "plan": "projects/alpha/plans/207",
+            "labels": [
+              "a",
+              "b"
+            ],
+            "approvalStatus": "SKIPPED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        {
+          "labels": [
+            "a",
+            "b"
+          ],
+          "approval": {
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalFindingDone": true,
+            "approvalInputVersion": "8"
+          }
+        },
+        null,
+        null,
+        [
+          {
+            "issueUpdate": {
+              "toLabels": [
+                "a",
+                "b"
+              ],
+              "fromLabels": [
+                "old"
+              ]
+            }
+          }
         ],
         0
       ]

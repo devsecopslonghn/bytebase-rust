@@ -170,13 +170,13 @@ impl AuthService {
             let mut patch = Patch::parse(input, paths, initial.draft)?;
             let p = project.to_owned();
             let mut approval = None;
-            let (updated, events) = if patch.submit {
+            let (updated, events, reset) = if patch.submit {
                 if self.approvals.is_none() {
                     return Err(ConnectError::unavailable("approval worker is unavailable"));
                 }
                 let outcome = super::submit::submit(&db, ws, p, id, row.get(10), patch).await?;
                 approval = outcome.approval;
-                (outcome.issue, outcome.events)
+                (outcome.issue, outcome.events, None)
             } else {
                 db.run(move |client| {
                     Box::pin(async move {
@@ -199,8 +199,10 @@ impl AuthService {
                         let events = patch.events(&old);
                         if events.is_empty() {
                             tx.commit().await?;
-                            return Ok(Ok((old, events)));
+                            return Ok(Ok((old, events, None)));
                         }
+                        let mut reset = None;
+                        let mut replacement = None;
                         if patch.labels.is_some()
                             && !old.draft
                             && !old.plan.is_empty()
@@ -211,9 +213,16 @@ impl AuthService {
                                 tx.query_opt(APPROVAL_NEEDED, &[&p, &plan_id]).await?
                                 && plan.get::<_, bool>(0)
                             {
-                                return Ok(Err(ConnectError::unimplemented(
-                                    "label changes requiring approval reevaluation are pending",
-                                )));
+                                reset = Some(plan_id);
+                                let version: i64 = plan.get(1);
+                                replacement = Some(
+                                    if version == 0 {
+                                        json!({})
+                                    } else {
+                                        json!({"approvalInputVersion":version.to_string()})
+                                    }
+                                    .to_string(),
+                                );
                             }
                         }
                         let value = patch.labels.as_ref().map(|v| {
@@ -223,18 +232,36 @@ impl AuthService {
                                 json!(v).to_string()
                             }
                         });
-                        tx.execute(PATCH, &[&p, &id, &patch.title, &patch.description, &value])
-                            .await?;
+                        tx.execute(
+                            PATCH,
+                            &[
+                                &p,
+                                &id,
+                                &patch.title,
+                                &patch.description,
+                                &value,
+                                &replacement,
+                            ],
+                        )
+                        .await?;
                         let result = issue(&tx.query_one(&query, &[&ws, &p, &id]).await?);
                         if result.is_ok() {
                             tx.commit().await?
                         }
-                        Ok(result.map(|v| (v, events)))
+                        Ok(result.map(|v| (v, events, reset)))
                     })
                 })
                 .await
                 .map_err(|_| ConnectError::internal("failed to update issue metadata"))??
             };
+            if let Some(plan) = reset
+                && self
+                    .recheck_approval(&db, &access.claims.workspace_id, project, plan)
+                    .await
+                    .is_err()
+            {
+                eprintln!("failed to recheck approval after label edit");
+            }
             // Go appends the ordered activity batch after the metadata transaction.
             if !events.is_empty() {
                 let result = db
@@ -275,12 +302,13 @@ impl AuthService {
 }
 
 const APPROVAL_NEEDED: &str = "SELECT NOT COALESCE((config->>'hasRollout')::boolean,false)
- AND EXISTS (SELECT 1 FROM jsonb_array_elements(config->'specs') s WHERE s ? 'changeDatabaseConfig')
+ AND EXISTS (SELECT 1 FROM jsonb_array_elements(config->'specs') s WHERE s ? 'changeDatabaseConfig'),COALESCE((config->>'approvalInputVersion')::bigint,0)
  FROM plan WHERE project=$1 AND id=$2 FOR UPDATE";
 
 const PATCH:&str="UPDATE issue SET updated_at=clock_timestamp(),name=COALESCE($3::text,name),description=COALESCE($4::text,description),
  ts_vector=CASE WHEN $3::text IS NULL AND $4::text IS NULL THEN ts_vector ELSE to_tsvector('simple',COALESCE($3,name)||' '||COALESCE($4,description)) END,
- payload=CASE WHEN $5::text IS NULL THEN payload ELSE payload||jsonb_build_object('labels',$5::text::jsonb) END WHERE project=$1 AND id=$2";
+ payload=CASE WHEN $5::text IS NULL THEN payload ELSE payload||jsonb_build_object('labels',$5::text::jsonb) END
+ || CASE WHEN $6::text IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('approval',$6::text::jsonb) END WHERE project=$1 AND id=$2";
 
 const ACTIVITY:&str="INSERT INTO issue_comment(creator,project,issue_id,payload,created_at,updated_at)
  SELECT $1,$2,$3::bigint,e.data,t.at,t.at FROM jsonb_array_elements($4::text::jsonb) WITH ORDINALITY AS e(data,n),

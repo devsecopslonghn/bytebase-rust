@@ -22,11 +22,10 @@ pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
     let worker = service.clone();
     tokio::spawn(async move {
         while let Some(job) = jobs.recv().await {
-            if let Some(generation) = job.generation
-                && worker
-                    .rollout_after_check(job.project, job.plan, job.version, generation)
-                    .await
-                    .is_err()
+            if worker
+                .rollout_after_check(job.project, job.plan, job.version, job.generation)
+                .await
+                .is_err()
             {
                 eprintln!("failed to create automatic rollout");
             }

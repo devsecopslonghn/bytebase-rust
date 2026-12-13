@@ -1627,3 +1627,13 @@ Each specs mask increments approvalInputVersion. Activity depends on
 a change in the spec set. A failed approval reset rolls back the plan
 before scheduling work. Submitted edits without check targets still
 require a direct approval wakeup and remain outside this change.
+
+### Use the pinned rollout rule for noncurrent plan checks
+
+The Go approval evaluator skips rule evaluation when the workspace
+lacks FEATURE_APPROVAL_WORKFLOW. In that case a label change can
+lead to rollout with a missing check or a failed check from an older
+version. Follow planCheckRunBlocksRollout in rollout_creator.go. A
+current failed check still blocks. Retain generation checks during
+target resolution and persistence. Replacing an outdated review
+after target removal lets an empty review supersede older findings.

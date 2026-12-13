@@ -183,6 +183,59 @@ pub(super) async fn load_status(
 }
 
 impl AuthService {
+    // Re-evaluate after commit. Do not retain an issue or plan lock
+    // while notifying workers or resolving current group membership.
+    pub(in crate::auth) async fn recheck_approval(
+        &self,
+        db: &RequestDb,
+        ws: &str,
+        project: &str,
+        plan: i64,
+    ) -> Result<(), ConnectError> {
+        let rows=db.query("SELECT pl.config::text,COALESCE((pl.config->>'approvalInputVersion')::bigint,0),
+            c.xmin::text::bigint,c.status,COALESCE((c.result->>'approvalInputVersion')::bigint,0),
+            COALESCE((SELECT value->>'license' FROM setting WHERE workspace=p.workspace AND name='SYSTEM'),'')
+            FROM plan pl JOIN project p ON p.resource_id=pl.project
+            LEFT JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+            WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3 AND NOT pl.deleted AND NOT p.deleted".into(),
+            vec![Box::new(ws.to_owned()),Box::new(project.to_owned()),Box::new(plan)]).await.map_err(|_|ConnectError::internal("failed to read plan check"))?;
+        let Some(row) = rows.first() else {
+            return Ok(());
+        };
+        let config: Value = serde_json::from_str(row.get(0))
+            .map_err(|_| ConnectError::internal("invalid plan config"))?;
+        let version: i64 = row.get(1);
+        let generation: Option<i64> = row.get(2);
+        let subscription =
+            self.license
+                .effective(row.get(5), ws, crate::auth::session_policy::now_seconds());
+        if subscription.feature_enabled("FEATURE_APPROVAL_WORKFLOW")
+            && existing_targets(db, ws, project, &config["specs"]).await?
+        {
+            if generation.is_none() || version != row.get::<_, i64>(4) {
+                enqueue(db, ws, project, plan, version).await?;
+                self.plan_checks.notify_one();
+                return Ok(());
+            }
+            if matches!(row.get::<_, &str>(3), "AVAILABLE" | "RUNNING") {
+                return Ok(());
+            }
+        }
+        let job = super::Completion {
+            project: project.to_owned(),
+            plan,
+            version,
+            generation,
+        };
+        if let Some(sender) = &self.approvals {
+            sender
+                .send(job)
+                .await
+                .map_err(|_| ConnectError::unavailable("approval worker stopped"))?;
+        }
+        Ok(())
+    }
+
     pub(crate) async fn run_plan_checks(
         &self,
         ctx: RequestContext,
