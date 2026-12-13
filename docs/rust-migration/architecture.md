@@ -907,3 +907,9 @@ A version mismatch discards stale work. A project lock protects allocation
 of new IDs. A retry updates the single row for the plan, preserving its ID.
 After an edit the response reloads the persisted status and advice counts.
 Queue insertion follows the plan commit and precedes draft history.
+
+Database group reads and plan checks share the same loader. It binds
+the workspace and project before evaluating CEL on the dedicated stack.
+Creation and spec edits retain the membership decision from validation
+through commit. Explicit reruns reload the current group and apply the
+same active database, instance and workspace filters.

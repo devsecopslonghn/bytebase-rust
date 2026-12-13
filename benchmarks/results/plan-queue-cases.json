@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 19,
+    "cases": 24,
     "status": "passed",
     "services_cleaned": true
   },
@@ -726,6 +726,217 @@
           "AVAILABLE",
           {
             "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "missing group",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get database group \"projects/alpha/databaseGroups/set\": not_found: database group \"set\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to get database group \"projects/alpha/databaseGroups/set\": not_found: database group \"set\" not found"
+          },
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "DONE",
+          {
+            "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "empty group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "DONE",
+          {
+            "approvalInputVersion": "9"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "sampled group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "10"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "group membership changed",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "FAILED",
+          {
+            "approvalInputVersion": "10"
+          }
+        ],
+        [
+          "alpha",
+          2,
+          102,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "7"
+          }
+        ]
+      ]
+    },
+    {
+      "name": "re-evaluated group",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/RunPlanChecks",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/1"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "runs": [
+        [
+          "alpha",
+          1,
+          101,
+          "AVAILABLE",
+          {
+            "approvalInputVersion": "10"
           }
         ],
         [

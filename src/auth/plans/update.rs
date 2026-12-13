@@ -35,6 +35,7 @@ struct Patch {
     description: Option<String>,
     deleted: Option<bool>,
     specs: Option<Value>,
+    checks: bool,
     editor: Option<String>,
 }
 
@@ -68,8 +69,9 @@ impl Patch {
                     ));
                 }
                 "specs" => {
-                    let mut config =
+                    let (mut config, checks) =
                         super::specs::validated_config(db, workspace, project, input).await?;
+                    patch.checks = checks;
                     patch.specs = Some(config["specs"].take());
                     patch.editor = Some(email.to_lowercase());
                 }
@@ -90,12 +92,7 @@ impl Patch {
         project: String,
         id: i64,
     ) -> Result<Plan, ConnectError> {
-        let checks = self
-            .specs
-            .as_ref()
-            .map(super::queue::targets)
-            .transpose()?
-            .unwrap_or(false);
+        let checks = self.checks;
         let scope = workspace.clone();
         let actor = self.editor.clone();
         let event_project = project.clone();

@@ -218,22 +218,34 @@ impl AuthService {
         let access = self.database_group_access(&ctx, GET, &req.name).await?;
         let [project, key] = resource_ids(&req.name, ["projects", "databaseGroups"])?;
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-        let group = Group::load(&db, project, Some(key))
-            .await?
-            .pop()
-            .ok_or_else(|| missing(key))?;
-        let databases = if req.view
-            == buffa::EnumValue::Known(super::wire::bytebase::v1::DatabaseGroupView::Full)
-        {
-            databases(&db, &access.claims.workspace_id, project).await?
-        } else {
-            vec![]
-        };
-        let project = project.to_owned();
-        on_cel_stack(move || group.render(&project, &databases))
+        let full =
+            req.view == buffa::EnumValue::Known(super::wire::bytebase::v1::DatabaseGroupView::Full);
+        load_group(&db, &access.claims.workspace_id, project, key, full)
             .await
             .map(Response::new)
     }
+}
+
+// Callers resolve project scope and permissions before expanding the group.
+// The API and plan checks must evaluate the same set of active databases.
+pub(super) async fn load_group(
+    db: &RequestDb,
+    ws: &str,
+    project: &str,
+    key: &str,
+    full: bool,
+) -> Result<DatabaseGroup, ConnectError> {
+    let group = Group::load(db, project, Some(key))
+        .await?
+        .pop()
+        .ok_or_else(|| missing(key))?;
+    let databases = if full {
+        databases(db, ws, project).await?
+    } else {
+        vec![]
+    };
+    let project = project.to_owned();
+    on_cel_stack(move || group.render(&project, &databases)).await
 }
 
 async fn validate_expression(expr: &Value, create: bool) -> Result<(), ConnectError> {

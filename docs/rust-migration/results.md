@@ -2257,3 +2257,21 @@ cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
 --workspace (410 passed and five ignored), cargo build --locked --release
 --bins --examples and benchmarks/verify_{plan_queue,plan_create}.py
 using --source, --go-binary and the release --binary.
+
+### Database groups in the plan check queue
+
+Against pinned Go and separate PostgreSQL databases, the release passed
+42 creation cases, 24 queue cases and eight web calls. Nineteen regression
+suites passed 540 cases and 100 web calls, including 38 database group
+cases and eight web calls. The queue fixture excludes deleted and foreign
+databases, rechecks group membership on retry and keeps the prior result
+when no targets remain. The worker claim trigger still isolates queue
+persistence. Selection of individual databases by a worker remains open.
+
+Sequential orca-build invocations passed the API descriptor check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (410 passed and five ignored) and cargo
+build --locked --release --bins --examples. See benchmarks/results/
+m2-group-queue-*.log and plan-{create,queue}-cases.json from
+benchmarks/verify_plan_{create,queue}.py with the pinned --source,
+--go-binary and release --binary.

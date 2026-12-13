@@ -105,6 +105,32 @@ def verify(urls,ports):
         sql(url,"UPDATE plan_check_run SET status='FAILED' WHERE plan_id=1")
     assert check('concurrent edit',race=True)['runs'][0][3]=='FAILED'
     assert check('retry')['runs'][0][2:]==[101,'AVAILABLE',dict(approvalInputVersion='9')]
+    for url in urls:
+        sql(url,"""UPDATE plan_check_run SET status='DONE' WHERE plan_id=1;
+            UPDATE plan SET config='{"approvalInputVersion":"10","specs":[{"id":"group",
+                "changeDatabaseConfig":{"targets":["projects/alpha/databaseGroups/set"]}}]}'
+                WHERE project='alpha' AND id=1""")
+    assert check('missing group')['reply']['status']==500
+    for url in urls:
+        sql(url,"""INSERT INTO db_group(project,resource_id,name,expression) VALUES
+            ('alpha','set','Project subset','{"expression":"resource.database_name.startsWith(''prod'')"}'),
+            ('hidden','set','Other project','{"expression":"true"}');
+            UPDATE project SET setting=setting||'{"ciSamplingSize":1}' WHERE resource_id='alpha';
+            INSERT INTO db(instance,project,name,deleted) VALUES
+            ('local','alpha','prod-archive',true),('local','hidden','prod-private',false)""")
+    assert check('empty group')['runs'][0][3]=='DONE'
+    for url in urls:
+        sql(url,"""INSERT INTO db(instance,project,name) VALUES
+            ('local','alpha','prod-east'),('local','alpha','prod-west')""")
+    assert check('sampled group',rest=True)['runs'][0][2:]==[101,'AVAILABLE',dict(approvalInputVersion='10')]
+    for url in urls:
+        sql(url,"""UPDATE plan_check_run SET status='FAILED' WHERE plan_id=1;
+            UPDATE db SET deleted=true WHERE project='alpha' AND name LIKE 'prod-%'""")
+    assert check('group membership changed')['runs'][0][3]=='FAILED'
+    for url in urls:
+        sql(url,"""UPDATE db_group SET expression='{"expression":"true"}'
+            WHERE project='alpha' AND resource_id='set'""")
+    assert check('re-evaluated group')['runs'][0][3]=='AVAILABLE'
     return records
 
 def main():

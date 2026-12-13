@@ -1249,7 +1249,7 @@ allocation. A creation through UpdatePlan retains the update audit
 method and needs create permission. Direct SQL targets enqueue checks
 after the plan commit. Changes to submitted issue specs can reset
 approvals and start a review. Return Unimplemented before mutating
-those specs or attempting database group sampling. Preserve the existing
+those specs. Preserve the existing
 PostgreSQL simple text search limitation for synchronized draft issues.
 
 ### Task run names and log reconstruction
@@ -1281,3 +1281,11 @@ while the Go scheduler is active. Tests can verify version changes,
 retries, allocation and contention without counting a worker result.
 Rust still needs the scheduler, SQL analysis and approval integration.
 An isolated Rust server leaves these rows queued.
+
+### Group membership at queue time
+
+The plan API evaluates the full database group when deciding whether to
+enqueue a check. A positive sampling cap can shorten a nonempty set
+without changing that decision. The eventual worker will need to apply
+the cap to its actual targets. Each explicit rerun evaluates membership
+again. A group that has become empty leaves existing check results intact.

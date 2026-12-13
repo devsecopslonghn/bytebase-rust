@@ -78,8 +78,7 @@ pub(super) async fn insert_plan(
             "project \"projects/{project}\" requires a manual plan title (enforce_issue_title is enabled)"
         )));
     }
-    let config = validated_config(db, ws, project, input).await?;
-    let checks = super::queue::targets(&config["specs"])?;
+    let (config, checks) = validated_config(db, ws, project, input).await?;
     let config = config.to_string();
     let scope = project;
     let (workspace, project, creator, description) = (

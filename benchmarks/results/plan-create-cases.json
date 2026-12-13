@@ -13,7 +13,7 @@
     ],
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 40,
+    "cases": 42,
     "status": "passed",
     "services_cleaned": true
   },
@@ -2745,6 +2745,208 @@
         101,
         "AVAILABLE",
         {}
+      ]
+    },
+    {
+      "name": "empty group",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/113",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ],
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/113",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/test"
+                  ],
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        113,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "matched group",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/114",
+          "state": "ACTIVE",
+          "title": "Example",
+          "description": "demo",
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "<time>",
+          "updateTime": "<time>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CreatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "plan": {
+              "title": "  Example  ",
+              "description": "demo",
+              "specs": [
+                {
+                  "id": "change",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "projects/alpha/databaseGroups/test"
+                    ],
+                    "sheet": "projects/alpha/sheets/E004EBD5B5532A4B85984A62F8AD48A81AA3460C1CA07701F386135D72CDECF5"
+                  }
+                }
+              ]
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/plans/114",
+            "state": "ACTIVE",
+            "title": "Example",
+            "description": "demo",
+            "specs": [
+              {
+                "id": "change",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "projects/alpha/databaseGroups/test"
+                  ],
+                  "sheet": "projects/alpha/sheets/e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "<time>",
+            "updateTime": "<time>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "alpha",
+        114,
+        "Example",
+        "demo",
+        "a@example.com",
+        "a@example.com",
+        false,
+        {
+          "specs": [
+            {
+              "id": "change",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "projects/alpha/databaseGroups/test"
+                ],
+                "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            }
+          ]
+        }
       ]
     }
   ],

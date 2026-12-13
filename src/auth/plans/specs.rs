@@ -214,31 +214,29 @@ pub(super) async fn validated_config(
     ws: &str,
     project: &str,
     input: &Plan,
-) -> Result<Value, ConnectError> {
+) -> Result<(Value, bool), ConnectError> {
     let mut specs = input.specs.iter().map(|s| json!(s)).collect::<Vec<_>>();
     let refs = Resources::parse(project, &mut specs)?;
     for target in refs.instances.iter().chain(&refs.databases) {
         verify_target(db, ws, project, target).await?;
     }
+    let mut group = None;
     if let Some(name) = refs.groups.first() {
-        let [p, id] = resource_ids(name, ["projects", "databaseGroups"])?;
+        let [p, _] = resource_ids(name, ["projects", "databaseGroups"])?;
         if p != project {
             return Err(invalid(format!(
                 "invalid_argument: database group {name:?} (project {p:?}) does not belong to plan project {project:?}"
             )));
         }
-        let rows = db
-            .query(
-                "SELECT 1 FROM db_group WHERE project=$1 AND resource_id=$2".into(),
-                vec![Box::new(p.to_owned()), Box::new(id.to_owned())],
-            )
+        let matched = super::queue::group_matches(db, ws, project, name)
             .await
-            .map_err(|_| ConnectError::internal("failed to get database group"))?;
-        if rows.is_empty() {
-            return Err(invalid(format!(
-                "internal: failed to get database group {name:?}: not_found: database group {id:?} not found"
-            )));
-        }
+            .map_err(|e| {
+                invalid(format!(
+                    "internal: {}",
+                    e.message.as_deref().unwrap_or_default()
+                ))
+            })?;
+        group = Some((name.as_str(), matched));
     }
     if let Some(name) = refs.releases.first() {
         let [p, id] = resource_ids(name, ["projects", "releases"])
@@ -258,5 +256,7 @@ pub(super) async fn validated_config(
     sheets::check_refs(db, project, refs.sheets)
         .await
         .map_err(|e| reference(e.message.unwrap_or_default()))?;
-    Ok(json!({"specs":specs}))
+    let config = json!({"specs":specs});
+    let checks = super::queue::targets(&config["specs"], group);
+    Ok((config, checks))
 }

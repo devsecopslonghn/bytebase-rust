@@ -1588,3 +1588,11 @@ through c09fb4b and CI 49058567494 started. The direct SQL queue passed
 and 92 web calls. RunPlanChecks and plan writes now persist AVAILABLE
 checks for direct SQL targets. Continue with database group membership
 and worker execution. No background Rust worker consumes these rows yet.
+
+### Database group queue eligibility
+
+Direct SQL queue insertion is committed in 07d7719. Group expansion
+passed 66 paired release cases and eight web calls plus 540 regression
+cases and 100 web calls. Continue with plan check workers, including
+sampling, SQL analysis, replica cancellation and recovery. CI 49058567494
+is running on c09fb4b.

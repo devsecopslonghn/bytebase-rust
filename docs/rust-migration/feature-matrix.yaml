@@ -847,7 +847,9 @@
         "backend/store/id.go",
         "backend/runner/plancheck/derive.go",
         "backend/api/v1/instance_service.go",
-        "backend/api/v1/plan_service_test.go"
+        "backend/api/v1/plan_service_test.go",
+        "backend/api/v1/database_group_service.go",
+        "backend/runner/plancheck/database_group.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -866,7 +868,7 @@
         "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local scheduling and worker interruption pending.",
         "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock.",
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
-        "RunPlanChecks, CreatePlan and UpdatePlan enqueue direct SQL checks by approval version. Active duplicates and stale writes preserve the existing row. Database group expansion, ghost directives, worker claims, review execution and recovery remain pending."
+        "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row. Worker sampling, ghost directives, worker claims, review execution and recovery remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -881,7 +883,8 @@
         "src/auth/plans/create.rs",
         "src/auth/plans/specs.rs",
         "src/auth/plans/update.rs",
-        "src/auth/plans/queue.rs"
+        "src/auth/plans/queue.rs",
+        "src/auth/database_groups.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
@@ -907,7 +910,8 @@
         "benchmarks/results/plan-specs-cases.json",
         "benchmarks/verify_plan_queue.py",
         "benchmarks/connect-web-client/plan-queue.mjs",
-        "benchmarks/results/plan-queue-cases.json"
+        "benchmarks/results/plan-queue-cases.json",
+        "benchmarks/verify_database_groups.py"
       ],
       "status": "implementing"
     },

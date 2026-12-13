@@ -16,26 +16,72 @@ const UPSERT: &str = "INSERT INTO plan_check_run(project,plan_id,id,status,resul
  WHERE plan_check_run.status NOT IN ('AVAILABLE','RUNNING')
  OR COALESCE((plan_check_run.result->>'approvalInputVersion')::bigint,0)!=$4";
 
-pub(super) fn targets(specs: &Value) -> Result<bool, ConnectError> {
-    let mut found = false;
-    for spec in specs.as_array().into_iter().flatten() {
+// Resolve a group's current membership once per request. A positive
+// ciSamplingSize can truncate a nonempty set but cannot make it empty.
+// Full sampling is needed when the worker builds individual reports.
+pub(super) async fn group_matches(
+    db: &RequestDb,
+    ws: &str,
+    project: &str,
+    name: &str,
+) -> Result<bool, ConnectError> {
+    let [owner, key] = resource_ids(name, ["projects", "databaseGroups"])?;
+    if owner != project {
+        return Err(ConnectError::internal(format!(
+            "failed to get database group {name:?}: not_found: project {owner:?} not found"
+        )));
+    }
+    let group = crate::auth::database_groups::load_group(db, ws, project, key, true)
+        .await
+        .map_err(|e| {
+            let code = if e.code == connectrpc::ErrorCode::NotFound {
+                "not_found"
+            } else {
+                "internal"
+            };
+            ConnectError::internal(format!(
+                "failed to get database group {name:?}: {code}: {}",
+                e.message.as_deref().unwrap_or_default()
+            ))
+        })?;
+    Ok(!group.matched_databases.is_empty())
+}
+
+pub(super) fn targets(specs: &Value, group: Option<(&str, bool)>) -> bool {
+    specs.as_array().into_iter().flatten().any(|spec| {
         let change = &spec["changeDatabaseConfig"];
-        if !change["release"].as_str().unwrap_or_default().is_empty() {
-            continue;
+        if change["release"].as_str().is_some_and(|v| !v.is_empty()) {
+            return false;
         }
-        for target in change["targets"].as_array().into_iter().flatten() {
-            if target
-                .as_str()
-                .is_some_and(|name| resource_ids(name, ["projects", "databaseGroups"]).is_ok())
-            {
-                return Err(ConnectError::unimplemented(
-                    "database group check sampling is pending",
-                ));
+        match change["targets"].as_array().map(Vec::as_slice) {
+            None | Some([]) => false,
+            Some([one]) if group.is_some_and(|(name, _)| one == name) => {
+                group.is_some_and(|(_, matched)| matched)
             }
-            found = true;
+            Some(_) => true,
+        }
+    })
+}
+
+async fn existing_targets(
+    db: &RequestDb,
+    ws: &str,
+    project: &str,
+    specs: &Value,
+) -> Result<bool, ConnectError> {
+    let mut group = None;
+    for spec in specs.as_array().into_iter().flatten() {
+        if let Some([target]) = spec["changeDatabaseConfig"]["targets"]
+            .as_array()
+            .map(Vec::as_slice)
+            && let Some(name) = target.as_str()
+            && resource_ids(name, ["projects", "databaseGroups"]).is_ok()
+        {
+            group = Some((name, group_matches(db, ws, project, name).await?));
+            break;
         }
     }
-    Ok(found)
+    Ok(targets(specs, group))
 }
 
 pub(super) async fn enqueue(
@@ -160,7 +206,7 @@ impl AuthService {
             if config["hasRollout"]==true{
                 return Err(ConnectError::failed_precondition(format!("cannot run plan checks because plan {name:?} already has a rollout")))
             }
-            if targets(specs)?{enqueue(&db,ws,project,id,row.get(2)).await?}
+            if existing_targets(&db,ws,project,specs).await?{enqueue(&db,ws,project,id,row.get(2)).await?}
             Ok(RunPlanChecksResponse::default())
         }.await;
         ProjectAudit {

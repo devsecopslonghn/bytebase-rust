@@ -86,6 +86,7 @@ def verify(urls,ports):
             sql(url,f"""DELETE FROM audit_log;
                 UPDATE project SET setting=setting||'{{"enforceIssueTitle":{json.dumps(enforce)}}}' WHERE resource_id='alpha'""")
             before=sql(url,'SELECT count(*) FROM plan')
+            queue_before=int(sql(url,'SELECT count(*) FROM plan_check_run'))
             reply=rest_call(port,'POST','/v1/'+parent+'/plans',plan,headers) if rest else call(port,req,'',method,headers)
             audit=snapshot(url)['audit']
             if reply['status']==200:
@@ -100,7 +101,7 @@ def verify(urls,ports):
                 assert sql(url,'SELECT count(*) FROM plan')==before
             row=json.loads(sql(url,"""SELECT json_build_array(project,id,name,description,creator,last_plan_editor,deleted,config)
             FROM plan WHERE project='alpha' ORDER BY id DESC LIMIT 1"""))
-            assert int(sql(url,'SELECT count(*) FROM plan_check_run'))==2+int(queued)
+            assert int(sql(url,'SELECT count(*) FROM plan_check_run'))==queue_before+int(queued)
             answers.append(dict(reply=reply,audit=audit,row=row))
         assert answers[0]==answers[1],(label,[str(x)[:1250] for x in answers])
         records.append(dict(name=label,**answers[0]))
@@ -170,6 +171,14 @@ def verify(urls,ports):
             FROM plan_check_run WHERE project='alpha' AND plan_id={allocated}"""))
         assert row==[101,'AVAILABLE',{}],row
     records[-1]['queue']=row
+    for url in urls:
+        sql(url,"""INSERT INTO db_group(project,resource_id,name,expression) VALUES
+           ('alpha','test','Selection','{"expression":"resource.database_name == ''other''"}')""")
+    assert check('empty group',specs=[change(targets=[group],sheet=path)])==200
+    for url in urls:
+        sql(url,"""UPDATE db_group SET expression='{"expression":"resource.database_name == ''demo''"}'
+            WHERE project='alpha' AND resource_id='test'""")
+    assert check('matched group',queued=True,specs=[change(targets=[group],sheet=path)])==200
     return records,races
 
 def main():
