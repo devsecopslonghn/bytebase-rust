@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 9,
+    "cases": 13,
     "status": "passed",
     "services_cleaned": true
   },
@@ -827,6 +827,458 @@
           "draft": true
         },
         null
+      ]
+    },
+    {
+      "name": "queue draft SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "Renamed",
+              "specs": [
+                {
+                  "id": "s",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/columnar/databases/app"
+                    ],
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "s",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/app"
+                  ],
+                  "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "AVAILABLE",
+        0,
+        null,
+        {
+          "approvalInputVersion": "22"
+        },
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "22"
+        },
+        {
+          "specs": [
+            {
+              "id": "s",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "approvalInputVersion": "22"
+        },
+        1
+      ]
+    },
+    {
+      "name": "unchanged SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "s",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "Renamed",
+              "specs": [
+                {
+                  "id": "s",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/columnar/databases/app"
+                    ],
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "s",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/app"
+                  ],
+                  "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "AVAILABLE",
+        1,
+        null,
+        {
+          "approvalInputVersion": "23"
+        },
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "23"
+        },
+        {
+          "specs": [
+            {
+              "id": "s",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "approvalInputVersion": "23"
+        },
+        1
+      ]
+    },
+    {
+      "name": "replace running review",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Initial",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "t",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "Renamed",
+              "specs": [
+                {
+                  "id": "t",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/columnar/databases/app"
+                    ],
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            "updateMask": "specs"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Initial",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "t",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/app"
+                  ],
+                  "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "AVAILABLE",
+        2,
+        null,
+        {
+          "approvalInputVersion": "24"
+        },
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "24"
+        },
+        {
+          "specs": [
+            {
+              "id": "t",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "approvalInputVersion": "24"
+        },
+        2
+      ]
+    },
+    {
+      "name": "title only",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/1",
+          "state": "ACTIVE",
+          "issue": "projects/alpha/issues/106",
+          "title": "Renamed",
+          "description": "sample",
+          "specs": [
+            {
+              "id": "t",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "<updated>",
+          "planCheckRunStatusCount": {
+            "AVAILABLE": 1
+          },
+          "issueStatus": "OPEN",
+          "lastPlanEditor": "users/a@example.com"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/UpdatePlan",
+          "parent": "projects/alpha",
+          "request": {
+            "plan": {
+              "name": "projects/alpha/plans/1",
+              "title": "Renamed",
+              "specs": [
+                {
+                  "id": "t",
+                  "changeDatabaseConfig": {
+                    "targets": [
+                      "instances/columnar/databases/app"
+                    ],
+                    "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                  }
+                }
+              ]
+            },
+            "updateMask": "title"
+          },
+          "resource": "projects/alpha/plans/1",
+          "response": {
+            "name": "projects/alpha/plans/1",
+            "state": "ACTIVE",
+            "issue": "projects/alpha/issues/106",
+            "title": "Renamed",
+            "description": "sample",
+            "specs": [
+              {
+                "id": "t",
+                "changeDatabaseConfig": {
+                  "targets": [
+                    "instances/columnar/databases/app"
+                  ],
+                  "sheet": "projects/alpha/sheets/17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+                }
+              }
+            ],
+            "creator": "users/a@example.com",
+            "createTime": "2025-01-01T00:00:00Z",
+            "updateTime": "<updated>",
+            "planCheckRunStatusCount": {
+              "AVAILABLE": 1
+            },
+            "issueStatus": "OPEN",
+            "lastPlanEditor": "users/a@example.com"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "AVAILABLE",
+        2,
+        null,
+        {
+          "approvalInputVersion": "24"
+        },
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "24"
+        },
+        {
+          "specs": [
+            {
+              "id": "t",
+              "changeDatabaseConfig": {
+                "targets": [
+                  "instances/columnar/databases/app"
+                ],
+                "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+              }
+            }
+          ],
+          "approvalInputVersion": "24"
+        },
+        2
       ]
     }
   ],

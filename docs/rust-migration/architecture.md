@@ -1262,3 +1262,12 @@ the sampled targets and selects the first three reasons in spec and
 target order. An unsynced target anywhere in the sample selects
 FAILED_PRECONDITION, including after the displayed reasons. Other
 supported resolution failures select UNKNOWN.
+
+### SQL Review V2 on draft plan edits
+
+A spec edit returns the linked database issue ID from the locked
+transaction separately from activity. A repeated spec may require
+a new review even when the activity diff is empty. For reviewable
+specs the request persists the check, queues the review and then
+wakes the check worker. Queue errors are best effort for review.
+Title-only edits leave the review attempt unchanged.

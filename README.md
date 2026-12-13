@@ -24,7 +24,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - PlanService ListPlans with project permissions, CEL filters, pagination and batched rollout summaries.
 - PlanService GetPlanCheckRun with report details, advice levels, positions and affected row counts.
 - PlanService CancelPlanCheckRun with version checks and PostgreSQL replica notifications. Local worker interruption remains pending.
-- PlanService CreatePlan and UpdatePlan for metadata and specs, including draft synchronization. Submitted approval resets remain pending.
+- PlanService CreatePlan and UpdatePlan for metadata and specs, including draft synchronization and SQL Review V2 replacement on targeted spec edits. Submitted approval resets remain pending.
 - PlanService RunPlanChecks and SQL queue writes from plan creation and edits for direct targets and nonempty database groups. Local writes wake the worker after enqueue. The Rust worker handles stale versions, empty targets, missing groups and missing sheets. It reports missing targets, oversized sheets and unsupported checks on selected engines. Checks requiring SQL analysis remain queued.
 - Submitted database issues enter approval evaluation after a completed check. Workspaces without the approval workflow feature can record a skipped approval. Licensed rules cover creation and direct changes without SQL classification. After a successful check, an approved change plan can create a rollout when its review is current and no threads are open. The worker can finish reviews without a SQL evaluator on ClickHouse and Redis when AI is unconfigured.
 - Replica heartbeats and stale run detection for plan checks, tasks and reviews, with a replica limit check on periodic scans.

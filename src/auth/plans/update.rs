@@ -14,7 +14,7 @@ const PREVIEW:&str="SELECT COALESCE((p.setting->>'enforceIssueTitle')::boolean,f
  EXISTS (SELECT 1 FROM jsonb_array_elements(pl.config->'specs') spec WHERE spec->'createDatabaseConfig' IS NOT NULL),
  COALESCE((pl.config->>'hasRollout')::boolean,false)
  FROM project p LEFT JOIN plan pl ON pl.project=p.resource_id AND pl.id=$3 WHERE p.workspace=$1 AND p.resource_id=$2";
-const LOCK_ISSUE: &str = "SELECT COALESCE((payload->>'draft')::boolean,false),id
+const LOCK_ISSUE: &str = "SELECT COALESCE((payload->>'draft')::boolean,false),id,type
  FROM issue WHERE project=$1 AND plan_id=$2 FOR UPDATE";
 const PATCH: &str =
     "UPDATE plan pl SET name=COALESCE($4,pl.name),description=COALESCE($5,pl.description),
@@ -87,7 +87,8 @@ impl Patch {
 
     async fn apply(
         self,
-        wake: &tokio::sync::Notify,
+        service: &AuthService,
+        ctx: &RequestContext,
         db: &RequestDb,
         workspace: String,
         project: String,
@@ -97,7 +98,7 @@ impl Patch {
         let scope = workspace.clone();
         let actor = self.editor.clone();
         let event_project = project.clone();
-        let (mut plan, event, version) = db
+        let (mut plan, event, version, review) = db
             .run(move |client| Box::pin(self.write_locked(client, workspace, project, id)))
             .await
             .map_err(|_| ConnectError::internal("failed to update plan"))??;
@@ -105,8 +106,23 @@ impl Patch {
             super::directive::validate(db, &json!(plan.specs)).await?
         }
         if checks {
-            plan =
-                super::queue::schedule(wake, db, &scope, &event_project, id, version, plan).await?;
+            super::queue::enqueue(db, &scope, &event_project, id, version).await?;
+            // Reserve a new review attempt before notifying the check worker.
+            if let Some(issue) = review
+                && let Err(err) = service
+                    .queue_review(
+                        db,
+                        ctx,
+                        &scope,
+                        &format!("projects/{event_project}/issues/{issue}/reviewRun"),
+                    )
+                    .await
+                && err.code == connectrpc::ErrorCode::Internal
+            {
+                eprintln!("failed to start review after plan update");
+            }
+            service.plan_checks.notify_one();
+            plan = super::queue::load_status(db, &event_project, id, plan).await?;
         }
         if let (Some((issue, payload)), Some(actor)) = (event, actor) {
             // Activity is best effort and follows the committed plan change.
@@ -133,8 +149,10 @@ impl Patch {
         workspace: String,
         project: String,
         id: i64,
-    ) -> Result<Result<(Plan, Option<(i64, Value)>, i64), ConnectError>, crate::store::request::Error>
-    {
+    ) -> Result<
+        Result<(Plan, Option<(i64, Value)>, i64, Option<i64>), ConnectError>,
+        crate::store::request::Error,
+    > {
         let tx = client.transaction().await?;
         tx.query_one(
             "SELECT pg_advisory_xact_lock(1005,hashtext($1))",
@@ -207,7 +225,10 @@ impl Patch {
         if plan.is_ok() {
             tx.commit().await?
         }
-        Ok(plan.map(|plan| (plan, event, version)))
+        let review = issue
+            .filter(|link| link.get::<_, &str>(2) == "DATABASE_CHANGE")
+            .map(|link| link.get(1));
+        Ok(plan.map(|plan| (plan, event, version, review)))
     }
 }
 
@@ -342,7 +363,7 @@ impl AuthService {
         }
         let mut plan = Patch::parse(input, paths, project, old, &db, ws, &user.email)
             .await?
-            .apply(&self.plan_checks, &db, ws.clone(), project.to_owned(), id)
+            .apply(self, ctx, &db, ws.clone(), project.to_owned(), id)
             .await?;
         summaries(&db, ws, project, std::iter::once((id, &mut plan))).await?;
         Ok(plan)

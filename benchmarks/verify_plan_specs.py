@@ -103,6 +103,55 @@ def verify(urls,ports):
         sql(url,"""UPDATE plan SET config='{}' WHERE project='alpha' AND id=1""")
     return records
 
+def review_edits(urls,ports):
+    from verify_plan_queue import hold_queue
+    from verify_rollout_automatic import SHA,SHEET,TARGET
+    from verify_task_pg import wait_for
+    for url in urls:
+        hold_queue(url)
+        sql(url,f"""CREATE TRIGGER hold_review BEFORE UPDATE ON review_run
+            FOR EACH ROW WHEN (OLD.status='AVAILABLE' AND NEW.status='RUNNING') EXECUTE FUNCTION hold_available();
+            INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','columnar','{{"engine":"CLICKHOUSE"}}');
+            INSERT INTO db(instance,project,name) VALUES ('columnar','alpha','app');
+            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{SHA}','hex'),'{SHEET}');
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));
+            UPDATE plan SET config='{{"approvalInputVersion":"21"}}' WHERE project='alpha' AND id=1;
+            DELETE FROM issue_comment WHERE issue_id=106""")
+    records=[]
+    for index,label in enumerate(['queue draft SQL','unchanged SQL','replace running review','title only']):
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            if index==2:
+                sql(url,"UPDATE review_run SET status='RUNNING',replica_id='prior' WHERE issue_id=106")
+            spec=change('s' if index<2 else 't',targets=[TARGET],sheet='projects/alpha/sheets/'+SHA)
+            req=dict(plan=dict(name=NAME,specs=[spec],title='Renamed'),updateMask='title' if index==3 else 'specs')
+            reply=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200,(label,reply)
+            audit=snapshot(url)['audit']
+            for entry in audit or []:
+                assert entry['response']==reply['body']
+                entry['response']['updateTime']='<updated>'
+            reply['body']['updateTime']='<updated>'
+            data=json.loads(sql(url,"""SELECT json_build_array(r.status,r.attempt,r.replica_id,r.payload,
+                c.status,c.result,p.config,(SELECT count(*) FROM issue_comment WHERE issue_id=106))
+                FROM review_run r JOIN issue i ON i.project=r.project AND i.id=r.issue_id
+                JOIN plan p ON p.project=i.project AND p.id=i.plan_id
+                JOIN plan_check_run c ON c.project=p.project AND c.plan_id=p.id
+                WHERE i.project='alpha' AND i.id=106"""))
+            version=str(22+min(index,2))
+            assert data[:5]==['AVAILABLE',min(index,2),None,dict(approvalInputVersion=version),'AVAILABLE'],data
+            assert data[5]['approvalInputVersion']==data[6]['approvalInputVersion']==version,data
+            answers.append(dict(reply=reply,audit=audit,state=data))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name=label,**answers[0]))
+    for url in urls:
+        sql(url,'DROP TRIGGER hold_review ON review_run')
+        wait_for(url,"SELECT status FROM review_run WHERE issue_id=106 AND attempt=2",'DONE')
+        assert sql(url,"SELECT count(*) FROM task WHERE plan_id=1")=='0'
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -124,6 +173,8 @@ def main():
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/plan-specs.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
+
+            records.extend(review_edits(urls,[port,rust]))
 
     summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/plan-specs-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

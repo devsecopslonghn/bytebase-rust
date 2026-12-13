@@ -2997,3 +2997,19 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,510 cases and 344 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-review-targets-*.
+
+### Draft SQL review replacement (2026-12-14)
+
+verify_plan_specs.py passed 13 paired cases and four Connect-Web
+calls. With both schedulers held by PostgreSQL triggers, approval
+versions 22 through 24 matched across plan, check and review. A spec
+edit replaced the running replica and a title edit preserved attempt
+two. Releasing the review completed that attempt without creating
+a draft task. CI archives plan-specs-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,514 cases and 340 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-plan-review-*.

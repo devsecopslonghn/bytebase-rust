@@ -151,10 +151,19 @@ pub(super) async fn schedule(
     project: &str,
     id: i64,
     version: i64,
-    mut plan: Plan,
+    plan: Plan,
 ) -> Result<Plan, ConnectError> {
     enqueue(db, ws, project, id, version).await?;
     wake.notify_one();
+    load_status(db, project, id, plan).await
+}
+
+pub(super) async fn load_status(
+    db: &RequestDb,
+    project: &str,
+    id: i64,
+    mut plan: Plan,
+) -> Result<Plan, ConnectError> {
     // Load actual check state. A duplicate request or a concurrent edit
     // can leave a different run in place.
     let query = "SELECT status,result::text FROM plan_check_run WHERE project=$1 AND plan_id=$2";

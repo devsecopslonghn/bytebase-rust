@@ -1611,3 +1611,11 @@ the attempt and replica guards for the terminal update. Restrict
 resolution failures to supported direct resource forms within the
 workspace. Leave cross-workspace matches and plans requiring live
 evaluation outside this worker path.
+
+### Reset the review before signaling the plan check worker
+
+Use the linked issue observed under the plan advisory lock. Keep the
+queue write separate from the plan change as in UpdatePlan. Reuse
+review eligibility checks without creating a manual RunReview audit.
+This covers SQL Review V2 for draft edits. Submitted approval resets
+and replacing a prior AI-only review after disabling AI remain open.

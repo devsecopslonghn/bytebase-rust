@@ -1866,3 +1866,10 @@ On top of f4dd10e the review worker reports supported direct target
 resolution errors alongside missing schema metadata. All local gates
 passed. CI 49153274652 was still running on cd272ac. Next requeue
 review on edits to draft SQL specs.
+
+### Draft SQL review replacement
+
+CI 49153274652 passed on cd272ac. Pushed a045c78 and confirmed run
+49160121251. On top of 50097f7, a targeted draft SQL edit requests
+review before notifying the plan check worker. Title-only edits leave
+the slot intact. Next invalidate approval on submitted SQL edits.
