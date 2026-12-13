@@ -1873,3 +1873,10 @@ CI 49153274652 passed on cd272ac. Pushed a045c78 and confirmed run
 49160121251. On top of 50097f7, a targeted draft SQL edit requests
 review before notifying the plan check worker. Title-only edits leave
 the slot intact. Next invalidate approval on submitted SQL edits.
+
+### Reset submitted approvals with checked plan edits
+
+CI 49160121251 passed on a045c78. Pushed d15000e and confirmed run
+49167758857. On top of fa4c207, checked spec edits now replace the
+old issue approval inside the plan transaction. Next re-evaluate
+label changes and edits that remove the last check target.

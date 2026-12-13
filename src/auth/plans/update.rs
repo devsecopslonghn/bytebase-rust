@@ -172,9 +172,9 @@ impl Patch {
                 )));
             }
             if let Some(link) = issue.as_ref() {
-                if !draft {
+                if !draft && (!self.checks || link.get::<_, &str>(2) != "DATABASE_CHANGE") {
                     return Ok(Err(ConnectError::unimplemented(
-                        "submitted spec changes require approval reevaluation",
+                        "submitted spec changes without database checks require separate approval evaluation",
                     )));
                 }
                 let Ok(previous) = serde_json::from_str::<Value>(row.get(1)) else {
@@ -202,6 +202,21 @@ impl Patch {
             )
             .await?
             .get(0);
+        // Invalidate prior decisions inside the plan transaction. A failed
+        // reset must never expose new SQL with the previous approval.
+        if !draft
+            && encoded.is_some()
+            && let Some(link) = issue.as_ref()
+        {
+            let approval = json!({"approvalInputVersion":version.to_string()});
+            tx.query_one(
+                "UPDATE issue SET updated_at=clock_timestamp(),
+                payload=payload||jsonb_build_object('approval',$3::text::jsonb)
+                WHERE project=$1 AND id=$2 RETURNING id",
+                &[&project, &link.get::<_, i64>(1), &approval.to_string()],
+            )
+            .await?;
+        }
         if draft
             && tx
                 .query_opt(

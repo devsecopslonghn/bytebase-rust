@@ -149,6 +149,63 @@ def review_edits(urls,ports):
         sql(url,'DROP TRIGGER hold_review ON review_run')
         wait_for(url,"SELECT status FROM review_run WHERE issue_id=106 AND attempt=2",'DONE')
         assert sql(url,"SELECT count(*) FROM task WHERE plan_id=1")=='0'
+    # Submit an existing fixture and replace the decision while both
+    # queues are paused. The prior approval must not survive a SQL edit.
+    for url in urls:
+        sql(url,"""CREATE TRIGGER hold_review BEFORE UPDATE ON review_run
+            FOR EACH ROW WHEN (OLD.status='AVAILABLE' AND NEW.status='RUNNING') EXECUTE FUNCTION hold_available();
+            UPDATE issue SET payload='{"draft":false,"labels":["keep"],"riskLevel":"LOW",
+              "approval":{"approvalFindingDone":true,"approvalInputVersion":"24",
+               "approvers":[{"principal":"users/a@example.com","status":"APPROVED"}]}}'
+            WHERE project='alpha' AND id=106;
+            DELETE FROM issue_comment WHERE project='alpha' AND issue_id=106""")
+    for n,label in enumerate(['submitted SQL','submitted repeat','submitted title'],25):
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            spec=change('edited',targets=[TARGET],sheet='projects/alpha/sheets/'+SHA)
+            mask='title' if n==27 else 'specs'
+            req=dict(plan=dict(name=NAME,specs=[spec],title='Changed'),updateMask=mask)
+            reply=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200,(label,reply)
+            audit=snapshot(url)['audit']
+            for entry in audit or []:
+                assert entry['response']==reply['body']
+                entry['response']['updateTime']='<updated>'
+            reply['body']['updateTime']='<updated>'
+            data=json.loads(sql(url,"""SELECT json_build_array(i.name,i.status,i.payload,r.status,r.attempt,
+                r.replica_id,r.payload,c.status,c.result,p.config,
+                (SELECT json_agg(payload ORDER BY created_at) FROM issue_comment WHERE issue_id=106))
+                FROM issue i JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
+                JOIN plan p ON p.project=i.project AND p.id=i.plan_id
+                JOIN plan_check_run c ON c.project=p.project AND c.plan_id=p.id
+                WHERE i.project='alpha' AND i.id=106"""))
+            version=str(min(n,26))
+            assert data[2]['approval']==dict(approvalInputVersion=version),data
+            assert data[2]['labels']==['keep'] and data[2]['riskLevel']=='LOW',data
+            assert data[3:8]==['AVAILABLE',min(n,26)-22,None,dict(approvalInputVersion=version),'AVAILABLE'],data
+            assert data[8]['approvalInputVersion']==data[9]['approvalInputVersion']==version,data
+            assert len(data[10])==1 and sql(url,'SELECT count(*) FROM task WHERE plan_id=1')=='0',data
+            answers.append(dict(reply=reply,audit=audit,state=data))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name=label,**answers[0]))
+    for url,port in zip(urls,ports):
+        sql(url,"""CREATE FUNCTION fail_reset() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN RAISE EXCEPTION 'synthetic reset failure'; END $$;
+            CREATE TRIGGER fail_reset BEFORE UPDATE OF payload ON issue
+              FOR EACH ROW WHEN (OLD.id=106) EXECUTE FUNCTION fail_reset()""")
+        def persisted():
+            return sql(url,"""SELECT json_build_array(p.config,p.updated_at,i.payload,i.updated_at,c.result,
+                r.payload,r.attempt,(SELECT count(*) FROM issue_comment WHERE issue_id=106))
+                FROM issue i JOIN plan p ON p.project=i.project AND p.id=i.plan_id
+                JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
+                JOIN plan_check_run c ON c.project=p.project AND c.plan_id=p.id
+                WHERE i.project='alpha' AND i.id=106""")
+        before=persisted()
+        req=dict(plan=dict(name=NAME,specs=[change('rollback',targets=[TARGET],sheet='projects/alpha/sheets/'+SHA)]),updateMask='specs')
+        reply=call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+        assert reply['status']==500 and reply['body']['code']=='internal' and before==persisted(),reply
+    records.append(dict(name='reset rollback',status=500,unchanged=True))
     return records
 
 

@@ -3013,3 +3013,20 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,514 cases and 340 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-plan-review-*.
+
+### Submitted approval reset (2026-12-14)
+
+verify_plan_specs.py passed 17 paired cases and four Connect-Web
+calls. Submitted spec edits replaced decisions at approval versions
+25 and 26 and preserved labels and risk. Repeating the edit created
+no second activity. A PostgreSQL trigger rejected the approval write.
+Both servers returned HTTP 500 with internal status and left plan,
+issue, check, review and activity unchanged. The injected error probe
+compares code and state only. CI archives plan-specs-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,514 cases and 340 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-plan-reset-*.

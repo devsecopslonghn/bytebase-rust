@@ -1619,3 +1619,11 @@ queue write separate from the plan change as in UpdatePlan. Reuse
 review eligibility checks without creating a manual RunReview audit.
 This covers SQL Review V2 for draft edits. Submitted approval resets
 and replacing a prior AI-only review after disabling AI remain open.
+
+### Invalidate previous decisions even for repeated spec writes
+
+Follow the pinned review workflow in backend/component/review/plan.go.
+Each specs mask increments approvalInputVersion. Activity depends on
+a change in the spec set. A failed approval reset rolls back the plan
+before scheduling work. Submitted edits without check targets still
+require a direct approval wakeup and remain outside this change.

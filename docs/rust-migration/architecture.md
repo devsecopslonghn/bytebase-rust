@@ -1271,3 +1271,11 @@ a new review even when the activity diff is empty. For reviewable
 specs the request persists the check, queues the review and then
 wakes the check worker. Queue errors are best effort for review.
 Title-only edits leave the review attempt unchanged.
+
+### Replacing approval on submitted SQL edits
+
+When a submitted database plan acquires a new checked spec version,
+the plan and linked issue update share the advisory lock, row locks
+and transaction. The issue replaces only its approval object. Labels,
+risk level and submitted issue metadata remain intact. The new check
+and SQL review are scheduled after commit.

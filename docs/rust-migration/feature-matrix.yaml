@@ -892,7 +892,7 @@
         "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions.",
         "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local worker interruption pending.",
         "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock.",
-        "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs, replace a linked draft SQL Review V2 attempt on reviewable targets and record draft history. Submitted spec changes await approval and review workers.",
+        "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs, replace a linked draft SQL Review V2 attempt on reviewable targets and record draft history. Submitted database spec changes with check targets reset approval in the plan transaction. Submitted changes without check targets remain pending.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
         "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution and statement risk analysis remain pending. Approved changes can create rollouts after review. The cleaner fails checks running for more than ten minutes.",
