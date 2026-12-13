@@ -1657,3 +1657,13 @@ passed 16 release cases and four web calls, including locked concurrent
 edits. Another 26 suites passed 667 cases and 120 web calls. Actuator
 and Login also passed. Next evaluate licensed CEL templates and share
 the replica-count cache. Rollout creation and SQL analysis remain open.
+
+### Licensed approval rules and replica cache
+
+The test-key server passed 12 paired rule cases and four web calls.
+The release build passed the unlicensed finding and replica tests plus
+the wider regression set. Source rules precede project fallback and the
+worker shares the cached replica count with Actuator. Findings needing
+SQL classification, database group expansion or release resolution
+still need work. Next verify explicit rollout creation under the same
+review lock and preserve distinct omitted and empty targets.

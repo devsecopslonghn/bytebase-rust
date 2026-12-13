@@ -27,7 +27,7 @@ pub(crate) struct Snapshots {
 }
 
 impl Snapshots {
-    async fn replicas(&self, pool: &Pool) -> i32 {
+    pub(crate) async fn replicas(&self, pool: &Pool) -> i32 {
         if let Some((when, count)) = *self.replicas.lock().unwrap()
             && when.elapsed().as_secs() < 30
         {

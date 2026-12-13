@@ -2408,3 +2408,27 @@ cargo test --locked --workspace (412 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_finding.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/plan-finding-cases.json and m2-plan-finding-*.log.
+
+### Licensed approval rules and replica cache
+
+The licensed comparison ran benchmarks/verify_plan_rules.py with --source
+against the pinned Go app with a temporary public key overlay and the Rust
+test-only loopback server with the matching verification key. Twelve cases
+and four web calls passed, including create targets, first matching rule,
+multi-target selection, canonical labels, unavailable factors, fallback,
+missing databases, instances and sheets. The test used the actual plan
+worker. Production key handling and licensed production traffic were not
+tested with this fixture.
+
+The release regression set passed 27 suites with 683 cases and 124 web
+calls, including the shared replica guard, unlicensed findings and
+concurrent writes. Actuator passed 36 cases and eight web calls. Login
+passed 79 cases, 31 REST cases and 24 web calls with the known REST
+audit user-agent difference. The separate approval settings verifier
+passed 17 cases and four web calls across its regular and test-key paths.
+
+Sequential orca-build checks passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (414 passed, five ignored) and cargo
+build --locked --release --bins --examples. Evidence is in
+benchmarks/results/plan-rules-cases.json and m2-plan-rules-*.log.

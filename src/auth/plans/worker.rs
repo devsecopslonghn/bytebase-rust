@@ -1,17 +1,13 @@
 //! Plan-check transitions that require no live SQL analyzer.
 use super::{AuthService, RequestDb, resource_ids};
-use crate::auth::{
-    database_groups,
-    session_policy::{SessionPolicy, now_seconds},
-};
+use crate::auth::{database_groups, session_policy::now_seconds};
 use serde_json::{Value, json};
 use std::time::Duration;
 
 const PENDING: &str = "SELECT r.project,r.id,p.workspace,pl.config::text,
  COALESCE((r.result->>'approvalInputVersion')::bigint,0),
  COALESCE((pl.config->>'approvalInputVersion')::bigint,0),
- COALESCE((p.setting->>'ciSamplingSize')::int,0),
- (SELECT count(*) FROM replica_heartbeat WHERE last_heartbeat>now()-interval '30 seconds')>1
+ COALESCE((p.setting->>'ciSamplingSize')::int,0)
  FROM plan_check_run r JOIN project p ON p.resource_id=r.project
  JOIN plan pl ON pl.project=r.project AND pl.id=r.plan_id
  WHERE NOT p.deleted AND r.status='AVAILABLE'
@@ -138,6 +134,9 @@ impl AuthService {
                 self.pool.clone(),
                 Some(std::time::Instant::now() + Duration::from_secs(20)),
             );
+            if !self.can_scan_runs(&db).await {
+                continue;
+            }
             let Ok(rows) = db
                 .query(
                     PENDING.into(),
@@ -151,15 +150,6 @@ impl AuthService {
                 let project: String = row.get(0);
                 let id: i64 = row.get(1);
                 cursor = (project.clone(), id);
-                if !self.saas
-                    && row.get::<_, bool>(7)
-                    && !SessionPolicy::new(self.pool.clone(), self.license.clone())
-                        .effective(row.get(2), now_seconds())
-                        .await
-                        .ha
-                {
-                    continue;
-                }
                 let Some(Outcome(status, mut result)) = evaluate(review, &db, row).await else {
                     continue;
                 };

@@ -1296,8 +1296,7 @@ Leave checks that need an SQL analyzer available for a compatible worker.
 For supported outcomes, compute the result before claiming and commit
 both state changes together. This prevents stranded RUNNING rows on
 shutdown. Go commits the claim separately, so other readers can see its
-intermediate RUNNING status. Rust currently has no
-approval handoff, interruption of long-running analysis or orphan recovery.
+intermediate RUNNING status. Interruption of long-running analysis remains pending.
 
 ### Existing SQL sheets
 
@@ -1346,6 +1345,15 @@ Keep a single consumer and send only after commit and connection release.
 A new check with the same approval input version changes PostgreSQL xmin,
 so a version check alone cannot protect against a concurrent rerun.
 Recheck the approval payload and change labels after waiting for the
-advisory lock. Raw JSON comparisons conservatively defer equivalent
-label reorderings. Events are local and do not survive process exit.
+advisory lock. Use the same sorted, trimmed and deduplicated labels as issue edits. Events are local and do not survive process exit.
 Rollout creation and webhook delivery remain separate work.
+
+### Approval fixtures and replica visibility
+
+Use the existing test-only loopback server with an ephemeral verification
+key to exercise licensed rules. The production binary does not read the
+test key or the worker test flag. Compare actual stored issue payloads
+and web reads. The replica fixture assigns live work to the process UUID
+before periodic cleanup, then introduces a second heartbeat for the
+separate replica restriction check. This keeps the one-minute ownership
+window independent of the 30-second cached replica limit.

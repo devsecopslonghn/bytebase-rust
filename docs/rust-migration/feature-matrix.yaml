@@ -880,7 +880,7 @@
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
-        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution, licensed rule evaluation and rollout creation remain pending. The cleaner fails checks running for more than ten minutes.",
+        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution, statement risk analysis and rollout creation remain pending. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. SQL syntax, summary estimation, prior backup and live review still need the analyzer."
       ],
@@ -2185,24 +2185,35 @@
         "backend/runner/plancheck",
         "backend/component/review/approval.go",
         "backend/component/review/finding.go",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/enterprise/license.go"
       ],
       "source_symbols": [
         "Scheduler.markPlanCheckRunDone",
         "Runner.processIssue",
         "ApprovalEvaluator.ApplyApprovalTemplate",
-        "evaluateApprovalTemplateForIssue"
+        "evaluateApprovalTemplateForIssue",
+        "getApprovalTemplate",
+        "matchRulesForSource",
+        "expandCELVars",
+        "CheckReplicaLimit"
       ],
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
-        "Without the approval workflow feature, record low risk and no template when workspace approval settings are available. Licensed templates and automatic rollout remain pending."
+        "Without the approval workflow feature, record low risk and no template when workspace approval settings are available.",
+        "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification and automatic rollout are pending.",
+        "Background consumers share the 30-second active replica count with Actuator."
       ],
       "dependencies": [
         "metadata"
       ],
       "rust_paths": [
         "src/auth/plans/worker.rs",
-        "src/auth/plans/worker/approval.rs"
+        "src/auth/plans/worker/approval.rs",
+        "src/auth/plans/worker/approval/rules.rs",
+        "src/auth/settings/update/approval.rs",
+        "src/auth/cleaner.rs",
+        "src/actuator.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_worker.py",
@@ -2211,7 +2222,11 @@
         "benchmarks/verify_plan_wakeup.py",
         "benchmarks/verify_plan_finding.py",
         "benchmarks/connect-web-client/plan-finding.mjs",
-        "benchmarks/results/plan-finding-cases.json"
+        "benchmarks/results/plan-finding-cases.json",
+        "benchmarks/verify_plan_rules.py",
+        "benchmarks/connect-web-client/plan-rules.mjs",
+        "benchmarks/results/plan-rules-cases.json",
+        "benchmarks/verify_plan_recovery.py"
       ],
       "status": "implementing"
     },

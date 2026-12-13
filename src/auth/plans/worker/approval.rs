@@ -1,7 +1,8 @@
 //! Post-commit approval finding for database changes.
 use super::{AuthService, RequestDb, now_seconds};
 use crate::store::{metadata_json, request::Error};
-use serde_json::json;
+use serde_json::{Value, json};
+mod rules;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
@@ -31,6 +32,9 @@ async fn apply(service: &AuthService, event: Completion) -> Result<(), Error> {
         service.pool.clone(),
         Some(Instant::now() + Duration::from_secs(20)),
     );
+    if !service.can_scan_runs(&db).await {
+        return Ok(());
+    }
     let service = service.clone();
     db.run(move |client| {
         Box::pin(async move {
@@ -53,7 +57,7 @@ const OBSERVE: &str = "SELECT i.id, (i.payload->'approval')::text AS approval,
     AND NOT (COALESCE((i.payload#>>'{approval,approvalFindingDone}')::boolean,false)
         AND COALESCE((i.payload#>>'{approval,approvalInputVersion}')::bigint,0)=$3)";
 
-const LOCK_PLAN: &str = r#"SELECT p.workspace FROM plan pl JOIN project p ON p.resource_id=pl.project
+const LOCK_PLAN: &str = r#"SELECT p.workspace,pl.config::text FROM plan pl JOIN project p ON p.resource_id=pl.project
     WHERE pl.project=$1 AND pl.id=$2 AND NOT p.deleted AND NOT pl.deleted
     AND COALESCE((pl.config->>'approvalInputVersion')::bigint,0)=$3
     AND NOT (p.setting @> '{"requireIssueApproval":true}' AND pl.config @> '{"hasRollout":true}')
@@ -88,10 +92,10 @@ async fn evaluate(
         return Ok(false);
     };
     let issue: i64 = locked.get(0);
+    let labels = canonical(&locked)?;
     if issue != observed.get::<_, i64>(0)
-        || [1, 2]
-            .into_iter()
-            .any(|n| locked.get::<_, Option<&str>>(n) != observed.get::<_, Option<&str>>(n))
+        || locked.get::<_, Option<&str>>(1) != observed.get::<_, Option<&str>>(1)
+        || labels != canonical(&observed)?
     {
         return Ok(false);
     }
@@ -123,6 +127,7 @@ async fn evaluate(
         return Ok(false);
     }
     let mut license = String::new();
+    let mut workflow = Value::Null;
     for setting in settings {
         let system = setting.get::<_, &str>(0) == "SYSTEM";
         let kind = if system {
@@ -139,21 +144,23 @@ async fn evaluate(
                 .as_str()
                 .unwrap()
                 .to_owned();
+        } else {
+            workflow =
+                serde_json::to_value(value).map_err(|_| Error::Other("invalid workflow".into()))?;
         }
     }
     let subscription = service
         .license
         .effective(&license, workspace, now_seconds());
-    // Do not synthesize a skipped decision for a licensed workflow.
-    if subscription.feature_enabled("FEATURE_APPROVAL_WORKFLOW") {
-        return Ok(false);
-    }
-    let multiple =
-        "SELECT count(*)>1 FROM replica_heartbeat WHERE last_heartbeat>now()-interval '30 seconds'";
-    if !service.saas && !subscription.ha && tx.query_one(multiple, &[]).await?.get::<_, bool>(0) {
-        return Ok(false);
-    }
     let mut patch = json!({"approval":{"approvalFindingDone":true},"riskLevel":"LOW"});
+    if subscription.feature_enabled("FEATURE_APPROVAL_WORKFLOW") {
+        let config: Value =
+            serde_json::from_str(row.get(1)).map_err(|_| Error::Other("invalid plan".into()))?;
+        let template = rules::find(tx, workspace, &project, &config, &labels, &workflow).await?;
+        if !template.is_null() {
+            patch["approval"]["approvalTemplate"] = template;
+        }
+    }
     if version != 0 {
         patch["approval"]["approvalInputVersion"] = json!(version.to_string());
     }
@@ -164,4 +171,13 @@ async fn evaluate(
     )
     .await?;
     Ok(true)
+}
+
+fn canonical(row: &tokio_postgres::Row) -> Result<Vec<String>, Error> {
+    let values: Option<Vec<String>> =
+        serde_json::from_str(row.get::<_, Option<&str>>(2).unwrap_or("null"))
+            .map_err(|_| Error::Other("invalid issue labels".into()))?;
+    Ok(crate::auth::issues::canonical_labels(
+        &values.unwrap_or_default(),
+    ))
 }

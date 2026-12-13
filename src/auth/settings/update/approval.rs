@@ -21,11 +21,7 @@ fn undeclared(expr: &str, message: &str) -> Option<String> {
     ))
 }
 
-fn condition(expr: &str, source: &str) -> Result<(), ConnectError> {
-    if expr.is_empty() || expr == "true" {
-        return Ok(());
-    }
-    let fallback = source == "SOURCE_UNSPECIFIED";
+pub(in crate::auth) fn environment(fallback: bool) -> Env {
     let mut env =
         Env::with_standard_library().with_variable("resource.project_id", CelType::String);
     if !fallback {
@@ -57,6 +53,15 @@ fn condition(expr: &str, source: &str) -> Result<(), ConnectError> {
             env = env.with_variable(name, CelType::Bool);
         }
     }
+    env
+}
+
+fn condition(expr: &str, source: &str) -> Result<(), ConnectError> {
+    if expr.is_empty() || expr == "true" {
+        return Ok(());
+    }
+    let fallback = source == "SOURCE_UNSPECIFIED";
+    let env = environment(fallback);
     let prefix = if fallback {
         "fallback rules can only use resource.project_id in conditions"
     } else {

@@ -17,7 +17,7 @@ def seed(urls):
         sql(url,"""INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','alpha','Alpha');
         INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','local','{"engine":"POSTGRES"}');
         INSERT INTO replica_heartbeat VALUES ('expired',now()-interval '2 hours'),('old-owner',now()-interval '3 minutes'),
-            ('live-owner',now()-interval '15 seconds')""")
+            ('live-owner',now()-interval '40 seconds')""")
         batch(url,0)
 
 
@@ -82,8 +82,12 @@ def stopped(urls):
 def verify(urls):
     records=check(urls,0,'startup',10)
     initial=[registration(url) for url in urls]
-    for url in urls:
+    for url,(replica,_) in zip(urls,initial):
         batch(url,10)
+        # The process itself owns the live rows. A synthetic second active
+        # heartbeat here would test the replica guard instead of cleanup.
+        for table in ['task_run','review_run']:
+            sql(url,f"UPDATE {table} SET replica_id='{replica}' WHERE replica_id='live-owner'")
     records+=check(urls,10,'periodic',45)
     for url,(replica,first) in zip(urls,initial):
         current,last=registration(url)

@@ -989,4 +989,19 @@ advisory lock and rechecks the issue, plan and check under row locks.
 This separates the approval transaction from the check commit.
 A missing approval setting leaves the issue unchanged. Without workflow
 entitlement the evaluator records a completed finding with low risk and
-no template. It leaves licensed workflows for subsequent implementation.
+no template.
+
+### Licensed approval rules
+
+The consumer uses the same CEL declarations as workspace approval
+validation. It evaluates source rules in order across all targets, then
+evaluates fallback rules with only the project ID. Creation targets
+supply the configured environment and database. Direct changes resolve
+the database and effective environment and add canonical issue labels
+and low risk when no SQL classification is needed. Missing inputs,
+unsupported groups and sheets that require a parser defer the finding.
+No approval decision is inferred for these deferred cases.
+
+Plan checks, approval evaluation and periodic cleanup use the shared
+Actuator replica count with a 30-second cache. SaaS and subscriptions
+with HA enabled can bypass the count check.

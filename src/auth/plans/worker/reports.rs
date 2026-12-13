@@ -22,7 +22,7 @@ const RULES: &str = "SELECT EXISTS (
     OR (pol.resource_type='WORKSPACE' AND pol.resource='workspaces/'||$1))
     ORDER BY pol.resource_type LIMIT 1";
 
-fn parts(target: &str) -> Option<(Option<&str>, &str, &str)> {
+pub(super) fn parts(target: &str) -> Option<(Option<&str>, &str, &str)> {
     if let Ok([i, d]) = resource_ids(target, ["instances", "databases"]) {
         return Some((None, i, d));
     }

@@ -107,6 +107,7 @@ const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status
 mod create;
 mod list;
 mod update;
+pub(super) use update::labels as canonical_labels;
 pub(super) const CREATE: &str = "/bytebase.v1.IssueService/CreateIssue";
 pub(super) const UPDATE: &str = "/bytebase.v1.IssueService/UpdateIssue";
 pub(super) const LIST: &str = "/bytebase.v1.IssueService/ListIssues";

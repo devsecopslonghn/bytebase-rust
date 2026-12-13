@@ -29,24 +29,23 @@ const REVIEW: &str = "UPDATE review_run SET status='FAILED', updated_at=now(),
             AND h.last_heartbeat >= now()-interval '1 minute')";
 
 impl AuthService {
-    async fn can_scan_runs(&self, db: &RequestDb) -> bool {
+    pub(super) async fn can_scan_runs(&self, db: &RequestDb) -> bool {
         if self.saas {
             return true;
         }
-        let sql = "SELECT (SELECT resource_id FROM workspace WHERE NOT deleted LIMIT 1),
-            count(*)>1 FROM replica_heartbeat WHERE last_heartbeat > now()-interval '30 seconds'";
+        let sql = "SELECT resource_id FROM workspace WHERE NOT deleted LIMIT 1";
         let Ok(rows) = db.query(sql.into(), vec![]).await else {
             return false;
         };
-        let row = &rows[0];
-        !row.get::<_, bool>(1)
-            || SessionPolicy::new(self.pool.clone(), self.license.clone())
-                .effective(
-                    row.get::<_, Option<&str>>(0).unwrap_or_default(),
-                    now_seconds(),
-                )
-                .await
-                .ha
+        let workspace = rows
+            .first()
+            .map(|r| r.get::<_, &str>(0))
+            .unwrap_or_default();
+        SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .effective(workspace, now_seconds())
+            .await
+            .ha
+            || self.actuator.replicas(&self.pool).await <= 1
     }
 
     pub async fn run_cleaner(self) {

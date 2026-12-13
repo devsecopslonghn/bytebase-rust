@@ -1,0 +1,266 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "create",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "orders"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "second rule",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "local"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "any spec",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "orders"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "ordered rules",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "first"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "multiple targets",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "first"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "normalized labels",
+      "state": [
+        {
+          "labels": [
+            " red",
+            "blue",
+            "red",
+            " "
+          ],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "labels"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "fallback",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "fallback"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "no targets",
+      "state": [
+        {
+          "labels": [
+            "blue",
+            "red"
+          ],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "labels"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "unknown instance",
+      "state": [
+        {
+          "labels": []
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "missing database",
+      "state": [
+        {
+          "labels": []
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "missing sheet",
+      "state": [
+        {
+          "labels": []
+        },
+        "OPEN"
+      ]
+    },
+    {
+      "name": "sentinel",
+      "state": [
+        {
+          "labels": [],
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              },
+              "title": "first"
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        },
+        "OPEN"
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetIssue"
+    }
+  ]
+}

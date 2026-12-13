@@ -5,7 +5,7 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
 
-pub(super) fn labels(values: &[String]) -> Vec<String> {
+pub(in crate::auth) fn labels(values: &[String]) -> Vec<String> {
     let mut labels = values
         .iter()
         .map(|s| s.trim().to_owned())

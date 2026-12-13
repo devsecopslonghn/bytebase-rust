@@ -1,4 +1,5 @@
 mod approval;
+pub(in crate::auth) use approval::environment as approval_environment;
 mod classification;
 mod environment;
 mod im;

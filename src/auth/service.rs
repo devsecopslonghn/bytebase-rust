@@ -22,7 +22,7 @@ pub struct AuthService {
     pub(super) pool: Pool,
     pub(super) plan_checks: Arc<tokio::sync::Notify>,
     pub(super) graph: Arc<crate::sharepoint::graph::Clients>,
-    actuator: Arc<crate::actuator::Snapshots>,
+    pub(super) actuator: Arc<crate::actuator::Snapshots>,
     pub(super) keys: Arc<super::wif_keys::KeyCache>,
     pub(super) secret: Arc<str>,
     pub(super) saas: bool,
@@ -2349,6 +2349,12 @@ async fn loopback_server() {
             &std::fs::read_to_string(key).unwrap(),
         )
         .unwrap();
+    }
+    if std::env::var_os("BB_TEST_PLAN_WORKER").is_some() {
+        tokio::spawn(
+            auth.clone()
+                .run_plan_check_worker(crate::auth::session_policy::LicenseMode::Development),
+        );
     }
     let app = crate::router_with_auth(crate::Config { saas }, auth);
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
