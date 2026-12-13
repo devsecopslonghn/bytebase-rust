@@ -1,0 +1,949 @@
+{
+  "summary": {
+    "rust_guards": 8,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 20,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "submit",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "draft",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "draft": true
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "canceled",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "CANCELED",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "existing approval",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          }
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "pending vote",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          }
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "open thread",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "comment": "thread"
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ]
+      ],
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "resolved thread",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        1,
+        true
+      ],
+      "threads": [
+        [
+          "RESOLVED",
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "old"
+            }
+          }
+        ],
+        [
+          "RESOLVED",
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        [
+          "RESOLVED",
+          {
+            "comment": "thread"
+          }
+        ]
+      ],
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "supersededCount": 1
+            }
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "missing sheet",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "creation spec",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "release",
+      "review": null,
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "release": "projects/alpha/releases/demo"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "empty plan",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "already started",
+      "review": null,
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "OPEN",
+        {}
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "stale check",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {}
+      ],
+      "check": "CANCELED",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "project instance",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "scoped",
+          "app",
+          "prod",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": [
+        [
+          null,
+          0,
+          "AVAILABLE",
+          {}
+        ]
+      ]
+    },
+    {
+      "name": "invalid group",
+      "review": null,
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {}
+      ],
+      "check": "FAILED",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "observed approval barrier",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "failed review",
+      "review": [
+        "FAILED",
+        {
+          "error": "review failed",
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "running review",
+      "review": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "stale release review",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        1,
+        true
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {
+              "attempt": "1"
+            }
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "release": "projects/alpha/releases/demo"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "reject recheck after rollout",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot run plan checks because plan \"submit\" already has a rollout"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "rust_guards": [
+    {
+      "name": "check replaced",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "draft",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "draft": true,
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "canceled",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "CANCELED",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "approval withdrawn",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {}
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "new review",
+      "review": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        1,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "open thread",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "comment": "hold"
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "review version",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "6"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "completion rollback",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "6"
+        },
+        0,
+        false
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "reviewMetadata": {
+              "fingerprint": "previous"
+            }
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetReviewRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetReviewRun"
+    }
+  ]
+}

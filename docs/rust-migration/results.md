@@ -2526,3 +2526,30 @@ cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
 cargo test --locked --workspace (415 passed and five ignored), cargo build
 --locked --release --bins --examples and verify_rollout_release.py with
 --source, --go-binary and --binary. See m2-rollout-release-*.log.
+
+### Automatic rollout after approval
+
+On the pinned Go development build and Rust release binary in development
+mode, verify_rollout_automatic.py passed 20 paired cases and eight JSON
+and binary Connect-Web calls against separate synthetic PostgreSQL
+databases. The comparison covers current and stale approvals, failed and
+running reviews, a release replacing an old review, superseded findings,
+human threads, heartbeat ownership, issue events and automatic task runs.
+See benchmarks/results/rollout-automatic-cases.json.
+
+Eight additional Rust checks held the plan advisory lock while changing
+the check generation, draft flag, issue status, approval, review attempt,
+thread state or review version, or injected a completion insert failure.
+A sequence confirmed the fault fired. The old review and its open finding
+survived the rollback. These checks do not establish identical crash
+windows in the two implementations.
+
+Sequential orca-build gates passed both descriptor checks, cargo fmt --all
+--check, cargo clippy --locked --all-targets -- -D warnings, cargo test
+--locked --workspace (415 passed, five ignored) and cargo build --locked
+--release --bins --examples. Each verifier used --source, --go-binary
+and --binary. The other 35 workflow suites passed 983 cases and 200 web
+calls. Separate Actuator, Login and approval settings checks passed 36,
+79 and 17 cases respectively. Login also covered 31 REST cases with the
+known audit user-agent difference. See m2-rollout-automatic-*.log and
+m2-rollout-automatic-regressions.json.

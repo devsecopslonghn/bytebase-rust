@@ -1712,3 +1712,13 @@ Release-backed rollouts passed 16 debug comparisons and four Connect-Web
 calls, including repeated creation after later revisions. Release checks
 passed, including 34 regression suites. Next connect successful approval
 finding to rollout creation.
+
+### Automatic rollout after approval
+
+Restored the nine files from the bde4ac3 handoff and verified their hashes.
+Added locked review revalidation and ordered review result locking. Release
+comparisons passed for automatic change rollouts, including stale review
+replacement, open threads, task admission and the replica heartbeat.
+CI 49083631669 passed on fdf3160. CI 49087532651 on bde4ac3 was still
+running at local verification. Next implement IssueService.RunReview and
+independent claims of queued reviews, including superseded attempts.

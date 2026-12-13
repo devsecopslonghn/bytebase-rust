@@ -1,4 +1,4 @@
-//! Explicit rollout creation. Resolve inputs before taking the plan review lock.
+//! Rollout creation. Resolve inputs before taking the plan review lock.
 use super::{
     AuthService, CREATE, ConnectError, PLANS, RequestContext, RequestDb, Response, Rollout,
     ServiceResult, Value, json, populate, resource_ids,
@@ -7,6 +7,7 @@ use crate::auth::{
     headers, project_create::ProjectAudit, wire::bytebase::v1::CreateRolloutRequest,
 };
 use std::time::Instant;
+mod automatic;
 mod flags;
 mod pipeline;
 mod write;
@@ -73,6 +74,7 @@ pub(super) fn has_release(config: &Value) -> bool {
 }
 
 struct Input {
+    automatic: Option<automatic::Guard>,
     project: String,
     plan: i64,
     required: bool,
@@ -158,6 +160,7 @@ impl AuthService {
                 }
             })?;
             let input = Input {
+                automatic: None,
                 project: project.into(),
                 plan,
                 required: setting["requireIssueApproval"] == true,

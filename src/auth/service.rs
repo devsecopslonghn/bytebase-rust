@@ -21,6 +21,8 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 pub struct AuthService {
     pub(super) pool: Pool,
     pub(super) plan_checks: Arc<tokio::sync::Notify>,
+    pub(super) replica_id: Arc<str>,
+    pub(super) review_v2: bool,
     pub(super) pending_tasks: Arc<tokio::sync::Notify>,
     pub(super) graph: Arc<crate::sharepoint::graph::Clients>,
     pub(super) actuator: Arc<crate::actuator::Snapshots>,
@@ -60,12 +62,15 @@ impl AuthService {
         saas: bool,
         mode: super::session_policy::LicenseMode,
     ) -> Result<Self, Box<dyn std::error::Error>> {
-        let payload: String = pool
+        let row = pool
             .get()
             .await?
-            .query_one("SELECT payload::text FROM server_config LIMIT 1", &[])
-            .await?
-            .try_get(0)?;
+            .query_one(
+                "SELECT payload::text,gen_random_uuid()::text FROM server_config LIMIT 1",
+                &[],
+            )
+            .await?;
+        let payload: String = row.try_get(0)?;
         let config = metadata_json::decode("bytebase.store.ServerConfigPayload", &payload)?;
         let secret = config
             .get_field_by_name("auth_secret")
@@ -78,6 +83,8 @@ impl AuthService {
             keys: Arc::default(),
             plan_checks: Arc::default(),
             pending_tasks: Arc::default(),
+            replica_id: row.try_get::<_, String>(1)?.into(),
+            review_v2: saas || matches!(mode, super::session_policy::LicenseMode::Development),
             graph: Arc::default(),
             actuator: Arc::default(),
             secret: secret.into(),

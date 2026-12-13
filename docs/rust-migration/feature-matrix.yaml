@@ -880,7 +880,7 @@
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
-        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution, statement risk analysis and rollout creation remain pending. The cleaner fails checks running for more than ten minutes.",
+        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution and statement risk analysis remain pending. Approved changes can create rollouts after review. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. SQL syntax, summary estimation, prior backup and live review still need the analyzer."
       ],
@@ -2244,7 +2244,7 @@
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
         "Without the approval workflow feature, record low risk and no template when workspace approval settings are available.",
-        "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification and automatic rollout are pending.",
+        "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification remains pending. Current approvals can trigger rollout creation after a successful check.",
         "Background consumers share the 30-second active replica count with Actuator."
       ],
       "dependencies": [
@@ -2269,27 +2269,49 @@
         "benchmarks/verify_plan_rules.py",
         "benchmarks/connect-web-client/plan-rules.mjs",
         "benchmarks/results/plan-rules-cases.json",
-        "benchmarks/verify_plan_recovery.py"
+        "benchmarks/verify_plan_recovery.py",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/connect-web-client/rollout-automatic.mjs",
+        "benchmarks/results/rollout-automatic-cases.json"
       ],
       "status": "implementing"
     },
     {
       "id": "runner-reviewrun",
       "source_paths": [
-        "backend/runner/reviewrun"
+        "backend/runner/reviewrun",
+        "backend/store/review_run.go",
+        "backend/bin/server/cmd/profile_dev.go",
+        "backend/bin/server/cmd/profile.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "Scheduler.scheduleReviewRuns",
+        "Scheduler.completeReviewRun",
+        "Store.CreateReviewRun",
+        "Store.ClaimAvailableReviewRuns",
+        "Store.CompleteReviewRun",
+        "ReviewExecutor.RunOnce"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "On automatic creation, replace outdated review slots, share the heartbeat owner and atomically complete empty reviews for ClickHouse and Redis without AI.",
+        "Independent scheduling, engine findings, AI, cancellation and restart recovery remain open."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/heartbeat.rs",
+        "src/auth/service.rs",
+        "src/auth/rollouts/create/automatic/review.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_plan_recovery.py",
+        "benchmarks/verify_review_run.py",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/connect-web-client/rollout-automatic.mjs",
+        "benchmarks/results/rollout-automatic-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-sample",
@@ -2335,7 +2357,9 @@
         "backend/runner/taskrun/scheduler_test.go",
         "backend/store/advisory_lock.go",
         "backend/store/task_run.go",
-        "backend/api/v1/rollout_service.go"
+        "backend/api/v1/rollout_service.go",
+        "backend/runner/taskrun/rollout_creator.go",
+        "backend/component/review/evaluator.go"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -2344,12 +2368,16 @@
         "newSchedulingContext",
         "promoteTaskRun",
         "storeParallelLimitCause",
-        "isSequentialTask"
+        "isSequentialTask",
+        "RolloutCreator.tryCreateRollout",
+        "RolloutCreator.reviewBlocksRollout",
+        "Runner.processIssue"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
         "Count active and newly promoted attempts per project and plan. Serialize release migrations on the same instance and database. Record parallel limit waits and only promote PENDING attempts.",
-        "The ten-minute HA failure policy, executor claims, live execution, interruption, failure notifications and restart parity remain open."
+        "The ten-minute HA failure policy, executor claims, live execution, interruption, failure notifications and restart parity remain open.",
+        "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
         "metadata",
@@ -2361,12 +2389,18 @@
         "src/auth/rollouts/scheduler.rs",
         "src/auth/rollouts/create.rs",
         "src/auth/rollouts/runs/batch.rs",
-        "src/auth/cleaner.rs"
+        "src/auth/cleaner.rs",
+        "src/auth/plans/worker/approval.rs",
+        "src/auth/rollouts/create/automatic.rs",
+        "src/auth/rollouts/create/write.rs"
       ],
       "checks": [
         "benchmarks/verify_task_pending.py",
         "benchmarks/connect-web-client/task-pending.mjs",
-        "benchmarks/results/task-pending-cases.json"
+        "benchmarks/results/task-pending-cases.json",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/connect-web-client/rollout-automatic.mjs",
+        "benchmarks/results/rollout-automatic-cases.json"
       ],
       "status": "implementing"
     },

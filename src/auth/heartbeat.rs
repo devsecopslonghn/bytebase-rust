@@ -12,7 +12,7 @@ impl AuthService {
     pub async fn send_heartbeats(self, mut stop: oneshot::Receiver<()>) {
         let mut ticks = tokio::time::interval(Duration::from_secs(10));
         ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        let mut id = None::<String>;
+        let id = self.replica_id.to_string();
         loop {
             let stopping = tokio::select! {
                 _ = &mut stop => true,
@@ -22,19 +22,6 @@ impl AuthService {
                 self.pool.clone(),
                 Some(Instant::now() + Duration::from_secs(4)),
             );
-            if id.is_none() {
-                if stopping {
-                    return;
-                }
-                let Ok(rows) = db
-                    .query("SELECT gen_random_uuid()::text".into(), vec![])
-                    .await
-                else {
-                    eprintln!("failed to generate replica ID");
-                    continue;
-                };
-                id = Some(rows[0].get(0));
-            }
             let sql = if stopping { DELETE } else { UPSERT };
             if db
                 .query(sql.into(), vec![Box::new(id.clone())])

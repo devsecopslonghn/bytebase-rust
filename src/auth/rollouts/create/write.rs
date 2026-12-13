@@ -18,6 +18,7 @@ async fn persist(
     tasks: Vec<Task>,
 ) -> Result<Result<Created, ConnectError>, Error> {
     let Input {
+        automatic,
         project,
         plan,
         required,
@@ -28,6 +29,31 @@ async fn persist(
     let key = format!("{project}/{plan}");
     tx.query_one("SELECT pg_advisory_xact_lock(1005,hashtext($1))", &[&key])
         .await?;
+    let stale = || Ok(Err(ConnectError::failed_precondition(STALE)));
+    if let Some(guard) = automatic {
+        let Some(id) = issue else { return stale() };
+        let check = "SELECT 1 FROM plan_check_run WHERE project=$1 AND plan_id=$2
+            AND status='DONE' AND xmin::text::bigint=$3 FOR SHARE";
+        if tx
+            .query_opt(check, &[&project, &plan, &guard.generation])
+            .await?
+            .is_none()
+        {
+            return stale();
+        }
+        if guard.review_v2 {
+            // A re-review can replace DONE without changing the plan version.
+            let review =
+                "SELECT status='DONE' AND COALESCE((payload->>'approvalInputVersion')::bigint,0)=$3
+                FROM review_run WHERE project=$1 AND issue_id=$2 FOR SHARE";
+            let row = tx
+                .query_opt(review, &[&project, &id, &version(&config)])
+                .await?;
+            if !row.map_or(!guard.needs_review, |r| r.get::<_, bool>(0)) {
+                return stale();
+            }
+        }
+    }
     let linked = tx
         .query_opt(
             "SELECT id,status,payload::text FROM issue WHERE project=$1 AND plan_id=$2 FOR UPDATE",
@@ -42,9 +68,25 @@ async fn persist(
         .await?;
     let current: Value = super::super::stored("bytebase.store.PlanConfig", current.get(0))
         .map_err(|_| Error::Other("invalid plan".into()))?;
-    let stale = || Ok(Err(ConnectError::failed_precondition(STALE)));
     if version(&current) != version(&config) || current["specs"] != config["specs"] {
         return stale();
+    }
+    if automatic.is_some() {
+        let Some(row) = linked.as_ref() else {
+            return stale();
+        };
+        let id: i64 = row.get(0);
+        // An earlier event may already have created this rollout or a
+        // rerun may have replaced the check during target resolution.
+        if current["hasRollout"] == true || issue != Some(id) || row.get::<_, &str>(1) == "CANCELED"
+        {
+            return stale();
+        }
+        let open = "SELECT 1 FROM issue_comment WHERE project=$1 AND issue_id=$2::bigint
+            AND thread_state='OPEN' LIMIT 1";
+        if tx.query_opt(open, &[&project, &id]).await?.is_some() {
+            return stale();
+        }
     }
     let issue = if let Some(row) = linked {
         let payload: Value = super::super::stored("bytebase.store.Issue", row.get(2))
@@ -53,7 +95,7 @@ async fn persist(
             return Ok(Err(ConnectError::failed_precondition(DRAFT)));
         }
         let id: i64 = row.get(0);
-        if required
+        if (required || automatic.is_some())
             && (issue.is_some_and(|i| i != id || approval != payload["approval"])
                 || !approved(&payload["approval"], version(&current)).unwrap_or(false))
         {

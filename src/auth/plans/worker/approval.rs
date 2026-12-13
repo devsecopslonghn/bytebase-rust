@@ -6,6 +6,7 @@ mod rules;
 use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
+#[derive(Clone)]
 pub(super) struct Completion {
     pub project: String,
     pub plan: i64,
@@ -16,24 +17,43 @@ pub(super) struct Completion {
 // Serialize findings separately from the check scan. Never wait on the
 // bounded queue with a database connection or plan lock held.
 pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
-    let (send, mut receive) = mpsc::channel(64);
+    let (send, mut receive) = mpsc::channel::<Completion>(64);
+    let (rollouts, mut jobs) = mpsc::channel::<Completion>(64);
+    let worker = service.clone();
+    tokio::spawn(async move {
+        while let Some(job) = jobs.recv().await {
+            if worker
+                .rollout_after_check(job.project, job.plan, job.version, job.generation)
+                .await
+                .is_err()
+            {
+                eprintln!("failed to create automatic rollout");
+            }
+        }
+    });
     tokio::spawn(async move {
         while let Some(event) = receive.recv().await {
-            if apply(&service, event).await.is_err() {
-                eprintln!("failed to evaluate plan approval");
+            match apply(&service, event.clone()).await {
+                Ok(true) => {
+                    if rollouts.send(event).await.is_err() {
+                        return;
+                    }
+                }
+                Ok(false) => {}
+                Err(_) => eprintln!("failed to evaluate plan approval"),
             }
         }
     });
     send
 }
 
-async fn apply(service: &AuthService, event: Completion) -> Result<(), Error> {
+async fn apply(service: &AuthService, event: Completion) -> Result<bool, Error> {
     let db = RequestDb::new(
         service.pool.clone(),
         Some(Instant::now() + Duration::from_secs(20)),
     );
     if !service.can_scan_runs(&db).await {
-        return Ok(());
+        return Ok(false);
     }
     let service = service.clone();
     db.run(move |client| {
@@ -42,7 +62,9 @@ async fn apply(service: &AuthService, event: Completion) -> Result<(), Error> {
             if evaluate(&service, &tx, event).await? {
                 tx.commit().await?;
             }
-            Ok(())
+            // An already-current approval needs no patch, but can still
+            // unblock a rollout following successful rechecks.
+            Ok(true)
         })
     })
     .await
@@ -99,10 +121,6 @@ async fn evaluate(
     {
         return Ok(false);
     }
-    let Some(row) = tx.query_opt(LOCK_PLAN, keys).await? else {
-        return Ok(false);
-    };
-    let workspace: &str = row.get(0);
     // A rerun can replace this generation without changing the version.
     let check = "SELECT 1 FROM plan_check_run WHERE project=$1 AND plan_id=$2
         AND status='DONE' AND xmin::text::bigint=$3 FOR UPDATE";
@@ -113,6 +131,10 @@ async fn evaluate(
     {
         return Ok(false);
     }
+    let Some(row) = tx.query_opt(LOCK_PLAN, keys).await? else {
+        return Ok(false);
+    };
+    let workspace: &str = row.get(0);
     let settings = tx
         .query(
             "SELECT name,value::text FROM setting

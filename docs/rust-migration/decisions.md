@@ -1410,3 +1410,19 @@ missing, archived or non-versioned releases and discard a partial lookup
 if another instance fails. Existing tasks retain their creation snapshot
 on retries. A release-backed plan without a linked issue can pass a required
 approval policy. A linked issue still needs a current approval.
+
+### Review gating during automatic creation
+
+The pinned rollout creator starts missing reviews for SQL targets and
+replaces outdated runs even when a release leaves no SQL to review.
+An existing current run must be DONE. Open threads still block creation
+after a successful review. We recheck the slot under a row lock because
+a manual rerun can leave the plan version unchanged.
+
+Go schedules review execution separately. This first Rust path combines
+slot replacement, claim and empty completion for ClickHouse and Redis
+without a workspace AI setting. It locks previous findings in resource ID
+order, supersedes them and writes the completion event in the transaction.
+On a write error the prior slot and findings survive. Go can retain a
+RUNNING claim after a completion failure. Other evaluators stay queued.
+The in-memory handoff cannot recover a lost notification on restart.

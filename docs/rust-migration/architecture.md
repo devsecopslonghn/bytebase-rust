@@ -1064,3 +1064,18 @@ row takes precedence. Where only deleted rows exist, the newest deletion
 wins with descending resource ID as the tie breaker. A pass in release
 file order produces half-open pending ranges and counts applied files.
 All tasks for one release receive the same computation timestamp.
+
+### Automatic rollout after a check
+
+A committed DONE check sends its project, plan, approval input version and
+PostgreSQL row generation to the approval worker. A second bounded queue
+passes work to the rollout builder after the approval transaction ends.
+This also handles a recheck whose approval is already current. Neither
+queue holds a database connection while waiting for capacity.
+
+The builder resolves change targets before taking advisory lock 1005.
+Under that lock the writer checks the check generation, review status
+and version, linked issue, current approval, plan specs and open threads.
+It reuses the explicit rollout writer for task allocation, issue events
+and the handoff to the pending scheduler. Development and SaaS use SQL
+Review V2. Each service clone shares the process heartbeat identifier.

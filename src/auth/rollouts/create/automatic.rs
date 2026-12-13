@@ -1,0 +1,125 @@
+//! Post-commit handoff from completed plan checks to the rollout workflow.
+use super::{AuthService, ConnectError, Input, RequestDb, approved, pipeline, version, write};
+use crate::auth::rollouts::stored;
+use std::time::{Duration, Instant};
+
+mod review;
+
+#[derive(Clone, Copy)]
+pub(super) struct Guard {
+    pub generation: i64,
+    pub review_v2: bool,
+    pub needs_review: bool,
+}
+
+const ELIGIBLE: &str = r#"SELECT p.workspace,pl.config::text,i.id,i.creator,i.payload::text,
+ COALESCE((p.setting->>'requireIssueApproval')::bool,false),r.status,r.payload::text
+ FROM plan pl JOIN project p ON p.resource_id=pl.project
+ JOIN issue i ON i.project=pl.project AND i.plan_id=pl.id
+ JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+ LEFT JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
+ WHERE pl.project=$1 AND pl.id=$2 AND NOT p.deleted AND NOT pl.deleted
+ AND i.type='DATABASE_CHANGE' AND i.status<>'CANCELED'
+ AND c.status='DONE' AND c.xmin::text::bigint=$3
+ AND NOT EXISTS(SELECT 1 FROM jsonb_array_elements(c.result->'results') a WHERE a->>'status' IN ('ERROR','3'))
+"#;
+
+impl AuthService {
+    pub(in crate::auth) async fn rollout_after_check(
+        &self,
+        project: String,
+        plan: i64,
+        expected: i64,
+        generation: i64,
+    ) -> Result<(), ConnectError> {
+        let db = RequestDb::new(
+            self.pool.clone(),
+            Some(Instant::now() + Duration::from_secs(20)),
+        );
+        let error = || ConnectError::internal("failed to load automatic rollout inputs");
+        let rows = db
+            .query(
+                ELIGIBLE.into(),
+                vec![
+                    Box::new(project.clone()),
+                    Box::new(plan),
+                    Box::new(generation),
+                ],
+            )
+            .await
+            .map_err(|_| error())?;
+        let [row] = rows.as_slice() else {
+            return Ok(());
+        };
+        let config = stored("bytebase.store.PlanConfig", row.get(1)).map_err(|_| error())?;
+        let specs = config["specs"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        if config["hasRollout"] == true
+            || version(&config) != expected
+            || specs.is_empty()
+            || specs
+                .iter()
+                .any(|spec| !spec["changeDatabaseConfig"].is_object())
+        {
+            return Ok(());
+        }
+        let issue = stored("bytebase.store.Issue", row.get(4)).map_err(|_| error())?;
+        if issue["draft"] == true || !approved(&issue["approval"], expected)? {
+            return Ok(());
+        }
+        let tasks = pipeline::build(&db, row.get(0), &project, &config, None).await?;
+        let needs_review = tasks.iter().any(|t| !t.payload["release"].is_string());
+        if self.review_v2 {
+            let latest = row
+                .get::<_, Option<&str>>(7)
+                .map(serde_json::from_str)
+                .transpose()
+                .map_err(|_| error())?;
+            match latest {
+                Some(payload) if version(&payload) == expected => {
+                    if row.get::<_, &str>(6) != "DONE" {
+                        return Ok(());
+                    }
+                }
+                None if !needs_review => {}
+                _ => {
+                    let instances = tasks
+                        .iter()
+                        .filter(|t| !t.payload["release"].is_string())
+                        .map(|t| t.instance.clone())
+                        .collect();
+                    let request = review::Review {
+                        project: project.clone(),
+                        plan,
+                        issue: row.get(2),
+                        generation,
+                        expected,
+                        instances,
+                        replica: self.replica_id.to_string(),
+                    };
+                    if !request.complete(&db).await? {
+                        return Ok(());
+                    }
+                }
+            }
+        }
+        let input = Input {
+            automatic: Some(Guard {
+                generation,
+                review_v2: self.review_v2,
+                needs_review,
+            }),
+            project,
+            plan,
+            config,
+            required: row.get(5),
+            issue: Some(row.get(2)),
+            approval: issue["approval"].clone(),
+        };
+        write::commit(&db, input, tasks, row.get(3)).await?;
+        self.pending_tasks.notify_one();
+        Ok(())
+    }
+}
