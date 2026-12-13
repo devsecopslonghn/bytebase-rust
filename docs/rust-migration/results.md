@@ -2364,3 +2364,22 @@ cargo test --locked --workspace (412 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_recovery.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/plan-recovery-cases.json and m2-plan-recovery-*.log.
+
+### Metadata retention
+
+Fourteen paired startup comparisons on isolated PostgreSQL databases
+checked survivors in seven tables under normal conditions and with an
+injected failure deleting expired web refresh tokens. Both backends kept
+recent login attempts, removed idle OAuth clients with cascading codes
+and tokens, and completed subsequent cleanup after the injected failure.
+These fixtures exercise startup only. The hourly timer remains unverified.
+
+Another 25 suites passed 653 cases and 120 web calls. Actuator passed 36
+cases and eight web calls. Login passed 79 cases, 31 REST cases and 24
+web calls with the previously recorded REST audit user-agent difference.
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (412 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_retention.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/retention-cases.json and m2-retention-*.log.

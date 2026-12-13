@@ -27,6 +27,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - PlanService CreatePlan and UpdatePlan for metadata and specs, including draft synchronization. Submitted approval resets remain pending.
 - PlanService RunPlanChecks and SQL queue writes from plan creation and edits for direct targets and nonempty database groups. Local writes wake the worker after enqueue. The Rust worker handles stale versions, empty targets, missing groups and missing sheets. It reports missing targets, oversized sheets and unsupported checks on selected engines. Checks requiring SQL analysis remain queued.
 - Replica heartbeats and stale run detection for plan checks, tasks and reviews, with a replica limit check on periodic scans.
+- Startup and hourly cleanup of expired authentication records, idle OAuth clients, old login attempts and inactive VCS provider users.
 - PlanService validates gh-ost flags on change sheets. The worker reports unsupported engines. Live MySQL and MariaDB migration checks remain pending.
 - RolloutService GetRollout, ListRollouts, GetTaskRun, ListTaskRuns and GetTaskRunLog.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.

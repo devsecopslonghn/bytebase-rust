@@ -968,3 +968,14 @@ rows require an assigned owner to be eligible for abandonment. A
 heartbeat within the last minute protects them. A running plan check
 instead expires ten minutes after its last update. The cleaner neither
 executes tasks nor sends approval notifications.
+
+### Metadata retention
+
+The cleaner runs retention before stale detection at startup. Separate
+hourly and 30-second timers share a serial loop. Periodic work checks
+the replica limit. Retention removes expired OAuth authorization codes
+and refresh tokens, then clients inactive for 30 days. PostgreSQL cascades
+deletion to the remaining codes and tokens for removed clients. The next
+steps remove expired web refresh tokens and email verification codes,
+login attempts and heartbeats older than one hour, then VCS provider
+users inactive for 90 days.

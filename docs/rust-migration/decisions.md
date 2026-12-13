@@ -1330,3 +1330,12 @@ as the default. Review errors preserve the original non-null JSON value.
 Use a 25-second deadline per scan and four seconds per heartbeat database
 operation to bound waits. Database outages, forced shutdown and delayed
 hourly cleanup under replica restrictions still need dedicated fixtures.
+
+### Metadata retention
+
+Run each deletion independently so a failed statement does not roll back
+earlier work or prevent later cleanup within the scan deadline. Compute
+the OAuth client cutoff using server time as in Go. Use database time
+for the remaining cutoffs. Express 90 days as 2160 hours to preserve
+elapsed time across daylight saving changes. The one-hour login attempt
+retention period must remain longer than all active lockout windows.

@@ -40,7 +40,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
             stop,
             tokio::spawn(auth.clone().send_heartbeats(shutdown_rx)),
         ));
-        tokio::spawn(auth.clone().detect_stale_runs());
+        tokio::spawn(auth.clone().run_cleaner());
         tokio::spawn(auth.clone().run_plan_check_worker(mode));
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
     } else {

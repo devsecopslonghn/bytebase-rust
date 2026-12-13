@@ -1638,3 +1638,13 @@ and four web calls. Another 24 suites passed 620 cases and 116 web calls.
 Actuator and Login also passed. Next cover startup and hourly retention.
 Approval handoff, general SQL analysis, task execution and ownership
 registration by the remaining runners are still pending.
+
+### Metadata retention
+
+CI 49068968694 passed on 554a650. Startup retention passed 14 paired
+release cases, followed by 653 cases and 120 web calls in 25 regression
+suites plus Actuator and Login. The hourly path shares the startup
+retention function. A full hourly interval has not been observed.
+Next trace approval evaluation for submitted issues after plan checks,
+including stale versions and explicit draft exclusion. SQL analysis,
+task execution and other backend runners remain incomplete.

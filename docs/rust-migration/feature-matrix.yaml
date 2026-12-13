@@ -2067,19 +2067,34 @@
         "backend/store/replica_heartbeat.go",
         "backend/store/task_run.go",
         "backend/store/review_run.go",
-        "backend/store/plan_check_run.go"
+        "backend/store/plan_check_run.go",
+        "backend/store/oauth2_authorization_code.go",
+        "backend/store/oauth2_refresh_token.go",
+        "backend/store/oauth2_client.go",
+        "backend/store/web_refresh_token.go",
+        "backend/store/email_verification_code.go",
+        "backend/store/login_attempt.go",
+        "backend/store/vcs_provider_user.go"
       ],
       "source_symbols": [
         "DataCleaner.Run",
         "FailStaleTaskRuns",
         "FailStalePlanCheckRuns",
         "FailStaleReviewRuns",
-        "DeleteStaleReplicaHeartbeats"
+        "DeleteStaleReplicaHeartbeats",
+        "DataCleaner.cleanup",
+        "DeleteExpiredOAuth2AuthorizationCodes",
+        "DeleteExpiredOAuth2RefreshTokens",
+        "DeleteExpiredOAuth2Clients",
+        "DeleteExpiredWebRefreshTokens",
+        "DeleteExpiredEmailVerificationCodes",
+        "DeleteStaleLoginAttempts",
+        "DeleteExpiredVCSProviderUsers"
       ],
       "contracts": [
         "Detect abandoned runs on startup and every 30 seconds. Guard periodic scans by replica count and effective HA entitlement.",
         "Fail running checks after ten minutes. Fail running tasks and reviews with a named owner missing its one-minute heartbeat. Preserve approval input versions.",
-        "Purge heartbeats older than one hour. Other retention jobs remain pending."
+        "Purge expired OAuth codes, refresh tokens and email codes on startup and hourly. Remove idle OAuth clients after 30 days, login attempts and heartbeats after one hour and inactive VCS provider users after 90 days."
       ],
       "dependencies": [
         "metadata"
@@ -2091,7 +2106,9 @@
       "checks": [
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/connect-web-client/plan-recovery.mjs",
-        "benchmarks/results/plan-recovery-cases.json"
+        "benchmarks/results/plan-recovery-cases.json",
+        "benchmarks/verify_retention.py",
+        "benchmarks/results/retention-cases.json"
       ],
       "status": "implementing"
     },

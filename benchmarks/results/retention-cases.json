@@ -1,0 +1,120 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "table": "oauth2_client",
+      "web_delete_failure": false,
+      "survivors": [
+        "active"
+      ]
+    },
+    {
+      "table": "oauth2_authorization_code",
+      "web_delete_failure": false,
+      "survivors": [
+        "keep"
+      ]
+    },
+    {
+      "table": "oauth2_refresh_token",
+      "web_delete_failure": false,
+      "survivors": [
+        "keep"
+      ]
+    },
+    {
+      "table": "web_refresh_token",
+      "web_delete_failure": false,
+      "survivors": [
+        "keep"
+      ]
+    },
+    {
+      "table": "email_verification_code",
+      "web_delete_failure": false,
+      "survivors": [
+        "keep@example.com"
+      ]
+    },
+    {
+      "table": "login_attempt",
+      "web_delete_failure": false,
+      "survivors": [
+        "locked/EMAIL_CODE/5",
+        "locked/MFA/5",
+        "locked/PASSWORD/5",
+        "recent/EMAIL_CODE/5",
+        "recent/MFA/5",
+        "recent/PASSWORD/5"
+      ]
+    },
+    {
+      "table": "vcs_provider_user",
+      "web_delete_failure": false,
+      "survivors": [
+        "recent"
+      ]
+    },
+    {
+      "table": "oauth2_client",
+      "web_delete_failure": true,
+      "survivors": [
+        "active"
+      ]
+    },
+    {
+      "table": "oauth2_authorization_code",
+      "web_delete_failure": true,
+      "survivors": [
+        "keep"
+      ]
+    },
+    {
+      "table": "oauth2_refresh_token",
+      "web_delete_failure": true,
+      "survivors": [
+        "keep"
+      ]
+    },
+    {
+      "table": "web_refresh_token",
+      "web_delete_failure": true,
+      "survivors": [
+        "expired",
+        "keep"
+      ]
+    },
+    {
+      "table": "email_verification_code",
+      "web_delete_failure": true,
+      "survivors": [
+        "keep@example.com"
+      ]
+    },
+    {
+      "table": "login_attempt",
+      "web_delete_failure": true,
+      "survivors": [
+        "locked/EMAIL_CODE/5",
+        "locked/MFA/5",
+        "locked/PASSWORD/5",
+        "recent/EMAIL_CODE/5",
+        "recent/MFA/5",
+        "recent/PASSWORD/5"
+      ]
+    },
+    {
+      "table": "vcs_provider_user",
+      "web_delete_failure": true,
+      "survivors": [
+        "recent"
+      ]
+    }
+  ]
+}

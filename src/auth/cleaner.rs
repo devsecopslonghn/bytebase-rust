@@ -1,4 +1,4 @@
-//! Detect abandoned work on startup and every 30 seconds.
+//! Expire metadata hourly and detect abandoned work every 30 seconds.
 use super::{
     service::AuthService,
     session_policy::{SessionPolicy, now_seconds},
@@ -49,35 +49,95 @@ impl AuthService {
                 .ha
     }
 
-    pub async fn detect_stale_runs(self) {
-        let mut ticks = tokio::time::interval(Duration::from_secs(30));
-        ticks.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
-        let mut startup = true;
-        let mut purge = Instant::now();
+    pub async fn run_cleaner(self) {
+        let mut scans = tokio::time::interval(Duration::from_secs(30));
+        let mut hourly = tokio::time::interval(Duration::from_secs(3600));
+        scans.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        hourly.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        // Both intervals tick immediately. The startup pass precedes the
+        // replica guard and performs retention before checking ownership.
+        hourly.tick().await;
+        scans.tick().await;
+        let startup = maintenance_db(&self);
+        purge_expired(&startup).await;
+        fail_abandoned(&startup).await;
         loop {
-            ticks.tick().await;
-            let db = RequestDb::new(
-                self.pool.clone(),
-                Some(Instant::now() + Duration::from_secs(25)),
-            );
-            // Go performs the startup scan before applying its periodic replica guard.
-            if !startup && !self.can_scan_runs(&db).await {
+            let purge = tokio::select! {
+                _=hourly.tick()=>true,
+                _=scans.tick()=>false,
+            };
+            let db = maintenance_db(&self);
+            if !self.can_scan_runs(&db).await {
                 continue;
             }
-            startup = false;
-            if Instant::now() >= purge {
-                let sql =
-                    "DELETE FROM replica_heartbeat WHERE last_heartbeat < now()-interval '1 hour'";
-                if db.query(sql.into(), vec![]).await.is_err() {
-                    eprintln!("failed to remove stale heartbeats");
-                }
-                purge += Duration::from_secs(3600);
+            if purge {
+                purge_expired(&db).await;
+            } else {
+                fail_abandoned(&db).await;
             }
-            for (kind, sql) in [("task", TASK), ("plan check", PLAN), ("review", REVIEW)] {
-                if db.query(sql.into(), vec![]).await.is_err() {
-                    eprintln!("failed to detect stale {kind} runs");
-                }
-            }
+        }
+    }
+}
+
+fn maintenance_db(service: &AuthService) -> RequestDb {
+    RequestDb::new(
+        service.pool.clone(),
+        Some(Instant::now() + Duration::from_secs(25)),
+    )
+}
+
+async fn fail_abandoned(db: &RequestDb) {
+    for (kind, sql) in [("task", TASK), ("plan check", PLAN), ("review", REVIEW)] {
+        if db.query(sql.into(), vec![]).await.is_err() {
+            eprintln!("failed to detect stale {kind} runs");
+        }
+    }
+}
+
+// The login retention period must outlive every active lockout window.
+// Use elapsed hours so a DST transition cannot shorten retention.
+const CLIENT_EXPIRY: &str = "DELETE FROM oauth2_client WHERE last_active_at < to_timestamp($1)";
+const EXPIRY: &[(&str, &str)] = &[
+    (
+        "OAuth authorization codes",
+        "DELETE FROM oauth2_authorization_code WHERE expires_at < now()",
+    ),
+    (
+        "OAuth refresh tokens",
+        "DELETE FROM oauth2_refresh_token WHERE expires_at < now()",
+    ),
+    ("OAuth clients", CLIENT_EXPIRY),
+    (
+        "web refresh tokens",
+        "DELETE FROM web_refresh_token WHERE expires_at < now()",
+    ),
+    (
+        "email verification codes",
+        "DELETE FROM email_verification_code WHERE expires_at < now()",
+    ),
+    (
+        "login attempts",
+        "DELETE FROM login_attempt WHERE last_attempt_at < now()-interval '1 hour'",
+    ),
+    (
+        "replica heartbeats",
+        "DELETE FROM replica_heartbeat WHERE last_heartbeat < now()-interval '1 hour'",
+    ),
+    (
+        "VCS provider users",
+        "DELETE FROM vcs_provider_user WHERE last_seen_at < now()-interval '2160 hours'",
+    ),
+];
+
+async fn purge_expired(db: &RequestDb) {
+    for &(kind, sql) in EXPIRY {
+        let mut params = crate::store::request::Parameters::new();
+        if sql == CLIENT_EXPIRY {
+            // The Go client retention cutoff uses the server clock.
+            params.push(Box::new(now_seconds() - 30.0 * 86400.0));
+        }
+        if db.query(sql.into(), params).await.is_err() {
+            eprintln!("failed to purge expired {kind}");
         }
     }
 }
