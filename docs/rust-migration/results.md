@@ -2948,3 +2948,19 @@ five ignored) and cargo build --locked --release --bins --examples
 passed via orca-build. Another 54 suites passed 1,498 cases and 344
 web calls. Actuator, Login and approval settings passed with the known
 REST audit user-agent difference. See benchmarks/results/m2-task-literals-*.
+
+### PostgreSQL transaction isolation (2026-12-14)
+
+verify_task_pg_retry.py passed 13 cases against the pinned Go binary.
+An AFTER UPDATE trigger on each isolated target recorded one read
+committed, one repeatable read and two serializable updates. The final
+failing transaction rolled back both its own changes and the trigger
+write. Command ranges matched across BOM, CRLF, indentation and
+multiple commands. CI archives task-pg-retry-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (419 passed,
+five ignored) and cargo build --locked --release --bins --examples
+passed through orca-build. Another 54 suites passed 1,498 cases and
+344 web calls. Actuator, Login and approval settings passed with the known
+REST audit user-agent difference. See benchmarks/results/m2-task-isolation-*.

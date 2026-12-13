@@ -1585,3 +1585,11 @@ Reject expressions, comments and transaction control across the
 entire sheet before executing any prefix. Keep the existing size and
 ASCII limits. Semicolon splitting is valid only for this restricted
 grammar, which excludes quoted values.
+
+### Preserve explicit PostgreSQL isolation on retry
+
+Accept the three isolation levels offered by the pinned frontend for
+PostgreSQL. Pass them through the transaction builder. Leave the
+database default intact when the level is absent. Reject unsupported
+headers and txn-mode off before claiming the run. Autocommit requires
+different error, cancellation and replay semantics.

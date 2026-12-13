@@ -2398,6 +2398,10 @@
         "backend/runner/taskrun/pending_scheduler.go",
         "backend/runner/taskrun/running_scheduler.go",
         "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/plugin/parser/transaction_mode.go",
+        "backend/plugin/db/drivers/execute.go",
+        "frontend/src/routes/project/plan-detail/utils/directiveUtils.ts",
+        "frontend/src/utils/v1/instance.ts",
         "backend/runner/notifylistener/listener.go",
         "backend/store/task_run_log.go",
         "backend/runner/taskrun/running_scheduler_test.go",
@@ -2421,6 +2425,8 @@
         "DatabaseMigrateExecutor.RunOnce",
         "ensureBaselineChangelog",
         "runStandardMigration",
+        "ParseTransactionConfig",
+        "directiveShift",
         "createChangelog",
         "finishChangelog",
         "checkPlanCompletion",
@@ -2441,7 +2447,7 @@
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
-        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet in one transaction against a managed target with prior history. Accept multiple literal tuples, assignments and AND predicates. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID. Retry lock timeouts after rollback within the project retry policy.",
+        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet in one transaction against a managed target with prior history. Accept multiple literal tuples, assignments and AND predicates. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID. Retry lock timeouts after rollback within the project retry policy.",
         "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [

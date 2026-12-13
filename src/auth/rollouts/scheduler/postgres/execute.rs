@@ -29,10 +29,56 @@ enum AttemptResult {
     LockTimeout(Error),
 }
 
-pub(super) fn supported(script: &str) -> bool {
-    script.is_ascii()
-        && !script.is_empty()
-        && script.split_inclusive(';').all(|s| WRITE.is_match(s))
+pub(super) struct Script {
+    body: String,
+    offset: usize,
+    isolation: Option<tokio_postgres::IsolationLevel>,
+}
+
+impl Script {
+    pub(super) fn parse(sheet: &str) -> Option<Self> {
+        use tokio_postgres::IsolationLevel;
+        let mut body = sheet.strip_prefix('\u{feff}').unwrap_or(sheet);
+        if !body.is_ascii() {
+            return None;
+        }
+        let mut isolation = None;
+        let mut explicit = false;
+        // Only consume complete leading directives. Never turn txn-mode=off
+        // into a transactional run or discard an unknown comment.
+        while let Some(header) = body.trim_start().strip_prefix("--") {
+            let (line, rest) = header.split_once('\n')?;
+            let (key, value) = line.split_once('=')?;
+            let value = value.trim().to_ascii_uppercase();
+            match key.trim().to_ascii_lowercase().as_str() {
+                "txn-mode" if value == "ON" => {}
+                "txn-isolation" => {
+                    isolation = Some(match value.as_str() {
+                        "READ COMMITTED" => IsolationLevel::ReadCommitted,
+                        "REPEATABLE READ" => IsolationLevel::RepeatableRead,
+                        "SERIALIZABLE" => IsolationLevel::Serializable,
+                        _ => return None,
+                    })
+                }
+                _ => return None,
+            }
+            explicit = true;
+            body = rest;
+        }
+        if explicit {
+            body = body.trim_start();
+        }
+        let offset = sheet.len() - body.len();
+        let body = body.trim_end();
+        if body.is_empty() || !body.split_inclusive(';').all(|s| WRITE.is_match(s)) {
+            return None;
+        }
+        Some(Self {
+            body: body.to_owned(),
+            offset,
+            isolation,
+        })
+    }
 }
 
 impl Attempt {
@@ -120,14 +166,18 @@ impl Attempt {
         canceled: &mut oneshot::Receiver<()>,
         tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
     ) -> Result<AttemptResult, Error> {
-        let tx = client.transaction().await?;
+        let mut builder = client.build_transaction();
+        if let Some(level) = self.script.isolation {
+            builder = builder.isolation_level(level);
+        }
+        let tx = builder.start().await?;
         self.log(
             db,
             json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"BEGIN"}}),
         )
         .await?;
-        let mut start = 0;
-        for command in self.script.split_inclusive(';') {
+        let mut start = self.script.offset;
+        for command in self.script.body.split_inclusive(';') {
             let end = start + command.len();
             let mut range = json!({"end":end});
             if start > 0 {
@@ -212,7 +262,26 @@ impl Attempt {
 
 #[cfg(test)]
 mod tests {
-    use super::supported;
+    use super::Script;
+    fn supported(s: &str) -> bool {
+        Script::parse(s).is_some()
+    }
+    #[test]
+    fn directives_preserve_sheet_offsets() {
+        let command = "DELETE FROM public.t WHERE id=1;";
+        let prefix = "\u{feff}-- txn-mode = on\r\n-- txn-isolation=SERIALIZABLE\r\n  ";
+        let parsed = Script::parse(&format!("{prefix}{command}\n")).unwrap();
+        assert_eq!(parsed.offset, prefix.len());
+        assert_eq!(parsed.body, command);
+        for directive in [
+            "-- txn-mode = off",
+            "-- txn-isolation=unknown",
+            "-- txn-mode = on;",
+            "-- gh-ost={}",
+        ] {
+            assert!(!supported(&format!("{directive}\n{command}")));
+        }
+    }
     #[test]
     fn literal_lists_are_bounded_by_the_statement() {
         assert!(supported(

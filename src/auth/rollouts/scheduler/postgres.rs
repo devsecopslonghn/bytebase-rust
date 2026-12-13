@@ -44,7 +44,7 @@ struct Attempt {
     database: String,
     environment: String,
     replica: String,
-    script: String,
+    script: execute::Script,
     source: Value,
     config: Config,
     retries: u32,
@@ -53,11 +53,10 @@ struct Attempt {
 impl Attempt {
     fn parse(row: Row, service: &AuthService) -> Option<Self> {
         let script: String = row.get(7);
-        if !execute::supported(&script)
-            || Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8)
-        {
+        if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
             return None;
         }
+        let script = execute::Script::parse(&script)?;
         let meta: Value = serde_json::from_str(row.get(9)).ok()?;
         let source = meta["dataSources"]
             .as_array()?

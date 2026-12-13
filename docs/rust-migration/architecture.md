@@ -1235,3 +1235,11 @@ assignments and equality predicates separated by AND. Values may be
 integers, booleans or NULL. Identifiers remain unquoted and tables
 schema-qualified. The original sheet bytes go to PostgreSQL and define
 the logged command offsets, including line breaks.
+
+### PostgreSQL transaction directives
+
+The worker hashes the original sheet and parses a leading UTF-8 BOM
+and supported transaction directives before claiming the run. It
+records the original byte offset of the command body. Each transaction
+attempt uses the same isolation level. The metadata log references
+the original sheet, including CRLF and indentation in the prefix.

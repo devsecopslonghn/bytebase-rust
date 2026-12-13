@@ -1844,3 +1844,10 @@ CI 49137582605 passed on 4d67e75. Pushed 3562ee3 and confirmed CI
 49146073150. On top of 50d62d5 the PostgreSQL worker accepts multiple
 literal rows, multiple assignments and compound equality predicates.
 Next compare transactional isolation directives and sheet log offsets.
+
+### PostgreSQL transaction isolation
+
+On top of ab575a3, honor transaction isolation directives for the
+three PostgreSQL levels offered by the frontend. Keep original sheet
+offsets. All local gates passed. Next cover explicit autocommit and
+the effect of an error after a committed statement.
