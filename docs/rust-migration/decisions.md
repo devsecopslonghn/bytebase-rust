@@ -1440,3 +1440,16 @@ worker share the same empty finding and completion event transaction.
 The separate worker can leave RUNNING claims on interruption. The stale
 replica cleaner handles abandoned claims. External AI calls and result
 fingerprint retention still require separate verification.
+
+### Task admission during failover
+
+The pinned pending scheduler alone tracks continuous replica-limit
+failure. Multiple workers can observe the same waiting attempts. Keep
+the conditional per-attempt update and the per-plan notification claim
+separate, preserving prior completion claims. Delivery is still pending.
+
+Go claims active targets and then reads their current metadata. The
+initial Rust executor reads target metadata in the claim statement so
+it can leave valid attempts available until their drivers are supported.
+A concurrent edit can therefore be observed at different times. Neither
+side treats a task rejected for target drift as a started migration.

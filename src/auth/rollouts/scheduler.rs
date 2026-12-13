@@ -1,4 +1,6 @@
 //! Admit due task runs. Claiming AVAILABLE tasks belongs to the executor.
+mod drift;
+mod ha;
 use super::{AuthService, RequestDb};
 use crate::store::request::Error;
 use std::{
@@ -79,7 +81,7 @@ impl<'a> Capacity<'a> {
     }
 }
 
-async fn scan(db: &RequestDb) -> Result<(), Error> {
+async fn scan(db: &RequestDb, available: std::sync::Arc<tokio::sync::Notify>) -> Result<(), Error> {
     let work = db.clone();
     db.run(move |guard| {
         Box::pin(async move {
@@ -110,11 +112,15 @@ async fn scan(db: &RequestDb) -> Result<(), Error> {
                             if client.execute(sql, &[&project, &id]).await.is_err() {
                                 eprintln!("failed to update task scheduler payload");
                             }
-                            if matches!(decision, Decision::Promote)
-                                && client.execute(PROMOTE, &[&project, &id]).await.is_err()
-                            {
-                                capacity.undo(row);
-                                eprintln!("failed to promote pending task");
+                            if matches!(decision, Decision::Promote) {
+                                match client.execute(PROMOTE, &[&project, &id]).await {
+                                    Ok(1) => available.notify_one(),
+                                    Ok(_) => capacity.undo(row),
+                                    Err(_) => {
+                                        capacity.undo(row);
+                                        eprintln!("failed to promote pending task");
+                                    }
+                                }
                             }
                         }
                         Ok(())
@@ -134,16 +140,26 @@ impl AuthService {
         let period = Duration::from_secs(5);
         let mut poll = tokio::time::interval_at(tokio::time::Instant::now() + period, period);
         poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        let mut grace = ha::Grace::default();
         loop {
-            tokio::select! {
-                _=poll.tick()=>{}
-                _=self.pending_tasks.notified()=>{}
-            }
+            let periodic = tokio::select! {
+                _=poll.tick()=>true,
+                _=self.pending_tasks.notified()=>false,
+            };
             let db = RequestDb::new(
                 self.pool.clone(),
                 Some(Instant::now() + Duration::from_secs(20)),
             );
-            if self.can_scan_runs(&db).await && scan(&db).await.is_err() {
+            let Ok(excess) = self.replica_limit(&db).await else {
+                continue;
+            };
+            let action = grace.observe(Instant::now(), periodic, excess);
+            let result = match action {
+                ha::Action::Wait => continue,
+                ha::Action::Scan => scan(&db, self.available_tasks.clone()).await,
+                ha::Action::Fail(count) => ha::fail_waiting(&db, count).await,
+            };
+            if result.is_err() {
                 eprintln!("failed to scan pending tasks");
             }
         }

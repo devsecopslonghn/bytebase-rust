@@ -1731,3 +1731,11 @@ review worker passed 19 paired release cases, four Connect-Web calls and
 36 workflow regression suites. The worker handles empty reviews and leaves
 targets requiring real evaluators queued. Next verify the HA grace period,
 task claims and pre-execution drift. Driver execution remains open.
+
+### Replica grace and task target drift
+
+Automatic rollout CI 49092970861 passed for 21ab495. Pushed d36b010
+for manual reviews. Local release checks passed for task target drift
+and the ten-minute replica grace period, followed by all 37 workflow
+regressions. Valid migrations still require real executors. Next expose
+live PostgreSQL task session activity and check both sides of a lock chain.

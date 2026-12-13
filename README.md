@@ -33,6 +33,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - RolloutService GetRollout, ListRollouts, GetTaskRun, ListTaskRuns and GetTaskRunLog.
 - RolloutService CreateRollout for change sheets with direct targets and database groups. An omitted or empty target selects all stages in the pinned implementation. Database creation specs generate project sheets and tasks for the 14 engines enabled by the reference server. Versioned releases retain per-database snapshots of pending files, applied counts and deleted revisions.
 - RolloutService BatchRunTasks queues manual and scheduled attempts, including retries. The pending scheduler promotes due attempts to AVAILABLE under rollout and database limits. SQL execution remains open.
+- The task scheduler tracks the ten-minute HA grace period and checks migration target drift before execution. Failure notification delivery remains pending.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans that need no automatic SQL review.

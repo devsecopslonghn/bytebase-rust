@@ -1094,3 +1094,19 @@ Completion locks earlier findings by resource ID and updates the slot only
 if project, issue, owner, attempt and state still match. Losing ownership
 rolls back finding edits. A successful completion can resume the rollout
 when the current check has finished.
+
+### Task target drift and replica limits
+
+The pending scheduler checks the license before admission. A periodic
+denial starts a monotonic ten-minute timer. Notifications during denial
+skip scheduling, and any positive decision clears the timer. After expiry
+the worker conditionally fails waiting attempts and claims PIPELINE_FAILED
+per affected project and plan. A competing cancellation or claim wins
+when the status no longer matches.
+
+A separate worker wakes on promotion and every five seconds. It locks up
+to 64 AVAILABLE migration attempts with SKIP LOCKED and records its
+heartbeat owner. It currently claims only targets missing from active
+metadata or inconsistent with the plan project or task environment.
+Database environment overrides instance environment. Project drift takes
+priority. These failures precede started_at and driver work.

@@ -2576,3 +2576,30 @@ The other 36 workflow suites passed 1,003 cases and 208 web calls plus
 eight Rust-only automatic rollout guards. Actuator, Login and approval
 settings passed separately. The Login REST audit user-agent difference
 persists. See m2-review-start-regressions.json and m2-review-start-*.log.
+
+### Task claims and HA grace
+
+Ran verify_task_drift.py and verify_task_ha.py through orca-build with
+--source, --go-binary and --binary on isolated PostgreSQL metadata.
+Nine drift cases passed, including project collisions, unavailable
+targets, environment overrides and a held task run lock. Seven stale
+targets failed before started_at, without execution logs or delivery
+claims. The archived instance and project remained unclaimed.
+
+The real-time HA run matched all 14 attempt states. An extra synthetic
+heartbeat held both servers above the replica limit. Each failed six
+waiting attempts and recorded three new pipeline failure claims while
+preserving a prior completion claim. First failure since PostgreSQL startup
+was 634.86 s for Go and 644.88 s for Rust. This interval includes startup,
+cached replica counts and periodic scans. The cause of the 10.02 s gap
+has not been isolated. The unit test separately checks the 600 s threshold,
+notification behavior and reset on success. No webhook was sent externally.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (416 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. The other 37 workflow suites passed 1,022
+cases and 212 web calls plus eight automatic rollout guards. Actuator,
+Login and approval settings also passed with the recorded REST audit
+difference. See task-ha-cases.json, task-drift-cases.json and
+m2-task-ha-regressions.json in benchmarks/results.

@@ -30,22 +30,35 @@ const REVIEW: &str = "UPDATE review_run SET status='FAILED', updated_at=now(),
 
 impl AuthService {
     pub(super) async fn can_scan_runs(&self, db: &RequestDb) -> bool {
+        matches!(self.replica_limit(db).await, Ok(None))
+    }
+
+    pub(super) async fn replica_limit(
+        &self,
+        db: &RequestDb,
+    ) -> Result<Option<i32>, crate::store::request::Error> {
         if self.saas {
-            return true;
+            return Ok(None);
         }
-        let sql = "SELECT resource_id FROM workspace WHERE NOT deleted LIMIT 1";
-        let Ok(rows) = db.query(sql.into(), vec![]).await else {
-            return false;
-        };
+        let rows = db
+            .query(
+                "SELECT resource_id FROM workspace WHERE NOT deleted LIMIT 1".into(),
+                vec![],
+            )
+            .await?;
         let workspace = rows
             .first()
             .map(|r| r.get::<_, &str>(0))
             .unwrap_or_default();
-        SessionPolicy::new(self.pool.clone(), self.license.clone())
+        if SessionPolicy::new(self.pool.clone(), self.license.clone())
             .effective(workspace, now_seconds())
             .await
             .ha
-            || self.actuator.replicas(&self.pool).await <= 1
+        {
+            return Ok(None);
+        }
+        let count = self.actuator.replicas(&self.pool).await;
+        Ok((count > 1).then_some(count))
     }
 
     pub async fn run_cleaner(self) {

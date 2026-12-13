@@ -2368,6 +2368,10 @@
       "id": "runner-taskrun",
       "source_paths": [
         "backend/runner/taskrun/pending_scheduler.go",
+        "backend/runner/taskrun/running_scheduler.go",
+        "backend/runner/taskrun/running_scheduler_test.go",
+        "backend/enterprise/license.go",
+        "backend/store/plan_webhook_delivery.go",
         "backend/runner/taskrun/scheduler.go",
         "backend/runner/taskrun/scheduler_test.go",
         "backend/store/advisory_lock.go",
@@ -2378,6 +2382,11 @@
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
+        "failTaskRunsForHA",
+        "ClaimAvailableTaskRuns",
+        "validateTaskFreshness",
+        "checkTaskDrift",
+        "ClaimPipelineFailureNotification",
         "schedulePendingTaskRuns",
         "schedulePendingTaskRun",
         "newSchedulingContext",
@@ -2391,7 +2400,8 @@
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
         "Count active and newly promoted attempts per project and plan. Serialize release migrations on the same instance and database. Record parallel limit waits and only promote PENDING attempts.",
-        "The ten-minute HA failure policy, executor claims, live execution, interruption, failure notifications and restart parity remain open.",
+        "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
+        "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. Live execution, interruption, webhook delivery and full restart recovery remain open.",
         "After a successful check, create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
@@ -2402,6 +2412,8 @@
         "src/main.rs",
         "src/auth/service.rs",
         "src/auth/rollouts/scheduler.rs",
+        "src/auth/rollouts/scheduler/drift.rs",
+        "src/auth/rollouts/scheduler/ha.rs",
         "src/auth/rollouts/create.rs",
         "src/auth/rollouts/runs/batch.rs",
         "src/auth/cleaner.rs",
@@ -2411,6 +2423,10 @@
       ],
       "checks": [
         "benchmarks/verify_task_pending.py",
+        "benchmarks/verify_task_drift.py",
+        "benchmarks/verify_task_ha.py",
+        "benchmarks/results/task-drift-cases.json",
+        "benchmarks/results/task-ha-cases.json",
         "benchmarks/connect-web-client/task-pending.mjs",
         "benchmarks/results/task-pending-cases.json",
         "benchmarks/verify_rollout_automatic.py",

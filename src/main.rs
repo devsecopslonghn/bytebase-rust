@@ -42,6 +42,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         ));
         tokio::spawn(auth.clone().run_cleaner());
         tokio::spawn(auth.clone().run_pending_tasks());
+        tokio::spawn(auth.clone().run_available_tasks());
         tokio::spawn(auth.clone().run_plan_check_worker(mode));
         tokio::spawn(auth.clone().run_review_worker());
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
