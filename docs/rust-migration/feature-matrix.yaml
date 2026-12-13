@@ -1219,7 +1219,13 @@
         "proto/store/store/task_run.proto",
         "proto/store/store/task_run_log.proto",
         "frontend/src/routes/project/ProjectHomePage.tsx",
-        "frontend/src/routes/project/issue-detail/hooks/useIssueDetailPage.ts"
+        "frontend/src/routes/project/issue-detail/hooks/useIssueDetailPage.ts",
+        "backend/store/policy.go",
+        "backend/utils/member.go",
+        "backend/store/signal.go",
+        "backend/store/plan_webhook_delivery.go",
+        "backend/runner/taskrun/scheduler.go",
+        "frontend/src/routes/project/issue-detail/components/IssueDetailTaskRolloutActionPanel.tsx"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1239,7 +1245,9 @@
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
         "GetTaskRun and ListTaskRuns scope attempts by project and plan. Lists accept independent stage and task wildcards and default to 1000 rows.",
         "GetTaskRunLog reads events in timestamp and ctid order, pairing each end with the latest open entry of its type.",
-        "Creation, task actions, live session reads and rollback previews remain pending."
+        "BatchCancelTaskRuns checks environment access and verifies all requested attempts before notifying replicas about running work and conditionally canceling queued attempts.",
+        "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. External webhook dispatch and worker interruption are pending.",
+        "Rollout creation, BatchRunTasks, live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1252,7 +1260,12 @@
         "src/auth/rollouts/runs/log.rs",
         "src/store/rollout_filter.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/auth/rollouts/runs/cancel.rs",
+        "src/auth/rollouts/runs/skip.rs",
+        "src/auth/permissions.rs",
+        "src/auth/project_create.rs",
+        "src/auth/validation.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1260,7 +1273,13 @@
         "benchmarks/results/rollout-read-cases.json",
         "benchmarks/verify_task_run_read.py",
         "benchmarks/connect-web-client/task-run-read.mjs",
-        "benchmarks/results/task-run-read-cases.json"
+        "benchmarks/results/task-run-read-cases.json",
+        "benchmarks/verify_task_run_cancel.py",
+        "benchmarks/connect-web-client/task-run-cancel.mjs",
+        "benchmarks/results/task-run-cancel-cases.json",
+        "benchmarks/verify_task_skip.py",
+        "benchmarks/connect-web-client/task-skip.mjs",
+        "benchmarks/results/task-skip-cases.json"
       ],
       "status": "implementing"
     },

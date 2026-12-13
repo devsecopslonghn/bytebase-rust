@@ -2215,3 +2215,25 @@ cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
 --workspace (410 passed, five ignored), cargo build --locked --release
 --bins --examples and benchmarks/verify_{rollout_read,task_run_read}.py
 with the pinned --source, --go-binary and release --binary.
+
+### BatchSkipTasks and BatchCancelTaskRuns
+
+The Rust release and pinned Go server passed 24 paired skip cases, 21
+paired cancellation cases and eight JSON and binary web calls. Seventeen
+related suites passed 496 cases and 88 web calls. The fixtures compare
+RPC and REST responses, audit payloads, task state and notification
+claims. They check skip time freshness and omit request timing metadata.
+PostgreSQL LISTEN observed the signal for a running attempt. Cancellation
+preserved a concurrent DONE status. A blocked skip detected a newly
+committed attempt. A synthetic trigger failure rolled back both task
+updates and preserved the delivery record. The deferred creation fixture
+also confirmed that the linked issue reached DONE.
+
+Sequential orca-build invocations passed both descriptor exports with
+--check, cargo fmt --all --check, cargo clippy --locked --all-targets
+-- -D warnings, cargo test --locked --workspace (410 passed, five
+ignored), cargo build --locked --release --bins --examples and
+benchmarks/verify_{task_skip,task_run_cancel}.py with --source,
+--go-binary and release --binary. See benchmarks/results/m2-task-skip-*.log
+and {task-skip,task-run-cancel}-cases.json. No live delivery or worker
+interruption was tested.

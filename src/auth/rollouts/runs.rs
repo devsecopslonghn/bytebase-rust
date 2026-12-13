@@ -1,3 +1,7 @@
+mod skip;
+pub(crate) use skip::SKIP;
+mod cancel;
+pub(crate) use cancel::CANCEL;
 mod log;
 use super::{AuthService, Page, RequestDb, resource_ids};
 use crate::auth::wire::bytebase::v1::{
@@ -70,7 +74,7 @@ impl<'a> Path<'a> {
             return Ok(Self {
                 project,
                 plan,
-                environment: None,
+                environment: Some(env),
                 task: None,
                 run: Some(numeric(run, "task run")?),
             });
@@ -122,7 +126,11 @@ impl<'a> Path<'a> {
             Box::new(ws.to_owned()),
             Box::new(project.to_owned()),
             Box::new(plan),
-            Box::new(self.environment.map(str::to_owned)),
+            Box::new(
+                self.environment
+                    .filter(|_| self.run.is_none())
+                    .map(str::to_owned),
+            ),
             Box::new(self.task),
             Box::new(self.run),
             Box::new(page.limit + 1),

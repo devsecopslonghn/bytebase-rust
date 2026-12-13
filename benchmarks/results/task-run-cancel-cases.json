@@ -1,0 +1,1925 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "pending",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "CANCELED",
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "running",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_TASK_RUN",
+          "uid": "2",
+          "project": "alpha"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "RUNNING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "available",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "CANCELED",
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "mixed",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_TASK_RUN",
+          "uid": "2",
+          "project": "alpha"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/3",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "RUNNING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "CANCELED",
+          true
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "concurrent finish",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "FAILED",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "taskRun 2 is not pending, available or running"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "taskRun 2 is not pending, available or running"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/3",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "DONE",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "taskRun 2 is not pending, available or running"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "taskRun 2 is not pending, available or running"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/3",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "CANCELED",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "taskRun 2 is not pending, available or running"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "taskRun 2 is not pending, available or running"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/3",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "CANCELED",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task runs cannot be empty"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "task runs cannot be empty"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-"
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout (plan) 77 not found"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "rollout (plan) 77 not found"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/77/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/77/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "missing run",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 77 not found in stage prod"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "task run 77 not found in stage prod"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/77"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "RUNNING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "other project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": null,
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "bad parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task ID \"bad\""
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid task ID \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/bad",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/bad",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "bad run",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task run ID \"x\""
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid task run ID \"x\""
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/x"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "named stage",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run projects/alpha/plans/5/rollout/stages/test/tasks/1/taskRuns/4 is not in the specified stage prod"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "task run projects/alpha/plans/5/rollout/stages/test/tasks/1/taskRuns/4 is not in the specified stage prod"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/test/tasks/1/taskRuns/4"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "stored stage",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 4 not found in stage prod"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "task run 4 not found in stage prod"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/4"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "RUNNING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "stored plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 9 not found in stage prod"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "task run 9 not found in stage prod"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/9"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "RUNNING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": null,
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "project grant",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "CANCELED",
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "Not allowed to cancel tasks"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "Not allowed to cancel tasks"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "severity": "WARNING"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "environment grant",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/5/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "rows": [
+        [
+          "alpha",
+          1,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          2,
+          "CANCELED",
+          true
+        ],
+        [
+          "alpha",
+          3,
+          "AVAILABLE",
+          false
+        ],
+        [
+          "alpha",
+          4,
+          "PENDING",
+          false
+        ],
+        [
+          "alpha",
+          5,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          6,
+          "FAILED",
+          false
+        ],
+        [
+          "alpha",
+          7,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          8,
+          "DONE",
+          false
+        ],
+        [
+          "alpha",
+          9,
+          "PENDING",
+          false
+        ],
+        [
+          "hidden",
+          2,
+          "FAILED",
+          false
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchCancelTaskRuns"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchCancelTaskRuns"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchCancelTaskRuns"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchCancelTaskRuns"
+    }
+  ]
+}

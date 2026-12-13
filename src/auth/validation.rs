@@ -648,6 +648,18 @@ pub(super) fn plan_write(
     })
 }
 
+pub(super) fn skip_reason(reason: &str) -> Result<(), ConnectError> {
+    let mut rules = Vec::new();
+    limits(
+        POOL.get_message_by_name("bytebase.v1.BatchSkipTasksRequest")
+            .unwrap(),
+        "",
+        &[],
+        &mut rules,
+    );
+    validate(&rules, |path| (path == "reason").then_some(reason))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

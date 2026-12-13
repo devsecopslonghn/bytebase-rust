@@ -26,6 +26,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - PlanService CancelPlanCheckRun with version checks and PostgreSQL replica notifications. Local worker interruption remains pending.
 - PlanService CreatePlan and UpdatePlan for metadata and specs without pending SQL checks or approval resets, including draft synchronization.
 - RolloutService GetRollout, ListRollouts, GetTaskRun, ListTaskRuns and GetTaskRunLog.
+- RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans that need no automatic SQL review.
 - IssueService UpdateIssue for title, description and labels, excluding draft submission and approval resets.

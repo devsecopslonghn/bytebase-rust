@@ -1261,3 +1261,14 @@ non-wildcard component as a filter. To preserve the Go event order for
 equal timestamps, use ctid only as a tie breaker on the append-only log.
 A separate stack per operation type handles nested starts, interleaved
 replies, orphan responses and unfinished operations.
+
+### Rollout completion after a skip
+
+Skip requests that change no tasks leave the webhook ledger alone.
+After a committed skip, clear the prior delivery record and check whether
+every task has either been skipped or has a successful latest attempt.
+Only the replica claiming completion can close an open deferred creation
+issue. Rust performs this best-effort check inline. Go uses the task
+scheduler channel. Actual webhook dispatch, replica signal consumption
+and local execution cancellation remain pending. The ledger records
+claims and provides no evidence of delivery.

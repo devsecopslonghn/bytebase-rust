@@ -1570,3 +1570,12 @@ web calls, with 407 regression cases and 68 web calls. Next cover
 BatchCancelTaskRuns, including environment policy, worker signals and
 concurrent completion. Other rollout actions, execution workers,
 session reads and rollback preview remain open.
+
+### Task cancellation and skips
+
+Rollout reads are committed in 1eef013. BatchCancelTaskRuns and
+BatchSkipTasks passed 45 paired release cases and eight web calls,
+plus 496 regression cases and 88 web calls. CI 49055194742 remains
+in progress on d2164eb. Next verify RunPlanChecks and versioned queue
+writes for direct SQL targets. Worker execution and external webhook
+delivery remain pending.

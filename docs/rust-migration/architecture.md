@@ -884,3 +884,17 @@ The list filter considers all attempts and falls back to plan creation
 time. The response takes the later of the plan update and the latest
 attempt per task. Task run queries join on project and ID, since IDs are
 allocated separately in each project.
+
+### Rollout task actions
+
+The task action panel groups requests by stage. The server checks the
+task creation permission and falls back to matching project and workspace
+roles against the environment rollout policy. Cancellation validates all
+attempts against the stored project, plan and environment before issuing
+any signals. Running attempts keep their state until a worker acknowledges
+the signal. The conditional queued update preserves concurrent completion.
+
+Skip authorization uses each task's stored environment. After locking
+task IDs in ascending order, a separate statement checks every attempt
+under Read Committed. The transaction writes the actor, reason and time
+together. A failed transaction leaves the notification ledger intact.

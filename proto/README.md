@@ -156,3 +156,7 @@ See m2-plan-write-descriptors.log for the digest.
 Rollout reads include complete Task, Stage, Rollout, TaskRun and TaskRunLog
 messages in the API descriptor set. The metadata manifest includes store
 task, task run and log descriptors for PostgreSQL JSON decoding.
+
+BatchCancelTaskRuns and BatchSkipTasks use the pinned RolloutService
+request and response messages. The skip reason uses the validation limit
+in the descriptor. See m2-task-skip-descriptors.log for the digest.

@@ -380,21 +380,22 @@ impl AuthService {
             SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
         };
         use super::wire::bytebase::v1::{
-            AddDataSourceRequest, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
-            BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
-            BatchUpdateInstancesResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
-            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
-            CreatePlanRequest, Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema,
-            DeleteInstanceRequest, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
-            GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest,
-            GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest, GetPlanRequest,
-            GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest, GetTaskRunRequest,
-            Instance, Issue, IssueComment, ListDatabasesRequest, ListDatabasesResponse,
-            ListInstanceDatabaseRequest, ListInstanceDatabaseResponse, ListInstancesRequest,
-            ListInstancesResponse, ListIssueCommentsRequest, ListIssueCommentsResponse,
-            ListIssuesRequest, ListIssuesResponse, ListPlansRequest, ListPlansResponse,
-            ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse,
-            Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
+            AddDataSourceRequest, BatchCancelTaskRunsRequest, BatchCancelTaskRunsResponse,
+            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchSkipTasksRequest,
+            BatchSkipTasksResponse, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse,
+            BatchUpdateInstancesRequest, BatchUpdateInstancesResponse, CancelPlanCheckRunRequest,
+            CancelPlanCheckRunResponse, CreateInstanceRequest, CreateIssueCommentRequest,
+            CreateIssueRequest, CreatePlanRequest, Database, DatabaseCatalog, DatabaseMetadata,
+            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
+            GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
+            GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
+            GetTaskRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
+            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
+            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
+            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
+            ListPlansResponse, ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest,
+            ListTaskRunsResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
             SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
             SearchIssuesResponse, TaskRun, TaskRunLog, UndeleteInstanceRequest,
             UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
@@ -460,6 +461,8 @@ impl AuthService {
         let update_plan = self.clone();
         let create_plan = self.clone();
         let get_rollout = self.clone();
+        let batch_skip_tasks = self.clone();
+        let batch_cancel_task_runs = self.clone();
         let get_task_run_log = self.clone();
         let get_task_run = self.clone();
         let list_rollouts = self.clone();
@@ -1369,6 +1372,22 @@ impl AuthService {
                     async move { service.create_plan(ctx, req).await }
                 }),
             )
+            .route::<_, BatchSkipTasksRequest, BatchSkipTasksResponse>(
+                "bytebase.v1.RolloutService",
+                "BatchSkipTasks",
+                handler_fn(move |ctx, req| {
+                    let service = batch_skip_tasks.clone();
+                    async move { service.batch_skip_tasks(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchCancelTaskRunsRequest, BatchCancelTaskRunsResponse>(
+                "bytebase.v1.RolloutService",
+                "BatchCancelTaskRuns",
+                handler_fn(move |ctx, req| {
+                    let service = batch_cancel_task_runs.clone();
+                    async move { service.batch_cancel_task_runs(ctx, req).await }
+                }),
+            )
             .route::<_, GetTaskRunLogRequest, TaskRunLog>(
                 "bytebase.v1.RolloutService",
                 "GetTaskRunLog",
@@ -2140,6 +2159,8 @@ impl AuthService {
             .route_service(super::plans::UPDATE, service.clone())
             .route_service(super::plans::CREATE, service.clone())
             .route_service(super::rollouts::GET, service.clone())
+            .route_service(super::rollouts::runs::SKIP, service.clone())
+            .route_service(super::rollouts::runs::CANCEL, service.clone())
             .route_service(super::rollouts::runs::LOG, service.clone())
             .route_service(super::rollouts::runs::GET, service.clone())
             .route_service(super::rollouts::LIST, service.clone())
