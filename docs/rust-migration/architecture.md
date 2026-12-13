@@ -1294,3 +1294,16 @@ the observed xmin or the absence of a row. Rollout creation compares
 that observation again under lock, in addition to checking plan
 specs, issue approval, review freshness and open threads. An old review
 can be replaced even after an edit removes the last target.
+
+### Creator approval retry
+
+IssueDetailApprovalFlow calls RetryIssueApproval with the issue name.
+Connect and POST /v1/projects/{project}/issues/{issue}:retryApproval
+share a handler. Resolve the issue in the authenticated workspace,
+reject drafts and require the creator email before returning an
+already current finding. For a submitted database change, capture
+the plan version and check generation. Reuse the worker evaluator
+in a request transaction and confirm workspace, creator and issue
+identity before commit. Reload the issue and pass eligible plan
+references to the existing rollout queue. The consumer checks the
+current review, approval, threads and check state again.

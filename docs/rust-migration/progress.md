@@ -1888,3 +1888,11 @@ submitted findings and queue reevaluation. Removing the last target
 also replaces the previous review. CI 49167758857 for d15000e was
 running task HA at verification time. The creator-only approval retry
 RPC is next. License-specific workflows and grant activation remain open.
+
+### Creator retry for submitted database changes
+
+CI 49167758857 passed on d15000e. Pushed 8bd3d1c and confirmed
+49175866202 on that SHA. Local gates passed on top of 1112ba4 for
+RetryIssueApproval. Grant activation, notification delivery and
+complete licensed evaluator parity remain open. Next check the
+independent review worker after it resolves the last finding.

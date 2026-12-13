@@ -4153,6 +4153,26 @@ async fn comment_action(
                 .await,
         );
     }
+    if let Some(issue) = action.strip_suffix(":retryApproval") {
+        use super::wire::bytebase::v1::RetryIssueApprovalRequest;
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: RetryIssueApprovalRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.RetryIssueApprovalRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("projects/{project}/issues/{issue}");
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(service.retry_issue_approval(ctx, req).await);
+    }
     let Some(issue) = action.strip_suffix(":comment") else {
         return StatusCode::NOT_FOUND.into_response();
     };

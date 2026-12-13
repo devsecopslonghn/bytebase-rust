@@ -292,6 +292,111 @@ def label_resets(urls,ports):
     return records
 
 
+def missing_setting(urls,ports):
+    answers=[]
+    for url,port in zip(urls,ports):
+        sql(url,"DELETE FROM audit_log")
+        query="SELECT json_build_array(payload,updated_at) FROM issue WHERE project='alpha' AND id=3"
+        before=sql(url,query)
+        reply=call(port,dict(name="projects/alpha/issues/3"),'','/bytebase.v1.IssueService/RetryIssueApproval',
+            {'Authorization':'Bearer '+jwt(OWNER)})
+        assert reply['body'].get('code')=='failed_precondition' and 'WORKSPACE_APPROVAL' in reply['body']['message'],reply
+        assert before==sql(url,query)
+        answers.append(dict(reply=reply,audit=snapshot(url)['audit']))
+    assert answers[0]==answers[1],answers
+    return dict(name='retry missing workspace setting',**answers[0])
+
+
+def approval_retries(urls,ports):
+    from verify_rollout_automatic import TARGET,SHA
+    from verify_task_pg import wait_for
+    records=[]
+    for i,(label,status) in enumerate([
+            ('unauthenticated',401),('other',403),('owner override',403),('draft',400),
+            ('missing',404),('outside',404),('current',200),('stale',200),('checking',200),
+            ('failed check',200),('REST',200),('creator',200),('web JSON',200),('web binary',200),('no plan',400),('label race',200),('generation race',200)],401):
+        project='outside' if label=='outside' else 'alpha'
+        creator=USER if label in ('creator','owner override') else OWNER
+        subject=USER if label in ('other','creator') else OWNER
+        headers={} if status==401 else {'Authorization':'Bearer '+jwt(subject)}
+        name=f'projects/{project}/issues/{i}'
+        cfg=dict(approvalInputVersion='8',specs=[dict(id='s',changeDatabaseConfig=dict(targets=[TARGET],sheetSha256=SHA))])
+        payload=dict(labels=['old'])
+        if label=='draft':payload['draft']=True
+        if label in ('current','stale'):
+            payload['approval']=dict(approvalFindingDone=True,approvalInputVersion='8' if label=='current' else '7')
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,"DELETE FROM audit_log")
+            if label!='missing':
+                sql(url,f"""INSERT INTO plan(project,id,name,description,creator,config)
+                    VALUES ('{project}',{i},'Retry','','{creator}','{json.dumps(cfg)}');
+                    INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload,created_at,updated_at)
+                    VALUES ('{project}',{i},{i},'Retry','OPEN','DATABASE_CHANGE','{creator}',
+                        '{json.dumps(payload)}','2025-01-01','2025-01-01')""")
+            if label=='no plan':
+                sql(url,f"UPDATE issue SET plan_id=NULL WHERE id={i}")
+            if label in ('failed check','generation race') or label.startswith('web'):
+                sql(url,f"""INSERT INTO plan_check_run(project,id,plan_id,status,result)
+                    VALUES ('alpha',{i},{i},'FAILED','{{"approvalInputVersion":"8"}}')""")
+            if label.startswith('web'):continue
+            def retry():
+                if label=='REST':
+                    return rest_call(port,'POST','/v1/'+name+':retryApproval',{},headers)
+                return call(port,dict(name=name),'','/bytebase.v1.IssueService/RetryIssueApproval',headers)
+            if label.endswith('race'):
+                from concurrent.futures import ThreadPoolExecutor
+                from verify_sessions import pg_tool
+                from verify_refresh import blocked
+                with ThreadPoolExecutor(1) as pool, subprocess.Popen(
+                    [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
+                ) as writer:
+                    try:
+                        condition=f" WHERE project='alpha' AND id={i}"
+                        change="""UPDATE issue SET payload='{"labels":["new"]}'""" if label=='label race' else "UPDATE plan_check_run SET status='CANCELED'"
+                        writer.stdin.write("BEGIN; "+change+condition+"; SELECT pg_backend_pid();\n")
+                        writer.stdin.flush()
+                        pid=int(writer.stdout.readline())
+                        future=pool.submit(retry)
+                        blocked(url,pid)
+                        writer.stdin.write("COMMIT;\n")
+                        writer.stdin.flush()
+                        reply=future.result(timeout=10)
+                    finally:
+                        writer.stdin.close()
+                        writer.wait(timeout=5)
+            else:
+                reply=retry()
+            assert reply['status']==status,(label,reply)
+            audit=snapshot(url)['audit']
+            rollout=status==200 and label not in ('current','failed check') and not label.endswith('race')
+            if status==200:
+                assert reply['body']['approvalStatus']==('CHECKING' if label.endswith('race') else 'SKIPPED'),reply
+                for entry in audit or []:
+                    assert entry['response']==reply['body']
+                if label!='current':
+                    for obj in [reply['body']]+[entry['response'] for entry in audit or []]:
+                        obj['updateTime']='<updated>'
+            if rollout:
+                wait_for(url,f"SELECT status FROM issue WHERE id={i}",'DONE')
+            state=json.loads(sql(url,f"""SELECT json_build_array(
+                (SELECT json_build_array(payload,updated_at=created_at,status) FROM issue WHERE id={i}),
+                (SELECT count(*) FROM task WHERE plan_id={i}),
+                (SELECT json_agg(payload ORDER BY created_at) FROM issue_comment WHERE issue_id={i}),
+                (SELECT count(*) FROM review_run WHERE issue_id={i}))"""))
+            assert state[1]==int(rollout) and state[3]==int(rollout),(label,state)
+            if label.endswith('race'):
+                assert state[0][0]==dict(labels=['new' if label=='label race' else 'old']),state
+            if state[0] and (status!=200 or label=='current'):
+                assert state[0][1] and state[0][0]==payload,state
+            answers.append(dict(reply=reply,audit=audit,state=state))
+        if answers:
+            assert answers[0]==answers[1],(label,answers)
+            records.append(dict(name='retry '+label,**answers[0]))
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -311,8 +416,10 @@ def main():
             records=verify(urls,[port,rust])
             races=[contention(url,p) for url,p in zip(urls,[port,rust])]
             assert races[0]==races[1],races
+            records.append(missing_setting(urls,[port,rust]))
             records.extend(submissions(urls,[port,rust]))
             records.extend(label_resets(urls,[port,rust]))
+            records.extend(approval_retries(urls,[port,rust]))
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-edit.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

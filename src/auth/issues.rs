@@ -8,6 +8,7 @@ use crate::store::request::RequestDb;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 
+pub(super) const RETRY: &str = "/bytebase.v1.IssueService/RetryIssueApproval";
 pub(super) const GET: &str = "/bytebase.v1.IssueService/GetIssue";
 
 pub(super) fn approval_status(approval: &Value) -> &'static str {
@@ -106,6 +107,7 @@ const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status
 ";
 mod create;
 mod list;
+mod retry;
 mod submit;
 mod update;
 pub(super) use update::labels as canonical_labels;

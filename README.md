@@ -42,6 +42,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - IssueService CreateIssue and UpdateIssue allowMissing for draft database plans. New drafts with SQL targets request a review after commit.
 - IssueService UpdateIssue for title, description, labels and submission of database drafts in projects without webhooks. Changing labels before rollout resets approval on submitted change plans.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
+- IssueService RetryIssueApproval supports creator retries on submitted database changes. Grant activation and approval notifications remain open.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing or incorrectly scoped direct targets and missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.
 - IssueService CreateIssueComment for plain comments, threads, replies and SQL statement anchors.

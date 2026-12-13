@@ -38,11 +38,14 @@ impl AuthService {
                     worker.pool.clone(),
                     Some(Instant::now() + Duration::from_secs(20)),
                 );
-                let result=db.query("SELECT COALESCE((pl.config->>'approvalInputVersion')::bigint,0),c.xmin::text::bigint
-                    FROM plan pl JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
-                    WHERE pl.project=$1 AND pl.id=$2 AND c.status='DONE'
-                    AND COALESCE((c.result->>'approvalInputVersion')::bigint,0)=COALESCE((pl.config->>'approvalInputVersion')::bigint,0)".into(),
-                    vec![Box::new(project.clone()),Box::new(plan)]).await;
+                // The same eligibility query handles retries and thread
+                // resolutions, including an absent or obsolete check.
+                let result = db.query(
+                    "SELECT COALESCE((pl.config->>'approvalInputVersion')::bigint,0),c.xmin::text::bigint
+                     FROM plan pl LEFT JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+                     WHERE pl.project=$1 AND pl.id=$2".into(),
+                    vec![Box::new(project.clone()),Box::new(plan)],
+                ).await;
                 match result {
                     Ok(rows) => {
                         if let Some(row) = rows.first()
@@ -51,11 +54,11 @@ impl AuthService {
                                 .await
                                 .is_err()
                         {
-                            eprintln!("failed to check rollout after thread resolution");
+                            eprintln!("failed to check rollout after rollout request");
                         }
                     }
                     Err(_) => {
-                        eprintln!("failed to read current plan check after thread resolution")
+                        eprintln!("failed to read current plan check after rollout request")
                     }
                 }
             }

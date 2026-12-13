@@ -174,6 +174,7 @@ task names, optional run_time and skip_prior_backup. The descriptor
 checks are in m2-task-run-batch-descriptors.log and
 m2-task-run-batch-metadata.log.
 
+RetryIssueApprovalRequest supports creator-initiated approval retries.
 RunReviewRequest is included for manual issue reviews. See
 m2-review-start-descriptors.log for the descriptor checksum.
 

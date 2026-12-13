@@ -1637,3 +1637,13 @@ version. Follow planCheckRunBlocksRollout in rollout_creator.go. A
 current failed check still blocks. Retain generation checks during
 target resolution and persistence. Replacing an outdated review
 after target removal lets an empty review supersede older findings.
+
+### Keep approval retry synchronous
+
+Follow IssueService.RetryIssueApproval and ApplyApprovalTemplate.
+The caller needs the refreshed issue or the finding error. Sending
+a worker wakeup alone would hide missing settings. A concurrent
+label edit or replacement check invalidates the observed input.
+Return the refreshed issue on conflict. A current completed finding
+does not create a new rollout request. Pending grant issues require
+the access workflow and remain unsupported.

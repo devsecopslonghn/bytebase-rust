@@ -3048,3 +3048,23 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 52 suites passed 1,443 cases and 324 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-label-reset-*.
+
+### Creator retry for submitted database changes
+
+verify_issue_edit.py passed 69 paired cases and 12 Connect-Web calls
+with pinned Go 746a8d401e9ecce10deec8e0069efe67660cef11, the release
+Rust server and isolated PostgreSQL. Debug comparisons exposed a missing
+Axum route, the missing-setting error prefix, project lookup before
+audit and a rollout queue filter that rejected absent checks. The
+release cases cover creator and administrator denial, draft and missing
+inputs, REST, current and stale findings, a blocking current failure
+and concurrent label or generation replacement. Both races returned
+CHECKING and created no task. The existing CI issue edit step runs
+the new comparisons and archives the JSON.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,486 cases and 336 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-retry-approval-*.

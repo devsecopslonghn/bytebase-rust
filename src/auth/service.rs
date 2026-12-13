@@ -417,12 +417,12 @@ impl AuthService {
             ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
             ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
             PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RemoveDataSourceRequest,
-            ReviewRun, Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
-            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
-            SearchIssuesResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
-            UpdatePlanRequest,
+            RetryIssueApprovalRequest, ReviewRun, Rollout, RunPlanChecksRequest,
+            RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
+            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
+            TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -503,6 +503,7 @@ impl AuthService {
         let update_comment = self.clone();
         let get_review_run = self.clone();
         let run_review = self.clone();
+        let retry_issue_approval = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
         let get_database_catalog = self.clone();
@@ -1294,6 +1295,14 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = get_review_run.clone();
                     async move { service.get_review_run(ctx, req).await }
+                }),
+            )
+            .route::<_, RetryIssueApprovalRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "RetryIssueApproval",
+                handler_fn(move |ctx, req| {
+                    let service = retry_issue_approval.clone();
+                    async move { service.retry_issue_approval(ctx, req).await }
                 }),
             )
             .route::<_, RunReviewRequest, ReviewRun>(
@@ -2223,6 +2232,7 @@ impl AuthService {
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::review_run::GET, service.clone())
+            .route_service(super::issues::RETRY, service.clone())
             .route_service(super::review_run::RUN, service.clone())
             .route_service(super::issue_comments::UPDATE, service.clone())
             .route_service(super::issue_comments::CREATE, service.clone())

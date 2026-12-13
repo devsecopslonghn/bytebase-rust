@@ -700,6 +700,9 @@
         "backend/store/issue_comment.go",
         "backend/store/issue_comment_filter.go",
         "proto/store/store/issue_comment.proto",
+        "frontend/src/routes/project/issue-detail/components/IssueDetailApprovalFlow.tsx",
+        "backend/component/review/approval.go",
+        "backend/component/review/evaluator.go",
         "frontend/src/stores/app/issueComment.ts"
       ],
       "source_symbols": [
@@ -730,6 +733,7 @@
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolving a linked thread requests a fresh rollout check. Remaining open threads block creation.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
+        "RetryIssueApproval authenticates the creator, rejects drafts and reevaluates incomplete or stale database change approvals. Grant activation and notifications remain pending.",
         "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
         "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
@@ -743,6 +747,8 @@
         "src/auth/issues/create.rs",
         "src/auth/issues/update.rs",
         "src/auth/issues/submit.rs",
+        "src/auth/issues/retry.rs",
+        "src/auth/plans/worker/approval.rs",
         "src/auth/issues/list.rs",
         "src/store/issue_filter.rs",
         "src/auth/permissions.rs",

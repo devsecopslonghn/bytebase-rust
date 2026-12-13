@@ -30,6 +30,12 @@ for(const binary of [false,true]){
     assert.equal(result.title,"web title");
     assert.equal(result.description,"before");
     records.push({backend,binary,method:"UpdateIssue"});
+    const retryName="projects/alpha/issues/"+(binary?414:413);
+    const retried=await client.retryIssueApproval({name:retryName},opts);
+    assert.equal(retried.name,retryName);
+    assert.equal(retried.draft,false);
+    assert.deepEqual(retried.labels,["old"]);
+    records.push({backend,binary,method:"RetryIssueApproval"});
     const draft="projects/alpha/issues/"+(binary?302:301);
     const submitted=await client.updateIssue({issue:{name:draft,draft:false,labels:["stale"]},updateMask:{paths:["draft"]}},opts);
     assert.equal(submitted.draft,false);

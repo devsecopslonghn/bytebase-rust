@@ -146,7 +146,10 @@ async fn evaluate(
         .iter()
         .any(|row| row.get::<_, &str>(0) == "WORKSPACE_APPROVAL")
     {
-        return Ok(false);
+        return Err(Error::Other(
+            "failed to get workspace approval setting: cannot find setting WORKSPACE_APPROVAL"
+                .into(),
+        ));
     }
     let mut license = String::new();
     let mut workflow = Value::Null;
@@ -202,4 +205,41 @@ fn canonical(row: &tokio_postgres::Row) -> Result<Vec<String>, Error> {
     Ok(crate::auth::issues::canonical_labels(
         &values.unwrap_or_default(),
     ))
+}
+
+impl AuthService {
+    /// Retry synchronously. Only commit a finding for the same issue and
+    /// creator the caller was authorized to act on, even after a lock wait.
+    pub(in crate::auth) async fn retry_finding(
+        &self,
+        db: &RequestDb,
+        event: Completion,
+        workspace: String,
+        id: i64,
+        creator: String,
+    ) -> Result<bool, Error> {
+        let service = self.clone();
+        db.run(move |client| {
+            Box::pin(async move {
+                let tx = client.transaction().await?;
+                if !evaluate(&service, &tx, event.clone()).await? {
+                    return Ok(false);
+                }
+                let valid = tx
+                    .query_opt(
+                        "SELECT 1 FROM issue i JOIN project p ON i.project=p.resource_id
+                 WHERE p.workspace=$1 AND i.project=$2 AND i.id=$3 AND i.plan_id=$4
+                   AND i.creator=$5 AND NOT p.deleted FOR SHARE OF p",
+                        &[&workspace, &event.project, &id, &event.plan, &creator],
+                    )
+                    .await?
+                    .is_some();
+                if valid {
+                    tx.commit().await?;
+                }
+                Ok(valid)
+            })
+        })
+        .await
+    }
 }
