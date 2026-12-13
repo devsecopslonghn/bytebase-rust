@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 13,
+    "cases": 17,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -91,6 +91,34 @@
         "FAILED",
         {
           "detail": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        14,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        15,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        16,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        17,
+        "FAILED",
+        {
+          "detail": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
         },
         true
       ]
@@ -201,6 +229,38 @@
         "FAILED",
         {
           "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
           "gitCommit": "unknown"
         },
         true
@@ -1138,6 +1198,185 @@
             "type": "ROLLBACK"
           }
         }
+      ],
+      [
+        14,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 99,
+              "start": 50
+            }
+          }
+        }
+      ],
+      [
+        14,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 109,
+              "start": 65
+            }
+          }
+        }
+      ],
+      [
+        15,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)",
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
+      ],
+      [
+        16,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        16,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        16,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 115,
+              "start": 65
+            }
+          }
+        }
+      ],
+      [
+        16,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "RETRY_INFO",
+          "retryInfo": {
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "retryCount": 1,
+            "maximumRetries": 1
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 65,
+              "start": 16
+            }
+          }
+        }
+      ],
+      [
+        17,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
       ]
     ],
     "delivery": [
@@ -1188,9 +1427,25 @@
       [
         13,
         "PIPELINE_FAILED"
+      ],
+      [
+        14,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        15,
+        "PIPELINE_FAILED"
+      ],
+      [
+        16,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        17,
+        "PIPELINE_FAILED"
       ]
     ],
-    "balance": "83"
+    "balance": "87"
   },
   "rows_after_each_run": [
     [
@@ -1350,9 +1605,69 @@
         3,
         -5
       ]
+    ],
+    [
+      [
+        1,
+        84
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
+    ],
+    [
+      [
+        1,
+        85
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        -5
+      ]
     ]
   ],
   "isolation": [
+    "read committed",
+    "read committed",
+    "read committed",
+    "read committed",
     "read committed",
     "repeatable read",
     "serializable",

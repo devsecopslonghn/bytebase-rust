@@ -1851,3 +1851,11 @@ On top of ab575a3, honor transaction isolation directives for the
 three PostgreSQL levels offered by the frontend. Keep original sheet
 offsets. All local gates passed. Next cover explicit autocommit and
 the effect of an error after a committed statement.
+
+### PostgreSQL autocommit
+
+CI 49146073150 passed on 3562ee3. Pushed cd272ac and observed run
+49153274652. On top of 2a59ae4, explicit autocommit now preserves
+partial commits and supports single-statement lock timeout retries.
+Multi-command autocommit with retries remains unsupported. Next
+compare ReviewRun failures when direct database targets no longer exist.

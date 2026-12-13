@@ -57,6 +57,10 @@ impl Attempt {
             return None;
         }
         let script = execute::Script::parse(&script)?;
+        let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
+        if !script.can_execute(retries) {
+            return None;
+        }
         let meta: Value = serde_json::from_str(row.get(9)).ok()?;
         let source = meta["dataSources"]
             .as_array()?
@@ -70,7 +74,7 @@ impl Attempt {
             .dbname(&database)
             .application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
-            retries: row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32,
+            retries,
             project: row.get(0),
             id,
             plan: row.get(2),

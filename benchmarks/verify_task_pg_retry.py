@@ -50,12 +50,20 @@ def exercise(urls,targets):
         '\ufeff-- txn-mode = ON\r\n-- txn-isolation = REPEATABLE READ\r\n  UPDATE public.accounts SET balance=81 WHERE id=1;\r\n',
         '-- txn-isolation=SERIALIZABLE\nUPDATE public.accounts SET balance=82 WHERE id=1; UPDATE public.accounts SET balance=83 WHERE id=1;',
         '-- txn-isolation=SERIALIZABLE\nUPDATE public.accounts SET balance=84 WHERE id=1; INSERT INTO public.accounts(id) VALUES (2);',
+        '-- txn-mode = off\n-- txn-isolation = SERIALIZABLE\nUPDATE public.accounts SET balance=84 WHERE id=1;',
+        '-- txn-mode=OFF\nUPDATE public.accounts SET balance=85 WHERE id=1; INSERT INTO public.accounts(id) VALUES (2);',
+        '-- txn-mode=off\nUPDATE public.accounts SET balance=86 WHERE id=1; UPDATE public.accounts SET balance=87 WHERE id=1;',
+        '-- txn-mode=off\nUPDATE public.accounts SET balance=88 WHERE id=1;',
     ]
     samples=[]
     for i,stmt in enumerate(scripts,1):
         with ExitStack() as stack:
-            locks=[hold(stack,managed) for _,managed in targets] if 3<=i<=5 else []
+            locks=[hold(stack,managed) for _,managed in targets] if 3<=i<=5 or i==17 else []
             for url in urls:
+                if i==17:
+                    sql(url,"""UPDATE project SET setting='{"executionRetryPolicy":{"maximumRetries":1}}' WHERE resource_id='alpha'""")
+                if i==15:
+                    sql(url,"UPDATE project SET setting=setting-'executionRetryPolicy' WHERE resource_id='alpha'")
                 add(url,i,stmt)
             if i in [4,5]:
                 # Each server has its own poll cadence. React independently
@@ -83,20 +91,20 @@ def exercise(urls,targets):
         expected=[[1,42],[3,12]] if i<4 else [[1,77]]
         if i==6:expected.extend([[2,8],[3,-5],[4,None]])
         if i>=7:expected.extend([[2,6],[3,-5]])
-        if i>=10:expected[0][1]=[80,81,83,83][i-10]
+        if i>=10:expected[0][1]=[80,81,83,83,84,85,87,87][i-10]
         assert data[0]==data[1]==expected,(i,data)
         if i>=6:
             flags=[json.loads(sql(managed,'SELECT json_agg(enabled ORDER BY id) FROM accounts')) for _,managed in targets]
             assert flags[0]==flags[1]==([None,True,False,True] if i==6 else [None,False,False]),flags
         samples.append(data[0])
     levels=[json.loads(sql(managed,"SELECT json_agg(level ORDER BY level) FROM observed")) for _,managed in targets]
-    assert levels[0]==levels[1]==['read committed','repeatable read','serializable','serializable'],levels
+    assert levels[0]==levels[1]==['read committed']*5+['repeatable read','serializable','serializable'],levels
     go,rust=[state(url,managed) for url,(_,managed) in zip(urls,targets)]
     assert go==rust,(go,rust)
-    assert [r[1] for r in go['runs']]==['DONE','FAILED','FAILED','DONE','CANCELED','DONE','DONE','FAILED','DONE','DONE','DONE','DONE','FAILED']
-    assert [h[0] for h in go['history']]==['DONE','DONE','FAILED','FAILED','DONE','FAILED','DONE','DONE','FAILED','DONE','DONE','DONE','DONE','FAILED']
-    assert [i for i,event in go['logs'] if event['type']=='RETRY_INFO']==[3,3,4]
-    assert len(go['delivery'])==12
+    assert [r[1] for r in go['runs']]==['DONE','FAILED','FAILED','DONE','CANCELED','DONE','DONE','FAILED','DONE','DONE','DONE','DONE','FAILED','DONE','FAILED','DONE','FAILED']
+    assert [h[0] for h in go['history']]==['DONE','DONE','FAILED','FAILED','DONE','FAILED','DONE','DONE','FAILED','DONE','DONE','DONE','DONE','FAILED','DONE','FAILED','DONE','FAILED']
+    assert [i for i,event in go['logs'] if event['type']=='RETRY_INFO']==[3,3,4,17]
+    assert len(go['delivery'])==16
     return dict(state=go,rows_after_each_run=samples,isolation=levels[0])
 
 
@@ -116,7 +124,7 @@ def main():
             targets.append((port,f'postgresql://preview@/alpha?host={root}/{key}&port={port}'))
         urls,_,_=stack.enter_context(servers(root,args.go_binary.resolve(),args.binary.resolve(),prefix='task-retry'))
         result=exercise(urls,targets)
-    summary=dict(source=PIN,cases=13,web_calls=0,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=17,web_calls=0,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-pg-retry-cases.json').write_text(json.dumps(dict(summary=summary,**result),indent=2)+'\n')
     print(summary)
 

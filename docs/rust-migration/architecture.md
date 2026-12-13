@@ -1243,3 +1243,12 @@ and supported transaction directives before claiming the run. It
 records the original byte offset of the command body. Each transaction
 attempt uses the same isolation level. The metadata log references
 the original sheet, including CRLF and indentation in the prefix.
+
+### Explicit PostgreSQL autocommit
+
+With txn-mode off, execute each command directly on the managed
+connection and leave its isolation at the database default. Check
+ownership before each statement. Each command emits its original
+byte range and a response, including a zero-row entry on failure.
+There are no transaction-control log entries in this mode. A task
+can fail after a preceding statement has committed.

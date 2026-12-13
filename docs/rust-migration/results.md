@@ -2964,3 +2964,20 @@ five ignored) and cargo build --locked --release --bins --examples
 passed through orca-build. Another 54 suites passed 1,498 cases and
 344 web calls. Actuator, Login and approval settings passed with the known
 REST audit user-agent difference. See benchmarks/results/m2-task-isolation-*.
+
+### PostgreSQL autocommit (2026-12-14)
+
+The first comparison found a missing zero in allAffectedRows on a
+duplicate-key error. After fixing the response, verify_task_pg_retry.py
+passed 17 paired cases with matching rows, isolation observations,
+task logs, history and delivery claims. The update to 85 survived the
+following failed insert in autocommit. A single timed-out autocommit
+UPDATE retried once and left 87 unchanged. CI runs the extended
+verifier and archives task-pg-retry-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,498 cases and 344 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-task-autocommit-*.

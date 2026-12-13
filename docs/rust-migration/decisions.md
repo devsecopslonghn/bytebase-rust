@@ -1593,3 +1593,13 @@ PostgreSQL. Pass them through the transaction builder. Leave the
 database default intact when the level is absent. Reject unsupported
 headers and txn-mode off before claiming the run. Autocommit requires
 different error, cancellation and replay semantics.
+
+### Avoid replaying committed prefixes
+
+The pinned Omni PostgreSQL driver wraps the whole execution function
+in a retry loop. Under autocommit a retry can repeat earlier committed
+statements. The Rust worker only claims multi-command autocommit sheets
+when the project retry count is zero. Other such sheets remain available.
+This is a deliberate compatibility gap. A single timed-out autocommit
+statement can retry. Only target lock timeout errors are eligible.
+Metadata log failures cannot trigger replay.
