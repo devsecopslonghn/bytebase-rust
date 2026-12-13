@@ -2309,3 +2309,20 @@ cargo test --locked --workspace (411 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_reports.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/plan-reports-cases.json and m2-plan-reports-*.log.
+
+### gh-ost directives on change sheets
+
+The pinned Go and Rust release binaries passed 15 paired PostgreSQL
+cases and four Connect-Web calls. Cases include BOM and case handling,
+first match, comments, literals, incomplete markers, invalid JSON keys,
+typed and duplicate flags, retries, audit records, worker failures,
+unsupported engines and a committed edit with an unchanged prior check.
+Other JSON syntax diagnostics and live migration behavior remain unverified.
+Another 22 suites passed 593 cases and 108 web calls.
+
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (412 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_directive.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/plan-directive-cases.json and m2-plan-directive-*.log.

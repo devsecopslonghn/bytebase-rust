@@ -83,6 +83,14 @@ fn advice(
     };
     // Defer whenever an engine needs a parser or a live database driver.
     // Unknown engines must never acquire a successful check by default.
+    if kind == "PLAN_CHECK_TYPE_GHOST_SYNC" {
+        if matches!(engine, "MYSQL" | "MARIADB") {
+            return None;
+        }
+        return Some(json!({"status":"ERROR","code":1,
+            "title":"gh-ost is not supported for this engine",
+            "content":format!("gh-ost requires MySQL or MariaDB, not {engine}.")}));
+    }
     let feature = if kind == REPORT { "report" } else { "advise" };
     match engine {
         "BIGQUERY" | "DYNAMODB" | "SNOWFLAKE" if kind == REPORT => {}
@@ -100,18 +108,11 @@ pub(super) async fn evaluate(
     ws: &str,
     project: &str,
     sha: &str,
+    sheet: Option<super::super::directive::Sheet>,
     targets: &[String],
 ) -> Option<Vec<Value>> {
-    let mut size = None;
-    if sha.len() == 64 && sha.bytes().all(|b| b.is_ascii_hexdigit()) {
-        let rows=db.query("SELECT octet_length(content),position('gh-ost' in lower(content))>0 FROM sheet_blob WHERE sha256=decode($1,'hex')".into(),vec![Box::new(sha.to_owned())]).await.ok()?;
-        if let Some(row) = rows.first() {
-            if row.get::<_, bool>(1) {
-                return None;
-            }
-            size = Some(row.get(0))
-        }
-    }
+    let size = sheet.as_ref().map(|s| s.size);
+    let ghost = sheet.is_some_and(|s| s.ghost);
     let v2 = match review {
         Review::Legacy => false,
         Review::Cloud => true,
@@ -167,7 +168,10 @@ pub(super) async fn evaluate(
                     | "ORACLE"
                     | "SNOWFLAKE")
             );
-        for kind in [ADVISE, REPORT] {
+        for kind in [ADVISE, REPORT, "PLAN_CHECK_TYPE_GHOST_SYNC"] {
+            if kind == "PLAN_CHECK_TYPE_GHOST_SYNC" && !ghost {
+                continue;
+            }
             if kind == ADVISE && covered {
                 continue;
             }

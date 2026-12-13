@@ -936,3 +936,12 @@ It resolves each requested target in order, checks instance ownership
 and distinguishes missing databases from deleted instances. Sheets
 larger than 2 MiB receive a report warning before target resolution
 errors are projected. Advice and report checks have independent rules.
+
+### Change sheet directives
+
+The enqueue path and worker share a sheet reader. PostgreSQL returns
+the byte count and supplies the content for possible gh-ost directives.
+The parser accepts a leading BOM and a trailing block comment.
+Invalid flags prevent enqueue and fail an already queued check.
+For a supported report path on an incompatible engine, the worker
+appends the ghost sync error after the statement reports.

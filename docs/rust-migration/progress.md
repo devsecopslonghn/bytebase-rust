@@ -1612,3 +1612,12 @@ sizes and targets and persists reports for the covered errors. The release
 comparison passed 12 cases and four web calls plus 581 regression cases
 and 104 web calls. Next verify gh-ost directives at enqueue and execution.
 Ordinary SQL analysis and approval handoff remain open.
+
+### gh-ost directives on change sheets
+
+Worker and report commits are pushed through ba310aa. CI 49065624404
+is running. Release comparisons passed 15 directive cases and four web
+calls plus 593 regression cases and 108 web calls. Malformed directives
+can leave a saved edit with its previous check intact. Next implement
+local worker wakeup. Live migration checks, general SQL analysis,
+approval handoff and recovery remain open.

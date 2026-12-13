@@ -135,6 +135,7 @@ jobs:
       - run: python3 benchmarks/verify_plan_queue.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_worker.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_reports.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_plan_directive.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_cancel.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -253,6 +254,7 @@ jobs:
             benchmarks/results/plan-queue-cases.json
             benchmarks/results/plan-worker-cases.json
             benchmarks/results/plan-reports-cases.json
+            benchmarks/results/plan-directive-cases.json
             benchmarks/results/rollout-read-cases.json
             benchmarks/results/task-run-read-cases.json
             benchmarks/results/task-run-cancel-cases.json

@@ -100,6 +100,9 @@ impl Patch {
             .run(move |client| Box::pin(self.write_locked(client, workspace, project, id)))
             .await
             .map_err(|_| ConnectError::internal("failed to update plan"))??;
+        if actor.is_some() {
+            super::directive::validate(db, &json!(plan.specs)).await?
+        }
         if checks {
             plan = super::queue::schedule(db, &scope, &event_project, id, version, plan).await?;
         }

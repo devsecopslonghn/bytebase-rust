@@ -206,7 +206,9 @@ impl AuthService {
             if config["hasRollout"]==true{
                 return Err(ConnectError::failed_precondition(format!("cannot run plan checks because plan {name:?} already has a rollout")))
             }
-            if existing_targets(&db,ws,project,specs).await?{enqueue(&db,ws,project,id,row.get(2)).await?}
+            let needed=existing_targets(&db,ws,project,specs).await?;
+            super::directive::validate(&db,specs).await?;
+            if needed{enqueue(&db,ws,project,id,row.get(2)).await?}
             Ok(RunPlanChecksResponse::default())
         }.await;
         ProjectAudit {

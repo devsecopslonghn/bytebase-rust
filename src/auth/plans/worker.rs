@@ -91,11 +91,18 @@ async fn evaluate(review: Review, db: &RequestDb, row: &tokio_postgres::Row) -> 
         if limit > 0 {
             targets.truncate(limit)
         }
+        let sha = change["sheetSha256"].as_str().unwrap_or_default();
+        let sheet = match super::directive::load(db, sha).await {
+            Ok(v) => v,
+            Err(error) if error.starts_with("failed to parse ghost directive:") => {
+                return Some(Outcome("FAILED", json!({"error":error})));
+            }
+            Err(_) => return None,
+        };
         if targets.is_empty() {
             continue;
         }
-        let sha = change["sheetSha256"].as_str().unwrap_or_default();
-        results.extend(reports::evaluate(review, db, ws, project, sha, &targets).await?);
+        results.extend(reports::evaluate(review, db, ws, project, sha, sheet, &targets).await?);
     }
     let mut report = json!({});
     if !results.is_empty() {

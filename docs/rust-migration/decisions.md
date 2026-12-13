@@ -1304,5 +1304,12 @@ approval handoff, interruption of long-running analysis or orphan recovery.
 A worker may finalize a check only when all results are known. Sheet
 size, missing targets and selected unsupported engines can determine a
 result without parsing SQL. Defer the entire run when a spec still needs
-analysis. Sheets containing the gh-ost marker are conservatively left
-queued until directive parsing and migration checks are available.
+analysis.
+
+### gh-ost directive validation
+
+Parse the first complete directive after persisting a plan edit and
+before queuing checks. This preserves the saved edit and prior check
+when flags are invalid. Read JSON fields in source order so a duplicate
+key cannot hide a type error. Keep checks requiring live MySQL or
+MariaDB access queued.

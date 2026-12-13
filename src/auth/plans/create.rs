@@ -122,6 +122,7 @@ pub(super) async fn insert_plan(
         })
         .await
         .map_err(|_| ConnectError::internal("failed to create plan"))??;
+    super::directive::validate(db, &serde_json::json!(plan.specs)).await?;
     if checks {
         super::queue::schedule(db, ws, scope, id, 0, plan).await
     } else {
