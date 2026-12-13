@@ -43,12 +43,14 @@ def verify(urls,ports):
         return ('UpdatePlan',dict(plan=dict(name=name,specs=specs(i)),updateMask='specs'))
     # Require four distinct completions per method within two polling
     # intervals. A timer-only implementation needs at least 15 seconds.
-    records=[]
-    for batch in [[create]*4, [retry]*4, [update(i) for i in (1,0,1,0)]]:
-        deadline=time.monotonic()+10
-        for method,req in batch:
-            answers=[]
-            for url,port in zip(urls,ports):
+    results=[]
+    # Give each server its own clock. Time in the other server's HTTP
+    # handler, worker or psql subprocess must not consume this budget.
+    for backend,url,port in zip(('go','rust'),urls,ports,strict=True):
+        records=[]
+        for batch in [[create]*4, [retry]*4, [update(i) for i in (1,0,1,0)]]:
+            deadline=time.monotonic()+10
+            for method,req in batch:
                 reply=call(port,req,'','/bytebase.v1.PlanService/'+method,headers)
                 assert reply['status']==200,reply
                 while time.monotonic()<deadline:
@@ -56,14 +58,17 @@ def verify(urls,ports):
                         break
                     time.sleep(.05)
                 else:
-                    raise AssertionError((method,len(records),'worker did not wake'))
+                    trace=sql(url,"""SELECT plan_id,status,(SELECT count(*) FROM finishes),
+                        (SELECT count(*) FROM replica_heartbeat WHERE last_heartbeat>=now()-interval '1 minute')
+                        FROM plan_check_run WHERE project='alpha' AND plan_id BETWEEN 101 AND 104 ORDER BY plan_id""")
+                    raise AssertionError((backend,method,len(records),'worker did not wake',trace))
                 plan_id=101+len(records) if method=='CreatePlan' else 101
                 state=json.loads(sql(url,f"""SELECT json_build_array(status,result)
                     FROM plan_check_run WHERE project='alpha' AND plan_id={plan_id}"""))
                 assert state[0]=='DONE'
-                answers.append(state)
-            assert answers[0]==answers[1],answers
-            records.append(dict(method=method,plan=plan_id,worker=answers[0]))
+                records.append(dict(method=method,plan=plan_id,worker=state))
+        results.append(records)
+    assert results[0]==results[1],results
     return records
 
 def main():

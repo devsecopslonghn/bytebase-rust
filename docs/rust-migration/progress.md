@@ -1677,3 +1677,10 @@ creates all stages for both omitted and empty targets. A nonmatching
 named environment creates none. Next cover BatchRunTasks. Release-backed
 and creation specs, automatic rollout after approval and task execution
 remain open.
+
+CI 49077388418 timed out on the first CreatePlan worker observation.
+The original timeout did not identify the server. Isolated each server's
+four-completion window and added backend, check status, transition count
+and live heartbeat diagnostics on timeout. The unchanged 6c0f4dc release
+passed all 12 pairs and four Connect-web reads with identical evidence.
+The original timeout's cause is unconfirmed.
