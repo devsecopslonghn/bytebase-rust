@@ -1207,7 +1207,19 @@
       "id": "api-rollout",
       "source_paths": [
         "proto/v1/v1/rollout_service.proto",
-        "backend/api/v1/rollout_service.go"
+        "backend/api/v1/rollout_service.go",
+        "backend/api/v1/rollout_service_converter.go",
+        "backend/common/resource_name.go",
+        "backend/store/plan.go",
+        "backend/store/rollout_filter.go",
+        "backend/store/task.go",
+        "backend/store/task_run.go",
+        "backend/store/task_run_log.go",
+        "proto/store/store/task.proto",
+        "proto/store/store/task_run.proto",
+        "proto/store/store/task_run_log.proto",
+        "frontend/src/routes/project/ProjectHomePage.tsx",
+        "frontend/src/routes/project/issue-detail/hooks/useIssueDetailPage.ts"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1224,18 +1236,33 @@
         "PreviewTaskRunRollback"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
+        "GetTaskRun and ListTaskRuns scope attempts by project and plan. Lists accept independent stage and task wildcards and default to 1000 rows.",
+        "GetTaskRunLog reads events in timestamp and ctid order, pairing each end with the latest open entry of its type.",
+        "Creation, task actions, live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/runs.rs",
+        "src/auth/rollouts/runs/log.rs",
+        "src/store/rollout_filter.rs",
+        "src/auth/service.rs",
+        "src/auth/gateway.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_rollout_read.py",
+        "benchmarks/connect-web-client/rollout-read.mjs",
+        "benchmarks/results/rollout-read-cases.json",
+        "benchmarks/verify_task_run_read.py",
+        "benchmarks/connect-web-client/task-run-read.mjs",
+        "benchmarks/results/task-run-read-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-saved-query",

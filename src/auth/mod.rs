@@ -51,6 +51,7 @@ mod review;
 mod review_run;
 mod revisions;
 mod roles;
+mod rollouts;
 mod saved_queries;
 mod send_code;
 pub mod service;

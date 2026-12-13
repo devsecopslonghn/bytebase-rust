@@ -2195,3 +2195,23 @@ export with --check, cargo fmt --all --check, cargo clippy --locked
 five ignored), cargo build --locked --release --bins --examples and
 benchmarks/verify_plan_{edit,create,specs}.py using the pinned --source,
 --go-binary and release --binary.
+
+### Rollout reads and task history
+
+The pinned Go server and Rust release passed 40 paired rollout cases
+and 49 task run and log cases on separate PostgreSQL databases, plus 20
+Connect-Web calls using JSON and binary protobuf. Checks include duplicate
+IDs across projects, stage order, a removed environment, retry clocks,
+release ranges, wildcard pagination, scoped permissions and empty audit
+logs. The log fixture interleaves operations with identical timestamps,
+includes nested commands, ignores an orphan reply and verifies an affected
+row count of 9007199254740993. Fifteen plan, issue, comment and review
+suites passed 407 cases and 68 web calls.
+
+See benchmarks/results/{rollout-read,task-run-read}-cases.json and
+m2-rollout-read-*.log. Sequential orca-build invocations passed API and
+metadata descriptor exports with --check, cargo fmt --all --check,
+cargo clippy --locked --all-targets -- -D warnings, cargo test --locked
+--workspace (410 passed, five ignored), cargo build --locked --release
+--bins --examples and benchmarks/verify_{rollout_read,task_run_read}.py
+with the pinned --source, --go-binary and release --binary.

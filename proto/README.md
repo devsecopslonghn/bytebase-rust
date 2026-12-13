@@ -4,12 +4,12 @@
 pinned source's generated Go descriptors. Roots include UserProfile,
 IdentityProviderConfig, MFAConfig, IamPolicy, GroupPayload, WorkloadIdentityConfig,
 SubscriptionPayload, AuditLog, v1.AuditData, v1.Setting, ServerConfigPayload, WorkspacePayload, SelfHostSampleInstanceSetupPayload,
-Project, ProjectWebhook and RolePermissions. The adjacent manifest lists every
+Project, ProjectWebhook, RolePermissions, Task, TaskRunResult and TaskRunLog. The adjacent manifest lists every
 included file, including transitive imports. Runtime loads the committed
 artifact directly. Neither protoc nor Go is required to run the Rust application.
 
 Source SHA: 746a8d401e9ecce10deec8e0069efe67660cef11.
-SHA256: 06d531be0023035a6f28b388f14a2cae8895df5fd86a65601ba9c7298090e40a.
+SHA256: dc3a397a3fac4d30153f106628724445813790bcd97a12e4994826cd595c5270.
 
 ```bash
 python3 benchmarks/export_metadata_descriptors.py --source ../bytebase-source --go /path/to/go --check
@@ -152,3 +152,7 @@ See m2-plan-check-cancel-descriptors.log for the digest.
 CreatePlanRequest and UpdatePlanRequest share the Plan descriptor.
 UpdatePlan uses the protobuf field mask and the allowMissing flag.
 See m2-plan-write-descriptors.log for the digest.
+
+Rollout reads include complete Task, Stage, Rollout, TaskRun and TaskRunLog
+messages in the API descriptor set. The metadata manifest includes store
+task, task run and log descriptors for PostgreSQL JSON decoding.

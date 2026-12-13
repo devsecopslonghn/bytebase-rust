@@ -1251,3 +1251,13 @@ needs a scheduler, and changes to submitted issue specs can reset
 approvals and start a review. Until these workflows are implemented,
 return Unimplemented before mutating those plans. Preserve the existing
 PostgreSQL simple text search limitation for synchronized draft issues.
+
+### Task run names and log reconstruction
+
+Follow the pinned handler's lookup by project, plan and attempt ID after
+validating the task ID. GetTaskRun returns the actual stage and task.
+GetTaskRunLog keeps the supplied parent. ListTaskRuns applies each
+non-wildcard component as a filter. To preserve the Go event order for
+equal timestamps, use ctid only as a tie breaker on the append-only log.
+A separate stack per operation type handles nested starts, interleaved
+replies, orphan responses and unfinished operations.

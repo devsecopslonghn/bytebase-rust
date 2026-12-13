@@ -874,3 +874,13 @@ writing the plan. Draft title, description, status and search vector
 change together with the plan. Spec changes recheck rollout state
 under lock and increment approvalInputVersion. Compare specs by ID
 before appending an ordered before/after snapshot after commit.
+
+### Rollout and task history
+
+The rollout query loads tasks for the requested plan page in one batch.
+The latest attempt by ID supplies each task's status and times. Tasks
+outside the configured environments still contribute to the rollout clock.
+The list filter considers all attempts and falls back to plan creation
+time. The response takes the later of the plan update and the latest
+attempt per task. Task run queries join on project and ID, since IDs are
+allocated separately in each project.

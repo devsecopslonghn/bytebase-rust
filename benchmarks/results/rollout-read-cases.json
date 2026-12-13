@@ -1,0 +1,2016 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 40,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "get",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout",
+          "title": "Plan 5",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                  "specId": "s3",
+                  "status": "CANCELED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/local",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/def"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                  "status": "SKIPPED",
+                  "skippedReason": "parked",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "skipper": "users/b@example.com",
+                  "skipTime": "2025-01-03T03:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                  "status": "FAILED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                  "specId": "s1",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "projects/alpha/instances/scoped/databases/demo",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/abc"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "runTime": "2025-01-02T00:01:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                  "specId": "s2",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {
+                    "release": "projects/alpha/releases/test",
+                    "releaseState": {
+                      "pendingRanges": [
+                        {
+                          "start": 1,
+                          "end": 3
+                        },
+                        {
+                          "start": 4,
+                          "end": 7
+                        }
+                      ],
+                      "pendingCount": 5,
+                      "appliedCount": 2,
+                      "computeTime": "2025-01-03T02:00:00Z",
+                      "deletedRevisions": [
+                        {
+                          "version": "2",
+                          "deleteTime": "2025-01-02T03:00:00Z",
+                          "deleter": "users/a@example.com"
+                        }
+                      ]
+                    }
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {}
+                }
+              ]
+            }
+          ],
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-04T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST get",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout",
+          "title": "Plan 5",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                  "specId": "s3",
+                  "status": "CANCELED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/local",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/def"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                  "status": "SKIPPED",
+                  "skippedReason": "parked",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "skipper": "users/b@example.com",
+                  "skipTime": "2025-01-03T03:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                  "status": "FAILED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                  "specId": "s1",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "projects/alpha/instances/scoped/databases/demo",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/abc"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "runTime": "2025-01-02T00:01:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                  "specId": "s2",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {
+                    "release": "projects/alpha/releases/test",
+                    "releaseState": {
+                      "pendingRanges": [
+                        {
+                          "start": 1,
+                          "end": 3
+                        },
+                        {
+                          "start": 4,
+                          "end": 7
+                        }
+                      ],
+                      "pendingCount": 5,
+                      "appliedCount": 2,
+                      "computeTime": "2025-01-03T02:00:00Z",
+                      "deletedRevisions": [
+                        {
+                          "version": "2",
+                          "deleteTime": "2025-01-02T03:00:00Z",
+                          "deleter": "users/a@example.com"
+                        }
+                      ]
+                    }
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {}
+                }
+              ]
+            }
+          ],
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-04T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/6/rollout",
+          "title": "Plan 6",
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no rollout",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout 1 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout 88 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid rollout name \"projects/alpha/plans/5/rollou\", expected suffix /rollout"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad ID",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"abc\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout",
+          "title": "Plan 5",
+          "stages": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test",
+              "id": "test",
+              "environment": "environments/test",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                  "specId": "s3",
+                  "status": "CANCELED",
+                  "type": "DATABASE_CREATE",
+                  "target": "instances/local",
+                  "databaseCreate": {
+                    "sheet": "projects/alpha/sheets/def"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                  "status": "SKIPPED",
+                  "skippedReason": "parked",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "skipper": "users/b@example.com",
+                  "skipTime": "2025-01-03T03:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                  "status": "FAILED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-03T00:00:00Z"
+                }
+              ]
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                  "specId": "s1",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "projects/alpha/instances/scoped/databases/demo",
+                  "databaseUpdate": {
+                    "sheet": "projects/alpha/sheets/abc"
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z",
+                  "runTime": "2025-01-02T00:01:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                  "specId": "s2",
+                  "status": "DONE",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {
+                    "release": "projects/alpha/releases/test",
+                    "releaseState": {
+                      "pendingRanges": [
+                        {
+                          "start": 1,
+                          "end": 3
+                        },
+                        {
+                          "start": 4,
+                          "end": 7
+                        }
+                      ],
+                      "pendingCount": 5,
+                      "appliedCount": 2,
+                      "computeTime": "2025-01-03T02:00:00Z",
+                      "deletedRevisions": [
+                        {
+                          "version": "2",
+                          "deleteTime": "2025-01-02T03:00:00Z",
+                          "deleter": "users/a@example.com"
+                        }
+                      ]
+                    }
+                  },
+                  "updateTime": "2025-01-03T00:00:00Z"
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                  "status": "NOT_STARTED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/demo",
+                  "databaseUpdate": {}
+                }
+              ]
+            }
+          ],
+          "createTime": "2025-01-01T00:00:00Z",
+          "updateTime": "2025-01-04T00:00:00.123456Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/GetRollout\", user does not have permission \"bb.rollouts.get\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiYvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvR2V0Um9sbG91dBIPYmIucm9sbG91dHMuZ2V0Gg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/GetRollout",
+                "requiredPermissions": [
+                  "bb.rollouts.get"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "same IDs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/hidden/plans/5/rollout",
+          "title": "Other plan",
+          "stages": [
+            {
+              "name": "projects/hidden/plans/5/rollout/stages/prod",
+              "id": "prod",
+              "environment": "environments/prod",
+              "tasks": [
+                {
+                  "name": "projects/hidden/plans/5/rollout/stages/prod/tasks/1",
+                  "status": "FAILED",
+                  "type": "DATABASE_MIGRATE",
+                  "target": "instances/local/databases/other",
+                  "databaseUpdate": {},
+                  "updateTime": "2025-01-31T17:00:00Z"
+                }
+              ]
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "2025-01-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            }
+          ],
+          "nextPageToken": "CAEQAQ=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "second",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "max",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "token",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST filter",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "wildcard",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"-\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside list",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied list",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/ListRollouts\", user does not have permission \"bb.rollouts.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvTGlzdFJvbGxvdXRzEhBiYi5yb2xsb3V0cy5saXN0Gg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/ListRollouts",
+                "requiredPermissions": [
+                  "bb.rollouts.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"DATABASE_CREATE\"]",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"DATABASE_MIGRATE\",\"DATABASE_CREATE\"]",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"GENERAL\"]",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"TYPE_UNSPECIFIED\"]",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"bad\"]",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task_type value: bad"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [12]",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task_type value must be a string"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in []",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "empty list value for filter task_type"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in \"bad\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid list value \"bad\" for task_type"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "update_time >= \"2025-01-05T00:00:00Z\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "update_time <= \"2025-01-01T00:00:00Z\"",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/6/rollout",
+              "title": "Plan 6",
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-02T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "update_time >= \"2025-01-06T00:00:00Z\" && task_type in [\"DATABASE_MIGRATE\"]",
+      "reply": {
+        "status": 200,
+        "body": {
+          "rollouts": [
+            {
+              "name": "projects/alpha/plans/5/rollout",
+              "title": "Plan 5",
+              "stages": [
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/test",
+                  "id": "test",
+                  "environment": "environments/test",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3",
+                      "specId": "s3",
+                      "status": "CANCELED",
+                      "type": "DATABASE_CREATE",
+                      "target": "instances/local",
+                      "databaseCreate": {
+                        "sheet": "projects/alpha/sheets/def"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4",
+                      "status": "SKIPPED",
+                      "skippedReason": "parked",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "skipper": "users/b@example.com",
+                      "skipTime": "2025-01-03T03:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6",
+                      "status": "FAILED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {},
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    }
+                  ]
+                },
+                {
+                  "name": "projects/alpha/plans/5/rollout/stages/prod",
+                  "id": "prod",
+                  "environment": "environments/prod",
+                  "tasks": [
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1",
+                      "specId": "s1",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "projects/alpha/instances/scoped/databases/demo",
+                      "databaseUpdate": {
+                        "sheet": "projects/alpha/sheets/abc"
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z",
+                      "runTime": "2025-01-02T00:01:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2",
+                      "specId": "s2",
+                      "status": "DONE",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {
+                        "release": "projects/alpha/releases/test",
+                        "releaseState": {
+                          "pendingRanges": [
+                            {
+                              "start": 1,
+                              "end": 3
+                            },
+                            {
+                              "start": 4,
+                              "end": 7
+                            }
+                          ],
+                          "pendingCount": 5,
+                          "appliedCount": 2,
+                          "computeTime": "2025-01-03T02:00:00Z",
+                          "deletedRevisions": [
+                            {
+                              "version": "2",
+                              "deleteTime": "2025-01-02T03:00:00Z",
+                              "deleter": "users/a@example.com"
+                            }
+                          ]
+                        }
+                      },
+                      "updateTime": "2025-01-03T00:00:00Z"
+                    },
+                    {
+                      "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7",
+                      "status": "NOT_STARTED",
+                      "type": "DATABASE_MIGRATE",
+                      "target": "instances/local/databases/demo",
+                      "databaseUpdate": {}
+                    }
+                  ]
+                }
+              ],
+              "createTime": "2025-01-01T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "title in [\"title\"]",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported variable \"title\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "title == \"title\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _==_"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "create_time >= \"2025-01-01T00:00:00Z\"",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "\">=\" and \"<=\" are only supported for \"update_time\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "task_type in [\"GENERAL\"] || task_type in [\"DATABASE_CREATE\"]",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unexpected function _||_"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListRollouts"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListRollouts"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListRollouts"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetRollout"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListRollouts"
+    }
+  ]
+}

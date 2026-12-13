@@ -20,9 +20,14 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}/log",any(task_run_log_resource))
         .route("/v1/projects/{project}/plans",any(plan_collection))
         .route("/v1/projects/{project}/plans/{plan}/planCheckRun:cancel",any(cancel_plan_check))
         .route("/v1/projects/{project}/plans/{plan}/planCheckRun",any(plan_check_resource))
+        .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}",any(task_run_resource))
+        .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns",any(task_run_collection))
+        .route("/v1/projects/{project}/plans/{plan}/rollout",any(rollout_resource))
+        .route("/v1/projects/{project}/rollouts",any(rollout_collection))
         .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
@@ -4433,4 +4438,134 @@ async fn cancel_plan_check(
     req.name = format!("projects/{project}/plans/{plan}/planCheckRun");
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     gateway_response(service.cancel_plan_check_run(ctx, req).await)
+}
+
+async fn rollout_resource(
+    State(service): State<AuthService>,
+    Path((project, plan)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_rollout(
+                ctx,
+                super::wire::bytebase::v1::GetRolloutRequest {
+                    name: format!("projects/{project}/plans/{plan}/rollout"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn rollout_collection(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .list_rollouts(
+                ctx,
+                super::wire::bytebase::v1::ListRolloutsRequest {
+                    parent: format!("projects/{project}"),
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    filter: q.filter,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn task_run_resource(
+    State(service): State<AuthService>,
+    Path((project, plan, stage, task, run)): Path<(String, String, String, String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_task_run(
+                ctx,
+                super::wire::bytebase::v1::GetTaskRunRequest {
+                    name: format!("projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn task_run_collection(
+    State(service): State<AuthService>,
+    Path((project, plan, stage, task)): Path<(String, String, String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), false) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .list_task_runs(
+                ctx,
+                super::wire::bytebase::v1::ListTaskRunsRequest {
+                    parent: format!(
+                        "projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}"
+                    ),
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn task_run_log_resource(
+    State(service): State<AuthService>,
+    Path((project, plan, stage, task, run)): Path<(String, String, String, String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_task_run_log(
+                ctx,
+                super::wire::bytebase::v1::GetTaskRunLogRequest {
+                    parent: format!("projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
 }

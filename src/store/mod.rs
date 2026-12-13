@@ -19,6 +19,7 @@ pub mod projects;
 pub(crate) mod query_filter;
 pub(crate) mod release_filter;
 pub mod request;
+pub(crate) mod rollout_filter;
 pub(crate) mod saved_filter;
 pub mod web_refresh_tokens;
 pub mod workspace_creation;

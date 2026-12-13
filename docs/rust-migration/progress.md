@@ -1560,3 +1560,13 @@ passed 74 paired cases and 12 web calls plus 333 regression cases and
 Continue with rollout and task history reads. Check workers, replica
 signal consumption and approval resets for submitted spec edits remain
 open.
+
+### Rollout, task run and log reads
+
+CI 49051688908 passed for 523cc24. Plan writes were pushed as d2164eb
+and CI 49055194742 started. GetRollout, ListRollouts, GetTaskRun,
+ListTaskRuns and GetTaskRunLog passed 89 paired release cases and 20
+web calls, with 407 regression cases and 68 web calls. Next cover
+BatchCancelTaskRuns, including environment policy, worker signals and
+concurrent completion. Other rollout actions, execution workers,
+session reads and rollback preview remain open.

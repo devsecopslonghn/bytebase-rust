@@ -1,0 +1,1874 @@
+{
+  "summary": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 49,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "get",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-03T00:00:00Z",
+          "status": "DONE",
+          "detail": "done",
+          "startTime": "2025-01-02T00:05:00.123456Z",
+          "hasPriorBackup": true,
+          "schedulerInfo": {
+            "reportTime": "2025-01-02T00:04:00Z",
+            "waitingCause": {
+              "parallelTasksLimit": true
+            }
+          },
+          "runTime": "2025-01-02T00:01:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST get",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-03T00:00:00Z",
+          "status": "DONE",
+          "detail": "done",
+          "startTime": "2025-01-02T00:05:00.123456Z",
+          "hasPriorBackup": true,
+          "schedulerInfo": {
+            "reportTime": "2025-01-02T00:04:00Z",
+            "waitingCause": {
+              "parallelTasksLimit": true
+            }
+          },
+          "runTime": "2025-01-02T00:01:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "canonical",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-03T00:00:00Z",
+          "status": "DONE",
+          "detail": "done",
+          "startTime": "2025-01-02T00:05:00.123456Z",
+          "hasPriorBackup": true,
+          "schedulerInfo": {
+            "reportTime": "2025-01-02T00:04:00Z",
+            "waitingCause": {
+              "parallelTasksLimit": true
+            }
+          },
+          "runTime": "2025-01-02T00:01:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 99 not found in rollout 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 2 not found in rollout 6"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout 77 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task run suffix \"/stages/prod/tasks/1\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid rollout task run name \"projects/alpha/plans/5\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"abc\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad task",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task ID \"-\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad run",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task run ID \"x\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "removed stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+          "creator": "users/",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-04T00:00:00.123456Z",
+          "status": "DONE"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+          "creator": "users/a@example.com",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-03T00:00:00Z",
+          "status": "DONE",
+          "detail": "done",
+          "startTime": "2025-01-02T00:05:00.123456Z",
+          "hasPriorBackup": true,
+          "schedulerInfo": {
+            "reportTime": "2025-01-02T00:04:00Z",
+            "waitingCause": {
+              "parallelTasksLimit": true
+            }
+          },
+          "runTime": "2025-01-02T00:01:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/GetTaskRun\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiYvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvR2V0VGFza1J1bhIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/GetTaskRun",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "same IDs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/hidden/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+          "creator": "users/",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "2025-01-31T17:00:00Z",
+          "status": "FAILED",
+          "detail": "another project"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2/taskRuns/3",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/9",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/10",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/11",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/12",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/13",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/14",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "first",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2/taskRuns/3",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            }
+          ],
+          "nextPageToken": "CAcQBw=="
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "second",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/9",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/10",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/11",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/12",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/13",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/14",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "one task",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "any stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "one stage",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mismatched stage",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "negative",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2/taskRuns/3",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/9",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/10",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/11",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/12",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/13",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/14",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "max",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2/taskRuns/3",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/9",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/10",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/11",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/12",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/13",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/14",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "token",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid page token: failed to decode page token: illegal base64 data at input byte 0"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task suffix \"\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad task ID",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid task ID \"x\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no rollout",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout 77 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "archived",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "rollout 5 not found in project archived"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside list",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "member list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "taskRuns": [
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-06T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2",
+              "creator": "users/a@example.com",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE",
+              "detail": "done",
+              "startTime": "2025-01-02T00:05:00.123456Z",
+              "hasPriorBackup": true,
+              "schedulerInfo": {
+                "reportTime": "2025-01-02T00:04:00Z",
+                "waitingCause": {
+                  "parallelTasksLimit": true
+                }
+              },
+              "runTime": "2025-01-02T00:01:00Z"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/2/taskRuns/3",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/3/taskRuns/4",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "CANCELED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/4/taskRuns/5",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/6/taskRuns/6",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/7",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-03T00:00:00Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/gone/tasks/5/taskRuns/8",
+              "creator": "users/",
+              "createTime": "2025-01-02T00:00:00Z",
+              "updateTime": "2025-01-04T00:00:00.123456Z",
+              "status": "DONE"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/9",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/10",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/11",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/12",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/13",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            },
+            {
+              "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/7/taskRuns/14",
+              "creator": "users/",
+              "createTime": "2024-12-31T17:00:00Z",
+              "updateTime": "2025-01-01T17:00:00Z",
+              "status": "FAILED"
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "denied list",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/ListTaskRuns\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CigvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvTGlzdFRhc2tSdW5zEhBiYi50YXNrUnVucy5saXN0Gg9wcm9qZWN0cy9oaWRkZW4",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/ListTaskRuns",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "anonymous list",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "interleaved logs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/log",
+          "entries": [
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z",
+                "error": "dump"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "range": {
+                  "start": 1,
+                  "end": 9
+                },
+                "statement": "SELECT 1",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "affectedRows": "9007199254740993",
+                  "allAffectedRows": [
+                    "1",
+                    "2"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "DATABASE_SYNC",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "databaseSync": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "statement": "SELECT 2",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "error": "inner"
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "transactionControl": {
+                "type": "ROLLBACK",
+                "error": "aborted"
+              }
+            },
+            {
+              "type": "PRIOR_BACKUP",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "priorBackup": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "priorBackupDetail": {
+                  "items": [
+                    {
+                      "sourceTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "t"
+                      },
+                      "targetTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "backup"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "COMPUTE_DIFF",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "computeDiff": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "diff"
+              }
+            },
+            {
+              "type": "GHOST_MIGRATION",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "ghostMigration": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "ghost"
+              }
+            },
+            {
+              "type": "RETRY_INFO",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "retryInfo": {
+                "error": "retry",
+                "retryCount": 2,
+                "maximumRetries": 3
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "releaseFileExecute": {
+                "version": "1",
+                "filePath": "one.sql"
+              }
+            },
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00.000002Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00.000002Z"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST log",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/log",
+          "entries": [
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z",
+                "error": "dump"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "range": {
+                  "start": 1,
+                  "end": 9
+                },
+                "statement": "SELECT 1",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "affectedRows": "9007199254740993",
+                  "allAffectedRows": [
+                    "1",
+                    "2"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "DATABASE_SYNC",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "databaseSync": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "statement": "SELECT 2",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "error": "inner"
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "transactionControl": {
+                "type": "ROLLBACK",
+                "error": "aborted"
+              }
+            },
+            {
+              "type": "PRIOR_BACKUP",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "priorBackup": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "priorBackupDetail": {
+                  "items": [
+                    {
+                      "sourceTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "t"
+                      },
+                      "targetTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "backup"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "COMPUTE_DIFF",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "computeDiff": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "diff"
+              }
+            },
+            {
+              "type": "GHOST_MIGRATION",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "ghostMigration": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "ghost"
+              }
+            },
+            {
+              "type": "RETRY_INFO",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "retryInfo": {
+                "error": "retry",
+                "retryCount": 2,
+                "maximumRetries": 3
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "releaseFileExecute": {
+                "version": "1",
+                "filePath": "one.sql"
+              }
+            },
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00.000002Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00.000002Z"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no logs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/1/log"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log parent preserved",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/test/tasks/8/taskRuns/2/log",
+          "entries": [
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z",
+                "error": "dump"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "range": {
+                  "start": 1,
+                  "end": 9
+                },
+                "statement": "SELECT 1",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "affectedRows": "9007199254740993",
+                  "allAffectedRows": [
+                    "1",
+                    "2"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "DATABASE_SYNC",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "databaseSync": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "statement": "SELECT 2",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "error": "inner"
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "transactionControl": {
+                "type": "ROLLBACK",
+                "error": "aborted"
+              }
+            },
+            {
+              "type": "PRIOR_BACKUP",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "priorBackup": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "priorBackupDetail": {
+                  "items": [
+                    {
+                      "sourceTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "t"
+                      },
+                      "targetTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "backup"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "COMPUTE_DIFF",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "computeDiff": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "diff"
+              }
+            },
+            {
+              "type": "GHOST_MIGRATION",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "ghostMigration": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "ghost"
+              }
+            },
+            {
+              "type": "RETRY_INFO",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "retryInfo": {
+                "error": "retry",
+                "retryCount": 2,
+                "maximumRetries": 3
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "releaseFileExecute": {
+                "version": "1",
+                "filePath": "one.sql"
+              }
+            },
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00.000002Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00.000002Z"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing log run",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 100 not found in plan 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "wrong log plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 2 not found in plan 6"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing log plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 77 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "bad log run",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get task run uid: invalid task run ID \"x\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/log",
+          "entries": [
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z",
+                "error": "dump"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "range": {
+                  "start": 1,
+                  "end": 9
+                },
+                "statement": "SELECT 1",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "affectedRows": "9007199254740993",
+                  "allAffectedRows": [
+                    "1",
+                    "2"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "DATABASE_SYNC",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "databaseSync": {
+                "startTime": "2025-01-02T00:00:00Z",
+                "endTime": "2025-01-02T00:00:00Z"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "2025-01-02T00:00:00Z",
+              "replicaId": "worker-A",
+              "commandExecute": {
+                "logTime": "2025-01-02T00:00:00Z",
+                "statement": "SELECT 2",
+                "response": {
+                  "logTime": "2025-01-02T00:00:00Z",
+                  "error": "inner"
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "transactionControl": {
+                "type": "ROLLBACK",
+                "error": "aborted"
+              }
+            },
+            {
+              "type": "PRIOR_BACKUP",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "priorBackup": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "priorBackupDetail": {
+                  "items": [
+                    {
+                      "sourceTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "t"
+                      },
+                      "targetTable": {
+                        "database": "demo",
+                        "schema": "public",
+                        "table": "backup"
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "type": "COMPUTE_DIFF",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "computeDiff": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "diff"
+              }
+            },
+            {
+              "type": "GHOST_MIGRATION",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "ghostMigration": {
+                "startTime": "2025-01-02T00:00:00.000001Z",
+                "endTime": "2025-01-02T00:00:00.000001Z",
+                "error": "ghost"
+              }
+            },
+            {
+              "type": "RETRY_INFO",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "retryInfo": {
+                "error": "retry",
+                "retryCount": 2,
+                "maximumRetries": 3
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "2025-01-02T00:00:00.000001Z",
+              "replicaId": "worker-A",
+              "releaseFileExecute": {
+                "version": "1",
+                "filePath": "one.sql"
+              }
+            },
+            {
+              "type": "SCHEMA_DUMP",
+              "logTime": "2025-01-02T00:00:00.000002Z",
+              "replicaId": "worker-A",
+              "schemaDump": {
+                "startTime": "2025-01-02T00:00:00.000002Z"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/GetTaskRunLog\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CikvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvR2V0VGFza1J1bkxvZxIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/GetTaskRunLog",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log same IDs",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/hidden/plans/5/rollout/stages/prod/tasks/1/taskRuns/2/log",
+          "entries": [
+            {
+              "type": "RETRY_INFO",
+              "logTime": "2025-01-31T17:00:00Z",
+              "retryInfo": {
+                "error": "other"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "log anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetTaskRun"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetTaskRunLog"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListTaskRuns"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetTaskRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetTaskRunLog"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListTaskRuns"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetTaskRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetTaskRunLog"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListTaskRuns"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetTaskRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetTaskRunLog"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListTaskRuns"
+    }
+  ]
+}

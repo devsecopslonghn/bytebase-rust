@@ -388,15 +388,18 @@ impl AuthService {
             DeleteInstanceRequest, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
             GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest,
             GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest, GetPlanRequest,
-            GetReviewRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
-            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
-            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
-            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
-            ListPlansResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun,
+            GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest, GetTaskRunRequest,
+            Instance, Issue, IssueComment, ListDatabasesRequest, ListDatabasesResponse,
+            ListInstanceDatabaseRequest, ListInstanceDatabaseResponse, ListInstancesRequest,
+            ListInstancesResponse, ListIssueCommentsRequest, ListIssueCommentsResponse,
+            ListIssuesRequest, ListIssuesResponse, ListPlansRequest, ListPlansResponse,
+            ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse,
+            Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
             SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
-            SearchIssuesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
-            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
-            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
+            SearchIssuesResponse, TaskRun, TaskRunLog, UndeleteInstanceRequest,
+            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -456,6 +459,11 @@ impl AuthService {
         let get_plan_check_run = self.clone();
         let update_plan = self.clone();
         let create_plan = self.clone();
+        let get_rollout = self.clone();
+        let get_task_run_log = self.clone();
+        let get_task_run = self.clone();
+        let list_rollouts = self.clone();
+        let list_task_runs = self.clone();
         let get_plan = self.clone();
         let update_issue = self.clone();
         let create_issue = self.clone();
@@ -1305,6 +1313,22 @@ impl AuthService {
                     async move { service.update_issue(ctx, req).await }
                 }),
             )
+            .route::<_, ListTaskRunsRequest, ListTaskRunsResponse>(
+                "bytebase.v1.RolloutService",
+                "ListTaskRuns",
+                handler_fn(move |ctx, req| {
+                    let service = list_task_runs.clone();
+                    async move { service.list_task_runs(ctx, req).await }
+                }),
+            )
+            .route::<_, ListRolloutsRequest, ListRolloutsResponse>(
+                "bytebase.v1.RolloutService",
+                "ListRollouts",
+                handler_fn(move |ctx, req| {
+                    let service = list_rollouts.clone();
+                    async move { service.list_rollouts(ctx, req).await }
+                }),
+            )
             .route::<_, ListPlansRequest, ListPlansResponse>(
                 "bytebase.v1.PlanService",
                 "ListPlans",
@@ -1343,6 +1367,30 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = create_plan.clone();
                     async move { service.create_plan(ctx, req).await }
+                }),
+            )
+            .route::<_, GetTaskRunLogRequest, TaskRunLog>(
+                "bytebase.v1.RolloutService",
+                "GetTaskRunLog",
+                handler_fn(move |ctx, req| {
+                    let service = get_task_run_log.clone();
+                    async move { service.get_task_run_log(ctx, req).await }
+                }),
+            )
+            .route::<_, GetTaskRunRequest, TaskRun>(
+                "bytebase.v1.RolloutService",
+                "GetTaskRun",
+                handler_fn(move |ctx, req| {
+                    let service = get_task_run.clone();
+                    async move { service.get_task_run(ctx, req).await }
+                }),
+            )
+            .route::<_, GetRolloutRequest, Rollout>(
+                "bytebase.v1.RolloutService",
+                "GetRollout",
+                handler_fn(move |ctx, req| {
+                    let service = get_rollout.clone();
+                    async move { service.get_rollout(ctx, req).await }
                 }),
             )
             .route::<_, GetPlanRequest, Plan>(
@@ -2091,6 +2139,11 @@ impl AuthService {
             .route_service(super::plans::CHECK, service.clone())
             .route_service(super::plans::UPDATE, service.clone())
             .route_service(super::plans::CREATE, service.clone())
+            .route_service(super::rollouts::GET, service.clone())
+            .route_service(super::rollouts::runs::LOG, service.clone())
+            .route_service(super::rollouts::runs::GET, service.clone())
+            .route_service(super::rollouts::LIST, service.clone())
+            .route_service(super::rollouts::runs::LIST, service.clone())
             .route_service(super::plans::GET, service.clone())
             .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())
