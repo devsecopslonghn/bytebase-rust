@@ -675,6 +675,8 @@
       "id": "api-issue",
       "source_paths": [
         "backend/component/review/submission.go",
+        "backend/api/v1/issue_hook.go",
+        "frontend/src/lib/plan/workflow.ts",
         "backend/store/advisory_lock.go",
         "backend/api/v1/issue_service_review_run.go",
         "backend/api/v1/issue_service_review_run_test.go",
@@ -702,6 +704,8 @@
       ],
       "source_symbols": [
         "IssueService",
+        "SubmitIssue",
+        "recordReviewSubmission",
         "GetIssue",
         "CreateIssue",
         "ListIssues",
@@ -721,7 +725,7 @@
       ],
       "contracts": [
         "CreateIssue and allowMissing support draft database plans. New drafts request SQL review after commit. Engine evaluation, AI execution, grant issues and submission remain incomplete.",
-        "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Approval resets and submission pending.",
+        "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Submission supports database changes with DONE checks and no project webhooks. Create database submission, failed or canceled non-enforced checks, webhook delivery and approval resets remain open.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
         "UpdateIssueComment handles text, state and allowMissing. Resolving a linked thread requests a fresh rollout check. Remaining open threads block creation.",
@@ -738,6 +742,7 @@
       "rust_paths": [
         "src/auth/issues/create.rs",
         "src/auth/issues/update.rs",
+        "src/auth/issues/submit.rs",
         "src/auth/issues/list.rs",
         "src/store/issue_filter.rs",
         "src/auth/permissions.rs",

@@ -3,6 +3,7 @@ pub(super) mod directive;
 pub(super) mod queue;
 mod specs;
 mod worker;
+pub(in crate::auth) use worker::Completion;
 pub(super) const CREATE: &str = "/bytebase.v1.PlanService/CreatePlan";
 mod update;
 pub(super) const UPDATE: &str = "/bytebase.v1.PlanService/UpdatePlan";

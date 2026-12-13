@@ -8,7 +8,7 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
 
-fn classify(plan: &Value) -> Result<(), ConnectError> {
+pub(super) fn classify(plan: &Value) -> Result<(), ConnectError> {
     let invalid = || ConnectError::invalid_argument("draft issues require a database Plan");
     let specs = plan["specs"]
         .as_array()
@@ -225,7 +225,7 @@ const LOCK_PROJECT: &str =
 
 const NEXT_ID: &str = "SELECT GREATEST(COALESCE(MAX(id),0)+1,101) FROM issue WHERE project=$1";
 
-const PLAN_KEY: &str = "SELECT pg_advisory_xact_lock(1005,hashtext($1))";
+pub(super) const PLAN_KEY: &str = "SELECT pg_advisory_xact_lock(1005,hashtext($1))";
 
 const BY_PLAN: &str = "WHERE p.workspace=$1 AND i.project=$2 AND i.plan_id=$3 FOR UPDATE OF i";
 

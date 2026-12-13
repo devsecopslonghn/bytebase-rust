@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use tokio::sync::mpsc;
 
 #[derive(Clone)]
-pub(super) struct Completion {
+pub(in crate::auth) struct Completion {
     pub project: String,
     pub plan: i64,
     pub version: i64,

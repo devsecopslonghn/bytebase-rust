@@ -2893,3 +2893,25 @@ five ignored) and cargo build --locked --release --bins --examples passed
 through orca-build. The other 54 suites passed 1,458 cases and 332 web
 calls. Actuator, Login and approval settings passed with the existing
 REST audit user-agent difference. See benchmarks/results/m2-draft-review-*.
+
+### Submission of database change drafts (2026-12-14)
+
+The initial Go run produced a review completion after submission for a
+target without an environment. Rust had stopped at pipeline validation.
+Separating review resolution from task creation restored the event.
+With an environment both backends produced an additional DONE event.
+The comparison now waits for the full sequence in each case.
+
+verify_issue_edit.py and verify_rollout_automatic.py passed 41 and 25
+paired cases, 16 Connect-Web calls and eight Rust guards against the
+pinned server on isolated PostgreSQL. The draft-only mask retained a
+concurrent label change under lock. Stale, running and enforced failed
+checks left draft state and activity untouched. Both scripts already run
+in CI. See issue-edit-cases.json and rollout-automatic-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially via orca-build. The other 53 suites passed 1,432 cases
+and 328 web calls. Actuator, Login and approval settings passed with
+the known REST audit user-agent difference. See benchmarks/results/m2-issue-submit-*.

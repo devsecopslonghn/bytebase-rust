@@ -110,6 +110,122 @@ def contention(url,port):
             writer.wait(timeout=5)
             sql(url,"""UPDATE issue SET payload=payload||'{"draft":false}'"""+condition)
 
+def submissions(urls,ports):
+    import time
+    from verify_rollout_automatic import TARGET,SHA,SHEET
+    from verify_sessions import pg_tool
+    from verify_refresh import blocked
+    from concurrent.futures import ThreadPoolExecutor
+    for url in urls:
+        sql(url,f"""INSERT INTO setting(workspace,name,value) VALUES ('ws-a','WORKSPACE_APPROVAL','{{}}');
+            UPDATE project SET setting='{{"enforceSqlReview":true,"forceIssueLabels":true}}' WHERE resource_id='alpha';
+            INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','columnar','{{"engine":"CLICKHOUSE"}}');
+            INSERT INTO db(instance,project,name) VALUES ('columnar','alpha','app');
+            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{SHA}','hex'),'{SHEET}');
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));""")
+    records=[]
+    for i,label in enumerate(['missing plan','closed','rollout','no targets','no sheet','labels','checks missing',
+            'stale','running','failed','canceled','advice','submit','submit labels','submit concurrent edit','submit with environment'],101):
+        change=dict(targets=[TARGET],sheetSha256=SHA)
+        if label=='no targets':change.pop('targets')
+        if label=='no sheet':change.pop('sheetSha256')
+        config=dict(approvalInputVersion='7',specs=[dict(id='sql',changeDatabaseConfig=change)])
+        if label=='rollout':config['hasRollout']=True
+        result=dict(approvalInputVersion='8' if label=='stale' else '7')
+        if label=='advice':
+            result['results']=[dict(status='ERROR',type='PLAN_CHECK_TYPE_STATEMENT_ADVISE')]
+        status=label.upper() if label in ('running','failed','canceled') else 'DONE'
+        body=dict(name=f'projects/alpha/issues/{i}',draft=False,labels=[' z ','z','a'])
+        mask='draft'
+        if label in ('submit labels','labels'):mask='draft,labels'
+        if label=='labels':body['labels']=[]
+        answers=[]
+        for url,port in zip(urls,ports):
+            plan='NULL' if label=='missing plan' else i
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO plan(project,id,name,description,creator,config,deleted)
+                VALUES ('alpha',{i},'Test','','a@example.com','{json.dumps(config)}',{str(label=='closed').lower()});
+                INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload,created_at,updated_at)
+                VALUES ('alpha',{i},{plan},'Test','OPEN','DATABASE_CHANGE','a@example.com',
+                  '{{"labels":["old"],"draft":true,"approval":{{}}}}','2025-01-01','2025-01-01')""")
+            if label!='checks missing':
+                sql(url,f"""INSERT INTO plan_check_run(project,id,plan_id,status,result)
+                    VALUES ('alpha',{i},{i},'{status}','{json.dumps(result)}')""")
+            req=dict(issue=body,updateMask=mask)
+            if label=='submit with environment':
+                sql(url,"""UPDATE instance SET environment='test' WHERE resource_id='columnar';
+                    UPDATE setting SET value='{"environments":[{"id":"test"}]}' WHERE workspace='ws-a' AND name='ENVIRONMENT'""")
+            def submit():
+                return call(port,req,'','/bytebase.v1.IssueService/UpdateIssue',{'Authorization':'Bearer '+jwt(OWNER)})
+            if label=='submit concurrent edit':
+                with ThreadPoolExecutor(1) as pool, subprocess.Popen(
+                    [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                    stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
+                ) as writer:
+                    try:
+                        writer.stdin.write(f"""BEGIN; UPDATE issue SET payload=payload||'{{"labels":["fresh"]}}'
+                            WHERE project='alpha' AND id={i}; SELECT pg_backend_pid();\n""")
+                        writer.stdin.flush()
+                        pid=int(writer.stdout.readline())
+                        future=pool.submit(submit)
+                        blocked(url,pid)
+                        writer.stdin.write("COMMIT;\n")
+                        writer.stdin.flush()
+                        reply=future.result(timeout=10)
+                    finally:
+                        writer.stdin.close()
+                        writer.wait(timeout=5)
+            else:
+                reply=submit()
+            audit=snapshot(url)['audit']
+            def state():
+                return json.loads(sql(url,f"""SELECT json_build_array(payload,updated_at=created_at,
+                    (SELECT json_agg(json_build_array(creator,payload) ORDER BY created_at)
+                    FROM issue_comment WHERE project='alpha' AND issue_id={i}))
+                    FROM issue WHERE project='alpha' AND id={i}"""))
+            current=state()
+            if label.startswith('submit'):
+                assert reply['status']==200,(label,reply)
+                for entry in audit or []:
+                    assert entry['response']==reply['body']
+                    entry['response']['updateTime']='<updated>'
+                reply['body']['updateTime']='<updated>'
+                deadline=time.monotonic()+12
+                expected_events=3 if label in ('submit labels','submit with environment') else 2
+                while not current[0]['approval'].get('approvalFindingDone') or len(current[2] or []) < expected_events:
+                    assert time.monotonic()<deadline,(label,port,current)
+                    time.sleep(.1)
+                    current=state()
+                offset=int(label=='submit labels')
+                assert current[0]['draft'] is False and current[2][offset][1]=={'reviewSubmission':{}},current
+                assert 'reviewRunCompletion' in current[2][offset+1][1],current
+                if label=='submit with environment':
+                    assert current[2][-1][1]['issueUpdate']['toStatus']=='DONE',current
+                assert current[0]['labels']==(['fresh'] if label=='submit concurrent edit' else ['old'] if mask=='draft' else ['a','z'])
+                tasks=f"SELECT count(*) FROM task WHERE project='alpha' AND plan_id={i}"
+                if label=='submit with environment':
+                    while sql(url,tasks)!='1':
+                        assert time.monotonic()<deadline,(label,port,state())
+                        time.sleep(.1)
+                current.append(int(sql(url,tasks)))
+                assert current[-1]==int(label=='submit with environment'),current
+            else:
+                assert reply['status']!=200 and current[0]['draft'] and current[1] and not current[2],(label,reply,current)
+            answers.append(dict(reply=reply,audit=audit,state=current))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name=label,**answers[0]))
+    for url in urls:
+        sql(url,"""INSERT INTO plan(project,id,name,description,creator,config)
+            SELECT project,n,name,description,creator,config FROM plan CROSS JOIN generate_series(121,122) n
+            WHERE project='alpha' AND id=113;
+            INSERT INTO issue(project,id,plan_id,name,status,type,creator,payload)
+            SELECT 'alpha',n,n,'Web','OPEN','DATABASE_CHANGE','a@example.com',
+                '{"draft":true,"labels":["current"],"approval":{}}' FROM generate_series(121,122) n;
+            INSERT INTO plan_check_run(project,id,plan_id,status,result)
+            SELECT 'alpha',n,n,'DONE','{"approvalInputVersion":"7"}' FROM generate_series(121,122) n""")
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -129,6 +245,7 @@ def main():
             records=verify(urls,[port,rust])
             races=[contention(url,p) for url,p in zip(urls,[port,rust])]
             assert races[0]==races[1],races
+            records.extend(submissions(urls,[port,rust]))
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-edit.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

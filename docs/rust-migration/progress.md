@@ -1820,3 +1820,12 @@ CI 49123861988 passed on 8e116f4. Pushed 8d21ba4 and observed run
 now request review. Local release checks passed including concurrent
 creation and failure to insert the review. Next cover UpdateIssue
 submission and its interaction with approval checks.
+
+### Submission of database change drafts
+
+CI 49131665672 passed on 8d21ba4. Pushed 4d67e75 and confirmed CI
+49137582605. On top of d15000e, UpdateIssue submits change drafts
+with completed checks in projects without webhooks. The new cases
+exercise stale checks, required SQL review, concurrent label edits,
+approval, review completion and automatic rollout. Next cover database
+creation and terminal checks when enforcement is off.

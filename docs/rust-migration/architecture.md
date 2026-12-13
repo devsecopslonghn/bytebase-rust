@@ -1200,3 +1200,19 @@ transaction inserted it. Only the inserting request asks the review
 worker to run. The internal call uses the same workspace, deadline,
 target resolution and queue write as RunReview. It emits no second RPC
 audit record. The worker receives its notification after the slot write.
+
+### Submitting a change draft
+
+UpdateIssue checks project permissions before opening the transaction.
+It serializes with draft creation and rollout on advisory lock 1005,
+then locks the issue, linked plan and plan check. It rereads labels
+under lock. A draft-only mask keeps the locked labels even if the UI
+sends an older copy. The write merges the draft flag and labels into
+the payload. After commit the API records label changes and submission
+activity, then sends the check version and generation to the same
+approval worker that handles check completion. The worker checks
+the version and generation again before recording approval.
+
+Review target resolution includes databases without an environment.
+Building a task still requires an environment. Review completion can
+therefore appear in activity even if task creation fails.

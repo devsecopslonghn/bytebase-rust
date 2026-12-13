@@ -17,10 +17,11 @@ pub(in crate::auth) fn labels(values: &[String]) -> Vec<String> {
 }
 
 #[derive(Default)]
-struct Patch {
+pub(super) struct Patch {
+    submit: bool,
     title: Option<String>,
     description: Option<String>,
-    labels: Option<Vec<String>>,
+    pub(super) labels: Option<Vec<String>>,
 }
 
 impl Patch {
@@ -57,14 +58,10 @@ impl Patch {
                 }
             }
         }
-        if change_draft {
-            return Err(ConnectError::unimplemented(
-                "draft submission requires the review worker",
-            ));
-        }
+        patch.submit = change_draft;
         Ok(patch)
     }
-    fn events(&mut self, old: &Issue) -> Vec<Value> {
+    pub(super) fn events(&mut self, old: &Issue) -> Vec<Value> {
         let mut events = Vec::new();
         if let Some(title) = &self.title
             && title != &old.title
@@ -172,8 +169,16 @@ impl AuthService {
             let initial = issue(row)?;
             let mut patch = Patch::parse(input, paths, initial.draft)?;
             let p = project.to_owned();
-            let (updated, events) = db
-                .run(move |client| {
+            let mut approval = None;
+            let (updated, events) = if patch.submit {
+                if self.approvals.is_none() {
+                    return Err(ConnectError::unavailable("approval worker is unavailable"));
+                }
+                let outcome = super::submit::submit(&db, ws, p, id, row.get(10), patch).await?;
+                approval = outcome.approval;
+                (outcome.issue, outcome.events)
+            } else {
+                db.run(move |client| {
                     Box::pin(async move {
                         let tx = client.transaction().await?;
                         let Some(row) = tx
@@ -228,7 +233,8 @@ impl AuthService {
                     })
                 })
                 .await
-                .map_err(|_| ConnectError::internal("failed to update issue metadata"))??;
+                .map_err(|_| ConnectError::internal("failed to update issue metadata"))??
+            };
             // Go appends the ordered activity batch after the metadata transaction.
             if !events.is_empty() {
                 let result = db
@@ -245,6 +251,11 @@ impl AuthService {
                 if result.is_err() {
                     eprintln!("failed to append issue metadata events")
                 }
+            }
+            if let (Some(sender), Some(job)) = (&self.approvals, approval)
+                && sender.send(job).await.is_err()
+            {
+                eprintln!("failed to schedule issue approval");
             }
             Ok(updated)
         }

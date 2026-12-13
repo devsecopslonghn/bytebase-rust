@@ -78,8 +78,7 @@ async fn resolve(
     ws: &str,
     project: &str,
     name: &str,
-    payload: Value,
-) -> Result<Option<Task>, ConnectError> {
+) -> Result<(String, String, Option<String>), ConnectError> {
     let (scope, instance, database) =
         if let Ok([i, d]) = resource_ids(name, ["instances", "databases"]) {
             (None, i, d)
@@ -120,13 +119,28 @@ async fn resolve(
     if row.get::<_, bool>(2) {
         return Err(invalid(format!("instance {instance:?} has been deleted")));
     }
-    Ok(row.get::<_, Option<String>>(3).map(|environment| Task {
-        kind: "DATABASE_MIGRATE",
-        instance: instance.to_owned(),
-        database: database.to_owned(),
-        environment,
-        payload,
-    }))
+    Ok((instance.to_owned(), database.to_owned(), row.get(3)))
+}
+
+// SQL review also covers databases without a rollout environment.
+pub(super) async fn review_instances(
+    db: &RequestDb,
+    ws: &str,
+    project: &str,
+    specs: &[Value],
+) -> Result<Vec<String>, ConnectError> {
+    let mut instances = Vec::new();
+    for spec in specs {
+        let cfg = &spec["changeDatabaseConfig"];
+        if cfg["release"].as_str().is_some_and(|r| !r.is_empty()) {
+            continue;
+        }
+        for name in targets(db, ws, project, cfg).await? {
+            instances.push(resolve(db, ws, project, &name).await?.0);
+        }
+        validate_sheet(db, project, cfg["sheetSha256"].as_str().unwrap_or_default()).await?;
+    }
+    Ok(instances)
 }
 
 pub(super) async fn build(
@@ -161,8 +175,15 @@ pub(super) async fn build(
         }
         let start = result.len();
         for name in targets(db, ws, project, cfg).await? {
-            if let Some(task) = resolve(db, ws, project, &name, payload.clone()).await? {
-                result.push(task);
+            if let (instance, database, Some(environment)) = resolve(db, ws, project, &name).await?
+            {
+                result.push(Task {
+                    kind: "DATABASE_MIGRATE",
+                    instance,
+                    database,
+                    environment,
+                    payload: payload.clone(),
+                });
             }
         }
         validate_sheet(db, project, sha).await?;

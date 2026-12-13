@@ -106,8 +106,11 @@ impl AuthService {
         if issue["draft"] == true || !approved(&issue["approval"], expected)? {
             return Ok(());
         }
-        let tasks = pipeline::build(&db, row.get(0), &project, &config, None).await?;
-        let needs_review = tasks.iter().any(|t| !t.payload["release"].is_string());
+        let needs_review = specs.iter().any(|s| {
+            s["changeDatabaseConfig"]["release"]
+                .as_str()
+                .is_none_or(str::is_empty)
+        });
         if self.review_v2 {
             let latest = row
                 .get::<_, Option<&str>>(7)
@@ -122,11 +125,11 @@ impl AuthService {
                 }
                 None if !needs_review => {}
                 _ => {
-                    let instances = tasks
-                        .iter()
-                        .filter(|t| !t.payload["release"].is_string())
-                        .map(|t| t.instance.clone())
-                        .collect();
+                    let instances =
+                        pipeline::review_instances(&db, row.get(0), &project, specs).await?;
+                    if instances.is_empty() && needs_review {
+                        return Ok(());
+                    }
                     let request = review::Review {
                         project: project.clone(),
                         plan,
@@ -142,6 +145,7 @@ impl AuthService {
                 }
             }
         }
+        let tasks = pipeline::build(&db, row.get(0), &project, &config, None).await?;
         let input = Input {
             automatic: Some(Guard {
                 generation,

@@ -1553,3 +1553,17 @@ This leaves a crash window between draft commit and scheduling. A user
 with RunReview permission can request a new run. The initial draft
 path covers new issues. Rechecking an old review after SQL changes
 when AI has since been disabled remains separate work.
+
+### Keep approval evaluation outside the submission transaction
+
+The frontend sends an UpdateIssue mask containing only draft when
+submitting a review. Follow SubmitIssue and recordReviewSubmission in
+the pinned source. The submitting transaction owns validation and the
+draft flag. The worker owns approval and rollout. Submission currently
+supports change plans with completed checks in projects without
+webhooks. Other valid paths requiring issue creation webhooks, approval
+without a completed check or failed non-enforced checks return an
+explicit unsupported response before mutation. Activity is best effort.
+The notification can be lost between commit and worker processing.
+The current activity batch combines label and submission events, so
+partial activity-write failures can differ from Go's two inserts.

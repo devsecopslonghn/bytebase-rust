@@ -34,6 +34,7 @@ const FINISH: &str = "UPDATE plan_check_run SET status=$4,result=$5::text::jsonb
 struct Outcome(&'static str, Value);
 
 mod approval;
+pub(in crate::auth) use approval::Completion;
 mod reports;
 
 #[derive(Clone, Copy)]
@@ -112,13 +113,21 @@ async fn evaluate(review: Review, db: &RequestDb, row: &tokio_postgres::Row) -> 
 }
 
 impl AuthService {
+    pub fn with_approval_checks(mut self) -> Self {
+        self.approvals = Some(approval::start(self.clone()));
+        self
+    }
+
     pub async fn run_plan_check_worker(self, mode: crate::auth::session_policy::LicenseMode) {
         let review = match mode {
             crate::auth::session_policy::LicenseMode::Development => Review::Development,
             _ if self.saas => Review::Cloud,
             _ => Review::Legacy,
         };
-        let approvals = approval::start(self.clone());
+        let approvals = self
+            .approvals
+            .clone()
+            .unwrap_or_else(|| approval::start(self.clone()));
         let mut cursor = (String::new(), 0i64);
         // Keep the fallback poll on its own cadence even under steady writes.
         // A permit stored during a scan causes one more pass after it ends.
