@@ -2631,3 +2631,29 @@ REST audit user-agent difference. See m2-task-session-regressions.json.
 The HA retry on this build matched final state with first failure at
 638.33 s for Go and 643.38 s for Rust since PostgreSQL startup. The
 timing difference remains unexplained.
+
+### Task run rollback preview
+
+Run benchmarks/verify_task_rollback.py with --source ../bytebase-source,
+--go-binary pointing to the pinned development server and --binary pointing
+to target/release/bytebase-rust. Debug and release each passed 24 paired
+cases and four Connect-Web calls. An early fixture used jsonb_set on
+db_schema.metadata, a json column. The fixture now casts before mutation.
+
+Connect and REST returned matching restore statements. The harness
+executed each server's output on a separate disposable PostgreSQL target.
+DELETE restoration inserted the missing row, and UPDATE restoration
+reset the changed balance from zero to 42. The comparison also covered
+authorization, missing backup details, statement bounds, schema and table
+lookup, identity columns, conflicting keys, quoting and item order.
+Reads left audit logs empty. See benchmarks/results/task-rollback-cases.json.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (416 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See benchmarks/results/m2-task-rollback-*.log.
+
+The remaining 41 workflow suites passed 1,079 cases and 224 web calls,
+plus eight automatic rollout and two PostgreSQL transport guards.
+Actuator, Login and approval settings passed with the recorded REST audit
+user-agent difference. See m2-task-rollback-regressions.json.

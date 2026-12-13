@@ -196,6 +196,7 @@ func main() {
             message(&v1.BatchSkipTasksRequest{}),message(&v1.BatchSkipTasksResponse{}),
             message(&v1.BatchCancelTaskRunsRequest{}),message(&v1.BatchCancelTaskRunsResponse{}),
             message(&v1.GetTaskRunSessionRequest{}),message(&v1.TaskRunSession{}),
+            message(&v1.PreviewTaskRunRollbackRequest{}),message(&v1.PreviewTaskRunRollbackResponse{}),
             message(&v1.GetTaskRunRequest{}),message(&v1.ListTaskRunsRequest{}),message(&v1.ListTaskRunsResponse{}),message(&v1.TaskRun{}),
             message(&v1.CreateRolloutRequest{}),message(&v1.GetRolloutRequest{}),message(&v1.ListRolloutsRequest{}),message(&v1.ListRolloutsResponse{}),
             message(&v1.Rollout{}),message(&v1.Stage{}),message(&v1.Task{}),

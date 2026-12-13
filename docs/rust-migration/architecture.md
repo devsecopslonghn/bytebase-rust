@@ -1120,3 +1120,14 @@ The server uses the PostgreSQL preview connector and polls the connection
 within the request deadline, capped at ten seconds. A single catalog
 query reads the matching backend and immediate lock neighbors. The
 response retains PID strings, nullable fields and UTC timestamps.
+
+### PostgreSQL rollback preview
+
+The Connect method and POST action share the same project authorization
+and handler. One metadata query reads the requested plan, run, first
+prior backup completion, task, instance and project sheet. It keeps the
+plan and project in the join predicates when numeric IDs repeat. The
+generator reads the cached database schema, quotes identifiers and emits
+one restore per backup item in log order. The handler opens no connection
+to a managed PostgreSQL server. Only the differential harness executes
+the output, on two disposable targets populated with synthetic rows.

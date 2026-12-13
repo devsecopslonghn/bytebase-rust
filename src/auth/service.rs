@@ -412,12 +412,13 @@ impl AuthService {
             ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
             ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
             ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
-            RemoveDataSourceRequest, ReviewRun, Rollout, RunPlanChecksRequest,
-            RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
-            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
-            TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
-            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
-            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
+            PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RemoveDataSourceRequest,
+            ReviewRun, Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
+            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -485,6 +486,7 @@ impl AuthService {
         let batch_cancel_task_runs = self.clone();
         let get_task_run_log = self.clone();
         let get_task_run_session = self.clone();
+        let preview_task_run_rollback = self.clone();
         let get_task_run = self.clone();
         let list_rollouts = self.clone();
         let list_task_runs = self.clone();
@@ -1450,6 +1452,14 @@ impl AuthService {
                     async move { service.get_task_run_session(ctx, req).await }
                 }),
             )
+            .route::<_, PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse>(
+                "bytebase.v1.RolloutService",
+                "PreviewTaskRunRollback",
+                handler_fn(move |ctx, req| {
+                    let service = preview_task_run_rollback.clone();
+                    async move { service.preview_task_run_rollback(ctx, req).await }
+                }),
+            )
             .route::<_, GetTaskRunRequest, TaskRun>(
                 "bytebase.v1.RolloutService",
                 "GetTaskRun",
@@ -2229,6 +2239,7 @@ impl AuthService {
             .route_service(super::rollouts::runs::CANCEL, service.clone())
             .route_service(super::rollouts::runs::LOG, service.clone())
             .route_service(super::rollouts::runs::SESSION, service.clone())
+            .route_service(super::rollouts::runs::ROLLBACK, service.clone())
             .route_service(super::rollouts::runs::GET, service.clone())
             .route_service(super::rollouts::LIST, service.clone())
             .route_service(super::rollouts::runs::LIST, service.clone())

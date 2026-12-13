@@ -1464,3 +1464,14 @@ identify another project's session. This inherited ambiguity needs
 resolution before production deployment. The Rust route currently
 supports PostgreSQL with verified TLS or loopback plaintext. Other
 engines and the full range of driver errors remain open.
+
+### Restrict rollback previews to known PostgreSQL writes
+
+The pinned omni generator uses a PostgreSQL parser to identify modified
+columns and match statement positions. The first Rust implementation
+accepts a single, bounded, single-line ASCII statement with unquoted
+identifiers, one integer assignment for UPDATE and an optional equality
+predicate against an integer. Reject unsupported SQL before generating a
+partial restore. UPDATE requires a unique key disjoint from the changed
+column. A full parser, search path changes, multiple statements and
+other engines remain open.

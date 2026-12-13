@@ -1,0 +1,305 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "outside",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/PreviewTaskRunRollback\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjIvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvUHJldmlld1Rhc2tSdW5Sb2xsYmFjaxIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/PreviewTaskRunRollback",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to get task run uid: invalid task run ID \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing plan",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan 91 not found in project alpha"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing run",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task run 301 not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "failed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 1 is not done"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no backup",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 2 has no rollback"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no log",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task run 2 has no backup detail in logs"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing task",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "task 99 not found in plan 5"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no sheet",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "task 1 has no sheet"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing sheet",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "sheet not found for task 1"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty backup",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing source",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item source table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing target",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: backup item target table is nil"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "out of range",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no original SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: schema metadata not found for absent"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing table",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: table metadata not found for public.absent"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "different table in log",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 2:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore update",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "changed unique key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "cannot update identity",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: cannot restore an UPDATE of \"id\", a GENERATED ALWAYS identity column"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore identity",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") OVERRIDING SYSTEM VALUE SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "quoted backup names and item order",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";\n/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copy\"\"two\";"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "PreviewTaskRunRollback"
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+mod rollback;
+pub(crate) use rollback::ROLLBACK;
 mod session;
 pub(crate) use session::SESSION;
 mod batch;

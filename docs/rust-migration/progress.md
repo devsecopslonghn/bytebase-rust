@@ -1748,3 +1748,13 @@ GetTaskRunSession passed 13 paired release cases, four web calls and
 40 workflow regressions. The shared-instance application name ambiguity
 and CockroachDB remain open. Next check rollback previews against the
 pinned PostgreSQL generator and execute each preview on isolated data.
+
+### PostgreSQL rollback previews
+
+CI 49098155379 passed on d36b010. Pushed f718712 for replica grace
+and target drift. Its CI 49102397512 was still running at verification.
+Local 5aec0b8 covers PostgreSQL task sessions. Rollback previews passed
+24 paired release cases, four web calls and 41 workflow regressions.
+The current generator is limited to single simple PostgreSQL writes.
+Next compare task executor failures before SQL execution, including
+baseline sync and missing inputs on databases with a changelog.

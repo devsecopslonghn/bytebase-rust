@@ -180,3 +180,7 @@ m2-review-start-descriptors.log for the descriptor checksum.
 GetTaskRunSessionRequest and TaskRunSession retain the nested Postgres
 session, optional fields and repeated dependencies. The export checksum
 is recorded in m2-task-session-descriptors.log.
+
+PreviewTaskRunRollbackRequest and PreviewTaskRunRollbackResponse expose
+the task run name and the generated statement. See the descriptor hash in
+m2-task-rollback-descriptors.log.
