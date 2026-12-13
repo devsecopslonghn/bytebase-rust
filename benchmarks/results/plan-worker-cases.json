@@ -1,0 +1,484 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 13,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "stale",
+      "state": [
+        "CANCELED",
+        {
+          "error": "stale plan check run",
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "CANCELED"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/11/planCheckRun",
+          "status": "CANCELED",
+          "error": "stale plan check run",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty",
+      "state": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/12/planCheckRun",
+          "status": "DONE",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "create only",
+      "state": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/13/planCheckRun",
+          "status": "DONE",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "release",
+      "state": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/14/planCheckRun",
+          "status": "DONE",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing group",
+      "state": [
+        "FAILED",
+        {
+          "error": "database group \"projects/alpha/databaseGroups/gone\" not found",
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "FAILED"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/15/planCheckRun",
+          "status": "FAILED",
+          "error": "database group \"projects/alpha/databaseGroups/gone\" not found",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "no matches",
+      "state": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/16/planCheckRun",
+          "status": "DONE",
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "group sampling",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/a",
+              "content": "sheet full  not found"
+            }
+          ],
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/17/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "direct sampling",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/b",
+              "content": "sheet full  not found"
+            }
+          ],
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/18/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/b",
+              "type": "STATEMENT_SUMMARY_REPORT"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing sheet",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/a",
+              "content": "sheet full aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa not found",
+              "sheetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/19/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa not found",
+              "code": 1,
+              "target": "instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing database",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/missing",
+              "content": "sheet full  not found"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/missing",
+              "content": "sheet full  not found"
+            }
+          ],
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/21/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/missing",
+              "type": "STATEMENT_ADVISE"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/missing",
+              "type": "STATEMENT_SUMMARY_REPORT"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "multiple specs",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/a",
+              "content": "sheet full  not found"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/b",
+              "content": "sheet full  not found"
+            }
+          ],
+          "approvalInputVersion": "7"
+        },
+        true,
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/20/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT"
+            },
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "sheet full  not found",
+              "code": 1,
+              "target": "instances/local/databases/b",
+              "type": "STATEMENT_SUMMARY_REPORT"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "released lock",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/other",
+              "content": "sheet full  not found"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/other",
+              "content": "sheet full  not found"
+            }
+          ]
+        },
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ]
+    },
+    {
+      "name": "skip locked",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_ADVISE",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/other",
+              "content": "sheet full  not found"
+            },
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/other",
+              "content": "sheet full  not found"
+            }
+          ]
+        },
+        [
+          "RUNNING",
+          "DONE"
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "GetPlanCheckRun"
+    }
+  ]
+}

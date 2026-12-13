@@ -913,3 +913,18 @@ the workspace and project before evaluating CEL on the dedicated stack.
 Creation and spec edits retain the membership decision from validation
 through commit. Explicit reruns reload the current group and apply the
 same active database, instance and workspace filters.
+
+### Plan check polling
+
+The server polls every five seconds when metadata is configured. Each
+page covers up to 64 available checks in active projects, ordered by
+project and ID. A cursor advances past unsupported work. The scheduler
+checks replica heartbeats and the effective subscription for non-SaaS
+deployments with multiple heartbeats. It expands database groups and
+applies the project sampling cap separately to each spec.
+
+For supported results the transaction rechecks the plan configuration,
+active project, status and approval version. It skips locked check rows
+and records RUNNING followed by the guarded terminal update. A missing
+sheet produces error advice on a completed check. The V2 engine list
+and enforced review rules determine whether V1 advice also runs.

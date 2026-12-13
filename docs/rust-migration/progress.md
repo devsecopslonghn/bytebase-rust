@@ -1596,3 +1596,11 @@ passed 66 paired release cases and eight web calls plus 540 regression
 cases and 100 web calls. Continue with plan check workers, including
 sampling, SQL analysis, replica cancellation and recovery. CI 49058567494
 is running on c09fb4b.
+
+### First plan check worker outcomes
+
+CI 49058567494 passed for c09fb4b. Both queue commits are pushed through
+2ee49c6 and CI 49061937944 started. The polling worker passed 13 paired
+release cases and four web calls, plus 568 regression cases and 100 web
+calls. Next cover existing sheets and target resolution. SQL analysis,
+approval handoff, local worker interruption and recovery remain open.

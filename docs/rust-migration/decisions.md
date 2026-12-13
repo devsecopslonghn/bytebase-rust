@@ -1279,13 +1279,22 @@ A PostgreSQL fixture trigger suppresses only AVAILABLE to RUNNING
 transitions on both test databases. This keeps the queued row observable
 while the Go scheduler is active. Tests can verify version changes,
 retries, allocation and contention without counting a worker result.
-Rust still needs the scheduler, SQL analysis and approval integration.
-An isolated Rust server leaves these rows queued.
+SQL analysis and approval integration remain pending.
+Live worker fixtures observe transitions without suppressing claims.
 
 ### Group membership at queue time
 
 The plan API evaluates the full database group when deciding whether to
 enqueue a check. A positive sampling cap can shorten a nonempty set
-without changing that decision. The eventual worker will need to apply
+without changing that decision. The polling worker applies
 the cap to its actual targets. Each explicit rerun evaluates membership
 again. A group that has become empty leaves existing check results intact.
+
+### Partial plan check worker
+
+Leave checks that need an SQL analyzer available for a compatible worker.
+For supported outcomes, compute the result before claiming and commit
+both state changes together. This prevents stranded RUNNING rows on
+shutdown. Go commits the claim separately, so other readers can see its
+intermediate RUNNING status. Rust currently has no immediate queue wakeup,
+approval handoff, interruption of long-running analysis or orphan recovery.

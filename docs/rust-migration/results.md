@@ -2275,3 +2275,22 @@ build --locked --release --bins --examples. See benchmarks/results/
 m2-group-queue-*.log and plan-{create,queue}-cases.json from
 benchmarks/verify_plan_{create,queue}.py with the pinned --source,
 --go-binary and release --binary.
+
+### Live plan check worker
+
+Thirteen release cases and four Connect-Web calls passed against pinned
+Go and separate PostgreSQL databases. A passive trigger recorded RUNNING
+and terminal writes for both implementations. Fixtures cover stale
+versions, empty plans, creation and release specs, missing and empty
+groups, sampling by spec, missing sheets, missing databases, disabled
+review rules and skipped row locks. A project with an overlapping ID
+stayed archived and unclaimed. Twenty regression suites passed 568
+cases and 100 web calls. These cases do not establish identical timing
+or intermediate visibility to concurrent readers.
+
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (410 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_worker.py
+with the pinned --source, --go-binary and release --binary. See
+benchmarks/results/plan-worker-cases.json and m2-plan-worker-*.log.

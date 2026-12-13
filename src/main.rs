@@ -34,6 +34,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .create_timeout(Some(Duration::from_secs(5)))
         .build()?;
         let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode).await?;
+        tokio::spawn(auth.clone().run_plan_check_worker(mode));
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
     } else {
         bytebase_rust::router(bytebase_rust::Config { saas })
