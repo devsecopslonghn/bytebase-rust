@@ -145,3 +145,6 @@ See m2-plan-list-descriptors.log for the digest.
 
 GetPlanCheckRun includes PlanCheckRun, StatementType and Advice.Level.
 See m2-plan-check-read-descriptors.log for the digest.
+
+CancelPlanCheckRun includes the request and empty response.
+See m2-plan-check-cancel-descriptors.log for the digest.

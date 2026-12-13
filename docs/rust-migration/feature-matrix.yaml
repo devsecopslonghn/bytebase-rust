@@ -838,7 +838,10 @@
         "proto/v1/v1/rollout_service.proto",
         "proto/store/store/plan.proto",
         "frontend/src/stores/app/plan.ts",
-        "proto/store/store/plan_check_run.proto"
+        "proto/store/store/plan_check_run.proto",
+        "backend/store/signal.go",
+        "proto/store/store/signal.proto",
+        "backend/api/v1/audit_test.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -853,7 +856,8 @@
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
         "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries.",
-        "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions."
+        "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions.",
+        "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local scheduling and worker interruption pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -875,7 +879,10 @@
         "benchmarks/results/plan-list-cases.json",
         "benchmarks/verify_plan_check_read.py",
         "benchmarks/connect-web-client/plan-check-read.mjs",
-        "benchmarks/results/plan-check-read-cases.json"
+        "benchmarks/results/plan-check-read-cases.json",
+        "benchmarks/verify_plan_check_cancel.py",
+        "benchmarks/connect-web-client/plan-check-cancel.mjs",
+        "benchmarks/results/plan-check-cancel-cases.json"
       ],
       "status": "implementing"
     },

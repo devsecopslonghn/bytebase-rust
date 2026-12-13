@@ -1541,3 +1541,12 @@ GetPlanCheckRun passed 17 paired cases and four web calls. Both
 interrupted release builds have now passed sequentially. Continue with
 CancelPlanCheckRun, UpdatePlan, CreatePlan and the plan check scheduler.
 The last pushed commit is 25b3c5f while its CI runs.
+
+### Plan check cancellation
+
+CI 49047767174 passed for 25b3c5f. Local listing (cf86ea0), check
+report reads (0372710) and cancellation passed their sequential release
+gates. Cancellation passed 14 paired cases and four web calls including
+the stale version race and replica notification checks. Next verify the
+shared CreatePlan and UpdatePlan paths. Local worker execution, signal
+handling, recovery and submitted issue approval resets remain pending.

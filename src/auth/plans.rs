@@ -298,16 +298,7 @@ impl AuthService {
                 std::slice::from_ref(&req.name),
             )
             .await?;
-        let name = req.name.strip_suffix("/planCheckRun").ok_or_else(|| {
-            ConnectError::invalid_argument(format!(
-                "invalid plan check run name {:?}, expected suffix /planCheckRun",
-                req.name
-            ))
-        })?;
-        let [project, raw] = resource_ids(name, ["projects", "plans"])?;
-        let id = raw
-            .parse::<i64>()
-            .map_err(|_| ConnectError::invalid_argument(format!("invalid plan ID {raw:?}")))?;
+        let (project, id) = check_name(&req.name)?;
         let db = RequestDb::new(self.pool.clone(), ctx.deadline());
         let internal = || ConnectError::internal("failed to get plan check run");
         let rows=db.query("SELECT r.status,r.result::text,to_char(r.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')
@@ -374,3 +365,126 @@ fn check_result(value: &Value) -> Value {
     }
     out
 }
+
+fn check_name(resource: &str) -> Result<(&str, i64), ConnectError> {
+    let name = resource.strip_suffix("/planCheckRun").ok_or_else(|| {
+        ConnectError::invalid_argument(format!(
+            "invalid plan check run name {:?}, expected suffix /planCheckRun",
+            resource
+        ))
+    })?;
+    let [project, raw] = resource_ids(name, ["projects", "plans"])?;
+    let id = raw
+        .parse::<i64>()
+        .map_err(|_| ConnectError::invalid_argument(format!("invalid plan ID {raw:?}")))?;
+    Ok((project, id))
+}
+
+use super::{
+    project_create::ProjectAudit,
+    wire::bytebase::v1::{CancelPlanCheckRunRequest, CancelPlanCheckRunResponse},
+};
+pub(super) const CANCEL: &str = "/bytebase.v1.PlanService/CancelPlanCheckRun";
+
+impl AuthService {
+    pub(crate) async fn cancel_plan_check_run(
+        &self,
+        ctx: RequestContext,
+        req: CancelPlanCheckRunRequest,
+    ) -> ServiceResult<CancelPlanCheckRunResponse> {
+        let started = std::time::Instant::now();
+        let access = self
+            .authorize_projects(
+                &ctx,
+                CANCEL,
+                "bb.planCheckRuns.run",
+                std::slice::from_ref(&req.name),
+            )
+            .await?;
+        let project = req.name.split('/').nth(1).unwrap_or_default();
+        let result = async {
+            let (project, id) = check_name(&req.name)?;
+            if access.rows.is_empty() {
+                return Err(ConnectError::not_found(format!(
+                    "project {project} not found"
+                )));
+            }
+            let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+            let ws = &access.claims.workspace_id;
+            let rows = db
+                .query(
+                    CHECK_VERSION.into(),
+                    vec![
+                        Box::new(ws.clone()),
+                        Box::new(project.to_owned()),
+                        Box::new(id),
+                    ],
+                )
+                .await
+                .map_err(|_| ConnectError::internal("failed to get plan check run"))?;
+            let row = rows.first().ok_or_else(|| {
+                ConnectError::not_found(format!("plan check run not found for plan {id}"))
+            })?;
+            if !matches!(row.get::<_, &str>(1), "AVAILABLE" | "RUNNING") {
+                return Err(ConnectError::invalid_argument(
+                    "plan check run is not running or available",
+                ));
+            }
+            let uid: i64 = row.get(0);
+            let version: i64 = row.get(2);
+            let changed = db
+                .query(
+                    CANCEL_CURRENT.into(),
+                    vec![
+                        Box::new(ws.clone()),
+                        Box::new(project.to_owned()),
+                        Box::new(uid),
+                        Box::new(version),
+                    ],
+                )
+                .await
+                .map_err(|_| ConnectError::internal("failed to cancel plan check run"))?;
+            if changed.is_empty() {
+                return Err(ConnectError::failed_precondition(
+                    "cannot cancel because plan check run is stale",
+                ));
+            }
+            // Signal other replicas only after committing the conditional update.
+            let mut signal =
+                json!({"type":"CANCEL_PLAN_CHECK_RUN","project":project,"uid":uid.to_string()});
+            if version != 0 {
+                signal["approvalInputVersion"] = json!(version.to_string())
+            }
+            if db
+                .query(
+                    "SELECT pg_notify('bytebase_signal',$1)".into(),
+                    vec![Box::new(signal.to_string())],
+                )
+                .await
+                .is_err()
+            {
+                eprintln!("failed to broadcast plan check cancellation");
+            }
+            Ok(CancelPlanCheckRunResponse::default())
+        }
+        .await;
+        ProjectAudit {
+            started,
+            method: CANCEL,
+            parent: format!("projects/{project}"),
+            resource: req.name.clone(),
+            request: json!(req),
+        }
+        .write(self, &ctx, &access.user, access.claims, &result)
+        .await;
+        result.map(Response::new)
+    }
+}
+const CHECK_VERSION: &str =
+    "SELECT r.id,r.status,COALESCE((r.result->>'approvalInputVersion')::bigint,0)
+ FROM plan_check_run r JOIN project p ON p.resource_id=r.project
+ WHERE p.workspace=$1 AND r.project=$2 AND r.plan_id=$3";
+const CANCEL_CURRENT:&str="UPDATE plan_check_run r SET status='CANCELED',updated_at=clock_timestamp()
+ FROM project p WHERE p.workspace=$1 AND p.resource_id=r.project AND r.project=$2 AND r.id=$3
+ AND r.status IN ('RUNNING','AVAILABLE') AND COALESCE((r.result->>'approvalInputVersion')::bigint,0)=$4
+ RETURNING r.id";

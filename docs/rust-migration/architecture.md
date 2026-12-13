@@ -859,3 +859,8 @@ GetPlanCheckRun resolves the project and plan from the singleton
 planCheckRun suffix. The workspace join scopes the lookup. The response
 converts storage check type names to public enum values and projects
 review positions or SQL summary reports according to the report type.
+
+CancelPlanCheckRun reads the run ID and approval input version, then
+conditionally updates the same active version. Only a successful update
+triggers a best-effort bytebase_signal notification. Use protobuf JSON
+int64 strings and omit a zero version, matching the Go subscriber.

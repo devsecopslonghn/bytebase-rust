@@ -1,0 +1,496 @@
+{
+  "summary": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 14,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "running",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_PLAN_CHECK_RUN",
+          "uid": "1",
+          "project": "alpha",
+          "approvalInputVersion": "7"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        },
+        true
+      ]
+    },
+    {
+      "name": "available",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_PLAN_CHECK_RUN",
+          "uid": "1",
+          "project": "archived"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/archived",
+          "request": {
+            "name": "projects/archived/plans/5/planCheckRun"
+          },
+          "resource": "projects/archived/plans/5/planCheckRun",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "0"
+        },
+        true
+      ]
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_PLAN_CHECK_RUN",
+          "uid": "1",
+          "project": "alpha",
+          "approvalInputVersion": "7"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        },
+        true
+      ]
+    },
+    {
+      "name": "FAILED",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "plan check run is not running or available"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "plan check run is not running or available"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "FAILED",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "DONE",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "plan check run is not running or available"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "plan check run is not running or available"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "CANCELED",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "plan check run is not running or available"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "plan check run is not running or available"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "plan check run not found for plan 6"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "plan check run not found for plan 6"
+          },
+          "request": {
+            "name": "projects/alpha/plans/6/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/6/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": null,
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan ID \"test\""
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid plan ID \"test\""
+          },
+          "request": {
+            "name": "projects/alpha/plans/test/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/test/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "bad suffix",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid plan check run name \"projects/alpha/plans/5/planCheckRu\", expected suffix /planCheckRun"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid plan check run name \"projects/alpha/plans/5/planCheckRu\", expected suffix /planCheckRun"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRu"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRu",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": null,
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "member",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "signals": [
+        {
+          "type": "CANCEL_PLAN_CHECK_RUN",
+          "uid": "1",
+          "project": "alpha",
+          "approvalInputVersion": "7"
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "response": {},
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        },
+        true
+      ]
+    },
+    {
+      "name": "hidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.PlanService/CancelPlanCheckRun\", user does not have permission \"bb.planCheckRuns.run\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CisvYnl0ZWJhc2UudjEuUGxhblNlcnZpY2UvQ2FuY2VsUGxhbkNoZWNrUnVuEhRiYi5wbGFuQ2hlY2tSdW5zLnJ1bhoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+                "requiredPermissions": [
+                  "bb.planCheckRuns.run"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": null,
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        false
+      ]
+    },
+    {
+      "name": "concurrent change",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot cancel because plan check run is stale"
+        },
+        "cookies": []
+      },
+      "signals": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot cancel because plan check run is stale"
+          },
+          "request": {
+            "name": "projects/alpha/plans/5/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/5/planCheckRun",
+          "severity": "INFO"
+        }
+      ],
+      "row": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "8"
+        },
+        false
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "CancelPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CancelPlanCheckRun"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CancelPlanCheckRun"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CancelPlanCheckRun"
+    }
+  ]
+}

@@ -1234,3 +1234,10 @@ Use the dedicated bb.planCheckRuns.get permission. Preserve the pinned
 converter's default public status for AVAILABLE, omit the internal
 approval input version and retain int64 precision in affected row counts.
 Execution, replica cancellation and stale run recovery are separate work.
+
+### Cancellation and scheduling
+
+Keep the cancellation update independent of signal delivery. Go
+broadcasts after persistence and also cancels its local worker. Rust
+does not yet run a local plan check scheduler. Replica signal delivery
+can be observed using LISTEN in the isolated PostgreSQL fixture.

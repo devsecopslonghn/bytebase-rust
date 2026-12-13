@@ -2151,3 +2151,23 @@ orca-build cargo build --locked --release --bins --examples succeeded.
 Ran orca-build python3 benchmarks/verify_plan_check_read.py with the
 pinned --source, --go-binary and release --binary. The staged Rust source,
 descriptor and fixture files matched the destination.
+
+### Plan check cancellation
+
+CancelPlanCheckRun passed 14 release comparisons and four web calls.
+LISTEN observed one bytebase_signal per successful cancellation and
+none for rejected operations. A blocked update lost its version race,
+returned failed_precondition, preserved RUNNING at version 8 and sent no
+notification. The zero-version notification omitted approvalInputVersion.
+The fixture compares audit payloads except latency and request metadata,
+and compares whether the update clock changed. Eleven regression suites
+passed 319 cases and 52 web calls. This does not exercise in-process worker
+interruption or consumption of notifications by another Rust server.
+
+See benchmarks/results/plan-check-cancel-cases.json and
+m2-plan-check-cancel-*.log. Sequential orca-build invocations passed
+descriptor export with --check, cargo fmt --all --check, cargo clippy
+--locked --all-targets -- -D warnings, cargo test --locked --workspace
+(407 passed and five ignored), cargo build --locked --release --bins
+--examples and python3 benchmarks/verify_plan_check_cancel.py with the
+pinned --source, --go-binary and release --binary.

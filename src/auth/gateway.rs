@@ -21,6 +21,7 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route("/v1/projects/{project}/plans",any(plan_collection))
+        .route("/v1/projects/{project}/plans/{plan}/planCheckRun:cancel",any(cancel_plan_check))
         .route("/v1/projects/{project}/plans/{plan}/planCheckRun",any(plan_check_resource))
         .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
@@ -4346,4 +4347,30 @@ async fn plan_check_resource(
             )
             .await,
     )
+}
+
+async fn cancel_plan_check(
+    State(service): State<AuthService>,
+    Path((project, plan)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::CancelPlanCheckRunRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: CancelPlanCheckRunRequest = if bytes.is_empty() {
+        Default::default()
+    } else {
+        match gateway_json::typed_body("bytebase.v1.CancelPlanCheckRunRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        }
+    };
+    req.name = format!("projects/{project}/plans/{plan}/planCheckRun");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.cancel_plan_check_run(ctx, req).await)
 }
