@@ -406,15 +406,16 @@ impl AuthService {
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
             GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
             GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
-            GetTaskRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
-            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
-            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
-            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
-            ListPlansResponse, ListRolloutsRequest, ListRolloutsResponse, ListTaskRunsRequest,
-            ListTaskRunsResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun, Rollout,
-            RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
+            GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue, IssueComment,
+            ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
+            ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
+            ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
+            ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
+            ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
+            RemoveDataSourceRequest, ReviewRun, Rollout, RunPlanChecksRequest,
+            RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
             SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
-            TaskRunLog, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
             UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
             UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
         };
@@ -483,6 +484,7 @@ impl AuthService {
         let batch_skip_tasks = self.clone();
         let batch_cancel_task_runs = self.clone();
         let get_task_run_log = self.clone();
+        let get_task_run_session = self.clone();
         let get_task_run = self.clone();
         let list_rollouts = self.clone();
         let list_task_runs = self.clone();
@@ -1440,6 +1442,14 @@ impl AuthService {
                     async move { service.get_task_run_log(ctx, req).await }
                 }),
             )
+            .route::<_, GetTaskRunSessionRequest, TaskRunSession>(
+                "bytebase.v1.RolloutService",
+                "GetTaskRunSession",
+                handler_fn(move |ctx, req| {
+                    let service = get_task_run_session.clone();
+                    async move { service.get_task_run_session(ctx, req).await }
+                }),
+            )
             .route::<_, GetTaskRunRequest, TaskRun>(
                 "bytebase.v1.RolloutService",
                 "GetTaskRun",
@@ -2218,6 +2228,7 @@ impl AuthService {
             .route_service(super::rollouts::runs::SKIP, service.clone())
             .route_service(super::rollouts::runs::CANCEL, service.clone())
             .route_service(super::rollouts::runs::LOG, service.clone())
+            .route_service(super::rollouts::runs::SESSION, service.clone())
             .route_service(super::rollouts::runs::GET, service.clone())
             .route_service(super::rollouts::LIST, service.clone())
             .route_service(super::rollouts::runs::LIST, service.clone())

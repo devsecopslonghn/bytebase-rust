@@ -1,4 +1,4 @@
-mod preview;
+pub(super) mod preview;
 pub(super) const PREVIEW: &str = "/bytebase.v1.InstanceService/ListInstanceDatabase";
 mod data_source;
 pub(super) const ADD_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/AddDataSource";

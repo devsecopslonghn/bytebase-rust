@@ -1,3 +1,5 @@
+mod session;
+pub(crate) use session::SESSION;
 mod batch;
 pub(crate) use batch::RUN;
 pub(super) use batch::pending;

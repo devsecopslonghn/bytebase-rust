@@ -24,6 +24,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks:batchSkip",any(batch_skip_tasks))
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns:batchCancel",any(batch_cancel_task_runs))
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}/log",any(task_run_log_resource))
+        .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}/session",any(task_run_session_resource))
         .route("/v1/projects/{project}/plans",any(plan_collection))
         .route("/v1/projects/{project}/plans/{plan}/planCheckRun:cancel",any(cancel_plan_check))
         .route("/v1/projects/{project}/plans/{plan}/planCheckRun",any(plan_check_resource))
@@ -4585,6 +4586,29 @@ async fn task_run_log_resource(
             .get_task_run_log(
                 ctx,
                 super::wire::bytebase::v1::GetTaskRunLogRequest {
+                    parent: format!("projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+
+async fn task_run_session_resource(
+    State(service): State<AuthService>,
+    Path((project, plan, stage, task, run)): Path<(String, String, String, String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_task_run_session(
+                ctx,
+                super::wire::bytebase::v1::GetTaskRunSessionRequest {
                     parent: format!("projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}"),
                     ..Default::default()
                 },

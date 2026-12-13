@@ -1110,3 +1110,13 @@ heartbeat owner. It currently claims only targets missing from active
 metadata or inconsistent with the plan project or task environment.
 Database environment overrides instance environment. Project drift takes
 priority. These failures precede started_at and driver work.
+
+### PostgreSQL task activity
+
+GetTaskRunSession uses the rollout task's instance after checking
+bb.taskRuns.list and resolving the requested project and plan inside
+the workspace. No metadata transaction spans the target connection.
+The server uses the PostgreSQL preview connector and polls the connection
+within the request deadline, capped at ten seconds. A single catalog
+query reads the matching backend and immediate lock neighbors. The
+response retains PID strings, nullable fields and UTC timestamps.

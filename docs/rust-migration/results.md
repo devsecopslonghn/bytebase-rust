@@ -2603,3 +2603,31 @@ cases and 212 web calls plus eight automatic rollout guards. Actuator,
 Login and approval settings also passed with the recorded REST audit
 difference. See task-ha-cases.json, task-drift-cases.json and
 m2-task-ha-regressions.json in benchmarks/results.
+
+### PostgreSQL task session
+
+Run benchmarks/verify_task_session.py with --source ../bytebase-source,
+--go-binary pointing to the pinned development server and --binary pointing
+to target/release/bytebase-rust. Two synthetic clusters hold matching
+three-session advisory lock chains. The verifier compares the active query,
+blocker and blocked session, normalizes process-specific fields and checks
+that reads leave audit rows untouched. All 13 paired cases and four
+Connect-Web calls passed. See benchmarks/results/task-session-cases.json.
+
+The initial borrow check failed because a temporary parameter array
+expired during the query. The first comparison also showed that Go
+rejects DATABASE_UPDATE before admin lookup. The verifier now covers
+that error separately and uses DATABASE_MIGRATE for live connections.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (416 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially through orca-build. See benchmarks/results/m2-task-session-*.log.
+
+The 40 other workflow suites passed 1,066 cases and 220 web calls,
+plus eight automatic rollout and two PostgreSQL transport guards.
+Actuator, Login and approval settings passed with the previously recorded
+REST audit user-agent difference. See m2-task-session-regressions.json.
+The HA retry on this build matched final state with first failure at
+638.33 s for Go and 643.38 s for Rust since PostgreSQL startup. The
+timing difference remains unexplained.

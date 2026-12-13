@@ -1453,3 +1453,14 @@ initial Rust executor reads target metadata in the claim statement so
 it can leave valid attempts available until their drivers are supported.
 A concurrent edit can therefore be observed at different times. Neither
 side treats a task rejected for target drift as a started migration.
+
+### Identifying a live task session
+
+The pinned handler uses the task ID to select the instance, then uses
+bytebase-taskrun-<run ID> as the PostgreSQL application name. It does
+not require a persisted run or match the requested stage. The application
+name omits the project. On a shared instance a colliding run ID can
+identify another project's session. This inherited ambiguity needs
+resolution before production deployment. The Rust route currently
+supports PostgreSQL with verified TLS or loopback plaintext. Other
+engines and the full range of driver errors remain open.

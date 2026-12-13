@@ -1739,3 +1739,12 @@ for manual reviews. Local release checks passed for task target drift
 and the ten-minute replica grace period, followed by all 37 workflow
 regressions. Valid migrations still require real executors. Next expose
 live PostgreSQL task session activity and check both sides of a lock chain.
+
+### Live PostgreSQL task sessions
+
+Local f718712 covers replica grace and target drift. PR #1 CI 49098155379
+for d36b010 was still running when task session verification finished.
+GetTaskRunSession passed 13 paired release cases, four web calls and
+40 workflow regressions. The shared-instance application name ambiguity
+and CockroachDB remain open. Next check rollback previews against the
+pinned PostgreSQL generator and execute each preview on isolated data.

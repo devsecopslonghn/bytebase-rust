@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use std::time::Duration;
 use tokio_postgres::{Config, NoTls, config::SslMode};
 
-fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
+pub(in crate::auth) fn connection(source: &Value, secret: &str) -> Result<Config, ConnectError> {
     let unsupported = || {
         ConnectError::unimplemented(
             "expected verified PostgreSQL TLS or a plaintext loopback address",
@@ -139,7 +139,7 @@ pub(super) fn client_identity(
     Ok(Some(identity))
 }
 
-async fn connector(
+pub(in crate::auth) async fn connector(
     source: &Value,
     secret: &str,
 ) -> Result<tokio_postgres_rustls::MakeRustlsConnect, ConnectError> {

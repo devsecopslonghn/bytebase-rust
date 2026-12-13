@@ -176,3 +176,7 @@ m2-task-run-batch-metadata.log.
 
 RunReviewRequest is included for manual issue reviews. See
 m2-review-start-descriptors.log for the descriptor checksum.
+
+GetTaskRunSessionRequest and TaskRunSession retain the nested Postgres
+session, optional fields and repeated dependencies. The export checksum
+is recorded in m2-task-session-descriptors.log.

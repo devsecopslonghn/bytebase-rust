@@ -1285,6 +1285,8 @@
         "backend/store/revision.go",
         "backend/store/release.go",
         "frontend/src/components/task-run-log/model.ts",
+        "frontend/src/routes/project/plan-detail/components/PlanDetailTaskRunSession.tsx",
+        "backend/plugin/db/driver.go",
         "go.mod"
       ],
       "source_symbols": [
@@ -1316,7 +1318,7 @@
         "BatchRunTasks validates stage access and issue approval, resets delivery state and creates pending attempts under task and project locks. Scheduled execution is pending.",
         "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
         "Release tasks record pending file ranges in release order, applied counts and latest deleted revisions. Missing or unreadable releases can still create tasks without a snapshot.",
-        "Live session reads and rollback previews remain pending."
+        "GetTaskRunSession checks bb.taskRuns.list, scopes tasks to a plan and reads PostgreSQL activity by application name. CockroachDB and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1327,6 +1329,8 @@
         "src/auth/rollouts.rs",
         "src/auth/rollouts/runs.rs",
         "src/auth/rollouts/runs/log.rs",
+        "src/auth/rollouts/runs/session.rs",
+        "src/auth/instances/preview.rs",
         "src/store/rollout_filter.rs",
         "src/auth/service.rs",
         "src/auth/gateway.rs",
@@ -1349,6 +1353,9 @@
         "benchmarks/verify_rollout_read.py",
         "benchmarks/connect-web-client/rollout-read.mjs",
         "benchmarks/results/rollout-read-cases.json",
+        "benchmarks/verify_task_session.py",
+        "benchmarks/connect-web-client/task-session.mjs",
+        "benchmarks/results/task-session-cases.json",
         "benchmarks/verify_task_run_read.py",
         "benchmarks/connect-web-client/task-run-read.mjs",
         "benchmarks/results/task-run-read-cases.json",
