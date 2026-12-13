@@ -104,29 +104,41 @@ impl PrincipalResolver {
         workspace: &str,
         saas: bool,
     ) -> Result<Principal, ResolveError> {
+        // Retain the decoded end user for this request only. In particular,
+        // do not cache principal state or workspace grants across requests.
+        let lookup_error = |e: ResolveError| {
+            e.context(format!(
+                "failed to find principal {subject:?} in the access token"
+            ))
+        };
+        let missing = || {
+            ResolveError::denied(format!(
+                "principal {subject:?} not exists in the access token"
+            ))
+        };
+        if principal_kind(subject) == PrincipalKind::EndUser {
+            let user = self
+                .user(subject)
+                .await
+                .map_err(lookup_error)?
+                .ok_or_else(missing)?;
+            validate_identity(&user.email, user.deleted, workspace)?;
+            self.verify_user_membership(&user.email, workspace, saas)
+                .await?;
+            return Ok(user);
+        }
         let account = self
             .account(subject)
             .await
-            .map_err(|e| {
-                e.context(format!(
-                    "failed to find principal {subject:?} in the access token"
-                ))
-            })?
-            .ok_or_else(|| {
-                ResolveError::denied(format!(
-                    "principal {subject:?} not exists in the access token"
-                ))
-            })?;
-        if account.deleted {
+            .map_err(lookup_error)?
+            .ok_or_else(missing)?;
+        validate_identity(&account.email, account.deleted, workspace)?;
+        if account.workspace != workspace {
             return Err(ResolveError::denied(format!(
-                "principal {:?} has been deactivated by administrators",
+                "principal {:?} does not belong to workspace {workspace:?}",
                 account.email
             )));
         }
-        if workspace.is_empty() {
-            return Err(ResolveError::denied("empty workspace in the token".into()));
-        }
-        self.verify_membership(&account, workspace, saas).await?;
         self.as_user(account)
             .await?
             .ok_or_else(|| ResolveError::denied(format!("user {subject:?} not found")))
@@ -155,13 +167,7 @@ impl PrincipalResolver {
         }))
     }
     pub async fn account(&self, email: &str) -> Result<Option<Account>, ResolveError> {
-        let kind = if machine_email(email, "service.bytebase.com") {
-            PrincipalKind::ServiceAccount
-        } else if machine_email(email, "workload.bytebase.com") {
-            PrincipalKind::WorkloadIdentity
-        } else {
-            PrincipalKind::EndUser
-        };
+        let kind = principal_kind(email);
         if kind == PrincipalKind::EndUser {
             return Ok(self.user(email).await?.map(|u| Account {
                 email: u.email,
@@ -216,12 +222,10 @@ impl PrincipalResolver {
         })).await
     }
     pub(crate) async fn user(&self, email: &str) -> Result<Option<Principal>, ResolveError> {
-        let mut client = self.pool.get().await?;
-        let transaction = client.transaction().await?;
-        let rows=transaction.query("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC",&[]).await?;
-        let result = decode_users(rows, email)?;
-        transaction.commit().await?;
-        Ok(result)
+        let client = self.pool.get().await?;
+        let statement=client.prepare_cached("SELECT id,email,name,phone,password_hash,deleted,profile::text,mfa_config::text,created_at FROM principal ORDER BY created_at ASC,id ASC").await?;
+        let rows = client.query(&statement, &[]).await?;
+        decode_users(rows, email)
     }
     pub(super) async fn reactivate(&self, user: &Principal) -> Result<Principal, ResolveError> {
         let database = |error| ResolveError::storage(crate::store::request::Error::Database(error));
@@ -285,27 +289,17 @@ impl PrincipalResolver {
             Ok(())
         })).await
     }
-    async fn verify_membership(
+    async fn verify_user_membership(
         &self,
-        account: &Account,
+        email: &str,
         workspace: &str,
         saas: bool,
     ) -> Result<(), ResolveError> {
-        if account.kind != PrincipalKind::EndUser {
-            return if account.workspace == workspace {
-                Ok(())
-            } else {
-                Err(ResolveError::denied(format!(
-                    "principal {:?} does not belong to workspace {workspace:?}",
-                    account.email
-                )))
-            };
-        }
         let policy = self.iam_policy(workspace).await.map_err(|e| {
             let message = format!("failed to get workspace IAM policy: {e}");
             e.context(message)
         })?;
-        let member = format!("users/{}", account.email);
+        let member = format!("users/{}", email);
         for binding in policy["bindings"].as_array().into_iter().flatten() {
             for name in binding["members"]
                 .as_array()
@@ -329,11 +323,18 @@ impl PrincipalResolver {
         }
         Err(ResolveError::denied(format!(
             "user {:?} is not a member of workspace {workspace:?}",
-            account.email
+            email
         )))
     }
     pub(super) async fn iam_policy(&self, workspace: &str) -> Result<Value, ResolveError> {
-        let row=self.pool.get().await?.query_opt("SELECT payload::text FROM policy WHERE workspace=$1 AND resource_type='WORKSPACE' AND resource=$2 AND type='IAM'",&[&workspace,&format!("workspaces/{workspace}")]).await?;
+        let client = self.pool.get().await?;
+        let statement=client.prepare_cached("SELECT payload::text FROM policy WHERE workspace=$1 AND resource_type='WORKSPACE' AND resource=$2 AND type='IAM'").await?;
+        let row = client
+            .query_opt(
+                &statement,
+                &[&workspace, &format!("workspaces/{workspace}")],
+            )
+            .await?;
         let payload = match row {
             Some(r) => r.try_get::<_, String>(0)?,
             None => "{}".into(),
@@ -488,4 +489,26 @@ pub(super) fn machine_email(email: &str, suffix: &str) -> bool {
         let parts: Vec<_> = email.split('@').collect();
         parts.len() == 2 && parts[1].ends_with(&format!(".{suffix}"))
     }
+}
+
+fn principal_kind(email: &str) -> PrincipalKind {
+    if machine_email(email, "service.bytebase.com") {
+        PrincipalKind::ServiceAccount
+    } else if machine_email(email, "workload.bytebase.com") {
+        PrincipalKind::WorkloadIdentity
+    } else {
+        PrincipalKind::EndUser
+    }
+}
+
+fn validate_identity(email: &str, deleted: bool, workspace: &str) -> Result<(), ResolveError> {
+    if deleted {
+        return Err(ResolveError::denied(format!(
+            "principal {email:?} has been deactivated by administrators"
+        )));
+    }
+    if workspace.is_empty() {
+        return Err(ResolveError::denied("empty workspace in the token".into()));
+    }
+    Ok(())
 }

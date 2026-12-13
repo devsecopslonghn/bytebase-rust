@@ -1778,3 +1778,12 @@ to schema-qualified integer UPDATEs with prior history and no retry,
 tenant or backup settings. A stale attempt can fail after a successful
 target commit. Reconciliation, baseline creation, general SQL, additional
 drivers and full workload benchmarks remain open.
+
+### Task read pilot and request-local principal resolution
+
+CI 49108927020 passed on 5aec0b8. Pushed dc4ea78. Local commits
+8e116f4 and 8d21ba4 cover migration prerequisites and the first managed
+transactions. The GetTaskRun pilot measured median Rust throughput
+of 781 requests/s after optimization, up from 367 on 8d21ba4.
+The real store principal probe and 53 regression suites passed.
+Broader workload benchmarks and coverage of other SQL operations remain open.

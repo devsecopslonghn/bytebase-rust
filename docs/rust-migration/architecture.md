@@ -1159,3 +1159,14 @@ connection uses the task run application name. The worker records a
 pending changelog, executes all commands in one PostgreSQL transaction
 and checks ownership again before commit. The metadata transaction used
 to claim work ends before opening the managed connection.
+
+### Task read query planning
+
+End-user authentication retains the decoded principal through workspace
+membership verification within the request. The principal query runs
+in one implicit PostgreSQL transaction. It still validates every stored
+profile and MFA payload in creation order, including deactivated users.
+The refresh path keeps its explicit transaction. The metadata pool
+reuses prepared statements for fixed principal, workspace IAM, project
+webhook, plan existence and task run reads. SQL assembled from dynamic
+filters remains outside the statement cache.

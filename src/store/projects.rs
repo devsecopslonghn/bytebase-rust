@@ -249,8 +249,8 @@ impl ProjectQuery {
         }
         if !projects.is_empty() {
             let ids: Vec<_> = projects.iter().map(|p| p.id.clone()).collect();
-            let hooks = db.query(
-                "SELECT resource_id,project,payload::text FROM project_webhook WHERE project=ANY($1)".into(),
+            let hooks = db.query_static(
+                "SELECT resource_id,project,payload::text FROM project_webhook WHERE project=ANY($1)",
                 vec![Box::new(ids)],
             ).await?;
             let mut by_id: std::collections::HashMap<_, _> = projects

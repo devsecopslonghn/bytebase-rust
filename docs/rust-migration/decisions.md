@@ -1502,3 +1502,14 @@ commit can leave a pending changelog and a running attempt. A stale owner
 can be failed by the existing cleaner. Never infer that replay is safe
 from the absence of a successful changelog. Automatic reconciliation
 and general recovery remain open.
+
+### Keep authorization state request-scoped
+
+A serial GetTaskRun pilot exposed a throughput regression. The initial
+resolver loaded all users twice per end-user request, once during
+account lookup and again after membership validation. Keep the original
+principal for the duration of resolution. This removes the second read
+that could observe a concurrent account edit. Subsequent requests read
+the new state. Cache only prepared SQL on each metadata connection,
+never users, membership, permission decisions or response data. The
+fixed SQL entry point accepts a static string to bound the cache.

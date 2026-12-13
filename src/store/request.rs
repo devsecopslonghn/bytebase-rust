@@ -111,13 +111,38 @@ impl RequestDb {
             .map_err(|_| Error::Other("metadata request task stopped".into()))?
     }
     pub async fn query(&self, query: String, parameters: Parameters) -> Result<Vec<Row>, Error> {
+        self.query_inner(std::borrow::Cow::Owned(query), parameters)
+            .await
+    }
+
+    /// Only fixed SQL is eligible for the connection-local statement cache.
+    pub(crate) async fn query_static(
+        &self,
+        query: &'static str,
+        parameters: Parameters,
+    ) -> Result<Vec<Row>, Error> {
+        self.query_inner(std::borrow::Cow::Borrowed(query), parameters)
+            .await
+    }
+
+    async fn query_inner(
+        &self,
+        query: std::borrow::Cow<'static, str>,
+        parameters: Parameters,
+    ) -> Result<Vec<Row>, Error> {
         self.run(move |client| {
             Box::pin(async move {
                 let parameters: Vec<&(dyn ToSql + Sync)> = parameters
                     .iter()
                     .map(|p| p.as_ref() as &(dyn ToSql + Sync))
                     .collect();
-                Ok(client.query(&query, &parameters).await?)
+                match query {
+                    std::borrow::Cow::Owned(sql) => Ok(client.query(&sql, &parameters).await?),
+                    std::borrow::Cow::Borrowed(sql) => {
+                        let statement = client.prepare_cached(sql).await?;
+                        Ok(client.query(&statement, &parameters).await?)
+                    }
+                }
             })
         })
         .await

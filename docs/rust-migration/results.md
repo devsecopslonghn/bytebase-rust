@@ -2726,3 +2726,76 @@ The remaining 43 workflow suites passed 1,110 cases and 228 web calls
 plus eight automatic rollout and two PostgreSQL transport guards.
 Actuator, Login and approval settings passed with the existing REST
 audit user-agent difference. See m2-task-pg-regressions.json.
+
+### Authenticated GetTaskRun pilot
+
+Run the following with the two release paths set to the measured binaries.
+The pinned Go development executable was built with Go 1.27.5 and
+-ldflags "-w -s". The Rust executable uses rustc 1.100.1 and
+cargo build --locked --release --bins --examples.
+
+```sh
+~/.local/bin/orca-build python3 benchmarks/measure_task_read.py \
+  --source ../bytebase-source --go-binary "$GO_BINARY" --binary "$RUST_BINARY"
+```
+
+The raw files task-read-before.json and task-read-pilot.json in
+benchmarks/results record the source pin, binary digests, host, PostgreSQL
+16.16 database sizes, individual request timings and memory observations.
+The baseline is 8d21ba4. The second file records the same parent and
+the SHA-256 of the candidate source diff measured before commit.
+The script ran on AlmaLinux 10.2 x86_64 with an i5-8500T and 15.1 GiB RAM.
+
+Each trial starts one server, waits one second after health, then runs
+50 warmup and 500 timed GetTaskRun calls. Five pairs alternate order.
+The serial client opens a new HTTP connection for every Connect JSON
+request, checks the full response against the first successful read and
+verifies no audit records. The synthetic dataset contains nine attempts.
+Each server uses its own metadata database cloned from the same bootstrap.
+PostgreSQL stays warm across trials. Go uses --ha and PG_URL. Rust uses
+BYTEBASE_METADATA_URL and a loopback listener. Both use development mode
+and their default caches and connection pools, capped at 50 connections
+for Go and four pooled connections for Rust. The execution worker opens
+a separate listener only for available work.
+
+Linux smaps_rollup supplies RSS and PSS. Sampling runs every 25 requests
+and checks for child processes. No child was observed. Sampled peaks
+can miss transients. The shared cgroup also includes non-server work,
+so its raw readings are excluded from app totals. The client, PostgreSQL
+and compiler are separate processes. No browser or managed engine was
+needed for this metadata read. CPU time comes from /proc ticks. Throughput
+includes sample collection. Latencies time individual calls only.
+
+These are medians across five trials. The last column is
+100 × (Go − Rust) / Go using the second pair of builds. Negative latency
+or memory values indicate regression. Negative throughput means higher
+Rust throughput. Raw trial ranges are recorded for every metric.
+
+| Metric | Go before | Rust before | Go after | Rust after | Difference % |
+|---|---:|---:|---:|---:|---:|
+| requests per second | 683.04 | 366.85 | 686.10 | 781.39 | -13.89 |
+| cpu ms per request | 1.02 | 0.86 | 1.02 | 0.48 | 52.94 |
+| idle pss kib | 342377.00 | 20351.00 | 339398.00 | 20572.00 | 93.94 |
+| median pss kib | 376096.00 | 25345.00 | 374078.00 | 25495.00 | 93.18 |
+| sampled peak pss kib | 392894.00 | 25345.00 | 391886.00 | 25511.00 | 93.49 |
+| idle rss kib | 343948.00 | 22340.00 | 340940.00 | 22580.00 | 93.38 |
+| median rss kib | 377746.00 | 27304.00 | 375620.00 | 27460.00 | 92.69 |
+| sampled peak rss kib | 394544.00 | 27304.00 | 393428.00 | 27476.00 | 93.02 |
+| p50 us | 1351.00 | 2681.00 | 1349.00 | 1247.00 | 7.56 |
+| p95 us | 1565.00 | 2979.00 | 1588.00 | 1450.00 | 8.69 |
+| p99 us | 1657.00 | 3079.00 | 1729.00 | 1519.00 | 12.15 |
+
+All 10,000 measured responses passed. Median Rust PSS rose by 150 KiB
+between measurements and median Rust throughput increased from 367 to
+781 requests/s. The Rust server implements a smaller set of features.
+The comparison cannot establish production savings or whole-backend parity.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and release build passed through orca-build. The real Go
+store principal probe passed 40 membership and 24 metadata JSON cases
+with the Go helper compiled using -p=1. See m2-task-perf-principals.json.
+
+The 53 regression suites passed 1,459 cases and 336 web calls.
+Actuator, Login and approval settings also passed with the previously
+recorded REST audit user-agent difference. See m2-task-perf-regressions.json.

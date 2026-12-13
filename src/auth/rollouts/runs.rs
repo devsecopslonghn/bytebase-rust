@@ -119,7 +119,7 @@ impl<'a> Path<'a> {
             Box::new(plan),
         ];
         let rows = db
-            .query(sql.into(), args)
+            .query_static(sql, args)
             .await
             .map_err(|_| ConnectError::internal("failed to get rollout"))?;
         if rows.is_empty() {
@@ -143,7 +143,7 @@ impl<'a> Path<'a> {
             Box::new(page.limit + 1),
             Box::new(page.offset),
         ];
-        let mut rows = db.query(RUNS.into(), params).await.map_err(|_| {
+        let mut rows = db.query_static(RUNS, params).await.map_err(|_| {
             ConnectError::internal(if self.run.is_some() {
                 "failed to get task run"
             } else {

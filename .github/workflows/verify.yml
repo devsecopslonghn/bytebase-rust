@@ -156,6 +156,7 @@ jobs:
       - run: python3 benchmarks/verify_task_session.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_rollback.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/measure_task_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_cancel.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_skip.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_comments.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -294,6 +295,7 @@ jobs:
             benchmarks/results/task-session-cases.json
             benchmarks/results/task-rollback-cases.json
             benchmarks/results/task-run-read-cases.json
+            benchmarks/results/task-read-pilot.json
             benchmarks/results/task-run-cancel-cases.json
             benchmarks/results/task-skip-cases.json
             benchmarks/results/issue-comments-cases.json
