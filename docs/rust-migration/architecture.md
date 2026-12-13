@@ -849,3 +849,8 @@ The response counts the run status and individual advice levels.
 For rollouts, the latest task attempt supplies the status unless the
 task was skipped. Environment settings determine stage order and
 exclude removed environments.
+
+ListPlans binds filter values after workspace, project and paging
+parameters. Visibility and filters run before the page limit. The
+response fetches task summaries in a single query for rollout IDs on
+the returned page, excluding the extra row used to detect another page.

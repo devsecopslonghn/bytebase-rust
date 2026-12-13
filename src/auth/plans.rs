@@ -2,9 +2,14 @@ use super::{
     issues::approval_status,
     projects::resource_ids,
     service::AuthService,
-    wire::bytebase::v1::{GetPlanRequest, Plan},
+    wire::bytebase::v1::{GetPlanRequest, ListPlansRequest, ListPlansResponse, Plan},
 };
-use crate::store::request::RequestDb;
+use crate::store::{
+    pagination::Page,
+    plan_filter,
+    request::{Parameters, RequestDb},
+};
+pub(super) const LIST: &str = "/bytebase.v1.PlanService/ListPlans";
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -21,13 +26,13 @@ const SELECT:&str="SELECT pl.project,pl.id,pl.name,pl.description,pl.creator,COA
 
 const TASKS:&str="SELECT env.item->>'id',CASE WHEN (t.payload->>'skipped')::boolean THEN 'SKIPPED'
  WHEN latest.status IS NULL THEN 'NOT_STARTED' WHEN latest.status='AVAILABLE' THEN 'PENDING' ELSE latest.status END AS status,
- count(*)::int,env.n
+ count(*)::int,env.n,t.plan_id
  FROM task t JOIN project p ON p.resource_id=t.project
  JOIN setting s ON s.workspace=p.workspace AND s.name='ENVIRONMENT'
  CROSS JOIN LATERAL jsonb_array_elements(s.value->'environments') WITH ORDINALITY env(item,n)
  LEFT JOIN LATERAL(SELECT status FROM task_run WHERE project=t.project AND task_id=t.id ORDER BY id DESC LIMIT 1) latest ON true
- WHERE p.workspace=$1 AND t.project=$2 AND t.plan_id=$3 AND env.item->>'id'=t.environment
- GROUP BY 1,2,4 ORDER BY 4";
+ WHERE p.workspace=$1 AND t.project=$2 AND t.plan_id=ANY($3) AND env.item->>'id'=t.environment
+ GROUP BY 1,2,4,5 ORDER BY 5,4";
 
 fn specs(project: &str, config: &Value) -> Vec<Value> {
     config["specs"]
@@ -153,33 +158,125 @@ impl AuthService {
             ConnectError::not_found(format!("plan {id} not found in project {project}"))
         })?;
         let mut plan = convert(row)?;
-        if plan.has_rollout {
-            let tasks = db
-                .query(TASKS.into(), params())
-                .await
-                .map_err(|_| invalid())?;
-            for group in tasks.chunk_by(|a, b| a.get::<_, &str>(0) == b.get::<_, &str>(0)) {
-                let env = group[0].get::<_, &str>(0);
-                let stage = if env.is_empty() { "-" } else { env };
-                let mut counts = Vec::new();
-                for status in [
-                    "NOT_STARTED",
-                    "PENDING",
-                    "RUNNING",
-                    "DONE",
-                    "FAILED",
-                    "CANCELED",
-                    "SKIPPED",
-                ] {
-                    if let Some(row) = group.iter().find(|r| r.get::<_, &str>(1) == status) {
-                        counts.push(json!({"status":status,"count":row.get::<_,i32>(2)}))
-                    }
-                }
-                let summary = json!({"stage":format!("{}/rollout/stages/{stage}",plan.name),"taskStatusCounts":counts});
-                plan.rollout_stage_summaries
-                    .push(serde_json::from_value(summary).map_err(|_| invalid())?);
-            }
-        }
+        summaries(
+            &db,
+            &access.claims.workspace_id,
+            project,
+            std::iter::once((id, &mut plan)),
+        )
+        .await?;
         Ok(Response::new(plan))
     }
+
+    pub(crate) async fn list_plans(
+        &self,
+        ctx: RequestContext,
+        req: ListPlansRequest,
+    ) -> ServiceResult<ListPlansResponse> {
+        let access = self
+            .authorize_projects(
+                &ctx,
+                LIST,
+                "bb.plans.list",
+                std::slice::from_ref(&req.parent),
+            )
+            .await?;
+        let [project] = resource_ids(&req.parent, ["projects"])?;
+        let page = Page::parse(req.page_size, &req.page_token, 1000)
+            .map_err(ConnectError::invalid_argument)?;
+        let ws = access.claims.workspace_id;
+        let mut args: Parameters = vec![
+            Box::new(ws.clone()),
+            Box::new(project.to_owned()),
+            Box::new(page.limit + 1),
+            Box::new(page.offset),
+        ];
+        let filter = plan_filter::predicate(&req.filter, &mut args)
+            .map_err(ConnectError::invalid_argument)?;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let query = format!(
+            "{SELECT} WHERE p.workspace=$1 AND pl.project=$2
+            AND ({VISIBLE}) AND ({filter})
+            ORDER BY pl.id DESC,pl.project DESC LIMIT $3::int OFFSET $4::int"
+        );
+        let rows = db
+            .query(query, args)
+            .await
+            .map_err(|_| ConnectError::internal("failed to list plans"))?;
+        let mut result = ListPlansResponse::default();
+        if rows.len() > page.limit as usize {
+            result.next_page_token = page.next_token()
+        }
+        for row in rows.iter().take(page.limit as usize) {
+            result.plans.push(convert(row)?);
+        }
+        summaries(
+            &db,
+            &ws,
+            project,
+            rows.iter()
+                .map(|row| row.get(1))
+                .zip(result.plans.iter_mut()),
+        )
+        .await?;
+        Ok(Response::new(result))
+    }
+}
+
+// Unlinked database specs are visible only for deleted plans or release-based changes.
+const VISIBLE:&str="pl.deleted OR i.id IS NOT NULL OR NOT EXISTS (
+ SELECT 1 FROM jsonb_array_elements(pl.config->'specs') spec
+ WHERE spec->'createDatabaseConfig' IS NOT NULL OR spec->'changeDatabaseConfig' IS NOT NULL)
+ OR (NOT EXISTS (SELECT 1 FROM jsonb_array_elements(pl.config->'specs') spec WHERE spec->'changeDatabaseConfig' IS NULL)
+ AND EXISTS (SELECT 1 FROM jsonb_array_elements(pl.config->'specs') spec WHERE NULLIF(spec->'changeDatabaseConfig'->>'release','') IS NOT NULL))";
+
+async fn summaries<'a>(
+    db: &RequestDb,
+    workspace: &str,
+    project: &str,
+    plans: impl Iterator<Item = (i64, &'a mut Plan)>,
+) -> Result<(), ConnectError> {
+    let mut by_id: BTreeMap<_, _> = plans.filter(|(_, p)| p.has_rollout).collect();
+    if by_id.is_empty() {
+        return Ok(());
+    }
+    let ids: Vec<i64> = by_id.keys().copied().collect();
+    let rows = db
+        .query(
+            TASKS.into(),
+            vec![
+                Box::new(workspace.to_owned()),
+                Box::new(project.to_owned()),
+                Box::new(ids),
+            ],
+        )
+        .await
+        .map_err(|_| invalid())?;
+    for tasks in rows.chunk_by(|a, b| a.get::<_, i64>(4) == b.get::<_, i64>(4)) {
+        let plan = by_id
+            .get_mut(&tasks[0].get::<_, i64>(4))
+            .ok_or_else(invalid)?;
+        for group in tasks.chunk_by(|a, b| a.get::<_, &str>(0) == b.get::<_, &str>(0)) {
+            let env = group[0].get::<_, &str>(0);
+            let stage = if env.is_empty() { "-" } else { env };
+            let mut counts = Vec::new();
+            for status in [
+                "NOT_STARTED",
+                "PENDING",
+                "RUNNING",
+                "DONE",
+                "FAILED",
+                "CANCELED",
+                "SKIPPED",
+            ] {
+                if let Some(row) = group.iter().find(|r| r.get::<_, &str>(1) == status) {
+                    counts.push(json!({"status":status,"count":row.get::<_,i32>(2)}))
+                }
+            }
+            let summary = json!({"stage":format!("{}/rollout/stages/{stage}",plan.name),"taskStatusCounts":counts});
+            plan.rollout_stage_summaries
+                .push(serde_json::from_value(summary).map_err(|_| invalid())?);
+        }
+    }
+    Ok(())
 }

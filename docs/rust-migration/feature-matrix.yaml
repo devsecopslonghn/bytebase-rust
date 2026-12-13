@@ -848,7 +848,8 @@
         "CancelPlanCheckRun"
       ],
       "contracts": [
-        "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment. Plan writes and check execution pending."
+        "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment. Plan writes and check execution pending.",
+        "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -858,12 +859,16 @@
       "rust_paths": [
         "src/auth/plans.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/store/plan_filter.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
         "benchmarks/connect-web-client/plan-read.mjs",
-        "benchmarks/results/plan-read-cases.json"
+        "benchmarks/results/plan-read-cases.json",
+        "benchmarks/verify_plan_list.py",
+        "benchmarks/connect-web-client/plan-list.mjs",
+        "benchmarks/results/plan-list-cases.json"
       ],
       "status": "implementing"
     },

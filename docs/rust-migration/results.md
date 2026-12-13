@@ -2110,3 +2110,24 @@ check counts, skipped tasks, retries and removed environments. The issue
 and review regression suites passed 240 cases and 40 web calls.
 See plan-read-cases.json and m2-plan-read logs for descriptor checks,
 formatting, strict Clippy, 406 tests passed, five ignored and release build.
+
+### Plan listing
+
+Release Go and Rust servers returned the same results for 47 ListPlans
+cases (28 successes, 16 invalid arguments, one each unauthenticated,
+denied and missing) plus four JSON and binary Connect-Web calls.
+The three consecutive pages contained IDs [9,6,5], [4,3,2] and [1].
+The exact project predicate yielded an empty list for projects/-.
+Debug comparison caught a PostgreSQL limit type mismatch, negative page
+size handling and two CEL diagnostics. The release rerun passed after
+correction. Nine regression suites passed 255 cases and 44 web calls.
+
+See benchmarks/results/plan-list-cases.json and m2-plan-list-*.log.
+Descriptor export with --check, cargo fmt --all --check, cargo clippy
+--locked --all-targets -- -D warnings and cargo test --locked --workspace
+(407 passed, five ignored) completed before the interruption. The resumed
+orca-build cargo build --locked --release --bins --examples succeeded.
+The comparison used orca-build python3 benchmarks/verify_plan_list.py
+with --source ../bytebase-source --binary target/release/bytebase-rust
+and --go-binary pointing to the pinned Go server. The source tree,
+descriptors and fixture files matched the tested staging copy.

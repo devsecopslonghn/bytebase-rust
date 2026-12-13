@@ -183,6 +183,7 @@ func main() {
             message(&v1.ListIssueCommentsResponse{}),
             message(&v1.StatementAnchor{}),
             message(&v1.Position{}),
+            message(&v1.ListPlansRequest{}),message(&v1.ListPlansResponse{}),
             message(&v1.GetPlanRequest{}),message(&v1.Plan{}),
             {Name:proto.String("Task"),EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.Task_Status(0).Descriptor())}},
             message(&v1.IssueComment{}),

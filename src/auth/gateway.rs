@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/plans",any(plan_collection))
         .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
@@ -4288,6 +4289,35 @@ async fn plan_resource(
                 ctx,
                 super::wire::bytebase::v1::GetPlanRequest {
                     name: format!("projects/{project}/plans/{plan}"),
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+async fn plan_collection(
+    State(service): State<AuthService>,
+    Path(project): Path<String>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let q = match list_query(parts.uri.query().unwrap_or_default(), true) {
+        Ok(v) => v,
+        Err(e) => return gateway_error(ConnectError::invalid_argument(e)),
+    };
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .list_plans(
+                ctx,
+                super::wire::bytebase::v1::ListPlansRequest {
+                    parent: format!("projects/{project}"),
+                    page_size: q.page_size,
+                    page_token: q.page_token,
+                    filter: q.filter,
                     ..Default::default()
                 },
             )

@@ -139,3 +139,6 @@ See m2-issue-draft-descriptors.log for the digest.
 GetPlan adds the full Plan resource and the nested Task.Status enum.
 The remaining Task fields are outside this descriptor subset.
 See m2-plan-read-descriptors.log for the digest.
+
+ListPlans adds its request and response sharing the Plan descriptor.
+See m2-plan-list-descriptors.log for the digest.

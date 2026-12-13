@@ -1219,3 +1219,11 @@ insertion. Test this difference separately from matching draft cases.
 Expose the linked draft and its issue status while omitting the draft's
 approval status. Keep detailed check reports and errors out of GetPlan.
 GetPlanCheckRun has a separate permission and response contract.
+
+### Plan visibility and paging
+
+Match the pinned ListPlans handler and store. Hide unlinked database
+plans unless deleted or composed solely of changes with at least one
+release. This rule applies only to lists. The project filter uses exact
+equality even for projects/-. A nonpositive page size selects the
+default. Reject unsupported disjunctions before querying PostgreSQL.

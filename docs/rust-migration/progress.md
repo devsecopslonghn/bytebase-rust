@@ -1516,3 +1516,21 @@ reads and the review lifecycle.
 GetPlan passed 15 paired cases and four web calls. Continue with
 ListPlans, detailed check reports, cancellation and metadata edits.
 Plan creation, SQL changes and scheduled checks remain pending.
+
+### 2026-12-13 recovery
+
+CI run 49031985953 passed for 2eb76a5. Pushed the seven verified local
+commits through 25b3c5f to PR #1, including 39226d5 (issue metadata) and
+7350f1a (draft allocation). CI run 49047767174 started for 25b3c5f.
+The interruption left ListPlans and GetPlanCheckRun release builds
+unfinished. Their separate workspace test logs each show 407 passed
+and five ignored. Resume sequentially with Cargo jobs=1 and run heavy
+commands via /home/longhn0710/.local/bin/orca-build on this host.
+React/TypeScript remains unchanged.
+
+### Plan listing
+
+ListPlans passed 47 comparisons, four web calls and all nine release
+regression suites. The next release gate covers GetPlanCheckRun. Then
+verify cancellation, linked draft edits and plan creation. SQL review
+workers, restart recovery and rollout execution remain open.

@@ -12,7 +12,7 @@ from verify_org_read import OWNER,USER
 from verify_org_read import seed
 
 
-def verify(urls,ports):
+def seed_plans(urls):
     seed(urls)
     for url in urls:
         sql(url,"""INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','hidden','Hidden');
@@ -39,6 +39,9 @@ def verify(urls,ports):
         ('alpha',1,1,0,'FAILED'),('alpha',2,1,1,'DONE'),('alpha',3,2,0,'DONE'),
         ('alpha',4,3,0,'CANCELED'),('alpha',5,4,0,'FAILED'),('alpha',6,6,0,'FAILED'),
         ('alpha',7,8,0,'DONE')""")
+
+def verify(urls,ports):
+    seed_plans(urls)
     records=[]
 
     def check(label,i=1,*,name=None,subject=OWNER,rest=False):
