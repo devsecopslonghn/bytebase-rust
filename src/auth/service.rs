@@ -386,15 +386,16 @@ impl AuthService {
             CreateIssueRequest, Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema,
             DeleteInstanceRequest, GetDatabaseCatalogRequest, GetDatabaseMetadataRequest,
             GetDatabaseRequest, GetDatabaseSchemaRequest, GetInstanceRequest,
-            GetIssueCommentRequest, GetIssueRequest, GetPlanRequest, GetReviewRunRequest, Instance,
-            Issue, IssueComment, ListDatabasesRequest, ListDatabasesResponse,
-            ListInstanceDatabaseRequest, ListInstanceDatabaseResponse, ListInstancesRequest,
-            ListInstancesResponse, ListIssueCommentsRequest, ListIssueCommentsResponse,
-            ListIssuesRequest, ListIssuesResponse, ListPlansRequest, ListPlansResponse, Plan,
-            RemoveDataSourceRequest, ReviewRun, SearchDatabasesRequest, SearchDatabasesResponse,
-            SearchIssuesRequest, SearchIssuesResponse, UndeleteInstanceRequest,
-            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
-            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest, GetPlanRequest,
+            GetReviewRunRequest, Instance, Issue, IssueComment, ListDatabasesRequest,
+            ListDatabasesResponse, ListInstanceDatabaseRequest, ListInstanceDatabaseResponse,
+            ListInstancesRequest, ListInstancesResponse, ListIssueCommentsRequest,
+            ListIssueCommentsResponse, ListIssuesRequest, ListIssuesResponse, ListPlansRequest,
+            ListPlansResponse, Plan, PlanCheckRun, RemoveDataSourceRequest, ReviewRun,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, UndeleteInstanceRequest, UpdateDataSourceRequest,
+            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
+            UpdateIssueCommentRequest, UpdateIssueRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -450,6 +451,7 @@ impl AuthService {
         let get_comment = self.clone();
         let get_issue = self.clone();
         let list_plans = self.clone();
+        let get_plan_check_run = self.clone();
         let get_plan = self.clone();
         let update_issue = self.clone();
         let create_issue = self.clone();
@@ -1307,6 +1309,14 @@ impl AuthService {
                     async move { service.list_plans(ctx, req).await }
                 }),
             )
+            .route::<_, GetPlanCheckRunRequest, PlanCheckRun>(
+                "bytebase.v1.PlanService",
+                "GetPlanCheckRun",
+                handler_fn(move |ctx, req| {
+                    let service = get_plan_check_run.clone();
+                    async move { service.get_plan_check_run(ctx, req).await }
+                }),
+            )
             .route::<_, GetPlanRequest, Plan>(
                 "bytebase.v1.PlanService",
                 "GetPlan",
@@ -2049,6 +2059,7 @@ impl AuthService {
             .route_service(super::issues::CREATE, service.clone())
             .route_service(super::issues::UPDATE, service.clone())
             .route_service(super::plans::LIST, service.clone())
+            .route_service(super::plans::CHECK, service.clone())
             .route_service(super::plans::GET, service.clone())
             .route_service(super::issues::GET, service.clone())
             .route_service(super::issue_comments::GET, service.clone())

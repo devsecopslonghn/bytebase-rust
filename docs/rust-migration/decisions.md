@@ -1227,3 +1227,10 @@ plans unless deleted or composed solely of changes with at least one
 release. This rule applies only to lists. The project filter uses exact
 equality even for projects/-. A nonpositive page size selects the
 default. Reject unsupported disjunctions before querying PostgreSQL.
+
+### Plan check reports
+
+Use the dedicated bb.planCheckRuns.get permission. Preserve the pinned
+converter's default public status for AVAILABLE, omit the internal
+approval input version and retain int64 precision in affected row counts.
+Execution, replica cancellation and stale run recovery are separate work.

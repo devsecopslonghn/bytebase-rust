@@ -854,3 +854,8 @@ ListPlans binds filter values after workspace, project and paging
 parameters. Visibility and filters run before the page limit. The
 response fetches task summaries in a single query for rollout IDs on
 the returned page, excluding the extra row used to detect another page.
+
+GetPlanCheckRun resolves the project and plan from the singleton
+planCheckRun suffix. The workspace join scopes the lookup. The response
+converts storage check type names to public enum values and projects
+review positions or SQL summary reports according to the report type.

@@ -2131,3 +2131,23 @@ The comparison used orca-build python3 benchmarks/verify_plan_list.py
 with --source ../bytebase-source --binary target/release/bytebase-rust
 and --go-binary pointing to the pinned Go server. The source tree,
 descriptors and fixture files matched the tested staging copy.
+
+### Plan check reports
+
+GetPlanCheckRun passed 17 release comparisons and four Connect-Web calls.
+Two projects shared the same plan and check IDs. The active project
+returned RUNNING and the archived project returned the default status
+for AVAILABLE. Using an archived project prevents the Go scheduler from
+claiming the queued fixture. The client checked report positions and
+the exact int64 affected row count 9007199254740993. Responses omitted
+approvalInputVersion. Reads left audit logs empty. Ten regression suites
+passed 302 cases and 48 web calls.
+
+See benchmarks/results/plan-check-read-cases.json and the
+m2-plan-check-read logs. Descriptor export with --check, cargo fmt --all
+--check, cargo clippy --locked --all-targets -- -D warnings and cargo test
+--locked --workspace (407 passed and five ignored) succeeded. The resumed
+orca-build cargo build --locked --release --bins --examples succeeded.
+Ran orca-build python3 benchmarks/verify_plan_check_read.py with the
+pinned --source, --go-binary and release --binary. The staged Rust source,
+descriptor and fixture files matched the destination.

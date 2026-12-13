@@ -142,3 +142,6 @@ See m2-plan-read-descriptors.log for the digest.
 
 ListPlans adds its request and response sharing the Plan descriptor.
 See m2-plan-list-descriptors.log for the digest.
+
+GetPlanCheckRun includes PlanCheckRun, StatementType and Advice.Level.
+See m2-plan-check-read-descriptors.log for the digest.

@@ -833,9 +833,12 @@
         "backend/store/issue.go",
         "backend/store/task.go",
         "backend/store/plan_check_run.go",
+        "backend/runner/plancheck/scheduler.go",
+        "frontend/src/routes/project/issue-detail/components/IssueDetailChecks.tsx",
         "proto/v1/v1/rollout_service.proto",
         "proto/store/store/plan.proto",
-        "frontend/src/stores/app/plan.ts"
+        "frontend/src/stores/app/plan.ts",
+        "proto/store/store/plan_check_run.proto"
       ],
       "source_symbols": [
         "PlanService",
@@ -848,8 +851,9 @@
         "CancelPlanCheckRun"
       ],
       "contracts": [
-        "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment. Plan writes and check execution pending.",
-        "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries."
+        "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
+        "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries.",
+        "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -868,7 +872,10 @@
         "benchmarks/results/plan-read-cases.json",
         "benchmarks/verify_plan_list.py",
         "benchmarks/connect-web-client/plan-list.mjs",
-        "benchmarks/results/plan-list-cases.json"
+        "benchmarks/results/plan-list-cases.json",
+        "benchmarks/verify_plan_check_read.py",
+        "benchmarks/connect-web-client/plan-check-read.mjs",
+        "benchmarks/results/plan-check-read-cases.json"
       ],
       "status": "implementing"
     },

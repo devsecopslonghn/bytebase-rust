@@ -280,3 +280,97 @@ async fn summaries<'a>(
     }
     Ok(())
 }
+
+use super::wire::bytebase::v1::{GetPlanCheckRunRequest, PlanCheckRun};
+pub(super) const CHECK: &str = "/bytebase.v1.PlanService/GetPlanCheckRun";
+
+impl AuthService {
+    pub(crate) async fn get_plan_check_run(
+        &self,
+        ctx: RequestContext,
+        req: GetPlanCheckRunRequest,
+    ) -> ServiceResult<PlanCheckRun> {
+        let access = self
+            .authorize_projects(
+                &ctx,
+                CHECK,
+                "bb.planCheckRuns.get",
+                std::slice::from_ref(&req.name),
+            )
+            .await?;
+        let name = req.name.strip_suffix("/planCheckRun").ok_or_else(|| {
+            ConnectError::invalid_argument(format!(
+                "invalid plan check run name {:?}, expected suffix /planCheckRun",
+                req.name
+            ))
+        })?;
+        let [project, raw] = resource_ids(name, ["projects", "plans"])?;
+        let id = raw
+            .parse::<i64>()
+            .map_err(|_| ConnectError::invalid_argument(format!("invalid plan ID {raw:?}")))?;
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let internal = || ConnectError::internal("failed to get plan check run");
+        let rows=db.query("SELECT r.status,r.result::text,to_char(r.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')
+ FROM plan_check_run r JOIN project p ON p.resource_id=r.project
+ WHERE p.workspace=$1 AND r.project=$2 AND r.plan_id=$3".into(),vec![Box::new(access.claims.workspace_id),Box::new(project.to_owned()),Box::new(id)]).await.map_err(|_|internal())?;
+        let row = rows.first().ok_or_else(|| {
+            ConnectError::not_found(format!("plan check run not found for plan {id}"))
+        })?;
+        let data: Value = serde_json::from_str(row.get(1)).map_err(|_| internal())?;
+        let results = data["results"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(check_result)
+            .collect::<Vec<_>>();
+        let mut run = json!({"name":format!("projects/{project}/plans/{id}/planCheckRun"),"results":results,"createTime":row.get::<_,&str>(2),"error":data["error"].as_str().unwrap_or_default()});
+        if let status @ ("DONE" | "RUNNING" | "FAILED" | "CANCELED") = row.get::<_, &str>(0) {
+            run["status"] = json!(status)
+        }
+        Ok(Response::new(
+            serde_json::from_value(run).map_err(|_| internal())?,
+        ))
+    }
+}
+
+fn check_result(value: &Value) -> Value {
+    let mut out = json!({});
+    for field in ["title", "content", "target", "code", "sheetSha256"] {
+        if let Some(data) = value.get(field) {
+            out[field] = data.clone()
+        }
+    }
+    for (key, prefix, variants) in [
+        (
+            "type",
+            "PLAN_CHECK_TYPE_",
+            ["STATEMENT_ADVISE", "STATEMENT_SUMMARY_REPORT", "GHOST_SYNC"],
+        ),
+        ("status", "", ["SUCCESS", "WARNING", "ERROR"]),
+    ] {
+        let v = &value[key];
+        if let Some(name) = v
+            .as_str()
+            .and_then(|s| s.strip_prefix(prefix))
+            .filter(|s| variants.contains(s))
+        {
+            out[key] = json!(name)
+        } else if let Some(n @ 1..=3) = v.as_u64() {
+            out[key] = json!(n)
+        }
+    }
+    for (report, fields) in [
+        ("sqlSummaryReport", ["affectedRows", "statementTypes"]),
+        ("sqlReviewReport", ["startPosition", "endPosition"]),
+    ] {
+        if let Some(data) = value.get(report) {
+            out[report] = json!({});
+            for field in fields {
+                if let Some(field_value) = data.get(field) {
+                    out[report][field] = field_value.clone()
+                }
+            }
+        }
+    }
+    out
+}

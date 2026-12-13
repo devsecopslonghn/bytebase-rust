@@ -1534,3 +1534,10 @@ ListPlans passed 47 comparisons, four web calls and all nine release
 regression suites. The next release gate covers GetPlanCheckRun. Then
 verify cancellation, linked draft edits and plan creation. SQL review
 workers, restart recovery and rollout execution remain open.
+
+### Plan check reports
+
+GetPlanCheckRun passed 17 paired cases and four web calls. Both
+interrupted release builds have now passed sequentially. Continue with
+CancelPlanCheckRun, UpdatePlan, CreatePlan and the plan check scheduler.
+The last pushed commit is 25b3c5f while its CI runs.

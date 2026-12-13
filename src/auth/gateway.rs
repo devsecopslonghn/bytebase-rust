@@ -21,6 +21,7 @@ use serde_json::json;
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
         .route("/v1/projects/{project}/plans",any(plan_collection))
+        .route("/v1/projects/{project}/plans/{plan}/planCheckRun",any(plan_check_resource))
         .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
@@ -4318,6 +4319,28 @@ async fn plan_collection(
                     page_size: q.page_size,
                     page_token: q.page_token,
                     filter: q.filter,
+                    ..Default::default()
+                },
+            )
+            .await,
+    )
+}
+async fn plan_check_resource(
+    State(service): State<AuthService>,
+    Path((project, plan)): Path<(String, String)>,
+    request: Request,
+) -> Response {
+    let (parts, _) = request.into_parts();
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(
+        service
+            .get_plan_check_run(
+                ctx,
+                super::wire::bytebase::v1::GetPlanCheckRunRequest {
+                    name: format!("projects/{project}/plans/{plan}/planCheckRun"),
                     ..Default::default()
                 },
             )
