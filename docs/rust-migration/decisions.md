@@ -1320,3 +1320,13 @@ Use a shared Tokio Notify per service. One permit is enough to request
 the next scan while a worker is busy. Keep the timer independent of
 notifications so a stream of local writes cannot postpone fallback polls.
 The cursor still advances one page per scan.
+
+### Abandoned run detection
+
+Keep separate database updates for tasks, plan checks and reviews.
+Use PostgreSQL time and evaluate ownership and status in each update.
+Plan timeout results encode the approval version as a number with zero
+as the default. Review errors preserve the original non-null JSON value.
+Use a 25-second deadline per scan and four seconds per heartbeat database
+operation to bound waits. Database outages, forced shutdown and delayed
+hourly cleanup under replica restrictions still need dedicated fixtures.

@@ -953,3 +953,18 @@ a successful queue transaction. The worker serializes scans and skips
 missed timer ticks. Replicas without a local signal continue to poll
 every five seconds. Wakeup does not guarantee immediate completion,
 especially for large queues or unsupported checks.
+
+### Replica heartbeats and abandoned runs
+
+When metadata is configured, the server obtains a UUID from PostgreSQL,
+writes a heartbeat immediately and refreshes it every ten seconds.
+Graceful shutdown signals the same task to remove its own row after
+HTTP draining. Forced termination leaves a timestamp for expiry.
+
+The cleaner scans at startup and every 30 seconds. It checks the
+replica limit on periodic passes. It purges heartbeats older than an
+hour at startup and on an hourly schedule. Running task and review
+rows require an assigned owner to be eligible for abandonment. A
+heartbeat within the last minute protects them. A running plan check
+instead expires ten minutes after its last update. The cleaner neither
+executes tasks nor sends approval notifications.

@@ -16,6 +16,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         _ => return Err("BYTEBASE_RELEASE_MODE must be dev or prod".into()),
     };
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    let mut heartbeat = None;
     let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
         let config: tokio_postgres::Config = url.parse()?;
         if !matches!(
@@ -34,18 +35,29 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .create_timeout(Some(Duration::from_secs(5)))
         .build()?;
         let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode).await?;
+        let (stop, shutdown_rx) = tokio::sync::oneshot::channel();
+        heartbeat = Some((
+            stop,
+            tokio::spawn(auth.clone().send_heartbeats(shutdown_rx)),
+        ));
+        tokio::spawn(auth.clone().detect_stale_runs());
         tokio::spawn(auth.clone().run_plan_check_worker(mode));
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
     } else {
         bytebase_rust::router(bytebase_rust::Config { saas })
     };
     eprintln!("Listening on {}", listener.local_addr()?);
-    axum::serve(
+    let result = axum::serve(
         listener,
         app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
     )
     .with_graceful_shutdown(shutdown())
-    .await?;
+    .await;
+    if let Some((stop, task)) = heartbeat {
+        let _ = stop.send(());
+        task.await?;
+    }
+    result?;
     Ok(())
 }
 

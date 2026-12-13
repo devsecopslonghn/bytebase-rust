@@ -880,7 +880,7 @@
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs and record draft history. Submitted spec changes await approval and review workers.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
         "Local enqueue signals wake one worker after commit. A five-second timer covers missed signals and work from other replicas.",
-        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. SQL execution, approval handoff and recovery are pending.",
+        "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. SQL execution and approval handoff remain pending. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. SQL syntax, summary estimation, prior backup and live review still need the analyzer."
       ],
@@ -2063,38 +2063,68 @@
     {
       "id": "runner-cleaner",
       "source_paths": [
-        "backend/runner/cleaner"
+        "backend/runner/cleaner",
+        "backend/store/replica_heartbeat.go",
+        "backend/store/task_run.go",
+        "backend/store/review_run.go",
+        "backend/store/plan_check_run.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "DataCleaner.Run",
+        "FailStaleTaskRuns",
+        "FailStalePlanCheckRuns",
+        "FailStaleReviewRuns",
+        "DeleteStaleReplicaHeartbeats"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Detect abandoned runs on startup and every 30 seconds. Guard periodic scans by replica count and effective HA entitlement.",
+        "Fail running checks after ten minutes. Fail running tasks and reviews with a named owner missing its one-minute heartbeat. Preserve approval input versions.",
+        "Purge heartbeats older than one hour. Other retention jobs remain pending."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/main.rs",
+        "src/auth/cleaner.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_plan_recovery.py",
+        "benchmarks/connect-web-client/plan-recovery.mjs",
+        "benchmarks/results/plan-recovery-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-heartbeat",
       "source_paths": [
-        "backend/runner/heartbeat"
+        "backend/runner/heartbeat",
+        "backend/store/replica_heartbeat.go",
+        "backend/bin/server/cmd/profile.go",
+        "backend/server/server.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "Runner.Run",
+        "UpsertReplicaHeartbeat",
+        "DeleteReplicaHeartbeat"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Register a UUID at startup, refresh every ten seconds and deregister it on graceful shutdown. Process crashes rely on expiry.",
+        "Reuse of replica identity by task and review execution remains pending."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/main.rs",
+        "src/auth/heartbeat.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_plan_recovery.py",
+        "benchmarks/connect-web-client/plan-recovery.mjs",
+        "benchmarks/results/plan-recovery-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-monitor",

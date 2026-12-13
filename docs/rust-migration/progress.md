@@ -1629,3 +1629,12 @@ wakeup cases and four web calls plus 608 regression cases and 112 web
 calls. Creation, retry and spec updates now signal the worker after
 enqueue. Other replicas still poll. Next examine worker recovery and
 approval handoff. SQL analysis and live execution remain incomplete.
+
+### Replica heartbeats and abandoned runs
+
+Directive and wakeup commits are pushed through 554a650 with CI
+49068968694 in progress. The release comparison passed 33 recovery cases
+and four web calls. Another 24 suites passed 620 cases and 116 web calls.
+Actuator and Login also passed. Next cover startup and hourly retention.
+Approval handoff, general SQL analysis, task execution and ownership
+registration by the remaining runners are still pending.

@@ -2344,3 +2344,23 @@ cargo test --locked --workspace (412 passed, five ignored), cargo build
 --locked --release --bins --examples and benchmarks/verify_plan_wakeup.py
 with the pinned --source, --go-binary and release --binary. Evidence is in
 benchmarks/results/plan-wakeup-cases.json and m2-plan-wakeup-*.log.
+
+### Replica heartbeats and abandoned runs
+
+On isolated PostgreSQL databases the pinned Go and Rust release binaries
+passed 33 paired cases and four Connect-Web calls. Fixtures cover startup,
+periodic sweeps, two active replicas without HA, missing and expired
+owners, ownerless rows, recent heartbeats, terminal runs and approval
+input versions. Both processes registered a UUID, refreshed its timestamp,
+purged an expired row and removed their own heartbeat on graceful shutdown.
+The test does not cover a forced process exit or full HA failover.
+
+Another 24 suites passed 620 cases and 116 web calls. Actuator passed 36
+cases and eight web calls. Login passed 79 cases, 31 REST cases and 24
+web calls, retaining the known REST audit user-agent difference.
+Sequential orca-build invocations passed descriptor export with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (412 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_plan_recovery.py
+with the pinned --source, --go-binary and release --binary. Evidence is in
+benchmarks/results/plan-recovery-cases.json and m2-plan-recovery-*.log.
