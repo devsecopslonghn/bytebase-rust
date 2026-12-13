@@ -168,3 +168,8 @@ CreateRolloutRequest preserves presence of the optional target in Connect
 and REST. The storage descriptors include PlanConfig and Issue to check
 stored approval versions and normalized field names. See
 m2-rollout-create-descriptors.log and m2-rollout-create-metadata.log.
+
+BatchRunTasksRequest and BatchRunTasksResponse preserve the repeated
+task names, optional run_time and skip_prior_backup. The descriptor
+checks are in m2-task-run-batch-descriptors.log and
+m2-task-run-batch-metadata.log.

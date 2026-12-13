@@ -1291,7 +1291,8 @@
         "BatchCancelTaskRuns checks environment access and verifies all requested attempts before notifying replicas about running work and conditionally canceling queued attempts.",
         "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. External webhook dispatch and worker interruption are pending.",
         "CreateRollout resolves live groups and change targets, validates sheets, filters stages, locks the linked issue and plan, and inserts missing tasks. It completes linked issues and schedules pending automatic attempts after commit.",
-        "Creation specs, release-backed tasks, BatchRunTasks, live session reads and rollback previews remain pending."
+        "BatchRunTasks validates stage access and issue approval, resets delivery state and creates pending attempts under task and project locks. Scheduled execution is pending.",
+        "Creation specs, release-backed tasks, live session reads and rollback previews remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1307,6 +1308,7 @@
         "src/auth/gateway.rs",
         "src/auth/rollouts/runs/cancel.rs",
         "src/auth/rollouts/runs/skip.rs",
+        "src/auth/rollouts/runs/batch.rs",
         "src/auth/permissions.rs",
         "src/auth/project_create.rs",
         "src/auth/validation.rs",
@@ -1331,7 +1333,10 @@
         "benchmarks/results/task-skip-cases.json",
         "benchmarks/verify_rollout_create.py",
         "benchmarks/connect-web-client/rollout-create.mjs",
-        "benchmarks/results/rollout-create-cases.json"
+        "benchmarks/results/rollout-create-cases.json",
+        "benchmarks/verify_task_run_batch.py",
+        "benchmarks/connect-web-client/task-run-batch.mjs",
+        "benchmarks/results/task-run-batch-cases.json"
       ],
       "status": "implementing"
     },

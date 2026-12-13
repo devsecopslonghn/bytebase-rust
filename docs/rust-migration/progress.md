@@ -1684,3 +1684,13 @@ four-completion window and added backend, check status, transition count
 and live heartbeat diagnostics on timeout. The unchanged 6c0f4dc release
 passed all 12 pairs and four Connect-web reads with identical evidence.
 The original timeout's cause is unconfirmed.
+
+2026-12-13. Pushed 6c0f4dc and 1f4b239. CI 49080156568 started on
+1f4b239. BatchRunTasks passed 37 paired debug cases and four Connect-Web
+calls including retry contention, rollback and timestamp truncation.
+The release comparison matched these results. All 28 related suites,
+Actuator, Login and approval settings passed. CI 49080156568 passed
+the previously failing plan wakeup step and the new rollout creation
+checks. Next cover creation sheets and PENDING to AVAILABLE scheduling.
+Release planning, task execution, session reads and rollback previews
+remain incomplete.

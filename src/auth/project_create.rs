@@ -249,6 +249,7 @@ impl ProjectAudit {
                         | super::plans::UPDATE
                         | super::rollouts::CREATE
                         | super::rollouts::runs::CANCEL
+                        | super::rollouts::runs::RUN
                         | super::rollouts::runs::SKIP
                 ) && e.code == connectrpc::ErrorCode::PermissionDenied
                     && e.message.as_deref() != Some(super::users::update::SAAS_SELF_ONLY)

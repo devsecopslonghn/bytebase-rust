@@ -383,12 +383,13 @@ impl AuthService {
         };
         use super::wire::bytebase::v1::{
             AddDataSourceRequest, BatchCancelTaskRunsRequest, BatchCancelTaskRunsResponse,
-            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchSkipTasksRequest,
-            BatchSkipTasksResponse, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse,
-            BatchUpdateInstancesRequest, BatchUpdateInstancesResponse, CancelPlanCheckRunRequest,
-            CancelPlanCheckRunResponse, CreateInstanceRequest, CreateIssueCommentRequest,
-            CreateIssueRequest, CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog,
-            DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchRunTasksRequest,
+            BatchRunTasksResponse, BatchSkipTasksRequest, BatchSkipTasksResponse,
+            BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
+            BatchUpdateInstancesResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
+            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
+            CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
+            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
             GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
             GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
@@ -465,6 +466,7 @@ impl AuthService {
         let create_plan = self.clone();
         let get_rollout = self.clone();
         let create_rollout = self.clone();
+        let batch_run_tasks = self.clone();
         let batch_skip_tasks = self.clone();
         let batch_cancel_task_runs = self.clone();
         let get_task_run_log = self.clone();
@@ -1384,6 +1386,14 @@ impl AuthService {
                     async move { service.create_plan(ctx, req).await }
                 }),
             )
+            .route::<_, BatchRunTasksRequest, BatchRunTasksResponse>(
+                "bytebase.v1.RolloutService",
+                "BatchRunTasks",
+                handler_fn(move |ctx, req| {
+                    let service = batch_run_tasks.clone();
+                    async move { service.batch_run_tasks(ctx, req).await }
+                }),
+            )
             .route::<_, BatchSkipTasksRequest, BatchSkipTasksResponse>(
                 "bytebase.v1.RolloutService",
                 "BatchSkipTasks",
@@ -2181,6 +2191,7 @@ impl AuthService {
             .route_service(super::plans::CREATE, service.clone())
             .route_service(super::rollouts::CREATE, service.clone())
             .route_service(super::rollouts::GET, service.clone())
+            .route_service(super::rollouts::runs::RUN, service.clone())
             .route_service(super::rollouts::runs::SKIP, service.clone())
             .route_service(super::rollouts::runs::CANCEL, service.clone())
             .route_service(super::rollouts::runs::LOG, service.clone())

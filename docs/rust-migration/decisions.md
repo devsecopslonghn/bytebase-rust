@@ -1372,3 +1372,13 @@ Database creation and release-backed specs return unimplemented until
 their task builders are available. gh-ost flag conversion covers ordinary
 decimal values. Exotic floating point formats and errors for multiple
 simultaneous unknown flags still need comparison.
+
+### Task run ID assignment
+
+The pinned Go store assigns IDs with row_number() over an unordered join.
+The local PostgreSQL fixture assigned IDs to tasks 11, 12 and 10 in that
+order even though the handler sorted its input. Rust orders candidates
+by task ID. Compare the dense project ID sequence and the exact attempts
+per task separately. A client matching a generated ID to a specific task
+can observe a different order. The queue fixture holds PENDING updates
+to isolate admission from the asynchronous Go scheduler.

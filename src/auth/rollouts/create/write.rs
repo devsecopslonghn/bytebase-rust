@@ -138,23 +138,6 @@ async fn persist(
     Ok(Ok(Created { issue, automatic }))
 }
 
-async fn pending(db: &RequestDb, project: String, id: i64) -> Result<(), ConnectError> {
-    db.run(move |client|Box::pin(async move{
-        let tx=client.transaction().await?;
-        tx.query_one("SELECT id FROM task WHERE project=$1 AND id=$2 FOR UPDATE",&[&project,&id]).await?;
-        tx.query_one("SELECT resource_id FROM project WHERE resource_id=$1 AND NOT deleted FOR NO KEY UPDATE",&[&project]).await?;
-        tx.execute("INSERT INTO task_run(project,id,task_id,attempt,status)
-            SELECT $1,(SELECT greatest(coalesce(max(id),0),100)+1 FROM task_run WHERE project=$1),
-            t.id,(SELECT coalesce(max(attempt)+1,0) FROM task_run WHERE project=$1 AND task_id=t.id),'PENDING'
-            FROM task t JOIN instance i ON t.instance=i.resource_id
-            WHERE t.project=$1 AND t.id=$2 AND NOT i.deleted AND NOT t.payload @> '{\"skipped\":true}'
-            AND NOT EXISTS(SELECT 1 FROM task_run r WHERE r.project=$1 AND r.task_id=t.id AND r.status IN ('PENDING','AVAILABLE','RUNNING','DONE'))
-            ON CONFLICT (project,task_id,attempt) DO NOTHING",&[&project,&id]).await?;
-        tx.commit().await?;
-        Ok(())
-    })).await.map_err(|_|ConnectError::internal(format!("failed to create pending task runs for task {id}")))
-}
-
 pub(super) async fn commit(
     db: &RequestDb,
     input: Input,
@@ -183,7 +166,11 @@ pub(super) async fn commit(
             vec![Box::new(actor.to_owned()),Box::new(project.clone()),Box::new(issue),Box::new(event.to_string())]).await.map_err(|_|ConnectError::internal("failed to create issue comment after changing the issue status"))?;
     }
     for id in created.automatic {
-        pending(db, project.clone(), id).await?
+        super::super::runs::pending(db, &project, vec![id], None, None, false)
+            .await
+            .map_err(|_| {
+                ConnectError::internal(format!("failed to create pending task runs for task {id}"))
+            })?
     }
     Ok(())
 }

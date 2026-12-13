@@ -2454,3 +2454,27 @@ cargo build --locked --release --bins --examples and
 benchmarks/verify_rollout_create.py with the pinned --source, --go-binary
 and release --binary. See benchmarks/results/rollout-create-cases.json
 and m2-rollout-create-*.log.
+
+### BatchRunTasks
+
+The pinned Go server and Rust release server passed 37 paired checks
+and four Connect-Web requests on isolated PostgreSQL databases. Checks
+include audit records, environment permissions, issue and release gates,
+manual retries, microsecond storage of a nanosecond timestamp, prior
+backup options, ledger reset and transactional rollback. Lock holders
+committed competing attempts, a skip and an instance move. The fixture
+also checks an unknown stored task type and a soft-deleted plan. ID
+assignment order and the executor boundary are documented in decisions.md.
+
+The other 28 rollout, plan, task, issue and review suites passed 724 pairs
+and 128 web requests. Actuator passed 36 cases and eight web calls.
+Login passed 79 cases, 31 REST cases and 24 web calls with the recorded
+REST audit user-agent difference. Approval settings passed 17 pairs and
+four web calls.
+
+Sequential orca-build checks passed both descriptor exports with --check,
+cargo fmt --all --check, cargo clippy --locked --all-targets -- -D warnings,
+cargo test --locked --workspace (414 passed, five ignored), cargo build
+--locked --release --bins --examples and benchmarks/verify_task_run_batch.py
+with --source, --go-binary and --binary. Evidence is in
+benchmarks/results/task-run-batch-cases.json and m2-task-run-batch-*.log.

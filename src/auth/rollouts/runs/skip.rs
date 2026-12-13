@@ -21,7 +21,7 @@ const TASKS:&str="SELECT t.id,COALESCE(t.environment,''),COALESCE((t.payload->>'
  COALESCE((SELECT status FROM task_run r WHERE r.project=t.project AND r.task_id=t.id ORDER BY id DESC LIMIT 1),'NOT_STARTED')
  FROM task t WHERE t.project=$1 AND t.plan_id=$2";
 
-fn parent_id(name: &str) -> Result<i64, ConnectError> {
+pub(super) fn parent_id(name: &str) -> Result<i64, ConnectError> {
     let mut parts = name.split("/rollout");
     let prefix = parts.next().unwrap_or_default();
     let suffix = parts

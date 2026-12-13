@@ -20,6 +20,7 @@ use serde_json::json;
 
 pub(super) fn routes(service: AuthService) -> Router {
     Router::new()
+        .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks:batchRun",any(batch_run_tasks))
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks:batchSkip",any(batch_skip_tasks))
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns:batchCancel",any(batch_cancel_task_runs))
         .route("/v1/projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}/taskRuns/{run}/log",any(task_run_log_resource))
@@ -4615,6 +4616,32 @@ async fn batch_cancel_task_runs(
     req.parent = format!("projects/{project}/plans/{plan}/rollout/stages/{stage}/tasks/{task}");
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     gateway_response(service.batch_cancel_task_runs(ctx, req).await)
+}
+
+async fn batch_run_tasks(
+    State(service): State<AuthService>,
+    Path((project, plan, stage)): Path<(String, String, String)>,
+    request: Request,
+) -> Response {
+    use super::wire::bytebase::v1::BatchRunTasksRequest;
+    let (parts, body) = request.into_parts();
+    if parts.method != Method::POST {
+        return method_error(parts.method, parts.uri);
+    }
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: BatchRunTasksRequest = if bytes.is_empty() {
+        Default::default()
+    } else {
+        match gateway_json::typed_body("bytebase.v1.BatchRunTasksRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        }
+    };
+    req.parent = format!("projects/{project}/plans/{plan}/rollout/stages/{stage}");
+    let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+    gateway_response(service.batch_run_tasks(ctx, req).await)
 }
 
 async fn batch_skip_tasks(

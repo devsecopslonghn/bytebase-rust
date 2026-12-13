@@ -1020,3 +1020,18 @@ After commit the handler completes a linked issue and records a status
 comment. Environments with automatic rollout enabled receive pending
 attempts for newly created tasks. The response uses the same projection
 as GetRollout. Task scheduling and live execution are separate work.
+
+### Manual task runs
+
+BatchRunTasks takes the project and plan from the parent. Task names
+select a single environment and a set of numeric IDs within that plan.
+Stage access and the project approval policy precede the best-effort
+delivery reset. The reset commits independently so a retry can deliver a
+fresh notification even if the previous attempt claimed the ledger.
+
+Manual requests and automatic rollout creation share an insert path.
+It reads instance IDs, locks tasks in ID order, rejects unexpected
+instance moves and archived instances, then locks the project to allocate
+run IDs. A separate statement sees committed skips and blocking attempts
+after the lock wait. Failed and canceled attempts remain available for
+retry. The automatic path leaves creator null.

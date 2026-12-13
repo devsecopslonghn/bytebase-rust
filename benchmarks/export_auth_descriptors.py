@@ -191,6 +191,7 @@ func main() {
             {Name:proto.String("Advice"),EnumType:[]*d.EnumDescriptorProto{protodesc.ToEnumDescriptorProto(v1.Advice_Level(0).Descriptor())}},
             message(&v1.GetPlanRequest{}),message(&v1.Plan{}),
             message(&v1.Range{}),message(&v1.GetTaskRunLogRequest{}),message(&v1.TaskRunLog{}),message(&v1.TaskRunLogEntry{}),
+            message(&v1.BatchRunTasksRequest{}),message(&v1.BatchRunTasksResponse{}),
             message(&v1.BatchSkipTasksRequest{}),message(&v1.BatchSkipTasksResponse{}),
             message(&v1.BatchCancelTaskRunsRequest{}),message(&v1.BatchCancelTaskRunsResponse{}),
             message(&v1.GetTaskRunRequest{}),message(&v1.ListTaskRunsRequest{}),message(&v1.ListTaskRunsResponse{}),message(&v1.TaskRun{}),

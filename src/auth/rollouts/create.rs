@@ -17,14 +17,14 @@ const STALE: &str = "cannot create rollout because issue approval is stale";
 const APPROVAL: &str =
     "cannot create rollout because issue approval is required but the issue is not approved";
 
-fn version(value: &Value) -> i64 {
+pub(super) fn version(value: &Value) -> i64 {
     let v = &value["approvalInputVersion"];
     v.as_i64()
         .or_else(|| v.as_str()?.parse().ok())
         .unwrap_or_default()
 }
 
-fn approved(approval: &Value, expected: i64) -> Result<bool, ConnectError> {
+pub(super) fn approved(approval: &Value, expected: i64) -> Result<bool, ConnectError> {
     if approval["approvalFindingDone"] != true || version(approval) != expected {
         return Ok(false);
     }
@@ -64,6 +64,14 @@ fn approved(approval: &Value, expected: i64) -> Result<bool, ConnectError> {
             .any(|v| v["status"] == "REJECTED" || v["status"] == 3))
 }
 
+pub(super) fn has_release(config: &Value) -> bool {
+    config["specs"].as_array().into_iter().flatten().any(|s| {
+        s["changeDatabaseConfig"]["release"]
+            .as_str()
+            .is_some_and(|r| !r.is_empty())
+    })
+}
+
 struct Input {
     project: String,
     plan: i64,
@@ -79,15 +87,7 @@ impl Input {
             return Ok(());
         }
         if self.issue.is_none() {
-            let release = self.config["specs"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .any(|s| {
-                    s["changeDatabaseConfig"]["release"]
-                        .as_str()
-                        .is_some_and(|r| !r.is_empty())
-                });
+            let release = has_release(&self.config);
             if !release {
                 return Err(ConnectError::failed_precondition(REQUIRED));
             }
