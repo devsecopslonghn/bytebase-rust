@@ -1533,3 +1533,12 @@ at most three failing targets in the error, with the remaining count.
 The SQL claim observes schema availability at claim time. A concurrent
 schema sync can change the result of a later review. Groups, mixed
 evaluations with synchronized targets and malformed sheets remain open.
+
+### Keep rollout creation separate from comment writes
+
+Persist the comment before notifying the rollout worker. A later rollout
+error leaves the edit intact. Repeated resolutions can request another
+check. The rollout writer revalidates the current state under lock so a
+duplicate request cannot create another set of tasks. The in-memory
+queue can lose a wakeup on process exit. A durable recovery mechanism
+for missed requests remains open.

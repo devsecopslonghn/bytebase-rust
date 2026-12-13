@@ -724,7 +724,7 @@
         "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Approval resets and submission pending.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
-        "UpdateIssueComment handles text, state and allowMissing. Resolution with an attached plan requires rollout scheduling and remains pending.",
+        "UpdateIssueComment handles text, state and allowMissing. Resolving a linked thread requests a fresh rollout check. Remaining open threads block creation.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
         "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",

@@ -3,7 +3,7 @@
     "rust_guards": 8,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 20,
+    "cases": 25,
     "status": "passed",
     "services_cleaned": true
   },
@@ -658,6 +658,281 @@
           {
             "specId": "change",
             "release": "projects/alpha/releases/demo"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "resolve first",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "RESOLVED",
+          {
+            "comment": "thread"
+          }
+        ],
+        [
+          "OPEN",
+          {
+            "comment": "another"
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ]
+      ],
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "reopen first",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "comment": "thread"
+          }
+        ],
+        [
+          "OPEN",
+          {
+            "comment": "another"
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ]
+      ],
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "resolve second",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "comment": "thread"
+          }
+        ],
+        [
+          "RESOLVED",
+          {
+            "comment": "another"
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ]
+      ],
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "release final",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "RESOLVED",
+          {
+            "comment": "thread"
+          }
+        ],
+        [
+          "RESOLVED",
+          {
+            "comment": "another"
+          }
+        ]
+      ],
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
+    },
+    {
+      "name": "repeat resolution",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": [
+        [
+          "RESOLVED",
+          {
+            "comment": "thread"
+          }
+        ],
+        [
+          "RESOLVED",
+          {
+            "comment": "another"
+          }
+        ]
+      ],
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "b@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
           }
         ]
       ],

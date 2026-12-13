@@ -34,7 +34,9 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .wait_timeout(Some(Duration::from_secs(10)))
         .create_timeout(Some(Duration::from_secs(5)))
         .build()?;
-        let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode).await?;
+        let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode)
+            .await?
+            .with_rollout_checks();
         let (stop, shutdown_rx) = tokio::sync::oneshot::channel();
         heartbeat = Some((
             stop,

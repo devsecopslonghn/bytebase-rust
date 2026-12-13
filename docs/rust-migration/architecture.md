@@ -1182,3 +1182,12 @@ If a unit needs a live evaluator the worker leaves the run available.
 A failed review preserves earlier findings and open threads. Its terminal
 update checks the attempt, status and replica before requesting another
 rollout check.
+
+### Linked thread resolution
+
+The update returns the issue's plan ID with the edited comment. A
+successful RESOLVED write queues the project and plan for the rollout
+worker. An OPEN write or a text-only edit sends no request. The worker
+loads the current completed check for that approval version, then runs
+the same approval, review, thread and generation checks used after plan
+check completion. The queue is bounded at 100 entries as in the Go bus.

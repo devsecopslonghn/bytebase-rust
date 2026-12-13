@@ -134,6 +134,7 @@ impl AuthService {
                 .map_err(|_| ConnectError::internal("invalid issue comment"))?;
             scope
                 .patch(
+                    self,
                     comment,
                     text,
                     state,
@@ -159,14 +160,13 @@ impl AuthService {
 impl Scope {
     async fn patch(
         &self,
+        service: &AuthService,
         id: &str,
         text: Option<String>,
         state: Option<String>,
         review: bool,
     ) -> Result<IssueComment, ConnectError> {
-        // A state-only edit leaves the content edit timestamp intact. Resolution
-        // with an attached plan requires the rollout worker, still pending.
-        let has_text = text.is_some();
+        // A state-only edit leaves the content edit timestamp intact.
         let rows=self.db.query(
  "UPDATE issue_comment c SET
  updated_at=CASE WHEN $5::text IS NULL THEN c.updated_at ELSE now() END,
@@ -176,20 +176,21 @@ impl Scope {
  WHERE p.workspace=$1 AND i.project=$2 AND i.id=$3
  AND (c.project,c.issue_id)=(i.project,i.id) AND c.resource_id=$4
  AND ($6::text IS NULL OR c.thread_state IS NOT NULL)
- AND ($6 IS DISTINCT FROM 'RESOLVED' OR i.plan_id IS NULL)
  AND ($5::text IS NULL OR ((c.payload ? 'comment' OR c.payload='{}' OR c.thread_state IS NOT NULL OR c.parent_id IS NOT NULL)
  AND NOT c.payload ? 'reviewMetadata'))
  RETURNING c.resource_id,c.creator,c.parent_id,c.thread_state,c.payload::text,
  to_char(c.created_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
- to_char(c.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"')".into(),
+ to_char(c.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),i.plan_id".into(),
  vec![Box::new(self.workspace.clone()),Box::new(self.project.clone()),Box::new(self.issue),Box::new(id.to_owned()),Box::new(text),Box::new(state.clone())]).await.map_err(|_|ConnectError::internal("failed to update issue comment"))?;
         if let Some(row) = rows.first() {
+            if state.as_deref() == Some("RESOLVED")
+                && let Some(plan) = row.get::<_, Option<i64>>(7)
+                && let Some(queue) = &service.rollout_checks
+                && queue.send((self.project.clone(), plan)).await.is_err()
+            {
+                eprintln!("rollout check queue closed");
+            }
             return self.convert(row);
-        }
-        if state.as_deref() == Some("RESOLVED") && !(review && has_text) {
-            return Err(ConnectError::unimplemented(
-                "plan rollout checks are pending",
-            ));
         }
         let prefix = format!("comment {id} in project {}", self.project);
         if state.is_some() {

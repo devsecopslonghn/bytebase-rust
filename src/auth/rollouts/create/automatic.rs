@@ -25,6 +25,43 @@ const ELIGIBLE: &str = r#"SELECT p.workspace,pl.config::text,i.id,i.creator,i.pa
 "#;
 
 impl AuthService {
+    /// Match the source bus capacity. The consumer has no copy of the
+    /// sender, so dropping the service closes the queue.
+    pub fn with_rollout_checks(mut self) -> Self {
+        let worker = self.clone();
+        let (send, mut receive) = tokio::sync::mpsc::channel::<(String, i64)>(100);
+        self.rollout_checks = Some(send);
+        tokio::spawn(async move {
+            while let Some((project, plan)) = receive.recv().await {
+                let db = RequestDb::new(
+                    worker.pool.clone(),
+                    Some(Instant::now() + Duration::from_secs(20)),
+                );
+                let result=db.query("SELECT COALESCE((pl.config->>'approvalInputVersion')::bigint,0),c.xmin::text::bigint
+                    FROM plan pl JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
+                    WHERE pl.project=$1 AND pl.id=$2 AND c.status='DONE'
+                    AND COALESCE((c.result->>'approvalInputVersion')::bigint,0)=COALESCE((pl.config->>'approvalInputVersion')::bigint,0)".into(),
+                    vec![Box::new(project.clone()),Box::new(plan)]).await;
+                match result {
+                    Ok(rows) => {
+                        if let Some(row) = rows.first()
+                            && worker
+                                .rollout_after_check(project, plan, row.get(0), row.get(1))
+                                .await
+                                .is_err()
+                        {
+                            eprintln!("failed to check rollout after thread resolution");
+                        }
+                    }
+                    Err(_) => {
+                        eprintln!("failed to read current plan check after thread resolution")
+                    }
+                }
+            }
+        });
+        self
+    }
+
     pub(in crate::auth) async fn rollout_after_check(
         &self,
         project: String,

@@ -97,17 +97,12 @@ def verify(urls,ports):
     check('edit member',subject=USER)
     check('anonymous',subject=None)
     check('denied',subject=USER,parent='projects/hidden/issues/1')
-    # Plan resolution needs a rollout check. Do not mutate either field
-    # until the Rust worker can consume that request.
-    url=urls[1]
-    sql(url,"""INSERT INTO plan(project,id,creator,name,description) VALUES
-        ('alpha',1,'a@example.com','sample','');
-        UPDATE issue SET plan_id=1 WHERE project='alpha' AND id=1""")
-    headers={'Authorization':'Bearer '+jwt(OWNER)}
-    req=dict(parent=issue,issueComment=dict(name=base+'root',comment='edit',threadState='RESOLVED'),updateMask='comment,threadState')
-    reply=call(ports[1],req,'','/bytebase.v1.IssueService/UpdateIssueComment',headers)
-    assert reply['body']['code']=='unimplemented',reply
-    assert sql(url,"SELECT thread_state||':'||(payload->>'comment') FROM issue_comment WHERE resource_id='root'")=='OPEN:initial'
+    for url in urls:
+        sql(url,"""INSERT INTO plan(project,id,creator,name,description) VALUES
+            ('alpha',1,'a@example.com','sample','');
+            UPDATE issue SET plan_id=1 WHERE project='alpha' AND id=1""")
+    assert check('linked plan edit and resolve','root',mask='comment,threadState',threadState='RESOLVED')==200
+    assert check('linked review resolution','bot',mask='threadState',threadState='RESOLVED')==200
     return records
 
 def main():
@@ -132,7 +127,7 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(rust_plan_resolution='unchanged',web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/issue-comment-update-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

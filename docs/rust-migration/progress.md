@@ -1804,3 +1804,11 @@ CI 49117185853 passed on dc4ea78. Pushed 8e116f4 and observed CI
 and 54 regression suites. Existing findings remain open. SQL analysis
 for synchronized databases remains pending. Next wake the automatic
 rollout worker when resolving a thread on an issue linked to a plan.
+
+### Rollout after thread resolution
+
+On top of cd272ac, resolving a linked thread requests another rollout
+check. The last open thread blocks creation until resolved. Repeating
+resolution leaves a single task. Both release verifiers and 53 other
+suites passed locally. CI 49123861988 on 8e116f4 was still running.
+Next start SQL Review V2 on creation of a draft with SQL targets.

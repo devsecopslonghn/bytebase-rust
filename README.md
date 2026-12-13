@@ -45,7 +45,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.
 - IssueService CreateIssueComment for plain comments, threads, replies and SQL statement anchors.
-- IssueService UpdateIssueComment for text edits, reopening, resolution without a plan and allowMissing. Resolving a thread on an issue with a plan awaits rollout scheduling.
+- IssueService UpdateIssueComment supports text edits, reopening, resolution and allowMissing. Resolving a thread on a linked issue requests an automatic rollout check.
 - DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. Live schema sync is pending.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.

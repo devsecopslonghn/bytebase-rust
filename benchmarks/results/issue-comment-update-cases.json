@@ -1,9 +1,8 @@
 {
   "summary": {
-    "rust_plan_resolution": "unchanged",
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 30,
+    "cases": 32,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1249,6 +1248,123 @@
       },
       "audit": null,
       "changes": []
+    },
+    {
+      "name": "linked plan edit and resolve",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/root",
+          "comment": "edited",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "<time>",
+          "creator": "users/a@example.com",
+          "threadState": "RESOLVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/root",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "comment,threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/root",
+            "comment": "edited",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "<time>",
+            "creator": "users/a@example.com",
+            "threadState": "RESOLVED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          "a@example.com",
+          {
+            "comment": "edited"
+          },
+          "RESOLVED",
+          null,
+          "root",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "linked review resolution",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1/issueComments/bot",
+          "comment": "automatic",
+          "createTime": "2025-01-02T00:00:00Z",
+          "updateTime": "2025-01-02T00:00:00Z",
+          "threadState": "RESOLVED",
+          "reviewMetadata": {
+            "title": "check"
+          }
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/UpdateIssueComment",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/issues/1",
+            "issueComment": {
+              "name": "projects/alpha/issues/1/issueComments/bot",
+              "comment": "edited",
+              "threadState": "RESOLVED"
+            },
+            "updateMask": "threadState"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1/issueComments/bot",
+            "comment": "automatic",
+            "createTime": "2025-01-02T00:00:00Z",
+            "updateTime": "2025-01-02T00:00:00Z",
+            "threadState": "RESOLVED",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "severity": "INFO"
+        }
+      ],
+      "changes": [
+        [
+          "alpha",
+          1,
+          null,
+          {
+            "comment": "automatic",
+            "reviewMetadata": {
+              "title": "check"
+            }
+          },
+          "RESOLVED",
+          null,
+          "bot",
+          true
+        ]
+      ]
     }
   ],
   "web": [

@@ -2855,3 +2855,22 @@ sequentially through orca-build. See m2-review-unsynced-*.log.
 The remaining 54 regression suites passed 1,464 cases and 336 web calls.
 Actuator, Login and approval settings passed with the existing REST
 audit user-agent difference. See m2-review-unsynced-regressions.json.
+
+### Rollout after thread resolution
+
+Compared the pinned Go server and Rust release on isolated PostgreSQL.
+verify_issue_comment_update.py and verify_rollout_automatic.py passed
+32 and 25 paired cases respectively, with 12 Connect-Web calls and
+eight additional Rust guards. The first resolution left a second thread
+open. Resolving the last one created a task and repeating the request
+created no duplicate. See issue-comment-update-cases.json and
+rollout-automatic-cases.json under benchmarks/results.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+sequentially via orca-build. The 53 other regression suites passed
+1,419 cases and 324 web calls. Actuator, Login and approval settings
+passed with the known REST audit user-agent difference. Logs and summary
+are in benchmarks/results/m2-thread-rollout-* and CI runs both extended
+verifiers. The in-memory notification queue does not survive a restart.

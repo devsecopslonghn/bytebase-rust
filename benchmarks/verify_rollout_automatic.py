@@ -132,6 +132,28 @@ def verify(urls,ports):
         if i==214:
             assert answer['attempts']==[[None,0,'AVAILABLE',{}]]
         records.append(dict(name=label,**answer))
+    # Resolution is itself a trigger, even when no plan check is running.
+    both("""INSERT INTO issue_comment(project,issue_id,resource_id,creator,thread_state,payload)
+            VALUES ('alpha',206,'second-root','a@example.com','OPEN','{"comment":"another"}')""")
+    parent='projects/alpha/issues/206'
+    for label,root,state in [('resolve first','root-206','RESOLVED'),('reopen first','root-206','OPEN'),
+                             ('resolve second','second-root','RESOLVED'),('release final','root-206','RESOLVED'),
+                             ('repeat resolution','root-206','RESOLVED')]:
+        answers=[]
+        for url,port in zip(urls,ports):
+            body=dict(name=parent+'/issueComments/'+root,threadState=state)
+            reply=call(port,dict(parent=parent,issueComment=body,updateMask='threadState'),'',
+                       '/bytebase.v1.IssueService/UpdateIssueComment',{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200 and reply['body']['threadState']==state,reply
+            if label=='release final':
+                deadline=time.monotonic()+15
+                while not sql(url,"SELECT 1 FROM issue WHERE project='alpha' AND id=206 AND status='DONE'"):
+                    assert time.monotonic()<deadline,snapshot(url,206)
+                    time.sleep(.1)
+            answers.append(snapshot(url,206))
+        assert answers[0]==answers[1],(label,answers)
+        assert len(answers[0]['tasks'] or [])==int(label in ['release final','repeat resolution']),answers
+        records.append(dict(name=label,**answers[0]))
     # Required approval freezes checks once rollout creation has committed.
     rejected=[]
     for url,port in zip(urls,ports):
