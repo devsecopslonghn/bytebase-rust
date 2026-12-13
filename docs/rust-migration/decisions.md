@@ -1542,3 +1542,14 @@ check. The rollout writer revalidates the current state under lock so a
 duplicate request cannot create another set of tasks. The in-memory
 queue can lose a wakeup on process exit. A durable recovery mechanism
 for missed requests remains open.
+
+### Keep the draft when review scheduling fails
+
+Follow startReview in backend/api/v1/issue_service_review_run.go.
+Scheduling happens after commit, so an internal error leaves a usable
+draft and the server reports the scheduling failure in its log. A
+same-author retry returns that draft without replacing any review.
+This leaves a crash window between draft commit and scheduling. A user
+with RunReview permission can request a new run. The initial draft
+path covers new issues. Rechecking an old review after SQL changes
+when AI has since been disabled remains separate work.

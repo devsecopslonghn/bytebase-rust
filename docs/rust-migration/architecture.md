@@ -1191,3 +1191,12 @@ worker. An OPEN write or a text-only edit sends no request. The worker
 loads the current completed check for that approval version, then runs
 the same approval, review, thread and generation checks used after plan
 check completion. The queue is bounded at 100 entries as in the Go bus.
+
+### SQL review on draft creation
+
+CreateIssue and the allowMissing path of UpdateIssue share the draft
+transaction. It returns the issue and a flag indicating whether the
+transaction inserted it. Only the inserting request asks the review
+worker to run. The internal call uses the same workspace, deadline,
+target resolution and queue write as RunReview. It emits no second RPC
+audit record. The worker receives its notification after the slot write.

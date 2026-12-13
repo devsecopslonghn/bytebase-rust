@@ -4,6 +4,8 @@ import argparse
 import json
 import subprocess
 import tempfile
+import time
+from verify_rollout_automatic import SHA,SHEET,TARGET
 from pathlib import Path
 from verify_login import PIN,call,jwt,servers,sql
 from verify_logout import auth_descriptor
@@ -38,7 +40,7 @@ def verify(urls,ports):
              VALUES ({i},'alpha','a@example.com','Plan {i}','body','{json.dumps(config)}',{str(i==3).lower()})""")
     records=[]
 
-    def check(label,i=1,*,subject=OWNER,rest=False,upsert=False,**fields):
+    def check(label,i=1,*,subject=OWNER,rest=False,upsert=False,reviews=None,**fields):
         headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
         req=request(i)
         req['issue'].update(fields)
@@ -55,7 +57,13 @@ def verify(urls,ports):
             reply=rest_call(port,'POST','/v1/'+PARENT+'/issues',req['issue'],headers) if rest else call(port,req,'',method,headers)
             audit=snapshot(url)['audit']
             after=state()
-            assert sql(url,'SELECT count(*) FROM review_run')=='0',(label,port,sql(url,'SELECT project,issue_id,status,attempt,payload FROM review_run'))
+            if reviews is None:
+                assert sql(url,'SELECT count(*) FROM review_run')=='0',label
+            else:
+                slots=json.loads(sql(url,"""SELECT coalesce(json_agg(json_build_array(i.plan_id,r.status,
+                    r.attempt,r.payload->>'approvalInputVersion') ORDER BY i.plan_id),'[]')
+                    FROM review_run r JOIN issue i ON i.project=r.project AND i.id=r.issue_id"""))
+                assert slots==reviews,(label,slots)
             if reply['status']==200:
                 result=reply['body']
                 assert result['createTime']==result['updateTime']
@@ -67,6 +75,8 @@ def verify(urls,ports):
                 assert after==before
             answers.append(dict(reply=reply,audit=audit,changes=[r for r in after if r not in before]))
         assert answers[0]==answers[1],(label,answers)
+        if reviews is not None:
+            answers[0]['reviews']=reviews
         records.append(dict(name=label,**answers[0]))
         return answers[0]['reply']
 
@@ -84,12 +94,50 @@ def verify(urls,ports):
     check('allow missing',8,upsert=True)
     check('allow missing denial',9,upsert=True,subject=USER)
     check('member creates',9,subject=USER)
+    version='9007199254740993'
+    for url in urls:
+        sql(url,f"""CREATE FUNCTION hold_review() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RETURN NULL; END $$;
+            CREATE TRIGGER hold_review BEFORE UPDATE ON review_run
+              FOR EACH ROW WHEN (OLD.status='AVAILABLE' AND NEW.status='RUNNING')
+              EXECUTE FUNCTION hold_review();
+            INSERT INTO instance(workspace,resource_id,metadata) VALUES ('ws-a','columnar','{{"engine":"CLICKHOUSE"}}');
+            INSERT INTO db(instance,project,name) VALUES ('columnar','alpha','app');
+            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{SHA}','hex'),'{SHEET}');
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{SHA}','hex'));
+            INSERT INTO plan(project,id,creator,name,description,config)
+              SELECT 'alpha',n,'a@example.com','Review','','{{"approvalInputVersion":"{version}",
+              "specs":[{{"id":"s","changeDatabaseConfig":{{"targets":["{TARGET}"],"sheetSha256":"{SHA}"}}}}]}}'
+              FROM generate_series(16,17) n""")
+    slots=[[15,'AVAILABLE',0,None]]
+    assert check('queue draft review',15,reviews=slots)['status']==200
+    check('retry queued draft',15,reviews=slots)
+    for url in urls:
+        sql(url,"""CREATE FUNCTION fail_review() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'synthetic queue failure'; END $$;
+            CREATE TRIGGER fail_review BEFORE INSERT ON review_run FOR EACH ROW EXECUTE FUNCTION fail_review()""")
+    assert check('committed despite queue failure',16,reviews=slots,subject=USER)['status']==200
+    for url in urls:
+        sql(url,"DROP TRIGGER fail_review ON review_run")
+    check('retry after queue failure',16,reviews=slots,subject=USER)
+    pending=slots+[[17,'AVAILABLE',0,version]]
+    assert check('direct draft review',17,reviews=pending)['status']==200
+    for url in urls:
+        sql(url,"""DELETE FROM review_run WHERE issue_id=(SELECT id FROM issue WHERE plan_id=15 AND project='alpha')
+                AND project='alpha'; DROP TRIGGER hold_review ON review_run""")
+        deadline=time.monotonic()+20
+        while sql(url,"SELECT count(*) FROM review_run WHERE status='DONE'")!='1':
+            assert time.monotonic()<deadline,sql(url,'SELECT status,payload FROM review_run')
+            time.sleep(.1)
+    check('retry completed draft',17,reviews=[[17,'DONE',0,version]])
     return records
 
 
 def race(url,port):
     def submit(plan,subject):
         return call(port,request(plan),'',METHOD,{'Authorization':'Bearer '+jwt(subject)})
+    sql(url,"""UPDATE plan SET config=(SELECT config FROM plan WHERE project='alpha' AND id=17)
+        WHERE project='alpha' AND id=10""")
     results=[]
     for pair in [[(10,OWNER),(10,OWNER)],[(11,OWNER),(11,USER)],[(12,OWNER),(13,OWNER)]]:
         from verify_sessions import pg_tool
@@ -127,6 +175,10 @@ def race(url,port):
     assert results[1]['codes']==[200,409],results
     assert results[2]['codes']==[200,200] and len(set(results[2]['names']))==2,results
     assert sql(url,'SELECT count(*) FROM issue WHERE plan_id BETWEEN 10 AND 13')=='4'
+    attempt=sql(url,"""SELECT r.attempt FROM review_run r JOIN issue i
+        ON i.project=r.project AND i.id=r.issue_id WHERE i.project='alpha' AND i.plan_id=10""")
+    assert attempt=='0',attempt
+    results[0]['review_attempt']=int(attempt)
     return results
 
 def main():
@@ -148,20 +200,12 @@ def main():
             records=verify(urls,[port,rust])
             races=[race(url,p) for url,p in zip(urls,[port,rust])]
             assert races[0]==races[1],races
-            # The Go development profile enables SQL Review V2 by default.
-            # Check this difference after the paired ID allocation tests.
-            headers={'Authorization':'Bearer '+jwt(OWNER)}
-            go_reply=call(port,request(15),'',METHOD,headers)
-            rust_reply=call(rust,request(15),'',METHOD,headers)
-            assert go_reply['status']==200 and sql(urls[0],'SELECT count(*) FROM review_run')=='1',go_reply
-            assert rust_reply['body']['code']=='unimplemented',rust_reply
-            assert sql(urls[1],'SELECT count(*) FROM issue WHERE plan_id=15')=='0'
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-draft.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(review_targets="Go starts review, Rust refuses before insert",contention=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(contention=races,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/issue-draft-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

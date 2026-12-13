@@ -2874,3 +2874,22 @@ sequentially via orca-build. The 53 other regression suites passed
 passed with the known REST audit user-agent difference. Logs and summary
 are in benchmarks/results/m2-thread-rollout-* and CI runs both extended
 verifiers. The in-memory notification queue does not survive a restart.
+
+### Draft review after commit
+
+verify_issue_draft.py compared 24 cases and eight Connect-Web calls
+against the pinned Go development server using isolated PostgreSQL.
+Two blocked requests from the same creator returned the same ID with
+review attempt zero. Two competing creators received 200 and 409.
+Both implementations preserved a committed draft after a trigger
+rejected the queue insert. A retry left it unqueued. A direct ClickHouse
+review retained approval version 9007199254740993 through completion.
+See benchmarks/results/issue-draft-cases.json. CI already runs this
+verifier and archives the evidence.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (417 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+through orca-build. The other 54 suites passed 1,458 cases and 332 web
+calls. Actuator, Login and approval settings passed with the existing
+REST audit user-agent difference. See benchmarks/results/m2-draft-review-*.

@@ -131,87 +131,90 @@ impl AuthService {
                 "plan {plan} not found in project {p}"
             )));
         }
-        db.run(move |client| {
-            Box::pin(async move {
-                let tx = client.transaction().await?;
-                // Match Go's advisory namespace and lock order, including across mixed deployments.
-                tx.query_one(PLAN_KEY, &[&format!("{p}/{plan}")]).await?;
-                let query = format!("{SELECT} {BY_PLAN}");
-                if let Some(row) = tx.query_opt(&query, &[&ws, &p, &plan]).await? {
-                    let old = match issue(&row) {
-                        Ok(v) => v,
-                        Err(e) => return Ok(Err(e)),
-                    };
-                    if old.draft && row.get::<_, &str>(6) == creator {
-                        return Ok(Ok(old));
+        let (result, created) = db
+            .run(move |client| {
+                Box::pin(async move {
+                    let tx = client.transaction().await?;
+                    // Match Go's advisory namespace and lock order, including across mixed deployments.
+                    tx.query_one(PLAN_KEY, &[&format!("{p}/{plan}")]).await?;
+                    let query = format!("{SELECT} {BY_PLAN}");
+                    if let Some(row) = tx.query_opt(&query, &[&ws, &p, &plan]).await? {
+                        let old = match issue(&row) {
+                            Ok(v) => v,
+                            Err(e) => return Ok(Err(e)),
+                        };
+                        if old.draft && row.get::<_, &str>(6) == creator {
+                            return Ok(Ok((old, false)));
+                        }
+                        return Ok(Err(ConnectError::already_exists(
+                            "Plan already has a review issue",
+                        )));
                     }
-                    return Ok(Err(ConnectError::already_exists(
-                        "Plan already has a review issue",
-                    )));
-                }
-                let Some(row) = tx.query_opt(LOCK_PLAN, &[&ws, &p, &plan]).await? else {
-                    return Ok(Err(ConnectError::not_found("Plan not found")));
-                };
-                if row.get::<_, bool>(2) {
-                    return Ok(Err(ConnectError::failed_precondition(
-                        "cannot create a draft issue for a closed Plan",
-                    )));
-                }
-                let Ok(config) = serde_json::from_str::<Value>(row.get(3)) else {
-                    return Ok(Err(ConnectError::internal("invalid plan config")));
-                };
-                if config["hasRollout"] == true {
-                    return Ok(Err(ConnectError::failed_precondition(
-                        "cannot create a draft issue because the Plan already has a rollout",
-                    )));
-                }
-                if let Err(e) = classify(&config) {
-                    return Ok(Err(e));
-                }
-                if config["specs"]
-                    .as_array()
-                    .into_iter()
-                    .flatten()
-                    .any(|spec| {
-                        spec["changeDatabaseConfig"]["targets"]
-                            .as_array()
-                            .is_some_and(|targets| !targets.is_empty())
-                    })
-                {
-                    return Ok(Err(ConnectError::unimplemented(
-                        "automatic SQL review is pending",
-                    )));
-                }
-                if tx.query_opt(LOCK_PROJECT, &[&ws, &p]).await?.is_none() {
-                    return Ok(Err(ConnectError::not_found(format!(
-                        "project {p} not found"
-                    ))));
-                }
-                let id: i64 = tx.query_one(NEXT_ID, &[&p]).await?.get(0);
-                let title: &str = row.get(0);
-                let description: &str = row.get(1);
-                tx.execute(
-                    INSERT,
-                    &[
-                        &id,
-                        &creator,
-                        &p,
-                        &plan,
-                        &title,
-                        &description,
-                        &payload.to_string(),
-                    ],
-                )
-                .await?;
-                let result = issue(&tx.query_one(&query, &[&ws, &p, &plan]).await?);
-                if result.is_ok() {
-                    tx.commit().await?
-                }
-                Ok(result)
+                    let Some(row) = tx.query_opt(LOCK_PLAN, &[&ws, &p, &plan]).await? else {
+                        return Ok(Err(ConnectError::not_found("Plan not found")));
+                    };
+                    if row.get::<_, bool>(2) {
+                        return Ok(Err(ConnectError::failed_precondition(
+                            "cannot create a draft issue for a closed Plan",
+                        )));
+                    }
+                    let Ok(config) = serde_json::from_str::<Value>(row.get(3)) else {
+                        return Ok(Err(ConnectError::internal("invalid plan config")));
+                    };
+                    if config["hasRollout"] == true {
+                        return Ok(Err(ConnectError::failed_precondition(
+                            "cannot create a draft issue because the Plan already has a rollout",
+                        )));
+                    }
+                    if let Err(e) = classify(&config) {
+                        return Ok(Err(e));
+                    }
+                    if tx.query_opt(LOCK_PROJECT, &[&ws, &p]).await?.is_none() {
+                        return Ok(Err(ConnectError::not_found(format!(
+                            "project {p} not found"
+                        ))));
+                    }
+                    let id: i64 = tx.query_one(NEXT_ID, &[&p]).await?.get(0);
+                    let title: &str = row.get(0);
+                    let description: &str = row.get(1);
+                    tx.execute(
+                        INSERT,
+                        &[
+                            &id,
+                            &creator,
+                            &p,
+                            &plan,
+                            &title,
+                            &description,
+                            &payload.to_string(),
+                        ],
+                    )
+                    .await?;
+                    let result = issue(&tx.query_one(&query, &[&ws, &p, &plan]).await?);
+                    if result.is_ok() {
+                        tx.commit().await?
+                    }
+                    Ok(result.map(|item| (item, true)))
+                })
             })
-        })
-        .await
-        .map_err(internal)?
+            .await
+            .map_err(internal)??;
+        // A failed queue write cannot undo the committed draft. Retries return
+        // the existing draft without superseding its review.
+        if created
+            && let Err(error) = self
+                .queue_review(
+                    &db,
+                    ctx,
+                    &access.claims.workspace_id,
+                    &format!("{}/reviewRun", result.name),
+                )
+                .await
+            && error.code == connectrpc::ErrorCode::Internal
+        {
+            eprintln!("failed to start review for {}", result.name);
+        }
+        Ok(result)
     }
 }
 

@@ -1812,3 +1812,11 @@ check. The last open thread blocks creation until resolved. Repeating
 resolution leaves a single task. Both release verifiers and 53 other
 suites passed locally. CI 49123861988 on 8e116f4 was still running.
 Next start SQL Review V2 on creation of a draft with SQL targets.
+
+### Draft review after commit
+
+CI 49123861988 passed on 8e116f4. Pushed 8d21ba4 and observed run
+49131665672. On top of a045c78, new draft issues with SQL targets
+now request review. Local release checks passed including concurrent
+creation and failure to insert the review. Next cover UpdateIssue
+submission and its interaction with approval checks.

@@ -26,12 +26,14 @@ for(const binary of [false,true]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
     const parent="projects/alpha";
-    const issue={plan:parent+"/plans/14",draft:true};
-    issue.type=service.methods.find(m=>m.name==="CreateIssue").input.fields.find(f=>f.name==="issue").message.fields.find(f=>f.name==="type").enum.values.find(v=>v.name==="DATABASE_CHANGE").number;
-    const result=await client.createIssue({parent,issue},opts);
-    assert.equal(result.title,"Plan 14");
-    assert.equal(result.draft,true);
-    records.push({backend,binary,method:"CreateIssue"});
+    for(const [id,title] of [[14,"Plan 14"],[17,"Review"]]){
+      const issue={plan:parent+"/plans/"+id,draft:true};
+      issue.type=service.methods.find(m=>m.name==="CreateIssue").input.fields.find(f=>f.name==="issue").message.fields.find(f=>f.name==="type").enum.values.find(v=>v.name==="DATABASE_CHANGE").number;
+      const result=await client.createIssue({parent,issue},opts);
+      assert.equal(result.title,title);
+      assert.equal(result.draft,true);
+      records.push({backend,binary,id,method:"CreateIssue"});
+    }
   }
 }
 console.log(JSON.stringify(records));

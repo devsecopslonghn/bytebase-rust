@@ -39,7 +39,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - The PostgreSQL migration worker records baseline sync failures for instances without data sources and missing sheets or releases after a baseline. It can execute schema-qualified integer INSERT, UPDATE and DELETE statements with an existing changelog, including rollback, project lock timeout retries and cancellation via replica signals.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
-- IssueService CreateIssue and UpdateIssue allowMissing for draft database plans that need no automatic SQL review.
+- IssueService CreateIssue and UpdateIssue allowMissing for draft database plans. New drafts with SQL targets request a review after commit.
 - IssueService UpdateIssue for title, description and labels, excluding draft submission and approval resets.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.

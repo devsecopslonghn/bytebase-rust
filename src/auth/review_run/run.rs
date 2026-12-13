@@ -57,7 +57,7 @@ impl AuthService {
         result.map(Response::new)
     }
 
-    async fn queue_review(
+    pub(in crate::auth) async fn queue_review(
         &self,
         db: &RequestDb,
         ctx: &RequestContext,
