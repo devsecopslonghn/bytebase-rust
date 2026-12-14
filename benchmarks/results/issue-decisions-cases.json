@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 38,
+    "cases": 51,
     "web_calls": 16,
     "status": "passed",
     "services_cleaned": true
@@ -1440,6 +1440,848 @@
           },
           "resource": "projects/alpha",
           "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "access denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot approve because the user does not have the required permission"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot approve because the user does not have the required permission"
+          },
+          "request": {
+            "name": "projects/alpha/issues/18",
+            "comment": "access denial"
+          },
+          "resource": "projects/alpha/issues/18",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "access refresh",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/18",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "APPROVED",
+          "accessGrant": "projects/alpha/accessGrants/grant-18"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/18",
+            "comment": "access refresh"
+          },
+          "resource": "projects/alpha/issues/18",
+          "response": {
+            "name": "projects/alpha/issues/18",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "APPROVED",
+            "accessGrant": "projects/alpha/accessGrants/grant-18"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "absolute expiry",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/19",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "APPROVED",
+          "accessGrant": "projects/alpha/accessGrants/grant-19"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/19",
+            "comment": "absolute expiry"
+          },
+          "resource": "projects/alpha/issues/19",
+          "response": {
+            "name": "projects/alpha/issues/19",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "APPROVED",
+            "accessGrant": "projects/alpha/accessGrants/grant-19"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing grant",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/29",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "APPROVED",
+          "accessGrant": "projects/alpha/accessGrants/grant-29"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/29",
+            "comment": "missing grant"
+          },
+          "resource": "projects/alpha/issues/29",
+          "response": {
+            "name": "projects/alpha/issues/29",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "APPROVED",
+            "accessGrant": "projects/alpha/accessGrants/grant-29"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "failed activation",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/21",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "APPROVED",
+          "accessGrant": "projects/alpha/accessGrants/grant-21"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/21",
+            "comment": "failed activation"
+          },
+          "resource": "projects/alpha/issues/21",
+          "response": {
+            "name": "projects/alpha/issues/21",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "APPROVED",
+            "accessGrant": "projects/alpha/accessGrants/grant-21"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "failed close",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/22",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "APPROVED",
+          "accessGrant": "projects/alpha/accessGrants/grant-22"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/22",
+            "comment": "failed close"
+          },
+          "resource": "projects/alpha/issues/22",
+          "response": {
+            "name": "projects/alpha/issues/22",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "APPROVED",
+            "accessGrant": "projects/alpha/accessGrants/grant-22"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "access rejected",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/23",
+          "title": "Review",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "REJECTED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "approvalStatus": "REJECTED",
+          "accessGrant": "projects/alpha/accessGrants/grant-23"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/23",
+            "comment": "access rejected"
+          },
+          "resource": "projects/alpha/issues/23",
+          "response": {
+            "name": "projects/alpha/issues/23",
+            "title": "Review",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "REJECTED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "approvalStatus": "REJECTED",
+            "accessGrant": "projects/alpha/accessGrants/grant-23"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "role grant denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot approve because the user does not have the required permission"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot approve because the user does not have the required permission"
+          },
+          "request": {
+            "name": "projects/alpha/issues/24",
+            "comment": "role grant denial"
+          },
+          "resource": "projects/alpha/issues/24",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "new role binding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/24",
+          "title": "Review",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/24",
+            "comment": "new role binding"
+          },
+          "resource": "projects/alpha/issues/24",
+          "response": {
+            "name": "projects/alpha/issues/24",
+            "title": "Review",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "matching role binding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/25",
+          "title": "Review",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/25",
+            "comment": "matching role binding"
+          },
+          "resource": "projects/alpha/issues/25",
+          "response": {
+            "name": "projects/alpha/issues/25",
+            "title": "Review",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing role principal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/26",
+          "title": "Review",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/nobody@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/26",
+            "comment": "missing role principal"
+          },
+          "resource": "projects/alpha/issues/26",
+          "response": {
+            "name": "projects/alpha/issues/26",
+            "title": "Review",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/nobody@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "different role condition",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/27",
+          "title": "Review",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "false"
+            }
+          },
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/27",
+            "comment": "different role condition"
+          },
+          "resource": "projects/alpha/issues/27",
+          "response": {
+            "name": "projects/alpha/issues/27",
+            "title": "Review",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "false"
+              }
+            },
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "preserve concurrent policy patch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/28",
+          "title": "Review",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/28",
+            "comment": "preserve concurrent policy patch"
+          },
+          "resource": "projects/alpha/issues/28",
+          "response": {
+            "name": "projects/alpha/issues/28",
+            "title": "Review",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "approvalStatus": "APPROVED"
+          },
           "severity": "INFO"
         }
       ]

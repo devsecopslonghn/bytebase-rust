@@ -1391,3 +1391,13 @@ A failed listener reconnects after five seconds. Existing attempts
 keep their own metadata and target connections. The signal registry
 matches a task by project and 64-bit run ID and keeps pending receivers
 across a reconnect. Claims without a live listener are rolled back.
+
+### Completing approved grants
+
+The final vote snapshots the locked issue and commits before dispatch.
+Access activation checks the workspace, project and grant payload and
+computes the expiry from the requested duration at activation. An
+absolute expiry survives unchanged. Role assignment resolves the member
+and patches the current project policy under the IAM advisory lock.
+A matching role and condition expression share a binding. A new binding
+records the issue number in its condition description.

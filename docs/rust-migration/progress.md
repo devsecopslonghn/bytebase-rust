@@ -1970,3 +1970,11 @@ The approval-to-cancellation test uses a real blocked migration.
 Run 49198793868 on aff1a51 is still in progress. Full regression on
 this integration is pending. Next cover access and role grant completion
 after a final approval, including partial failures and IAM contention.
+
+### Grant completion on final approval
+
+CI 49198793868 passed on aff1a51 in 66m46s. The next push includes
+845bd1c, 32cf2bb and the CI split 970e13a. Its rollout group saw a
+retry snapshot after DONE but before the Go status comment. Check both
+writes before taking the snapshot. Grant completion passed local checks
+for 16 affected suites. Full CI remains pending.

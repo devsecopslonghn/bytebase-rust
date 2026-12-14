@@ -741,7 +741,7 @@
         "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response. Committed worker results wake the rollout queue even without a current plan check. Supported outdated review slots retain the queued version on completion.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
         "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending.",
-        "Approve or reject the pending role of a submitted database change. Recheck the approval and plan version under lock. Only the creator can request a new decision after rejection. Final approval requests automatic rollout. Grant completion remains open.",
+        "Approve or reject the pending role of a submitted database change. Recheck the approval and plan version under lock. Only the creator can request a new decision after rejection. Final approval requests automatic rollout. A final vote on an existing access or role grant attempts activation or an IAM patch before closing the issue. Grant creation and retry finding remain open.",
         "BatchUpdateIssuesStatus authorizes named issues, deduplicates IDs, rejects drafts and reopening DONE, and records a comment for each submitted issue."
       ],
       "dependencies": [
@@ -769,6 +769,8 @@
         "src/auth/service.rs",
         "src/auth/gateway.rs",
         "src/auth/issues/decisions.rs",
+        "src/auth/issues/grants.rs",
+        "src/store/project_policy.rs",
         "src/auth/issues/batch.rs"
       ],
       "checks": [

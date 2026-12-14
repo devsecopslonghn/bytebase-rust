@@ -67,6 +67,13 @@ def state(url):
             ORDER BY id) FROM issue WHERE project='alpha'),
         'events',(SELECT json_agg(json_build_array(issue_id,creator,payload) ORDER BY issue_id,created_at)
             FROM issue_comment WHERE project='alpha'),
+        'grants',(SELECT json_agg(json_build_array(id,status,payload,
+            CASE WHEN expire_time='2099-01-01Z' THEN 'fixed'
+                 WHEN abs(extract(epoch FROM (expire_time-updated_at))-600.5)<1 THEN 'renewed'
+                 WHEN expire_time IS NULL THEN 'none' ELSE 'unexpected' END) ORDER BY id)
+            FROM access_grant WHERE project='alpha'),
+        'policy',(SELECT payload FROM policy WHERE workspace='ws-a' AND resource='projects/alpha'
+            AND type='IAM' AND resource_type='PROJECT'),
         'tasks',(SELECT json_agg(json_build_array(plan_id,instance,db_name,type) ORDER BY plan_id)
             FROM task WHERE project='alpha'),
         'reviews',(SELECT json_agg(json_build_array(issue_id,status,attempt,payload) ORDER BY issue_id)
@@ -97,7 +104,17 @@ def verify(urls, ports):
             elif race:
                 with subprocess.Popen([pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', url],
                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as writer:
-                    writer.stdin.write("BEGIN; SELECT pg_backend_pid(); UPDATE issue SET payload=jsonb_set(payload,'{approval,approvalInputVersion}','\"8\"') WHERE id=11; SELECT 1;\n")
+                    if race == 'iam':
+                        writer.stdin.write("""BEGIN;
+                            SELECT pg_backend_pid();
+                            DO $$ BEGIN PERFORM pg_advisory_xact_lock(1008,hashtext('ws-a/PROJECT/projects/alpha')); END $$;
+                            UPDATE policy SET payload=jsonb_set(payload,'{bindings}',
+                                (payload->'bindings')||'[{"role":"roles/external","members":["users/a@example.com"]}]')
+                                WHERE workspace='ws-a' AND resource='projects/alpha' AND type='IAM';
+                            SELECT 1;
+                        \n""")
+                    else:
+                        writer.stdin.write("BEGIN; SELECT pg_backend_pid(); UPDATE issue SET payload=jsonb_set(payload,'{approval,approvalInputVersion}','\"8\"') WHERE id=11; SELECT 1;\n")
                     writer.stdin.flush()
                     pid = int(writer.stdout.readline())
                     assert writer.stdout.readline().strip() == '1'
@@ -119,7 +136,10 @@ def verify(urls, ports):
                     assert obj.pop('updateTime')
             if status != 200 and not race:
                 assert before == after, label
-            if race:
+            if race == 'iam':
+                assert any(b['role']=='roles/external' for b in after['policy']['bindings'])
+                assert after['issues'][27][1]=='DONE'
+            elif race:
                 assert before['events'] == after['events']
                 assert after['issues'][10][2]['approval']['approvalInputVersion'] == '8'
             results.append((reply, audit, after))
@@ -181,6 +201,43 @@ def verify(urls, ports):
     check('deduplicated', 'batch', batch([13, 12, 13]), rest=True)
     check('reopen', 'batch', batch([12], 'OPEN'))
     check('finish', 'batch', batch([12, 13], 'DONE'))
+    both("""UPDATE issue SET plan_id=NULL,type='ACCESS_GRANT',
+            payload=payload||jsonb_build_object('accessGrantId','grant-'||id) WHERE (id BETWEEN 18 AND 23 AND id<>20) OR id=29;
+        INSERT INTO access_grant(id,project,creator,status,expire_time,payload)
+            SELECT 'grant-'||id,'alpha','b@example.com','PENDING',
+            CASE WHEN id=19 THEN '2099-01-01Z'::timestamptz ELSE NULL END,
+            jsonb_build_object('issueId',id::text) ||
+            CASE WHEN id=19 THEN '{}'::jsonb ELSE '{"requestedDuration":"600.500s"}'::jsonb END
+            FROM issue WHERE id BETWEEN 18 AND 23 AND id<>20;
+        CREATE TRIGGER fail_activation BEFORE UPDATE ON access_grant FOR EACH ROW
+            WHEN (NEW.id='grant-21') EXECUTE FUNCTION stop_issue_write();
+        CREATE TRIGGER fail_close BEFORE UPDATE ON issue FOR EACH ROW
+            WHEN (NEW.id=22 AND NEW.status='DONE') EXECUTE FUNCTION stop_issue_write();
+        UPDATE issue SET plan_id=NULL,type='ROLE_GRANT', payload=payload||jsonb_build_object(
+            'roleGrant',jsonb_build_object('role','roles/projectViewer','user',
+                CASE WHEN id=26 THEN 'users/nobody@example.com' ELSE 'users/b@example.com' END,
+                'condition',jsonb_build_object('expression',CASE WHEN id=27 THEN 'false' ELSE 'true' END)))
+            WHERE id BETWEEN 24 AND 28""")
+    check('access denial', 'approve', 18, 403, USER)
+    access = check('access refresh', 'approve', 18, rest=True)
+    assert access['issues'][17][1]=='DONE' and access['grants'][0][1::2]==['ACTIVE','renewed']
+    assert check('absolute expiry', 'approve', 19)['grants'][1][3]=='fixed'
+    for i, label in [(29,'missing grant'),(21,'failed activation'),(22,'failed close')]:
+        partial = check(label, 'approve', i)
+        assert partial['issues'][i-1][1]=='OPEN'
+        assert partial['issues'][i-1][2]['approval']['approvers'][0]['status']=='APPROVED'
+    assert [row[1] for row in partial['grants'][2:4]]==['PENDING','ACTIVE']
+    assert check('access rejected', 'reject', 23)['grants'][4][1]=='PENDING'
+    check('role grant denial', 'approve', 24, 403, USER)
+    created = check('new role binding', 'approve', 24)
+    assert created['issues'][23][1]=='DONE'
+    assert created['policy']['bindings'][-1]['condition']['description']=='#24'
+    merged = check('matching role binding', 'approve', 25)
+    assert merged['policy']['bindings'][-1]['members']==['users/b@example.com']*2
+    assert check('missing role principal', 'approve', 26)['issues'][25][1]=='OPEN'
+    split = check('different role condition', 'approve', 27)
+    assert split['policy']['bindings'][-1]['condition']['description']=='#27'
+    check('preserve concurrent policy patch', 'approve', 28, race='iam')
     return records
 
 

@@ -3253,3 +3253,16 @@ orca-build (429 passed, five ignored). Local integration took 26m03s
 including 11m43s for one wrapped release build and 10m53s for 29 affected
 suites (787 paired cases, 140 Web calls, 11 Rust guards). Full CI is
 pending. See benchmarks/results/m2-vote-cancel-* for hashes and timings.
+
+### Access and role grant completion
+
+The pinned Go server and Rust agreed on 51 issue decision cases and
+16 Web calls including relative and fixed expiry, missing principals,
+failed activation and closure, conditional binding merges and a concurrent
+policy writer. Debug fixtures originally reused the blocked task's issue
+ID for a missing grant. Moving that case to its own issue preserved both
+scenarios. Both descriptors, fmt, clippy and workspace tests passed via
+orca-build (430 passed, five ignored). Local integration took 17m43s,
+including an 11m41s release build and 4m19s for 16 suites with 607 paired
+cases, 136 Web calls and seven Rust guards. See benchmarks/results/m2-grants-*.
+Full CI remains pending. Grant creation and retry finding are still open.

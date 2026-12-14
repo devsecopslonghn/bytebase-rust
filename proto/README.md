@@ -192,3 +192,6 @@ fields. See m2-vote-cancel-metadata.log for the pinned artifact digest.
 
 ApproveIssue, RejectIssue, RequestIssue and BatchUpdateIssuesStatus
 use the pinned IssueService message descriptors. See m2-vote-cancel-descriptors.log.
+
+The grant approval path decodes bytebase.store.AccessGrantPayload with the
+pinned metadata descriptors before refreshing a requested duration.

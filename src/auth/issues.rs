@@ -108,6 +108,7 @@ const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status
 mod batch;
 mod create;
 mod decisions;
+mod grants;
 mod list;
 mod retry;
 pub(super) const APPROVE: &str = "/bytebase.v1.IssueService/ApproveIssue";

@@ -59,6 +59,29 @@ where
     } else {
         "PROJECT"
     };
+    let (previous, etag) = lock(&tx, &workspace, kind, &resource).await?;
+    if !expected.is_empty() && expected != etag {
+        return Ok(Replacement::Stale);
+    }
+    let prepared = match validate(previous.clone(), &tx).await {
+        Ok(response) => response,
+        Err(error) => return Ok(Replacement::Invalid(error)),
+    };
+    let etag = save(&tx, &workspace, kind, &resource, &payload).await?;
+    tx.commit().await?;
+    Ok(Replacement::Committed {
+        previous,
+        prepared,
+        etag,
+    })
+}
+
+async fn lock(
+    tx: &tokio_postgres::Transaction<'_>,
+    workspace: &str,
+    kind: &str,
+    resource: &str,
+) -> Result<(Value, String), Error> {
     let key = format!("{workspace}/{kind}/{resource}");
     tx.query_one("SELECT pg_advisory_xact_lock(1008, hashtext($1))", &[&key])
         .await?;
@@ -78,23 +101,41 @@ where
         }
         None => (serde_json::json!({}), String::new()),
     };
-    if !expected.is_empty() && expected != etag {
-        return Ok(Replacement::Stale);
-    }
-    let prepared = match validate(previous.clone(), &tx).await {
-        Ok(response) => response,
-        Err(error) => return Ok(Replacement::Invalid(error)),
-    };
+    Ok((previous, etag))
+}
+
+async fn save(
+    tx: &tokio_postgres::Transaction<'_>,
+    workspace: &str,
+    kind: &str,
+    resource: &str,
+    payload: &Value,
+) -> Result<String, Error> {
     let saved=tx.query_one("INSERT INTO policy(workspace,resource_type,resource,type,payload,enforce,inherit_from_parent,updated_at)
             VALUES ($1,$4,$2,'IAM',$3::text::jsonb,true,false,clock_timestamp())
             ON CONFLICT(workspace,resource_type,resource,type) DO UPDATE SET payload=excluded.payload,
             enforce=true,inherit_from_parent=false,updated_at=excluded.updated_at
             RETURNING floor(extract(epoch FROM updated_at)*1000)::bigint",
             &[&workspace,&resource,&payload.to_string(),&kind]).await?;
-    tx.commit().await?;
-    Ok(Replacement::Committed {
-        previous,
-        prepared,
-        etag: saved.get::<_, i64>(0).to_string(),
+    Ok(saved.get::<_, i64>(0).to_string())
+}
+
+/// Read the latest policy under the same advisory lock as a full IAM replacement.
+pub(crate) async fn patch_project(
+    db: &RequestDb,
+    workspace: String,
+    resource: String,
+    mutate: impl FnOnce(&mut Value) -> Result<(), Error> + Send + 'static,
+) -> Result<(), Error> {
+    db.run(move |client| {
+        Box::pin(async move {
+            let tx = client.transaction().await?;
+            let (mut policy, _) = lock(&tx, &workspace, "PROJECT", &resource).await?;
+            mutate(&mut policy)?;
+            save(&tx, &workspace, "PROJECT", &resource, &policy).await?;
+            tx.commit().await?;
+            Ok(())
+        })
     })
+    .await
 }

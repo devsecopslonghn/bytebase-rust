@@ -301,11 +301,7 @@ impl Decision<'_> {
             votes.push(json!({"status":action.status(),"principal":format!("users/{email}")}));
         }
         let approved = action == Action::Approve && votes.len() == roles.len();
-        if approved && kind != "DATABASE_CHANGE" {
-            return Err(ConnectError::unimplemented(
-                "grant activation is not supported",
-            ));
-        }
+
         let mut next = current.clone();
         if votes.is_empty() {
             next.as_object_mut().unwrap().remove("approvers");
@@ -317,7 +313,7 @@ impl Decision<'_> {
         const WRITE: &str = "UPDATE issue SET updated_at=clock_timestamp(),
             payload=payload||jsonb_build_object('approval',$3::text::jsonb)
             WHERE project=$1 AND id=$2";
-        let result = self
+        let (result, grant) = self
             .db
             .run(move |client| {
                 Box::pin(async move {
@@ -335,6 +331,8 @@ impl Decision<'_> {
                     if locked.get::<_, &str>(4) != kind
                         || locked.get::<_, Option<i64>>(10) != plan
                         || latest["draft"] == true
+                        || latest["roleGrant"] != original["roleGrant"]
+                        || latest["accessGrantId"] != original["accessGrantId"]
                         || latest["approval"] != original["approval"]
                     {
                         return Ok(Err(action.stale()));
@@ -350,7 +348,12 @@ impl Decision<'_> {
                     if output.is_ok() {
                         tx.commit().await?
                     }
-                    Ok(output)
+                    let grant = if approved {
+                        super::grants::Completion::new(&kind, locked.get(5), latest)
+                    } else {
+                        None
+                    };
+                    Ok(output.map(|issue| (issue, grant)))
                 })
             })
             .await
@@ -378,6 +381,15 @@ impl Decision<'_> {
             .is_err()
         {
             eprintln!("failed to append issue decision")
+        }
+        if let Some(grant) = grant {
+            return Ok(grant
+                .complete(self.db, self.ws, project, id, email)
+                .await
+                .unwrap_or_else(|| {
+                    eprintln!("failed to complete approved grant issue");
+                    result
+                }));
         }
         if approved
             && let (Some(queue), Some(id)) = (&service.rollout_checks, plan)

@@ -1,0 +1,192 @@
+{
+  "issue_decisions": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 51,
+    "web_calls": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "access_grants": {
+    "web_calls": 20,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 67,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_iam": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "project_policy": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 27,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "workspace_iam": {
+    "invites_per_server": 3,
+    "web_calls": 16,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_read": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 19,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_list": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_edit": {
+    "contention": [
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      },
+      {
+        "code": "aborted",
+        "message": "issue draft state changed while metadata was being updated"
+      }
+    ],
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 69,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_draft": {
+    "contention": [
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ],
+      [
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/108",
+            "projects/alpha/issues/108"
+          ],
+          "review_attempt": 0
+        },
+        {
+          "codes": [
+            200,
+            409
+          ],
+          "names": [
+            "projects/alpha/issues/109"
+          ]
+        },
+        {
+          "codes": [
+            200,
+            200
+          ],
+          "names": [
+            "projects/alpha/issues/110",
+            "projects/alpha/issues/111"
+          ]
+        }
+      ]
+    ],
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comments": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "issue_comment_update": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "approval_write": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 17,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_edit": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "plan_wakeup": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 12,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "rollout_automatic": {
+    "rust_guards": 7,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 26,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "audit_search": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 63,
+    "status": "passed",
+    "services_cleaned": true
+  }
+}

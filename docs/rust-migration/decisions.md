@@ -1738,3 +1738,11 @@ A listener disconnect cannot be treated as task cancellation. PostgreSQL
 does not replay notifications sent while disconnected. The listener
 adds one idle connection per replica. Live plan check interruption
 by approval generation remains open.
+
+### Post-approval grant effects
+
+Keep the vote, grant effect, issue closure and status comment separate,
+as in the Go review workflow. A failed grant leaves the approved issue
+open. Closure can fail after permission has taken effect. Replaying the
+vote could extend access or add a duplicate IAM member. The Rust path
+also rejects a change of grant target between observation and vote.
