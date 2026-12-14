@@ -11,13 +11,13 @@ use tokio_postgres::Client;
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 const LATEST: &str = include_str!("../resources/migrations/LATEST.sql");
 fn pending(version: &str) -> Result<&'static [(&'static str, &'static str)]> {
-    if version == "3.13.20" {
+    if version == "3.5.14" {
         return Ok(STEPS);
     }
     let index = STEPS
         .iter()
         .position(|(v, _)| *v == version)
-        .ok_or("unsupported metadata schema version (expected 3.13.20 through 3.25.3)")?;
+        .ok_or("unsupported metadata schema version (expected 3.5.14 through 3.25.3)")?;
     Ok(&STEPS[index + 1..])
 }
 
@@ -92,7 +92,15 @@ mod tests {
     #[test]
     fn resume_only_after_a_known_commit() {
         let expected: Vec<_> = [
-            (13, 21, 32),
+            (5, 15, 18),
+            (6, 0, 6),
+            (7, 0, 28),
+            (8, 0, 5),
+            (9, 0, 11),
+            (10, 0, 9),
+            (11, 0, 22),
+            (12, 0, 6),
+            (13, 0, 32),
             (14, 0, 35),
             (15, 0, 12),
             (16, 0, 5),
@@ -110,7 +118,7 @@ mod tests {
         .flat_map(|(minor, start, end)| (start..end).map(move |i| format!("3.{minor}.{i}")))
         .collect();
         assert_eq!(STEPS.iter().map(|s| s.0).collect::<Vec<_>>(), expected);
-        assert_eq!(pending("3.13.20").unwrap().len(), STEPS.len());
+        assert_eq!(pending("3.5.14").unwrap().len(), STEPS.len());
         for (i, (version, _)) in STEPS.iter().enumerate() {
             assert_eq!(pending(version).unwrap().len(), STEPS.len() - i - 1);
             assert_eq!(
@@ -118,7 +126,7 @@ mod tests {
                 STEPS.get(i + 1).map(|s| s.0)
             );
         }
-        for version in ["", "3.13.19", "3.12.1", "3.25.03", "3.25.4", "4.0.0"] {
+        for version in ["", "3.5.13", "3.4.1", "3.25.03", "3.25.4", "4.0.0"] {
             assert!(pending(version).is_err())
         }
     }

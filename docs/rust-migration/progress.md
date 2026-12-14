@@ -2412,3 +2412,12 @@ Extended startup to 3.13.20. Added a historical schema fixture from
 source ancestor `6f7c2c65fed465c59ee85668868f13c3b644c432`, 91 more
 pinned SQL files and a Rust port of the audit reference backfill.
 Earlier schemas remain open. CI for the combined upgrade path is pending.
+
+### Metadata upgrades from 3.5.14
+
+Tested the historical two-column version history from source ancestor
+`699c507f1ddf527f3457a2c26c63635884bdf86a`. Coverage now includes
+four starting schemas, fresh startup and a mixed replica race. The
+3.24.2 fixture reconstructs affected shapes. The other three start
+from historical LATEST.sql. Earlier formats and complete historical
+data coverage remain open. Full CI is pending for this group.

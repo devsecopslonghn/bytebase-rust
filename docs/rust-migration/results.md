@@ -4138,3 +4138,44 @@ cases include six known auth-info diagnostic differences. They covered
 252 Connect-Web calls and 18 Rust guards. See
 `benchmarks/results/m2-metadata-audit-{affected,timings}.json`.
 Full CI for the combined metadata upgrade is pending.
+
+### Legacy metadata upgrade and startup pilot
+
+The debug verifier took 28s across six scenarios plus two Rust guards.
+The Go oracle failed at 3.15.6 without an active human principal.
+Both servers rolled the creator column change back. After a synthetic
+end user was added, they reached 3.25.3 with the same full history,
+schema dump, global secret and workspace identifier.
+
+Database creation at `3e95a8e` passed all seven jobs of
+[run 49367939977](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49367939977)
+in 26m48s.
+
+Both descriptor checks, formatting, Clippy and 466 workspace tests
+passed with five ignored. Frozen integration took 3m50s including a 46s
+release build. Nine affected suites covered 378 pairs, 104 Connect-Web
+calls and four Rust guards. Full CI is pending for this combined group.
+
+Run `orca-build python3 benchmarks/measure_metadata_startup.py --source ../bytebase-source --go-binary "$GO_BINARY" --binary "$CARGO_TARGET_DIR/release/bytebase-rust"`.
+The Linux pilot took 46s on PostgreSQL 16.16 with one warmup pair and
+five measured pairs in alternating order, one process at a time. Each
+pair used independent databases. All schema-only hashes matched.
+The table reports medians and (Go minus Rust) / Go. See
+`benchmarks/results/metadata-startup-pilot.json` for raw samples,
+minima, maxima, CPU ticks, binary hashes and machine details.
+
+| Phase | Metric | Go | Rust | Reduction |
+|---|---|---:|---:|---:|
+| Fresh | Ready ms | 1429.27 | 344.32 | 75.91% |
+| Fresh | Idle PSS KiB | 340613 | 21802 | 93.60% |
+| Fresh | Peak RSS KiB | 342260 | 23840 | 93.03% |
+| Restart | Ready ms | 1115.345 | 24.441 | 97.81% |
+| Restart | Idle PSS KiB | 341059 | 21991 | 93.55% |
+| Restart | Peak RSS KiB | 342720 | 24060 | 92.98% |
+
+The Rust server implements fewer features. These are startup results for
+the compared binaries with warm filesystem caches. The readiness poll
+interval was 5ms and the idle reading was taken one second after the
+health check. Process memory excludes PostgreSQL. Shared cgroup readings
+include other processes. This pilot cannot establish steady-state memory
+or throughput improvements under a full application workload.

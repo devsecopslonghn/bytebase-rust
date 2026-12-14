@@ -2155,3 +2155,12 @@ Use paired ID and reference arrays with unnest for each update. This
 retains the Go batch boundaries without generating 20,000 placeholders.
 Run the SQL that finishes 3.13.21 after the final batch. The version
 remains at 3.13.20 if an audit batch fails.
+
+### Fail and resume on missing historical owners
+
+The 3.15.6 SQL requires an active end user for reassignment of SystemBot
+records. Respect that error and leave history at 3.15.5. The test
+creates a synthetic owner before retrying. The server never invents an
+identity. The earlier scripts through 3.13.20 use normalized trailing
+whitespace, checked against source in the startup verifier. The real
+Go comparison runs its embedded originals.

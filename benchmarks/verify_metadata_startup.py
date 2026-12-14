@@ -24,11 +24,14 @@ def source_check(source):
     local=Path(__file__).resolve().parents[1]/'resources/migrations'
     def version(p):
         return (*map(int,p.parent.name.split('.')),int(p.name.split('##')[0]))
-    files=sorted((p for p in src.glob('*/*.sql') if version(p)>(3,13,20)),key=version)
-    assert len(files)==123
+    files=sorted((p for p in src.glob('*/*.sql') if version(p)>(3,5,14)),key=version)
+    assert len(files)==234
     paths=[Path('LATEST.sql'),*(p.relative_to(src) for p in files)]
     for path in paths:
-        assert (local/path).read_bytes()==(src/path).read_bytes(),path
+        raw=(src/path).read_bytes()
+        if path.name!='LATEST.sql' and version(path)<=(3,13,20):
+            raw=b'\n'.join(line.rstrip(b' \t') for line in raw.split(b'\n')).rstrip(b'\n')+b'\n'
+        assert (local/path).read_bytes()==raw,path
     versions=[(*map(int,p.parent.name.split('.')),int(p.name.split('##')[0]))
               for p in src.glob('*/*.sql')]
     assert sorted(versions)[-5:]==[(3,24,2),*( (3,25,n) for n in range(4) )]
@@ -142,6 +145,27 @@ def upgrade(root,binary,url,is_go,latest):
         assert [r['role'] for r in a[2]['bindings']]==['roles/sqlEditorUser','roles/sqlEditorExporter']
         assert len(b[2]['bindings'])==1 and q[2]==dict(disableDownload=True)
     return dict(name='rollback version record and resume',history=history(url),state=state)
+
+
+def legacy(root,binary,url,is_go):
+    baseline=Path(__file__).resolve().parent/'fixtures/metadata-3.5.14.sql'
+    assert hashlib.sha256(baseline.read_bytes()).hexdigest()=='61d44c8ff340effd5953055bf5659d1febf83a4f3dd7311f034de31220017448'
+    subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',url,'-f',baseline],check=True)
+    sql(url,"""INSERT INTO instance_change_history(version) VALUES ('3.5.14');
+        INSERT INTO setting(name,value) VALUES
+            ('bb.auth.secret','synthetic-legacy-only'),
+            ('bb.workspace.id','38844808-74ac-4f33-8c0b-68a05fa35a6d')""")
+    failure(root,binary,url,is_go,'legacy-no-owner','3.15.6')
+    assert history(url).split(',')[-1]=='3.15.5'
+    assert sql(url,"SELECT is_nullable FROM information_schema.columns WHERE table_name='task_run' AND column_name='creator'")=='NO'
+    sql(url,"INSERT INTO principal(type,name,email,password_hash) VALUES ('END_USER','Initial','legacy@example.com','synthetic')")
+    with server(root,binary,url,is_go,'legacy'):
+        versions=history(url).split(',')
+        assert len(versions)==235 and versions[0]=='3.5.14' and versions[-1]=='3.25.3'
+        assert sql(url,"SELECT payload->>'authSecret' FROM server_config")=='synthetic-legacy-only'
+        assert sql(url,'SELECT resource_id FROM workspace')=='38844808-74ac-4f33-8c0b-68a05fa35a6d'
+        assert sql(url,"SELECT count(*) FROM setting WHERE name IN ('AUTH_SECRET','WORKSPACE_ID','bb.auth.secret','bb.workspace.id')")=='0'
+    return dict(name='legacy settings and schema upgrade from 3.5.14',versions=versions)
 
 
 def audit_upgrade(root,binary,url,is_go):
@@ -286,7 +310,7 @@ def verify(root,latest,binaries):
         return f'postgresql:///{name}?host={root}&sslmode=disable'
     cases=[]
     try:
-        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,)),('historical',historical,()),('audit',audit_upgrade,())]:
+        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,)),('historical',historical,()),('audit',audit_upgrade,()),('legacy',legacy,())]:
             states=[]
             dumps=[]
             for i,binary in enumerate(binaries):

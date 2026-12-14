@@ -1881,3 +1881,11 @@ parameterized update per batch replaces only the user key in each
 payload. The next batch starts after the highest scanned ID. On restart
 the predicate excludes already converted email references. Missing
 principals and non-numeric IDs retain their original values.
+
+### Legacy metadata
+
+The server recognizes 3.5.14 as the earliest supported version in the
+two-column instance_change_history schema. A database at that version
+runs 234 steps. The test preserves a synthetic auth secret and workspace
+ID through the old key names, the SYSTEM setting and the current
+server_config and workspace tables.
