@@ -1731,3 +1731,12 @@ only when no reader is present. Reuse the instance service's feature
 and activation checks before opening a reader. With query policy
 licensing and the default policy, disallow selecting admin when a
 reader exists. Continue to defer enforced QUERY_DATA policies.
+
+### SQL Editor PostgreSQL plans
+
+Query with explain enabled validates the same complete constant SELECT
+batch before connecting. Check bb.sql.explain and build each EXPLAIN
+from the validated statement and requested enum. A result row limit
+does not rewrite the planned SQL. Retain the statement, engine column
+types and plan format. Skip masking reasons for plans. Query history
+keeps the original input and the audit response excludes plan rows.

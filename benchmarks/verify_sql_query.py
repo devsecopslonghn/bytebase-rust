@@ -45,7 +45,18 @@ def prepare(urls, numbers):
               FROM unnest(ARRAY['shared','local','reader','multiple']) id""")
 
 
+def explain_cases():
+    yield 'explain default',dict(explain=True)
+    yield 'explain limit',dict(explain=True,limit=1,statement='SELECT 42 AS result')
+    yield 'explain member',dict(explain=True,subject=USER)
+    yield 'explain batch',dict(explain=True,statement="SELECT 1; SELECT 'a;b';")
+    for fmt in ['TEXT','JSON','XML','YAML',99]:
+        yield 'explain '+str(fmt),dict(explain=True,queryOption=dict(explainFormat=fmt))
+    yield 'REST explain',dict(explain=True,rest=True,name=SCOPED,queryOption=dict(explainFormat='JSON'))
+
+
 def cases():
+    yield from explain_cases()
     yield 'anonymous', dict(subject=None)
     yield 'invalid', dict(name='bad')
     yield 'missing instance', dict(name='instances/missing/databases/demo')
@@ -124,6 +135,10 @@ def exercise(root, go, rust, source):
         for label, options in cases():
             answers = [checked(invoke(url, port, **options)) for url, port in zip(urls, [g,r])]
             assert answers[0] == answers[1], (label, answers)
+            if options.get('explain') and answers[0]['reply']['status']==200:
+                for result in answers[0]['reply']['body']['results']:
+                    assert result['queryPlan']['format'] in ('TEXT','JSON','XML','YAML')
+                    assert not result['queryPlan'].get('executed') and 'masked' not in result
             records.append(dict(label=label, **answers[0]))
         for label, statement in [('relation', 'SELECT * FROM accounts;'),
                                  ('partial batch', 'SELECT 42; UPDATE accounts SET x=2;'),
@@ -134,7 +149,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==8
+        assert len(web)==12
         return records,web
 
 
@@ -164,6 +179,7 @@ def licensed_routes(root, source):
                         WHERE resource_id='multiple'""")
                 for label,instance,opts,status in [
                     ('automatic','reader',{},200),
+                    ('explain','reader',dict(explain=True,queryOption=dict(explainFormat='JSON')),200),
                     ('columns','reader',dict(statement='SELECT 1 AS id, TRUE, NULL;'),200),
                     ('explicit','reader',dict(dataSourceId='reader-1',rest=True),200),
                     ('multiple','multiple',dict(dataSourceId='reader-2'),200),

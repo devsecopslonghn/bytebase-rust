@@ -2035,3 +2035,10 @@ A query must not silently fall back to admin on a reader connection
 or entitlement error. Keep the instance synchronization client on
 its admin source. Share the TLS and connection setup for both paths
 and give editor connections a distinct application name.
+
+### Separate SQL Editor planning from execution
+
+Use PostgreSQL to generate all four plan formats in a read-only
+transaction. Only the server supplies the EXPLAIN prefix. The existing
+projection grammar excludes user-supplied EXPLAIN, ANALYZE and writes.
+Keep this restriction until the parser can validate more statements.

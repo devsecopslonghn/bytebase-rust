@@ -3836,3 +3836,22 @@ auth_info diagnostic differences remain. Query passed in 54s with
 the licensed fixture and release binaries. See
 `benchmarks/results/sql-query-cases.json`, `m2-reader-routing-affected.json`
 and `m2-reader-routing-timings.json`. Full CI remains pending.
+
+### PostgreSQL EXPLAIN for literal projections
+
+Observed ten requests against the pinned Go server, including an
+invalid format and a multi-statement batch. The incremental check
+took 9s, four focused tests took 47s and the debug build took 48s.
+The debug comparison took 61s for 57 paired cases, 12 Connect-Web
+calls and three Rust guards. Compare the PostgreSQL plan text and
+structured result metadata, query history and row-free audit data.
+
+Descriptor checks, fmt, clippy and workspace tests passed with 451
+tests and five ignored. The integration gates through release took
+12m14s including 10m57s to build. The nine affected suites took
+4m41s for 395 paired cases and 100 Connect-Web calls. Six known
+auth_info diagnostic differences remain. SQL Query passed in 54s
+with 57 paired cases, 12 Web calls and three Rust guards. Licensed
+cases use the test server and synthetic Go key overlay. See
+`benchmarks/results/m2-explain-timings.json`, `m2-explain-affected.json`
+and `sql-query-cases.json`. Full CI on the published SHA is pending.

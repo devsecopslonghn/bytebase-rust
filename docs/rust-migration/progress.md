@@ -2277,3 +2277,18 @@ commit 4454a55 followed that run.
 Nine affected suites completed locally with the six known auth_info
 differences. Full CI remains pending. The preceding change 4454a55
 has separate checks in 49310128101.
+
+### SQL Editor query plans
+
+Implemented the Query explain option for bounded PostgreSQL literal
+projections. Compare default and explicit formats, batches, ignored
+row limits, reader routing, project-scoped REST and binary and JSON
+Connect-Web calls. General plans over tables remain open.
+
+The key attachment [CI run 49310128101](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49310128101)
+passed on 4454a55 in 28m35s. Reader routing commit 9773093 followed
+and has its own run in 49316371806.
+
+Local release checks passed with 451 Rust tests and five ignored.
+Nine affected suites covered 395 cases and 100 browser calls, including
+the six reviewed auth_info differences. Full CI for EXPLAIN is pending.

@@ -1,13 +1,763 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 45,
-    "web_calls": 8,
+    "cases": 57,
+    "web_calls": 12,
     "rust_guards": 3,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "label": "explain default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42 AS result",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42 AS result",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42 AS result",
+            "limit": 1,
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42 AS result",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 1;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            },
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=32)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN  SELECT 'a;b';",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1; SELECT 'a;b';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1; SELECT 'a;b';",
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 1;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              },
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN  SELECT 'a;b';",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain TEXT",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "TEXT"
+            }
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain JSON",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "JSON"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "JSON"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain XML",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "XML"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "<explain xmlns=\"http://www.postgresql.org/2009/explain\">\n  <Query>\n    <Plan>\n      <Node-Type>Result</Node-Type>\n      <Parallel-Aware>false</Parallel-Aware>\n      <Async-Capable>false</Async-Capable>\n      <Startup-Cost>0.00</Startup-Cost>\n      <Total-Cost>0.01</Total-Cost>\n      <Plan-Rows>1</Plan-Rows>\n      <Plan-Width>4</Plan-Width>\n    </Plan>\n  </Query>\n</explain>"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT XML) SELECT 42;",
+              "queryPlan": {
+                "format": "XML"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "XML"
+            }
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "XML"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT XML) SELECT 42;",
+                "queryPlan": {
+                  "format": "XML"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain YAML",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "- Plan: \n    Node Type: \"Result\"\n    Parallel Aware: false\n    Async Capable: false\n    Startup Cost: 0.00\n    Total Cost: 0.01\n    Plan Rows: 1\n    Plan Width: 4"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT YAML) SELECT 42;",
+              "queryPlan": {
+                "format": "YAML"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "YAML"
+            }
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT YAML) SELECT 42;",
+                "queryPlan": {
+                  "format": "YAML"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "explain 99",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "POSTGRES does not support explain format 99, supported formats: TEXT, JSON, XML, YAML"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "POSTGRES does not support explain format 99, supported formats: TEXT, JSON, XML, YAML"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": 99
+            }
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "REST explain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "JSON"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "JSON"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
     {
       "label": "anonymous",
       "reply": {
@@ -1593,6 +2343,83 @@
       ]
     },
     {
+      "label": "TEAM explain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "JSON"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "JSON"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "TEAM columns",
       "reply": {
         "status": 200,
@@ -1972,6 +2799,83 @@
       ]
     },
     {
+      "label": "ENTERPRISE explain",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "JSON"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "JSON"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN (FORMAT JSON) SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "ENTERPRISE columns",
       "reply": {
         "status": 200,
@@ -2304,6 +3208,11 @@
     {
       "backend": "go",
       "binary": false,
+      "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "name": "instances/shared/databases/alpha",
       "columns": [
         "?column?"
@@ -2334,6 +3243,11 @@
           "42"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
       "backend": "rust",
@@ -2372,6 +3286,11 @@
     {
       "backend": "go",
       "binary": true,
+      "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "name": "instances/shared/databases/alpha",
       "columns": [
         "?column?"
@@ -2402,6 +3321,11 @@
           "42"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
       "backend": "rust",

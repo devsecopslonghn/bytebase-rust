@@ -1697,7 +1697,8 @@
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
         "Query supports bounded PostgreSQL constant projections with admin and read-only routing, including license and activation checks. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
-        "Table access, masking and grants, additional routing and policies, EXPLAIN, general Query, AdminExecute and Export remain open."
+        "For constant SELECT batches, check bb.sql.explain and emit plans as TEXT, JSON, XML or YAML without executing the wrapped statements. Keep original query history and omit plan rows from audit.",
+        "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and Export remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",

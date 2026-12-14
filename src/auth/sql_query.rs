@@ -136,7 +136,6 @@ impl AuthService {
         req: &QueryRequest,
     ) -> Result<QueryResponse, ConnectError> {
         if req.statement.len() > 65536
-            || req.explain
             || req.container.as_deref().is_some_and(|s| !s.is_empty())
             || !matches!(req.schema.as_deref(), None | Some("" | "public"))
         {
@@ -163,6 +162,25 @@ impl AuthService {
             .as_array()
             .map(Vec::as_slice)
             .unwrap_or_default();
+        let explain = if req.explain && meta["engine"] == "POSTGRES" {
+            let requested = req
+                .query_option
+                .as_option()
+                .map_or(0, |q| q.explain_format.to_i32());
+            Some(match requested {
+                0 | 1 => "TEXT",
+                2 => "JSON",
+                3 => "XML",
+                4 => "YAML",
+                _ => {
+                    return Err(ConnectError::invalid_argument(format!(
+                        "POSTGRES does not support explain format {requested}, supported formats: TEXT, JSON, XML, YAML"
+                    )));
+                }
+            })
+        } else {
+            None
+        };
         let source = resolve_source(sources, &req.data_source_id)?;
         if !row.get::<_, bool>(1) || meta["engine"] != "POSTGRES" {
             return Err(unsupported());
@@ -186,7 +204,11 @@ impl AuthService {
         self.authorize_project_principal(
             ctx,
             QUERY,
-            "bb.sql.select",
+            if explain.is_some() {
+                "bb.sql.explain"
+            } else {
+                "bb.sql.select"
+            },
             &[format!("projects/{}", target.project)],
             &access.user,
             &access.claims,
@@ -202,7 +224,7 @@ impl AuthService {
         let started = Instant::now();
         let outcome = tokio::time::timeout(
             Duration::from_secs(10),
-            read(&mut db, statements, req.limit, masking),
+            read(&mut db, statements, req.limit, masking, explain),
         )
         .await
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
@@ -244,6 +266,7 @@ async fn read(
     statements: Vec<&str>,
     limit: i32,
     masking: bool,
+    explain: Option<&str>,
 ) -> Result<QueryResponse, ConnectError> {
     use tokio_postgres::{SimpleQueryMessage, types::Type};
     let tx = db
@@ -255,7 +278,14 @@ async fn read(
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
         let limited;
-        let statement = if limit > 0 {
+        let statement = if let Some(format) = explain {
+            limited = if format == "TEXT" {
+                format!("EXPLAIN {statement}")
+            } else {
+                format!("EXPLAIN (FORMAT {format}) {statement}")
+            };
+            limited.as_str()
+        } else if limit > 0 {
             let (sql, end) = statement
                 .strip_suffix(';')
                 .map_or((statement, ""), |sql| (sql, ";"));
@@ -284,7 +314,9 @@ async fn read(
                     (_, None) => json!({"nullValue":null}),
                     (&Type::INT4 | &Type::INT8, Some(n)) => json!({"int64Value":n}),
                     (&Type::BOOL, Some(flag)) => json!({"boolValue":flag=="t"}),
-                    (&Type::TEXT | &Type::NUMERIC, Some(text)) => json!({"stringValue":text}),
+                    (&Type::TEXT | &Type::NUMERIC | &Type::XML | &Type::JSON, Some(text)) => {
+                        json!({"stringValue":text})
+                    }
                     _ => return Err(unsupported()),
                 };
                 values.push(value);
@@ -295,7 +327,9 @@ async fn read(
             "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())});
         // Only literal projections reach this path. They have no originating
         // table columns. The licensed masker still emits a reason per column.
-        if masking {
+        if let Some(format) = explain {
+            result["queryPlan"] = json!({"format":format});
+        } else if masking {
             result["masked"] = Value::Array(vec![json!({}); names.len()]);
         }
         results.push(result);
