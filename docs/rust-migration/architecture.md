@@ -1843,3 +1843,12 @@ ends before managed I/O. Ownership is checked again before each command.
 The worker reconnects to the new database for schema projection. An
 unsuccessful projection schedules another sync. The run follows the
 existing replica heartbeat, cancellation and terminal update rules.
+
+### PostgreSQL column defaults
+
+The managed catalog reader joins each column to pg_attrdef and reads
+the expression via pg_get_expr. It accepts a bounded constant for a
+known column type. It stores that expression in column metadata and
+prints it before NOT NULL in the restore SQL. If it cannot reproduce
+a default, it declines the snapshot. Generated and identity columns
+remain outside this reader.

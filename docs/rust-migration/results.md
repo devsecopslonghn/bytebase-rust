@@ -4060,3 +4060,23 @@ including 11m08s for the release build and 6m50s for 15 affected suites.
 The release checks covered 309 paired cases, 40 Connect-Web calls and
 17 Rust guards. See `benchmarks/results/m2-create-worker-{affected,timings}.json`.
 Full CI on this revision is pending.
+
+### PostgreSQL literal defaults
+
+The incremental check took 3s, 32 focused tests took 43s and the debug
+build took 50s. All 15 paired debug DDL cases passed in 30s. Inserts
+omitting columns returned the expected default values. The tests also
+compared existing rows, a quoted text literal containing a semicolon,
+the dump and catalog after rollback and contention, and a populated
+column after interruption between DDL commit and changelog completion.
+
+Both descriptor checks, formatting, Clippy and 464 workspace tests
+passed with five ignored. Frozen integration took 19m51s with 11m12s
+for the release build and 7m26s for 15 affected suites. These covered
+295 paired cases, 36 Connect-Web calls and 17 Rust guards. See
+`benchmarks/results/m2-column-defaults-{affected,timings}.json`.
+Full CI on this revision is pending.
+
+Integer type changes at `7e918ea` passed all seven jobs of
+[run 49362474460](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49362474460)
+in 25m58s.

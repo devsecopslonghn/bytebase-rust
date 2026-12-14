@@ -41,7 +41,7 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
    AND NOT EXISTS (SELECT FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid WHERE c.relnamespace=n.oid)
    AND NOT EXISTS (SELECT FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid
        WHERE c.relnamespace=n.oid AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped AND (
-       a.atthasdef OR a.attidentity<>'' OR a.attname !~ '^[a-z_][a-z0-9_]*$'
+       a.attgenerated<>'' OR a.attidentity<>'' OR a.attname !~ '^[a-z_][a-z0-9_]*$'
        OR a.atttypid NOT IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'text'::regtype,
           'bool'::regtype,'uuid'::regtype,'date'::regtype,'timestamp'::regtype,'timestamptz'::regtype,
           'varchar'::regtype,'numeric'::regtype)
@@ -54,8 +54,10 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
  ORDER BY c.relname LIMIT 33";
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
     i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname),
-    nn.conname,array_position(i.indkey::smallint[],a.attnum),op.opcdefault
+    nn.conname,array_position(i.indkey::smallint[],a.attnum),op.opcdefault,
+    a.atthasdef,CASE WHEN octet_length(ad.adbin::text)<=4096 THEN pg_get_expr(ad.adbin,a.attrelid) END
  FROM pg_attribute a
+ LEFT JOIN pg_attrdef ad ON ad.adrelid=a.attrelid AND ad.adnum=a.attnum
  LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
  LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND a.attnum=ANY(i.indkey)
  LEFT JOIN pg_opclass op ON op.oid=i.indclass[array_position(i.indkey::smallint[],a.attnum)]
@@ -129,6 +131,27 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
     }))
 }
 
+// Reproduce only simple, server-deparsed constants. Reject a schema with
+// an unknown default rather than emitting an incomplete restore statement.
+fn column_default(ty: &str, expression: &str) -> bool {
+    match ty {
+        "integer" | "smallint" | "bigint" => expression
+            .parse::<i32>()
+            .is_ok_and(|n| n >= 0 && n.to_string() == expression),
+        "boolean" => matches!(expression, "true" | "false"),
+        "text" => expression
+            .strip_suffix("::text")
+            .and_then(|s| s.strip_prefix('\''))
+            .and_then(|s| s.strip_suffix('\''))
+            .is_some_and(|s| {
+                s.len() <= 512
+                    && s.bytes().all(|b| matches!(b, 32..=126) && b != b'\\')
+                    && !s.replace("''", "").contains('\'')
+            }),
+        _ => false,
+    }
+}
+
 async fn tables(
     tx: &tokio_postgres::Transaction<'_>,
     oid: u32,
@@ -182,6 +205,18 @@ async fn tables(
                 original
             };
             let mut value = json!({"name":field,"position":col.get::<_,i16>(1),"type":ty});
+            let default = if col.get::<_, bool>(11) {
+                let Some(expr) = col
+                    .get::<_, Option<&str>>(12)
+                    .filter(|s| column_default(ty, s))
+                else {
+                    return Ok(None);
+                };
+                value["default"] = json!(expr);
+                format!(" DEFAULT {expr}")
+            } else {
+                String::new()
+            };
             // PostgreSQL 18 catalogs NOT NULL constraints separately. Earlier
             // servers expose only attnotnull, so never synthesize a name.
             let mut constraint = String::new();
@@ -201,7 +236,9 @@ async fn tables(
                 value["nullable"] = json!(true);
                 ""
             };
-            definitions.push(format!("    \"{field}\" {ty}{constraint}{nullable}"));
+            definitions.push(format!(
+                "    \"{field}\" {ty}{default}{constraint}{nullable}"
+            ));
             fields.push(value);
             if let Some(index) = col.get::<_, Option<&str>>(4) {
                 if !matches!(ty, "smallint" | "integer" | "bigint" | "uuid")
@@ -241,4 +278,27 @@ async fn tables(
         dump.push_str(&constraints);
     }
     Ok(Some(tables))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::column_default;
+
+    #[test]
+    fn preserves_literal_catalog_defaults_only() {
+        assert!(column_default("integer", "0"));
+        assert!(column_default("boolean", "false"));
+        assert!(column_default("text", "'it''s; ready'::text"));
+        for expr in [
+            "'a' || 'b'::text",
+            "'a'::text; SELECT 'b'::text",
+            "now()",
+            "nextval('seq'::regclass)",
+            "NULL",
+        ] {
+            assert!(!column_default("text", expr));
+        }
+        assert!(!column_default("integer", "2 + 3"));
+        assert!(!column_default("integer", "nextval('seq'::regclass)"));
+    }
 }

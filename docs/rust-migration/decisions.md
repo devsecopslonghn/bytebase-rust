@@ -2118,3 +2118,12 @@ A failed reservation leaves managed PostgreSQL untouched. Once CREATE
 succeeds, an owner error leaves a real database and its reservation.
 Following the pinned PostgreSQL driver, a retry that finds the database
 skips both commands, so the operator must check ownership separately.
+
+### Preserve the stored form of PostgreSQL defaults
+
+PostgreSQL can add a cast to a literal such as a text value. Use the
+server's catalog expression for both history and restore SQL. The task
+parser accepts literal forms for declarations and SET DEFAULT, as well
+as DROP DEFAULT. The catalog check is separate because a database can
+already have defaults before the rollout. Both sides exclude arbitrary
+expressions, including sequence and function calls.

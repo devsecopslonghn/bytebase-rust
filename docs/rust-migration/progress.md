@@ -2378,3 +2378,12 @@ including project-scoped targets and an environment override. This slice
 accepts generated UTF8 sheets without explicit collation. Additional
 encodings, collations, tenant mode and other engines remain open.
 Full CI for this revision is pending.
+
+### PostgreSQL default values
+
+Extended the managed DDL worker and schema capture for nonnegative
+integer, boolean and bounded printable ASCII text defaults. Tested
+omitted fields on insert, values on existing rows, changes and removal,
+rollback, contention and an interrupted run after commit. Broader
+expressions, generated columns and identity columns remain open.
+Full CI for this revision is pending.

@@ -57,11 +57,13 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.accounts ADD COLUMN IF NOT EXISTS balance integer;'
         ' ALTER TABLE public.accounts ALTER COLUMN balance DROP NOT NULL;',
         'CREATE TABLE public.invoices(id bigint PRIMARY KEY, customer uuid NOT NULL,'
-        ' paid boolean, payment numeric(14,2), credits decimal(8), code varchar(64),'
-        ' issued date, updated timestamptz(3), created timestamp, priority smallint);'
+        ' paid boolean DEFAULT false, payment numeric(14,2), credits decimal(8), code varchar(64),'
+        ' issued date, updated timestamptz(3), created timestamp, priority integer DEFAULT 3 NOT NULL);'
         " INSERT INTO public.invoices(id,customer,paid,payment,credits,code)"
         " VALUES(1,'00000000-0000-0000-0000-000000000001',TRUE,35.15,12,'PG');",
         'CREATE TABLE public.clients(id uuid PRIMARY KEY, label character varying(31));'
+        " ALTER TABLE public.invoices ADD COLUMN memo text DEFAULT 'it''s; ready';"
+        ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 7;'
         ' ALTER TABLE public.clients ADD COLUMN expires timestamp(0) with time zone;'
         ' CREATE TABLE public.journal(id bigint, tenant integer, seq smallint NOT NULL, PRIMARY KEY (tenant,id));'
         ' INSERT INTO public.journal(id,tenant,seq) VALUES(1,10,1),(1,20,2);'
@@ -70,11 +72,15 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.journal ADD COLUMN info text;'
         " UPDATE public.journal SET info='active' WHERE id=1;",
         'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
+        ' ALTER TABLE public.invoices ALTER COLUMN paid DROP DEFAULT;'
         ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' CREATE TABLE public.accounts(id integer);',
         'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
+        ' ALTER TABLE public.invoices ALTER COLUMN paid DROP DEFAULT;'
         ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
@@ -131,6 +137,26 @@ def exercise(urls, ports, targets):
             if plan >= 8:
                 data['invoice'] = sql(managed, 'SELECT paid,payment,credits,code FROM invoices')
                 assert data['invoice'] == 't|35.15|12|PG'
+                columns = 'priority,paid' if plan == 8 else 'priority,paid,memo'
+                data['omitted'] = sql(managed, f"""BEGIN;
+                    INSERT INTO invoices(id,customer) VALUES (2,'00000000-0000-0000-0000-000000000002')
+                    RETURNING {columns}; ROLLBACK;""")
+                expected_default = 3 if plan == 8 else 7 if plan <= 10 else 9
+                assert data['omitted'] == ('3|f' if plan == 8 else
+                        "7|f|it's; ready" if plan <= 10 else "9||it's; ready"), data['omitted']
+                assert sql(managed, "SELECT priority FROM invoices WHERE id=1") == '3'
+                if plan >= 9:
+                    assert sql(managed, "SELECT memo FROM invoices WHERE id=1") == "it's; ready"
+                table = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
+                             for t in ns['tables'] if t['name']=='invoices')
+                defaults = {c['name']:c['default'] for c in table['columns'] if 'default' in c}
+                expected_defaults = dict(priority=str(expected_default))
+                if plan <= 10:
+                    expected_defaults['paid']='false'
+                if plan >= 9:
+                    expected_defaults['memo']="'it''s; ready'::text"
+                assert defaults==expected_defaults,defaults
+                assert f'"priority" integer DEFAULT {expected_default} NOT NULL' in data['projection'][1]
             if plan >= 3:
                 assert sql(managed, "SELECT to_regclass('public.aborted') IS NULL") == 't'
             if plan == 9:
@@ -199,7 +225,7 @@ def interrupted(root, urls, targets, binaries):
             locks.append(lock)
         processes = start(stack, '-active')
         for url in urls:
-            add(url, 14, 'ALTER TABLE public.accounts ADD COLUMN durable integer;'
+            add(url, 14, 'ALTER TABLE public.accounts ADD COLUMN durable integer DEFAULT 6;'
                 ' ALTER TABLE public.accounts ALTER COLUMN balance SET DATA TYPE bigint;'
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
                 ' CREATE TABLE public.durable_keys(id UUID, revision INT);'
@@ -234,7 +260,8 @@ def interrupted(root, urls, targets, binaries):
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
                        "AND to_regclass('public.customers') IS NULL")=='t'
             assert '"public"."durable_clients"' in data['projection'][1]
-            assert data['sync'] == 14 and '"durable" integer' in data['projection'][1]
+            assert sql(managed, 'SELECT durable FROM accounts')=='6'
+            assert data['sync'] == 14 and '"durable" integer DEFAULT 6' in data['projection'][1]
             assert data['history'][-1][0] == 'PENDING' and data['history'][-1][2:] == [None, None]
             states.append(data)
         assert states[0] == states[1], states

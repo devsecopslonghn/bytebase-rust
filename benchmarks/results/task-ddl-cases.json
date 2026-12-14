@@ -3508,7 +3508,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 226
+              "end": 258
             }
           }
         },
@@ -3524,8 +3524,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 362,
-              "start": 226
+              "end": 394,
+              "start": 258
             }
           }
         },
@@ -3628,6 +3628,7 @@
                     {
                       "name": "paid",
                       "position": 3,
+                      "default": "false",
                       "nullable": true,
                       "type": "boolean"
                     },
@@ -3670,8 +3671,8 @@
                     {
                       "name": "priority",
                       "position": 10,
-                      "nullable": true,
-                      "type": "smallint"
+                      "default": "3",
+                      "type": "integer"
                     }
                   ],
                   "indexes": [
@@ -3710,7 +3711,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
         {},
         true
       ],
@@ -4257,6 +4258,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -4299,8 +4301,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -4339,7 +4341,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -4365,7 +4367,7 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "end": 226
+                "end": 258
               },
               "response": {
                 "logTime": "recorded",
@@ -4381,8 +4383,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 226,
-                "end": 362
+                "start": 258,
+                "end": 394
               },
               "response": {
                 "logTime": "recorded",
@@ -4426,7 +4428,8 @@
           "severity": "INFO"
         }
       ],
-      "invoice": "t|35.15|12|PG"
+      "invoice": "t|35.15|12|PG",
+      "omitted": "3|f"
     },
     {
       "run": [
@@ -4460,7 +4463,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 153,
+              "end": 151,
               "start": 78
             }
           }
@@ -4477,8 +4480,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 257,
-              "start": 153
+              "end": 216,
+              "start": 151
             }
           }
         },
@@ -4494,8 +4497,42 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 324,
-              "start": 257
+              "end": 291,
+              "start": 216
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 395,
+              "start": 291
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 462,
+              "start": 395
             }
           }
         },
@@ -4512,8 +4549,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 368,
-              "start": 324
+              "end": 506,
+              "start": 462
             }
           }
         },
@@ -4529,8 +4566,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 422,
-              "start": 368
+              "end": 560,
+              "start": 506
             }
           }
         },
@@ -4546,8 +4583,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 471,
-              "start": 422
+              "end": 609,
+              "start": 560
             }
           }
         },
@@ -4563,8 +4600,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 523,
-              "start": 471
+              "end": 661,
+              "start": 609
             }
           }
         },
@@ -4713,6 +4750,7 @@
                     {
                       "name": "paid",
                       "position": 3,
+                      "default": "false",
                       "nullable": true,
                       "type": "boolean"
                     },
@@ -4755,8 +4793,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "7",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -4781,7 +4826,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 },
@@ -4845,7 +4890,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n",
         {},
         true
       ],
@@ -5392,6 +5437,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -5434,8 +5480,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -5474,7 +5520,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -5602,6 +5648,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -5644,8 +5691,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -5670,7 +5724,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -5734,7 +5788,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -5777,7 +5831,7 @@
               "logTime": "recorded",
               "range": {
                 "start": 78,
-                "end": 153
+                "end": 151
               },
               "response": {
                 "logTime": "recorded",
@@ -5793,8 +5847,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 153,
-                "end": 257
+                "start": 151,
+                "end": 216
               },
               "response": {
                 "logTime": "recorded",
@@ -5810,8 +5864,42 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 257,
-                "end": 324
+                "start": 216,
+                "end": 291
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 291,
+                "end": 395
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 395,
+                "end": 462
               },
               "response": {
                 "logTime": "recorded",
@@ -5828,8 +5916,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 324,
-                "end": 368
+                "start": 462,
+                "end": 506
               },
               "response": {
                 "logTime": "recorded",
@@ -5845,8 +5933,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 368,
-                "end": 422
+                "start": 506,
+                "end": 560
               },
               "response": {
                 "logTime": "recorded",
@@ -5862,8 +5950,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 422,
-                "end": 471
+                "start": 560,
+                "end": 609
               },
               "response": {
                 "logTime": "recorded",
@@ -5879,8 +5967,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 471,
-                "end": 523
+                "start": 609,
+                "end": 661
               },
               "response": {
                 "logTime": "recorded",
@@ -5925,6 +6013,7 @@
         }
       ],
       "invoice": "t|35.15|12|PG",
+      "omitted": "7|f|it's; ready",
       "journal": "1|10|active\n1|20|active"
     },
     {
@@ -5961,7 +6050,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 108,
+              "end": 112,
               "start": 47
             }
           }
@@ -5978,8 +6067,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 187,
-              "start": 108
+              "end": 172,
+              "start": 112
             }
           }
         },
@@ -5995,8 +6084,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 214,
-              "start": 187
+              "end": 233,
+              "start": 172
             }
           }
         },
@@ -6012,8 +6101,42 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 256,
-              "start": 214
+              "end": 312,
+              "start": 233
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 339,
+              "start": 312
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 381,
+              "start": 339
             }
           }
         },
@@ -6159,6 +6282,7 @@
                     {
                       "name": "paid",
                       "position": 3,
+                      "default": "false",
                       "nullable": true,
                       "type": "boolean"
                     },
@@ -6201,8 +6325,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "7",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -6227,7 +6358,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 },
@@ -6291,7 +6422,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n",
         {},
         true
       ],
@@ -6838,6 +6969,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -6880,8 +7012,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -6920,7 +7052,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -7048,6 +7180,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -7090,8 +7223,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -7116,7 +7256,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -7180,7 +7320,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "FAILED",
@@ -7308,6 +7448,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -7350,8 +7491,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -7376,7 +7524,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -7440,7 +7588,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -7483,7 +7631,7 @@
               "logTime": "recorded",
               "range": {
                 "start": 47,
-                "end": 108
+                "end": 112
               },
               "response": {
                 "logTime": "recorded",
@@ -7499,8 +7647,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 108,
-                "end": 187
+                "start": 112,
+                "end": 172
               },
               "response": {
                 "logTime": "recorded",
@@ -7516,8 +7664,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 187,
-                "end": 214
+                "start": 172,
+                "end": 233
               },
               "response": {
                 "logTime": "recorded",
@@ -7533,8 +7681,42 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 214,
-                "end": 256
+                "start": 233,
+                "end": 312
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 312,
+                "end": 339
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 339,
+                "end": 381
               },
               "response": {
                 "logTime": "recorded",
@@ -7576,6 +7758,7 @@
         }
       ],
       "invoice": "t|35.15|12|PG",
+      "omitted": "7|f|it's; ready",
       "amount_type": "integer"
     },
     {
@@ -7610,7 +7793,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 108,
+              "end": 112,
               "start": 47
             }
           }
@@ -7627,8 +7810,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 187,
-              "start": 108
+              "end": 172,
+              "start": 112
             }
           }
         },
@@ -7644,8 +7827,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 214,
-              "start": 187
+              "end": 233,
+              "start": 172
             }
           }
         },
@@ -7661,8 +7844,42 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 251,
-              "start": 214
+              "end": 312,
+              "start": 233
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 339,
+              "start": 312
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 376,
+              "start": 339
             }
           }
         },
@@ -7853,8 +8070,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "9",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -7879,7 +8103,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 }
@@ -7893,7 +8117,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
         {},
         true
       ],
@@ -8440,6 +8664,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -8482,8 +8707,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -8522,7 +8747,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -8650,6 +8875,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -8692,8 +8918,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -8718,7 +8951,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -8782,7 +9015,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "FAILED",
@@ -8910,6 +9143,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -8952,8 +9186,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -8978,7 +9219,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -9042,7 +9283,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "DONE",
@@ -9213,8 +9454,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -9239,7 +9487,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -9253,7 +9501,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -9297,7 +9545,7 @@
               "logTime": "recorded",
               "range": {
                 "start": 47,
-                "end": 108
+                "end": 112
               },
               "response": {
                 "logTime": "recorded",
@@ -9313,8 +9561,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 108,
-                "end": 187
+                "start": 112,
+                "end": 172
               },
               "response": {
                 "logTime": "recorded",
@@ -9330,8 +9578,8 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 187,
-                "end": 214
+                "start": 172,
+                "end": 233
               },
               "response": {
                 "logTime": "recorded",
@@ -9347,8 +9595,42 @@
             "commandExecute": {
               "logTime": "recorded",
               "range": {
-                "start": 214,
-                "end": 251
+                "start": 233,
+                "end": 312
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 312,
+                "end": 339
+              },
+              "response": {
+                "logTime": "recorded",
+                "allAffectedRows": [
+                  "0"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 339,
+                "end": 376
               },
               "response": {
                 "logTime": "recorded",
@@ -9392,6 +9674,7 @@
         }
       ],
       "invoice": "t|35.15|12|PG",
+      "omitted": "9||it's; ready",
       "amount_type": "bigint"
     },
     {
@@ -9636,8 +9919,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "9",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -9662,7 +9952,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 }
@@ -9676,7 +9966,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n",
         {},
         true
       ],
@@ -10223,6 +10513,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -10265,8 +10556,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -10305,7 +10596,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -10433,6 +10724,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -10475,8 +10767,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -10501,7 +10800,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -10565,7 +10864,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "FAILED",
@@ -10693,6 +10992,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -10735,8 +11035,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -10761,7 +11068,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -10825,7 +11132,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "DONE",
@@ -10996,8 +11303,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -11022,7 +11336,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -11036,7 +11350,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "FAILED",
@@ -11207,8 +11521,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -11233,7 +11554,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -11247,7 +11568,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -11350,6 +11671,7 @@
         }
       ],
       "invoice": "t|35.15|12|PG",
+      "omitted": "9||it's; ready",
       "amount_type": "bigint"
     },
     {
@@ -11594,8 +11916,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "9",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -11620,7 +11949,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 },
@@ -11685,7 +12014,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n",
         {},
         true
       ],
@@ -12232,6 +12561,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -12274,8 +12604,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -12314,7 +12644,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -12442,6 +12772,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -12484,8 +12815,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -12510,7 +12848,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -12574,7 +12912,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "FAILED",
@@ -12702,6 +13040,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -12744,8 +13083,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -12770,7 +13116,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -12834,7 +13180,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "DONE",
@@ -13005,8 +13351,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -13031,7 +13384,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -13045,7 +13398,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "FAILED",
@@ -13216,8 +13569,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -13242,7 +13602,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -13256,7 +13616,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -13427,8 +13787,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -13453,7 +13820,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -13518,7 +13885,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n"
         ]
       ],
       "rows": "1|10|initial; value|40",
@@ -13623,6 +13990,7 @@
         }
       ],
       "invoice": "t|35.15|12|PG",
+      "omitted": "9||it's; ready",
       "recent": "1|2\n1|3",
       "amount_type": "bigint"
     },
@@ -13644,7 +14012,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 55
+              "end": 65
             }
           }
         },
@@ -13660,8 +14028,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 126,
-              "start": 55
+              "end": 136,
+              "start": 65
             }
           }
         },
@@ -13677,8 +14045,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 182,
-              "start": 126
+              "end": 192,
+              "start": 136
             }
           }
         },
@@ -13694,8 +14062,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 239,
-              "start": 182
+              "end": 249,
+              "start": 192
             }
           }
         },
@@ -13711,8 +14079,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 303,
-              "start": 239
+              "end": 313,
+              "start": 249
             }
           }
         },
@@ -13774,6 +14142,7 @@
                     {
                       "name": "durable",
                       "position": 5,
+                      "default": "6",
                       "nullable": true,
                       "type": "integer"
                     }
@@ -13952,8 +14321,15 @@
                     {
                       "name": "priority",
                       "position": 10,
+                      "default": "9",
+                      "type": "integer"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 11,
+                      "default": "'it''s; ready'::text",
                       "nullable": true,
-                      "type": "smallint"
+                      "type": "text"
                     }
                   ],
                   "indexes": [
@@ -13978,7 +14354,7 @@
                       ]
                     }
                   ],
-                  "dataSize": "8192",
+                  "dataSize": "16384",
                   "indexSize": "16384",
                   "owner": "preview"
                 },
@@ -14043,7 +14419,7 @@
           "owner": "preview",
           "searchPath": "\"$user\", public"
         },
-        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" bigint,\n    \"durable\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"durable_clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"durable_clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"durable_clients\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"durable_keys\" (\n    \"id\" uuid NOT NULL,\n    \"revision\" integer NOT NULL\n);\n\nALTER TABLE \"public\".\"durable_keys\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"durable_keys\" ADD CONSTRAINT \"durable_keys_pkey\" PRIMARY KEY (revision, id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n",
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" bigint,\n    \"durable\" integer DEFAULT 6\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"durable_clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"durable_clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"durable_clients\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"durable_keys\" (\n    \"id\" uuid NOT NULL,\n    \"revision\" integer NOT NULL\n);\n\nALTER TABLE \"public\".\"durable_keys\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"durable_keys\" ADD CONSTRAINT \"durable_keys_pkey\" PRIMARY KEY (revision, id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n",
         {},
         true
       ],
@@ -14590,6 +14966,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -14632,8 +15009,8 @@
                       {
                         "name": "priority",
                         "position": 10,
-                        "nullable": true,
-                        "type": "smallint"
+                        "default": "3",
+                        "type": "integer"
                       }
                     ],
                     "indexes": [
@@ -14672,7 +15049,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 3 NOT NULL\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -14800,6 +15177,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -14842,8 +15220,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -14868,7 +15253,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -14932,7 +15317,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "FAILED",
@@ -15060,6 +15445,7 @@
                       {
                         "name": "paid",
                         "position": 3,
+                        "default": "false",
                         "nullable": true,
                         "type": "boolean"
                       },
@@ -15102,8 +15488,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "7",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -15128,7 +15521,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -15192,7 +15585,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"clients\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"clients\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"clients\" ADD CONSTRAINT \"clients_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean DEFAULT false,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 7 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"journal\" (\n    \"id\" bigint NOT NULL,\n    \"tenant\" integer NOT NULL,\n    \"info\" text\n);\n\nALTER TABLE \"public\".\"journal\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"journal\" ADD CONSTRAINT \"journal_pkey\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "DONE",
@@ -15363,8 +15756,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -15389,7 +15789,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -15403,7 +15803,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "FAILED",
@@ -15574,8 +15974,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -15600,7 +16007,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   }
@@ -15614,7 +16021,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\n"
         ],
         [
           "DONE",
@@ -15785,8 +16192,15 @@
                       {
                         "name": "priority",
                         "position": 10,
+                        "default": "9",
+                        "type": "integer"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 11,
+                        "default": "'it''s; ready'::text",
                         "nullable": true,
-                        "type": "smallint"
+                        "type": "text"
                       }
                     ],
                     "indexes": [
@@ -15811,7 +16225,7 @@
                         ]
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "indexSize": "16384",
                     "owner": "preview"
                   },
@@ -15876,7 +16290,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" smallint\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" bigint NOT NULL,\n    \"note\" text,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"customers\" (\n    \"id\" uuid NOT NULL,\n    \"label\" character varying(31),\n    \"expires\" timestamp(0) with time zone\n);\n\nALTER TABLE \"public\".\"customers\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"customers\" ADD CONSTRAINT \"customers_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"invoices\" (\n    \"id\" bigint NOT NULL,\n    \"customer\" uuid NOT NULL,\n    \"paid\" boolean,\n    \"payment\" numeric(14,2),\n    \"credits\" numeric(8),\n    \"code\" character varying(64),\n    \"issued\" date,\n    \"updated\" timestamp(3) with time zone,\n    \"created\" timestamp without time zone,\n    \"priority\" integer DEFAULT 9 NOT NULL,\n    \"memo\" text DEFAULT 'it''s; ready'::text\n);\n\nALTER TABLE \"public\".\"invoices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"invoices\" ADD CONSTRAINT \"invoices_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"recent\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" bigint NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"recent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"recent\" ADD CONSTRAINT \"recent_by_tenant\" PRIMARY KEY (tenant, id);\n\n"
         ],
         [
           "PENDING",
@@ -15888,7 +16302,7 @@
           null
         ]
       ],
-      "rows": "1|10|initial; value|40|",
+      "rows": "1|10|initial; value|40|6",
       "columns": [
         "id",
         "amount",

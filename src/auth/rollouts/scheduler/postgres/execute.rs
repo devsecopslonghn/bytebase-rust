@@ -36,7 +36,12 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let numeric = r"(?:numeric|decimal)(?:\s*\(\s*[0-9]{1,4}(?:\s*,\s*[0-9]{1,4})?\s*\))?";
     let timestamp = r"timestamp(?:tz)?(?:\s*\(\s*[0-6]\s*\))?(?:\s+with(?:out)?\s+time\s+zone)?";
     let ty = format!(r"(?:{integer}|{string}|{numeric}|{timestamp}|text|bool(?:ean)?|uuid|date)");
-    let column = format!(r"{id}\s+{ty}(?:\s+NOT\s+NULL)?");
+    let text = r"'(?:[ -&(-\[\]-~]|''){0,256}'";
+    let constant = format!(r"(?:[0-9]{{1,9}}|true|false|{text})");
+    let literal_column = format!(
+        r"(?:{integer}\s+DEFAULT\s+[0-9]{{1,9}}|bool(?:ean)?\s+DEFAULT\s+(?:true|false)|text\s+DEFAULT\s+{text})"
+    );
+    let column = format!(r"{id}\s+(?:{ty}|{literal_column})(?:\s+NOT\s+NULL)?");
     let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+PRIMARY\s+KEY|{column})");
     let create = format!(
         r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
@@ -50,10 +55,11 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let rename = format!(r"RENAME\s+(?:COLUMN|CONSTRAINT)\s+{id}\s+TO\s+{id}");
     let rename_table = format!(r"RENAME\s+TO\s+{id}");
     let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}");
+    let default = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:DROP\s+DEFAULT|SET\s+DEFAULT\s+{constant})");
     let change_type = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET\s+DATA\s+)?TYPE\s+{integer}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
     let alter = format!(
-        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove}|{change_type})"
+        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove}|{change_type}|{default})"
     );
     Regex::new(&format!(
         r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table})\s*(?:;|\z)"
@@ -809,7 +815,7 @@ mod tests {
             "CREATE TABLE public.t (a serial);",
             "CREATE TABLE other.t (a integer);",
             "CREATE TABLE public.t (a integer,b integer PRIMARY KEY);",
-            "ALTER TABLE public.t ADD COLUMN a text DEFAULT 'x';",
+            "ALTER TABLE public.t ADD COLUMN a text DEFAULT lower('X');",
             "ALTER TABLE public.t DROP COLUMN a CASCADE;",
             "ALTER TABLE public.t DROP CONSTRAINT t_pkey CASCADE;",
             "DROP TABLE public.t CASCADE;",
@@ -866,5 +872,30 @@ mod tests {
         assert!(!supported(
             "INSERT INTO public.entries(id) VALUES (nextval('seq'));"
         ));
+    }
+}
+
+#[cfg(test)]
+mod literal_defaults {
+    use super::Script;
+    #[test]
+    fn constants_preserve_command_boundaries() {
+        let script=Script::parse("CREATE TABLE public.t(a int DEFAULT 12 NOT NULL, active boolean DEFAULT false); ALTER TABLE public.t ADD COLUMN note text DEFAULT 'it''s; ok'; ALTER TABLE public.t ALTER COLUMN a SET DEFAULT 3; ALTER TABLE public.t ALTER COLUMN active DROP DEFAULT;").unwrap();
+        assert_eq!(script.ends.len(), 4);
+        for sql in [
+            "now()",
+            "1+2",
+            "nextval('seq')",
+            "false; SELECT 1",
+            "'bad\\'quote'",
+            "'x'::text",
+        ] {
+            assert!(
+                Script::parse(&format!(
+                    "ALTER TABLE public.t ALTER COLUMN note SET DEFAULT {sql};"
+                ))
+                .is_none()
+            );
+        }
     }
 }
