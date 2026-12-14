@@ -208,6 +208,9 @@ def verify(root, urls, ports, source):
     run(completed, dict(attempt='45', supersededCount=1), 0, both)
     run(unkeyed.replace('public.', ''), dict(attempt='46', postedCount=1), 1, mysql)
     run((unkeyed + '\n' + attach).replace('public.', ''), dict(attempt='47', supersededCount=1), 0, mysql)
+    run(unkeyed, dict(attempt='48', postedCount=1), 1, both)
+    named = attach.replace('ADD PRIMARY', 'ADD CONSTRAINT items_by_tenant PRIMARY')
+    run(unkeyed + '\n' + named, dict(attempt='49', supersededCount=1), 0, both)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

@@ -3791,3 +3791,23 @@ cover the review worker, unsynchronized targets, restart, comments
 and automatic rollout. See `benchmarks/results/review-findings-cases.json`,
 `m2-review-added-keys-affected.json` and `m2-review-added-keys-timings.json`.
 Full CI for this change remains pending.
+
+### Primary key attachment on new PostgreSQL tables
+
+The initial unnamed key path passed 13 focused tests and 14 paired
+DDL scenarios per PostgreSQL version. After adding named keys the
+incremental check took 2s, 20 focused tests took 27s and the debug
+build took 30s. DDL passed 14 cases on PostgreSQL 16.16 in 24s
+and the same cases on 18.7 in 22s. Review passed 55 cases, four
+Connect-Web calls and nine Rust guards in 25s. The comparisons use
+the pinned Go server with separate synthetic metadata and target
+databases. They check actual rows, logs, audit, schema history,
+constraint names and task state across interruption.
+
+Both descriptors, formatting, clippy and 450 workspace tests passed
+with five ignored. The integration took 12m30s through the 10m54s
+release build. Seventeen affected suites passed 298 paired cases,
+44 Connect-Web calls and 48 Rust guards in 8m12s. See
+`benchmarks/results/m2-execute-added-keys-affected.json`,
+`m2-execute-added-keys-timings.json`, `task-ddl-cases.json` and
+`review-findings-cases.json`. Full CI for this change is pending.

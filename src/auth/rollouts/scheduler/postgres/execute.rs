@@ -59,6 +59,56 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
+// A later key is safe to project only when the sheet itself proves
+// the column types. Do not infer a schema from IF NOT EXISTS or from
+// a cached target. A different DDL command invalidates that evidence.
+static FRESH_TABLE: LazyLock<Regex> = LazyLock::new(|| {
+    let id = r"[a-z_][a-z0-9_]{0,62}";
+    let column = format!(r"{id}\s+(?:int(?:eger)?|bigint|smallint|uuid|text)(?:\s+NOT\s+NULL)?");
+    Regex::new(&format!(
+        r"(?i-u)^\s*CREATE\s+TABLE\s+public\.({id})\s*\(\s*({column}(?:\s*,\s*{column})*)\s*\)\s*;?\z"
+    )).unwrap()
+});
+static ATTACH_KEY: LazyLock<Regex> = LazyLock::new(|| {
+    let id = r"[a-z_][a-z0-9_]{0,62}";
+    Regex::new(&format!(
+        r"(?i-u)^\s*ALTER\s+TABLE\s+public\.({id})\s+ADD\s+(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY\s*\(\s*({id}(?:\s*,\s*{id}){{0,15}})\s*\)\s*(?:;|\z)"
+    )).unwrap()
+});
+
+#[derive(Default)]
+struct FreshTables(std::collections::HashMap<String, std::collections::HashSet<String>>);
+
+impl FreshTables {
+    fn observe(&mut self, command: &str) -> Option<()> {
+        let Some(parts) = FRESH_TABLE.captures(command) else {
+            self.0.clear();
+            return Some(());
+        };
+        let mut fields = std::collections::HashSet::new();
+        for field in parts[2].split(',') {
+            let mut words = field.split_ascii_whitespace();
+            let name = words.next()?.to_ascii_lowercase();
+            if !words.next()?.eq_ignore_ascii_case("text") {
+                fields.insert(name);
+            }
+        }
+        self.0.insert(parts[1].to_ascii_lowercase(), fields);
+        Some(())
+    }
+
+    fn attach(&mut self, command: &str) -> Option<usize> {
+        let parts = ATTACH_KEY.captures(command)?;
+        let mut eligible = self.0.remove(&parts[1].to_ascii_lowercase())?;
+        for column in parts[2].split(',') {
+            if !eligible.remove(&column.trim_ascii().to_ascii_lowercase()) {
+                return None;
+            }
+        }
+        Some(parts.get(0)?.end())
+    }
+}
+
 // A server-reported lock timeout at COMMIT aborts the transaction.
 // A transport failure leaves the result unknown and must never replay it.
 fn lock_timeout(err: &tokio_postgres::Error) -> bool {
@@ -170,17 +220,24 @@ impl Script {
         let mut ends = Vec::new();
         let mut pos = 0;
         let mut changes_schema = false;
+        let mut fresh = FreshTables::default();
         while pos < body.len() {
             let rest = &body[pos..];
             if let Some(command) = WRITE.find(rest) {
                 pos += command.end();
-            } else {
-                let command = SCHEMA_CHANGE.find(rest)?;
+            } else if let Some(command) = SCHEMA_CHANGE.find(rest) {
                 if command.as_str().matches(',').count() >= 128 {
                     return None;
                 }
+                fresh.observe(command.as_str())?;
                 changes_schema = true;
                 pos += command.end();
+            } else {
+                if autocommit {
+                    return None;
+                }
+                pos += fresh.attach(rest)?;
+                changes_schema = true;
             }
             ends.push(pos);
         }
@@ -704,6 +761,28 @@ mod tests {
             "CREATE TABLE public.t (a text) INHERITS (base);",
         ] {
             assert!(!supported(&format!("{create}{sql}")));
+        }
+    }
+
+    #[test]
+    fn attach_keys_only_to_proven_new_columns() {
+        let create = "CREATE TABLE public.events(id INT, tenant bigint, label TEXT);";
+        let key = "ALTER TABLE public.events ADD PRIMARY KEY (tenant, id);";
+        assert!(supported(&format!("{create}{key}")));
+        assert!(!supported(key));
+        assert!(supported(&format!(
+            "{create}{}",
+            key.replace("ADD PRIMARY", "ADD CONSTRAINT custom_pk PRIMARY")
+        )));
+        for invalid in [
+            format!("{create}{key}{key}"),
+            format!("-- txn-mode=off\n{create}{key}"),
+            format!("{create}ALTER TABLE public.events ADD PRIMARY KEY (id, ID);"),
+            format!("{create}ALTER TABLE public.events ADD PRIMARY KEY (label);"),
+            format!("{create}ALTER TABLE public.events DROP COLUMN tenant;{key}"),
+            format!("{}{key}", create.replace("TABLE ", "TABLE IF NOT EXISTS ")),
+        ] {
+            assert!(!supported(&invalid), "{invalid}");
         }
     }
 

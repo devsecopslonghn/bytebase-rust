@@ -38,8 +38,9 @@ impl Dialect {
         let create = format!(
             r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, PRIMARY KEY \(({id}(?:, {id}){{0,15}})\))?\)\z"
         );
-        let add_key =
-            format!(r"\AALTER TABLE ({table}) ADD PRIMARY KEY \(({id}(?:, {id}){{0,15}})\)\z");
+        let add_key = format!(
+            r"\AALTER TABLE ({table}) ADD (?:CONSTRAINT ({id}) )?PRIMARY KEY \(({id}(?:, {id}){{0,15}})\)\z"
+        );
         Self {
             add_key: Regex::new(&add_key).unwrap(),
             write: Regex::new(&write).unwrap(),
@@ -162,6 +163,7 @@ pub(super) fn creations<'a>(
 ) -> Option<std::collections::HashMap<&'a str, CreatedTable<'a>>> {
     let dialect = dialect(engine)?;
     let mut tables = std::collections::HashMap::new();
+    let mut constraints = HashSet::new();
     for (index, line) in sql.lines().filter(|l| !l.is_empty()).enumerate() {
         if index >= 64 {
             return None;
@@ -169,13 +171,25 @@ pub(super) fn creations<'a>(
         let body = line.strip_suffix(';')?;
         if body.starts_with("CREATE TABLE ") {
             let (name, table) = dialect.primary_key(body)?;
-            if tables.insert(name, table).is_some() {
+            if constraints.contains(name.trim_start_matches("public."))
+                || tables.insert(name, table).is_some()
+            {
                 return None;
             }
         } else {
             let parts = dialect.add_key.captures(body)?;
+            if let Some(name) = parts.get(2) {
+                let name = name.as_str();
+                if engine != "POSTGRES"
+                    || dialect.keywords.contains(name)
+                    || tables.contains_key(format!("public.{name}").as_str())
+                    || !constraints.insert(name)
+                {
+                    return None;
+                }
+            }
             let table = tables.get_mut(&parts[1])?;
-            if table.primary || !parts[2].split(", ").all(|col| table.keyable.remove(col)) {
+            if table.primary || !parts[3].split(", ").all(|col| table.keyable.remove(col)) {
                 return None;
             }
             table.primary = true;

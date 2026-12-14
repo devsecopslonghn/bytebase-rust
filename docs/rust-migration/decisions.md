@@ -2019,3 +2019,12 @@ all statements. Keep the original CREATE location for remaining
 findings. Restrict key additions to tables created earlier in the sheet
 because existing tables require synchronized column and constraint
 information from each target.
+
+### Restrict key attachment to new tables in one transaction
+
+The executor needs to capture a complete post-migration snapshot.
+Do not infer column types from an IF NOT EXISTS clause, stale metadata
+or a previous transaction. Restrict key attachment to proven new tables
+and keep the existing 16-column key limit. PostgreSQL validates actual
+row uniqueness and rolls back the sheet when duplicate values prevent
+index creation.

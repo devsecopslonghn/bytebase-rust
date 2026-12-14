@@ -1711,3 +1711,14 @@ Repeated, unknown and unsupported key columns defer the entire review.
 Use the same interpretation when checking target schemas and emitting
 findings. Walk the original statement order for positions and stable
 thread fingerprints.
+
+### PostgreSQL key attachment through review and execution
+
+Review accepts a PostgreSQL constraint name on a later key addition
+and defers conflicting names within the supported sheet. The executor
+tracks columns of simple unconditional CREATE TABLE statements in the
+transaction. It can follow intervening row writes. It discards the
+column map when other DDL invalidates those assumptions. Only integer
+and UUID columns are eligible for a later key. Match names using
+PostgreSQL folding for unquoted ASCII identifiers and preserve index
+order from the target catalog.

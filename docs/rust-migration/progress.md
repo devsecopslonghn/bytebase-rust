@@ -2242,3 +2242,21 @@ passed all seven jobs on 9e5f0ae in 27m21s. Table lifecycle revision
 
 Eleven affected suites passed locally. Full CI for ReviewRun remains
 pending. Table lifecycle checks run separately in 49299533672.
+
+### Add primary keys from review through PostgreSQL execution
+
+Review accepts an explicit PostgreSQL constraint name when the sheet
+creates a table before adding its key. The executor validates column
+types before claiming and projects committed keys in catalog order.
+The paired workflow covers duplicate data, a successful composite
+key, interrupted metadata finalization and thread retirement.
+Existing tables, autocommit key attachment, arbitrary column types
+and general SQL parsing remain open.
+
+Table lifecycle [CI 49299533672](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49299533672)
+passed all seven jobs in 24m43s on 82644a9. ReviewRun ac16440 was
+published afterward.
+
+Local integration passed 17 suites covering review, execution, schema
+sync and recovery. Full CI for this revision remains pending. ReviewRun
+ac16440 has its own run in 49304589022.

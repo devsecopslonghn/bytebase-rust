@@ -77,6 +77,12 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' DROP TABLE IF EXISTS public.journal;',
+        'CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT);'
+        ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
+        ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
+        'CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT);'
+        ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,3);'
+        ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
     ]
     cases = []
     for plan, statement in enumerate(statements, 1):
@@ -136,6 +142,11 @@ def exercise(urls, ports, targets):
                                if ns['name']=='public' for t in ns.get('tables', []))
                 expected = ['accounts', 'clients', 'invoices', 'journal'] if plan==10 else [
                     'accounts', 'customers', 'invoices']
+                if plan==13:
+                    expected.append('recent')
+                    data['recent'] = sql(managed, 'SELECT id,tenant FROM recent ORDER BY tenant')
+                    assert data['recent']=='1|2\n1|3'
+                    assert 'CONSTRAINT "recent_by_tenant" PRIMARY KEY (tenant, id)' in data['projection'][1]
                 assert names==expected, (plan, names)
                 current = 'clients' if plan==10 else 'customers'
                 relation = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
@@ -150,7 +161,7 @@ def exercise(urls, ports, targets):
         go, rust = states
         assert go == rust, (plan, go, rust)
         assert len(go['audit']) == 1
-        status = 'FAILED' if plan in (3, 4, 10) else 'DONE'
+        status = 'FAILED' if plan in (3, 4, 10, 12) else 'DONE'
         assert go['run'][0] == go['history'][-1][0] == status
         assert go['sync'] == 1 + plan - int(plan >= 5)
         assert len(go['history']) == 1 + plan
@@ -183,13 +194,15 @@ def interrupted(root, urls, targets, binaries):
             locks.append(lock)
         processes = start(stack, '-active')
         for url in urls:
-            add(url, 12, 'ALTER TABLE public.accounts ADD COLUMN durable integer;'
-                ' ALTER TABLE public.customers RENAME TO durable_clients;')
+            add(url, 14, 'ALTER TABLE public.accounts ADD COLUMN durable integer;'
+                ' ALTER TABLE public.customers RENAME TO durable_clients;'
+                ' CREATE TABLE public.durable_keys(id UUID, revision INT);'
+                ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);')
         for url in urls:
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
                 AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
                 AND objid=707070 AND NOT granted""", '1')
-            assert sql(url, "SELECT status FROM task_run WHERE id=12") == 'RUNNING'
+            assert sql(url, "SELECT status FROM task_run WHERE id=14") == 'RUNNING'
         for process in processes:
             assert process.poll() is None
             process.kill()
@@ -205,14 +218,15 @@ def interrupted(root, urls, targets, binaries):
         start(stack, '-restart')
         states = []
         for url, (_, managed) in zip(urls, targets):
-            wait_for(url, 'SELECT status FROM task_run WHERE id=12', 'FAILED')
-            data = snapshot(url, managed, 12)
+            wait_for(url, 'SELECT status FROM task_run WHERE id=14', 'FAILED')
+            data = snapshot(url, managed, 14)
             assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
             assert data['columns'][-1] == 'durable'
+            assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
                        "AND to_regclass('public.customers') IS NULL")=='t'
             assert '"public"."durable_clients"' in data['projection'][1]
-            assert data['sync'] == 12 and '"durable" integer' in data['projection'][1]
+            assert data['sync'] == 14 and '"durable" integer' in data['projection'][1]
             assert data['history'][-1][0] == 'PENDING' and data['history'][-1][2:] == [None, None]
             states.append(data)
         assert states[0] == states[1], states

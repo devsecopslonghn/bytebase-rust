@@ -211,6 +211,11 @@ mod tests {
         let missing = "CREATE TABLE public.events (id INT, payload TEXT);";
         let keyed = "CREATE TABLE public.logs (id BIGINT PRIMARY KEY);";
         assert!(check(keyed).unwrap().is_empty());
+        let named = "ALTER TABLE public.events ADD CONSTRAINT events_pk PRIMARY KEY (id);";
+        assert!(check(&format!("{missing}\n{named}")).unwrap().is_empty());
+        for bad in ["events", "select"] {
+            assert!(check(&format!("{missing}\n{}", named.replace("events_pk", bad))).is_none());
+        }
         let add = "ALTER TABLE public.events ADD PRIMARY KEY (id);";
         assert!(check(&format!("{missing}\n{add}")).unwrap().is_empty());
         for sql in [
