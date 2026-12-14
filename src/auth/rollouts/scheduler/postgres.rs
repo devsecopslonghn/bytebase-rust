@@ -87,6 +87,9 @@ impl Attempt {
             let skip = row.get::<_, &str>(12).parse::<bool>().ok()?;
             let prior_backup = if !enabled || skip {
                 backup::Plan::Disabled
+            } else if script.changes_schema {
+                // DDL mixed with prior backup needs a separate archive plan.
+                return None;
             } else if script.inserts_only() {
                 backup::Plan::Inserts
             } else {
@@ -291,7 +294,11 @@ impl AuthService {
             }
             return Ok(false);
         };
-        let snapshot = if needs_baseline || matches!(job.work, Work::Versioned(_)) {
+        let post_sync = match &job.work {
+            Work::Single(script) => script.changes_schema,
+            Work::Versioned(_) => true,
+        };
+        let snapshot = if needs_baseline || post_sync {
             // Do not claim an unknown schema or hold metadata locks over
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;

@@ -24,6 +24,27 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
+// Keep schema changes inside the catalog subset supported by baseline.
+// Only the first column can declare an integer or UUID primary key.
+static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
+    let id = r"[a-z_][a-z0-9_]{0,62}";
+    let integer = r"(?:int(?:eger)?|smallint|bigint)";
+    let string = r"(?:varchar|character\s+varying)(?:\s*\(\s*[0-9]{1,8}\s*\))?";
+    let numeric = r"(?:numeric|decimal)(?:\s*\(\s*[0-9]{1,4}(?:\s*,\s*[0-9]{1,4})?\s*\))?";
+    let timestamp = r"timestamp(?:tz)?(?:\s*\(\s*[0-6]\s*\))?(?:\s+with(?:out)?\s+time\s+zone)?";
+    let ty = format!(r"(?:{integer}|{string}|{numeric}|{timestamp}|text|bool(?:ean)?|uuid|date)");
+    let column = format!(r"{id}\s+{ty}(?:\s+NOT\s+NULL)?");
+    let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+PRIMARY\s+KEY|{column})");
+    let create = format!(
+        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
+    );
+    let add = format!(r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?{column}");
+    let rename = format!(r"RENAME\s+COLUMN\s+{id}\s+TO\s+{id}");
+    let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
+    let alter = format!(r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{nullable})");
+    Regex::new(&format!(r"(?i-u)^\s*(?:{create}|{alter})\s*(?:;|\z)")).unwrap()
+});
+
 // A server-reported lock timeout at COMMIT aborts the transaction.
 // A transport failure leaves the result unknown and must never replay it.
 fn lock_timeout(err: &tokio_postgres::Error) -> bool {
@@ -45,6 +66,7 @@ enum Commands {
     LockTimeout(Error),
 }
 pub(super) struct Script {
+    pub(super) changes_schema: bool,
     body: String,
     ends: Vec<usize>,
     offset: usize,
@@ -133,11 +155,23 @@ impl Script {
         // these same byte boundaries for logs, retries and execution.
         let mut ends = Vec::new();
         let mut pos = 0;
+        let mut changes_schema = false;
         while pos < body.len() {
-            pos += WRITE.find(&body[pos..])?.end();
+            let rest = &body[pos..];
+            if let Some(command) = WRITE.find(rest) {
+                pos += command.end();
+            } else {
+                let command = SCHEMA_CHANGE.find(rest)?;
+                if command.as_str().matches(',').count() >= 128 {
+                    return None;
+                }
+                changes_schema = true;
+                pos += command.end();
+            }
             ends.push(pos);
         }
         Some(Self {
+            changes_schema,
             body: body.to_owned(),
             ends,
             offset,
@@ -217,6 +251,11 @@ impl Attempt {
         }
         .with_retries(db, &mut client, &mut canceled, tls)
         .await;
+        if script.changes_schema {
+            self.finish_with_snapshot(db, &mut client, &history, result.is_ok())
+                .await?;
+            return result;
+        }
         let status = if result.is_ok() { "DONE" } else { "FAILED" };
         db.execute(
             "UPDATE changelog SET status=$2 WHERE resource_id=$1 AND status='PENDING'",
@@ -579,6 +618,31 @@ mod tests {
             )));
         }
         assert!(!supported("UPDATE public.t SET a>=1 WHERE id IS NULL"));
+    }
+
+    #[test]
+    fn mixed_schema_changes_require_a_complete_supported_sheet() {
+        let create = "CREATE TABLE public.items(id integer PRIMARY KEY, title text NOT NULL);";
+        let add = " ALTER TABLE public.items ADD COLUMN counter INT;";
+        let write = " INSERT INTO public.items(id,title) VALUES(1,'a; b');";
+        let sheet = format!("{create}{write}{add}");
+        let script = Script::parse(&sheet).unwrap();
+        assert!(script.changes_schema);
+        assert_eq!(
+            script.ends,
+            [create.len(), create.len() + write.len(), sheet.len()]
+        );
+        assert!(!Script::parse(write).unwrap().changes_schema);
+        for sql in [
+            "CREATE TABLE public.t (a serial);",
+            "CREATE TABLE other.t (a integer);",
+            "CREATE TABLE public.t (a integer,b integer PRIMARY KEY);",
+            "ALTER TABLE public.t ADD COLUMN a text DEFAULT 'x';",
+            "ALTER TABLE public.t DROP COLUMN a;",
+            "CREATE TABLE public.t (a text) INHERITS (base);",
+        ] {
+            assert!(!supported(&format!("{create}{sql}")));
+        }
     }
 
     #[test]

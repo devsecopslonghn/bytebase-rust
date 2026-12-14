@@ -2495,6 +2495,8 @@
         "Store.CreateSyncHistory",
         "ensureBaselineChangelog",
         "runStandardMigration",
+        "computeNeedDump",
+        "isAllDML",
         "DatabaseMigrateExecutor.runVersionedRelease",
         "Store.CreateRevision",
         "DatabaseMigrateExecutor.backupData",
@@ -2520,6 +2522,7 @@
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
         "Execute bounded PostgreSQL versioned releases in file order. Skip live revisions, retry deleted versions, log each attempted file and commit revision metadata independently. Report partial completion, cancellation and heartbeat expiry without replaying abandoned work.",
+        "Capture a post-migration snapshot after bounded PostgreSQL CREATE TABLE and ALTER TABLE, including transactional failures and partially committed autocommit sheets. Pure DML uses the existing changelog path.",
         "Record a first PostgreSQL baseline for supported simple public tables. Keep the current catalog configuration, reject stale projection writes and retain distinct history and changelog transaction boundaries.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
         "Before migration, honor a persisted skip flag, check schema availability for INSERT-only backups and record backup failures before creating history. Group bounded PostgreSQL UPDATE or DELETE statements per table in first-use order. Compare deduplicated rows, statement positions, cancellation while copying, a failed second table and rollback previews. General backup parsing, asynchronous schema refresh and broader dialects remain open.",
@@ -2551,8 +2554,11 @@
         "src/auth/rollouts/create/write.rs"
       ],
       "checks": [
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/results/task-ddl-cases.json",
         "benchmarks/verify_task_baseline.py",
         "benchmarks/results/task-baseline-cases.json",
+        "benchmarks/results/pg18-task-baseline-cases.json",
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/task-versioned-cases.json",
         "benchmarks/verify_task_pending.py",
@@ -2957,6 +2963,7 @@
     {
       "id": "engine-postgres",
       "source_paths": [
+        "backend/runner/taskrun/database_migrate_executor.go",
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/drivers/execute.go",
         "backend/plugin/parser/engines.go",
@@ -2969,13 +2976,14 @@
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
+        "computeNeedDump",
         "GetInstanceMeta",
         "ListInstanceDatabase",
         "checkAndLogInstanceConnection"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
-        "PostgreSQL loopback password connection tests and ordered database previews. Execution, schema introspection, diff and review remain open.",
+        "PostgreSQL loopback password connection tests and ordered database previews. The migration worker executes limited DDL and DML and reads simple public tables. General execution, introspection, diff and review remain open.",
         "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots and optional inline client certificate pairs. Tested against a disposable loopback server with mandatory TLS and SCRAM."
       ],
       "dependencies": [
@@ -2983,12 +2991,16 @@
         "target database"
       ],
       "rust_paths": [
+        "src/auth/rollouts/scheduler/postgres/baseline.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/instances/data_source.rs",
         "src/auth/instances/preview.rs",
         "src/auth/instances/create.rs",
         "src/auth/instances/sources.rs"
       ],
       "checks": [
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/results/task-ddl-cases.json",
         "benchmarks/verify_pg_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/pg-preview-cases.json",

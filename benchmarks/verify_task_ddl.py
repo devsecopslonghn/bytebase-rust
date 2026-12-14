@@ -1,0 +1,179 @@
+#!/usr/bin/env python3
+"""Compare PostgreSQL transactional schema changes, partial commits and history."""
+import argparse
+from contextlib import ExitStack
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+from verify_login import PIN, pg_tool, servers, sql
+from verify_logout import app
+from verify_org_read import OWNER, seed as seed_org
+from verify_pg_preview import target
+from verify_project_create import snapshot as project_state
+from verify_task_pg import add, seed, task_sql, wait_for
+from verify_task_pg_recovery import barrier
+from verify_task_versioned import schedule, log_view
+
+
+def snapshot(url, managed, run):
+    data = json.loads(sql(url, f"""SELECT json_build_object(
+        'run',(SELECT json_build_array(status,result) FROM task_run WHERE id={run}),
+        'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid)
+                FROM task_run_log WHERE task_run_id={run}),
+        'projection',(SELECT json_build_array(metadata,raw_dump,config,synced_at IS NOT NULL)
+                FROM db_schema WHERE db_name='alpha' AND instance='local'),
+        'sync',(SELECT count(*) FROM sync_history),
+        'history',(SELECT json_agg(json_build_array(c.status,c.payload,s.metadata,s.raw_dump)
+                    ORDER BY c.created_at) FROM changelog c LEFT JOIN sync_history s
+                    ON c.sync_history=s.resource_id))"""))
+    data['rows'] = sql(managed, 'SELECT * FROM accounts ORDER BY id')
+    data['columns'] = sql(managed, """SELECT attname FROM pg_attribute WHERE attrelid='accounts'::regclass
+        AND attnum>0 AND NOT attisdropped ORDER BY attnum""").splitlines()
+    return data
+
+
+def exercise(urls, ports, targets):
+    seed_org(urls)
+    for url, (port, _) in zip(urls, targets):
+        seed(url, port)
+        sql(url, 'DELETE FROM changelog')
+    statements = [
+        'CREATE TABLE public.accounts(id integer PRIMARY KEY, amount integer NOT NULL);'
+        ' INSERT INTO public.accounts(id,amount) VALUES(1,10);',
+        "ALTER TABLE public.accounts ADD COLUMN note text;"
+        " UPDATE public.accounts SET note='initial; value' WHERE id=1;",
+        'ALTER TABLE public.accounts ADD COLUMN failed int;'
+        ' INSERT INTO public.accounts(id,amount) VALUES(1,20);',
+        '-- txn-mode=off\nALTER TABLE public.accounts ADD COLUMN retained integer;'
+        ' INSERT INTO public.accounts(id,amount) VALUES(1,30);',
+        'UPDATE public.accounts SET retained=40 WHERE id=1;',
+        'ALTER TABLE public.accounts RENAME COLUMN retained TO balance;'
+        ' ALTER TABLE public.accounts ALTER COLUMN balance SET NOT NULL;',
+        'CREATE TABLE IF NOT EXISTS public.accounts(id int);'
+        ' ALTER TABLE public.accounts ADD COLUMN IF NOT EXISTS balance integer;'
+        ' ALTER TABLE public.accounts ALTER COLUMN balance DROP NOT NULL;',
+        'CREATE TABLE public.invoices(id bigint PRIMARY KEY, customer uuid NOT NULL,'
+        ' paid boolean, payment numeric(14,2), credits decimal(8), code varchar(64),'
+        ' issued date, updated timestamptz(3), created timestamp, priority smallint);'
+        " INSERT INTO public.invoices(id,customer,paid,payment,credits,code)"
+        " VALUES(1,'00000000-0000-0000-0000-000000000001',TRUE,35.15,12,'PG');",
+        'CREATE TABLE public.clients(id uuid PRIMARY KEY, label character varying(31));'
+        ' ALTER TABLE public.clients ADD COLUMN expires timestamp(0) with time zone;',
+    ]
+    cases = []
+    for plan, statement in enumerate(statements, 1):
+        run = 100+plan
+        for url, port in zip(urls, ports):
+            sql(url, 'DELETE FROM audit_log;' + task_sql(plan, statement))
+            reply = schedule(port, plan, OWNER)
+            assert reply['status'] == 200 and reply['body'] == {}, reply
+        states = []
+        for url, port, (_, managed) in zip(urls, ports, targets):
+            wait_for(url, f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}', '1')
+            data = snapshot(url, managed, run)
+            data['view'] = log_view(url, port, plan, run)
+            data['audit'] = project_state(url)['audit']
+            if plan >= 8:
+                data['invoice'] = sql(managed, 'SELECT paid,payment,credits,code FROM invoices')
+                assert data['invoice'] == 't|35.15|12|PG'
+            states.append(data)
+        go, rust = states
+        assert go == rust, (plan, go, rust)
+        assert len(go['audit']) == 1
+        status = 'FAILED' if plan in (3, 4) else 'DONE'
+        assert go['run'][0] == go['history'][-1][0] == status
+        assert go['sync'] == 1 + plan - int(plan >= 5)
+        assert len(go['history']) == 1 + plan
+        assert go['history'][4 if plan == 5 else plan][2:] == go['projection'][:2]
+        assert go['columns'] == ['id', 'amount'] + (['note'] if plan >= 2 else []) + (
+            ['balance'] if plan >= 6 else ['retained'] if plan >= 4 else [])
+        if plan == 5:
+            assert go['history'][-1][2:] == [None, None]
+            assert go['rows'] == '1|10|initial; value|40'
+        cases.append(go)
+    return cases
+
+
+def interrupted(root, urls, targets, binaries):
+    def start(stack, suffix):
+        return [stack.enter_context(app(binary, url, root, go=i == 0, go_args=['--ha'],
+                prefix='ddl-restart', logsuffix=suffix, with_process=True))[1]
+                for i, (binary, url) in enumerate(zip(binaries, urls))]
+
+    with ExitStack() as stack:
+        locks = []
+        for url in urls:
+            barrier(url, 2)
+            lock = stack.enter_context(subprocess.Popen(
+                [pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', url],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+            lock.stdin.write('BEGIN; SELECT 1 FROM pg_advisory_xact_lock(707070);\n')
+            lock.stdin.flush()
+            assert lock.stdout.readline().strip() == '1'
+            locks.append(lock)
+        processes = start(stack, '-active')
+        for url in urls:
+            add(url, 10, 'ALTER TABLE public.accounts ADD COLUMN durable integer;')
+        for url in urls:
+            wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
+                AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                AND objid=707070 AND NOT granted""", '1')
+            assert sql(url, "SELECT status FROM task_run WHERE id=10") == 'RUNNING'
+        for process in processes:
+            assert process.poll() is None
+            process.kill()
+            process.wait(timeout=10)
+        for lock in locks:
+            lock.communicate('ROLLBACK;\n', timeout=5)
+            assert lock.returncode == 0
+    for url in urls:
+        sql(url, """DROP TRIGGER pause_worker ON changelog;
+            DROP FUNCTION pause_worker();
+            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'""")
+    with ExitStack() as stack:
+        start(stack, '-restart')
+        states = []
+        for url, (_, managed) in zip(urls, targets):
+            wait_for(url, 'SELECT status FROM task_run WHERE id=10', 'FAILED')
+            data = snapshot(url, managed, 10)
+            assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
+            assert data['columns'][-1] == 'durable'
+            assert data['sync'] == 10 and '"durable" integer' in data['projection'][1]
+            assert data['history'][-1][0] == 'PENDING' and data['history'][-1][2:] == [None, None]
+            states.append(data)
+        assert states[0] == states[1], states
+        return states[0]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for key in ('source', 'go-binary', 'binary'):
+        parser.add_argument('--' + key, required=True, type=Path)
+    args = parser.parse_args()
+    assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
+    subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-ddl-') as tmp, ExitStack() as stack:
+        root = Path(tmp)
+        targets = []
+        for side in ('a', 'b'):
+            (root / side).mkdir()
+            port = stack.enter_context(target(root / side))
+            targets.append((port, f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
+        binaries = [args.go_binary.resolve(), args.binary.resolve()]
+        cases = []
+
+        def after_stop(urls):
+            cases.append(interrupted(root, urls, targets, binaries))
+
+        with servers(root, *binaries, prefix='task-ddl', after_stop=after_stop) as (urls, go, rust):
+            cases.extend(exercise(urls, [go, rust], targets))
+    summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
+    Path('benchmarks/results/task-ddl-cases.json').write_text(
+        json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
+    print(summary)
+
+
+if __name__ == '__main__':
+    main()

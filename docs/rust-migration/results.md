@@ -3471,3 +3471,23 @@ m2-versioned-* and task-versioned-cases.json under benchmarks/results.
 CI 49229644231 spent 14m13s on rollout and 5m46s on probes. Fourteen
 plan verifiers now run on the probes runner with the same commands and
 server artifacts. The timing effect and full CI are pending.
+
+### Mixed PostgreSQL DDL and DML
+
+The initial 16.16 integration took 16m17s with a 10m05s release build
+and 5m02s for 15 suites (265 paired cases, 28 Web calls, five guards).
+The ten DDL cases check stored schema and SQL, statement boundaries,
+audit, rollback, a partially committed autocommit sheet, type modifiers
+and restart after ALTER TABLE. See m2-pg-ddl-* and task-ddl-cases.json.
+
+CI 49237552893 failed at baseline case three on bb87e1a. The Go catalog
+included notNullConstraintName on two columns. The original Rust reader
+omitted the field. The new fixture also exercises an explicitly named
+constraint. On the corrected revision both descriptor checks, formatting,
+Clippy and workspace tests passed (439 passed, five ignored). Cargo
+reported 10m03s for release. With one Rust binary and the pinned Go
+binary, task_baseline, task_ddl and task_versioned passed 25 paired
+cases on 16.16 in 82s and the same 25 on 18.7 in 80s. The PostgreSQL 18
+release outputs matched debug byte for byte. The earlier 15-suite run
+predates the fix. Full CI is pending. See m2-postgres18-*, the updated
+task-baseline-cases.json and pg18-task-baseline-cases.json.

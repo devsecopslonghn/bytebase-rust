@@ -1509,8 +1509,10 @@ repeatable-read transaction on the managed database. It releases metadata
 locks before contacting the target and checks the candidate row versions
 again before claiming. Only supported schemas proceed. The current reader
 covers the standard public schema, up to 32 ordinary permanent tables and
-128 integer or text columns per table, with optional single-column integer
-primary keys. It does not provide general introspection or periodic sync.
+128 columns per table, with optional single-column integer or UUID primary
+keys. Supported columns include smallint, integer, bigint, UUID, text,
+varchar, Boolean, numeric, date and timestamps with or without time zone.
+It does not provide general introspection or periodic sync.
 
 The schema projection locks the existing schema row before the database
 row. Its upsert preserves catalog configuration and compares the time of
@@ -1531,3 +1533,18 @@ command, cancellation and retry path as a single sheet. A separate
 metadata write records its version and authoring project after execution.
 A post-run snapshot is attempted even after a file error. Only a successful
 release updates the database release pointer.
+
+### PostgreSQL schema changes
+
+The executor classifies complete commands using the same byte boundaries
+used for logging. A schema-changing command anywhere in a supported sheet
+requests a snapshot after execution, including after rollback. The shared
+snapshot path also serves versioned releases. A standard DML-only sheet
+skips the final read. The managed transaction, history insert and changelog
+update commit independently, so recovery may see a durable schema and
+history alongside a pending changelog.
+
+The column query joins PostgreSQL 18 NOT NULL constraints by relation
+and attribute number. Older servers return no matching constraint.
+The projection preserves explicit names and the dump quotes nondefault
+names independently of the primary key definition.

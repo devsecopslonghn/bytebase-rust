@@ -288,7 +288,7 @@
       }
     },
     {
-      "ddl": "ALTER TABLE accounts ADD PRIMARY KEY(id); CREATE TABLE entries(code integer NOT NULL);",
+      "ddl": "ALTER TABLE accounts ADD PRIMARY KEY(id); CREATE TABLE entries(code integer NOT NULL, label text CONSTRAINT label_required NOT NULL);",
       "statement": "UPDATE public.accounts SET amount=52 WHERE id=1;",
       "state": {
         "run": [
@@ -399,8 +399,14 @@
                         "name": "code",
                         "position": 1,
                         "type": "integer"
+                      },
+                      {
+                        "name": "label",
+                        "position": 2,
+                        "type": "text"
                       }
                     ],
+                    "dataSize": "8192",
                     "owner": "preview"
                   }
                 ],
@@ -413,7 +419,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
           {
             "name": "preserve"
           },
@@ -499,8 +505,14 @@
                           "name": "code",
                           "position": 1,
                           "type": "integer"
+                        },
+                        {
+                          "name": "label",
+                          "position": 2,
+                          "type": "text"
                         }
                       ],
+                      "dataSize": "8192",
                       "owner": "preview"
                     }
                   ],
@@ -513,7 +525,7 @@
               "owner": "preview",
               "searchPath": "\"$user\", public"
             },
-            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
             "DONE"
           ]
         ],
@@ -663,8 +675,14 @@
                           "name": "code",
                           "position": 1,
                           "type": "integer"
+                        },
+                        {
+                          "name": "label",
+                          "position": 2,
+                          "type": "text"
                         }
                       ],
+                      "dataSize": "8192",
                       "owner": "preview"
                     }
                   ],
@@ -677,7 +695,7 @@
               "owner": "preview",
               "searchPath": "\"$user\", public"
             },
-            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"entries\" (\n    \"code\" integer NOT NULL,\n    \"label\" text NOT NULL\n);\n\nALTER TABLE \"public\".\"entries\" OWNER TO \"preview\";\n\n",
             "DONE"
           ]
         ],

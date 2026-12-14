@@ -1,4 +1,4 @@
-//! Capture only schemas we can represent completely, before applying DML.
+//! Capture only schemas we can represent completely, before or after a migration.
 //! No metadata locks are held while a managed database is being inspected.
 use super::{Attempt, Client, Error, json};
 use crate::store::schema_history::{Database, Snapshot};
@@ -29,12 +29,15 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
        OR (c.relkind='i' AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_constraint k ON k.conindid=i.indexrelid
           WHERE i.indexrelid=c.oid AND i.indisprimary AND i.indisvalid AND i.indnatts=1
           AND k.contype='p' AND NOT k.condeferrable))))
-   AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND contype NOT IN ('p','n'))
+   AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND (contype NOT IN ('p','n')
+       OR (contype='n' AND (connoinherit OR NOT convalidated OR NOT conislocal))))
    AND NOT EXISTS (SELECT FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid WHERE c.relnamespace=n.oid)
    AND NOT EXISTS (SELECT FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid
        WHERE c.relnamespace=n.oid AND c.relkind='r' AND a.attnum>0 AND (
        a.attisdropped OR a.atthasdef OR a.attidentity<>'' OR a.attname !~ '^[a-z_][a-z0-9_]*$'
-       OR a.atttypid NOT IN ('int4'::regtype,'text'::regtype)
+       OR a.atttypid NOT IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'text'::regtype,
+          'bool'::regtype,'uuid'::regtype,'date'::regtype,'timestamp'::regtype,'timestamptz'::regtype,
+          'varchar'::regtype,'numeric'::regtype)
        OR a.attcollation NOT IN (0,'"default"'::regcollation)
        OR col_description(c.oid,a.attnum) IS NOT NULL))"#;
 
@@ -42,9 +45,12 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
     pg_table_size(c.oid),pg_indexes_size(c.oid),c.oid
  FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='r'
  ORDER BY c.relname LIMIT 33";
-const COLUMNS:&str="SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
-    i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname)
- FROM pg_attribute a LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND i.indkey[0]=a.attnum
+const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
+    i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname),
+    nn.conname
+ FROM pg_attribute a
+ LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
+ LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND i.indkey[0]=a.attnum
  LEFT JOIN pg_opclass op ON op.oid=i.indclass[0]
  WHERE a.attrelid=$1 AND a.attnum>0 ORDER BY a.attnum LIMIT 129";
 
@@ -115,18 +121,44 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
         let mut fields = Vec::new();
         for col in columns {
             let field: &str = col.get(0);
-            let ty: &str = col.get(2);
+            let original: &str = col.get(2);
+            // Omni omits the redundant zero scale from numeric(p,0).
+            let normalized;
+            let ty = if original.starts_with("numeric(")
+                && let Some(prefix) = original.strip_suffix(",0)")
+            {
+                normalized = format!("{prefix})");
+                &normalized
+            } else {
+                original
+            };
             let mut value = json!({"name":field,"position":col.get::<_,i16>(1),"type":ty});
+            // PostgreSQL 18 catalogs NOT NULL constraints separately. Earlier
+            // servers expose only attnotnull, so never synthesize a name.
+            let mut constraint = String::new();
+            if let Some(nn) = col.get::<_, Option<&str>>(8) {
+                value["notNullConstraintName"] = json!(nn);
+                let default = format!("{name}_{field}_not_null");
+                if default.len() > 63 {
+                    return Ok(None);
+                }
+                if nn != default {
+                    constraint = format!(" CONSTRAINT \"{}\"", nn.replace('"', "\"\""));
+                }
+            }
             let nullable = if col.get::<_, bool>(3) {
                 " NOT NULL"
             } else {
                 value["nullable"] = json!(true);
                 ""
             };
-            definitions.push(format!("    \"{field}\" {ty}{nullable}"));
+            definitions.push(format!("    \"{field}\" {ty}{constraint}{nullable}"));
             fields.push(value);
             if let Some(index) = col.get::<_, Option<&str>>(4) {
-                if ty != "integer" || col.get::<_, &str>(7) != field || index.contains(['.', '"']) {
+                if !matches!(ty, "smallint" | "integer" | "bigint" | "uuid")
+                    || col.get::<_, &str>(7) != field
+                    || index.contains(['.', '"'])
+                {
                     return Ok(None);
                 }
                 table["indexes"] = json!([{"name":index,"expressions":[field],"descending":[false],"type":"btree",
@@ -156,6 +188,59 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
 }
 
 impl Attempt {
+    pub(super) async fn finish_with_snapshot(
+        &self,
+        db: &mut Client,
+        client: &mut Client,
+        history: &str,
+        success: bool,
+    ) -> Result<(), Error> {
+        let target = Database {
+            instance: &self.instance,
+            name: &self.database,
+            project: &self.project,
+        };
+        // Explicit cancellation only stops the driver. Like Go, finish
+        // the failed migration history, but never finalize a reaped attempt.
+        if !self.owned(db).await?
+            && db
+                .query_opt(
+                    "SELECT 1 FROM task_run
+            WHERE project=$1 AND id=$2 AND replica_id=$3 AND status='CANCELED'",
+                    &[&self.project, &self.id, &self.replica],
+                )
+                .await?
+                .is_none()
+        {
+            return Err(Error::Cancelled);
+        }
+        self.log(
+            db,
+            json!({"type":"DATABASE_SYNC_START","databaseSyncStart":{}}),
+        )
+        .await?;
+        let sync = async {
+            let snapshot = read(client)
+                .await?
+                .ok_or_else(|| Error::Other("unsupported migration schema".into()))?;
+            target.record(db, &snapshot).await
+        }
+        .await;
+        let mut end = json!({});
+        if let Err(err) = &sync {
+            end["error"] = json!(err.to_string());
+        }
+        self.log(
+            db,
+            json!({"type":"DATABASE_SYNC_END","databaseSyncEnd":end}),
+        )
+        .await?;
+        let status = if success { "DONE" } else { "FAILED" };
+        db.execute("UPDATE changelog SET status=$2,sync_history=$3 WHERE resource_id=$1 AND status='PENDING'",
+            &[&history, &status, &sync.ok()]).await?;
+        Ok(())
+    }
+
     pub(super) async fn baseline(&self, db: &mut Client, snapshot: &Snapshot) -> Result<(), Error> {
         self.log(
             db,

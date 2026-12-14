@@ -2059,3 +2059,11 @@ CI 49233546825 passed on 87909ce in 27m54s. Baseline bb87e1a is in CI
 The fixture uses BatchRunTasks, GetTaskRunLog and BatchCancelTaskRuns
 against both servers. Full CI for this revision is pending. The next
 workflow covers schema changes and mixed DDL and DML transactions.
+
+### PostgreSQL DDL and NOT NULL metadata
+
+Local DDL integration on top of 291e315 passed 15 affected suites.
+CI 49237552893 on bb87e1a then exposed omitted PostgreSQL 18 constraint
+names. The corrected reader and expanded fixture passed the three affected
+workflows on both 16.16 and 18.7. The next combined push needs full CI.
+Explicit database synchronization and cache miss refresh are next.

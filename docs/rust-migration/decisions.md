@@ -1850,3 +1850,22 @@ one to sixteen distinct versions and the supported DML subset up to
 8192 bytes per file. Prevalidation can defer work the Go executor would
 start, including releases with missing sheets. General schema sync,
 asynchronous retry after a failed dump and declarative releases remain open.
+
+### Restrict DDL to supported public tables
+
+Accept unquoted public table names and explicit CREATE TABLE, ADD COLUMN,
+RENAME COLUMN and changes to NOT NULL within the supported grammar.
+Reject the entire sheet before claiming if any command is unsupported.
+A requested prior backup still requires separate DDL handling. Preserve
+the distinction between transaction rollback and a committed prefix when
+autocommit is explicit. The preflight is a point-in-time read. Concurrent
+changes or crossing the supported catalog limits can still prevent the
+post-run dump, which must be reported separately from the SQL outcome.
+
+### PostgreSQL 18 NOT NULL constraints
+
+Read the catalog name when present, as Omni setNotNullConstraints does.
+Keep the name in metadata even if the SQL dump omits the default name.
+Earlier PostgreSQL versions supply only the column flag. Defer inherited,
+unvalidated and NO INHERIT constraints and ambiguous truncated default
+names until the dump can represent them accurately.

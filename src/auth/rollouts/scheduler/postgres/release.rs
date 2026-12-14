@@ -1,11 +1,10 @@
 //! One release changelog spans per-file transactions. A version only
 //! becomes skippable once its independent revision write has committed.
 use super::{
-    Attempt, Client, Error, Row, Value, baseline,
+    Attempt, Client, Error, Row, Value,
     execute::{Execution, Script},
     json, oneshot,
 };
-use crate::store::schema_history::Database;
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
 use tokio_postgres::Transaction;
@@ -146,11 +145,6 @@ impl Release {
             .iter()
             .map(|row| row.get(0))
             .collect();
-        let target = Database {
-            instance: &job.instance,
-            name: &job.database,
-            project: &job.project,
-        };
         let result = async {
             for file in &self.files {
                 if applied.contains(&file.version) {
@@ -188,44 +182,8 @@ impl Release {
             Ok(())
         }
         .await;
-        // Explicit cancellation only stops the driver. Like Go, finish
-        // the failed release history, but never finalize a reaped attempt.
-        if !job.owned(db).await?
-            && db
-                .query_opt(
-                    "SELECT 1 FROM task_run
-            WHERE project=$1 AND id=$2 AND replica_id=$3 AND status='CANCELED'",
-                    &[&job.project, &job.id, &job.replica],
-                )
-                .await?
-                .is_none()
-        {
-            return Err(Error::Cancelled);
-        }
-        job.log(
-            db,
-            json!({"type":"DATABASE_SYNC_START","databaseSyncStart":{}}),
-        )
-        .await?;
-        let sync = async {
-            let snapshot = baseline::read(client)
-                .await?
-                .ok_or_else(|| Error::Other("unsupported release schema".into()))?;
-            target.record(db, &snapshot).await
-        }
-        .await;
-        let mut end = json!({});
-        if let Err(err) = &sync {
-            end["error"] = json!(err.to_string());
-        }
-        job.log(
-            db,
-            json!({"type":"DATABASE_SYNC_END","databaseSyncEnd":end}),
-        )
-        .await?;
-        let status = if result.is_ok() { "DONE" } else { "FAILED" };
-        db.execute("UPDATE changelog SET status=$2,sync_history=$3 WHERE resource_id=$1 AND status='PENDING'",
-            &[&history,&status,&sync.ok()]).await?;
+        job.finish_with_snapshot(db, client, history, result.is_ok())
+            .await?;
         result?;
         if db
             .execute(

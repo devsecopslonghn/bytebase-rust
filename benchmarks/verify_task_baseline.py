@@ -55,7 +55,7 @@ def verify(urls, targets):
     scripts = [
         ('', 'INSERT INTO public.t(id) VALUES(1);'),
         ('CREATE TABLE accounts(id integer,amount integer,note text);', 'INSERT INTO public.accounts(id,amount) VALUES(1,42);'),
-        ('ALTER TABLE accounts ADD PRIMARY KEY(id); CREATE TABLE entries(code integer NOT NULL);', 'UPDATE public.accounts SET amount=52 WHERE id=1;'),
+        ('ALTER TABLE accounts ADD PRIMARY KEY(id); CREATE TABLE entries(code integer NOT NULL, label text CONSTRAINT label_required NOT NULL);', 'UPDATE public.accounts SET amount=52 WHERE id=1;'),
         ('', 'UPDATE public.accounts SET amount=60 WHERE id=1;'),
     ]
     for i, (ddl, statement) in enumerate(scripts, 1):
