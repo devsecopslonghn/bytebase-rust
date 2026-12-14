@@ -3266,3 +3266,13 @@ orca-build (430 passed, five ignored). Local integration took 17m43s,
 including an 11m41s release build and 4m19s for 16 suites with 607 paired
 cases, 136 Web calls and seven Rust guards. See benchmarks/results/m2-grants-*.
 Full CI remains pending. Grant creation and retry finding are still open.
+
+### Wait for rollout activity after approval retry
+
+In run 49206521146, Go had committed issue 409 as DONE while its status
+comment was still absent. Rust had both writes. Wait for DONE and exactly
+one OPEN to DONE activity on the same project and issue before comparing
+the entire reply, audit and persisted state. The existing bounded polling
+deadline is unchanged. The affected issue edit and decision suites passed
+120 paired cases and 28 Web calls in 28 seconds with the unchanged 6dfd052
+release binary. The original CI failure remains recorded.

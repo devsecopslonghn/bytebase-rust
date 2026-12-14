@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from verify_issue_edit import wait_for_rollout_activity
 from verify_login import PIN, call, jwt, pg_tool, servers, sql
 from verify_logout import auth_descriptor
 from verify_org_read import OWNER, USER, seed
@@ -127,7 +128,7 @@ def verify(urls, ports):
                 reply = call(port, req, '', ROOT + method, headers)
             assert reply['status'] == status, (label, reply)
             if i == 10:
-                wait_for(url, "SELECT status FROM issue WHERE id=10", 'DONE')
+                wait_for_rollout_activity(url, 10)
             after = state(url)
             audit = snapshot(url)['audit']
             if status == 200 and not batch:

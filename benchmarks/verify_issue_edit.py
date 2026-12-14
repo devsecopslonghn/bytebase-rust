@@ -241,6 +241,17 @@ def submissions(urls,ports):
     return records
 
 
+def wait_for_rollout_activity(url, issue_id):
+    from verify_task_pg import wait_for
+    # Go commits DONE before writing the activity. Compare only after both
+    # writes are visible in one snapshot. A missing or duplicate event fails.
+    wait_for(url, f"""SELECT count(*) FROM issue i JOIN issue_comment c
+        ON c.project=i.project AND c.issue_id=i.id
+        WHERE i.project='alpha' AND i.id={issue_id} AND i.status='DONE'
+        AND c.payload->'issueUpdate'->>'fromStatus'='OPEN'
+        AND c.payload->'issueUpdate'->>'toStatus'='DONE'""", '1')
+
+
 def label_resets(urls,ports):
     from verify_task_pg import wait_for
     from verify_plan_queue import hold_queue
@@ -277,7 +288,7 @@ def label_resets(urls,ports):
             if i in (201,202):
                 wait_for(url,f"SELECT payload#>>'{{approval,approvalFindingDone}}' FROM issue WHERE id={i}",'true')
             if i in (203,204):
-                wait_for(url,f"SELECT status FROM issue WHERE id={i}",'DONE')
+                wait_for_rollout_activity(url, i)
             data=json.loads(sql(url,f"""SELECT json_build_array(i.payload,c.status,c.result,
                 (SELECT json_agg(payload ORDER BY created_at) FROM issue_comment WHERE issue_id={i}),
                 (SELECT count(*) FROM task WHERE plan_id={i})) FROM issue i
@@ -309,7 +320,6 @@ def missing_setting(urls,ports):
 
 def approval_retries(urls,ports):
     from verify_rollout_automatic import TARGET,SHA
-    from verify_task_pg import wait_for
     records=[]
     for i,(label,status) in enumerate([
             ('unauthenticated',401),('other',403),('owner override',403),('draft',400),
@@ -379,7 +389,7 @@ def approval_retries(urls,ports):
                     for obj in [reply['body']]+[entry['response'] for entry in audit or []]:
                         obj['updateTime']='<updated>'
             if rollout:
-                wait_for(url,f"SELECT status FROM issue WHERE id={i}",'DONE')
+                wait_for_rollout_activity(url, i)
             state=json.loads(sql(url,f"""SELECT json_build_array(
                 (SELECT json_build_array(payload,updated_at=created_at,status) FROM issue WHERE id={i}),
                 (SELECT count(*) FROM task WHERE plan_id={i}),
