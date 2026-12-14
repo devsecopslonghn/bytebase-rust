@@ -59,6 +59,19 @@ impl Script {
         !self.autocommit || retries == 0 || self.ends.len() == 1
     }
 
+    // INSERT has no prior rows in the supported grammar. Check every
+    // parsed command, never a prefix or text inside a string literal.
+    pub(super) fn inserts_only(&self) -> bool {
+        let mut start = 0;
+        self.ends.iter().all(|&end| {
+            let command = self.body[start..end].trim_ascii_start();
+            start = end;
+            command
+                .get(..6)
+                .is_some_and(|s| s.eq_ignore_ascii_case("INSERT"))
+        })
+    }
+
     pub(super) fn parse(sheet: &str) -> Option<Self> {
         use tokio_postgres::IsolationLevel;
         let mut body = sheet.strip_prefix('\u{feff}').unwrap_or(sheet);
@@ -156,6 +169,12 @@ impl Attempt {
             .map_err(|_| Error::Other("PostgreSQL connection failed".into()))?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
+        }
+        if !matches!(self.prior_backup, super::backup::Plan::Disabled) {
+            self.backup(db, &client, &mut canceled, tls.clone()).await?;
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
         }
         let history = self.history(db).await?;
         let result = self.with_retries(db, &mut client, &mut canceled, tls).await;
@@ -469,6 +488,21 @@ mod tests {
             )));
         }
         assert!(!supported("INSERT INTO public.t(a) VALUES (1),(now());"));
+    }
+
+    #[test]
+    fn insert_backup_checks_each_command() {
+        let sql = "INSERT INTO public.t(a) VALUES ('; DELETE FROM t');";
+        assert!(
+            Script::parse(&format!("{sql} {sql}"))
+                .unwrap()
+                .inserts_only()
+        );
+        assert!(
+            !Script::parse(&format!("{sql} UPDATE public.t SET a=1 WHERE id=1;"))
+                .unwrap()
+                .inserts_only()
+        );
     }
 
     #[test]

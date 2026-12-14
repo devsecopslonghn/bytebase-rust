@@ -74,7 +74,29 @@ def verify(urls):
             assert status=='CANCELED' and not started and not owner
         else:
             assert status=='FAILED' and result['detail'] and started and owner
-    return go
+    # The sheet exists and the baseline is current. Missing driver setup
+    # precedes the schema lookup for a requested prior backup.
+    for url in urls:
+        sql(url, """INSERT INTO sheet_blob(sha256,content)
+              SELECT sha256(convert_to('UPDATE public.t SET a=1 WHERE id=1;', 'UTF8')), 'UPDATE public.t SET a=1 WHERE id=1;';
+            INSERT INTO sheet_blob_ref(project,sha256)
+              SELECT 'alpha',sha256 FROM sheet_blob WHERE content='UPDATE public.t SET a=1 WHERE id=1;';
+            INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+              SELECT 'alpha',n,3,'local','prod','used','DATABASE_MIGRATE',
+                jsonb_build_object('sheetSha256',encode(sha256,'hex'),'enablePriorBackup',n=8)
+              FROM generate_series(7,8) n CROSS JOIN sheet_blob WHERE content='UPDATE public.t SET a=1 WHERE id=1;';
+            INSERT INTO task_run(project,id,task_id,attempt,status)
+              VALUES ('alpha',7,7,0,'AVAILABLE'),('alpha',8,8,0,'AVAILABLE')""")
+    from verify_task_pg import wait_for
+    for url in urls:
+        wait_for(url,"SELECT count(*) FROM task_run WHERE id IN (7,8) AND status='FAILED'",'2')
+    final,other=map(observe,urls)
+    assert final==other,(final,other)
+    assert final['history']==go['history'] and final['delivery']==go['delivery']
+    assert [v[3]['type'] for v in final['logs'][2:]]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END']
+    assert all(v[:3]==['alpha',8,True] for v in final['logs'][2:])
+    assert all('admin data source not found' in r[3]['detail'] for r in final['runs'] if r[1] in (7,8))
+    return final
 
 def main():
     parser=argparse.ArgumentParser()

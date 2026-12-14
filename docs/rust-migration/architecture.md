@@ -1444,3 +1444,18 @@ the table and SET clause stay separate from identifiers in predicates.
 Projection reviews and reports scan complete SELECT statements including
 ordinary SQL strings with doubled quotes. Backslash escapes, functions
 and table references remain outside that grammar.
+
+### PostgreSQL prior backups
+
+Task payloads request prior backup. The executor reads the persisted
+attempt payload after promotion to determine whether to skip it. An
+INSERT-only sheet needs synchronized metadata even when it produces no
+archive table. A row copy requires one complete schema-qualified UPDATE
+or DELETE in the restricted grammar. Keep unsupported mixed sheets queued.
+
+Copy the predicate's original rows into a separate table under
+bbdataarchive and attach a task comment before opening the migration
+changelog. Preserve the source and target names, positions and backup
+events for PreviewTaskRunRollback. The original write and any retries
+use the same backup. The application only returns preview SQL. The
+verifier runs that SQL in a disposable target to compare restored data.

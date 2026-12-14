@@ -1778,3 +1778,18 @@ enforced policy means all eleven apply. Unknown rules and AI-enabled
 analysis remain outside the projection path. Keep the independent
 execution grammar for writes. A successful projection review grants
 no execution permission.
+
+### Keep backup failure separate from migration failure
+
+The Go scheduler clears the pending payload on promotion. Check the
+stored skip flag at claim time. A skip requested at enqueue may have
+been cleared. An unavailable archive schema or failed copy must stop
+before the original DML. Do not invent a new table name or replace an
+existing backup on collision. Use chrono Local from the locked dependency
+graph to reproduce the server-local timestamp prefix to the second.
+
+Limit row copies to single-line ASCII statements with canonical keywords,
+simple lowercase identifiers and an explicit WHERE. Bound the generated
+identifier to PostgreSQL's 63-byte limit. Multi-statement writes requiring
+row copies, truncation of long identifiers and asynchronous archive
+schema synchronization need separate coverage.

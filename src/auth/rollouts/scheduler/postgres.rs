@@ -1,4 +1,5 @@
 //! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
+mod backup;
 mod execute;
 mod signals;
 
@@ -13,7 +14,9 @@ use tokio_postgres::{Client, Config, NoTls, Row};
 const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.environment,
  b.content,b.sha256,i.metadata::text,COALESCE(
  p.setting#>>'{executionRetryPolicy,maximumRetries}',p.setting#>>'{execution_retry_policy,maximum_retries}',
- p.setting#>>'{executionRetryPolicy,maximum_retries}',p.setting#>>'{execution_retry_policy,maximumRetries}','0')
+ p.setting#>>'{executionRetryPolicy,maximum_retries}',p.setting#>>'{execution_retry_policy,maximumRetries}','0'),
+ COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')::text,
+ COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -26,7 +29,8 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND t.environment=COALESCE(d.environment,i.environment)
  AND (i.project IS NULL OR i.project=t.project)
  AND COALESCE(t.payload->>'release','')=''
- AND COALESCE(t.payload->>'enablePriorBackup',t.payload->>'enable_prior_backup','false')='false'
+ AND NOT (t.payload ? 'enablePriorBackup' AND t.payload ? 'enable_prior_backup')
+ AND NOT (r.payload ? 'skipPriorBackup' AND r.payload ? 'skip_prior_backup')
  AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
  AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)
  AND (r.project,r.id)>($1::text,$2::bigint)
@@ -49,6 +53,7 @@ struct Attempt {
     source: Value,
     config: Config,
     retries: u32,
+    prior_backup: backup::Plan,
 }
 
 impl Attempt {
@@ -59,6 +64,15 @@ impl Attempt {
         }
         let script = execute::Script::parse(&script)?;
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
+        let enabled = row.get::<_, &str>(11).parse::<bool>().ok()?;
+        let skip = row.get::<_, &str>(12).parse::<bool>().ok()?;
+        let prior_backup = if !enabled || skip {
+            backup::Plan::Disabled
+        } else if script.inserts_only() {
+            backup::Plan::Inserts
+        } else {
+            backup::Plan::copy(row.get(7), row.get(13))?
+        };
         if !script.can_execute(retries) {
             return None;
         }
@@ -76,6 +90,7 @@ impl Attempt {
             .application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
             retries,
+            prior_backup,
             project: row.get(0),
             id,
             plan: row.get(2),
@@ -117,6 +132,9 @@ impl Attempt {
 
     async fn finish(&self, db: &Client, result: Result<(), Error>) -> Result<(), Error> {
         let (status, payload) = match result {
+            Ok(()) if matches!(self.prior_backup, backup::Plan::Copy { .. }) => {
+                ("DONE", json!({"hasPriorBackup":true}))
+            }
             Ok(()) => ("DONE", json!({})),
             Err(Error::Cancelled) => ("CANCELED", json!({})),
             Err(err) => ("FAILED", json!({"detail":err.to_string()})),

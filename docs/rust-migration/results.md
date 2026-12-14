@@ -3340,3 +3340,34 @@ and dispatch change. Polling remains exercised by other execution and
 crash suites. Review restart compared 12 snapshots across unsupported
 engines, project syntax-only, inherited workspace and default rules,
 with 27 deferred rows checked separately. See m2-sql-dispatch-*.
+
+### PostgreSQL prior backup, preview and crash recovery
+
+CI 49218340100 passed on 3c4d102 in 26m39s compared with 35m08s on
+e1c5ff1. Both runs included the ten-minute HA grace check. The observed
+difference includes runner variation and different workloads. See
+benchmarks/results/m2-pg-backup-ci-base.json.
+
+The local integration against Go 746a8d401e9ecce10deec8e0069efe67660cef11
+took 19m04s from the first descriptor check through the last of 18
+affected suites. Both descriptor checks, fmt, clippy and workspace tests
+passed (433 passed, five ignored). One release build took 11m42s.
+Verifier time was 4m55s for 414 paired cases, 52 Web calls and 12 Rust
+guards. The extra crash verifier then passed one paired case in 16s on
+the same binary. Full CI for this integration is pending.
+
+The initial debug denial case used a project owner and returned 200
+on both servers. Removing the seeded binding gave 403 on both and
+created no task run. With owner access, both servers cleared the
+pending skip flag at promotion and honored a skip already persisted
+on an available run. Missing metadata and unavailable archive schema
+stopped before history creation. UPDATE and DELETE copied the original
+row with a task comment. Only generated timestamp prefixes were
+normalized after validating them against the local clock. Applying
+each preview on isolated targets restored the original rows.
+
+A separate crash test interrupted the completion log after the archive
+was committed. Each restarted server failed the abandoned attempt and
+preserved the single original archive without applying the update.
+See m2-pg-backup-*, task-executor-cases.json, task-pg-backup-cases.json
+and task-backup-restart-cases.json in benchmarks/results.

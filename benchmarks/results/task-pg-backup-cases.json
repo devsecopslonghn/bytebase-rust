@@ -1,0 +1,818 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 8,
+    "rust_guards": 1,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "task": 1,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          42
+        ]
+      ]
+    },
+    {
+      "task": 2,
+      "status": "DONE",
+      "rows": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          33
+        ]
+      ]
+    },
+    {
+      "task": 3,
+      "status": "FAILED",
+      "rows": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          null
+        ],
+        [
+          3,
+          33
+        ]
+      ]
+    }
+  ],
+  "state": {
+    "runs": [
+      [
+        101,
+        "FAILED",
+        {
+          "detail": "failed to transform DML to select: failed to prepare transformation: database metadata for database \"alpha\" not found (database not synced)"
+        },
+        true
+      ],
+      [
+        102,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        103,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        105,
+        "DONE",
+        {},
+        true
+      ]
+    ],
+    "history": [
+      [
+        "DONE",
+        {},
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/102",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/105",
+          "gitCommit": "unknown"
+        },
+        true
+      ]
+    ],
+    "logs": [
+      [
+        101,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        101,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to transform DML to select: failed to prepare transformation: database metadata for database \"alpha\" not found (database not synced)"
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        102,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 109,
+              "start": 54
+            }
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        102,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      [
+        103,
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 43
+            }
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 87,
+              "start": 43
+            }
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        103,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        105,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        105,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        105,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        105,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ]
+    ],
+    "delivery": [
+      [
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        2,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        3,
+        "PIPELINE_FAILED"
+      ],
+      [
+        5,
+        "PIPELINE_COMPLETED"
+      ]
+    ],
+    "balance": "43",
+    "audit": [
+      {
+        "user": "users/b@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+        "parent": "projects/alpha",
+        "status": {
+          "code": 7,
+          "message": "Not allowed to run tasks"
+        },
+        "request": {
+          "parent": "projects/alpha/plans/1/rollout/stages/prod",
+          "tasks": [
+            "projects/alpha/plans/1/rollout/stages/prod/tasks/1"
+          ],
+          "skipPriorBackup": true
+        },
+        "resource": "projects/alpha/plans/1/rollout/stages/prod",
+        "severity": "WARNING"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+        "parent": "projects/alpha",
+        "request": {
+          "parent": "projects/alpha/plans/1/rollout/stages/prod",
+          "tasks": [
+            "projects/alpha/plans/1/rollout/stages/prod/tasks/1"
+          ],
+          "skipPriorBackup": true
+        },
+        "resource": "projects/alpha/plans/1/rollout/stages/prod",
+        "response": {},
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+        "parent": "projects/alpha",
+        "request": {
+          "parent": "projects/alpha/plans/2/rollout/stages/prod",
+          "tasks": [
+            "projects/alpha/plans/2/rollout/stages/prod/tasks/2"
+          ]
+        },
+        "resource": "projects/alpha/plans/2/rollout/stages/prod",
+        "response": {},
+        "severity": "INFO"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+        "parent": "projects/alpha",
+        "request": {
+          "parent": "projects/alpha/plans/3/rollout/stages/prod",
+          "tasks": [
+            "projects/alpha/plans/3/rollout/stages/prod/tasks/3"
+          ]
+        },
+        "resource": "projects/alpha/plans/3/rollout/stages/prod",
+        "response": {},
+        "severity": "INFO"
+      }
+    ]
+  },
+  "archives": [
+    {
+      "run": [
+        106,
+        "FAILED",
+        {
+          "detail": "failed to execute backup statement \"CREATE TABLE \\\"bbdataarchive\\\".\\\"_TIME_absent_public\\\" AS\\n  SELECT \\\"public\\\".\\\"absent\\\".* FROM public.absent WHERE id=1;\": ERROR: schema \"bbdataarchive\" does not exist (SQLSTATE 3F000)"
+        },
+        true
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to execute backup statement \"CREATE TABLE \\\"bbdataarchive\\\".\\\"_TIME_absent_public\\\" AS\\n  SELECT \\\"public\\\".\\\"absent\\\".* FROM public.absent WHERE id=1;\": ERROR: schema \"bbdataarchive\" does not exist (SQLSTATE 3F000)"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/105",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        [
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          5,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          6,
+          "PIPELINE_FAILED"
+        ]
+      ]
+    },
+    {
+      "run": [
+        107,
+        "DONE",
+        {
+          "hasPriorBackup": true
+        },
+        true
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 1,
+                    "column": 46
+                  },
+                  "sourceTable": {
+                    "table": "saved",
+                    "schema": "public",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIME_saved_public",
+                    "schema": "bbdataarchive",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "startPosition": {
+                    "line": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 46
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/105",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/107",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        [
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          5,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          7,
+          "PIPELINE_COMPLETED"
+        ]
+      ],
+      "preview": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.saved SET balance=29 WHERE id=1\n*/\nINSERT INTO \"public\".\"saved\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"bbdataarchive\".\"_TIME_saved_public\" ON CONFLICT ON CONSTRAINT \"saved_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      },
+      "rows": [
+        [
+          1,
+          29
+        ],
+        [
+          2,
+          44
+        ]
+      ],
+      "comment": "task 7, source table (public, saved)"
+    },
+    {
+      "run": [
+        108,
+        "DONE",
+        {
+          "hasPriorBackup": true
+        },
+        true
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 1,
+                    "column": 38
+                  },
+                  "sourceTable": {
+                    "table": "removed",
+                    "schema": "public",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIME_removed_public",
+                    "schema": "bbdataarchive",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "startPosition": {
+                    "line": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 38
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/102",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/105",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/107",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/108",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        [
+          1,
+          "PIPELINE_FAILED"
+        ],
+        [
+          2,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          3,
+          "PIPELINE_FAILED"
+        ],
+        [
+          5,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          6,
+          "PIPELINE_FAILED"
+        ],
+        [
+          7,
+          "PIPELINE_COMPLETED"
+        ],
+        [
+          8,
+          "PIPELINE_COMPLETED"
+        ]
+      ],
+      "preview": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.removed WHERE id=1\n*/\nINSERT INTO \"public\".\"removed\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"bbdataarchive\".\"_TIME_removed_public\";"
+        },
+        "cookies": []
+      },
+      "rows": [
+        [
+          2,
+          44
+        ]
+      ],
+      "comment": "task 8, source table (public, removed)"
+    }
+  ]
+}

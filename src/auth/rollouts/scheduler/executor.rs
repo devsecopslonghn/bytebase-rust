@@ -8,6 +8,8 @@ const CLAIM:&str="WITH candidate AS (
         EXISTS(SELECT FROM changelog c WHERE c.instance=t.instance AND c.db_name=t.db_name) AS baseline,
         COALESCE(t.payload->>'sheetSha256',t.payload->>'sheet_sha256','') AS sha,
         COALESCE(t.payload->>'release','') AS rel,
+        COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')='true'
+          AND COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')='false' AS backup,
         COALESCE(i.metadata->'dataSources',i.metadata->'data_sources','[]'::jsonb)='[]'::jsonb AS no_source
  FROM task_run r
  JOIN task t ON t.project=r.project AND t.id=r.task_id
@@ -17,18 +19,20 @@ const CLAIM:&str="WITH candidate AS (
  WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine'='POSTGRES'
    AND (COALESCE(t.environment,'')='' OR t.environment=COALESCE(d.environment,i.environment))
 ), blocked AS (
- SELECT c.* FROM candidate c JOIN task_run r ON r.project=c.project AND r.id=c.id
+ SELECT c.*,s.sha256 IS NOT NULL AS found FROM candidate c
+ JOIN task_run r ON r.project=c.project AND r.id=c.id
+ LEFT JOIN sheet_blob s ON s.sha256=CASE WHEN sha ~ '^[a-fA-F0-9]{64}$' THEN decode(sha,'hex') END
  WHERE r.status='AVAILABLE' AND (
  (NOT baseline AND no_source) OR
- (baseline AND rel='' AND NOT EXISTS (SELECT FROM sheet_blob s WHERE s.sha256=
-     CASE WHEN sha ~ '^[a-fA-F0-9]{64}$' THEN decode(sha,'hex') END)) OR
+ (baseline AND rel='' AND (s.sha256 IS NULL OR
+    (no_source AND octet_length(s.content)<=8192 AND position('gh-ost' in lower(s.content))=0))) OR
  (baseline AND rel ~ '^projects/[^/]+/releases/[^/]+$' AND NOT EXISTS (
    SELECT FROM release v WHERE v.project=split_part(rel,'/',2) AND v.release_id=split_part(rel,'/',4) AND NOT v.deleted)))
  ORDER BY r.project,r.id LIMIT 64 FOR UPDATE OF r SKIP LOCKED
 )
 UPDATE task_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM blocked b WHERE r.project=b.project AND r.id=b.id AND r.status='AVAILABLE'
- RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel";
+ RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup";
 const START: &str = "UPDATE task_run SET started_at=now(),updated_at=now()
  WHERE project=$1 AND id=$2 AND status='RUNNING' AND replica_id=$3";
 const LOG: &str = "INSERT INTO task_run_log(project,task_run_id,payload)
@@ -66,24 +70,42 @@ async fn fail_attempt(conn: &deadpool_postgres::Object, replica: &str, row: &tok
             return;
         }
     }
-    let detail = if !baseline {
-        let message = format!("admin data source not found for instance {instance:?}");
-        for event in [
-            json!({"type":"DATABASE_SYNC_START","replicaId":replica,"databaseSyncStart":{}}),
-            json!({"type":"DATABASE_SYNC_END","replicaId":replica,"databaseSyncEnd":{"error":message}}),
-        ] {
+    let found: bool = row.get(7);
+    let backup: bool = row.get(8);
+    let message = format!("admin data source not found for instance {instance:?}");
+    if !baseline || (rel.is_empty() && found && backup) {
+        let events = if !baseline {
+            [
+                json!({"type":"DATABASE_SYNC_START","replicaId":replica,"databaseSyncStart":{}}),
+                json!({"type":"DATABASE_SYNC_END","replicaId":replica,"databaseSyncEnd":{"error":message}}),
+            ]
+        } else {
+            [
+                json!({"type":"PRIOR_BACKUP_START","replicaId":replica,"priorBackupStart":{}}),
+                json!({"type":"PRIOR_BACKUP_END","replicaId":replica,"priorBackupEnd":{"error":format!("failed to get database driver: {message}")}}),
+            ]
+        };
+        for event in events {
             let payload = event.to_string();
             if conn
                 .execute(LOG, &[&project, &id, &replica, &payload])
                 .await
                 .is_err()
             {
-                eprintln!("failed to append database sync log");
+                eprintln!("failed to append migration prerequisite log");
             }
         }
+    }
+    let detail = if !baseline {
         format!(
             "failed to ensure baseline changelog: failed to sync database schema for baseline: {message}"
         )
+    } else if rel.is_empty() && found {
+        if backup {
+            format!("failed to get database driver: {message}")
+        } else {
+            format!("failed to get driver connection for instance {instance:?}: {message}")
+        }
     } else if rel.is_empty() {
         format!("sheet not found: {sha}")
     } else {

@@ -2009,3 +2009,13 @@ It took 35m08s. The next batch includes synchronized review recovery
 projections, PostgreSQL task wakeups and shared rollback predicates.
 Twenty-five affected suites passed locally. Full CI for this batch is
 pending. Next cover prior-backup preparation and driver failures.
+
+### PostgreSQL prior backup and recovery
+
+CI 49218340100 passed on 3c4d102 in 26m39s including the new probes job.
+The next local integration covers backup setup errors, synchronized
+INSERT-only sheets and one bounded UPDATE or DELETE. The crash verifier
+checks for a single surviving archive and no replay after heartbeat
+expiry. Publication and full CI evidence are separate. Multi-command
+archives, asynchronous schema refresh and general backup parsing remain
+open.
