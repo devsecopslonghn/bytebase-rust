@@ -2292,3 +2292,21 @@ and has its own run in 49316371806.
 Local release checks passed with 451 Rust tests and five ignored.
 Nine affected suites covered 395 cases and 100 browser calls, including
 the six reviewed auth_info differences. Full CI for EXPLAIN is pending.
+
+### SQL Editor query policy and multi-row limits
+
+Implemented request and licensed policy limits for bounded PostgreSQL
+constant reads and workspace control over explicit admin selection.
+The verifier uses Free, Team and Enterprise fixtures. Reopen both
+servers on the same metadata after installing policies, then issue
+two simultaneous requests with different limits and check their
+individual results, history and audit records. The full workflow for
+queries involving tables, grants and masking remains open.
+
+Reader routing commit 9773093 passed all seven jobs in
+[CI 49316371806](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49316371806)
+in 27m43s. EXPLAIN commit 67002e7 was published after that run.
+
+Query policy passed local release gates with 453 tests and five
+ignored. Eight affected suites covered 437 cases and 96 Connect-Web
+calls with six known auth_info differences. Full CI is pending.

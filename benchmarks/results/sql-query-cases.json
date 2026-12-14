@@ -1,13 +1,484 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 57,
-    "web_calls": 12,
+    "cases": 90,
+    "web_calls": 16,
     "rust_guards": 3,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "label": "no cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 3 UNION ALL SELECT 5"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 UNION ALL SELECT 5",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 UNION ALL SELECT 5"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 3 UNION ALL SELECT 5"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "request cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 3 UNION ALL SELECT 5 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 UNION ALL SELECT 5;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 UNION ALL SELECT 5;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 3 UNION ALL SELECT 5 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "SQL smaller",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 3 UNION ALL SELECT 5 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 UNION ALL SELECT 5 LIMIT 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 UNION ALL SELECT 5 LIMIT 1;",
+            "limit": 3
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 3 UNION ALL SELECT 5 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "SQL larger",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 3 UNION ALL SELECT 5 limit 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 UNION ALL SELECT 5 limit 20;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 UNION ALL SELECT 5 limit 20;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 3 UNION ALL SELECT 5 limit 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "statement": "SELECT 3 LIMIT 0;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 LIMIT 0;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 LIMIT 0;",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "statement": "SELECT 3 LIMIT 0;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "quoted limit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": " LIMIT 1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT ' LIMIT 1' LIMIT 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT ' LIMIT 1';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT ' LIMIT 1';",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT ' LIMIT 1' LIMIT 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "spacing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 3 LIMIT 2  ;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3  ;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3  ;",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 3 LIMIT 2  ;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
     {
       "label": "explain default",
       "reply": {
@@ -1197,6 +1668,142 @@
           "request": {
             "name": "instances/shared/databases/alpha",
             "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "free policy ignored",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 60;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 60
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 60;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "unlimited sentinel",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 2147483647
           },
           "resource": "instances/shared/databases/alpha",
           "response": {
@@ -2726,6 +3333,884 @@
       ]
     },
     {
+      "label": "TEAM policy many",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "4",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "4",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy existing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy clamped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "4",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 11;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 11;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "4",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy requested smaller",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 2
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy requested larger",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 50
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "12"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 12 LIMIT 4;"
+            },
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "13"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 13 LIMIT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 12; SELECT 13;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 12; SELECT 13;",
+            "limit": -1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 12 LIMIT 4;"
+              },
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 13 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy plan",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy reader",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy admin",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "data source \"admin\" is not queryable"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "data source \"admin\" is not queryable"
+          },
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 42;",
+            "dataSourceId": "admin"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM concurrent 0",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 LIMIT 1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 LIMIT 1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM concurrent 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "21"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "22"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "23"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "24"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "4",
+              "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32 LIMIT 4"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32",
+            "limit": 50
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "4",
+                "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32 LIMIT 4"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "ENTERPRISE automatic",
       "reply": {
         "status": 200,
@@ -3202,12 +4687,1050 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "label": "ENTERPRISE policy many",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "6"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "9",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 9"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "9",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 9"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy existing",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 2"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy clamped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "6"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "9",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 9;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 11;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 11;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "9",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 9;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 9;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 9;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy requested smaller",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 2
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy requested larger",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 9;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 50
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 9;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "12"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 12 LIMIT 9;"
+            },
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "13"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 13 LIMIT 9;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 12; SELECT 13;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 12; SELECT 13;",
+            "limit": -1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 12 LIMIT 9;"
+              },
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 13 LIMIT 9;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy plan",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "QUERY PLAN"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "Result  (cost=0.00..0.01 rows=1 width=4)"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {
+                "format": "TEXT"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "QUERY PLAN"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {
+                  "format": "TEXT"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy reader",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 9;",
+              "masked": [
+                {}
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 9;",
+                "masked": [
+                  {}
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE policy admin",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 9;",
+              "masked": [
+                {}
+              ]
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/multiple/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 42;",
+            "dataSourceId": "admin"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 9;",
+                "masked": [
+                  {}
+                ]
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE concurrent 0",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 LIMIT 1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 UNION ALL SELECT 12 LIMIT 1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ENTERPRISE concurrent 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "21"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "22"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "23"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "24"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "26"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "27"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "28"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "29"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "9",
+              "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32 LIMIT 9"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32",
+            "limit": 50
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "9",
+                "statement": "SELECT 21 UNION ALL SELECT 22 UNION ALL SELECT 23 UNION ALL SELECT 24 UNION ALL SELECT 25 UNION ALL SELECT 26 UNION ALL SELECT 27 UNION ALL SELECT 28 UNION ALL SELECT 29 UNION ALL SELECT 30 UNION ALL SELECT 31 UNION ALL SELECT 32 LIMIT 9"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
     }
   ],
   "web": [
     {
       "backend": "go",
       "binary": false,
+      "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
@@ -3243,6 +5766,11 @@
           "42"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
     },
     {
       "backend": "rust",
@@ -3286,6 +5814,11 @@
     {
       "backend": "go",
       "binary": true,
+      "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
@@ -3321,6 +5854,11 @@
           "42"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
     },
     {
       "backend": "rust",

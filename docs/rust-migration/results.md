@@ -3855,3 +3855,35 @@ with 57 paired cases, 12 Web calls and three Rust guards. Licensed
 cases use the test server and synthetic Go key overlay. See
 `benchmarks/results/m2-explain-timings.json`, `m2-explain-affected.json`
 and `sql-query-cases.json`. Full CI on the published SHA is pending.
+
+### SQL Editor row limits and admin policy
+
+Incremental check took 10s and seven focused tests passed in 46s.
+Reused the loopback executable from those tests for debug comparisons,
+saving a separate debug CLI build. In 68s the pinned Go and Rust
+servers matched on 90 requests and 16 Connect-Web calls. Three Rust
+guards passed. On restart, the Team fixture capped a 12-row result at
+four via its project policy. The Enterprise fixture capped it at nine
+via its workspace policy. Two simultaneous requests returned one and
+four rows or one and nine, respectively. The explicit admin request
+was denied or allowed according to the workspace flag. Both servers
+kept the original SQL in history and omitted rows from audit.
+
+The frozen integration passed both descriptor checks, formatting,
+clippy and 453 Rust tests with five ignored. Gates through release took
+12m54s, including 1m47s for workspace tests and 10m43s for release.
+Eight affected suites took 1m48s for 437 paired cases, 96 Connect-Web
+calls and three SQL guards. The same six auth_info differences remain.
+The SQL verifier took 35s with the shared synthetic license fixture.
+The loopback executable handled licensed requests, and the release
+CLI handled the Free requests. See `m2-query-policy-timings.json`,
+`m2-query-policy-affected.json` and `sql-query-cases.json` in
+`benchmarks/results`.
+
+The interval from descriptor checks through affected verification
+fell from 16m56s to 14m43s. This comparison covers different suites.
+The query policy change touched policy reads and the projection
+recognizer, so the local set includes org_read and review_run.
+The full CI matrix still covers database and instance synchronization.
+Reusing the debug test server moved compilation into workspace tests.
+No independent compiler speedup has been established.

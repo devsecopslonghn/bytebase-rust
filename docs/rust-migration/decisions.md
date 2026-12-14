@@ -2042,3 +2042,13 @@ Use PostgreSQL to generate all four plan formats in a read-only
 transaction. Only the server supplies the EXPLAIN prefix. The existing
 projection grammar excludes user-supplied EXPLAIN, ANALYZE and writes.
 Keep this restriction until the parser can validate more statements.
+
+### Keep row policy and connection selection request-local
+
+Compute the minimum positive request, workspace and project cap. Treat
+the maximum signed 32-bit integer as unlimited, matching the Go helper.
+The project may narrow the cap but has no authority over admin selection.
+Use a read-only transaction and preserve the user's SQL in query history.
+Fail closed on unreadable licensed policy payloads. Exact Go diagnostics
+for corrupt metadata, result byte budgets and configurable timeouts remain
+open. General set operations require further type and access analysis.

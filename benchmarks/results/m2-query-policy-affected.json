@@ -1,0 +1,75 @@
+{
+  "sql_query": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 90,
+    "web_calls": 16,
+    "rust_guards": 3,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_sources": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 50,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "pg_preview": {
+    "rust_transport_guards": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "history": {
+    "rust_only_checks": 2,
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 107,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "org_read": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 52,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "review_run": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "auth_info": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 60,
+    "matched": 54,
+    "known_differences": [
+      "wrong-type",
+      "duplicate",
+      "unfinished",
+      "empty",
+      "truncated",
+      "abrupt-close"
+    ],
+    "oracle": "full Go app --ha",
+    "rust": "release HTTP server",
+    "web_calls": 16,
+    "status": "reviewed differences",
+    "services_cleaned": true
+  },
+  "logout": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "oracle": "full Go app",
+    "connect_web_calls": 8,
+    "audit_and_session_effects": true,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 8
+  }
+}

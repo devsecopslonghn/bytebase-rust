@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the SQL editor against isolated PostgreSQL and metadata stores."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import json
 import re
@@ -10,7 +11,7 @@ import tempfile
 
 from verify_database_catalog import seed
 from verify_login import PIN, call, jwt, servers, sql
-from verify_logout import auth_descriptor
+from verify_logout import app, auth_descriptor
 from verify_org_read import OWNER, USER
 from verify_pg_preview import target
 from verify_project_create import snapshot
@@ -74,6 +75,8 @@ def cases():
     yield 'explicit admin with reader', dict(name='instances/reader/databases/alpha',dataSourceId='admin')
     yield 'unknown source', dict(dataSourceId='absent')
     yield 'shared', dict()
+    yield 'free policy ignored', dict(limit=60)
+    yield 'unlimited sentinel', dict(limit=2147483647)
     yield 'scoped', dict(name=SCOPED, dataSourceId='admin')
     yield 'member', dict(subject=USER)
     yield 'editor', dict(schema='public', limit=100, queryOption={})
@@ -103,7 +106,7 @@ def invoke(url, port, *, name=NAME, subject=OWNER, rest=False, statement='SELECT
     return dict(reply=reply, history=history, audit=snapshot(url)['audit'] or [])
 
 
-def checked(observation):
+def checked(observation, expected_rows=1):
     reply = observation['reply']
     history = observation['history']
     audit = observation['audit']
@@ -115,11 +118,53 @@ def checked(observation):
     results = reply['body']['results']
     assert len(results)==len(logged)>0
     for entry, result in zip(logged,results):
-        assert 'rows' not in entry and len(result['rows']) == 1
+        assert 'rows' not in entry and len(result.get('rows',[])) == expected_rows
         latency=result.pop('latency')
         assert latency==entry.pop('latency') and re.fullmatch(r'\d+(?:\.\d{1,9})?s',latency)
     assert re.fullmatch(r'\d+(?:\.\d{1,9})?s',history[0][-1].pop('duration'))
     return observation
+
+
+def seed_policy(url, plan):
+    # GetPolicy includes disabled rows. Project flags cannot grant admin access.
+    workspace = dict(maximumResultRows=9,allowAdminDataSource=plan=='ENTERPRISE',disableCopyData=True)
+    project = dict(maximum_result_rows='13' if plan=='ENTERPRISE' else '4',allowAdminDataSource=True)
+    sql(url, f"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload) VALUES
+        ('ws-a','WORKSPACE','workspaces/ws-a','QUERY_DATA',true,$p${json.dumps(workspace)}$p$),
+        ('ws-a','PROJECT','projects/alpha','QUERY_DATA',false,$p${json.dumps(project)}$p$)""")
+
+
+def policy_cases(plan, urls, ports):
+    cap = 9 if plan=='ENTERPRISE' else 4
+    reader = 'instances/reader/databases/alpha'
+    query = ' UNION ALL '.join(f'SELECT {i}' for i in range(12))
+    for label,stmt,count in [('many',query,cap),('existing',query+' LIMIT 2',2),
+                             ('clamped',query+' LIMIT 11;',cap)]:
+        pair = [checked(invoke(url,port,statement=stmt),count) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(plan,label,pair)
+        assert pair[0]['history'][0][3]==stmt
+        rows = pair[0]['reply']['body']['results'][0]['rows']
+        assert [int(row['values'][0]['int64Value']) for row in rows]==list(range(count))
+        yield dict(label=plan+' policy '+label,**pair[0])
+    for label,opts,status,limit in [
+        ('default',{},200,cap),
+        ('requested smaller',dict(limit=2,rest=True,name=SCOPED),200,2),
+        ('requested larger',dict(limit=50),200,cap),
+        ('batch',dict(statement='SELECT 12; SELECT 13;',limit=-1),200,cap),
+        ('plan',dict(explain=True),200,None),
+        ('reader',dict(name=reader),200,cap),
+        ('admin',dict(name='instances/multiple/databases/alpha',dataSourceId='admin'),200 if plan=='ENTERPRISE' else 403,cap),
+    ]:
+        pair = [checked(invoke(url,port,**opts)) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==status,(plan,label,pair)
+        if status==200:
+            assert pair[0]['history'][0][3]==opts.get('statement','SELECT 42;')
+            for result in pair[0]['reply']['body']['results']:
+                if limit is None:
+                    assert ' LIMIT ' not in result['statement']
+                else:
+                    assert result['statement'].rstrip(';').endswith(f' LIMIT {limit}'), result
+        yield dict(label=plan+' policy '+label,**pair[0])
 
 
 def exercise(root, go, rust, source):
@@ -131,7 +176,21 @@ def exercise(root, go, rust, source):
             numbers.append(stack.enter_context(target(path)))
         urls, g, r = stack.enter_context(servers(root, go, rust, prefix='sql-query'))
         prepare(urls,numbers)
+        for url in urls:
+            seed_policy(url,'FREE')
         records = []
+        for label,statement,limit,count in [
+                ('no cap','SELECT 3 UNION ALL SELECT 5',0,2),
+                ('request cap','SELECT 3 UNION ALL SELECT 5;',1,1),
+                ('SQL smaller','SELECT 3 UNION ALL SELECT 5 LIMIT 1;',3,1),
+                ('SQL larger','SELECT 3 UNION ALL SELECT 5 limit 20;',1,1),
+                ('empty','SELECT 3 LIMIT 0;',2,0),
+                ('quoted limit',"SELECT ' LIMIT 1';",2,1),
+                ('spacing','SELECT 3  ;',2,1)]:
+            answers = [checked(invoke(url,port,statement=statement,limit=limit),count)
+                       for url,port in zip(urls,[g,r])]
+            assert answers[0]==answers[1] and answers[0]['reply']['status']==200,(label,answers)
+            records.append(dict(label=label, **answers[0]))
         for label, options in cases():
             answers = [checked(invoke(url, port, **options)) for url, port in zip(urls, [g,r])]
             assert answers[0] == answers[1], (label, answers)
@@ -149,8 +208,46 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==12
+        assert len(web)==16
         return records,web
+
+
+def concurrent_limits(url, port, cap):
+    statements = [' UNION ALL '.join(f'SELECT {i+offset}' for i in range(12)) for offset in (1,21)]
+    sql(url,'DELETE FROM audit_log; DELETE FROM query_history')
+    headers = {'Authorization':'Bearer '+jwt(OWNER)}
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        requests = [pool.submit(call,port,dict(name=NAME,statement=stmt,limit=n),'',METHOD,headers)
+                    for stmt,n in zip(statements,[1,50])]
+        replies = [request.result() for request in requests]
+    history = json.loads(sql(url,"""SELECT json_agg(json_build_array(creator,project,database,
+        statement,type,payload)) FROM query_history"""))
+    audit = snapshot(url)['audit']
+    assert len(history)==len(audit)==2
+    observations = []
+    for stmt,reply,count in zip(statements,replies,[1,cap]):
+        assert reply['status']==200,reply
+        observations.append(checked(dict(reply=reply,
+            history=[row for row in history if row[3]==stmt],
+            audit=[row for row in audit if row['request']['statement']==stmt]),count))
+    return observations
+
+
+def restart_with_policy(plan, path, go, rust, key, urls, records):
+    # Reopen the same stores with policy rows installed while both processes are down.
+    for url in urls:
+        seed_policy(url,plan)
+        sql(url,"""UPDATE instance SET metadata=jsonb_set(
+            jsonb_set(metadata,'{dataSources,0,username}','"preview"'),
+            '{dataSources,2,username}','"unused_reader"') WHERE resource_id='multiple'""")
+    opts = dict(prefix='sql-policy-'+plan,extra_env={'BB_TEST_PUBLIC_KEY':str(key)})
+    with app(go,urls[0],path,go=True,go_args=['--ha'],**opts) as g, app(rust,urls[1],path,**opts) as r:
+        records.extend(policy_cases(plan,urls,[g,r]))
+        pairs = [concurrent_limits(url,port,9 if plan=='ENTERPRISE' else 4)
+                 for url,port in zip(urls,[g,r])]
+        assert pairs[0]==pairs[1],pairs
+        for idx,record in enumerate(pairs[0]):
+            records.append(dict(label=f'{plan} concurrent {idx}',**record))
 
 
 def licensed_routes(root, source):
@@ -166,7 +263,10 @@ def licensed_routes(root, source):
         for plan in ('TEAM','ENTERPRISE'):
             path=root/plan
             path.mkdir()
-            with servers(path,go,rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},
+            def restart(urls):
+                restart_with_policy(plan,path,go,rust,key,urls,records)
+
+            with servers(path,go,rust,after_stop=restart,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},
                          prefix='sql-reader-'+plan) as (urls,g,r):
                 prepare(urls,numbers)
                 for url in urls:

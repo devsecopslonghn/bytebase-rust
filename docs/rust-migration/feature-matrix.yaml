@@ -1677,6 +1677,10 @@
         "backend/component/query/query.go",
         "backend/plugin/db/drivers/result.go",
         "frontend/src/hooks/useExecuteSQL.ts",
+        "frontend/src/lib/queryDataPolicy.ts",
+        "frontend/src/lib/sqlEditorDataSource.ts",
+        "backend/store/policy.go",
+        "proto/store/store/policy.proto",
         "backend/api/v1/query_history_service.go",
         "backend/store/query_history.go",
         "frontend/src/modules/sql-editor/store/queryHistory.ts"
@@ -1687,6 +1691,8 @@
         "prepareRelatedMessage",
         "routeDataSource",
         "checkAndGetDataSourceQueriable",
+        "getEffectiveQueryDataPolicy",
+        "GetEffectiveQueryDataPolicy",
         "createQueryHistory",
         "AdminExecute",
         "SearchQueryHistories",
@@ -1698,6 +1704,7 @@
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
         "Query supports bounded PostgreSQL constant projections with admin and read-only routing, including license and activation checks. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
         "For constant SELECT batches, check bb.sql.explain and emit plans as TEXT, JSON, XML or YAML without executing the wrapped statements. Keep original query history and omit plan rows from audit.",
+        "Apply licensed workspace and project QUERY_DATA row caps and workspace admin permissions. Support terminal integer LIMIT and up to 32 integer SELECT branches joined by UNION ALL. Check actual rows, history and audit after restart and concurrent requests.",
         "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and Export remain open."
       ],
       "dependencies": [

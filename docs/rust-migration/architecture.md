@@ -1668,8 +1668,8 @@ statement and no execution under a manual rollout policy.
 
 Resolve the database under the authenticated workspace and recheck
 ownership and active state when reading the instance configuration.
-The initial PostgreSQL path requires a single admin source, no enforced
-query data policy, and permission to get the database and select.
+Check database access and the select or explain permission. Resolve
+the eligible PostgreSQL source and row policy as described below.
 Validate the complete batch before connecting. Restrict it to 64 KiB
 and 32 constant SELECT statements. Only the editor accepts AS aliases.
 
@@ -1730,7 +1730,7 @@ the only reader, reject ambiguous readers and fall back to admin
 only when no reader is present. Reuse the instance service's feature
 and activation checks before opening a reader. With query policy
 licensing and the default policy, disallow selecting admin when a
-reader exists. Continue to defer enforced QUERY_DATA policies.
+reader exists. A licensed workspace may explicitly allow admin selection.
 
 ### SQL Editor PostgreSQL plans
 
@@ -1740,3 +1740,19 @@ from the validated statement and requested enum. A result row limit
 does not rewrite the planned SQL. Retain the statement, engine column
 types and plan format. Skip masking reasons for plans. Query history
 keeps the original input and the audit response excludes plan rows.
+
+### SQL Editor query restrictions
+
+Read both QUERY_DATA payloads in the same metadata statement as the
+database and instance. Match the workspace and resource type at each
+level. Decode the stored proto JSON only with FEATURE_QUERY_POLICY.
+As in GetPolicy, include records with enforce set to false. Only the
+workspace flag permits explicit admin selection when readers exist.
+
+The PostgreSQL editor accepts a terminal unsigned LIMIT of one to nine
+digits. A single integer per branch keeps UNION ALL arity fixed. Limit
+each chain to 32 branches and keep the existing 32-statement and 64 KiB
+request bounds. Rewrite only the numeric token of a larger existing
+limit. Keep a smaller limit or zero unchanged. When no clause exists,
+insert it before trailing whitespace and the terminator. Plans bypass
+this rewrite. Neither ReviewRun nor plan checks accept these extensions.

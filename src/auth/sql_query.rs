@@ -3,7 +3,7 @@ use super::{
     database_target::DatabaseTarget,
     instances::{permit_reader, preview},
     project_create::ProjectAudit,
-    projections::projection_statements,
+    projections::{limit_projection, projection_statements},
     service::AuthService,
     session_policy::{SessionPolicy, now_seconds},
     wire::bytebase::v1::{QueryRequest, QueryResponse},
@@ -25,6 +25,49 @@ fn unsupported() -> ConnectError {
 
 fn internal(_: impl std::fmt::Display) -> ConnectError {
     ConnectError::internal("failed to run PostgreSQL query")
+}
+
+struct QueryPolicy {
+    limit: i32,
+    allow_admin: bool,
+}
+
+fn query_policy(
+    licensed: bool,
+    requested: i32,
+    workspace: Option<&str>,
+    project: Option<&str>,
+) -> Result<QueryPolicy, ConnectError> {
+    let mut limit = i32::MAX;
+    if requested > 0 {
+        limit = requested;
+    }
+    let mut allow_admin = !licensed;
+    if licensed {
+        // GetPolicy includes disabled records. Only the workspace may permit admin routing.
+        for (is_workspace, payload) in [(true, workspace), (false, project)] {
+            let Some(payload) = payload else { continue };
+            let policy = metadata_json::decode("bytebase.store.QueryDataPolicy", payload)
+                .map_err(internal)?;
+            if let Some(rows) = policy
+                .get_field_by_name("maximum_result_rows")
+                .and_then(|v| v.as_i32())
+                && rows > 0
+            {
+                limit = limit.min(rows);
+            }
+            if is_workspace {
+                allow_admin = policy
+                    .get_field_by_name("allow_admin_data_source")
+                    .and_then(|v| v.as_bool())
+                    == Some(true);
+            }
+        }
+    }
+    Ok(QueryPolicy {
+        limit: if limit == i32::MAX { 0 } else { limit },
+        allow_admin,
+    })
 }
 
 // Constant SELECTs prefer the only reader. Explicit selection must never
@@ -145,10 +188,13 @@ impl AuthService {
         let access = &target.access;
         let ws = &access.claims.workspace_id;
         let rows=target.db.query_static(
-            "SELECT i.metadata::text, NOT EXISTS(SELECT FROM policy pol WHERE pol.workspace=i.workspace
-              AND pol.enforce AND pol.type='QUERY_DATA' AND pol.resource IN ('workspaces/'||i.workspace,'projects/'||p.resource_id))
+            "SELECT i.metadata::text, wp.payload::text, pp.payload::text
             FROM instance i JOIN db d ON d.instance=i.resource_id
             JOIN project p ON p.resource_id=d.project AND p.workspace=i.workspace
+            LEFT JOIN policy wp ON wp.workspace=i.workspace AND wp.resource_type='WORKSPACE'
+              AND wp.resource='workspaces/'||i.workspace AND wp.type='QUERY_DATA'
+            LEFT JOIN policy pp ON pp.workspace=i.workspace AND pp.resource_type='PROJECT'
+              AND pp.resource='projects/'||p.resource_id AND pp.type='QUERY_DATA'
             WHERE i.workspace=$1 AND i.resource_id=$2 AND d.name=$3 AND d.project=$4
               AND i.project IS NOT DISTINCT FROM $5::text AND NOT i.deleted AND NOT d.deleted AND NOT p.deleted",
             vec![Box::new(ws.clone()),Box::new(target.instance.clone()),Box::new(target.database.clone()),
@@ -182,19 +228,25 @@ impl AuthService {
             None
         };
         let source = resolve_source(sources, &req.data_source_id)?;
-        if !row.get::<_, bool>(1) || meta["engine"] != "POSTGRES" {
+        if meta["engine"] != "POSTGRES" {
             return Err(unsupported());
         }
         let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
             .with_deadline(ctx.deadline())
             .effective(ws, now_seconds())
             .await;
+        let policy = query_policy(
+            plan.feature_enabled("FEATURE_QUERY_POLICY"),
+            req.limit,
+            row.get(1),
+            row.get(2),
+        )?;
         let masking = plan.feature_enabled("FEATURE_DATA_MASKING")
             && (plan.unified_instances() || meta["activation"] == true);
         if sources.iter().any(|s| s["type"] == "READ_ONLY") {
             if source["type"] == "READ_ONLY" {
                 permit_reader(&plan, meta["activation"] == true, &target.instance)?;
-            } else if plan.feature_enabled("FEATURE_QUERY_POLICY") {
+            } else if !policy.allow_admin {
                 return Err(ConnectError::permission_denied(format!(
                     "data source {:?} is not queryable",
                     req.data_source_id
@@ -224,7 +276,7 @@ impl AuthService {
         let started = Instant::now();
         let outcome = tokio::time::timeout(
             Duration::from_secs(10),
-            read(&mut db, statements, req.limit, masking, explain),
+            read(&mut db, statements, policy.limit, masking, explain),
         )
         .await
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
@@ -277,23 +329,12 @@ async fn read(
         .map_err(internal)?;
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
-        let limited;
-        let statement = if let Some(format) = explain {
-            limited = if format == "TEXT" {
-                format!("EXPLAIN {statement}")
-            } else {
-                format!("EXPLAIN (FORMAT {format}) {statement}")
-            };
-            limited.as_str()
-        } else if limit > 0 {
-            let (sql, end) = statement
-                .strip_suffix(';')
-                .map_or((statement, ""), |sql| (sql, ";"));
-            limited = format!("{sql} LIMIT {limit}{end}");
-            limited.as_str()
-        } else {
-            statement
+        let sql = match explain {
+            Some("TEXT") => format!("EXPLAIN {statement}").into(),
+            Some(format) => format!("EXPLAIN (FORMAT {format}) {statement}").into(),
+            None => limit_projection(statement, limit),
         };
+        let statement = sql.as_ref();
         let start = Instant::now();
         let prepared = tx.prepare(statement).await.map_err(internal)?;
         let mut names = Vec::new();
@@ -365,6 +406,28 @@ mod tests {
 #[cfg(test)]
 mod reader_tests {
     use super::*;
+    #[test]
+    fn policy_combines_positive_limits_and_workspace_admin_permission() {
+        let workspace = Some(r#"{"maximum_result_rows":"9","allow_admin_data_source":true}"#);
+        let project = Some(r#"{"maximumResultRows":4,"allowAdminDataSource":true}"#);
+        let effective = query_policy(true, 0, workspace, project).unwrap();
+        assert_eq!(effective.limit, 4);
+        assert!(effective.allow_admin);
+        assert!(!query_policy(true, 0, None, project).unwrap().allow_admin);
+        assert_eq!(query_policy(true, 2, workspace, project).unwrap().limit, 2);
+        assert_eq!(query_policy(true, -1, project, workspace).unwrap().limit, 4);
+        assert_eq!(
+            query_policy(true, i32::MAX, Some(r#"{"maximumResultRows":-1}"#), None)
+                .unwrap()
+                .limit,
+            0
+        );
+        assert!(query_policy(true, 0, Some(r#"{"allowAdminDataSource":"yes"}"#), None).is_err());
+        let free = query_policy(false, 12, workspace, project).unwrap();
+        assert_eq!(free.limit, 12);
+        assert!(free.allow_admin);
+    }
+
     #[test]
     fn select_reader_without_admin_fallback() {
         let sources = [

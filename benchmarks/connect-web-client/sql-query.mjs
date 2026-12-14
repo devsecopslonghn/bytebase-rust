@@ -25,6 +25,12 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    const capped=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 7 UNION ALL SELECT 8 LIMIT 9;",limit:1},opts);
+    const [page]=capped.results;
+    assert.equal(page.rows.length,1);
+    assert.equal(page.rowsCount,1n);
+    assert.equal(page.rows[0].values[0].kind.value,7n);
+    records.push({backend,binary,limited:page.statement});
     const plan=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 42;",explain:true,queryOption:{explainFormat:2}},opts);
     const resultPlan=plan.results[0];
     assert.equal(resultPlan.queryPlan.format,2);
