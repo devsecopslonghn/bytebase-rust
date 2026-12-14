@@ -20,7 +20,7 @@ impl AuthService {
             };
             let db = RequestDb::new(
                 self.pool.clone(),
-                Some(Instant::now() + Duration::from_secs(4)),
+                Some(Instant::now() + Duration::from_secs(if stopping { 3 } else { 4 })),
             );
             let sql = if stopping { DELETE } else { UPSERT };
             if db

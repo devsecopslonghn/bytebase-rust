@@ -1942,3 +1942,13 @@ checks type families by column, preserving PostgreSQL's left-to-right
 resolution of leading nulls. The existing row cap applies to each complete
 statement. The read-only driver supplies column names and result types.
 The plan-check and review worker recognizer remains independent.
+
+### Runner shutdown and replica ownership
+
+Main owns a Tokio JoinSet for the schedulers, cleaner, sync workers and
+approval and rollout queue consumers. On SIGTERM or SIGINT, it requests
+worker cancellation and stops accepting HTTP connections. It awaits HTTP
+drain and top-level runner termination concurrently. Dropping a scheduler
+cancels tasks in its nested JoinSet. The heartbeat worker remains separate
+so its final DELETE follows its own last UPSERT. The final operation has a
+three-second deadline. A crashed process relies on expiry and the reaper.

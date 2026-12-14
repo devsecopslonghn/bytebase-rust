@@ -5,6 +5,7 @@ import hashlib
 from contextlib import ExitStack
 import json
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
 
@@ -149,7 +150,7 @@ def queued_guards(url):
             FROM generate_series(281,289) n""")
 
 
-def exercise(root, urls, binaries, policy, *, finding_setup=None):
+def exercise(root, urls, binaries, policy, *, finding_setup=None, shutdown_signal=None):
     prepare(urls)
     if policy:
         synced_targets(urls, policy)
@@ -188,17 +189,42 @@ def exercise(root, urls, binaries, policy, *, finding_setup=None):
             assert sql(url, """SELECT count(*) FROM review_run r JOIN replica_heartbeat h
                 ON h.replica_id=r.replica_id WHERE r.issue_id=301 AND r.status='RUNNING'""") == '1'
         cases.append(current('RUNNING', 0, 2))
+        if shutdown_signal:
+            # Rust must cancel the blocked completion while the process is
+            # still alive. Refuse the lease delete if its waiter persists.
+            sql(urls[1], """CREATE FUNCTION check_worker_stopped() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                  FOR tick IN 1..100 LOOP
+                    IF NOT EXISTS (SELECT FROM pg_locks WHERE locktype='advisory'
+                        AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                        AND objid=707071 AND NOT granted) THEN RETURN OLD; END IF;
+                    PERFORM pg_sleep(0.01);
+                  END LOOP;
+                  RAISE EXCEPTION 'review worker still active at deregistration';
+                END $$;
+                CREATE TRIGGER check_worker_stopped BEFORE DELETE ON replica_heartbeat
+                FOR EACH ROW EXECUTE FUNCTION check_worker_stopped()""")
         for _, process in active:
             assert process.poll() is None
-            process.kill()
-            process.wait(timeout=10)
+            process.send_signal(shutdown_signal or signal.SIGKILL)
+        for _, process in active:
+            code = process.wait(timeout=15)
+            if shutdown_signal:
+                assert code == 0, code
+        if shutdown_signal:
+            for url in urls:
+                assert sql(url, """SELECT count(*) FROM review_run r JOIN replica_heartbeat h
+                    ON h.replica_id=r.replica_id WHERE r.issue_id=301""") == '0'
+            sql(urls[1], """DROP TRIGGER check_worker_stopped ON replica_heartbeat;
+                DROP FUNCTION check_worker_stopped()""")
         for lock in locks:
             lock.communicate('ROLLBACK;\n', timeout=5)
             assert lock.returncode == 0
     for url in urls:
         sql(url, """DROP TRIGGER hold_completion ON issue_comment;
-            DROP FUNCTION hold_completion();
-            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes';""")
+            DROP FUNCTION hold_completion()""")
+        if not shutdown_signal:
+            sql(url, "UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'")
     assert current('RUNNING', 0, 2) == cases[0]
     with ExitStack() as stack:
         restarted = start(stack, '-restart')
@@ -227,16 +253,18 @@ def main():
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
     cases = []
-    for policy in (None, 'syntax', 'default', 'workspace'):
+    scenarios = [(policy,None) for policy in (None, 'syntax', 'default', 'workspace')]
+    scenarios.extend([('syntax', signal.SIGTERM), ('syntax', signal.SIGINT)])
+    for policy, shutdown_signal in scenarios:
         with tempfile.TemporaryDirectory(prefix='bb-review-') as tmp:
             root = Path(tmp)
             def after_stop(urls):
-                records = exercise(root, urls, binaries, policy)
-                cases.extend(dict(synced=bool(policy), policy=policy, result=case) for case in records)
+                records = exercise(root, urls, binaries, policy, shutdown_signal=shutdown_signal)
+                cases.extend(dict(synced=bool(policy), policy=policy, stop=(shutdown_signal or signal.SIGKILL).name, result=case) for case in records)
             with servers(root, *binaries, prefix='review-init-synced' if policy else 'review-init',
                          after_stop=after_stop):
                 pass
-    summary = dict(source=PIN, cases=len(cases), rust_guards=27, web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), rust_guards=47, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/review-restart-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
     print(summary)

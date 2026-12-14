@@ -2301,23 +2301,28 @@
       "source_symbols": [
         "Runner.Run",
         "UpsertReplicaHeartbeat",
-        "DeleteReplicaHeartbeat"
+        "DeleteReplicaHeartbeat",
+        "Server.Shutdown"
       ],
       "contracts": [
         "Register a UUID at startup, refresh every ten seconds and deregister it on graceful shutdown. Process crashes rely on expiry.",
-        "Reuse of replica identity by task and review execution remains pending."
+        "Use the registered identity for review and task execution. Stop scheduling and join top-level runners before deregistration. Check blocked review completion during SIGINT and SIGTERM as well as crash recovery."
       ],
-      "dependencies": [
-        "metadata"
-      ],
+      "dependencies": ["metadata"],
       "rust_paths": [
         "src/main.rs",
-        "src/auth/heartbeat.rs"
+        "src/auth/heartbeat.rs",
+        "src/auth/plans/worker/approval.rs",
+        "src/auth/rollouts/create/automatic.rs"
       ],
       "checks": [
+        "benchmarks/verify_review_restart.py",
+        "benchmarks/verify_task_pg_recovery.py",
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/connect-web-client/plan-recovery.mjs",
-        "benchmarks/results/plan-recovery-cases.json"
+        "benchmarks/results/plan-recovery-cases.json",
+        "benchmarks/results/review-restart-cases.json",
+        "benchmarks/results/m2-runner-shutdown-affected.json"
       ],
       "status": "implementing"
     },

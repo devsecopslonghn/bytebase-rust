@@ -28,11 +28,11 @@ const ELIGIBLE: &str = r#"SELECT p.workspace,pl.config::text,i.id,i.creator,i.pa
 impl AuthService {
     /// Match the source bus capacity. The consumer has no copy of the
     /// sender, so dropping the service closes the queue.
-    pub fn with_rollout_checks(mut self) -> Self {
+    pub fn with_rollout_checks(mut self, workers: &mut tokio::task::JoinSet<()>) -> Self {
         let worker = self.clone();
         let (send, mut receive) = tokio::sync::mpsc::channel::<(String, i64)>(100);
         self.rollout_checks = Some(send);
-        tokio::spawn(async move {
+        workers.spawn(async move {
             while let Some((project, plan)) = receive.recv().await {
                 let db = RequestDb::new(
                     worker.pool.clone(),

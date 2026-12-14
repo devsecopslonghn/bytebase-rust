@@ -1,8 +1,8 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 12,
-    "rust_guards": 27,
+    "cases": 18,
+    "rust_guards": 47,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -11,6 +11,7 @@
     {
       "synced": false,
       "policy": null,
+      "stop": "SIGKILL",
       "result": {
         "runs": [
           [
@@ -82,6 +83,7 @@
     {
       "synced": false,
       "policy": null,
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -164,6 +166,7 @@
     {
       "synced": false,
       "policy": null,
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -265,6 +268,7 @@
     {
       "synced": true,
       "policy": "syntax",
+      "stop": "SIGKILL",
       "result": {
         "runs": [
           [
@@ -336,6 +340,7 @@
     {
       "synced": true,
       "policy": "syntax",
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -418,6 +423,7 @@
     {
       "synced": true,
       "policy": "syntax",
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -519,6 +525,7 @@
     {
       "synced": true,
       "policy": "default",
+      "stop": "SIGKILL",
       "result": {
         "runs": [
           [
@@ -590,6 +597,7 @@
     {
       "synced": true,
       "policy": "default",
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -672,6 +680,7 @@
     {
       "synced": true,
       "policy": "default",
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -773,6 +782,7 @@
     {
       "synced": true,
       "policy": "workspace",
+      "stop": "SIGKILL",
       "result": {
         "runs": [
           [
@@ -844,6 +854,7 @@
     {
       "synced": true,
       "policy": "workspace",
+      "stop": "SIGKILL",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",
@@ -926,6 +937,521 @@
     {
       "synced": true,
       "policy": "workspace",
+      "stop": "SIGKILL",
+      "result": {
+        "api": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "SUCCEEDED"
+        },
+        "state": {
+          "runs": [
+            [
+              301,
+              "DONE",
+              1,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ],
+            [
+              302,
+              "DONE",
+              0,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ]
+          ],
+          "prior": [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "prior"
+              }
+            }
+          ],
+          "events": [
+            [
+              301,
+              {
+                "reviewRunCompletion": {
+                  "attempt": "1",
+                  "supersededCount": 1
+                }
+              }
+            ],
+            [
+              302,
+              {
+                "reviewRunCompletion": {}
+              }
+            ]
+          ],
+          "tasks": 0,
+          "audit": [
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/302/reviewRun"
+              },
+              "resource": "projects/alpha/issues/302/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/302/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGTERM",
+      "result": {
+        "runs": [
+          [
+            301,
+            "RUNNING",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            302,
+            "DONE",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ]
+        ],
+        "prior": [
+          "OPEN",
+          {
+            "reviewMetadata": {
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        "events": [
+          [
+            302,
+            {
+              "reviewRunCompletion": {}
+            }
+          ]
+        ],
+        "tasks": 0,
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/301/reviewRun"
+            },
+            "resource": "projects/alpha/issues/301/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/301/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGTERM",
+      "result": {
+        "api": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "Review run abandoned: owning replica stopped responding"
+          }
+        },
+        "state": {
+          "runs": [
+            [
+              301,
+              "FAILED",
+              0,
+              {
+                "error": "Review run abandoned: owning replica stopped responding",
+                "approvalInputVersion": "9007199254740993"
+              }
+            ],
+            [
+              302,
+              "DONE",
+              0,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ]
+          ],
+          "prior": [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "prior"
+              }
+            }
+          ],
+          "events": [
+            [
+              302,
+              {
+                "reviewRunCompletion": {}
+              }
+            ]
+          ],
+          "tasks": 0,
+          "audit": [
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/302/reviewRun"
+              },
+              "resource": "projects/alpha/issues/302/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/302/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGTERM",
+      "result": {
+        "api": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "SUCCEEDED"
+        },
+        "state": {
+          "runs": [
+            [
+              301,
+              "DONE",
+              1,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ],
+            [
+              302,
+              "DONE",
+              0,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ]
+          ],
+          "prior": [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "prior"
+              }
+            }
+          ],
+          "events": [
+            [
+              301,
+              {
+                "reviewRunCompletion": {
+                  "attempt": "1",
+                  "supersededCount": 1
+                }
+              }
+            ],
+            [
+              302,
+              {
+                "reviewRunCompletion": {}
+              }
+            ]
+          ],
+          "tasks": 0,
+          "audit": [
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/302/reviewRun"
+              },
+              "resource": "projects/alpha/issues/302/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/302/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGINT",
+      "result": {
+        "runs": [
+          [
+            301,
+            "RUNNING",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            302,
+            "DONE",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ]
+        ],
+        "prior": [
+          "OPEN",
+          {
+            "reviewMetadata": {
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        "events": [
+          [
+            302,
+            {
+              "reviewRunCompletion": {}
+            }
+          ]
+        ],
+        "tasks": 0,
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/301/reviewRun"
+            },
+            "resource": "projects/alpha/issues/301/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/301/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGINT",
+      "result": {
+        "api": {
+          "name": "projects/alpha/issues/301/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "Review run abandoned: owning replica stopped responding"
+          }
+        },
+        "state": {
+          "runs": [
+            [
+              301,
+              "FAILED",
+              0,
+              {
+                "error": "Review run abandoned: owning replica stopped responding",
+                "approvalInputVersion": "9007199254740993"
+              }
+            ],
+            [
+              302,
+              "DONE",
+              0,
+              {
+                "approvalInputVersion": "9007199254740993"
+              }
+            ]
+          ],
+          "prior": [
+            "OPEN",
+            {
+              "reviewMetadata": {
+                "fingerprint": "prior"
+              }
+            }
+          ],
+          "events": [
+            [
+              302,
+              {
+                "reviewRunCompletion": {}
+              }
+            ]
+          ],
+          "tasks": 0,
+          "audit": [
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/301/reviewRun"
+              },
+              "resource": "projects/alpha/issues/301/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/301/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            },
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/RunReview",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/302/reviewRun"
+              },
+              "resource": "projects/alpha/issues/302/reviewRun",
+              "response": {
+                "name": "projects/alpha/issues/302/reviewRun",
+                "state": "RUNNING"
+              },
+              "severity": "INFO"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "synced": true,
+      "policy": "syntax",
+      "stop": "SIGINT",
       "result": {
         "api": {
           "name": "projects/alpha/issues/301/reviewRun",

@@ -121,8 +121,8 @@ async fn evaluate(
 }
 
 impl AuthService {
-    pub fn with_approval_checks(mut self) -> Self {
-        self.approvals = Some(approval::start(self.clone()));
+    pub fn with_approval_checks(mut self, workers: &mut tokio::task::JoinSet<()>) -> Self {
+        self.approvals = Some(approval::start(self.clone(), workers));
         self
     }
 
@@ -132,10 +132,11 @@ impl AuthService {
             _ if self.saas => Review::Cloud,
             _ => Review::Legacy,
         };
+        let mut local_workers = tokio::task::JoinSet::new();
         let approvals = self
             .approvals
             .clone()
-            .unwrap_or_else(|| approval::start(self.clone()));
+            .unwrap_or_else(|| approval::start(self.clone(), &mut local_workers));
         let mut cursor = (String::new(), 0i64);
         // Keep the fallback poll on its own cadence even under steady writes.
         // A permit stored during a scan causes one more pass after it ends.

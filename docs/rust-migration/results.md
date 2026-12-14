@@ -4294,3 +4294,23 @@ audit row omission, null handling, decimals, quoted delimiters and row limits.
 Its 32 web calls cover binary and JSON, including 9007199254740993. Timing
 includes test setup and does not measure backend throughput. See
 benchmarks/results/sql-query-cases.json and m2-query-sets-*. Full CI pending.
+
+### 2026-12-15 Runner shutdown and interrupted reviews
+
+[Run 49390520031](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49390520031) passed all seven jobs on
+8d9a23d4517c4ce86b0709e4d0ab5b0c8f8f0418 in 25 min 44 s.
+
+On base ed8f56d the focused Rust run took 46 s for 41 tests. The debug
+comparison took 72 s. Both descriptor checks, fmt, strict Clippy and
+workspace tests passed (472 passed, 5 ignored). Release took 666 s.
+The same release served 11 suites in 495 s, with 261 paired cases,
+28 Connect-Web calls and 81 Rust checks. Full CI pending for this change.
+
+The restart suite covers four crashes and two graceful stops with blocked
+review completion. Both servers exited successfully on SIGINT and SIGTERM.
+Their replica rows disappeared before restart without adjusting heartbeat
+timestamps. The sibling completed, the interrupted transaction left no
+partial findings and the review could be retried. A Rust fixture trigger
+also checks the blocked waiter has gone before lease deletion. This test
+does not establish that every managed database session has drained.
+See benchmarks/results/review-restart-cases.json and m2-runner-shutdown-*.

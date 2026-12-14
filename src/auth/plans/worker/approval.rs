@@ -16,11 +16,14 @@ pub(in crate::auth) struct Completion {
 
 // Serialize findings separately from the check scan. Never wait on the
 // bounded queue with a database connection or plan lock held.
-pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
+pub(super) fn start(
+    service: AuthService,
+    workers: &mut tokio::task::JoinSet<()>,
+) -> mpsc::Sender<Completion> {
     let (send, mut receive) = mpsc::channel::<Completion>(64);
     let (rollouts, mut jobs) = mpsc::channel::<Completion>(64);
     let worker = service.clone();
-    tokio::spawn(async move {
+    workers.spawn(async move {
         while let Some(job) = jobs.recv().await {
             if worker
                 .rollout_after_check(job.project, job.plan, job.version, job.generation)
@@ -31,7 +34,7 @@ pub(super) fn start(service: AuthService) -> mpsc::Sender<Completion> {
             }
         }
     });
-    tokio::spawn(async move {
+    workers.spawn(async move {
         while let Some(event) = receive.recv().await {
             match apply(&service, event.clone()).await {
                 Ok(true) => {

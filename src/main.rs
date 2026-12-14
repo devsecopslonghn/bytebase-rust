@@ -18,6 +18,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         _ => return Err("BYTEBASE_RELEASE_MODE must be dev or prod".into()),
     };
     let listener = tokio::net::TcpListener::bind(&address).await?;
+    let mut workers = tokio::task::JoinSet::new();
     let mut heartbeat = None;
     let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
         let config: tokio_postgres::Config = url.parse()?;
@@ -39,32 +40,52 @@ async fn main() -> Result<(), Box<dyn Error>> {
         migrator::migrate(&pool).await?;
         let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode)
             .await?
-            .with_rollout_checks()
-            .with_approval_checks();
+            .with_rollout_checks(&mut workers)
+            .with_approval_checks(&mut workers);
         let (stop, shutdown_rx) = tokio::sync::oneshot::channel();
         heartbeat = Some((
             stop,
             tokio::spawn(auth.clone().send_heartbeats(shutdown_rx)),
         ));
-        tokio::spawn(auth.clone().run_cleaner());
-        tokio::spawn(auth.clone().run_database_syncs());
-        tokio::spawn(auth.clone().run_instance_syncs(config.clone()));
-        tokio::spawn(auth.clone().run_pending_tasks());
-        tokio::spawn(auth.clone().run_available_tasks());
-        tokio::spawn(auth.clone().run_postgres_tasks(config));
-        tokio::spawn(auth.clone().run_plan_check_worker(mode));
-        tokio::spawn(auth.clone().run_review_worker());
+        workers.spawn(auth.clone().run_cleaner());
+        workers.spawn(auth.clone().run_database_syncs());
+        workers.spawn(auth.clone().run_instance_syncs(config.clone()));
+        workers.spawn(auth.clone().run_pending_tasks());
+        workers.spawn(auth.clone().run_available_tasks());
+        workers.spawn(auth.clone().run_postgres_tasks(config));
+        workers.spawn(auth.clone().run_plan_check_worker(mode));
+        workers.spawn(auth.clone().run_review_worker());
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
     } else {
         bytebase_rust::router(bytebase_rust::Config { saas })
     };
     eprintln!("Listening on {}", listener.local_addr()?);
-    let result = axum::serve(
-        listener,
-        app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
-    )
-    .with_graceful_shutdown(shutdown())
-    .await;
+    let (stop, stopping) = tokio::sync::oneshot::channel::<()>();
+    let serving = std::future::IntoFuture::into_future(
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        )
+        .with_graceful_shutdown(async move {
+            let _ = stopping.await;
+        }),
+    );
+    tokio::pin!(serving);
+    let result = tokio::select! {
+        result = &mut serving => {
+            workers.shutdown().await;
+            result
+        },
+        () = shutdown() => {
+            // No new claims while HTTP requests drain. Join the schedulers
+            // before removing the lease peers use to reap abandoned runs.
+            workers.abort_all();
+            let _ = stop.send(());
+            let (result, ()) = tokio::join!(&mut serving, workers.shutdown());
+            result
+        }
+    };
+    // Serialize deregistration with any outstanding heartbeat update.
     if let Some((stop, task)) = heartbeat {
         let _ = stop.send(());
         task.await?;

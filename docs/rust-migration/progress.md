@@ -2461,3 +2461,10 @@ Multi-column PostgreSQL literal sets work across Query and Export with
 the existing access checks. Local release and affected suites completed.
 Full CI pending. Next, stop background scheduling before releasing the
 replica heartbeat and verify interrupted review recovery on shutdown.
+
+### 2026-12-15 Runner shutdown and interrupted reviews
+
+Schedulers and queue consumers now stop before heartbeat deletion.
+Local release and 11 affected suites passed. Full CI pending.
+Next, cancel blocked PostgreSQL target statements and compare uncommitted
+writes and abandoned runs across graceful restart.

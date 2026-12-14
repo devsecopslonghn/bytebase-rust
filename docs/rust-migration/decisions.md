@@ -2212,3 +2212,12 @@ in that position. Leave implicit string conversions and arbitrary
 expressions to a future analyzer. Validate the entire batch before opening
 the target connection. This keeps table access, masking and grant evaluation
 outside the literal-only path.
+
+### Release the heartbeat after stopping schedulers
+
+The heartbeat row is the lease observed by the task and review reapers.
+Keep it until top-level workers stop and HTTP requests drain. This also
+covers channel consumers that previously outlived their owning schedulers.
+The existing ten-second process watchdog remains. A forced exit can skip
+deregistration. Nested driver and metadata cleanup can finish asynchronously,
+so verify interrupted transactions and persisted state on restart separately.
