@@ -2260,3 +2260,20 @@ published afterward.
 Local integration passed 17 suites covering review, execution, schema
 sync and recovery. Full CI for this revision remains pending. ReviewRun
 ac16440 has its own run in 49304589022.
+
+### PostgreSQL SQL Editor data source routing
+
+Query resolves an explicit admin or reader ID and otherwise prefers
+one reader. Apply the reader feature and instance activation checks
+and the default admin restriction for licensed query policies. With
+column masking enabled, constant projections include one empty reason
+per output column. Enforced QUERY_DATA policy limits, table access,
+masking actual table data, grants and other engines remain open.
+
+ReviewRun [CI 49304589022](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49304589022)
+passed all seven jobs in 26m19s on ac16440. PostgreSQL key attachment
+commit 4454a55 followed that run.
+
+Nine affected suites completed locally with the six known auth_info
+differences. Full CI remains pending. The preceding change 4454a55
+has separate checks in 49310128101.

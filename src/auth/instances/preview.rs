@@ -233,12 +233,25 @@ pub(in crate::auth) async fn sync_client(
     if meta["engine"] != "POSTGRES" {
         return Err(ConnectError::unimplemented("unsupported database engine"));
     }
+    let application = if database.is_some() {
+        "bytebase-schema-sync"
+    } else {
+        "bytebase-instance-sync"
+    };
+    source_client(source, secret, database, application).await
+}
+
+pub(in crate::auth) async fn source_client(
+    source: &Value,
+    secret: &str,
+    database: Option<&str>,
+    application: &str,
+) -> Result<tokio_postgres::Client, ConnectError> {
     let mut config = connection(source, secret)?;
     if let Some(name) = database {
-        config.dbname(name).application_name("bytebase-schema-sync");
-    } else {
-        config.application_name("bytebase-instance-sync");
+        config.dbname(name);
     }
+    config.application_name(application);
     let failed = |_| ConnectError::unknown("PostgreSQL connection failed");
     let client = if config.get_ssl_mode() == SslMode::Require {
         let tls = connector(source, secret).await?;

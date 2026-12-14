@@ -2028,3 +2028,10 @@ or a previous transaction. Restrict key attachment to proven new tables
 and keep the existing 16-column key limit. PostgreSQL validates actual
 row uniqueness and rolls back the sheet when duplicate values prevent
 index creation.
+
+### Use the selected PostgreSQL endpoint directly
+
+A query must not silently fall back to admin on a reader connection
+or entitlement error. Keep the instance synchronization client on
+its admin source. Share the TLS and connection setup for both paths
+and give editor connections a distinct application name.

@@ -1722,3 +1722,12 @@ column map when other DDL invalidates those assumptions. Only integer
 and UUID columns are eligible for a later key. Match names using
 PostgreSQL folding for unquoted ASCII identifiers and preserve index
 order from the target catalog.
+
+### Read-only routing for the SQL Editor
+
+An explicit source ID takes precedence. For constant reads select
+the only reader, reject ambiguous readers and fall back to admin
+only when no reader is present. Reuse the instance service's feature
+and activation checks before opening a reader. With query policy
+licensing and the default policy, disallow selecting admin when a
+reader exists. Continue to defer enforced QUERY_DATA policies.

@@ -28,19 +28,21 @@ def prepare(urls, numbers):
         metadata = admin_metadata(number)
         source = json.loads(metadata)['dataSources'][0]
         readers = [dict(source,id=f'reader-{index}',type='READ_ONLY') for index in (1,2)]
-        multi = json.dumps(dict(engine='POSTGRES',dataSources=[source,*readers]))
+        multi = json.dumps(dict(engine='POSTGRES',activation=True,dataSources=[source,*readers]))
+        reader = json.dumps(dict(engine='POSTGRES',activation=True,dataSources=[source,readers[0]]))
         sql(url, f"""DELETE FROM policy WHERE type IN ('QUERY_DATA','MASKING_EXEMPTION','MASKING_RULE');
             INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','other','Other');
             INSERT INTO instance(workspace,resource_id,metadata) VALUES
               ('ws-a','unconfigured','{{"engine":"POSTGRES"}}'),
-              ('ws-a','multiple',$src${multi}$src$);
+              ('ws-a','multiple',$src${multi}$src$),
+              ('ws-a','reader',$src${reader}$src$);
             INSERT INTO db(instance,project,name) VALUES ('unconfigured','alpha','alpha'),
-              ('multiple','alpha','alpha'),('shared','other','zulu');
+              ('reader','alpha','alpha'),('multiple','alpha','alpha'),('shared','other','zulu');
             UPDATE instance SET metadata=$meta${metadata}$meta$ WHERE resource_id IN ('shared','local');
             INSERT INTO db(instance,project,name) VALUES ('shared','alpha','alpha'),('local','alpha','alpha');
             INSERT INTO db_schema(instance,db_name,metadata)
               SELECT id,'alpha','{{"schemas":[{{"name":"public"}}]}}'
-              FROM unnest(ARRAY['shared','local']) id""")
+              FROM unnest(ARRAY['shared','local','reader','multiple']) id""")
 
 
 def cases():
@@ -56,6 +58,9 @@ def cases():
     yield 'forbidden project', dict(name='instances/shared/databases/zulu',subject=USER)
     yield 'no admin', dict(name='instances/unconfigured/databases/alpha')
     yield 'ambiguous readers', dict(name='instances/multiple/databases/alpha')
+    yield 'default reader', dict(name='instances/reader/databases/alpha')
+    yield 'explicit reader', dict(name='instances/multiple/databases/alpha',dataSourceId='reader-2')
+    yield 'explicit admin with reader', dict(name='instances/reader/databases/alpha',dataSourceId='admin')
     yield 'unknown source', dict(dataSourceId='absent')
     yield 'shared', dict()
     yield 'scoped', dict(name=SCOPED, dataSourceId='admin')
@@ -133,6 +138,45 @@ def exercise(root, go, rust, source):
         return records,web
 
 
+def licensed_routes(root, source):
+    from verify_workspace_rotate import licensed_pair
+    go,rust,key,plans=licensed_pair(source,root,plans=True)
+    records=[]
+    with ExitStack() as stack:
+        numbers=[]
+        for side in ('reference','candidate'):
+            path=root/side
+            path.mkdir()
+            numbers.append(stack.enter_context(target(path)))
+        for plan in ('TEAM','ENTERPRISE'):
+            path=root/plan
+            path.mkdir()
+            with servers(path,go,rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},
+                         prefix='sql-reader-'+plan) as (urls,g,r):
+                prepare(urls,numbers)
+                for url in urls:
+                    # Break the admin credentials. A successful read must use the chosen reader.
+                    sql(url,"""UPDATE setting SET value=jsonb_build_object('license','"""+plans[plan]+"""')
+                        WHERE workspace='ws-a' AND name='SYSTEM';
+                        UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"unused_admin"')
+                        WHERE resource_id IN ('reader','multiple');
+                        UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,1,username}','"unused_reader"')
+                        WHERE resource_id='multiple'""")
+                for label,instance,opts,status in [
+                    ('automatic','reader',{},200),
+                    ('columns','reader',dict(statement='SELECT 1 AS id, TRUE, NULL;'),200),
+                    ('explicit','reader',dict(dataSourceId='reader-1',rest=True),200),
+                    ('multiple','multiple',dict(dataSourceId='reader-2'),200),
+                    ('ambiguous','multiple',{},400),
+                    ('admin','reader',dict(dataSourceId='admin'),403),
+                    ('unknown','multiple',dict(dataSourceId='unknown'),404)]:
+                    name=f'instances/{instance}/databases/alpha'
+                    answers=[checked(invoke(url,port,name=name,**opts)) for url,port in zip(urls,[g,r])]
+                    assert answers[0]==answers[1] and answers[0]['reply']['status']==status,(label,plan,answers)
+                    records.append(dict(label=plan+' '+label,**answers[0]))
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source','binary','go-binary'):
@@ -142,6 +186,9 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-query-') as tmp:
         cases_run,web = exercise(Path(tmp), args.go_binary.resolve(), args.binary.resolve(),args.source.resolve())
+        licensed = Path(tmp)/'licensed'
+        licensed.mkdir()
+        cases_run.extend(licensed_routes(licensed,args.source.resolve()))
     summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=3,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')

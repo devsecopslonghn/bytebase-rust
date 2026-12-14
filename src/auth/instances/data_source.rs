@@ -27,7 +27,11 @@ struct Change {
     validate_only: bool,
 }
 
-fn permit_reader(plan: &Subscription, active: bool, id: &str) -> Result<(), ConnectError> {
+pub(in crate::auth) fn permit_reader(
+    plan: &Subscription,
+    active: bool,
+    id: &str,
+) -> Result<(), ConnectError> {
     if !plan.feature_enabled("FEATURE_INSTANCE_READ_ONLY_CONNECTION") {
         return Err(ConnectError::permission_denied(
             "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it",

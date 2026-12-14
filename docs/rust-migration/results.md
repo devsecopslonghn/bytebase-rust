@@ -3811,3 +3811,28 @@ release build. Seventeen affected suites passed 298 paired cases,
 `benchmarks/results/m2-execute-added-keys-affected.json`,
 `m2-execute-added-keys-timings.json`, `task-ddl-cases.json` and
 `review-findings-cases.json`. Full CI for this change is pending.
+
+### SQL Editor reader selection
+
+The free server pair and licensed test fixtures use separate disposable
+PostgreSQL targets. Invalid credentials on admin and on an unselected
+reader verify that successful requests use the intended endpoint.
+Check manual and automatic selection, ambiguity, missing source IDs,
+permission failures, audit row omission and query history.
+
+The first comparison exposed missing Enterprise masking reasons for
+constant columns. The pinned query component returns an empty reason
+for each literal. After matching the response and audit, incremental
+check took 9s, four focused tests took 45s and the debug build took
+46s. Debug comparison passed 45 paired cases, eight browser calls and
+three Rust guards in 59s. Licensed cases use the existing synthetic
+public key overlay and workspace loopback test executable.
+
+The frozen run passed descriptor checks, formatting, clippy and
+451 Rust tests with five ignored. Gates through release took 12m16s
+including 10m53s for release. Nine affected suites took 4m40s for
+383 paired cases, 96 browser calls and three Rust guards. Six known
+auth_info diagnostic differences remain. Query passed in 54s with
+the licensed fixture and release binaries. See
+`benchmarks/results/sql-query-cases.json`, `m2-reader-routing-affected.json`
+and `m2-reader-routing-timings.json`. Full CI remains pending.

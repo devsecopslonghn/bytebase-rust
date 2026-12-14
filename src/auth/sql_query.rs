@@ -1,10 +1,11 @@
 //! Read-only PostgreSQL constant projections from the SQL editor.
 use super::{
     database_target::DatabaseTarget,
-    instances::preview,
+    instances::{permit_reader, preview},
     project_create::ProjectAudit,
     projections::projection_statements,
     service::AuthService,
+    session_policy::{SessionPolicy, now_seconds},
     wire::bytebase::v1::{QueryRequest, QueryResponse},
 };
 use crate::store::{metadata_json, request::RequestDb};
@@ -24,6 +25,42 @@ fn unsupported() -> ConnectError {
 
 fn internal(_: impl std::fmt::Display) -> ConnectError {
     ConnectError::internal("failed to run PostgreSQL query")
+}
+
+// Constant SELECTs prefer the only reader. Explicit selection must never
+// fall back to a different connection when a license or transport fails.
+fn resolve_source<'a>(sources: &'a [Value], id: &str) -> Result<&'a Value, ConnectError> {
+    if !id.is_empty() {
+        let mut matches = sources.iter().filter(|s| s["id"] == id);
+        let source = matches
+            .next()
+            .ok_or_else(|| ConnectError::not_found(format!("data source {id:?} not found")))?;
+        if matches.next().is_some()
+            || !matches!(source["type"].as_str(), Some("ADMIN" | "READ_ONLY"))
+        {
+            return Err(unsupported());
+        }
+        return Ok(source);
+    }
+    let mut readers = sources.iter().filter(|s| s["type"] == "READ_ONLY");
+    let reader = readers.next();
+    if readers.next().is_some() {
+        return Err(ConnectError::failed_precondition(
+            "instance has multiple read-only data sources, please specify data_source_id explicitly",
+        ));
+    }
+    let source = reader
+        .or_else(|| sources.iter().rev().find(|s| s["type"] == "ADMIN"))
+        .ok_or_else(|| ConnectError::failed_precondition("instance has no admin data source"))?;
+    let selected = source["id"].as_str().unwrap_or_default();
+    if selected.is_empty() {
+        return Err(if reader.is_some() {
+            ConnectError::invalid_argument("data source id is required")
+        } else {
+            ConnectError::failed_precondition("instance has no admin data source")
+        });
+    }
+    resolve_source(sources, selected)
 }
 
 impl AuthService {
@@ -126,31 +163,25 @@ impl AuthService {
             .as_array()
             .map(Vec::as_slice)
             .unwrap_or_default();
-        if !req.data_source_id.is_empty() && !sources.iter().any(|s| s["id"] == req.data_source_id)
-        {
-            return Err(ConnectError::not_found(format!(
-                "data source {:?} not found",
-                req.data_source_id
-            )));
-        }
-        if req.data_source_id.is_empty()
-            && sources.iter().filter(|s| s["type"] == "READ_ONLY").count() > 1
-        {
-            return Err(ConnectError::failed_precondition(
-                "instance has multiple read-only data sources, please specify data_source_id explicitly",
-            ));
-        }
-        if sources.is_empty() {
-            return Err(ConnectError::failed_precondition(
-                "instance has no admin data source",
-            ));
-        }
-        if !row.get::<_, bool>(1)
-            || meta["engine"] != "POSTGRES"
-            || sources.len() != 1
-            || sources[0]["type"] != "ADMIN"
-        {
+        let source = resolve_source(sources, &req.data_source_id)?;
+        if !row.get::<_, bool>(1) || meta["engine"] != "POSTGRES" {
             return Err(unsupported());
+        }
+        let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
+            .with_deadline(ctx.deadline())
+            .effective(ws, now_seconds())
+            .await;
+        let masking = plan.feature_enabled("FEATURE_DATA_MASKING")
+            && (plan.unified_instances() || meta["activation"] == true);
+        if sources.iter().any(|s| s["type"] == "READ_ONLY") {
+            if source["type"] == "READ_ONLY" {
+                permit_reader(&plan, meta["activation"] == true, &target.instance)?;
+            } else if plan.feature_enabled("FEATURE_QUERY_POLICY") {
+                return Err(ConnectError::permission_denied(format!(
+                    "data source {:?} is not queryable",
+                    req.data_source_id
+                )));
+            }
         }
         self.authorize_project_principal(
             ctx,
@@ -161,17 +192,17 @@ impl AuthService {
             &access.claims,
         )
         .await?;
-        let mut db = preview::sync_client(
-            &meta,
+        let mut db = preview::source_client(
+            source,
             &self.secret,
-            &target.instance,
             Some(&target.database),
+            "bytebase-sql-editor",
         )
         .await?;
         let started = Instant::now();
         let outcome = tokio::time::timeout(
             Duration::from_secs(10),
-            read(&mut db, statements, req.limit),
+            read(&mut db, statements, req.limit, masking),
         )
         .await
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
@@ -212,6 +243,7 @@ async fn read(
     db: &mut tokio_postgres::Client,
     statements: Vec<&str>,
     limit: i32,
+    masking: bool,
 ) -> Result<QueryResponse, ConnectError> {
     use tokio_postgres::{SimpleQueryMessage, types::Type};
     let tx = db
@@ -259,10 +291,14 @@ async fn read(
             }
             rows.push(json!({"values":values}));
         }
-        results.push(
-            json!({"statement":statement,"columnNames":names,"columnTypeNames":types,
-            "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())}),
-        );
+        let mut result = json!({"statement":statement,"columnNames":names,"columnTypeNames":types,
+            "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())});
+        // Only literal projections reach this path. They have no originating
+        // table columns. The licensed masker still emits a reason per column.
+        if masking {
+            result["masked"] = Value::Array(vec![json!({}); names.len()]);
+        }
+        results.push(result);
     }
     tx.commit().await.map_err(internal)?;
     serde_json::from_value(json!({"results":results})).map_err(internal)
@@ -289,5 +325,30 @@ mod tests {
             assert!(projection_statements(bad).is_none());
         }
         assert!(projection_statements(&"SELECT 1;".repeat(33)).is_none());
+    }
+}
+
+#[cfg(test)]
+mod reader_tests {
+    use super::*;
+    #[test]
+    fn select_reader_without_admin_fallback() {
+        let sources = [
+            json!({"id":"a","type":"ADMIN"}),
+            json!({"id":"r","type":"READ_ONLY"}),
+            json!({"id":"s","type":"READ_ONLY"}),
+        ];
+        assert_eq!(resolve_source(&sources[..1], "").unwrap()["id"], "a");
+        assert_eq!(resolve_source(&sources[..2], "").unwrap()["id"], "r");
+        assert!(resolve_source(&sources, "").is_err());
+        assert!(resolve_source(&sources, "other").is_err());
+        assert_eq!(resolve_source(&sources, "s").unwrap()["id"], "s");
+        assert!(
+            resolve_source(
+                &[sources[0].clone(), json!({"id":"a","type":"READ_ONLY"})],
+                "a"
+            )
+            .is_err()
+        );
     }
 }

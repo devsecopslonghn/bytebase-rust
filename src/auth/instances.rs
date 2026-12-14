@@ -6,6 +6,7 @@ pub(super) const BATCH_SYNC: &str = "/bytebase.v1.InstanceService/BatchSyncInsta
 pub(super) mod preview;
 pub(super) const PREVIEW: &str = "/bytebase.v1.InstanceService/ListInstanceDatabase";
 mod data_source;
+pub(super) use data_source::permit_reader;
 pub(super) const ADD_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/AddDataSource";
 pub(super) const REMOVE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/RemoveDataSource";
 pub(super) const UPDATE_DATA_SOURCE: &str = "/bytebase.v1.InstanceService/UpdateDataSource";

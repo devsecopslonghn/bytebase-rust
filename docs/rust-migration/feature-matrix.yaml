@@ -1696,7 +1696,7 @@
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
-        "Query supports bounded PostgreSQL constant projections on a single admin source. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
+        "Query supports bounded PostgreSQL constant projections with admin and read-only routing, including license and activation checks. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
         "Table access, masking and grants, additional routing and policies, EXPLAIN, general Query, AdminExecute and Export remain open."
       ],
       "dependencies": [
@@ -1707,6 +1707,8 @@
       "rust_paths": [
         "src/auth/service.rs",
         "src/auth/sql_query.rs",
+        "src/auth/instances/data_source.rs",
+        "src/auth/instances/preview.rs",
         "src/auth/projections.rs",
         "src/auth/gateway.rs",
         "src/auth/histories.rs",
