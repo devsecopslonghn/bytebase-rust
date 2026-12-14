@@ -1,5 +1,8 @@
 //! Prior backup for bounded PostgreSQL migration sheets.
 use super::{Attempt, Client, Duration, Error, Value, json, oneshot};
+use crate::auth::rollouts::postgres_dml::{
+    IDENTIFIER, advance, assigned_value, identifier, predicate,
+};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -14,7 +17,7 @@ pub(super) struct Group {
     table: String,
     delete: bool,
     mixed: bool,
-    conditions: Vec<String>,
+    sources: Vec<(String, String)>,
     start: Value,
     end: Value,
 }
@@ -24,50 +27,47 @@ impl Plan {
     // literal must never start a separate copy or change a log range.
     pub(super) fn copy(script: &super::execute::Script, scoped: bool) -> Option<Self> {
         static SINGLE: LazyLock<Regex> = LazyLock::new(|| {
-            let id = "[a-z_][a-z_0-9]*";
-            let value = crate::auth::rollouts::postgres_dml::LITERAL;
-            let assignment = format!(r"{id} *= *{value}");
-            let predicate = crate::auth::rollouts::postgres_dml::predicate();
+            // Relation names also appear in generated archive names and comments.
+            // Only accept simple names there, even when quoted.
+            let relation = r#"(?:[a-z_][a-z_0-9]*|"[a-z_][a-z_0-9]*")"#;
+            let value = assigned_value(IDENTIFIER);
+            let assignment = format!(r"{IDENTIFIER}\s*=\s*{value}");
+            let predicate = predicate();
             Regex::new(&format!(
-                r"(?-u)\A(UPDATE|DELETE FROM) ({id})\.({id})( SET {assignment}(?: *, *{assignment})*)? WHERE ((?i:{predicate}));\z"
+                r"(?i-u)\A(UPDATE|DELETE\s+FROM)\s+({relation})\.({relation})(\s+SET\s+{assignment}(?:\s*,\s*{assignment})*)?\s+WHERE\s+({predicate});\z"
             )).unwrap()
         });
         let mut groups: Vec<Group> = Vec::new();
-        let (mut line, mut column) = (1usize, 0usize);
+        let mut position = (1, 0);
         for raw in script.archive_statements()? {
-            let statement = raw.trim_start_matches([' ', '\r', '\n', '\t']);
-            if !statement.is_ascii() || statement.contains(['\n', '\r', '\t']) {
-                return None;
-            }
-            let prefix = &raw[..raw.len() - statement.len()];
-            for ch in prefix.replace("\r\n", "\n").chars() {
-                if matches!(ch, '\r' | '\n') {
-                    line += 1;
-                    column = 0;
-                } else {
-                    column += 1;
-                }
-            }
+            let statement = raw.trim_ascii_start();
+            let (line, column) = advance(position, &raw[..raw.len() - statement.len()]);
             let mut start = json!({"line":line});
             if column != 0 {
                 start["column"] = json!(column);
             }
-            column += statement.len();
-            let end = json!({"line":line,"column":column});
+            position = advance((line, column), statement);
+            let end = json!({"line":position.0,"column":position.1});
             let fields = SINGLE.captures(statement)?;
-            let delete = &fields[1] == "DELETE FROM";
-            if delete == fields.get(4).is_some() || fields[2].len() + fields[3].len() > 46 {
+            let delete = !fields[1].eq_ignore_ascii_case("UPDATE");
+            let schema = identifier(&fields[2]);
+            let table = identifier(&fields[3]);
+            let source = (
+                format!("{}.{}", &fields[2], &fields[3]),
+                fields[5].to_owned(),
+            );
+            if delete == fields.get(4).is_some() || schema.len() + table.len() > 46 {
                 return None;
             }
             if let Some(group) = groups
                 .iter_mut()
-                .find(|g| g.schema == fields[2] && g.table == fields[3])
+                .find(|g| g.schema == schema && g.table == table)
             {
                 group.end = end;
                 group.mixed |= group.delete != delete;
-                group.conditions.push(fields[5].into());
+                group.sources.push(source);
             } else {
-                let suffix = format!("{}_{}", &fields[3], &fields[2]);
+                let suffix = format!("{table}_{schema}");
                 if groups
                     .iter()
                     .any(|g| format!("{}_{}", g.table, g.schema) == suffix)
@@ -75,11 +75,11 @@ impl Plan {
                     return None;
                 }
                 groups.push(Group {
-                    schema: fields[2].into(),
-                    table: fields[3].into(),
+                    schema,
+                    table,
                     delete,
                     mixed: false,
-                    conditions: vec![fields[5].into()],
+                    sources: vec![source],
                     start,
                     end,
                 });
@@ -206,12 +206,10 @@ impl Attempt {
         let table = &group.table;
         let target = format!("_{stamp}_{table}_{schema}");
         let selects = group
-            .conditions
+            .sources
             .iter()
-            .map(|condition| {
-                format!(
-                    "  SELECT \"{schema}\".\"{table}\".* FROM {schema}.{table} WHERE {condition}"
-                )
+            .map(|(relation, condition)| {
+                format!("  SELECT \"{schema}\".\"{table}\".* FROM {relation} WHERE {condition}")
             })
             .collect::<Vec<_>>()
             .join("\n  UNION\n");
@@ -243,8 +241,23 @@ impl Attempt {
 mod tests {
     use super::{super::execute::Script, Plan};
     #[test]
+    fn preserve_relation_spelling_for_each_copy() {
+        let sql = "UPDATE Public.\"Mix\" SET a='梨' WHERE id=1; update public.\"Mix\" SET a=2 WHERE id=3;";
+        let Plan::Copy { groups, .. } = Plan::copy(&Script::parse(sql).unwrap(), false).unwrap()
+        else {
+            panic!()
+        };
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].table, "Mix");
+        assert_eq!(groups[0].schema, "public");
+        assert_eq!(groups[0].sources[0].0, "Public.\"Mix\"");
+        assert_eq!(groups[0].sources[1].0, "public.\"Mix\"");
+        assert_eq!(groups[0].end["column"], sql.chars().count());
+    }
+    #[test]
     fn defer_collisions_and_unclassified_writes() {
         for sql in [
+            "DELETE FROM public.\"a'b\" WHERE id=1;",
             "DELETE FROM c.a_b WHERE id=1; DELETE FROM b_c.a WHERE id=2;",
             "INSERT INTO public.t(id) VALUES (2); DELETE FROM public.t WHERE id=2;",
             "-- txn-mode=off\nDELETE FROM public.t WHERE id=2;",

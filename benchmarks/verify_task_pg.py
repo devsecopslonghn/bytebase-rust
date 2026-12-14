@@ -58,8 +58,8 @@ def verify(urls,ports,targets):
     for url,(number,managed) in zip(urls,targets):
         sql(managed,'CREATE TABLE accounts(id integer PRIMARY KEY,balance integer CHECK (balance>=0),note text); INSERT INTO accounts VALUES(1,42)')
         seed(url,number)
-    for i,stmt in enumerate(['UPDATE public.accounts SET balance=25 WHERE id=1;',
-                              'UPDATE public.accounts SET balance=10 WHERE id=1; UPDATE public.accounts SET balance=-1 WHERE id=1;'],1):
+    for i,stmt in enumerate(['UPDATE public.accounts SET balance=balance - 17 WHERE (id=9 OR balance BETWEEN 41 AND 42) AND note IS NULL;',
+                              'UPDATE public.accounts SET balance=balance / 5 WHERE id=1 OR balance=20; UPDATE public.accounts SET balance=-1 WHERE id=1;'],1):
         for url in urls:
             add(url,i,stmt)
         for backend,url,(_,managed) in zip(('go','rust'),urls,targets):

@@ -1362,7 +1362,7 @@
         "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
         "Release tasks record pending file ranges in release order, applied counts and latest deleted revisions. Missing or unreadable releases can still create tasks without a snapshot.",
         "GetTaskRunSession checks bb.taskRuns.list, scopes tasks to a plan and reads PostgreSQL activity by application name. CockroachDB remains pending.",
-        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Columns used only in comparison, null or literal membership tests do not enter the restored field set. Other dialects and general SQL parsing remain pending."
+        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Only assignment targets enter the restored field set. Preserve predicates, arithmetic operands and character positions across multiline statements. Other dialects and general SQL parsing remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2566,8 +2566,8 @@
         "Capture a post-migration snapshot after bounded PostgreSQL CREATE TABLE and ALTER TABLE, including transactional failures and partially committed autocommit sheets. Preserve composite key and operator class order. Ignore dropped catalog attributes and retain physical column positions. Pure DML uses the existing changelog path.",
         "Record a first PostgreSQL baseline for supported simple public tables. Keep the current catalog configuration, reject stale projection writes and retain distinct history and changelog transaction boundaries.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
-        "Before migration, honor a persisted skip flag, check schema availability for INSERT-only backups and record backup failures before creating history. Group bounded PostgreSQL UPDATE or DELETE statements per table in first-use order. Compare deduplicated rows, statement positions, cancellation while copying, a failed second table and rollback previews. General backup parsing, asynchronous schema refresh and broader dialects remain open.",
-        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Wake the driver after a committed promotion and when an execution slot frees up. Accept multiple literal tuples, assignments, conjunctions of comparisons, null tests and literal IN or NOT IN conditions, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy. Include READ UNCOMMITTED and deferred constraint errors at COMMIT. Retry confirmed commit lock timeouts and preserve both transaction events.",
+        "Before migration, honor a persisted skip flag, check schema availability for INSERT-only backups and record backup failures before creating history. Group bounded PostgreSQL UPDATE or DELETE statements per table in first-use order. Compare deduplicated rows, Unicode character positions, quoted simple relations, cancellation while copying, a failed second table and rollback previews. General backup parsing, asynchronous schema refresh and broader dialects remain open.",
+        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Wake the driver after a committed promotion and when an execution slot frees up. Accept multiple literal tuples, assignments, column arithmetic with one unsigned decimal operand, one level of AND/OR groups, comparisons, boolean and null tests, DISTINCT FROM, BETWEEN and literal IN conditions, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy. Include READ UNCOMMITTED and deferred constraint errors at COMMIT. Retry confirmed commit lock timeouts and preserve both transaction events.",
         "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
@@ -2586,6 +2586,7 @@
         "src/store/schema_history.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/rollouts/scheduler/postgres/backup.rs",
+        "src/auth/rollouts/postgres_dml.rs",
         "src/auth/rollouts/scheduler/ha.rs",
         "src/auth/rollouts/create.rs",
         "src/auth/rollouts/runs/batch.rs",
@@ -2610,6 +2611,7 @@
         "benchmarks/verify_task_pg_backup.py",
         "benchmarks/verify_task_archive_batch.py",
         "benchmarks/results/task-archive-batch-cases.json",
+        "benchmarks/results/m2-predicates-affected.json",
         "benchmarks/verify_task_backup_restart.py",
         "benchmarks/results/task-backup-restart-cases.json",
         "benchmarks/verify_task_pg_retry.py",

@@ -1,6 +1,6 @@
 //! Bounded PostgreSQL backup ranges. Reject the whole script if a write
 //! cannot be classified, even if an earlier command matched the log.
-use crate::auth::rollouts::postgres_dml::{IDENTIFIER, LITERAL};
+use crate::auth::rollouts::postgres_dml::{IDENTIFIER, advance, assigned_value, identifier};
 use regex::Regex;
 use std::sync::LazyLock;
 
@@ -8,7 +8,8 @@ type Position = (u64, u64);
 
 static DML: LazyLock<Regex> = LazyLock::new(|| {
     let table = format!(r"(?:(?:{IDENTIFIER})\.)?{IDENTIFIER}");
-    let pair = format!(r"{IDENTIFIER}\s*=\s*{LITERAL}");
+    let value = assigned_value(IDENTIFIER);
+    let pair = format!(r"{IDENTIFIER}\s*=\s*{value}");
     let predicate = crate::auth::rollouts::postgres_dml::predicate();
     let update = format!(r"UPDATE\s+({table})\s+SET\s+({pair}(?:\s*,\s*{pair})*)");
     let delete = format!(r"DELETE\s+FROM\s+({table})");
@@ -17,41 +18,18 @@ static DML: LazyLock<Regex> = LazyLock::new(|| {
     ))
     .unwrap()
 });
-static FIELD: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(&format!(r"(?i-u)({IDENTIFIER})\s*=\s*{LITERAL}")).unwrap());
+static FIELD: LazyLock<Regex> = LazyLock::new(|| {
+    let value = assigned_value(IDENTIFIER);
+    Regex::new(&format!(r"(?i-u)({IDENTIFIER})\s*=\s*{value}")).unwrap()
+});
 static PART: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(&format!(r"(?i-u){IDENTIFIER}")).unwrap());
-
-fn identifier(raw: &str) -> String {
-    if raw.starts_with('"') {
-        raw[1..raw.len() - 1].replace("\"\"", "\"")
-    } else {
-        raw.to_ascii_lowercase()
-    }
-}
 
 pub(super) struct Write<'a> {
     pub sql: &'a str,
     pub schema: Option<String>,
     pub table: String,
     pub fields: Vec<String>,
-}
-
-// PostgreSQL locations use character columns with CRLF as one newline.
-fn advance((mut line, mut col): Position, text: &str) -> Position {
-    let mut cr = false;
-    for ch in text.chars() {
-        match ch {
-            '\n' if cr => {}
-            '\r' | '\n' => {
-                line += 1;
-                col = 0;
-            }
-            _ => col += 1,
-        }
-        cr = ch == '\r';
-    }
-    (line, col)
 }
 
 pub(super) fn parse(mut rest: &str, from: Position, to: Position) -> Option<Vec<Write<'_>>> {
@@ -137,6 +115,9 @@ mod tests {
         let sql = "UPDATE x SET a='/*/ */' WHERE id=2;";
         let writes = parse(sql, (1, 0), (2, 0)).unwrap();
         assert_eq!(comment(&writes), "UPDATE x SET a='/ * / * /' WHERE id=2");
-        assert!(parse(&format!("{sql} UPDATE x SET b=b+1;"), (1, 0), (2, 0)).is_none());
+        let batch = format!("{sql} UPDATE x SET b=b+1;");
+        let writes = parse(&batch, (1, 0), (2, 0)).unwrap();
+        assert_eq!(writes[1].fields, ["b"]);
+        assert!(parse(&format!("{batch} UPDATE x SET c=c+now();"), (1, 0), (2, 0)).is_none());
     }
 }

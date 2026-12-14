@@ -63,8 +63,8 @@
               "items": [
                 {
                   "endPosition": {
-                    "line": 3,
-                    "column": 56
+                    "line": 4,
+                    "column": 76
                   },
                   "sourceTable": {
                     "table": "accounts",
@@ -83,7 +83,7 @@
                 {
                   "endPosition": {
                     "line": 2,
-                    "column": 38
+                    "column": 99
                   },
                   "sourceTable": {
                     "table": "items",
@@ -120,7 +120,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 49
+              "end": 94
             }
           }
         }
@@ -143,8 +143,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 89,
-              "start": 49
+              "end": 197,
+              "start": 94
             }
           }
         }
@@ -167,8 +167,8 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 146,
-              "start": 89
+              "end": 299,
+              "start": 197
             }
           }
         }
@@ -297,6 +297,6 @@
       }
     ]
   },
-  "preview": "/*\nOriginal SQL:\nUPDATE public.accounts SET note='a;b' WHERE id=1;\nDELETE FROM public.items WHERE id=2;\nUPDATE public.accounts SET balance=30 WHERE id IN (1,2)\n*/\nINSERT INTO \"public\".\"accounts\" (\"id\", \"balance\", \"note\") SELECT \"id\", \"balance\", \"note\" FROM \"bbdataarchive\".\"_TIMESTAMP_accounts_public\" ON CONFLICT ON CONSTRAINT \"accounts_pkey\" DO UPDATE SET \"note\" = EXCLUDED.\"note\", \"balance\" = EXCLUDED.\"balance\";\n/*\nOriginal SQL:\nDELETE FROM public.items WHERE id=2\n*/\nINSERT INTO \"public\".\"items\" (\"id\", \"balance\", \"note\") SELECT \"id\", \"balance\", \"note\" FROM \"bbdataarchive\".\"_TIMESTAMP_items_public\";",
+  "preview": "/*\nOriginal SQL:\nUPDATE public.accounts SET note='t\u00e1o;\u68a8' WHERE (id=1 OR id=2) AND balance BETWEEN 40 AND 43;\ndelete FROM public.\"items\" WHERE id NOT BETWEEN 0 AND 1 OR note IS NOT DISTINCT FROM 'tr\u1ed1ng; OR';\nUPDATE \"public\".accounts\nSET \"balance\"=balance - 12 WHERE id IN (1,2) AND note IS DISTINCT FROM NULL\n*/\nINSERT INTO \"public\".\"accounts\" (\"id\", \"balance\", \"note\") SELECT \"id\", \"balance\", \"note\" FROM \"bbdataarchive\".\"_TIMESTAMP_accounts_public\" ON CONFLICT ON CONSTRAINT \"accounts_pkey\" DO UPDATE SET \"note\" = EXCLUDED.\"note\", \"balance\" = EXCLUDED.\"balance\";\n/*\nOriginal SQL:\ndelete FROM public.\"items\" WHERE id NOT BETWEEN 0 AND 1 OR note IS NOT DISTINCT FROM 'tr\u1ed1ng; OR'\n*/\nINSERT INTO \"public\".\"items\" (\"id\", \"balance\", \"note\") SELECT \"id\", \"balance\", \"note\" FROM \"bbdataarchive\".\"_TIMESTAMP_items_public\";",
   "partial_failure": "failed to execute backup statement \"CREATE TABLE \\\"bbdataarchive\\\".\\\"_TIME_missing_public\\\" AS\\n  SELECT \\\"public\\\".\\\"missing\\\".* FROM public.missing WHERE id=2;\": ERROR: relation \"public.missing\" does not exist (SQLSTATE 42P01)"
 }

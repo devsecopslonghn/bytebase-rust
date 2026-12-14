@@ -2148,3 +2148,19 @@ CASCADE and arbitrary DDL remain open.
 
 Local integration passed 10 affected suites. Full CI is pending for
 the composite key revision.
+
+### PostgreSQL row selection, prior backup and restore
+
+Extended UPDATE and DELETE through execution, grouped backup and
+rollback preview. Added grouped AND/OR, BETWEEN, boolean tests,
+IS DISTINCT FROM and simple arithmetic assignments. The paired
+fixture covers multiline SQL, Unicode text, embedded semicolons,
+quoted names and repeated writes to one relation. General expressions,
+subqueries and arbitrary nested conditions remain open.
+
+Full CI 49273009952 on 8f6cfd6 passed all seven jobs in 31m05s.
+Composite key commit 3c86e56 was published after that run and has
+its own check in 49278560473.
+
+The local integration passed 112 paired cases. Full CI for this
+revision remains pending.

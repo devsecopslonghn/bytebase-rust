@@ -8,7 +8,8 @@ use tokio_postgres::config::SslMode;
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     use crate::auth::rollouts::postgres_dml::{IDENTIFIER as id, LITERAL as literal};
     let table = format!(r"{id}\.{id}");
-    let assignment = format!(r"{id}\s*=\s*{literal}");
+    let value = crate::auth::rollouts::postgres_dml::assigned_value(id);
+    let assignment = format!(r"{id}\s*=\s*{value}");
     let predicate = crate::auth::rollouts::postgres_dml::predicate();
     let update = format!(
         r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
@@ -577,8 +578,22 @@ mod tests {
         assert!(supported(
             "INSERT INTO public.t(a,b) VALUES (1,TRUE),\n(2,NULL);\nUPDATE public.t SET a=-3,b=false WHERE a=1 AND b=true;"
         ));
+        assert!(supported(
+            "UPDATE public.t SET price=price * 1.25, qty=qty-1 WHERE id=1;"
+        ));
+        for rhs in [
+            "qty--1",
+            "qty + now()",
+            "qty/**/2",
+            "qty + 2; COMMIT",
+            "qty + 1 + 2",
+        ] {
+            assert!(!supported(&format!(
+                "UPDATE public.t SET qty={rhs} WHERE id=1;"
+            )));
+        }
         for suffix in [
-            " OR id=2;",
+            " OR id=abs(2);",
             " AND id=abs(1);",
             "; COMMIT;",
             "; -- skip",
@@ -612,13 +627,22 @@ mod tests {
             "UPDATE public.t SET a=NULL WHERE id IN (1, 3) AND b IS NOT NULL; \
              DELETE FROM public.t WHERE id>=2 AND v NOT IN ('a;b','it''s') AND x IS NULL;"
         ));
+        assert!(supported(
+            "UPDATE public.t SET x=9 WHERE (id BETWEEN -1 AND 3 OR v IS NOT DISTINCT FROM 'AND;') AND active IS TRUE;"
+        ));
         for condition in [
             "id IN ()",
             "id IN (1,)",
             "id IN (SELECT id FROM t)",
             "id NOT IN (1,abs(2))",
             "a IS NOT",
-            "a IS NULL OR id=1",
+            "a IS NULL OR id=1 OR EXISTS (SELECT 1)",
+            "a BETWEEN 0 AND",
+            "a BETWEEN 0 AND abs(2)",
+            "a IS NOT DISTINCT FROM now()",
+            "(a=1 OR b=2",
+            "(a=1 OR b=2); COMMIT",
+            "a IS TRUE OR TRUE",
             "id<=2; COMMIT",
             "id!=1 AND a > b",
         ] {

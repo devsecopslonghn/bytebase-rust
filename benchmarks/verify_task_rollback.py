@@ -151,6 +151,10 @@ def verify(urls,ports,managed):
     assert condition in comparison and 'EXCLUDED."balance"' in comparison and 'EXCLUDED."id"' not in comparison
     sheet("DELETE FROM public.users WHERE id NOT IN (2,3) AND balance IS NULL;")
     assert check('nullable delete condition')['status']==200
+    grouped = "(id BETWEEN 1 AND 3 OR balance IS NOT DISTINCT FROM NULL) AND id NOT IN (7,8)"
+    sheet(f'UPDATE public.users SET balance=id + 11 WHERE {grouped};')
+    restored=check('grouped conditions retain original SQL')['body']['statement']
+    assert grouped in restored and 'EXCLUDED."balance"' in restored and 'EXCLUDED."id"' not in restored
     sheet('UPDATE public.other SET id=3 WHERE id=2; '+second)
     assert check('only matching table contributes fields')['status']==200
     sheet(second+' UPDATE public.users SET id=9 WHERE id=2;')

@@ -25,6 +25,22 @@ jobs:
         with:
           go-version: '1.27.5'
           cache-dependency-path: reference-source/go.sum
+      - name: Identify Rust dependency build inputs
+        id: rust-inputs
+        run: |
+          fingerprint=$( { rustc -vV; cargo -V; echo "$ImageOS"; } | sha256sum | cut -d' ' -f1)
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+      # Cargo 1.100 keeps compiled dependencies in per-package directories.
+      # Never restore local crates, incremental state or published binaries.
+      - name: Reuse third-party Rust dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            target/debug/build/*
+            target/release/build/*
+            !target/debug/build/bytebase-*
+            !target/release/build/bytebase-*
+          key: rust-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.rust-inputs.outputs.fingerprint }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'crates/*/Cargo.toml', '.cargo/config.toml') }}
       - name: Isolate results from checked-in evidence
         run: |
           echo "BB_WEB_DESCRIPTOR_DIR=$RUNNER_TEMP/web-descriptors" >> "$GITHUB_ENV"

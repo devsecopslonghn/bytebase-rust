@@ -1633,3 +1633,17 @@ before writing index metadata and restore SQL. Limit primary keys to
 columns. Table-level key creation currently accepts integer and UUID
 columns. DROP COLUMN supports the default dependency checks and
 optional IF EXISTS.
+
+### PostgreSQL write predicates and archive ranges
+
+Execution, prior backup and rollback preview share the predicate and
+assignment grammar. PostgreSQL evaluates the original expression. A
+backup SELECT keeps each statement's relation spelling and condition.
+Grouping uses the decoded schema and table. Quoted relation names for
+copies are limited to simple ASCII identifiers because they also enter
+archive names and table comments.
+
+Backup and preview advance a shared character cursor over the original
+sheet with CRLF counted as a single line break. The execution log
+continues to store byte offsets. Rollback reads only assignment targets
+when deciding whether a unique key remains usable.

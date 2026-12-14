@@ -3645,3 +3645,29 @@ affected suites in 5m28s. The suites compared 126 paired cases and
 24 Web calls with five Rust guards. The release snapshots are in
 `benchmarks/results/task-ddl-cases.json`. The last two task_ddl entries
 in the debug timing log cover PostgreSQL 16 and 18 respectively.
+
+### PostgreSQL write predicates and archive ranges
+
+An initial unit assertion still treated incrementing a column as an
+unsupported operation. It now checks the restored field list and
+rejects a later function call in the same batch. The arithmetic debug
+build passed 49 paired cases, four Web calls and four Rust guards in
+57 seconds. After adding multiline and Unicode archive handling,
+18 focused tests passed in 34 seconds. The debug build took 38 seconds
+and the archive and preview comparisons took 23 seconds for 46 cases.
+
+The build job in run 49273009952 spent 98 seconds on clippy, 204 on
+workspace tests and 436 building release artifacts. The workflow now
+caches Cargo 1.100 dependency build directories keyed by toolchain,
+runner and workspace manifests including Cargo.lock. Local path checks
+excluded all three workspace crates, incremental data and binaries.
+Cache reuse and its effect on CI duration still require measurement.
+
+The integration gates took 15m19s including the 10m25s release build.
+Both descriptor checks, formatting, clippy and 444 Rust tests passed
+with five ignored. Ten affected release suites took 3m38s and compared
+112 paired cases, 4 Connect-Web calls and 5 Rust guards. The suites
+include cancellation under a table lock, failed second copy, transaction
+rollback, commit retries and recovery before and after commit.
+See `benchmarks/results/m2-predicates-affected.json` and
+`benchmarks/results/m2-predicates-timings.json` for inputs and timings.

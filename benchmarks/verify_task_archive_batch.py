@@ -46,9 +46,9 @@ def exercise(urls, ports, targets):
         for table in tables:
             sql(managed,f"""CREATE TABLE {table}(id integer PRIMARY KEY,balance integer,note text);
                 INSERT INTO {table} VALUES (1,42,'a'),(2,44,'b')""")
-    first="UPDATE public.accounts SET note='a;b' WHERE id=1;"
-    second="DELETE FROM public.items WHERE id=2;"
-    last="UPDATE public.accounts SET balance=30 WHERE id IN (1,2);"
+    first="UPDATE public.accounts SET note='táo;梨' WHERE (id=1 OR id=2) AND balance BETWEEN 40 AND 43;"
+    second="delete FROM public.\"items\" WHERE id NOT BETWEEN 0 AND 1 OR note IS NOT DISTINCT FROM 'trống; OR';"
+    last="UPDATE \"public\".accounts\nSET \"balance\"=balance - 12 WHERE id IN (1,2) AND note IS DISTINCT FROM NULL;"
     stage=submit(urls,ports,1,first+'\r\n  '+second+'\n'+last)
     previews=[]
     stamps=[]
@@ -58,7 +58,7 @@ def exercise(urls, ports, targets):
         assert data['runs']==[[101,'DONE',{'hasPriorBackup':True},True]],data
         items=data['logs'][1][1]['priorBackupEnd']['priorBackupDetail']['items']
         assert [i['sourceTable']['table'] for i in items]==['accounts','items']
-        assert items[0]['startPosition']=={'line':1} and items[0]['endPosition']=={'line':3,'column':len(last)}
+        assert items[0]['startPosition']=={'line':1} and items[0]['endPosition']=={'line':4,'column':len(last.splitlines()[-1])}
         assert items[1]['startPosition']=={'line':2,'column':2} and items[1]['endPosition']=={'line':2,'column':2+len(second)}
         stamp=items[0]['targetTable']['table'][1:15]
         assert abs((datetime.now()-datetime.strptime(stamp,'%Y%m%d%H%M%S')).total_seconds())<90
@@ -67,7 +67,7 @@ def exercise(urls, ports, targets):
             archive=item['targetTable']['table']
             assert archive==f'_{stamp}_{table}_public'
             assert sql(managed,f'SELECT * FROM bbdataarchive."{archive}" ORDER BY id')==expected
-        assert sql(managed,'SELECT * FROM accounts ORDER BY id')=="1|30|a;b\n2|30|b"
+        assert sql(managed,'SELECT * FROM accounts ORDER BY id')=="1|30|táo;梨\n2|32|b"
         assert sql(managed,'SELECT * FROM items')=='1|42|a'
         reply=call(port,dict(name=stage+'/tasks/1/taskRuns/101'),'',PREVIEW,HEADERS)
         assert reply['status']==200,reply

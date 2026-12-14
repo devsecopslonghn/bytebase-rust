@@ -1954,3 +1954,27 @@ the same id under different tenants, drops another column and appends
 one after the gap. The rollback fixture drops an existing column and
 creates a keyed table before a duplicate insert fails. Both changes
 must roll back with the transaction.
+
+### Preserve the original selection through prior backup
+
+Rebuilding a predicate by splitting on AND would break BETWEEN and
+could change precedence with OR. Keep the validated text through the
+copy and preview. Allow one grouping level and one arithmetic operation
+per assignment. Require an unsigned decimal after the operator to avoid
+consuming a line comment as subtraction. Unsupported expressions in
+any command prevent claiming the whole sheet.
+
+The fixture updates two rows with different initial balances and checks
+both values after the subtraction. It executes the preview and compares
+the restored rows. A separate preview assigns balance from id plus a
+constant and verifies that id stays available as a conflict key.
+
+### Keep CI compilation independent of previous workspace binaries
+
+The shared local target remains outside the checkout. Hosted runners
+can reuse third-party Cargo build directories across revisions with
+the same lockfile, manifests, image family, architecture and compiler.
+Exclude workspace crates from both profiles. Keep the single build
+job and revision checks on every published artifact. A cold cache
+still runs the same gates. The HA lane needs the real fifteen-minute
+periodic sync tick even with a warm cache.
