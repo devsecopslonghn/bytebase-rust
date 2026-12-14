@@ -1,0 +1,543 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 4,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "phases": [
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ]
+      ],
+      "transfers": null,
+      "attempts": 1
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ]
+      ],
+      "attempts": 2
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ]
+      ],
+      "attempts": 4
+    },
+    {
+      "accounts": [
+        [
+          1,
+          42
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "transfers": [
+        [
+          2,
+          2,
+          "read uncommitted",
+          2
+        ],
+        [
+          4,
+          1,
+          "read committed",
+          6
+        ]
+      ],
+      "attempts": 6
+    }
+  ],
+  "state": {
+    "runs": [
+      [
+        1,
+        "FAILED",
+        {
+          "detail": "failed to commit transaction: ERROR: insert or update on table \"transfers\" violates foreign key constraint \"transfers_account_fkey\" (SQLSTATE 23503)"
+        },
+        true
+      ],
+      [
+        2,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        3,
+        "FAILED",
+        {
+          "detail": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+        },
+        true
+      ],
+      [
+        4,
+        "DONE",
+        {},
+        true
+      ]
+    ],
+    "history": [
+      [
+        "DONE",
+        {},
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+          "gitCommit": "unknown"
+        },
+        true
+      ]
+    ],
+    "logs": [
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 48
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 103,
+              "start": 48
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: insert or update on table \"transfers\" violates foreign key constraint \"transfers_account_fkey\" (SQLSTATE 23503)"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 120,
+              "start": 66
+            }
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 174,
+              "start": 120
+            }
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "RETRY_INFO",
+          "retryInfo": {
+            "error": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "retryCount": 1,
+            "maximumRetries": 1
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT",
+            "error": "ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "tx is closed"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "RETRY_INFO",
+          "retryInfo": {
+            "error": "failed to commit transaction: ERROR: canceling statement due to lock timeout (SQLSTATE 55P03)",
+            "retryCount": 1,
+            "maximumRetries": 1
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ]
+    ],
+    "delivery": [
+      [
+        1,
+        "PIPELINE_FAILED"
+      ],
+      [
+        2,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        3,
+        "PIPELINE_FAILED"
+      ],
+      [
+        4,
+        "PIPELINE_COMPLETED"
+      ]
+    ],
+    "balance": "42"
+  }
+}

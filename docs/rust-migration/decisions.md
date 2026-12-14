@@ -1523,7 +1523,11 @@ changelog for all attempts. Before retry number i, wait 150 ms plus
 the integer quotient of 100 × i and the project's maximum retries in
 milliseconds. A cancellation can interrupt the wait. Recheck ownership
 before logging RETRY_INFO and starting the next transaction. Errors
-from the metadata connection or COMMIT do not enter the retry path.
+from the metadata connection and unknown COMMIT outcomes never enter
+the retry path. PostgreSQL can reject COMMIT while validating a
+deferred constraint. Retry only a server-confirmed lock timeout
+(SQLSTATE 55P03 with the driver message). A foreign key violation
+or a lost connection cannot authorize replay.
 
 ### Report missing review metadata conservatively
 
@@ -1589,10 +1593,10 @@ grammar, which excludes quoted values.
 ### Preserve explicit PostgreSQL isolation on retry
 
 Accept the three isolation levels offered by the pinned frontend for
-PostgreSQL. Pass them through the transaction builder. Leave the
+PostgreSQL and READ UNCOMMITTED accepted by the pinned Go parser
+and driver. Pass them through the transaction builder. Leave the
 database default intact when the level is absent. Reject unsupported
-headers and txn-mode off before claiming the run. Autocommit requires
-different error, cancellation and replay semantics.
+headers before claiming the run. Autocommit follows the rules below.
 
 ### Avoid replaying committed prefixes
 

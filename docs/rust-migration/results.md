@@ -3216,3 +3216,21 @@ One release build took 11m34s. Fifteen affected release suites took
 4m43s for 371 paired cases, 68 Web calls and seven Rust guards.
 Integration took 17m42s locally. See benchmarks/results/m2-review-restart-*.
 Full CI for the combined changes remains pending.
+
+### PostgreSQL commit failures
+
+Go 746a8d401e9ecce10deec8e0069efe67660cef11 and Rust both rolled
+back an earlier balance update on deferred foreign key failure. They
+accepted a transfer followed by its parent in READ UNCOMMITTED.
+One held lock exhausted the retry policy. Releasing another after
+the first failure allowed exactly one committed transfer. A sequence
+recorded six write attempts across the four cases. The two servers
+matched on errors, transaction events, delivery, changelog and zero
+audit rows. Unknown outcomes during network failure remain untested.
+
+Seven focused Rust tests passed and two debug suites took 156s.
+Via orca-build, both descriptors, fmt, clippy and workspace tests
+passed (428 passed, five ignored). One release build took 11m33s.
+Ten affected suites took 4m48s for 165 paired cases, 24 Web calls
+and four Rust guards. Local integration took 17m42s. Full CI remains
+pending. See benchmarks/results/m2-task-commit-*.

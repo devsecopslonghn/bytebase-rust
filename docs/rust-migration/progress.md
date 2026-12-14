@@ -1954,3 +1954,10 @@ includes the three PostgreSQL commits, history upgrade e42c537 and
 the independent review worker changes. All passed affected local
 checks. Full regression remains pending. Next exercise PostgreSQL
 deferred constraints, commit errors and lock retries.
+
+### PostgreSQL deferred constraints
+
+Pushed e42c537 and aff1a51. Run 49198793868 is in progress on aff1a51.
+Ten affected suites passed locally for the next executor changes.
+Full regression is pending. Next follow a final approval through
+automatic rollout to cancellation of a blocked PostgreSQL command.

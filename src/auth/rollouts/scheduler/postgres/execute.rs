@@ -24,8 +24,16 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     .unwrap()
 });
 
-// Retry a target lock timeout only after rollback or a single failed autocommit.
-// Metadata and COMMIT failures must never replay a transaction.
+// A server-reported lock timeout at COMMIT aborts the transaction.
+// A transport failure leaves the result unknown and must never replay it.
+fn lock_timeout(err: &tokio_postgres::Error) -> bool {
+    err.as_db_error().is_some_and(|e| {
+        e.code() == &tokio_postgres::error::SqlState::LOCK_NOT_AVAILABLE
+            && e.message()
+                .contains("canceling statement due to lock timeout")
+    })
+}
+
 enum AttemptResult {
     Committed,
     LockTimeout(Error),
@@ -69,7 +77,8 @@ impl Script {
             match key.trim().to_ascii_lowercase().as_str() {
                 "txn-mode" if value == "ON" || value == "OFF" => autocommit = value == "OFF",
                 "txn-isolation" => {
-                    isolation = Some(match value.as_str() {
+                    isolation = Some(match value.replace("  ", " ").as_str() {
+                        "READ UNCOMMITTED" => IsolationLevel::ReadUncommitted,
                         "READ COMMITTED" => IsolationLevel::ReadCommitted,
                         "REPEATABLE READ" => IsolationLevel::RepeatableRead,
                         "SERIALIZABLE" => IsolationLevel::Serializable,
@@ -254,11 +263,7 @@ impl Attempt {
                     .await?;
                 }
                 Err(err) => {
-                    let timeout = err.as_db_error().is_some_and(|e| {
-                        e.code() == &tokio_postgres::error::SqlState::LOCK_NOT_AVAILABLE
-                            && e.message()
-                                .contains("canceling statement due to lock timeout")
-                    });
+                    let timeout = lock_timeout(&err);
                     let err = Error::Database(err);
                     self.log_command_error(db, &err.to_string()).await?;
                     if timeout {
@@ -334,7 +339,19 @@ impl Attempt {
             .await?;
             return Err(Error::Cancelled);
         }
-        tx.commit().await?;
+        if let Err(err) = tx.commit().await {
+            let timeout = lock_timeout(&err);
+            let detail = Error::Database(err).to_string();
+            self.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"COMMIT","error":detail}})).await?;
+            // Both clients consume the transaction on COMMIT. Omni logs
+            // pgx's deferred rollback of the already closed transaction.
+            self.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK","error":"tx is closed"}})).await?;
+            let failure = Error::Other(format!("failed to commit transaction: {detail}"));
+            if timeout {
+                return Ok(AttemptResult::LockTimeout(failure));
+            }
+            return Err(failure);
+        }
         if self
             .log(
                 db,
@@ -406,6 +423,19 @@ mod tests {
                 .can_execute(1)
         );
     }
+    #[test]
+    fn explicit_read_uncommitted_keeps_original_range() {
+        let prefix = "-- txn-isolation=serializable\n-- txn-isolation=read  uncommitted\r\n";
+        let statement = "DELETE FROM public.t WHERE id=1;";
+        let sheet = Script::parse(&format!("{prefix}{statement}")).unwrap();
+        assert!(matches!(
+            sheet.isolation,
+            Some(tokio_postgres::IsolationLevel::ReadUncommitted)
+        ));
+        assert_eq!(sheet.offset, prefix.len());
+        assert_eq!(sheet.ends, [statement.len()]);
+    }
+
     #[test]
     fn directives_preserve_sheet_offsets() {
         let command = "DELETE FROM public.t WHERE id=1;";

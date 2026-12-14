@@ -1366,3 +1366,13 @@ task wakes the dispatcher. Each completion has its own transaction
 for finding updates, the guarded run transition and the completion
 comment. Only committed transitions request a rollout check. Failure
 aggregation for unsupported or unsynced direct targets stays inline.
+
+### Deferred PostgreSQL constraints
+
+A successful command response can precede a rejected commit. The
+worker records the server error on COMMIT and the deferred ROLLBACK
+event from the pinned pgx contract. The transaction has already been
+consumed at that point. A confirmed server lock timeout can enter the
+same bounded retry loop as a rolled-back command. The worker keeps
+one changelog entry across attempts and rechecks ownership after
+backoff. A connection failure during commit leaves the outcome unknown.
