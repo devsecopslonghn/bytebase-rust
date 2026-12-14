@@ -27,6 +27,8 @@ def verify(urls, ports, targets):
     blocked = """SELECT count(*) FROM pg_stat_activity
         WHERE application_name IN ('bytebase-taskrun-1','bytebase-taskrun-2')
         AND wait_event_type='Lock'"""
+    listener = """FROM pg_stat_activity WHERE datname=current_database()
+        AND state='idle' AND lower(trim(query))='listen bytebase_signal'"""
     with ExitStack() as stack:
         locks = []
         for url, (number, managed) in zip(urls, targets):
@@ -48,6 +50,20 @@ def verify(urls, ports, targets):
             wait_for(managed, blocked, '2')
             assert sql(url, "SELECT count(*) FROM task_run WHERE status='RUNNING' AND started_at IS NOT NULL") == '2'
             sql(url, """SELECT pg_notify('bytebase_signal','{"type":"CANCEL_TASK_RUN","project":"outside","uid":"2"}')""")
+        # Terminate only the isolated metadata listener. Neither managed
+        # transaction may be affected by the connection loss.
+        previous = []
+        for url in urls:
+            pid = sql(url, 'SELECT pid ' + listener)
+            assert pid.isdigit(), pid
+            assert sql(url, 'SELECT pg_terminate_backend(pid) ' + listener + ' AND pid=' + pid) == 't'
+            previous.append(pid)
+        for url, pid in zip(urls, previous):
+            wait_for(url, 'SELECT count(*) ' + listener + ' AND pid<>' + pid, '1')
+            assert sql(url, 'SELECT count(*) ' + listener) == '1'
+            sql(url, """SELECT pg_notify('bytebase_signal','not json');
+                SELECT pg_notify('bytebase_signal','{"type":1,"project":"alpha","uid":2}');
+                SELECT pg_notify('bytebase_signal','{"type":"CANCEL_TASK_RUN","project":"alpha","uid":"2","approvalInputVersion":"invalid"}')""")
         denied = [cancel(port, USER) for port in ports]
         assert denied[0] == denied[1] and denied[0]['status'] == 403, denied
         for _, managed in targets:
@@ -62,6 +78,15 @@ def verify(urls, ports, targets):
             assert sql(managed, blocked) == '1'
             assert sql(url, "SELECT status FROM task_run WHERE id=2") == 'RUNNING'
             assert sql(managed, "SELECT balance FROM accounts WHERE id=3") == '13'
+        # A fresh registration sees a numeric proto enum and int64 UID.
+        for url in urls:
+            add(url, 4, 'UPDATE public.accounts SET balance=14 WHERE id=1;')
+        for url, (_, managed) in zip(urls, targets):
+            wait_for(managed, """SELECT count(*) FROM pg_stat_activity
+                WHERE application_name='bytebase-taskrun-4' AND wait_event_type='Lock'""", '1')
+            sql(url, """SELECT pg_notify('bytebase_signal','{"type":2,"project":"alpha","uid":4}')""")
+            wait_for(url, "SELECT status FROM task_run WHERE id=4", 'CANCELED')
+            assert sql(managed, blocked) == '1'
         for lock in locks:
             lock.communicate('ROLLBACK;\n', timeout=5)
             assert lock.returncode == 0
@@ -77,13 +102,13 @@ def verify(urls, ports, targets):
         result['rows'] = json.loads(sql(managed, "SELECT json_agg(balance ORDER BY id) FROM accounts"))
         result['audit'] = snapshot(url)['audit']
         assert result['rows'] == [42, 12, 13], result
-        assert [run[1] for run in result['runs']] == ['CANCELED', 'DONE', 'DONE'], result
-        assert [row[0] for row in result['history']] == ['DONE', 'FAILED', 'DONE', 'DONE']
+        assert [run[1] for run in result['runs']] == ['CANCELED', 'DONE', 'DONE', 'CANCELED'], result
+        assert [row[0] for row in result['history']] == ['DONE', 'FAILED', 'DONE', 'DONE', 'FAILED']
         assert result['delivery'] == [[2, 'PIPELINE_COMPLETED'], [3, 'PIPELINE_COMPLETED']]
         assert len(result['audit']) == 2, result['audit']
         paired.append(result)
     assert paired[0] == paired[1], paired
-    return dict(denied=denied[0], accepted=accepted[0], state=paired[0])
+    return dict(reconnected=True, denied=denied[0], accepted=accepted[0], state=paired[0])
 
 
 def main():

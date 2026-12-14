@@ -396,30 +396,32 @@ impl AuthService {
             SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
         };
         use super::wire::bytebase::v1::{
-            AddDataSourceRequest, BatchCancelTaskRunsRequest, BatchCancelTaskRunsResponse,
-            BatchGetDatabasesRequest, BatchGetDatabasesResponse, BatchRunTasksRequest,
-            BatchRunTasksResponse, BatchSkipTasksRequest, BatchSkipTasksResponse,
-            BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
-            BatchUpdateInstancesResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
-            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
-            CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
-            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
-            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
-            GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
-            GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
-            GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue, IssueComment,
-            ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
+            AddDataSourceRequest, ApproveIssueRequest, BatchCancelTaskRunsRequest,
+            BatchCancelTaskRunsResponse, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
+            BatchRunTasksRequest, BatchRunTasksResponse, BatchSkipTasksRequest,
+            BatchSkipTasksResponse, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse,
+            BatchUpdateInstancesRequest, BatchUpdateInstancesResponse,
+            BatchUpdateIssuesStatusRequest, BatchUpdateIssuesStatusResponse,
+            CancelPlanCheckRunRequest, CancelPlanCheckRunResponse, CreateInstanceRequest,
+            CreateIssueCommentRequest, CreateIssueRequest, CreatePlanRequest, CreateRolloutRequest,
+            Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest,
+            GetDatabaseCatalogRequest, GetDatabaseMetadataRequest, GetDatabaseRequest,
+            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
+            GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
+            GetTaskRunLogRequest, GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue,
+            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
             ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
             ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
             ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
             ListRolloutsResponse, ListTaskRunsRequest, ListTaskRunsResponse, Plan, PlanCheckRun,
-            PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RemoveDataSourceRequest,
-            RetryIssueApprovalRequest, ReviewRun, Rollout, RunPlanChecksRequest,
-            RunPlanChecksResponse, RunReviewRequest, SearchDatabasesRequest,
-            SearchDatabasesResponse, SearchIssuesRequest, SearchIssuesResponse, TaskRun,
-            TaskRunLog, TaskRunSession, UndeleteInstanceRequest, UpdateDataSourceRequest,
-            UpdateDatabaseCatalogRequest, UpdateDatabaseRequest, UpdateInstanceRequest,
-            UpdateIssueCommentRequest, UpdateIssueRequest, UpdatePlanRequest,
+            PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse, RejectIssueRequest,
+            RemoveDataSourceRequest, RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun,
+            Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
+            SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
+            SearchIssuesResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
+            UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
+            UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
+            UpdatePlanRequest,
         };
         use super::wire::bytebase::v1::{
             BatchCreateRevisionsRequest, BatchCreateRevisionsResponse, DeleteRevisionRequest,
@@ -500,6 +502,10 @@ impl AuthService {
         let update_comment = self.clone();
         let get_review_run = self.clone();
         let run_review = self.clone();
+        let approve_issue = self.clone();
+        let reject_issue = self.clone();
+        let request_issue = self.clone();
+        let batch_issue_status = self.clone();
         let retry_issue_approval = self.clone();
         let list_comments = self.clone();
         let batch_get_databases = self.clone();
@@ -1303,6 +1309,38 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = get_review_run.clone();
                     async move { service.get_review_run(ctx, req).await }
+                }),
+            )
+            .route::<_, ApproveIssueRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "ApproveIssue",
+                handler_fn(move |ctx, req| {
+                    let service = approve_issue.clone();
+                    async move { service.approve_issue(ctx, req).await }
+                }),
+            )
+            .route::<_, RejectIssueRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "RejectIssue",
+                handler_fn(move |ctx, req| {
+                    let service = reject_issue.clone();
+                    async move { service.reject_issue(ctx, req).await }
+                }),
+            )
+            .route::<_, RequestIssueRequest, Issue>(
+                "bytebase.v1.IssueService",
+                "RequestIssue",
+                handler_fn(move |ctx, req| {
+                    let service = request_issue.clone();
+                    async move { service.request_issue(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchUpdateIssuesStatusRequest, BatchUpdateIssuesStatusResponse>(
+                "bytebase.v1.IssueService",
+                "BatchUpdateIssuesStatus",
+                handler_fn(move |ctx, req| {
+                    let service = batch_issue_status.clone();
+                    async move { service.batch_issue_status(ctx, req).await }
                 }),
             )
             .route::<_, RetryIssueApprovalRequest, Issue>(
@@ -2243,6 +2281,10 @@ impl AuthService {
             .route_service(super::instances::GET, service.clone())
             .route_service(super::instances::LIST, service.clone())
             .route_service(super::review_run::GET, service.clone())
+            .route_service(super::issues::APPROVE, service.clone())
+            .route_service(super::issues::REJECT, service.clone())
+            .route_service(super::issues::REQUEST, service.clone())
+            .route_service(super::issues::BATCH_STATUS, service.clone())
             .route_service(super::issues::RETRY, service.clone())
             .route_service(super::review_run::RUN, service.clone())
             .route_service(super::issue_comments::UPDATE, service.clone())

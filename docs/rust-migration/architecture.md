@@ -1345,8 +1345,8 @@ The pending scheduler admits attempts under the plan limit. Each
 replica dispatches up to two supported non-release PostgreSQL attempts
 from AVAILABLE. A short metadata transaction locks candidates with
 SKIP LOCKED, validates the sheet and publishes the owner. Register
-the project and run ID with a dedicated LISTEN connection before
-commit. Move the connection and cancellation receiver into a separate
+the project and run ID with the replica listener before commit.
+Move the metadata connection and cancellation receiver into a separate
 Tokio task after commit. The next poll reaps finished tasks, checks
 the replica gate and uses available slots. Only a current RUNNING
 owner may publish terminal results.
@@ -1376,3 +1376,18 @@ consumed at that point. A confirmed server lock timeout can enter the
 same bounded retry loop as a rolled-back command. The worker keeps
 one changelog entry across attempts and rechecks ownership after
 backoff. A connection failure during commit leaves the outcome unknown.
+
+### Issue decisions and task cancellation
+
+Read the current approval before resolving the actor's step role.
+Lock the issue and its linked plan and compare the approval and plan
+input version before updating. Append the activity after commit.
+Only the last approval requests the automatic rollout check. Batch
+status writes sort and deduplicate IDs, then lock and validate all
+issues in one project before updating them together.
+
+A separate PostgreSQL connection listens on bytebase_signal per replica.
+A failed listener reconnects after five seconds. Existing attempts
+keep their own metadata and target connections. The signal registry
+matches a task by project and 64-bit run ID and keeps pending receivers
+across a reconnect. Claims without a live listener are rolled back.

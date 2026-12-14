@@ -124,6 +124,7 @@ jobs:
       - run: python3 benchmarks/verify_issue_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_edit.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_issue_decisions.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_draft.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -268,6 +269,7 @@ jobs:
             benchmarks/results/issue-read-cases.json
             benchmarks/results/issue-list-cases.json
             benchmarks/results/issue-edit-cases.json
+            benchmarks/results/issue-decisions-cases.json
             benchmarks/results/issue-draft-cases.json
             benchmarks/results/plan-read-cases.json
             benchmarks/results/plan-list-cases.json

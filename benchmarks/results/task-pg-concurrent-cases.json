@@ -6,6 +6,7 @@
     "status": "passed",
     "services_cleaned": true
   },
+  "reconnected": true,
   "denied": {
     "status": 403,
     "body": {
@@ -38,6 +39,12 @@
         "DONE",
         {},
         true
+      ],
+      [
+        4,
+        "CANCELED",
+        {},
+        true
       ]
     ],
     "history": [
@@ -66,6 +73,14 @@
         "DONE",
         {
           "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
           "gitCommit": "unknown"
         },
         true
@@ -190,6 +205,45 @@
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
             "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "context canceled"
+          }
+        }
+      ],
+      [
+        4,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "conn closed"
           }
         }
       ]

@@ -105,9 +105,15 @@ const SELECT: &str = "SELECT i.project,i.id,i.name,i.description,i.type,i.status
  to_char(i.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'),
  i.payload::text,i.plan_id FROM issue i JOIN project p ON p.resource_id=i.project
 ";
+mod batch;
 mod create;
+mod decisions;
 mod list;
 mod retry;
+pub(super) const APPROVE: &str = "/bytebase.v1.IssueService/ApproveIssue";
+pub(super) const REJECT: &str = "/bytebase.v1.IssueService/RejectIssue";
+pub(super) const REQUEST: &str = "/bytebase.v1.IssueService/RequestIssue";
+pub(super) const BATCH_STATUS: &str = "/bytebase.v1.IssueService/BatchUpdateIssuesStatus";
 mod submit;
 mod update;
 pub(super) use update::labels as canonical_labels;

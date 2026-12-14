@@ -703,7 +703,11 @@
         "frontend/src/routes/project/issue-detail/components/IssueDetailApprovalFlow.tsx",
         "backend/component/review/approval.go",
         "backend/component/review/evaluator.go",
-        "frontend/src/stores/app/issueComment.ts"
+        "frontend/src/stores/app/issueComment.ts",
+        "backend/api/v1/issue_review.go",
+        "backend/component/review/workflow.go",
+        "frontend/src/routes/project/plan-detail/components/review/ReviewActionPopover.tsx",
+        "frontend/src/components/IssueTable.tsx"
       ],
       "source_symbols": [
         "IssueService",
@@ -736,7 +740,9 @@
         "RetryIssueApproval authenticates the creator, rejects drafts and reevaluates incomplete or stale database change approvals. Grant activation and notifications remain pending.",
         "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response. Committed worker results wake the rollout queue even without a current plan check. Supported outdated review slots retain the queued version on completion.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
-        "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
+        "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending.",
+        "Approve or reject the pending role of a submitted database change. Recheck the approval and plan version under lock. Only the creator can request a new decision after rejection. Final approval requests automatic rollout. Grant completion remains open.",
+        "BatchUpdateIssuesStatus authorizes named issues, deduplicates IDs, rejects drafts and reopening DONE, and records a comment for each submitted issue."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -761,7 +767,9 @@
         "src/auth/issue_comments.rs",
         "src/store/issue_comment_filter.rs",
         "src/auth/service.rs",
-        "src/auth/gateway.rs"
+        "src/auth/gateway.rs",
+        "src/auth/issues/decisions.rs",
+        "src/auth/issues/batch.rs"
       ],
       "checks": [
         "benchmarks/verify_issue_draft.py",
@@ -792,7 +800,10 @@
         "benchmarks/results/review-run-cases.json",
         "benchmarks/verify_issue_comments.py",
         "benchmarks/connect-web-client/issue-comments.mjs",
-        "benchmarks/results/issue-comments-cases.json"
+        "benchmarks/results/issue-comments-cases.json",
+        "benchmarks/verify_issue_decisions.py",
+        "benchmarks/connect-web-client/issue-decisions.mjs",
+        "benchmarks/results/issue-decisions-cases.json"
       ],
       "status": "implementing"
     },
@@ -2255,20 +2266,33 @@
     {
       "id": "runner-notifylistener",
       "source_paths": [
-        "backend/runner/notifylistener"
+        "backend/runner/notifylistener/listener.go",
+        "backend/store/signal.go",
+        "proto/store/store/signal.proto"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "Listener.Run",
+        "Listener.listen",
+        "Listener.handleNotification",
+        "Store.SendSignal"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Keep running migrations registered across listener reconnects. Route CANCEL_TASK_RUN only to its project and run. Ignore malformed messages. Active plan check interruption remains pending."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/rollouts/scheduler/postgres/signals.rs",
+        "src/auth/rollouts/scheduler/postgres.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_task_pg_concurrent.py",
+        "benchmarks/verify_task_run_cancel.py",
+        "benchmarks/verify_plan_check_cancel.py",
+        "benchmarks/verify_issue_decisions.py"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-plancheck",

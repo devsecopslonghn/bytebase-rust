@@ -1,12 +1,13 @@
 //! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
 mod execute;
+mod signals;
 
 use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
 use crate::auth::{instances::preview, rollouts::runs::skip};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use tokio::{sync::oneshot, task::JoinSet};
-use tokio_postgres::{AsyncMessage, Client, Config, NoTls, Row};
+use tokio_postgres::{Client, Config, NoTls, Row};
 
 // Lock only the attempt. Never hold a metadata transaction over target I/O.
 const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.environment,
@@ -150,11 +151,19 @@ impl Attempt {
 
 impl AuthService {
     pub async fn run_postgres_tasks(self, config: Config) {
+        let signals = signals::Signals::default();
+        tokio::select! {
+            _ = signals.listen(&config) => {},
+            _ = self.dispatch_postgres(&config, &signals) => {},
+        }
+    }
+
+    async fn dispatch_postgres(&self, config: &Config, signals: &signals::Signals) {
         let mut poll = tokio::time::interval(Duration::from_secs(5));
         poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         // Resume beyond an unsupported page so eligible work cannot starve.
         let mut cursor = (String::new(), 0_i64);
-        // Bound dedicated LISTEN and managed sessions per replica. The
+        // Bound attempt metadata and managed sessions per replica. The
         // pending scheduler still controls the plan's admission limit.
         const CAPACITY: usize = 2;
         let mut running = JoinSet::new();
@@ -185,7 +194,10 @@ impl AuthService {
                 continue;
             }
             while running.len() < CAPACITY {
-                match self.postgres_once(&config, &mut cursor, &mut running).await {
+                match self
+                    .postgres_once(config, signals, &mut cursor, &mut running)
+                    .await
+                {
                     Ok(true) => continue,
                     Ok(false) => break,
                     Err(_) => {
@@ -200,38 +212,12 @@ impl AuthService {
     async fn postgres_once(
         &self,
         config: &Config,
+        signals: &signals::Signals,
         cursor: &mut (String, i64),
         running: &mut JoinSet<Result<(), Error>>,
     ) -> Result<bool, Error> {
-        let (mut db, mut conn) = config.connect(NoTls).await?;
-        let (send, mut receive) = oneshot::channel::<(String, i64)>();
-        let (cancel, canceled) = oneshot::channel();
-        tokio::spawn(async move {
-            let mut key = None;
-            while let Some(Ok(msg)) = std::future::poll_fn(|cx| conn.poll_message(cx)).await {
-                let AsyncMessage::Notification(n) = msg else {
-                    continue;
-                };
-                if key.is_none() {
-                    key = receive.try_recv().ok();
-                }
-                let Some((project, id)) = &key else { continue };
-                let Ok(event) = serde_json::from_str::<Value>(n.payload()) else {
-                    continue;
-                };
-                if event["type"] == "CANCEL_TASK_RUN"
-                    && event["project"] == *project
-                    && event["uid"].as_str().and_then(|v| v.parse::<i64>().ok()) == Some(*id)
-                {
-                    let _ = cancel.send(());
-                    // Keep driving the metadata connection through cleanup.
-                    while let Some(Ok(_)) = std::future::poll_fn(|cx| conn.poll_message(cx)).await {
-                    }
-                    break;
-                }
-            }
-        });
-        db.batch_execute("LISTEN bytebase_signal").await?;
+        let (mut db, conn) = config.connect(NoTls).await?;
+        tokio::spawn(conn);
         let tx = db.transaction().await?;
         let rows = tx.query(NEXT, &[&cursor.0, &cursor.1]).await?;
         let full_page = rows.len() == 32;
@@ -257,7 +243,10 @@ impl AuthService {
         {
             return Ok(false);
         }
-        let _ = send.send((job.project.clone(), job.id));
+        let Some(canceled) = signals.register(&job.project, job.id) else {
+            *cursor = Default::default();
+            return Ok(false);
+        };
         tx.commit().await?;
         // The listener already knows the project and run before the
         // claim becomes visible. Each attempt owns its cancel channel.

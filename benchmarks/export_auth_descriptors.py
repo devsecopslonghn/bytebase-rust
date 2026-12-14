@@ -168,6 +168,8 @@ func main() {
             message(&v1.GetReviewRunRequest{}),
             message(&v1.RunReviewRequest{}),
             message(&v1.RetryIssueApprovalRequest{}),
+            message(&v1.ApproveIssueRequest{}), message(&v1.RejectIssueRequest{}), message(&v1.RequestIssueRequest{}),
+            message(&v1.BatchUpdateIssuesStatusRequest{}), message(&v1.BatchUpdateIssuesStatusResponse{}),
             message(&v1.ReviewRun{}),
             message(&v1.UpdateIssueCommentRequest{}),
             message(&v1.CreateIssueCommentRequest{}),

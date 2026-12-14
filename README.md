@@ -36,7 +36,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - RolloutService CreateRollout for change sheets with direct targets and database groups. An omitted or empty target selects all stages in the pinned implementation. Database creation specs generate project sheets and tasks for the 14 engines enabled by the reference server. Versioned releases retain per-database snapshots of pending files, applied counts and deleted revisions.
 - RolloutService BatchRunTasks queues manual and scheduled attempts, including retries. The pending scheduler promotes due attempts to AVAILABLE under rollout and database limits.
 - The task scheduler tracks the ten-minute HA grace period and checks migration target drift before execution. Failure notification delivery remains pending.
-- The Rust PostgreSQL worker runs up to two admitted non-release attempts per replica. Each has its own cancellation listener.
+- The Rust PostgreSQL worker runs up to two admitted non-release attempts per replica. One reconnecting listener routes cancellation to the matching project and task run.
 - The PostgreSQL migration worker records baseline sync failures for instances without data sources and missing sheets or releases after a baseline. It can execute schema-qualified INSERT, UPDATE and DELETE statements with integer, decimal, ordinary text, boolean and NULL literals and quoted identifiers with an existing changelog, including scoped autocommit, transactional isolation directives, rollback, project lock timeout retries and cancellation via replica signals. Deferred PostgreSQL constraints can fail at commit. The worker reports the failed commit and retries confirmed lock timeouts within the project limit.
 - RolloutService BatchCancelTaskRuns and BatchSkipTasks with PostgreSQL signals and completion tracking. Worker interruption and webhook delivery remain pending.
 - IssueService GetIssue with approval status, role grants and plan references.
@@ -44,6 +44,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - IssueService UpdateIssue for title, description, labels and submission of database drafts in projects without webhooks. Changing labels before rollout resets approval on submitted change plans.
 - IssueService ListIssues and SearchIssues with project grants, draft exclusion, approval filters and ordered paging. Complex query segmentation can differ from Go.
 - IssueService RetryIssueApproval supports creator retries on submitted database changes. Grant activation and approval notifications remain open.
+- IssueService ApproveIssue, RejectIssue and RequestIssue for database changes, with role, creator, editor and generation checks. BatchUpdateIssuesStatus covers submitted issues. Final grant activation is pending.
 - IssueService RunReview replaces queued or running attempts. The worker handles empty reviews on supported targets and when standard rules are disabled. It reports missing or incorrectly scoped direct targets and missing schema metadata on supported PostgreSQL and MySQL targets. Engine analysis and AI execution remain open.
 - Independent empty reviews can complete concurrently. An abandoned review fails after heartbeat expiry and can be retried through RunReview.
 - Review completion requests another rollout check after resolving old findings, including plans without a current check.

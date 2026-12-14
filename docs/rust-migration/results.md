@@ -3234,3 +3234,22 @@ passed (428 passed, five ignored). One release build took 11m33s.
 Ten affected suites took 4m48s for 165 paired cases, 24 Web calls
 and four Rust guards. Local integration took 17m42s. Full CI remains
 pending. See benchmarks/results/m2-task-commit-*.
+
+### Database issue decisions through cancellation
+
+Compared Go 746a8d401e9ecce10deec8e0069efe67660cef11 with Rust using
+isolated PostgreSQL. The decision suite passed 38 paired cases and 16
+Connect-Web calls. It checks role and editor restrictions, stale votes,
+batch rollback, failed post-commit activity, audit and a final vote that
+creates a rollout and reaches a blocked PostgreSQL task. Both servers
+accepted cancellation. Two blocked queries survived a listener disconnect
+and received cancellation after reconnect. Messages during a disconnect
+are still a gap. Final grant activation is outside this checkpoint.
+
+Debug comparisons consumed 70s including an initial mismatch on empty
+batches. The corrected route matches the Go error before handler dispatch.
+Both descriptor checks, fmt, clippy and workspace tests passed via
+orca-build (429 passed, five ignored). Local integration took 26m03s
+including 11m43s for one wrapped release build and 10m53s for 29 affected
+suites (787 paired cases, 140 Web calls, 11 Rust guards). Full CI is
+pending. See benchmarks/results/m2-vote-cancel-* for hashes and timings.

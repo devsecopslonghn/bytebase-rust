@@ -1,0 +1,1644 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 38,
+    "web_calls": 16,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "issue 1000 not found in project alpha"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "issue 1000 not found in project alpha"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1000",
+            "comment": "missing"
+          },
+          "resource": "projects/alpha/issues/1000",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "role denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot reject because the user does not have the required permission"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot reject because the user does not have the required permission"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "role denial"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "self denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot approve because self-approval is not allowed for this project"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot approve because self-approval is not allowed for this project"
+          },
+          "request": {
+            "name": "projects/alpha/issues/2",
+            "comment": "self denial"
+          },
+          "resource": "projects/alpha/issues/2",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "last editor",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot approve because the user is the last Plan editor"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot approve because the user is the last Plan editor"
+          },
+          "request": {
+            "name": "projects/alpha/issues/3",
+            "comment": "last editor"
+          },
+          "resource": "projects/alpha/issues/3",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "editor rejection",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/3",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "REJECTED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/3",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/3",
+            "comment": "editor rejection"
+          },
+          "resource": "projects/alpha/issues/3",
+          "response": {
+            "name": "projects/alpha/issues/3",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "REJECTED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/3",
+            "approvalStatus": "REJECTED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "draft",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "draft issue must be submitted before approval actions are allowed"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "draft issue must be submitted before approval actions are allowed"
+          },
+          "request": {
+            "name": "projects/alpha/issues/4",
+            "comment": "draft"
+          },
+          "resource": "projects/alpha/issues/4",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing approval",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "issue payload approval is nil"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "issue payload approval is nil"
+          },
+          "request": {
+            "name": "projects/alpha/issues/5",
+            "comment": "missing approval"
+          },
+          "resource": "projects/alpha/issues/5",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "finding",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "approval template finding is not done"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "approval template finding is not done"
+          },
+          "request": {
+            "name": "projects/alpha/issues/6",
+            "comment": "finding"
+          },
+          "resource": "projects/alpha/issues/6",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "missing template",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "approval template is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "approval template is required"
+          },
+          "request": {
+            "name": "projects/alpha/issues/7",
+            "comment": "missing template"
+          },
+          "resource": "projects/alpha/issues/7",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "stale plan",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot approve because approval finding is stale"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot approve because approval finding is stale"
+          },
+          "request": {
+            "name": "projects/alpha/issues/8",
+            "comment": "stale plan"
+          },
+          "resource": "projects/alpha/issues/8",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "not rejected",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "cannot request issues because the issue is not rejected"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RequestIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "cannot request issues because the issue is not rejected"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "not rejected"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "reject",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "REJECTED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/1",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "reject"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "REJECTED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/1",
+            "approvalStatus": "REJECTED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rejected",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "cannot approve because the issue has been rejected"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "cannot approve because the issue has been rejected"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "rejected"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "creator required",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot request issues because you are not the issue creator"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RequestIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot request issues because you are not the issue creator"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "creator required"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "resubmit",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/1",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RequestIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "resubmit"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/1",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "approve",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/1",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/1",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "approve"
+          },
+          "resource": "projects/alpha/issues/1",
+          "response": {
+            "name": "projects/alpha/issues/1",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/1",
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "approved",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "the issue has been approved"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "the issue has been approved"
+          },
+          "request": {
+            "name": "projects/alpha/issues/1",
+            "comment": "approved"
+          },
+          "resource": "projects/alpha/issues/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "changed under lock",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot approve because approval finding is stale"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot approve because approval finding is stale"
+          },
+          "request": {
+            "name": "projects/alpha/issues/11",
+            "comment": "changed under lock"
+          },
+          "resource": "projects/alpha/issues/11",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "step one",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/9",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin",
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/9",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/9",
+            "comment": "step one"
+          },
+          "resource": "projects/alpha/issues/9",
+          "response": {
+            "name": "projects/alpha/issues/9",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin",
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/9",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "wrong step",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "cannot approve because the user does not have the required permission"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "cannot approve because the user does not have the required permission"
+          },
+          "request": {
+            "name": "projects/alpha/issues/9",
+            "comment": "wrong step"
+          },
+          "resource": "projects/alpha/issues/9",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "second reject",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/9",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            },
+            {
+              "status": "REJECTED",
+              "principal": "users/b@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin",
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/9",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/9",
+            "comment": "second reject"
+          },
+          "resource": "projects/alpha/issues/9",
+          "response": {
+            "name": "projects/alpha/issues/9",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              },
+              {
+                "status": "REJECTED",
+                "principal": "users/b@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin",
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/9",
+            "approvalStatus": "REJECTED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "keep earlier vote",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/9",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin",
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/9",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RequestIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/9",
+            "comment": "keep earlier vote"
+          },
+          "resource": "projects/alpha/issues/9",
+          "response": {
+            "name": "projects/alpha/issues/9",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin",
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/9",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "step two",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/9",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            },
+            {
+              "status": "APPROVED",
+              "principal": "users/b@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin",
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/9",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/9",
+            "comment": "step two"
+          },
+          "resource": "projects/alpha/issues/9",
+          "response": {
+            "name": "projects/alpha/issues/9",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              },
+              {
+                "status": "APPROVED",
+                "principal": "users/b@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin",
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/9",
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rollout after vote",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/10",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/10",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/10",
+            "comment": "rollout after vote"
+          },
+          "resource": "projects/alpha/issues/10",
+          "response": {
+            "name": "projects/alpha/issues/10",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/10",
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.IssueService/BatchUpdateIssuesStatus\", user does not have permission \"bb.issues.update\", extra [projects/alpha]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjEvYnl0ZWJhc2UudjEuSXNzdWVTZXJ2aWNlL0JhdGNoVXBkYXRlSXNzdWVzU3RhdHVzEhBiYi5pc3N1ZXMudXBkYXRlGg5wcm9qZWN0cy9hbHBoYQ",
+              "debug": {
+                "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+                "requiredPermissions": [
+                  "bb.issues.update"
+                ],
+                "resources": [
+                  "projects/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "batch draft",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot change status for draft issue 4; submit the issue first"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot change status for draft issue 4; submit the issue first"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/alpha/issues/4"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch done",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "cannot change status from DONE to CANCELED for issue 16"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "cannot change status from DONE to CANCELED for issue 16"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/alpha/issues/16"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "batch absent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "expected 2 issues in project alpha, found 1"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "expected 2 issues in project alpha, found 1"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/alpha/issues/101"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "failed approval write",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to update issue approval: ERROR: fixture issue failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to update issue approval: ERROR: fixture issue failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "name": "projects/alpha/issues/15",
+            "comment": "failed approval write"
+          },
+          "resource": "projects/alpha/issues/15",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "atomic status rollback",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to batch update issues, err: failed to update: ERROR: fixture issue failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to batch update issues, err: failed to update: ERROR: fixture issue failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/14",
+              "projects/alpha/issues/15"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "postcommit event failure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/17",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "REJECTED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/17",
+          "approvalStatus": "REJECTED"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RejectIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/17",
+            "comment": "postcommit event failure"
+          },
+          "resource": "projects/alpha/issues/17",
+          "response": {
+            "name": "projects/alpha/issues/17",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "REJECTED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/17",
+            "approvalStatus": "REJECTED"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty batch",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to check permission for method \"/bytebase.v1.IssueService/BatchUpdateIssuesStatus\", extra [], err: no resource found for IAM auth method"
+        },
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "name": "mixed parents",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "all issues must belong to the same project, found \"alpha\" and \"archived\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "all issues must belong to the same project, found \"alpha\" and \"archived\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/archived/issues/1"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/archived",
+          "status": {
+            "code": 3,
+            "message": "all issues must belong to the same project, found \"alpha\" and \"archived\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/archived/issues/1"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "deduplicated",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/13",
+              "projects/alpha/issues/12",
+              "projects/alpha/issues/13"
+            ],
+            "status": "CANCELED",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "reopen",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12"
+            ],
+            "status": "OPEN",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "finish",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/BatchUpdateIssuesStatus",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "issues": [
+              "projects/alpha/issues/12",
+              "projects/alpha/issues/13"
+            ],
+            "status": "DONE",
+            "reason": "lifecycle"
+          },
+          "resource": "projects/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "cancel approved migration",
+      "vote": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/20",
+          "title": "Review",
+          "type": "DATABASE_CHANGE",
+          "status": "OPEN",
+          "approvers": [
+            {
+              "status": "APPROVED",
+              "principal": "users/a@example.com"
+            }
+          ],
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/b@example.com",
+          "createTime": "2026-01-01T00:00:00Z",
+          "plan": "projects/alpha/plans/20",
+          "approvalStatus": "APPROVED"
+        },
+        "cookies": []
+      },
+      "cancel": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "logs": [
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "context canceled"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "conn closed"
+          }
+        }
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/ApproveIssue",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/20",
+            "comment": "launch"
+          },
+          "resource": "projects/alpha/issues/20",
+          "response": {
+            "name": "projects/alpha/issues/20",
+            "title": "Review",
+            "type": "DATABASE_CHANGE",
+            "status": "OPEN",
+            "approvers": [
+              {
+                "status": "APPROVED",
+                "principal": "users/a@example.com"
+              }
+            ],
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/b@example.com",
+            "createTime": "2026-01-01T00:00:00Z",
+            "plan": "projects/alpha/plans/20",
+            "approvalStatus": "APPROVED"
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/20/rollout/stages/prod/tasks/-",
+            "taskRuns": [
+              "projects/alpha/plans/20/rollout/stages/prod/tasks/102/taskRuns/101"
+            ]
+          },
+          "resource": "projects/alpha/plans/20/rollout/stages/prod/tasks/-",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "rejectIssue"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "requestIssue"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "approveIssue"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "batchUpdateIssuesStatus"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "rejectIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "requestIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "approveIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "batchUpdateIssuesStatus"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "rejectIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "requestIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "approveIssue"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "batchUpdateIssuesStatus"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "rejectIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "requestIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "approveIssue"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "batchUpdateIssuesStatus"
+    }
+  ]
+}

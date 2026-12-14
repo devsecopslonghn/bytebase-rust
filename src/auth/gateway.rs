@@ -34,6 +34,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/rollouts",any(rollout_collection))
         .route("/v1/projects/{project}/plans/{plan}",any(plan_resource))
         .route("/v1/projects/{project}/issues",any(issue_collection))
+        .route("/v1/projects/{project}/issues:batchUpdateStatus",any(issue_collection))
         .route("/v1/projects/{project}/issues:search",any(issue_collection))
         .route("/v1/projects/{project}/issues/{action}",any(comment_action))
         .route("/v1/projects/{project}/issues/{issue}/reviewRun",any(review_run))
@@ -4153,6 +4154,66 @@ async fn comment_action(
                 .await,
         );
     }
+    if let Some(issue) = action.strip_suffix(":approve") {
+        use super::wire::bytebase::v1::ApproveIssueRequest;
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: ApproveIssueRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.ApproveIssueRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("projects/{project}/issues/{issue}");
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(service.approve_issue(ctx, req).await);
+    }
+    if let Some(issue) = action.strip_suffix(":reject") {
+        use super::wire::bytebase::v1::RejectIssueRequest;
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: RejectIssueRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.RejectIssueRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("projects/{project}/issues/{issue}");
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(service.reject_issue(ctx, req).await);
+    }
+    if let Some(issue) = action.strip_suffix(":request") {
+        use super::wire::bytebase::v1::RequestIssueRequest;
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: RequestIssueRequest = if bytes.is_empty() {
+            Default::default()
+        } else {
+            match gateway_json::typed_body("bytebase.v1.RequestIssueRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            }
+        };
+        req.name = format!("projects/{project}/issues/{issue}");
+        let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
+        return gateway_response(service.request_issue(ctx, req).await);
+    }
     if let Some(issue) = action.strip_suffix(":retryApproval") {
         use super::wire::bytebase::v1::RetryIssueApprovalRequest;
         if parts.method != Method::POST {
@@ -4234,10 +4295,27 @@ async fn issue_collection(
     Path(project): Path<String>,
     request: Request,
 ) -> Response {
-    use super::wire::bytebase::v1::{ListIssuesRequest, SearchIssuesRequest};
+    use super::wire::bytebase::v1::{
+        BatchUpdateIssuesStatusRequest, ListIssuesRequest, SearchIssuesRequest,
+    };
     let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let parent = format!("projects/{project}");
+    if parts.uri.path().ends_with(":batchUpdateStatus") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: BatchUpdateIssuesStatusRequest =
+            match gateway_json::typed_body("bytebase.v1.BatchUpdateIssuesStatusRequest", &bytes) {
+                Ok(v) => v,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        return gateway_response(service.batch_issue_status(ctx, req).await);
+    }
     if parts.uri.path().ends_with(":search") {
         if parts.method != Method::POST {
             return method_error(parts.method, parts.uri);

@@ -1961,3 +1961,12 @@ Pushed e42c537 and aff1a51. Run 49198793868 is in progress on aff1a51.
 Ten affected suites passed locally for the next executor changes.
 Full regression is pending. Next follow a final approval through
 automatic rollout to cancellation of a blocked PostgreSQL command.
+
+### Database issue decisions and running task cancellation
+
+ApproveIssue, RejectIssue, RequestIssue and BatchUpdateIssuesStatus
+passed affected release checks together with the PostgreSQL listener.
+The approval-to-cancellation test uses a real blocked migration.
+Run 49198793868 on aff1a51 is still in progress. Full regression on
+this integration is pending. Next cover access and role grant completion
+after a final approval, including partial failures and IAM contention.

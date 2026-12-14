@@ -1491,8 +1491,8 @@ than in Go. Attempts requiring a live driver remain available.
 
 Execute only fully recognized sheets. A statement outside the supported
 subset leaves the entire attempt available. This avoids applying a prefix
-before finding unsupported SQL. One metadata listener and one PostgreSQL
-target connection serve the current attempt. A canceled query is interrupted
+before finding unsupported SQL. The replica listener is shared. Each attempt
+has a metadata connection and a PostgreSQL target connection. A canceled query is interrupted
 and its transaction discarded. The Go client exposes a closed connection
 during cancellation. The Rust driver returns the same log representation
 for that path.
@@ -1723,3 +1723,18 @@ A dead owner's incomplete result must leave the old thread visible.
 The cleaner fails the run after heartbeat expiry and retains its
 original approval version. An explicit retry advances the attempt.
 This does not establish throughput or cancellation during AI analysis.
+
+### Approval and cancellation boundaries
+
+Approver role denial carries the warning marker. Self-approval and
+ownership refusals follow the ordinary audit path. Rejecting a step
+preserves earlier votes. A creator's new request removes rejected
+votes. Final grant decisions need activation and remain outside the
+database-change path. External webhook delivery and MCP confirmation
+still need dedicated coverage.
+
+Use the pinned Signal descriptor to distinguish task and plan events.
+A listener disconnect cannot be treated as task cancellation. PostgreSQL
+does not replay notifications sent while disconnected. The listener
+adds one idle connection per replica. Live plan check interruption
+by approval generation remains open.

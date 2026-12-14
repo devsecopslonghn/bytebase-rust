@@ -185,3 +185,10 @@ is recorded in m2-task-session-descriptors.log.
 PreviewTaskRunRollbackRequest and PreviewTaskRunRollbackResponse expose
 the task run name and the generated statement. See the descriptor hash in
 m2-task-rollback-descriptors.log.
+
+The metadata descriptor set includes bytebase.store.Signal. PostgreSQL
+notifications use proto JSON with a symbolic or numeric type and int64
+fields. See m2-vote-cancel-metadata.log for the pinned artifact digest.
+
+ApproveIssue, RejectIssue, RequestIssue and BatchUpdateIssuesStatus
+use the pinned IssueService message descriptors. See m2-vote-cancel-descriptors.log.
