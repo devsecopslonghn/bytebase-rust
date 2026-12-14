@@ -2376,6 +2376,7 @@
         "Fail missing PostgreSQL or MySQL schema metadata with FAILED_PRECONDITION and preserve previous threads and approval generation.",
         "Report missing or deleted direct targets and noncanonical project scope. Aggregate failures in plan order and retain the status code for unsynced units outside the displayed reasons.",
         "Allow a second empty review to complete while one transaction is blocked. Roll back interrupted changes, reap abandoned ownership, preserve the approval input version and retry once via RunReview.",
+        "Review a single synchronized constant-projection sheet up to 64 KiB on PostgreSQL and MySQL under an explicit SYNTAX-only policy. Skip unsupported statements and stale generations.",
         "Engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [
@@ -2388,6 +2389,7 @@
         "src/auth/review_run/completion.rs",
         "src/auth/review_run/worker.rs",
         "src/auth/review_run/worker/unsynced.rs",
+        "src/auth/review_run/worker/projections.rs",
         "src/main.rs"
       ],
       "checks": [

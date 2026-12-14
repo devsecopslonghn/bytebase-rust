@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Hold a review completion open, finish a sibling, crash, reap and retry."""
 import argparse
+import hashlib
 from contextlib import ExitStack
 import json
 from pathlib import Path
@@ -66,7 +67,7 @@ def state(urls, expected, attempt, audits):
     for url in urls:
         record = json.loads(sql(url, """SELECT json_build_object(
             'runs',(SELECT json_agg(json_build_array(issue_id,status,attempt,payload)
-                ORDER BY issue_id) FROM review_run WHERE project='alpha'),
+                ORDER BY issue_id) FROM review_run WHERE project='alpha' AND issue_id IN (301,302)),
             'prior',(SELECT json_build_array(thread_state,payload) FROM issue_comment WHERE resource_id='prior'),
             'events',(SELECT json_agg(json_build_array(issue_id,payload) ORDER BY issue_id)
                 FROM issue_comment WHERE payload ? 'reviewRunCompletion'),
@@ -88,13 +89,55 @@ def state(urls, expected, attempt, audits):
     return states[0]
 
 
-def exercise(root, urls, binaries):
+def synced_targets(urls):
+    statement = 'SELECT NULL, TRUE, -1.25; SELECT 42;'
+    sha = hashlib.sha256(statement.encode()).hexdigest()
+    targets = ['instances/pg/databases/app', 'instances/mysql/databases/app']
+    change = dict(targets=targets, sheetSha256=sha)
+    for url in urls:
+        sql(url, f"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+              VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{{"rules":["SYNTAX"]}}');
+            INSERT INTO instance(workspace,resource_id,metadata)
+              VALUES ('ws-a','pg','{{"engine":"POSTGRES"}}'),('ws-a','mysql','{{"engine":"MYSQL"}}');
+            INSERT INTO db(instance,project,name) VALUES ('pg','alpha','app'),('mysql','alpha','app');
+            INSERT INTO db_schema(instance,db_name) VALUES ('pg','app'),('mysql','app');
+            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),'{statement}');
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'));
+            UPDATE plan SET config=jsonb_set(config,'{{specs,0,changeDatabaseConfig}}','{json.dumps(change)}')
+              WHERE project='alpha' AND id IN (301,302)""")
+
+
+def queued_guards(url):
+    # More than one page precedes the two eligible runs. Rust must skip a
+    # mixed statement sheet and a mismatched generation, also after restart.
+    statement = 'SELECT 1; SELECT ('
+    sha = hashlib.sha256(statement.encode()).hexdigest()
+    sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),'{statement}');
+        INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'));
+        INSERT INTO plan(project,id,creator,name,description,config)
+          SELECT 'alpha',n,creator,'Deferred','',
+            CASE WHEN n=289 THEN config ELSE
+              jsonb_set(config,'{{specs,0,changeDatabaseConfig,sheetSha256}}',to_jsonb('{sha}'::text)) END
+          FROM plan CROSS JOIN generate_series(281,289) n WHERE project='alpha' AND id=301;
+        INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+          SELECT 'alpha',n,n,'a@example.com','Review','DATABASE_CHANGE','OPEN','{{"draft":true}}'
+            FROM generate_series(281,289) n;
+        INSERT INTO review_run(project,issue_id,status,payload)
+          SELECT 'alpha',n,'AVAILABLE',jsonb_build_object('approvalInputVersion',
+            CASE WHEN n=289 THEN '9007199254740992' ELSE '9007199254740993' END)
+            FROM generate_series(281,289) n""")
+
+
+def exercise(root, urls, binaries, synced=False):
     prepare(urls)
+    if synced:
+        synced_targets(urls)
+        queued_guards(urls[1])
     cases = []
 
     def start(stack, suffix):
         return [stack.enter_context(app(binary, url, root, go=i == 0, go_args=['--ha'],
-                    prefix='review-restart', logsuffix=suffix, with_process=True))
+                    prefix='review-synced' if synced else 'review-restart', logsuffix=suffix, with_process=True))
                 for i, (binary, url) in enumerate(zip(binaries, urls))]
 
     with ExitStack() as stack:
@@ -142,6 +185,10 @@ def exercise(root, urls, binaries):
         for url in urls:
             wait_for(url, "SELECT status FROM review_run WHERE issue_id=301", 'DONE')
         cases.append(dict(api=rpc(restarted, method='GetReviewRun'), state=state(urls, 'DONE', 1, 3)))
+    if synced:
+        assert sql(urls[1], """SELECT count(*) FROM review_run WHERE project='alpha'
+            AND issue_id BETWEEN 281 AND 289 AND status='AVAILABLE' AND replica_id IS NULL
+            AND attempt=0""") == '9'
     return cases
 
 
@@ -154,12 +201,16 @@ def main():
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
     cases = []
-    with tempfile.TemporaryDirectory(prefix='bb-review-') as tmp:
-        root = Path(tmp)
-        with servers(root, *binaries, prefix='review-init',
-                     after_stop=lambda urls: cases.extend(exercise(root, urls, binaries))):
-            pass
-    summary = dict(source=PIN, cases=len(cases), web_calls=0, status='passed', services_cleaned=True)
+    for synced in (False, True):
+        with tempfile.TemporaryDirectory(prefix='bb-review-') as tmp:
+            root = Path(tmp)
+            def after_stop(urls):
+                records = exercise(root, urls, binaries, synced)
+                cases.extend(dict(synced=synced, result=case) for case in records)
+            with servers(root, *binaries, prefix='review-init-synced' if synced else 'review-init',
+                         after_stop=after_stop):
+                pass
+    summary = dict(source=PIN, cases=len(cases), rust_guards=9, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/review-restart-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
     print(summary)

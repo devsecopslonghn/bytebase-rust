@@ -108,7 +108,7 @@ fn advice(
 
 // Syntax errors precede schema lookup. Recognize only entire lists of
 // constant projections, which cannot reference a table or require EXPLAIN.
-fn constant_projections(sql: &str) -> bool {
+pub(in crate::auth) fn constant_projections(sql: &str) -> bool {
     static SELECT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
         let atom = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,18})?|TRUE|FALSE|NULL)";
         regex::Regex::new(&format!(

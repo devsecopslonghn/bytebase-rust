@@ -3293,3 +3293,26 @@ for plan 1. A diagnostic-only change now captures the backend and state.
 The unchanged debug binary passed on retry and release passed. The
 original timeout remains unexplained. Full CI is pending.
 See benchmarks/results/m2-pg-reports-*.
+
+### Synchronized syntax review and replica fixtures
+
+Run 49209859376 took 32m50s and failed identity. A bootstrap heartbeat
+can survive shutdown, though the CI database was unavailable for direct
+inspection. After clearing only the exited bootstrap records, actuator,
+login, task_pg and plan_wakeup passed in 63s on the d4c5657 release
+(130 cases, 36 Web calls, four Rust guards). Live multi-replica fixtures
+are populated after cloning. Full verification of the fix is pending.
+
+Against Go 746a8d401e9ecce10deec8e0069efe67660cef11, review_restart
+passed six paired snapshots and nine Rust deferral guards. An interrupted
+completion left the prior thread open. A sibling finished, restart
+reaped the abandoned owner, and retry resolved the finding with one
+completion event. Both servers agreed on audit and task effects.
+
+The frozen integration took 18m10s via orca-build. Both descriptor
+checks, fmt, clippy and workspace tests passed (431 passed, five ignored).
+One release build took 11m44s. Sixteen affected suites took 4m37s
+of verifier time with 446 paired cases, 88 Web calls and 16 Rust guards.
+This covers direct synchronized constant projections under an explicit
+syntax-only policy. General SQL analysis and full CI remain pending.
+See benchmarks/results/m2-syntax-reviews-* and review-restart-cases.json.

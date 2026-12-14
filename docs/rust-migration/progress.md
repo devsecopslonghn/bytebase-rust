@@ -1987,3 +1987,16 @@ next push contains 6dfd052, c91eba3 and 2f19ddb. Run 49209859376 on
 2f19ddb is pending. The local report worker passed affected checks.
 Next connect synchronized targets to syntax-only review completion
 and exercise the owner fence through a process restart.
+
+### Synchronized syntax review through restart
+
+Run 49209859376 on 2f19ddb passed build, rollout, catalog and HA.
+Identity stopped at an actuator replica count of one versus two.
+The differential bootstrap now drops exited bootstrap heartbeats before
+cloning synthetic metadata. The live single-server check requires one
+active replica. Run 49213845303 on e1c5ff1 is pending.
+
+Local synchronized syntax reviews passed restart, rollback, retry and
+the affected approval and rollout suites. Full regression on this batch
+is pending. Next exercise standard review rules for constant projections
+and PostgreSQL task dispatch from committed pending-run promotions.

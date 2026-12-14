@@ -36,6 +36,7 @@ struct Outcome(&'static str, Value);
 mod approval;
 pub(in crate::auth) use approval::Completion;
 mod reports;
+pub(in crate::auth) use reports::constant_projections;
 
 #[derive(Clone, Copy)]
 enum Review {

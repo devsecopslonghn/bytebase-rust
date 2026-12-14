@@ -1755,3 +1755,11 @@ the precondition reports to complete statements in the supported grammar.
 Exclude table access, comments, functions and mixed writes. Leave
 unsupported reports unclaimed. Never use this recognition to authorize
 SQL execution or grant access.
+
+### Review synchronized constant projections
+
+Keep the standard rule set and AI reviews outside this restricted
+path. An explicit syntax-only policy allows the same grammar as the
+statement report worker. A mixed or unrecognized sheet must not
+resolve an old finding. Preserve the two-worker limit and existing
+abandoned-run cleanup on restart.

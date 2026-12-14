@@ -1415,3 +1415,18 @@ mode. A constant projection has no changed tables, statement types or
 row estimates. The worker validates the connection configuration and
 returns the empty change summary without sending SQL. TLS, tenant mode,
 multiple sources and successful MySQL summaries remain outside this path.
+
+### Syntax-only review scheduling
+
+The review worker scans a page of up to eight candidate runs with
+SKIP LOCKED. It considers a single change spec with synchronized,
+project-owned PostgreSQL or MySQL targets, an explicit SYNTAX-only
+policy and a sheet up to 64 KiB. All statements must be recognized
+constant projections. The 64 KiB limit bounds the extra memory held
+while inspecting a locked page. A cursor moves beyond ineligible
+sheets on the next scan and wraps at the end.
+
+The claim transaction checks approval generation, stores replica
+ownership and returns the attempt. Separate completion transactions
+lock previous findings and check ownership again before committing
+thread resolution and the completion event.

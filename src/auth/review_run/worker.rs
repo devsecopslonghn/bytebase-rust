@@ -1,4 +1,5 @@
 //! Claim review slots that need neither a live SQL evaluator nor a model.
+mod projections;
 mod unsynced;
 use super::{AuthService, RequestDb, completion};
 use crate::store::request::Error;
@@ -53,6 +54,7 @@ impl AuthService {
         // Bound the number of result transactions borrowing pool clients.
         const CAPACITY: usize = 2;
         let mut running = JoinSet::new();
+        let mut cursor = projections::Cursor::default();
         loop {
             tokio::select! {
                 _=poll.tick()=>{},
@@ -74,7 +76,7 @@ impl AuthService {
                 if running.len() >= CAPACITY {
                     break;
                 }
-                match self.process_review(&mut running).await {
+                match self.process_review(&mut running, &mut cursor).await {
                     Ok(true) => {}
                     Ok(false) => break,
                     Err(_) => {
@@ -96,24 +98,27 @@ impl AuthService {
     async fn process_review(
         &self,
         running: &mut JoinSet<Result<(), Error>>,
+        cursor: &mut projections::Cursor,
     ) -> Result<bool, Error> {
         let db = self.review_db();
         let replica = self.replica_id.to_string();
         let rows = db
             .query(CLAIM.into(), vec![Box::new(replica.clone())])
             .await?;
-        let Some(row) = rows.first() else {
-            let Some((project, issue, completed)) = unsynced::process(&db, replica).await? else {
-                return Ok(false);
-            };
+        let (project, issue, attempt) = if let Some(row) = rows.first() {
+            (row.get(0), row.get(1), row.get(2))
+        } else if let Some((project, issue, completed)) =
+            unsynced::process(&db, replica.clone()).await?
+        {
             if completed {
                 self.check_review_rollout(&db, project, issue).await?;
             }
             return Ok(true);
+        } else if let Some(job) = cursor.claim(&db, &replica).await? {
+            job
+        } else {
+            return Ok(false);
         };
-        let project: String = row.get(0);
-        let issue: i64 = row.get(1);
-        let attempt: i32 = row.get(2);
         let worker = self.clone();
         running.spawn(async move {
             worker
