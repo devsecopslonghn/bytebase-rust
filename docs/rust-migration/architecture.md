@@ -1677,3 +1677,18 @@ Use a read-only transaction. Read column metadata from PostgreSQL and
 rows in text format so NUMERIC stays exact. Record the original SQL
 in query history and omit rows in audit responses. Keep the engine
 latency per result and the elapsed duration for the whole request.
+
+### PostgreSQL definitions and SDL downloads
+
+Resolve shared and project-scoped names through the existing database
+authorization path. Require bb.databases.getSchema before reading
+stored schema metadata. Recheck workspace, instance owner and database
+project in the read. Only the SDL path requests a sync on cache miss.
+Render from the structured projection independently of raw_dump.
+
+The bounded renderer covers ordinary schemas, tables, simple primary
+keys and views. SDL embeds the primary key, omits owners and skips the
+backup schema. The dump uses ALTER statements. Validate metadata shape
+before returning output. Multi-file downloads validate entry names and
+reject duplicates. The comparison decodes each archive, checks CRCs
+and compares the full mapping of paths to SQL.

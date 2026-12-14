@@ -2192,3 +2192,21 @@ integration checks are tracked separately.
 The SQL Editor release comparison passed 28 cases plus eight browser
 calls and three Rust guards. The broader local batch retained six
 known auth_info differences. Full regression on the new SHA is pending.
+
+### PostgreSQL object definitions and SDL downloads
+
+GetSchemaString and GetDatabaseSDLSchema now read a bounded subset of
+stored PostgreSQL metadata. The debug comparison covers shared and
+project names, IAM failures, missing objects, default and explicit file
+formats, SQL content, ZIP entries, REST and browser clients. Client
+metadata overrides, dependency graphs, advanced constraints, other
+object types and other engines remain open.
+
+CI [49283807117](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49283807117)
+passed all seven jobs on a60d3d4 in 27m56s, covering both PostgreSQL
+task predicates and DML review. The query revision 5a4a8f5 has a
+separate run in 49288971142.
+
+The local release comparison passed all 30 schema export cases and
+eight browser calls. Eleven affected suites completed with the six
+known auth_info differences. Full CI for schema export is pending.

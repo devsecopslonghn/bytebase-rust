@@ -208,3 +208,8 @@ The SQL editor uses QueryRequest, QueryOption, QueryResponse,
 QueryResult, QueryRow, RowValue and MaskingReason from the pinned SQL
 service. The direct dependency on google/protobuf/struct.proto resolves
 the NULL and structured value branches of RowValue.
+
+GetSchemaString and GetDatabaseSDLSchema use the pinned database
+service request and response messages, including the object and SDL
+format enums. The wire schema for an SDL download carries raw bytes
+and a content type. Proto JSON transports the bytes as base64.

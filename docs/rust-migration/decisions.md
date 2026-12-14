@@ -1995,3 +1995,10 @@ the cap per statement, so the response and its audit copy may contain
 rewritten SQL. History retains the entire input string. The comparison
 checks latency presence and agreement between each result and its
 audit copy, then removes measured durations before comparing servers.
+
+### Use the existing ZIP dependency for SDL
+
+Declare zip 9.9.0 directly with deflate. The spreadsheet exporter already
+uses this locked version. Compare decoded files because compressors can
+produce different bytes for the same SQL. Keep unsupported object types
+explicit to avoid returning an incomplete migration script.

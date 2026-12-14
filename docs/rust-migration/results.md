@@ -3721,3 +3721,34 @@ with the same six known differences in malformed requests and abrupt
 connection closure. Other affected suites passed. Full CI for this
 revision is pending. See `benchmarks/results/sql-query-cases.json`,
 `m2-sql-query-timings.json` and `m2-sql-query-affected.json`.
+
+### PostgreSQL schema export
+
+Thirty requests against the pinned Go server established ordering
+and SQL formatting. The paired debug run on isolated PostgreSQL
+took 9s for 30 cases and eight Connect-Web calls. Incremental check
+took 42s, two focused tests took 150s including compilation and the
+debug build took 94s. Both the stored projection and the audit log
+were checked after requests. The ZIP assertion verifies every entry,
+CRC and decoded file, excluding compressor byte layout.
+
+Clippy rejected an identity conversion on the response byte vector.
+After removing it, the integration resumed at formatting with the
+same verified descriptor inputs.
+
+CI build job 151651077683 on 5a4a8f5 restored a 562036517-byte Rust
+dependency cache in 8s. The build job took 10m53s compared with
+11m24s in job 151633139039 on a60d3d4. This comparison spans two
+different revisions and runners. The HA suite in the earlier run
+took 15m18s to verify the real periodic tick and replica coordination.
+
+The local integration took 21m58s from the first descriptor check
+through the last affected suite, including the clippy correction.
+Both descriptors, fmt, clippy and 449 workspace tests passed with
+five ignored. Release compilation took 14m08s. Eleven affected
+suites ran in 3m58s with 398 paired cases, 96 Connect-Web calls
+and three Rust guards. Six known auth_info differences remained.
+The schema export comparison passed 30 cases and eight browser calls
+in 7s. See `benchmarks/results/schema-export-cases.json`,
+`m2-schema-export-affected.json` and `m2-schema-export-timings.json`.
+Full CI on this revision is pending.

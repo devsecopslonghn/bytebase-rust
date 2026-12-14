@@ -103,6 +103,8 @@ func main() {
             message(&v1.BatchUpdateDatabasesResponse{}),
             message(&v1.GetDatabaseSchemaRequest{}),
             message(&v1.DatabaseSchema{}),
+            message(&v1.GetDatabaseSDLSchemaRequest{}),message(&v1.DatabaseSDLSchema{}),
+            message(&v1.GetSchemaStringRequest{}),message(&v1.GetSchemaStringResponse{}),
             message(&v1.GetDatabaseMetadataRequest{}),
             message(&v1.DatabaseMetadata{}),
             message(&v1.EventTriggerMetadata{}),

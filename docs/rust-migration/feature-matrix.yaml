@@ -423,6 +423,7 @@
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
         "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters.",
         "UpdateDatabase and BatchUpdateDatabases with transfer permissions, label and environment changes, per-project audits, rollback and stale ownership checks.",
+        "GetSchemaString and GetDatabaseSDLSchema for stored PostgreSQL schemas, tables, primary keys and simple views. Check bb.databases.getSchema, object lookup, single-file SQL, ZIP entries and unchanged metadata.",
         "GetDatabaseSchema returns stored dumps. On a cache miss, schema and metadata reads synchronize supported PostgreSQL targets and read the winning projection.",
         "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit.",
         "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh."
@@ -440,6 +441,7 @@
         "src/store/projects.rs",
         "src/auth/database/update.rs",
         "src/auth/database/metadata.rs",
+        "src/auth/database/definition.rs",
         "src/auth/pg_schema.rs",
         "src/auth/database/sync.rs",
         "src/store/schema_history.rs"
@@ -455,6 +457,9 @@
         "benchmarks/connect-web-client/database-write.mjs",
         "benchmarks/results/database-write-cases.json",
         "benchmarks/verify_database_schema.py",
+        "benchmarks/verify_schema_export.py",
+        "benchmarks/connect-web-client/schema-export.mjs",
+        "benchmarks/results/schema-export-cases.json",
         "benchmarks/connect-web-client/database-schema.mjs",
         "benchmarks/results/database-schema-cases.json",
         "benchmarks/verify_database_metadata.py",

@@ -412,10 +412,11 @@ impl AuthService {
             BatchUpdateIssuesStatusResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
             CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
             CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
-            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
-            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
-            GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
-            GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
+            DatabaseSDLSchema, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSDLSchemaRequest,
+            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
+            GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
+            GetSchemaStringRequest, GetSchemaStringResponse, GetTaskRunLogRequest,
             GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue, IssueComment,
             ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
             ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
@@ -474,6 +475,8 @@ impl AuthService {
         let batch_update_databases = self.clone();
         let get_database_metadata = self.clone();
         let get_database_schema = self.clone();
+        let get_sdl = self.clone();
+        let get_definition = self.clone();
         let delete_instance = self.clone();
         let undelete_instance = self.clone();
         let update_instance = self.clone();
@@ -1245,6 +1248,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = get_database_metadata.clone();
                     async move { service.get_database_metadata(ctx, req).await }
+                }),
+            )
+            .route::<_, GetDatabaseSDLSchemaRequest, DatabaseSDLSchema>(
+                "bytebase.v1.DatabaseService",
+                "GetDatabaseSDLSchema",
+                handler_fn(move |ctx, req| {
+                    let service = get_sdl.clone();
+                    async move { service.get_sdl(ctx, req).await }
+                }),
+            )
+            .route::<_, GetSchemaStringRequest, GetSchemaStringResponse>(
+                "bytebase.v1.DatabaseService",
+                "GetSchemaString",
+                handler_fn(move |ctx, req| {
+                    let service = get_definition.clone();
+                    async move { service.get_definition(ctx, req).await }
                 }),
             )
             .route::<_, GetDatabaseSchemaRequest, DatabaseSchema>(
@@ -2336,6 +2355,8 @@ impl AuthService {
             .route_service(super::database::BATCH_UPDATE, service.clone())
             .route_service(super::database::METADATA, service.clone())
             .route_service(super::database::SCHEMA, service.clone())
+            .route_service(super::database::definition::SDL, service.clone())
+            .route_service(super::database::definition::STRING, service.clone())
             .route_service(super::instances::DELETE, service.clone())
             .route_service(super::instances::UNDELETE, service.clone())
             .route_service(super::instances::SYNC, service.clone())

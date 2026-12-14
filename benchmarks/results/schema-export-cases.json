@@ -1,0 +1,421 @@
+{
+  "summary": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 30,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "definition anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetSchemaString\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldFNjaGVtYVN0cmluZxIWYmIuZGF0YWJhc2VzLmdldFNjaGVtYRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetSchemaString",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad/schemaString\": invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/unknown\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "definition REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabaseSDLSchema\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjEvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlU0RMU2NoZW1hEhZiYi5kYXRhYmFzZXMuZ2V0U2NoZW1hGhFwcm9qZWN0cy9hcmNoaXZlZA",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabaseSDLSchema",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl local",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/unknown\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "sdl REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "zip",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "application/zip",
+          "files": {
+            "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
+            "schemas/extra/schema.sql": "CREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\n",
+            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\n",
+            "schemas/public/views/listed.sql": "CREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n",
+            "schemas/extra/tables/events.sql": "CREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "local zip",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "application/zip",
+          "files": {
+            "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
+            "schemas/extra/schema.sql": "CREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\n",
+            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\n",
+            "schemas/public/views/listed.sql": "CREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n",
+            "schemas/extra/tables/events.sql": "CREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "single",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unknown format",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported SDL format: 9"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing metadata",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "metadata is required"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TABLE public item",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "VIEW public listed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SCHEMA extra",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "SCHEMA missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "schema \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "TABLE public missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "table \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "VIEW public missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "view \"missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "REST table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+        },
+        "cookies": []
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "type": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "type": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "type": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id)\n);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "type": "text/plain; charset=utf-8"
+    }
+  ]
+}

@@ -211,6 +211,10 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/instances/{instance}/databases:batchUpdate",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases:batchUpdate",any(database_resource))
         .route("/v1/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
+        .route("/v1/instances/{instance}/databases/{sdl_database}/sdlSchema",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{sdl_database}/sdlSchema",any(database_resource))
+        .route("/v1/instances/{instance}/databases/{definition_database}/schemaString",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases/{definition_database}/schemaString",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
         .route("/v1/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
@@ -3670,6 +3674,49 @@ async fn database_resource(
             }
         }
         return gateway_response(service.get_database_metadata(ctx, req).await);
+    }
+    if let Some(id) = ids
+        .get("sdl_database")
+        .or_else(|| ids.get("definition_database"))
+    {
+        if parts.method != Method::GET {
+            return method_error(parts.method, parts.uri);
+        }
+        let query = parts.uri.query().unwrap_or_default();
+        if let Err(e) = validate_query(query) {
+            return gateway_error(ConnectError::invalid_argument(e));
+        }
+        let sdl = ids.contains_key("sdl_database");
+        let suffix = if sdl { "sdlSchema" } else { "schemaString" };
+        let mut input = serde_json::json!({"name":format!("{parent}/databases/{id}/{suffix}")});
+        for (k, v) in form_urlencoded::parse(query.as_bytes()) {
+            match k.as_ref() {
+                "schema" | "object" if !sdl => input[k.as_ref()] = serde_json::json!(v),
+                key if key == if sdl { "format" } else { "type" } => {
+                    input[key] = v
+                        .parse::<i32>()
+                        .map(serde_json::Value::from)
+                        .unwrap_or_else(|_| serde_json::json!(v))
+                }
+                _ => {}
+            }
+        }
+        if sdl {
+            return match gateway_json::typed_body(
+                "bytebase.v1.GetDatabaseSDLSchemaRequest",
+                input.to_string().as_bytes(),
+            ) {
+                Ok(req) => gateway_response(service.get_sdl(ctx, req).await),
+                Err(e) => gateway_error(e),
+            };
+        }
+        return match gateway_json::typed_body(
+            "bytebase.v1.GetSchemaStringRequest",
+            input.to_string().as_bytes(),
+        ) {
+            Ok(req) => gateway_response(service.get_definition(ctx, req).await),
+            Err(e) => gateway_error(e),
+        };
     }
     if let Some(id) = ids.get("schema_database") {
         if parts.method != Method::GET {

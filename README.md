@@ -58,6 +58,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - IssueService CreateIssueComment for plain comments, threads, replies and SQL statement anchors.
 - IssueService UpdateIssueComment supports text edits, reopening, resolution and allowMissing. Resolving a thread on a linked issue requests an automatic rollout check.
 - DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. SyncDatabase, BatchSyncDatabases and cache misses refresh supported PostgreSQL schemas. Every 15 minutes, eligible PostgreSQL instances are checked for discovery and overdue schema refreshes.
+- DatabaseService GetSchemaString and GetDatabaseSDLSchema for a subset of stored PostgreSQL metadata, including single-file SQL and multi-file ZIP downloads.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.
 - RevisionService ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision.
