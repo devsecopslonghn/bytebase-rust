@@ -15,6 +15,7 @@ struct Dialect {
     write: Regex,
     comparison: Regex,
     alter: Regex,
+    create: Regex,
     keywords: HashSet<&'static str>,
 }
 
@@ -30,12 +31,50 @@ impl Dialect {
         let alter = format!(
             r"\AALTER TABLE ({table}) (DROP COLUMN ({id})|RENAME (?:COLUMN ({id}) )?TO ({id}))\z"
         );
+        let field = format!(r"{id} (?:INT|INTEGER|BIGINT|TEXT)(?: NOT NULL)?(?: PRIMARY KEY)?");
+        let create = format!(
+            r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, PRIMARY KEY \(({id}(?:, {id}){{0,15}})\))?\)\z"
+        );
         Self {
             write: Regex::new(&write).unwrap(),
             comparison: Regex::new(&comparison).unwrap(),
+            create: Regex::new(&create).unwrap(),
             alter: Regex::new(&alter).unwrap(),
             keywords: keywords.lines().collect(),
         }
+    }
+
+    fn primary_key<'a>(&self, body: &'a str) -> Option<(&'a str, bool)> {
+        let parts = self.create.captures(body)?;
+        let table = parts.get(1)?.as_str();
+        let mut columns = HashSet::new();
+        let mut primary = false;
+        let mut keyable = HashSet::new();
+        if self.keywords.contains(table.trim_start_matches("public.")) {
+            return None;
+        }
+        for field in parts[2].split(", ") {
+            let (name, ty) = field.split_once(' ')?;
+            if self.keywords.contains(name) || !columns.insert(name) {
+                return None;
+            }
+            if !ty.starts_with("TEXT") {
+                keyable.insert(name);
+            }
+            if ty.ends_with(" PRIMARY KEY") {
+                if primary || ty.starts_with("TEXT") {
+                    return None;
+                }
+                primary = true;
+            }
+        }
+        if let Some(key) = parts.get(3) {
+            if primary || !key.as_str().split(", ").all(|col| keyable.remove(col)) {
+                return None;
+            }
+            primary = true;
+        }
+        Some((table, primary))
     }
 
     fn alteration(&self, body: &str, engine: &str) -> Option<Violation> {
@@ -82,7 +121,7 @@ impl Dialect {
     }
 }
 
-pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
+fn dialect(engine: &str) -> Option<&'static Dialect> {
     static PG: LazyLock<Dialect> = LazyLock::new(|| {
         Dialect::new(
             r"public\.[a-z_][a-z_0-9]{0,62}",
@@ -97,11 +136,19 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
             include_str!("rules/mysql.txt"),
         )
     });
-    let dialect = match engine {
-        "POSTGRES" => &*PG,
-        "MYSQL" => &*MYSQL,
-        _ => return None,
-    };
+    match engine {
+        "POSTGRES" => Some(&PG),
+        "MYSQL" => Some(&MYSQL),
+        _ => None,
+    }
+}
+
+pub(super) fn created_table<'a>(body: &'a str, engine: &str) -> Option<(&'a str, bool)> {
+    dialect(engine)?.primary_key(body)
+}
+
+pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
+    let dialect = dialect(engine)?;
     if body.starts_with("ALTER TABLE ") {
         return dialect.alteration(body, engine);
     }

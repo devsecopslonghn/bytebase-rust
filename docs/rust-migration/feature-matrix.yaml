@@ -2396,6 +2396,7 @@
         "Review a single synchronized constant-projection sheet up to 64 KiB on PostgreSQL and MySQL under the pinned standard rules or a supported effective policy including SYNTAX. Skip unsupported statements and stale generations.",
         "Report WH101 on bounded UPDATE or DELETE sheets for a single synchronized PostgreSQL target with SYNTAX and REQUIRE_WHERE. Reconcile retained and superseded threads in the owner transaction and group three or more statements.",
         "Group SQL-only findings by rule and synchronized target set on PostgreSQL or MySQL. Cover missing WHERE, null comparisons, DROP, TRUNCATE and RENAME with explicit policies. Keep identities stable when the target order changes.",
+        "Report PK101 for independent CREATE TABLE statements under REQUIRE_PRIMARY_KEY. Filter missing PostgreSQL namespaces before fingerprinting. Defer mixed ALTER and CREATE sheets, conflicting relations and event triggers.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [

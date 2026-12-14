@@ -2112,3 +2112,14 @@ durable refresh queues and broader SQL review coverage remain open.
 
 Local release verification passed 18 affected suites. The full matrix,
 including the release timer comparison, awaits CI for this push.
+
+### SQL Review V2 primary keys
+
+Compared PostgreSQL and MySQL primary key findings on synchronized
+targets. Cover replacement, reordered targets, empty catalogs, composite
+keys and sheets containing both keyed and keyless tables. Continue to
+defer mixed schema changes and arbitrary SQL.
+
+Local integration passed with 11 affected release suites, including
+review restart, thread updates and automatic rollout. The full CI
+matrix for this revision is pending.

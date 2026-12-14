@@ -6,11 +6,19 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(spec.cfg->'targets')),
  (jsonb_array_length(spec.cfg->'targets') BETWEEN 1 AND 16
    AND COALESCE((p.setting->>'ciSamplingSize')::int,0)<=0
-   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_RENAME",1,5,6,7,8,10]'
+   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,10,11]'
  ) IS TRUE, (pol.payload->'rules')::text,
  ARRAY(SELECT DISTINCT ins.metadata->>'engine' FROM instance ins JOIN db d ON d.instance=ins.resource_id
      WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted AND d.project=r.project
-     AND (spec.cfg->'targets') ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name))
+     AND (spec.cfg->'targets') ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)),
+ CASE WHEN b.content LIKE '%CREATE TABLE %' AND jsonb_array_length(spec.cfg->'targets') <= 16
+ THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
+     FROM jsonb_array_elements_text(spec.cfg->'targets') WITH ORDINALITY AS t(target,ord)
+     JOIN db d ON d.project=r.project AND NOT d.deleted
+     JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
+     JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
+     WHERE t.target=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name
+     ORDER BY t.ord) END
  FROM review_run r
  JOIN issue i ON i.project=r.project AND i.id=r.issue_id
  JOIN project p ON p.resource_id=r.project
@@ -77,8 +85,16 @@ impl Cursor {
                     let Some(spec)=row.get::<_,Option<&str>>(3).filter(|s| !s.is_empty()) else {continue};
                     let engines:Vec<String>=row.get(8);
                     let [engine]=engines.as_slice() else {continue};
-                    let Some(results)=super::findings::evaluate(row.get(2),spec,row.get(4),row.get(5),row.get(7),engine) else {continue};
-                    results
+                    let mut targets:Vec<String>=row.get(5);
+                    let sql:&str=row.get(2);
+                    let mut absent=false;
+                    if let Some(schemas)=row.get::<_,Option<Vec<String>>>(9) {
+                        let Some(eligible)=creation_targets(sql,engine,&targets,&schemas) else {continue};
+                        absent=eligible.is_empty();
+                        if !absent {targets=eligible;}
+                    }
+                    let Some(results)=super::findings::evaluate(sql,spec,row.get(4),targets,row.get(7),engine) else {continue};
+                    if absent {Vec::new()} else {results}
                 } else {continue};
                 let changed=tx.query_opt("UPDATE review_run SET status='RUNNING',updated_at=now(),replica_id=$3
                     WHERE project=$1 AND issue_id=$2 AND status='AVAILABLE' RETURNING attempt",
@@ -95,4 +111,67 @@ impl Cursor {
         *self = next;
         Ok(job)
     }
+}
+
+// The PostgreSQL scan stops at a missing explicit namespace. An existing
+// relation or event trigger needs a fuller simulation, so defer that sheet.
+fn creation_targets(
+    sql: &str,
+    engine: &str,
+    targets: &[String],
+    schemas: &[String],
+) -> Option<Vec<String>> {
+    use serde_json::Value;
+    if targets.len() != schemas.len()
+        || targets
+            .iter()
+            .collect::<std::collections::HashSet<_>>()
+            .len()
+            != targets.len()
+    {
+        return None;
+    }
+    let tables = sql
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|line| {
+            let (name, _) = super::rules::created_table(line.strip_suffix(';')?, engine)?;
+            Some(name.trim_start_matches("public."))
+        })
+        .collect::<Option<Vec<_>>>()?;
+    let mut eligible = Vec::new();
+    for (target, raw) in targets.iter().zip(schemas) {
+        let db: Value = serde_json::from_str(raw).ok()?;
+        let db = db.as_object()?;
+        if db.contains_key("eventTriggers") || db.contains_key("event_triggers") {
+            return None;
+        }
+        let mut found = engine == "MYSQL";
+        if let Some(namespaces) = db.get("schemas") {
+            for schema in namespaces.as_array()? {
+                let schema = schema.as_object()?;
+                if engine == "POSTGRES" && schema.get("name")?.as_str()? != "public" {
+                    continue;
+                }
+                found = true;
+                if schema
+                    .keys()
+                    .any(|k| !matches!(k.as_str(), "name" | "owner" | "comment" | "tables"))
+                {
+                    return None;
+                }
+                if let Some(existing) = schema.get("tables") {
+                    for object in existing.as_array()? {
+                        if tables.contains(&object.get("name")?.as_str()?) {
+                            return None;
+                        }
+                    }
+                }
+            }
+        }
+        if found {
+            eligible.push(target.clone());
+        }
+    }
+    Some(eligible)
 }

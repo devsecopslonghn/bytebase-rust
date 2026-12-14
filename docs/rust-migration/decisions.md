@@ -1920,3 +1920,13 @@ Include the input generation so a delayed notification cannot interrupt
 a newer evaluation. Verify cancellation while a second connection still
 holds the sheet lock, since checking terminal status alone misses a
 worker left waiting for the database.
+
+### Compare review results per target before grouping
+
+The pinned PostgreSQL reviewer stops its schema scan when an explicit
+namespace is absent. A synchronized empty catalog therefore behaves
+differently from an empty public schema. Keep both cases and a mixed
+target list in the verifier. Filter before hashing so removing a target
+that contributed no finding preserves the existing thread. Inspect the
+whole sheet before claiming it, since later statements can add a key
+or remove the table. Defer those changes until their effects are modeled.

@@ -1595,3 +1595,15 @@ Task keys contain the project and run ID. Plan check keys also include the
 approval input version. The local RPC sends cancellation after the conditional
 write succeeds. Dropping a blocked evaluation releases its metadata request.
 The conditional claim still checks status and version before publishing.
+
+### Primary key review on synchronized targets
+
+For simple CREATE TABLE sheets, fetch at most 16 catalog projections of
+64 KiB each in target order. Require distinct targets. Validate schema
+names before computing finding fingerprints. A PostgreSQL target with no
+public namespace contributes no finding for a public table. A missing
+db_schema row still follows the unsynchronized review path. Defer existing
+relations, event triggers, duplicate table names and mixed operations.
+An inline key or trailing PRIMARY KEY clause must reference distinct
+declared integer columns in this subset. A valid keyed sheet produces
+zero findings and may resolve previous threads.

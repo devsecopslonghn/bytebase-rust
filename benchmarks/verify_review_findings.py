@@ -42,6 +42,8 @@ def verify(root, urls, ports, source):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
+    for url in urls:
+        sql(url, """UPDATE db_schema SET metadata='{"schemas":[{"name":"public"}]}' WHERE instance='pg'""")
     active = [(port, None) for port in ports]
     cases = []
     identities = [{}, {}]
@@ -69,7 +71,7 @@ def verify(root, urls, ports, source):
                 assert row[0] == index
                 if 'reviewRunCompletion' in row[2]:
                     events.append(row[2]['reviewRunCompletion'])
-            assert len(events) == attempt + 1 and events[-1] == expected, events
+            assert len(events) == attempt + 1 and events[-1] == expected, (ports.index(port), events[-1], expected)
             assert sum(row[1] == 'OPEN' for row in rows) == open_count, rows
             reply = call(port, dict(parent=PARENT, pageSize=100), '', '/bytebase.v1.IssueService/ListIssueComments',
                          {'Authorization': 'Bearer ' + jwt(OWNER)})
@@ -115,7 +117,7 @@ def verify(root, urls, ports, source):
     run((DELETE + '\n') * 51, dict(attempt='9', postedCount=1, supersededCount=1), 1)
     for url in urls:
         sql(url, """INSERT INTO db(instance,project,name) VALUES ('pg','alpha','extra');
-                    INSERT INTO db_schema(instance,db_name) VALUES ('pg','extra');
+                    INSERT INTO db_schema(instance,db_name,metadata) VALUES ('pg','extra','{"schemas":[{"name":"public"}]}');
                     UPDATE policy SET payload='{"rules":[1,5,6,7,8,10]}'
                     WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
     both = ['instances/pg/databases/extra', 'instances/pg/databases/app']
@@ -147,6 +149,32 @@ def verify(root, urls, ports, source):
     run(alter, dict(attempt='21', postedCount=3), 3, mysql)
     run(alter.replace('TABLE accounts', 'TABLE public.accounts'),
         dict(attempt='22', postedCount=3, supersededCount=3), 3)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":["SYNTAX","REQUIRE_PRIMARY_KEY"]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    missing = 'CREATE TABLE public.logs (id BIGINT NOT NULL, message TEXT);'
+    keyed = missing.replace('BIGINT NOT NULL', 'BIGINT PRIMARY KEY')
+    run(missing, dict(attempt='23', postedCount=1, supersededCount=3), 1, both)
+    run(missing, dict(attempt='24', keptCount=1), 1, both[::-1])
+    run(keyed, dict(attempt='25', supersededCount=1), 0, both)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,11]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    run(missing.replace('public.', ''), dict(attempt='26', postedCount=1), 1, mysql)
+    run(keyed.replace('public.', ''), dict(attempt='27', supersededCount=1), 0, mysql)
+    for url in urls:
+        sql(url, """INSERT INTO db(instance,project,name) VALUES ('pg','alpha','absent');
+                    INSERT INTO db_schema(instance,db_name) VALUES ('pg','absent')""")
+    absent = ['instances/pg/databases/absent']
+    run(missing, dict(attempt='28'), 0, absent)
+    run(missing, dict(attempt='29', postedCount=1), 1, absent + both)
+    run(missing, dict(attempt='30', keptCount=1), 1, both)
+    composite = 'CREATE TABLE public.logs (id INT, seq INT, PRIMARY KEY (id, seq));'
+    run(composite, dict(attempt='31', supersededCount=1), 0)
+    run(composite.replace('public.', ''), dict(attempt='32'), 0, mysql)
+    batch = '\n'.join([composite, missing.replace('logs', 'events'), missing.replace('logs', 'messages')])
+    run(batch, dict(attempt='33', postedCount=2), 2)
+    run(batch.replace('public.', ''), dict(attempt='34', postedCount=2, supersededCount=2), 2, mysql)
     return cases, web
 
 

@@ -1,6 +1,6 @@
 //! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
 //! if even one line falls outside this grammar.
-use super::rules::classify;
+use super::rules::{Violation, classify, created_table};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -30,18 +30,53 @@ pub(super) fn evaluate(
     let mut entries = Vec::new();
     let mut counts = HashMap::new();
     let mut by_rule = HashMap::<_, Vec<usize>>::new();
+    // DROP COLUMN can also remove a synchronized primary key. Keep that
+    // analysis separate until the worker can follow ALTER across statements.
+    if enabled
+        .iter()
+        .any(|r| r == "REQUIRE_PRIMARY_KEY" || r.as_i64() == Some(11))
+        && sql.contains(" DROP COLUMN ")
+    {
+        return None;
+    }
+    let mut created = std::collections::HashSet::new();
     for (index, line) in sql.lines().enumerate() {
         if line.is_empty() {
             continue;
         }
         let body = line.strip_suffix(';')?;
-        let v = classify(body, engine)?;
+        // A later DROP or ALTER may remove the table or supply its missing
+        // key. Evaluate only sheets of independent simple creates here.
+        let v = if body.starts_with("CREATE TABLE ") {
+            let (table, primary) = created_table(body, engine)?;
+            if created.is_empty() && !entries.is_empty()
+                || !created.insert(table)
+                || created.len() > 64
+            {
+                return None;
+            }
+            if primary {
+                continue;
+            }
+            Violation {
+                rule: "REQUIRE_PRIMARY_KEY",
+                code: "PK101",
+                message: format!("Creates table `{table}` without a primary key."),
+                start: 0,
+            }
+        } else {
+            if !created.is_empty() {
+                return None;
+            }
+            classify(body, engine)?
+        };
         let number = match v.rule {
             "REQUIRE_IS_NULL" => 5,
             "REQUIRE_WHERE" => 6,
             "DISALLOW_DROP_OBJECT" => 7,
             "DISALLOW_TRUNCATE" => 8,
             "DISALLOW_RENAME" => 10,
+            "REQUIRE_PRIMARY_KEY" => 11,
             _ => return None,
         };
         if !enabled
@@ -66,7 +101,7 @@ pub(super) fn evaluate(
             return None;
         }
     }
-    if entries.is_empty() {
+    if entries.is_empty() && created.is_empty() {
         return None;
     }
     let mut results = Vec::new();
@@ -159,6 +194,31 @@ fn merge(entries: Vec<&Entry>) -> Option<(String, String, Vec<&'static str>)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn primary_key_review_requires_independent_tables() {
+        let check = |sql: &str| evaluate(sql, "s", "sha", vec!["a".into()], "[1,11]", "POSTGRES");
+        let missing = "CREATE TABLE public.events (id INT, payload TEXT);";
+        let keyed = "CREATE TABLE public.logs (id BIGINT PRIMARY KEY);";
+        assert!(check(keyed).unwrap().is_empty());
+        assert!(
+            check("CREATE TABLE public.events (id INT, seq INT, PRIMARY KEY (id, seq));")
+                .unwrap()
+                .is_empty()
+        );
+        assert!(check("CREATE TABLE public.events (id INT, PRIMARY KEY (id, id));").is_none());
+        assert!(check("CREATE TABLE public.events (id INT, PRIMARY KEY (missing));").is_none());
+        let results = check(&format!("{keyed}\n{missing}")).unwrap();
+        assert_eq!(results[0]["reviewMetadata"]["codes"][0], "PK101");
+        assert_eq!(results[0]["statementAnchor"]["startPosition"]["line"], 2);
+        assert!(check(&format!("{missing}\n{missing}")).is_none());
+        assert!(check(&format!("{missing}\nDROP TABLE public.events;")).is_none());
+        assert!(check("CREATE TABLE public.events (id INT, id TEXT);").is_none());
+        assert!(
+            check("CREATE TABLE public.events (id INT PRIMARY KEY, x INT PRIMARY KEY);").is_none()
+        );
+    }
+
     fn missing_where(sql: &str, spec: &str, sha: &str, target: &str) -> Option<Vec<Value>> {
         evaluate(sql, spec, sha, vec![target.into()], "[1,6]", "POSTGRES")
     }

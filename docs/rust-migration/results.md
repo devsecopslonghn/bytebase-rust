@@ -3584,3 +3584,22 @@ periodic draft. The workspace log covers the combined revision.
 See `benchmarks/results/m2-periodic-sync-{affected,timings}.json` for
 suite counts, step times and executable hashes. The gate total in the
 timing file includes development builds before the freeze.
+
+### ReviewRun primary keys
+
+Two initial debug comparisons stopped at attempt 23 because the fixture
+lacked a public namespace and Go correctly emitted no PK101. Seeding
+public confirmed the diagnosis. A second target without public and a
+mixed group now check the original case explicitly. The final debug run
+passed 38 cases, nine Rust guards and four Web calls in 25s. Incremental
+check took 2s, six focused tests took 31s and debug build took 34s.
+
+The integrated revision passed both descriptor checks, formatting,
+clippy, 443 workspace tests (five ignored) and the release build.
+Release compilation took 10m21s. The first verifier stopped before
+server startup because the evidence directory was missing. After
+creating it and checking the frozen input and executable hashes,
+all 11 affected suites passed in 2m41s with 293 paired cases, 56
+Web calls and 43 Rust guards. Timing records include the one-second
+bootstrap failure. See `benchmarks/results/m2-review-keys-affected.json`
+and `benchmarks/results/m2-review-keys-timings.json`.
