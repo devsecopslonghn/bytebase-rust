@@ -23,6 +23,7 @@ runs:
       run: |
         set -euo pipefail
         echo "BB_WEB_DESCRIPTOR_DIR=$RUNNER_TEMP/web-descriptors" >> "$GITHUB_ENV"
+        echo "BB_LICENSE_FIXTURE_DIR=$RUNNER_TEMP/licensed-fixture" >> "$GITHUB_ENV"
         cd "$RUNNER_TEMP/servers"
         test "$(cat revision)" = "$GITHUB_SHA"
         test "$(git -C "$GITHUB_WORKSPACE/reference-source" rev-parse HEAD)" = "$(cat reference)"

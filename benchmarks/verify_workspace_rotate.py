@@ -4,6 +4,7 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import tempfile
@@ -22,18 +23,68 @@ ADMIN={'Authorization':'Bearer '+jwt()}
 PROFILE="workspace='ws-a' AND name='WORKSPACE_PROFILE'"
 
 
-def licensed_pair(source,root,*,plans=False):
-    oracle=go_reference(source,'go',root)
-    fixtures=json.loads(subprocess.check_output([oracle,root]))
-    license=({case['name'][5:]:case['license'] for case in fixtures if case['name'].startswith('plan-')}
-             if plans else fixtures[0]['license'])
-    key=root/'fixture.pub.pem'
-    overlay=root/'key.json'
-    overlay.write_text(json.dumps({'Replace':{str(source/'backend/enterprise/keys/dev.pub.pem'):str(key)}}))
-    go=root/'go'
-    subprocess.run(['go','build','-p=4','-overlay',overlay,'-ldflags=-w -s','-o',go,
-                    './backend/bin/server/main.go'],cwd=source,check=True)
-    return go,test_server(root),key,license
+def fixture_digest(path):
+    with path.open('rb') as f:
+        return hashlib.file_digest(f, 'sha256').hexdigest()
+
+
+def build_fixture(source, root):
+    oracle = go_reference(source, 'go', root)
+    fixtures = json.loads(subprocess.check_output([oracle, root]))
+    key = root/'fixture.pub.pem'
+    overlay = root/'key.json'
+    overlay.write_text(json.dumps({'Replace': {str(source/'backend/enterprise/keys/dev.pub.pem'): str(key)}}))
+    go = root/'go'
+    subprocess.run(['go', 'build', '-p=4', '-overlay', overlay, '-ldflags=-w -s', '-o', go,
+                    './backend/bin/server/main.go'], cwd=source, check=True)
+    return go, key, fixtures
+
+
+def shared_fixture(source, directory):
+    # One private, sequential batch only. The synthetic key pair changes
+    # with every cold build, invalidating Go's embedded key and importers.
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    stat = directory.lstat()
+    if stat.st_uid != os.getuid() or stat.st_mode & 0o077 or directory.is_symlink():
+        raise ValueError('fixture directory must be private')
+    inputs = dict(pin=PIN, source=str(source), generator=fixture_digest(Path(__file__)),
+                  oracle=fixture_digest(Path(__file__).with_name('verify_session_policy.py')),
+                  module=fixture_digest(source/'go.mod'), sums=fixture_digest(source/'go.sum'),
+                  toolchain=json.loads(subprocess.check_output(
+                      ['go','env','-json','GOVERSION','GOARCH','GOOS','GOFLAGS','GOWORK','CGO_ENABLED'],
+                      cwd=source)))
+    manifest = directory/'manifest.json'
+    go, key = directory/'go', directory/'fixture.pub.pem'
+    if manifest.exists():
+        state = json.loads(manifest.read_text())
+        if inputs != state['inputs'] or time.time() - state['created'] >= 2700:
+            raise ValueError('stale licensed fixture: start a fresh batch')
+        if fixture_digest(go) != state['binary'] or fixture_digest(key) != state['public_key']:
+            raise ValueError('damaged licensed fixture')
+        return go, key, state['cases']
+    # Keep only this batch's binary, public test key and synthetic cases.
+    with tempfile.TemporaryDirectory(dir=directory) as tmp:
+        started = time.time()
+        binary, public_key, cases = build_fixture(source, Path(tmp))
+        binary.replace(go)
+        public_key.replace(key)
+        data = dict(inputs=inputs, created=started, binary=fixture_digest(go),
+                    public_key=fixture_digest(key), cases=cases)
+        pending = Path(tmp)/'manifest.json'
+        pending.write_text(json.dumps(data))
+        pending.replace(manifest)
+    return go, key, cases
+
+
+def licensed_pair(source, root, *, plans=False):
+    cache = os.environ.get('BB_LICENSE_FIXTURE_DIR')
+    if cache:
+        go, key, fixtures = shared_fixture(source, Path(cache).absolute())
+    else:
+        go, key, fixtures = build_fixture(source, root)
+    license = ({case['name'][5:]: case['license'] for case in fixtures if case['name'].startswith('plan-')}
+               if plans else fixtures[0]['license'])
+    return go, test_server(root), key, license
 
 
 def profile(url):
