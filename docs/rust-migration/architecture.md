@@ -1862,3 +1862,13 @@ the schema and generated global secret in one transaction. For upgrades
 each file commits with its own version row. Authentication, heartbeat
 and workers start after the guard commits. A replica that waited for
 another replica reads the committed version before choosing its steps.
+
+### Draft issue migration at 3.21.1
+
+Before recording this step, capture one timestamp and page through
+projects in groups of 100. Lock the project rows to capture a stable
+maximum plan ID per project, then release them. For each candidate
+batch acquire the same project/plan advisory locks as the issue and
+rollout writers. Recheck eligibility with row locks. Allocate issue
+IDs while holding a NO KEY UPDATE lock on the project. A subsequent
+startup skips the plans already linked by previous committed batches.

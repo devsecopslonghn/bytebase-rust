@@ -2138,3 +2138,13 @@ the known range, a non-public current schema, and a public schema
 containing relations but lacking the principal marker. These restrictions
 differ from the Go startup checks. Keep fixtures on disposable databases
 and preserve a snapshot before upgrades with multiple commits.
+
+### Support historical metadata starting at 3.21.0
+
+Accept the known versions from 3.21.0 through 3.25.3. Use the upstream
+schema immediately before the 3.21.1 migration as a test fixture. Compare
+all 32 recorded steps with the pinned servers. Keep commits per batch
+for the programmatic backfill and per file for version records. Use the
+existing Rust issue search convention of PostgreSQL simple tokenization.
+The fixture checks simple English text. The Go segmenter may produce
+different tokens for punctuation and multilingual text.

@@ -4101,3 +4101,23 @@ with five ignored. Frozen integration took 5m55s. The release build took
 auth-info diagnostic differences, with 136 Connect-Web calls and 16 Rust
 guards. See `benchmarks/results/m2-metadata-startup-{affected,timings}.json`.
 Full CI is pending.
+
+### Historical upgrades from 3.21.0
+
+The focused test caught two incorrect 3.24 version labels before SQL
+execution. The revised test checks every version and resumption offset.
+The debug comparison took 17s. A concurrent writer made plan 1 ineligible
+and inserted a later plan. Both servers committed 99 drafts and rolled
+the second batch back when the fixture rejected plan 102. Restart
+preserved those rows and created the remaining drafts. The completed
+databases matched on all 104 draft rows, history, schema-only dump,
+saved query folder, star, bindings and the migrated settings. See
+`benchmarks/results/metadata-startup-cases.json`.
+
+Both descriptor checks, formatting, Clippy and 465 workspace tests
+passed with five ignored. Frozen integration took 7m03s, including
+46s for the release build and 6m04s for 15 affected suites. Their 753
+cases include six known auth-info diagnostic differences. They covered
+220 Connect-Web calls and 18 Rust guards. See
+`benchmarks/results/m2-metadata-upgrades-{affected,timings}.json`.
+Full CI for the combined metadata change is pending.

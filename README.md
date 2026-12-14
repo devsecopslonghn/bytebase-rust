@@ -97,7 +97,7 @@ SIGINT/SIGTERM drains for up to 10 seconds. Optional BYTEBASE_METADATA_URL enabl
 these routes against dedicated disposable PostgreSQL with explicit
 `sslmode=disable`. Startup creates an empty metadata schema or automatically
 applies the [pinned metadata migrations](resources/migrations/README.md)
-from 3.24.2 through 3.25.3. Use a snapshot for recovery before an upgrade.
+from 3.21.0 through 3.25.3. Use a snapshot for recovery before an upgrade.
 Other versions, metadata TLS, source CLI/config compatibility, development CORS,
 embedded frontend assets and remaining protocol/config behavior are unfinished.
 BYTEBASE_RELEASE_MODE selects pinned license verification keys (`dev`, the default,

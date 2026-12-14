@@ -2395,3 +2395,13 @@ with Go, and the migration chain from 3.24.2 through 3.25.3. The test
 reconstructs the affected prior table shapes from pinned SQL. A full
 historical installation, earlier version chains and data migrations
 implemented in Go still need separate verification. Full CI is pending.
+
+### Historical metadata and draft issues
+
+The 3.21.0 fixture comes from the LATEST.sql of source ancestor
+`bb44f0d98496c3b8f9692e98af23df8b3a30ef3b`. Both current servers
+upgrade independent copies. The workflow covers 103 projects, changed
+eligibility during a plan lock, a rejected second batch and recovery,
+colliding plan IDs, saved queries and stars, token hashing, instance
+sync settings and existing project approval defaults. Older schema
+versions and full text search segmentation remain open. CI is pending.

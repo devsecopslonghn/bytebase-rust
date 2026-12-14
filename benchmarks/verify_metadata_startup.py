@@ -23,7 +23,9 @@ def source_check(source):
     src=source/'backend/migrator/migration'
     local=Path(__file__).resolve().parents[1]/'resources/migrations'
     paths=[Path('LATEST.sql'),*(p.relative_to(src) for p in sorted((src/'3.25').glob('*.sql')))]
-    assert len(paths)==5
+    paths.extend(p.relative_to(src) for p in sorted(src.glob('*/*.sql'))
+                 if p.parent.name in ('3.21','3.22','3.23','3.24') and not p.name.startswith('0000##add_query_history_project'))
+    assert len(paths)==33
     for path in paths:
         assert (local/path).read_bytes()==(src/path).read_bytes(),path
     versions=[(*map(int,p.parent.name.split('.')),int(p.name.split('##')[0]))
@@ -141,6 +143,79 @@ def upgrade(root,binary,url,is_go,latest):
     return dict(name='rollback version record and resume',history=history(url),state=state)
 
 
+def historical(root,binary,url,is_go):
+    baseline=Path(__file__).resolve().parent/'fixtures/metadata-3.21.0.sql'
+    assert hashlib.sha256(baseline.read_bytes()).hexdigest()=='071ec54f44e0462208c9bf908fbd387f176a9b536fc20361d88c31e66f4a7265'
+    subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',url,'-f',baseline],check=True)
+    sql(url,"""INSERT INTO instance_change_history(version) VALUES ('3.21.0');
+        INSERT INTO workspace(resource_id) VALUES ('ws-a'),('ws-b');
+        INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','alpha','Alpha'),('ws-b','zulu','Zulu');
+        INSERT INTO project(workspace,resource_id,name)
+            SELECT 'ws-a','other-'||i,'unused' FROM generate_series(1,101) AS i;
+        INSERT INTO instance(resource_id,workspace,metadata) VALUES ('shared','ws-a','{"engine":"POSTGRES","syncDatabases":["sales"]}');
+        INSERT INTO db(instance,project,name) VALUES ('shared','alpha','sales');
+        INSERT INTO setting(workspace,name,value) VALUES ('ws-a','WORKSPACE_PROFILE','{"directorySyncToken":"synthetic-fixture"}');
+        INSERT INTO worksheet(resource_id,creator,project,instance,db_name,name,statement,visibility)
+            VALUES ('report','test@example.com','alpha','shared','sales','Report','SELECT 1','PRIVATE');
+        INSERT INTO worksheet_organizer(worksheet,principal,payload)
+            VALUES ('report','test@example.com','{"starred":true,"folders":["reports","weekly"]}');
+        INSERT INTO plan(id,project,creator,name,description,config)
+            SELECT i,'alpha','test@example.com','example','description','{"specs":[{"changeDatabaseConfig":{}}]}'
+            FROM generate_series(1,108) AS i;
+        UPDATE plan SET deleted=true WHERE id=104;
+        UPDATE plan SET created_at=now()-interval '31 days' WHERE id=105;
+        UPDATE plan SET config='{"specs":[{"changeDatabaseConfig":{"release":"release"}}]}' WHERE id=106;
+        UPDATE plan SET config='{"specs":[{"changeDatabaseConfig":{}},{"createDatabaseConfig":{}}]}' WHERE id=107;
+        INSERT INTO issue(id,project,creator,plan_id,name,status,type)
+            VALUES (156,'alpha','test@example.com',108,'linked','DONE','DATABASE_CHANGE');
+        INSERT INTO plan(id,project,creator,name,description,config)
+            VALUES (2,'zulu','z@example.com','other','text','{"specs":[{"createDatabaseConfig":{}}]}');
+        CREATE FUNCTION reject_batch() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'synthetic draft failure'; END $$;
+        CREATE TRIGGER reject_batch BEFORE INSERT ON issue FOR EACH ROW WHEN (NEW.plan_id=102)
+            EXECUTE FUNCTION reject_batch();""")
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as lock:
+            try:
+                lock.stdin.write("BEGIN; SELECT 1 FROM pg_advisory_xact_lock(1005,hashtext('alpha/1'));\n")
+                lock.stdin.flush()
+                assert lock.stdout.readline().strip()=='1'
+                failed=executor.submit(failure,root,binary,url,is_go,'draft-batch','P0001')
+                wait_for(url,"""SELECT count(*) FROM pg_locks WHERE locktype='advisory'
+                    AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                    AND classid=1005 AND NOT granted""",'1')
+                sql(url,"""UPDATE plan SET config=config||'{"hasRollout":true}' WHERE project='alpha' AND id=1;
+                    INSERT INTO plan(id,project,creator,name,description,config)
+                        SELECT 200,project,creator,name,description,config FROM plan WHERE project='alpha' AND id=2""")
+            finally:
+                lock.communicate('ROLLBACK;\n',timeout=5)
+        failed.result(timeout=60)
+    assert history(url)=='3.21.0'
+    assert sql(url,"SELECT min(id),max(id),min(plan_id),max(plan_id),count(*) FROM issue WHERE payload ? 'draft'")=='157|255|2|100|99'
+    sql(url,'DROP TRIGGER reject_batch ON issue; DROP FUNCTION reject_batch()')
+    with server(root,binary,url,is_go,'historical'):
+        versions=history(url).split(',')
+        assert versions==['3.21.0']+[f'3.{minor}.{n}' for minor,start,end in
+                 [(21,1,5),(22,0,15),(23,0,6),(24,0,3),(25,0,4)] for n in range(start,end)]
+        data=json.loads(sql(url,"""SELECT json_build_object(
+            'drafts',(SELECT json_agg(json_build_array(project,id,plan_id,creator,name,description,status,type,
+                payload,ts_vector::text,created_at=updated_at) ORDER BY project,id) FROM issue WHERE payload ? 'draft'),
+            'settings',(SELECT bool_and(setting->>'allowLastPlanEditorApproval'='true') FROM project),
+            'profile',(SELECT value FROM setting WHERE workspace='ws-a' AND name='WORKSPACE_PROFILE'),
+            'sync',(SELECT metadata->'syncDatabases' FROM instance WHERE resource_id='shared'),
+            'saved',(SELECT json_build_array(folder,payload,bindings,statement) FROM saved_query WHERE resource_id='report'),
+            'stars',(SELECT json_agg(principal ORDER BY principal) FROM saved_query_star WHERE saved_query='report'))"""))
+        assert [(d[0],d[1],d[2]) for d in data['drafts']]==[
+            ('alpha',i+155,i) for i in range(2,104)]+[('alpha',259,200),('zulu',101,2)]
+        assert all(d[6:9]==['OPEN','DATABASE_CHANGE',{'draft':True}] and d[10] for d in data['drafts'])
+        assert data['settings'] and data['sync']==dict(databases=['sales'])
+        assert data['profile']==dict(directorySyncTokenHash=hashlib.sha256(b'synthetic-fixture').hexdigest())
+        assert data['stars']==['test@example.com'] and data['saved'][0]=='reports/weekly'
+        assert data['saved'][1]['database']=='instances/shared/databases/sales'
+    return dict(name='3.21.0 upgrade with interrupted second batch',state=data,versions=versions)
+
+
 def contention(root,url,binaries):
     with ExitStack() as stack, ThreadPoolExecutor(max_workers=2) as executor:
         with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
@@ -174,13 +249,16 @@ def verify(root,latest,binaries):
         return f'postgresql:///{name}?host={root}&sslmode=disable'
     cases=[]
     try:
-        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,))]:
+        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,)),('historical',historical,())]:
             states=[]
             dumps=[]
             for i,binary in enumerate(binaries):
                 url=database(f'{label}_{i}')
                 states.append(scenario(root,binary,url,i==0,*args))
                 dumps.append(schema(url))
+            if states[0]!=states[1] and label=='historical':
+                for left,right in zip(states[0]['state']['drafts'],states[1]['state']['drafts'],strict=True):
+                    assert left==right,(left,right)
             assert states[0]==states[1],states
             assert dumps[0]==dumps[1]
             cases.append(dict(**states[0],schema_sha256=hashlib.sha256(dumps[0].encode()).hexdigest()))
