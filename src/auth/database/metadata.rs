@@ -90,7 +90,7 @@ impl AuthService {
                 "/metadata",
             )
             .await?;
-        let raw = stored_schema(target, Some(&req.name)).await?;
+        let raw = stored_schema(self, target, Some(&req.name)).await?;
         let metadata = metadata_json::decode("omni.metadata.DatabaseSchemaMetadata", &raw)
             .map_err(internal)?;
         let filter = MetadataFilter::parse(&req.filter).map_err(ConnectError::invalid_argument)?;

@@ -147,6 +147,13 @@ def failures(urls, ports, targets):
                 sql(url, """UPDATE revision SET deleted_at=now() WHERE version='003' AND deleted_at IS NULL;
                     UPDATE db SET metadata=metadata-'release' WHERE instance='local' AND name='alpha'""")
                 sql(managed, 'UPDATE accounts SET amount=35 WHERE id=1')
+            else:
+                sql(url, """CREATE TABLE refreshes(stamp timestamptz);
+                    CREATE FUNCTION count_refresh() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN INSERT INTO refreshes VALUES (NEW.synced_at); RETURN NEW; END $$;
+                    CREATE TRIGGER count_refresh AFTER INSERT OR UPDATE ON db_schema
+                    FOR EACH ROW WHEN (NEW.instance='local' AND NEW.db_name='alpha')
+                    EXECUTE FUNCTION count_refresh()""")
             sql(url, f"""DELETE FROM audit_log;
                 CREATE OR REPLACE FUNCTION reject_write() RETURNS trigger LANGUAGE plpgsql AS $$
                 BEGIN RAISE EXCEPTION 'synthetic write rejected'; END $$;
@@ -167,6 +174,11 @@ def failures(urls, ports, targets):
                 assert data['run'][0] == 'DONE' and data['db']['release'] == RELEASE
                 assert data['history'][-1][2:] == [None, None]
                 assert 'synthetic write rejected' in data['logs'][-1]['databaseSyncEnd']['error']
+                # The failed history write follows a committed projection.
+                # A second projection must arrive without re-running the task.
+                wait_for(url, 'SELECT count(DISTINCT stamp) FROM refreshes', '2')
+                assert snapshot(url, managed, 99+plan, plan) == data
+                data['schema_refreshes'] = 2
             states.append(data)
         assert states[0] == states[1], states
         cases.append(dict(rejected=table, state=states[0]))

@@ -208,6 +208,79 @@ fn failure(error: tokio_postgres::Error, ping: bool) -> ConnectError {
     result
 }
 
+pub(in crate::auth) fn admin_source<'a>(
+    meta: &'a Value,
+    instance: &str,
+) -> Result<&'a Value, ConnectError> {
+    meta["dataSources"]
+        .as_array()
+        .and_then(|sources| sources.iter().find(|s| s["type"] == "ADMIN"))
+        .ok_or_else(|| {
+            ConnectError::unknown(format!(
+                "admin data source not found for instance {:?}",
+                instance
+            ))
+        })
+}
+
+pub(in crate::auth) async fn sync_client(
+    meta: &Value,
+    secret: &str,
+    instance: &str,
+    database: Option<&str>,
+) -> Result<tokio_postgres::Client, ConnectError> {
+    let source = admin_source(meta, instance)?;
+    if meta["engine"] != "POSTGRES" {
+        return Err(ConnectError::unimplemented("unsupported database engine"));
+    }
+    let mut config = connection(source, secret)?;
+    if let Some(name) = database {
+        config.dbname(name).application_name("bytebase-schema-sync");
+    } else {
+        config.application_name("bytebase-instance-sync");
+    }
+    let failed = |_| ConnectError::unknown("PostgreSQL connection failed");
+    let client = if config.get_ssl_mode() == SslMode::Require {
+        let tls = connector(source, secret).await?;
+        let (client, conn) = config.connect(tls).await.map_err(failed)?;
+        tokio::spawn(conn);
+        client
+    } else {
+        let (client, conn) = config.connect(NoTls).await.map_err(failed)?;
+        tokio::spawn(conn);
+        client
+    };
+    Ok(client)
+}
+
+pub(super) async fn databases(
+    client: &tokio_postgres::Client,
+) -> Result<Vec<String>, ConnectError> {
+    let rows = client
+        .query(
+            "SELECT datname FROM pg_catalog.pg_database ORDER BY datname",
+            &[],
+        )
+        .await
+        .map_err(|e| failure(e, false))?;
+    Ok(rows
+        .into_iter()
+        .map(|r| r.get::<_, String>(0))
+        .filter(|name| {
+            !matches!(
+                name.as_str(),
+                "template0"
+                    | "template1"
+                    | "rdsadmin"
+                    | "cloudsql"
+                    | "cloudsqladmin"
+                    | "alloydbadmin"
+                    | "alloydbmetadata"
+            )
+        })
+        .collect())
+}
+
 async fn query<T: tokio_postgres::tls::MakeTlsConnect<tokio_postgres::Socket>>(
     config: Config,
     ping: bool,
@@ -223,29 +296,7 @@ async fn query<T: tokio_postgres::tls::MakeTlsConnect<tokio_postgres::Socket>>(
                 .map_err(|e| failure(e, true))?;
             return Ok(Vec::new());
         }
-        let rows = client
-            .query(
-                "SELECT datname FROM pg_catalog.pg_database ORDER BY datname",
-                &[],
-            )
-            .await
-            .map_err(|e| failure(e, false))?;
-        Ok(rows
-            .into_iter()
-            .map(|r| r.get::<_, String>(0))
-            .filter(|name| {
-                !matches!(
-                    name.as_str(),
-                    "template0"
-                        | "template1"
-                        | "rdsadmin"
-                        | "cloudsql"
-                        | "cloudsqladmin"
-                        | "alloydbadmin"
-                        | "alloydbmetadata"
-                )
-            })
-            .collect())
+        databases(&client).await
     };
     tokio::select! {
         result=work=>result,

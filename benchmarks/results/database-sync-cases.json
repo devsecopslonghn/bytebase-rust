@@ -1,0 +1,1653 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "web_calls": 8,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/SyncDatabase\", user does not have permission \"bb.databases.sync\", extra [projects/alpha]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CikvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL1N5bmNEYXRhYmFzZRIRYmIuZGF0YWJhc2VzLnN5bmMaDnByb2plY3RzL2FscGhh",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/SyncDatabase",
+                "requiredPermissions": [
+                  "bb.databases.sync"
+                ],
+                "resources": [
+                  "projects/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "invalid name",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/local/databases/alpha-missing\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "wrong owner",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"private\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "missing admin",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "unknown",
+          "message": "admin data source not found for instance \"empty\""
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "empty batch",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to check permission for method \"/bytebase.v1.DatabaseService/BatchSyncDatabases\", extra [], err: no resource found for IAM auth method"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "invalid parent",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid parent \"projects/alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "batch denial",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/BatchSyncDatabases\", user does not have permission \"bb.databases.sync\", extra [projects/alpha]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ci8vYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0JhdGNoU3luY0RhdGFiYXNlcxIRYmIuZGF0YWJhc2VzLnN5bmMaDnByb2plY3RzL2FscGhh",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/BatchSyncDatabases",
+                "requiredPermissions": [
+                  "bb.databases.sync"
+                ],
+                "resources": [
+                  "projects/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "mismatch",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "database \"alpha\" does not belong to parent instance"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncError": "old"
+          },
+          {},
+          "",
+          {
+            "name": "preserve"
+          },
+          false
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "synchronous",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ]
+      ]
+    },
+    {
+      "label": "gateway scoped",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "stale projection under contention",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": null
+    },
+    {
+      "label": "queued",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": null
+    },
+    {
+      "label": "queued scoped",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": null
+    },
+    {
+      "label": "queued error",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": null
+    },
+    {
+      "label": "queued results",
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {
+            "syncError": "admin data source not found for instance \"empty\"",
+            "syncStatus": "SYNC_STATUS_FAILED",
+            "lastSyncTime": "recent"
+          },
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "GetDatabaseSchema cache miss",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schema": "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {
+            "syncError": "admin data source not found for instance \"empty\"",
+            "syncStatus": "SYNC_STATUS_FAILED",
+            "lastSyncTime": "recent"
+          },
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "GetDatabaseMetadata cache miss",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/instances/private/databases/alpha/metadata",
+          "schemas": [
+            {
+              "name": "public",
+              "tables": [
+                {
+                  "name": "ledger",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "bigint"
+                    },
+                    {
+                      "name": "amount",
+                      "position": 2,
+                      "nullable": true,
+                      "type": "numeric(10,2)"
+                    },
+                    {
+                      "name": "memo",
+                      "position": 3,
+                      "nullable": true,
+                      "type": "text"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "ledger_pkey",
+                      "expressions": [
+                        "id"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "btree",
+                      "unique": true,
+                      "primary": true,
+                      "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                      "isConstraint": true,
+                      "opclassNames": [
+                        "int8_ops"
+                      ],
+                      "opclassDefaults": [
+                        true
+                      ]
+                    }
+                  ],
+                  "dataSize": "8192",
+                  "indexSize": "8192",
+                  "owner": "preview"
+                }
+              ],
+              "owner": "pg_database_owner",
+              "comment": "standard public schema"
+            }
+          ],
+          "characterSet": "UTF8",
+          "collation": "C",
+          "owner": "preview",
+          "searchPath": "\"$user\", public"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {
+            "syncError": "admin data source not found for instance \"empty\"",
+            "syncStatus": "SYNC_STATUS_FAILED",
+            "lastSyncTime": "recent"
+          },
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "startup replica cache",
+      "queued": true
+    },
+    {
+      "label": "replica expiry resumes queue",
+      "direct": true,
+      "blocked": true
+    },
+    {
+      "label": "restart and explicit resubmission",
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {
+            "syncError": "admin data source not found for instance \"empty\"",
+            "syncStatus": "SYNC_STATUS_FAILED",
+            "lastSyncTime": "recent"
+          },
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "interrupted",
+                        "position": 4,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "during_limit",
+                        "position": 5,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text,\n    \"interrupted\" integer,\n    \"during_limit\" integer\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      },
+                      {
+                        "name": "memo",
+                        "position": 3,
+                        "nullable": true,
+                        "type": "text"
+                      },
+                      {
+                        "name": "interrupted",
+                        "position": 4,
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "during_limit",
+                        "position": 5,
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    \"memo\" text,\n    \"interrupted\" integer,\n    \"during_limit\" integer\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "SyncDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "BatchSyncDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "SyncDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "BatchSyncDatabases"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "SyncDatabase"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "BatchSyncDatabases"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "SyncDatabase"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "BatchSyncDatabases"
+    }
+  ]
+}

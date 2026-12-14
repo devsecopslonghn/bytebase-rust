@@ -3491,3 +3491,64 @@ cases on 16.16 in 82s and the same 25 on 18.7 in 80s. The PostgreSQL 18
 release outputs matched debug byte for byte. The earlier 15-suite run
 predates the fix. Full CI is pending. See m2-postgres18-*, the updated
 task-baseline-cases.json and pg18-task-baseline-cases.json.
+
+### Explicit PostgreSQL database synchronization
+
+The first debug comparison exposed extra stored audit records on the
+Rust side. Neither sync RPC opts into audit in the pinned descriptor.
+After correction, PostgreSQL 16.16 passed 19 paired cases with eight Web
+calls in 21s. PostgreSQL 18.7 passed the expanded 20 cases with eight Web
+calls in 53s, including a process kill while writing db_schema. The
+differential checks permission failures, owner scope, batch preflight,
+projection ordering against a concurrent writer, retention of config,
+async errors, restart and explicit resubmission. Stored sync history
+and changelog counts stayed zero.
+
+The focused Rust run passed 54 tests and ignored two. Both descriptor
+checks, formatting, strict Clippy and workspace tests passed (439 passed,
+five ignored). The earlier debug build preceded the audit correction.
+The recorded second debug build used the same target and Go reference.
+
+The initial release took 13m09s. Database sync passed 20 paired cases
+and eight Web calls in 53s. Database writes and reads passed in 8s and
+6s respectively. The schema verifier then found a different error for
+a retired instance without an ADMIN source. Rust rejected the target
+before resolving the missing source. The corrected worker continues
+to skip deleted instances. Lazy reads check for a missing ADMIN source
+before refusing to connect to a retired target. The remaining checks
+moved to the combined instance and database revision.
+
+[CI 49244262426](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49244262426)
+passed on fd14e04 in 25m11s. Build took 11m54s, probes 10m23s,
+rollout 13m06s, identity 12m02s, HA 11m55s and catalog 12m20s.
+This is the revision before the new sync endpoints. The next workflow
+assigns the database sync verifier to probes and the instance verifier
+to identity. Both consume the common server artifacts.
+
+### Instance discovery and database refresh scheduling
+
+The schema and metadata verifiers passed 15 and 31 cases respectively
+after the retired instance correction. The combined debug run then
+identified three additional differences. Go rejects a batch with no
+parent and no targets during IAM resolution. It renders the PostgreSQL
+role expiry with the local offset. The first dispatch sees a cached
+replica count of one even with three live heartbeats. The corrected
+debug server passed 21 instance cases in 50s and 22 database sync cases
+in 112s with eight Web calls each. The versioned release verifier
+observed two distinct committed projection timestamps on a rejected
+history insert and verified that task state and history did not change.
+
+On the combined revision the descriptor checks, fmt, strict Clippy and
+workspace tests passed (440 passed, five ignored). The local integration
+ran from 16:04:58 to 16:32:39 UTC+7, or 27m41s. Cargo reported 13m11s
+for release. All 26 affected verifier commands completed in 10m35s with
+804 cases, 168 Web calls and 38 Rust guards. Auth info retains six
+reviewed differences among its 60 cases for wrong-type, duplicate,
+unfinished, empty, truncated and abruptly closed requests. The other
+25 verifiers passed. Instance discovery, database sync and versioned
+release produced byte-identical debug and release records. The original
+release omitted the replica guard and is superseded by this run.
+
+See m2-sync-scheduling-*, database-sync-cases.json, instance-sync-cases.json
+and task-versioned-cases.json under benchmarks/results. The timing JSON
+includes earlier incremental builds. The full CI matrix is pending.

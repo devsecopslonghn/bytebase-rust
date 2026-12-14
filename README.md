@@ -19,7 +19,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - CelService BatchParse and BatchDeparse.
 - OrgPolicyService GetPolicy, ListPolicies, CreatePolicy, UpdatePolicy and DeletePolicy.
 - DatabaseGroupService ListDatabaseGroups, GetDatabaseGroup, CreateDatabaseGroup, UpdateDatabaseGroup and DeleteDatabaseGroup.
-- InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance. CreateInstance, UpdateInstance, BatchUpdateInstances, AddDataSource, UpdateDataSource and RemoveDataSource support stored metadata and basic password data sources for PostgreSQL and MySQL. ListInstanceDatabase and CreateInstance validation support PostgreSQL password connections with verified TLS and plaintext on literal loopback IPs. Inline certificates support full configuration and masked rotation. Initial sync remains pending.
+- InstanceService GetInstance, ListInstances, DeleteInstance and UndeleteInstance. CreateInstance, UpdateInstance, BatchUpdateInstances, AddDataSource, UpdateDataSource and RemoveDataSource support stored metadata and basic password data sources for PostgreSQL and MySQL. ListInstanceDatabase and CreateInstance validation support PostgreSQL password connections with verified TLS and plaintext on literal loopback IPs. Inline certificates support full configuration and masked rotation. SyncInstance, BatchSyncInstances and initial discovery on registration support these PostgreSQL connections.
 - PlanService GetPlan with database specs, issue status, check counts and rollout stages.
 - PlanService ListPlans with project permissions, CEL filters, pagination and batched rollout summaries.
 - PlanService GetPlanCheckRun with report details, advice levels, positions and affected row counts.
@@ -55,7 +55,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - IssueService GetReviewRun, GetIssueComment and ListIssueComments, with scoped replies, review events and pagination.
 - IssueService CreateIssueComment for plain comments, threads, replies and SQL statement anchors.
 - IssueService UpdateIssueComment supports text edits, reopening, resolution and allowMissing. Resolving a thread on a linked issue requests an automatic rollout check.
-- DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. Live schema sync is pending.
+- DatabaseService GetDatabase, BatchGetDatabases, ListDatabases, SearchDatabases, UpdateDatabase, BatchUpdateDatabases, GetDatabaseSchema and GetDatabaseMetadata for stored schemas. SyncDatabase, BatchSyncDatabases and cache misses refresh supported PostgreSQL schemas. Periodic discovery remains open.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.
 - RevisionService ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision.

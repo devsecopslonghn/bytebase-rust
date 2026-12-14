@@ -19,7 +19,7 @@ use std::time::Instant;
 pub(super) struct Target {
     pub(super) owner: Option<String>,
     pub(super) id: String,
-    deleted: bool,
+    pub(super) deleted: bool,
 }
 const SCOPE: &str =
     "WHERE i.workspace=$1 AND i.resource_id=$2 AND i.project IS NOT DISTINCT FROM $3::text";
@@ -155,7 +155,7 @@ impl Target {
         req: &UpdateInstanceRequest,
         plan: &Subscription,
         secret: &str,
-    ) -> Result<Result<Instance, ConnectError>, Error> {
+    ) -> Result<Result<(Instance, bool), ConnectError>, Error> {
         let Some(mask) = req.update_mask.as_option() else {
             return Ok(Err(ConnectError::invalid_argument(
                 "update_mask must be set",
@@ -171,7 +171,10 @@ impl Target {
                     instance: &req.instance,
                     validate_only: false,
                 };
-                return create.insert(tx, ws, plan, secret).await;
+                return Ok(create
+                    .insert(tx, ws, plan, secret)
+                    .await?
+                    .map(|v| (v, true)));
             }
             return Ok(Err(ConnectError::not_found(format!(
                 "instance {name:?} not found"
@@ -265,7 +268,10 @@ impl Target {
                 return Ok(Err(e));
             }
         }
-        self.persist(tx, ws, env.as_deref(), &data, plan).await
+        Ok(self
+            .persist(tx, ws, env.as_deref(), &data, plan)
+            .await?
+            .map(|v| (v, false)))
     }
 }
 
@@ -399,20 +405,27 @@ impl AuthService {
                 let ws = ws.clone();
                 let plan = plan.clone();
                 let secret = self.secret.clone();
-                instances.push(
-                    db.run(move |client| {
+                let unified = plan.unified_instances();
+                let (instance, created, target) = db
+                    .run(move |client| {
                         Box::pin(async move {
                             let tx = client.transaction().await?;
                             let result = target.write(&tx, &ws, &req, &plan, &secret).await?;
                             if result.is_ok() {
                                 tx.commit().await?
                             }
-                            Ok(result)
+                            Ok(result.map(|(instance, created)| (instance, created, target)))
                         })
                     })
                     .await
-                    .map_err(internal)??,
-                );
+                    .map_err(internal)??;
+                instances.push(if created {
+                    target
+                        .after_creation(self, &db, &claims.workspace_id, unified, instance)
+                        .await
+                } else {
+                    instance
+                });
             }
             Ok(instances)
         }

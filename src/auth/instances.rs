@@ -1,3 +1,7 @@
+mod catalog;
+mod sync;
+pub(super) const SYNC: &str = "/bytebase.v1.InstanceService/SyncInstance";
+pub(super) const BATCH_SYNC: &str = "/bytebase.v1.InstanceService/BatchSyncInstances";
 pub(super) mod preview;
 pub(super) const PREVIEW: &str = "/bytebase.v1.InstanceService/ListInstanceDatabase";
 mod data_source;

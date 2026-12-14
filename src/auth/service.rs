@@ -20,6 +20,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 #[derive(Clone)]
 pub struct AuthService {
     pub(super) pool: Pool,
+    pub(super) schema_syncs: Arc<super::database::SyncQueue>,
     pub(super) plan_checks: Arc<tokio::sync::Notify>,
     pub(super) approvals: Option<tokio::sync::mpsc::Sender<super::plans::Completion>>,
     pub(super) rollout_checks: Option<tokio::sync::mpsc::Sender<(String, i64)>>,
@@ -86,6 +87,7 @@ impl AuthService {
         Ok(Self {
             pool,
             keys: Arc::default(),
+            schema_syncs: Arc::default(),
             plan_checks: Arc::default(),
             review_runs: Arc::default(),
             approvals: None,
@@ -401,17 +403,19 @@ impl AuthService {
             AddDataSourceRequest, ApproveIssueRequest, BatchCancelTaskRunsRequest,
             BatchCancelTaskRunsResponse, BatchGetDatabasesRequest, BatchGetDatabasesResponse,
             BatchRunTasksRequest, BatchRunTasksResponse, BatchSkipTasksRequest,
-            BatchSkipTasksResponse, BatchUpdateDatabasesRequest, BatchUpdateDatabasesResponse,
-            BatchUpdateInstancesRequest, BatchUpdateInstancesResponse,
-            BatchUpdateIssuesStatusRequest, BatchUpdateIssuesStatusResponse,
-            CancelPlanCheckRunRequest, CancelPlanCheckRunResponse, CreateInstanceRequest,
-            CreateIssueCommentRequest, CreateIssueRequest, CreatePlanRequest, CreateRolloutRequest,
-            Database, DatabaseCatalog, DatabaseMetadata, DatabaseSchema, DeleteInstanceRequest,
-            GetDatabaseCatalogRequest, GetDatabaseMetadataRequest, GetDatabaseRequest,
-            GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
-            GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
-            GetTaskRunLogRequest, GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue,
-            IssueComment, ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
+            BatchSkipTasksResponse, BatchSyncDatabasesRequest, BatchSyncDatabasesResponse,
+            BatchSyncInstancesRequest, BatchSyncInstancesResponse, BatchUpdateDatabasesRequest,
+            BatchUpdateDatabasesResponse, BatchUpdateInstancesRequest,
+            BatchUpdateInstancesResponse, BatchUpdateIssuesStatusRequest,
+            BatchUpdateIssuesStatusResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
+            CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
+            CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
+            DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSchemaRequest,
+            GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest, GetPlanCheckRunRequest,
+            GetPlanRequest, GetReviewRunRequest, GetRolloutRequest, GetTaskRunLogRequest,
+            GetTaskRunRequest, GetTaskRunSessionRequest, Instance, Issue, IssueComment,
+            ListDatabasesRequest, ListDatabasesResponse, ListInstanceDatabaseRequest,
             ListInstanceDatabaseResponse, ListInstancesRequest, ListInstancesResponse,
             ListIssueCommentsRequest, ListIssueCommentsResponse, ListIssuesRequest,
             ListIssuesResponse, ListPlansRequest, ListPlansResponse, ListRolloutsRequest,
@@ -420,7 +424,8 @@ impl AuthService {
             RemoveDataSourceRequest, RequestIssueRequest, RetryIssueApprovalRequest, ReviewRun,
             Rollout, RunPlanChecksRequest, RunPlanChecksResponse, RunReviewRequest,
             SearchDatabasesRequest, SearchDatabasesResponse, SearchIssuesRequest,
-            SearchIssuesResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
+            SearchIssuesResponse, SyncDatabaseRequest, SyncDatabaseResponse, SyncInstanceRequest,
+            SyncInstanceResponse, TaskRun, TaskRunLog, TaskRunSession, UndeleteInstanceRequest,
             UpdateDataSourceRequest, UpdateDatabaseCatalogRequest, UpdateDatabaseRequest,
             UpdateInstanceRequest, UpdateIssueCommentRequest, UpdateIssueRequest,
             UpdatePlanRequest,
@@ -461,12 +466,16 @@ impl AuthService {
         let list_databases = self.clone();
         let search_databases = self.clone();
         let update_database = self.clone();
+        let sync_database = self.clone();
+        let batch_sync_databases = self.clone();
         let batch_update_databases = self.clone();
         let get_database_metadata = self.clone();
         let get_database_schema = self.clone();
         let delete_instance = self.clone();
         let undelete_instance = self.clone();
         let update_instance = self.clone();
+        let sync_instance = self.clone();
+        let batch_sync_instances = self.clone();
         let batch_update_instances = self.clone();
         let create_instance = self.clone();
         let add_data_source = self.clone();
@@ -1185,6 +1194,22 @@ impl AuthService {
                     async move { service.search_databases(ctx, req).await }
                 }),
             )
+            .route::<_, SyncDatabaseRequest, SyncDatabaseResponse>(
+                "bytebase.v1.DatabaseService",
+                "SyncDatabase",
+                handler_fn(move |ctx, req| {
+                    let service = sync_database.clone();
+                    async move { service.sync_database(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchSyncDatabasesRequest, BatchSyncDatabasesResponse>(
+                "bytebase.v1.DatabaseService",
+                "BatchSyncDatabases",
+                handler_fn(move |ctx, req| {
+                    let service = batch_sync_databases.clone();
+                    async move { service.batch_sync_databases(ctx, req).await }
+                }),
+            )
             .route::<_, UpdateDatabaseRequest, Database>(
                 "bytebase.v1.DatabaseService",
                 "UpdateDatabase",
@@ -1239,6 +1264,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = update_instance.clone();
                     async move { service.update_instance(ctx, req).await }
+                }),
+            )
+            .route::<_, SyncInstanceRequest, SyncInstanceResponse>(
+                "bytebase.v1.InstanceService",
+                "SyncInstance",
+                handler_fn(move |ctx, req| {
+                    let service = sync_instance.clone();
+                    async move { service.sync_instance(ctx, req).await }
+                }),
+            )
+            .route::<_, BatchSyncInstancesRequest, BatchSyncInstancesResponse>(
+                "bytebase.v1.InstanceService",
+                "BatchSyncInstances",
+                handler_fn(move |ctx, req| {
+                    let service = batch_sync_instances.clone();
+                    async move { service.batch_sync_instances(ctx, req).await }
                 }),
             )
             .route::<_, BatchUpdateInstancesRequest, BatchUpdateInstancesResponse>(
@@ -2267,12 +2308,16 @@ impl AuthService {
             .route_service(super::database_groups::DELETE, service.clone())
             .route_service(super::database::LIST, service.clone())
             .route_service(super::database::SEARCH, service.clone())
+            .route_service(super::database::SYNC, service.clone())
+            .route_service(super::database::BATCH_SYNC, service.clone())
             .route_service(super::database::UPDATE, service.clone())
             .route_service(super::database::BATCH_UPDATE, service.clone())
             .route_service(super::database::METADATA, service.clone())
             .route_service(super::database::SCHEMA, service.clone())
             .route_service(super::instances::DELETE, service.clone())
             .route_service(super::instances::UNDELETE, service.clone())
+            .route_service(super::instances::SYNC, service.clone())
+            .route_service(super::instances::BATCH_SYNC, service.clone())
             .route_service(super::instances::UPDATE, service.clone())
             .route_service(super::instances::BATCH_UPDATE, service.clone())
             .route_service(super::instances::CREATE, service.clone())

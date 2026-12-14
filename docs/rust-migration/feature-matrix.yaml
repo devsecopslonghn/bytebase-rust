@@ -423,8 +423,9 @@
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
         "ListDatabases and SearchDatabases with parent permissions, active project visibility, ordering, pagination and CEL filters.",
         "UpdateDatabase and BatchUpdateDatabases with transfer permissions, label and environment changes, per-project audits, rollback and stale ownership checks.",
-        "GetDatabaseSchema returns stored dumps. Live synchronization on cache miss remains open.",
-        "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit."
+        "GetDatabaseSchema returns stored dumps. On a cache miss, schema and metadata reads synchronize supported PostgreSQL targets and read the winning projection.",
+        "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit.",
+        "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -438,7 +439,10 @@
         "src/store/database_filter.rs",
         "src/store/projects.rs",
         "src/auth/database/update.rs",
-        "src/auth/database/metadata.rs"
+        "src/auth/database/metadata.rs",
+        "src/auth/pg_schema.rs",
+        "src/auth/database/sync.rs",
+        "src/store/schema_history.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -455,7 +459,10 @@
         "benchmarks/results/database-schema-cases.json",
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
-        "benchmarks/results/database-metadata-cases.json"
+        "benchmarks/results/database-metadata-cases.json",
+        "benchmarks/verify_database_sync.py",
+        "benchmarks/connect-web-client/database-sync.mjs",
+        "benchmarks/results/database-sync-cases.json"
       ],
       "status": "implementing"
     },
@@ -624,9 +631,10 @@
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
         "DeleteInstance and UndeleteInstance with scoped archive, force transfer, purge, task and quota checks.",
         "UpdateInstance and BatchUpdateInstances with masked metadata changes, basic password data sources, batch preflight, partial commits and audit redaction.",
-        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Background sync remains pending.",
+        "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Supported PostgreSQL registration also attempts initial discovery.",
         "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources.",
-        "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates."
+        "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates.",
+        "SyncInstance and BatchSyncInstances for supported PostgreSQL targets. Preserve roles, allowlist semantics and existing database ownership. Check every target before writing, then commit each instance separately."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -647,9 +655,15 @@
         "src/auth/project_create.rs",
         "src/auth/instances/create.rs",
         "src/auth/instances/data_source.rs",
-        "src/auth/instances/preview.rs"
+        "src/auth/instances/preview.rs",
+        "src/auth/instances/catalog.rs",
+        "src/auth/instances/sync.rs",
+        "src/auth/database/sync.rs"
       ],
       "checks": [
+        "benchmarks/verify_instance_sync.py",
+        "benchmarks/connect-web-client/instance-sync.mjs",
+        "benchmarks/results/instance-sync-cases.json",
         "benchmarks/verify_instance_read.py",
         "benchmarks/connect-web-client/instance-read.mjs",
         "benchmarks/results/instance-read-cases.json",
@@ -2439,20 +2453,37 @@
     {
       "id": "runner-schemasync",
       "source_paths": [
-        "backend/runner/schemasync"
+        "backend/runner/schemasync/syncer.go",
+        "backend/runner/schemasync/syncer_test.go",
+        "backend/store/db_schema.go",
+        "backend/api/v1/database_service.go",
+        "frontend/src/stores/app/database.ts"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "SyncDatabaseSchema",
+        "doSyncDatabaseSchema",
+        "SyncDatabaseAsync",
+        "canScheduleDatabaseSync",
+        "UpsertDBSchema"
+      ],
       "contracts": [
-        "Job ownership, retries, cancellation and restart behavior require tracing"
+        "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Periodic discovery, broader engine coverage and restart behavior remain open."
       ],
       "dependencies": [
         "metadata"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/main.rs",
+        "src/auth/pg_schema.rs",
+        "src/auth/database/sync.rs",
+        "src/store/schema_history.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_database_sync.py",
+        "benchmarks/connect-web-client/database-sync.mjs",
+        "benchmarks/results/database-sync-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "runner-taskrun",
@@ -2551,7 +2582,8 @@
         "src/auth/cleaner.rs",
         "src/auth/plans/worker/approval.rs",
         "src/auth/rollouts/create/automatic.rs",
-        "src/auth/rollouts/create/write.rs"
+        "src/auth/rollouts/create/write.rs",
+        "src/auth/pg_schema.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2996,7 +3028,8 @@
         "src/auth/instances/data_source.rs",
         "src/auth/instances/preview.rs",
         "src/auth/instances/create.rs",
-        "src/auth/instances/sources.rs"
+        "src/auth/instances/sources.rs",
+        "src/auth/pg_schema.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",

@@ -195,3 +195,7 @@ use the pinned IssueService message descriptors. See m2-vote-cancel-descriptors.
 
 The grant approval path decodes bytebase.store.AccessGrantPayload with the
 pinned metadata descriptors before refreshing a requested duration.
+
+The database sync slice includes both request and response messages for
+SyncDatabase and BatchSyncDatabases from the pinned database service.
+The export digest is recorded in m2-sync-scheduling-descriptors.log.

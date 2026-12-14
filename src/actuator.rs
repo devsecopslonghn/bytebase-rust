@@ -20,17 +20,25 @@ use std::{
 
 pub(crate) const PATH: &str = "/bytebase.v1.ActuatorService/GetActuatorInfo";
 type Error = Box<dyn std::error::Error + Sync + Send>;
-#[derive(Default)]
 pub(crate) struct Snapshots {
-    replicas: Mutex<Option<(Instant, i32)>>,
+    replicas: Mutex<(Instant, i32)>,
     vcs: Mutex<VecDeque<(String, Instant, i32)>>,
+}
+
+impl Default for Snapshots {
+    fn default() -> Self {
+        // NewLicenseService assumes a single replica for its first 30s.
+        Self {
+            replicas: Mutex::new((Instant::now(), 1)),
+            vcs: Mutex::default(),
+        }
+    }
 }
 
 impl Snapshots {
     pub(crate) async fn replicas(&self, pool: &Pool) -> i32 {
-        if let Some((when, count)) = *self.replicas.lock().unwrap()
-            && when.elapsed().as_secs() < 30
-        {
+        let (when, count) = *self.replicas.lock().unwrap();
+        if when.elapsed().as_secs() < 30 {
             return count;
         }
         let Ok(client) = pool.get().await else {
@@ -41,7 +49,7 @@ impl Snapshots {
             return 1;
         };
         let count = row.get::<_, i32>(0).max(1);
-        *self.replicas.lock().unwrap() = Some((Instant::now(), count));
+        *self.replicas.lock().unwrap() = (Instant::now(), count);
         count
     }
 

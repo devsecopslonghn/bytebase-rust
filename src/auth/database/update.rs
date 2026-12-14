@@ -14,15 +14,15 @@ use serde_json::json;
 use std::time::Instant;
 
 const PERMISSION: &str = "bb.databases.update";
-struct Target {
-    owner: Option<String>,
-    instance: String,
-    name: String,
-    project: String,
-    deleted: bool,
+pub(super) struct Target {
+    pub(super) owner: Option<String>,
+    pub(super) instance: String,
+    pub(super) name: String,
+    pub(super) project: String,
+    pub(super) deleted: bool,
 }
 
-fn parse(name: &str) -> Result<(Option<&str>, &str, &str), ConnectError> {
+pub(super) fn parse(name: &str) -> Result<(Option<&str>, &str, &str), ConnectError> {
     if let Ok([i, d]) = resource_ids(name, ["instances", "databases"]) {
         return Ok((None, i, d));
     }
@@ -35,7 +35,7 @@ fn parse(name: &str) -> Result<(Option<&str>, &str, &str), ConnectError> {
     Ok((Some(p), i, d))
 }
 impl Target {
-    async fn resolve(
+    pub(super) async fn resolve(
         db: &RequestDb,
         ws: &str,
         resource: &str,

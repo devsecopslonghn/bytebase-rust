@@ -1548,3 +1548,33 @@ The column query joins PostgreSQL 18 NOT NULL constraints by relation
 and attribute number. Older servers return no matching constraint.
 The projection preserves explicit names and the dump quotes nondefault
 names independently of the primary key definition.
+
+### Explicit PostgreSQL synchronization
+
+SyncDatabase reads the managed catalog before returning. BatchSyncDatabases
+authorizes the full list and validates the parent before queuing work.
+A process-local set coalesces duplicate identities. A worker polls it every
+ten seconds, reloads connection settings and checks current ownership.
+At most two queued targets run concurrently. Connections to metadata are
+released while waiting on managed database reads.
+
+The API and rollout executor use the same catalog reader. A refresh updates
+the projection and sync status without creating a migration history row.
+GetDatabaseSchema and GetDatabaseMetadata read the stored row again after
+a cache miss so a newer concurrent result takes precedence.
+
+### PostgreSQL instance discovery and refresh scheduling
+
+Direct instance synchronization reads the server version, roles and
+database names with a managed connection. The catalog and schema readers
+share admin source selection and TLS policy. The metadata update replaces
+only server-observed fields. Database reconciliation restores existing
+ownership on reactivation, filters by the configured database list and
+archives absent rows. The response lists the visible user databases
+before applying that filter. Creation attempts discovery outside the
+registration transaction. Validation alone does not enqueue work.
+
+Explicit batches, instance discovery and failed migration snapshots share
+the same database refresh queue. Replica checks precede draining the queue.
+An expired heartbeat permits work to resume after the replica count cache
+expires. The guard applies to the worker. Direct RPCs retain their IAM checks.

@@ -590,7 +590,9 @@ impl AuthService {
     }
 }
 
+mod sync;
 mod update;
+pub(super) use sync::{BATCH_SYNC, SYNC, SyncQueue};
 pub(super) const UPDATE: &str = "/bytebase.v1.DatabaseService/UpdateDatabase";
 pub(super) const BATCH_UPDATE: &str = "/bytebase.v1.DatabaseService/BatchUpdateDatabases";
 use super::wire::bytebase::v1::{DatabaseSchema, GetDatabaseSchemaRequest};
@@ -615,7 +617,7 @@ impl AuthService {
                 }
                 e
             })?;
-        let schema = stored_schema(target, None).await?;
+        let schema = stored_schema(self, target, None).await?;
         Ok(Response::new(DatabaseSchema {
             schema,
             ..Default::default()
@@ -627,6 +629,7 @@ mod metadata;
 pub(super) const METADATA: &str = "/bytebase.v1.DatabaseService/GetDatabaseMetadata";
 
 async fn stored_schema(
+    service: &AuthService,
     target: super::database_target::DatabaseTarget,
     metadata_name: Option<&str>,
 ) -> Result<String, ConnectError> {
@@ -636,47 +639,49 @@ async fn stored_schema(
         "s.raw_dump"
     };
     let sql = format!(
-        "SELECT {column}, i.metadata::text FROM db d
+        "SELECT {column} FROM db d
            JOIN instance i ON d.instance=i.resource_id
            LEFT JOIN db_schema s ON s.instance=d.instance AND s.db_name=d.name
            WHERE i.workspace=$1 AND i.project IS NOT DISTINCT FROM $2::text
            AND d.instance=$3 AND d.name=$4 AND d.project=$5"
     );
-    let row = target
-        .db
-        .query(
-            sql,
-            vec![
-                Box::new(target.access.claims.workspace_id),
-                Box::new(target.owner),
-                Box::new(target.instance.clone()),
-                Box::new(target.database.clone()),
-                Box::new(target.project),
-            ],
-        )
-        .await
-        .map_err(internal)?
-        .pop()
-        .ok_or_else(|| {
-            ConnectError::not_found(format!("database {:?} not found", target.database))
-        })?;
-    if let Some(schema) = row.get::<_, Option<String>>(0) {
+    let load = || async {
+        let row = target
+            .db
+            .query(
+                sql.clone(),
+                vec![
+                    Box::new(target.access.claims.workspace_id.clone()),
+                    Box::new(target.owner.clone()),
+                    Box::new(target.instance.clone()),
+                    Box::new(target.database.clone()),
+                    Box::new(target.project.clone()),
+                ],
+            )
+            .await
+            .map_err(internal)?
+            .pop()
+            .ok_or_else(|| {
+                ConnectError::not_found(format!("database {:?} not found", target.database))
+            })?;
+        Ok::<_, ConnectError>(row.get::<_, Option<String>>(0))
+    };
+    if let Some(schema) = load().await? {
         return Ok(schema);
     }
-    let metadata: Value = serde_json::from_str(row.get(1)).map_err(internal)?;
-    if !metadata["dataSources"]
-        .as_array()
-        .is_some_and(|sources| sources.iter().any(|s| s["type"] == "ADMIN"))
-    {
-        return Err(ConnectError::internal(format!(
-            "failed to sync database schema for database {:?}, error admin data source not found for instance {:?}",
-            metadata_name.unwrap_or(&target.database),
-            target.instance
-        )));
-    }
-    Err(ConnectError::unimplemented(
-        "live database schema synchronization is unavailable",
-    ))
+    let name = metadata_name.unwrap_or(&target.database);
+    sync::refresh_missing(service, &target)
+        .await
+        .map_err(|err| {
+            ConnectError::internal(format!(
+                "failed to sync database schema for database {name:?}, error {}",
+                err.message.unwrap_or_default()
+            ))
+        })?;
+    // A different sync can win the freshness check. Return the winning row.
+    load()
+        .await?
+        .ok_or_else(|| ConnectError::not_found(format!("database schema {name:?} not found")))
 }
 
 // Mirror the SENSITIVE annotations on the pinned DataSource and nested messages.

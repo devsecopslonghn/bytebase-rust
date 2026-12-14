@@ -192,7 +192,14 @@ impl AuthService {
                 .await;
             let secret = self.secret.clone();
             let preview = req.validate_only.then(|| json!(req.instance));
-            let instance = RequestDb::new(self.pool.clone(), ctx.deadline())
+            let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+            let target = super::update::Target {
+                id: req.instance_id.clone(),
+                owner: project.clone(),
+                deleted: false,
+            };
+            let unified = plan.unified_instances();
+            let instance = db
                 .run(move |client| {
                     Box::pin(async move {
                         let tx = client.transaction().await?;
@@ -219,8 +226,11 @@ impl AuthService {
                     let stored = sources::store_source(source, &self.secret)?;
                     super::preview::inspect(&stored, &self.secret, true).await?;
                 }
+                return Ok(instance);
             }
-            Ok(instance)
+            Ok(target
+                .after_creation(self, &db, &claims.workspace_id, unified, instance)
+                .await)
         }
         .await;
         let data = result.as_ref().map(|i| json!(i)).map_err(Clone::clone);

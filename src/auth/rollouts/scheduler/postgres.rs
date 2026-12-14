@@ -21,7 +21,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL,
  NOT EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name),
  ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,d.xmin::text,COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
- COALESCE(t.payload->>'release',''),v.payload::text
+ COALESCE(t.payload->>'release',''),v.payload::text,p.workspace
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -55,6 +55,9 @@ enum Work {
 }
 
 struct Attempt {
+    schema_syncs: std::sync::Arc<crate::auth::database::SyncQueue>,
+    workspace: String,
+    scoped: bool,
     project: String,
     id: i64,
     plan: i64,
@@ -116,6 +119,9 @@ impl Attempt {
             .dbname(&database)
             .application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
+            schema_syncs: service.schema_syncs.clone(),
+            workspace: row.get(18),
+            scoped: row.get(13),
             retries,
             prior_backup,
             project: row.get(0),

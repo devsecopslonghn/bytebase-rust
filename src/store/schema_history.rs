@@ -41,11 +41,7 @@ impl Database<'_> {
         Ok(tx)
     }
 
-    pub(crate) async fn record(
-        &self,
-        db: &mut Client,
-        snapshot: &Snapshot,
-    ) -> Result<String, Error> {
+    pub(crate) async fn project(&self, db: &mut Client, snapshot: &Snapshot) -> Result<(), Error> {
         let tx = self.lock(db, true).await?;
         let stored = tx
             .execute(
@@ -72,6 +68,15 @@ impl Database<'_> {
                 WHERE instance=$1 AND name=$2",&[&self.instance,&self.name]).await?;
             tx.commit().await?;
         }
+        Ok(())
+    }
+
+    pub(crate) async fn record(
+        &self,
+        db: &mut Client,
+        snapshot: &Snapshot,
+    ) -> Result<String, Error> {
+        self.project(db, snapshot).await?;
         let tx = self.lock(db, false).await?;
         let history = tx
             .query_one(

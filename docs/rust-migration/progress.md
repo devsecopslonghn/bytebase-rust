@@ -2067,3 +2067,32 @@ CI 49237552893 on bb87e1a then exposed omitted PostgreSQL 18 constraint
 names. The corrected reader and expanded fixture passed the three affected
 workflows on both 16.16 and 18.7. The next combined push needs full CI.
 Explicit database synchronization and cache miss refresh are next.
+
+### Explicit database synchronization
+
+The local batch on fd14e04 covers PostgreSQL SyncDatabase, queued
+BatchSyncDatabases and lazy cache misses for schema and metadata.
+The worker reloads live target settings before contacting the database.
+The restart probe interrupts a blocked projection, drains another
+request after restart and verifies that resubmission is necessary.
+A separate draft adds the Go replica guard, retries a failed migration
+snapshot through this queue and connects instance discovery to it.
+Keep the two revisions together for publication. Periodic scheduling,
+broader catalog coverage and performance acceptance remain open.
+
+Full CI 49244262426 passed for fd14e04. The initial local release
+comparison stopped on the retired instance error. The correction is
+batched with the new instance endpoints, HA guard, registration and
+failed history recovery for a single integration run.
+
+The combined debug comparison now covers startup replica grace, queue
+suspension and resumption, discovery after registration and a second
+schema projection after a failed history insert. Recheck shared replica
+consumers including actuator, automatic rollout, review restart and
+plan recovery in the integration matrix.
+
+Local integration passed its gates and 26 affected verifier commands
+with six existing auth-info differences. CI for this revision is pending.
+Periodic scheduling is being developed separately. The active PostgreSQL
+catalog subset and loopback or verified TLS transport restrictions still
+apply. Live reads on retired targets with usable credentials remain open.

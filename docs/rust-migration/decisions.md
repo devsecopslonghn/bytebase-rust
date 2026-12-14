@@ -1869,3 +1869,40 @@ Keep the name in metadata even if the SQL dump omits the default name.
 Earlier PostgreSQL versions supply only the column flag. Defer inherited,
 unvalidated and NO INHERIT constraints and ambiguous truncated default
 names until the dump can represent them accurately.
+
+### Database synchronization requests
+
+Keep only authorized target identifiers in the in-memory queue. The Go
+syncer also keeps its pending set in memory. A restart can lose queued
+work. Periodic rescheduling and discovery remain open. Limit each worker
+to two concurrent reads per replica while measuring contention. Retain
+the existing PostgreSQL transport checks for password authentication,
+verified TLS and plaintext loopback fixtures.
+
+### Separate reconciliation from migration history repair
+
+Follow InstanceService.getInstanceCollection by validating membership
+for the entire batch before contacting managed databases. Preserve the
+committed prefix when inspection of a later target fails. The instance
+metadata merge preserves concurrent edits to user-owned fields.
+A missing database filter includes all user databases. A present empty
+filter includes none.
+
+Follow DatabaseMigrateExecutor.dumpSchemaToHistory on snapshot failure.
+Keep the completed task, its error log and its changelog without a
+snapshot. A queued refresh may observe a later database state, so only
+the live projection can use it. Periodic instance discovery, durable
+dispatch and other engine drivers remain separate work.
+
+### Match replica count initialization and role expiry output
+
+NewLicenseService initializes its count to one and timestamps the cache
+when the process starts. Wait for that first 30-second window to expire
+before asserting that additional heartbeats suspend dispatch. The same
+cache supplies GetActuatorInfo and other background workers. Verify the
+initial window and resumption separately with synthetic replicas.
+
+The PostgreSQL driver renders a finite role expiry as a local RFC3339
+timestamp in the role attribute. Compare the exact text, including the
+offset. Preserve the source timezone for this display field while
+continuing to store synchronization timestamps in UTC.

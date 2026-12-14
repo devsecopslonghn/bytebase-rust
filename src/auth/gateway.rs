@@ -205,6 +205,8 @@ pub(super) fn routes(service: AuthService) -> Router {
         )
         .route("/v1/projects:batchDelete", any(session))
         .route("/v1/projects:batchGet", any(batch_get_projects))
+        .route("/v1/instances/{instance}/databases:batchSync",any(database_resource))
+        .route("/v1/projects/{project}/instances/{instance}/databases:batchSync",any(database_resource))
         .route("/v1/instances/{instance}/databases:batchUpdate",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases:batchUpdate",any(database_resource))
         .route("/v1/instances/{instance}/databases/{schema_database}/schema",any(database_resource))
@@ -212,7 +214,9 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
         .route("/v1/projects/{project}/instances/{instance}/databases/{metadata_database}/metadata",any(database_resource))
         .route("/v1/instances:batchUpdate",any(instance_resource))
+        .route("/v1/instances:batchSync",any(instance_resource))
         .route("/v1/projects/{project}/instances:batchUpdate",any(instance_resource))
+        .route("/v1/projects/{project}/instances:batchSync",any(instance_resource))
         .route("/v1/instances",any(instance_resource))
         .route("/v1/instances/{instance}",any(instance_resource))
         .route("/v1/projects/{project}/instances",any(instance_resource))
@@ -3667,6 +3671,33 @@ async fn database_resource(
                 .await,
         );
     }
+    if parts.method == Method::POST {
+        use super::wire::bytebase::v1::{BatchSyncDatabasesRequest, SyncDatabaseRequest};
+        let single = ids.get("database").and_then(|id| id.strip_suffix(":sync"));
+        let batch =
+            !ids.contains_key("database") && parts.uri.path().ends_with("/databases:batchSync");
+        if single.is_some() || batch {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            if let Some(id) = single {
+                let mut req: SyncDatabaseRequest =
+                    match gateway_json::typed_body("bytebase.v1.SyncDatabaseRequest", &bytes) {
+                        Ok(v) => v,
+                        Err(e) => return gateway_error(e),
+                    };
+                req.name = format!("{parent}/databases/{id}");
+                return gateway_response(service.sync_database(ctx, req).await);
+            }
+            let mut req: BatchSyncDatabasesRequest =
+                match gateway_json::typed_body("bytebase.v1.BatchSyncDatabasesRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.parent = parent;
+            return gateway_response(service.batch_sync_databases(ctx, req).await);
+        }
+    }
     let batch_update =
         parts.uri.path().ends_with("/databases:batchUpdate") && !ids.contains_key("database");
     if (parts.method == Method::PATCH && ids.contains_key("database"))
@@ -3780,6 +3811,24 @@ async fn instance_resource(
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let parent = ids.get("project").map(|p| format!("projects/{p}"));
     if !ids.contains_key("instance") {
+        use super::wire::bytebase::v1::BatchSyncInstancesRequest;
+        if parts.uri.path().ends_with("instances:batchSync") {
+            if parts.method != Method::POST {
+                return method_error(parts.method, parts.uri);
+            }
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: BatchSyncInstancesRequest =
+                match gateway_json::typed_body("bytebase.v1.BatchSyncInstancesRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            if parent.is_some() {
+                req.parent = parent
+            }
+            return gateway_response(service.batch_sync_instances(ctx, req).await);
+        }
         if parts.uri.path().ends_with("instances:batchUpdate") {
             if parts.method != Method::POST {
                 return method_error(parts.method, parts.uri);
@@ -3838,6 +3887,20 @@ async fn instance_resource(
         let name = parent
             .map(|p| format!("{p}/instances/{id}"))
             .unwrap_or_else(|| format!("instances/{id}"));
+        if parts.method == Method::POST
+            && let Some(name) = name.strip_suffix(":sync")
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::SyncInstanceRequest =
+                match gateway_json::typed_body("bytebase.v1.SyncInstanceRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = name.to_owned();
+            return gateway_response(service.sync_instance(ctx, req).await);
+        }
         if parts.method == Method::POST
             && let Some(name) = name.strip_suffix(":databases")
         {
