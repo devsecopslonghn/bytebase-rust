@@ -2251,3 +2251,13 @@ to AE-1 and include a plaintext CRC on larger files. Use fresh library
 salts for the statement and result entries. Entry paths remain visible as
 in Go. Only the test fixture uses the Go ZIP reader. Compare decrypted
 contents and reject modified authentication codes and incorrect passwords.
+
+### Select grants before checking SQL permissions
+
+Filter Export candidates by export permission before preferring unmask
+and breaking ties by creation time and ID descending. This preserves an
+eligible export grant even when a different grant can unmask data. Keep
+EXPLAIN authorization separate. A missing grant or failed lookup falls
+back to IAM. When SQL authorization fails after resolving the database,
+record a zero-duration failure in history and a warning in audit. Query
+returns the denial inside a result and Export returns permission_denied.

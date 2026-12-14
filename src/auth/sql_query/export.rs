@@ -50,7 +50,25 @@ impl AuthService {
             .await
         };
         // ExportResponse.content is marked OMIT in the pinned descriptor.
-        let audit = result.as_ref().map(|_| json!({})).map_err(Clone::clone);
+        let audit = result
+            .as_ref()
+            .map(|r| {
+                if r.applied_access_grant.is_empty() {
+                    json!({})
+                } else {
+                    json!({"appliedAccessGrant": r.applied_access_grant})
+                }
+            })
+            .map_err(Clone::clone);
+        let denial = result
+            .as_ref()
+            .is_err_and(|e| {
+                e.code == connectrpc::ErrorCode::PermissionDenied
+                    && e.message
+                        .as_deref()
+                        .is_some_and(|m| m.starts_with("permission denied to access resources: "))
+            })
+            .then_some(AuditDetail::HiddenDenial);
         ProjectAudit {
             started,
             method: EXPORT,
@@ -58,12 +76,13 @@ impl AuthService {
             resource: req.name,
             request,
         }
-        .write(
+        .write_with_data(
             self,
             &ctx,
             &target.access.user,
             target.access.claims,
             &audit,
+            denial,
         )
         .await;
         result.map(Response::new)
@@ -120,6 +139,7 @@ fn archive(
     }
     Ok(ExportResponse {
         content: zip.finish().map_err(internal)?.into_inner(),
+        applied_access_grant: response.applied_access_grant.clone(),
         ..Default::default()
     })
 }

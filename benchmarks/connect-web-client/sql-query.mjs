@@ -38,6 +38,14 @@ for(const binary of [false,true]){
     assert.ok(bytes.includes(Buffer.from("0199070002004145030800","hex")));
     assert.ok(bytes.includes("shared/alpha/statement-1.result.csv"));
     records.push({backend,binary,encrypted:true});
+    const grantInput={name:"instances/shared/databases/alpha",statement:"SELECT 81 AS web_grant;"};
+    const applied="projects/alpha/accessGrants/jit-web";
+    const readGrant=await client.query(grantInput,opts);
+    assert.equal(readGrant.appliedAccessGrant,applied);
+    records.push({backend,binary,queryGrant:readGrant.appliedAccessGrant});
+    const exportGrant=await client.export({...grantInput,format:1},opts);
+    assert.equal(exportGrant.appliedAccessGrant,applied);
+    records.push({backend,binary,exportGrant:exportGrant.appliedAccessGrant});
     for(const [format,ext] of [[3,"sql"],[4,"xlsx"]]){
       const result=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format},opts);
       assert.equal(result.uri,"");

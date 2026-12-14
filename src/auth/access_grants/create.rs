@@ -10,7 +10,6 @@ use crate::{
     },
     store::{metadata_json, request::Error},
 };
-use sha2::{Digest, Sha256};
 
 fn unsupported() -> ConnectError {
     ConnectError::unimplemented("unsupported access grant query or approval rule")
@@ -248,11 +247,7 @@ async fn persist(
             "expiration (expire_time or ttl) is required",
         ));
     }
-    let trimmed = grant
-        .query
-        .trim_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
-    payload["queryHash"] =
-        json!(data_encoding::HEXLOWER.encode(&Sha256::digest(trimmed.as_bytes())));
+    payload["queryHash"] = json!(query_hash(&grant.query));
     let settings = db
         .query_static(
             "SELECT

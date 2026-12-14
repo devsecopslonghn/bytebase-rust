@@ -1981,3 +1981,14 @@ row limits as usual. After releasing the PostgreSQL client, at most two
 blocking workers at a time can format and compress these archives. A worker
 holds its permit until it exits even if the caller disconnects. The output
 is buffered in memory for the existing ExportResponse.content field.
+
+### SQL Editor access grants
+
+Query and Export resolve database access and validate every statement with
+the bounded PostgreSQL projection parser. When the project enables JIT,
+the server looks up active grants in the metadata store for this principal,
+workspace, project, database, trimmed statement hash, schema and container.
+Each request reads the current grants so revocation takes effect on the
+next request and restart needs no in-memory grant cache. The selected
+resource name travels with the response and the audit record. Data source
+selection, row limits and database visibility still apply.

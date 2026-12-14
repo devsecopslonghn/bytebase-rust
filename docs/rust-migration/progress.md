@@ -2487,3 +2487,10 @@ The SQL Editor supports password-protected downloads for bounded
 PostgreSQL projections. Local release and affected suites completed with
 the existing authentication discovery exception. Full CI pending. Next,
 match active JIT grants and verify revocation across query and export.
+
+### 2026-12-15 SQL Editor JIT permissions
+
+Bounded PostgreSQL Query and Export now consume matching JIT grants.
+General table reads and column masking remain open. Local release checks
+completed with the existing authentication discovery exception. Full CI
+pending. Next, reconcile SQL Review V2 findings for compound predicates.

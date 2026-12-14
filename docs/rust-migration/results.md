@@ -4382,3 +4382,28 @@ Connect-Web calls include binary and JSON protected downloads.
 The independent authentication discovery suite retains the documented
 abrupt TLS close difference. See benchmarks/results/sql-query-cases.json.
 See benchmarks/results/m2-download-aes-* for timing and suite totals.
+
+### 2026-12-15 SQL Editor JIT permissions
+
+[CI 49406997734](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49406997734) passed all seven jobs on
+bf473020c43d826db8f5369f337e2f4168872395 in 27 min 30 s.
+
+[CI 49412162745](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49412162745) passed all seven jobs on
+614b334ec7d511c6c32f40d93beedc17ca2bf26f in 26 min 27 s.
+
+On base d089f89, incremental check took 11 s and 10 focused tests
+took 56 s. The loopback comparison took
+92 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (475 passed, 5 ignored). One release build took 675 s.
+The 12 affected suites took 187 s on that release, with 803 paired
+cases, 196 Connect-Web calls and 12 Rust checks. Full CI pending.
+
+The 196 paired SQL cases and 44 Connect-Web calls include grant selection,
+licensed restart, immediate revocation, inactive states, schema and target
+isolation, encrypted downloads and separate EXPLAIN authorization. A viewer
+with database access can read matching literals and export only with the
+appropriate scope. Both servers return HTTP 200 with a result error on a
+denied query and HTTP 403 on a denied export. Both record failed history
+and a warning audit. See benchmarks/results/sql-query-cases.json.
+The separate discovery suite retains one known abrupt TLS close difference.
+See benchmarks/results/m2-editor-jit-* for timing and suite totals.

@@ -17,6 +17,13 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 
 mod create;
+
+pub(super) fn query_hash(statement: &str) -> String {
+    use sha2::{Digest, Sha256};
+    let trimmed = statement.trim_matches([' ', '\t', '\n', '\r', '\x0b', '\x0c']);
+    data_encoding::HEXLOWER.encode(&Sha256::digest(trimmed.as_bytes()))
+}
+
 pub(super) const CREATE: &str = "/bytebase.v1.AccessGrantService/CreateAccessGrant";
 pub(super) const GET: &str = "/bytebase.v1.AccessGrantService/GetAccessGrant";
 pub(super) const LIST: &str = "/bytebase.v1.AccessGrantService/ListAccessGrants";

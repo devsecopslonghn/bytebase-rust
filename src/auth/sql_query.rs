@@ -2,7 +2,7 @@
 use super::{
     database_target::DatabaseTarget,
     instances::{permit_reader, preview},
-    project_create::ProjectAudit,
+    project_create::{AuditDetail, ProjectAudit},
     projections::{limit_projection, projection_statements},
     service::AuthService,
     session_policy::{SessionPolicy, now_seconds},
@@ -14,6 +14,67 @@ use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 
 mod export;
+
+struct Grant {
+    name: String,
+    unmask: bool,
+}
+
+// Only called after the entire batch passed the read-only projection parser.
+// A failed lookup falls back to ordinary IAM, never to an implied grant.
+async fn projection_grant(
+    target: &DatabaseTarget,
+    req: &QueryRequest,
+    export: bool,
+) -> Option<Grant> {
+    let rows = target
+        .db
+        .query_static(
+            "SELECT g.id,g.payload::text FROM access_grant g
+         JOIN project p ON p.resource_id=g.project AND NOT p.deleted
+         WHERE p.workspace=$1 AND g.project=$2 AND g.creator=$3
+           AND g.status='ACTIVE' AND g.expire_time>now()
+           AND g.payload->'targets' @> jsonb_build_array($4::text)
+           AND g.payload->>'queryHash'=$5
+           AND COALESCE(g.payload->>'schema','')=$6
+           AND COALESCE(g.payload->>'container','')=$7
+           AND (NOT $8 OR g.payload->'export'='true'::jsonb)
+         ORDER BY g.created_at DESC,g.id DESC",
+            vec![
+                Box::new(target.access.claims.workspace_id.clone()),
+                Box::new(target.project.clone()),
+                Box::new(target.access.user.email.clone()),
+                Box::new(req.name.clone()),
+                Box::new(super::access_grants::query_hash(&req.statement)),
+                Box::new(req.schema.clone().unwrap_or_default()),
+                Box::new(req.container.clone().unwrap_or_default()),
+                Box::new(export),
+            ],
+        )
+        .await
+        .ok()?;
+    let mut best: Option<Grant> = None;
+    for row in rows {
+        let raw: &str = row.get(1);
+        let payload = metadata_json::decode("bytebase.store.AccessGrantPayload", raw).ok()?;
+        let payload = serde_json::to_value(payload).ok()?;
+        let unmask = payload["unmask"] == true;
+        if best
+            .as_ref()
+            .is_none_or(|current| unmask && !current.unmask)
+        {
+            best = Some(Grant {
+                name: format!(
+                    "projects/{}/accessGrants/{}",
+                    target.project,
+                    row.get::<_, &str>(0)
+                ),
+                unmask,
+            });
+        }
+    }
+    best
+}
 
 pub(super) const EXPORT: &str = "/bytebase.v1.SQLService/Export";
 pub(super) const QUERY: &str = "/bytebase.v1.SQLService/Query";
@@ -135,6 +196,16 @@ impl AuthService {
                 value
             })
             .map_err(Clone::clone);
+        let denial = audit
+            .as_ref()
+            .is_ok_and(|body| {
+                body["results"].as_array().is_some_and(|results| {
+                    results
+                        .iter()
+                        .any(|result| result.get("permissionDenied").is_some())
+                })
+            })
+            .then_some(AuditDetail::HiddenDenial);
         ProjectAudit {
             started,
             method: QUERY,
@@ -142,12 +213,13 @@ impl AuthService {
             resource: req.name.clone(),
             request,
         }
-        .write(
+        .write_with_data(
             self,
             &ctx,
             &target.access.user,
             target.access.claims,
             &audit,
+            denial,
         )
         .await;
         result.map(Response::new)
@@ -206,7 +278,8 @@ impl AuthService {
         let access = &target.access;
         let ws = &access.claims.workspace_id;
         let rows=target.db.query_static(
-            "SELECT i.metadata::text, wp.payload::text, pp.payload::text
+            "SELECT i.metadata::text, wp.payload::text, pp.payload::text,
+            COALESCE(p.setting->'allowJustInTimeAccess',p.setting->'allow_just_in_time_access','false'::jsonb)='true'::jsonb
             FROM instance i JOIN db d ON d.instance=i.resource_id
             JOIN project p ON p.resource_id=d.project AND p.workspace=i.workspace
             LEFT JOIN policy wp ON wp.workspace=i.workspace AND wp.resource_type='WORKSPACE'
@@ -271,21 +344,64 @@ impl AuthService {
                 )));
             }
         }
-        self.authorize_project_principal(
-            ctx,
-            method,
-            if method == EXPORT {
+        let grant = if row.get::<_, bool>(3) {
+            projection_grant(target, req, method == EXPORT).await
+        } else {
+            None
+        };
+        let masking = masking && !grant.as_ref().is_some_and(|g| g.unmask);
+        // An active read grant cannot confer permission to see the plan.
+        if grant.is_none() || explain.is_some() {
+            let permission = if method == EXPORT {
                 "bb.sql.export"
             } else if explain.is_some() {
                 "bb.sql.explain"
             } else {
                 "bb.sql.select"
-            },
-            &[format!("projects/{}", target.project)],
-            &access.user,
-            &access.claims,
-        )
-        .await?;
+            };
+            if let Err(error) = self
+                .authorize_project_principal(
+                    ctx,
+                    method,
+                    permission,
+                    &[format!("projects/{}", target.project)],
+                    &access.user,
+                    &access.claims,
+                )
+                .await
+            {
+                if error.code != connectrpc::ErrorCode::PermissionDenied {
+                    return Err(error);
+                }
+                // Go reports the SQL permission denial in a result for Query,
+                // but returns a transport error for Export. Both record history.
+                let resource = if explain.is_some() {
+                    format!("[{}]", req.name)
+                } else {
+                    req.name.clone()
+                };
+                let message = format!("permission denied to access resources: {resource}");
+                let detail = format!("permission_denied: {message}");
+                self.record_query_history(
+                    target,
+                    req,
+                    method,
+                    json!({"duration":"0s","error":detail}),
+                )
+                .await;
+                if method == EXPORT {
+                    return Err(ConnectError::permission_denied(message));
+                }
+                let mut response: QueryResponse = serde_json::from_value(json!({
+                    "results":[{"statement":req.statement,"error":detail,
+                                "permissionDenied":{"requiredPermissions":[permission],"resources":[req.name]}}]
+                })).map_err(internal)?;
+                if let Some(grant) = grant {
+                    response.applied_access_grant = grant.name;
+                }
+                return finish(response);
+            }
+        }
         let mut db = preview::source_client(
             source,
             &self.secret,
@@ -302,6 +418,12 @@ impl AuthService {
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
         .and_then(|x| x);
         drop(db);
+        let outcome = outcome.map(|mut response| {
+            if let Some(grant) = grant {
+                response.applied_access_grant = grant.name;
+            }
+            response
+        });
         // Per-entry key derivation, workbook generation and compression are
         // CPU work. Keep the permit until the blocking job actually exits.
         let outcome = match outcome {
@@ -322,6 +444,19 @@ impl AuthService {
         if let Err(error) = &outcome {
             payload["error"] = json!(error.message.as_deref().unwrap_or_default());
         }
+        self.record_query_history(target, req, method, payload)
+            .await;
+        outcome
+    }
+
+    async fn record_query_history(
+        &self,
+        target: &DatabaseTarget,
+        req: &QueryRequest,
+        method: &str,
+        payload: Value,
+    ) {
+        let access = &target.access;
         let history = RequestDb::new(
             self.pool.clone(),
             Some(Instant::now() + Duration::from_secs(10)),
@@ -344,7 +479,6 @@ impl AuthService {
         {
             eprintln!("failed to record SQL query history");
         }
-        outcome
     }
 }
 

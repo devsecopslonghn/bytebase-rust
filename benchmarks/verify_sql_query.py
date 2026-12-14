@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Run the SQL editor against isolated PostgreSQL and metadata stores."""
 import argparse
+import hashlib
 from base64 import b64decode, b64encode
 from io import BytesIO
 from zipfile import ZipFile
@@ -327,6 +328,106 @@ def check_downloads(records,managed):
     assert dict(file('XLSX quoted'))['B2']=='=1+1'
 
 
+def grant_cases(urls,ports,reader):
+    records=[]
+    stmt="SELECT 17 AS granted;"
+    def mutate(statement):
+        for url in urls:
+            sql(url,statement)
+
+    def grant(key,*,statement=stmt,creator=OWNER,target=NAME,project='alpha',status='ACTIVE',
+              expiry="'2099-01-01'::timestamptz",**options):
+        digest=hashlib.sha256(statement.strip(' \t\n\r\v\f').encode()).hexdigest()
+        payload=dict(query=statement,queryHash=digest,targets=[target],**options)
+        mutate(f"""INSERT INTO access_grant(id,project,creator,status,expire_time,created_at,payload)
+            VALUES ('{key}','{project}','{creator}','{status}',{expiry},'2025-01-01',$g${json.dumps(payload)}$g$)""")
+
+    def check(label,expected=None,*,export=False,statement=stmt,**opts):
+        if export:
+            value=compare_export(label,urls,ports,statement=statement,reader=reader,**opts)
+        else:
+            answers=[checked(invoke(url,port,statement=statement,**opts)) for url,port in zip(urls,ports)]
+            assert answers[0]==answers[1],(label,answers)
+            value=dict(label=label,**answers[0])
+        grant_name=f'projects/alpha/accessGrants/{expected}' if expected else None
+        assert value['reply']['status']==200,(label,value)
+        assert value['reply']['body'].get('appliedAccessGrant')==grant_name,(label,value)
+        assert value['audit'][0]['response'].get('appliedAccessGrant')==grant_name,(label,value)
+        records.append(value)
+
+    grant('jit-read')
+    check('jit disabled')
+    mutate("""UPDATE project SET setting=jsonb_set(setting,'{allowJustInTimeAccess}','true')
+              WHERE resource_id='alpha' AND workspace='ws-a'""")
+    check('jit matching read','jit-read')
+    check('jit boundary whitespace','jit-read',statement=' \t'+stmt+'\n',rest=True)
+    check('jit distinct text',statement=stmt.replace('17','18'))
+    check('jit other caller',subject=USER)
+    check('jit other target',name=SCOPED)
+    check('jit different schema',schema='public')
+    check('jit read cannot grant export',export=True)
+    grant('jit-b',export=True)
+    grant('jit-c',export=True)
+    grant('jit-a',unmask=True)
+    check('jit unmask first','jit-a')
+    check('jit export tie','jit-c',export=True,format='XLSX',password='fixture-jit')
+    check('jit explain with IAM','jit-a',explain=True)
+    grant('jit-both',unmask=True,export=True)
+    check('jit unmask export','jit-both',export=True,rest=True,format='SQL')
+    grant('jit-schema',unmask=True,schema='public')
+    grant('jit-scoped',target=SCOPED,unmask=True)
+    check('jit scoped','jit-scoped',name=SCOPED,rest=True)
+    check('jit scoped export',name=SCOPED,export=True)
+    check('jit schema','jit-schema',schema='public')
+    for key,options in [('z-expired',dict(expiry="'2020-01-01'::timestamptz")),
+                        ('z-no-expiry',dict(expiry='NULL')),('z-container',dict(container='other')),
+                        ('z-revoked',dict(status='REVOKED')),('z-pending',dict(status='PENDING')),
+                        ('z-project',dict(project='other'))]:
+        grant(key,unmask=True,export=True,**options)
+    check('jit ignore ineligible','jit-both')
+    mutate("UPDATE access_grant SET status='REVOKED' WHERE id IN ('jit-both','jit-a')")
+    check('jit immediate revocation','jit-read')
+    mutate("UPDATE access_grant SET status='REVOKED' WHERE id LIKE 'jit-%'")
+    check('jit no active match')
+    check('jit no export match',export=True)
+    # A viewer can resolve the database, but has no SQL privileges.
+    mutate("""UPDATE policy SET payload='{"bindings":[{"role":"roles/projectViewer","members":["users/b@example.com"]}]}'
+              WHERE resource='projects/alpha' AND type='IAM'""")
+    def denied(label,*,export=False,explain=False,statement=stmt,applied=None):
+        opts=dict(export=True,format='CSV') if export else dict(explain=explain)
+        answers=[invoke(url,port,statement=statement,subject=USER,**opts) for url,port in zip(urls,ports)]
+        assert answers[0]==answers[1],(label,answers)
+        value=answers[0]
+        assert len(value['history'])==len(value['audit'])==1
+        assert value['audit'][0]['severity']=='WARNING'
+        assert value['history'][0][-1]['duration']=='0s'
+        reply=value['reply']
+        if export:
+            assert reply['status']==403 and reply['body']['code']=='permission_denied'
+        else:
+            assert reply['status']==200
+            row,=reply['body']['results']
+            assert 'rows' not in row and row['error']==value['history'][0][-1]['error']
+            assert row['permissionDenied']['requiredPermissions']==['bb.sql.explain' if explain else 'bb.sql.select']
+            assert reply['body'].get('appliedAccessGrant')==applied
+        records.append(dict(label=label,**value))
+
+    denied('viewer without grant')
+    denied('viewer export without grant',export=True)
+    grant('viewer-read',creator=USER)
+    check('viewer granted read','viewer-read',subject=USER)
+    denied('viewer wrong statement',statement='SELECT 18 AS granted;')
+    denied('viewer explain denied',explain=True,applied='projects/alpha/accessGrants/viewer-read')
+    denied('viewer read grant only',export=True)
+    grant('viewer-writeout',creator=USER,export=True)
+    check('viewer granted export','viewer-writeout',subject=USER,export=True)
+    mutate("UPDATE access_grant SET status='REVOKED' WHERE id LIKE 'viewer-%'")
+    denied('viewer revoked')
+    denied('viewer revoked export',export=True)
+    grant('jit-web',statement='SELECT 81 AS web_grant;',export=True)
+    return records
+
+
 def exercise(root, go, rust, source):
     with ExitStack() as stack:
         numbers = []
@@ -397,10 +498,11 @@ def exercise(root, go, rust, source):
             blocked = invoke(urls[1],r,statement=statement)
             assert blocked['reply']['body'].get('code')=='unimplemented', (label,blocked)
             assert not blocked['history'] and len(blocked['audit'])==1
+        records.extend(grant_cases(urls,[g,r],reader))
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==36
+        assert len(web)==44
         return records,web
 
 
@@ -425,6 +527,19 @@ def concurrent_limits(url, port, cap):
     return observations
 
 
+JIT_RESTART=' UNION ALL '.join(f'SELECT {i+20}' for i in range(12))
+JIT_READER='instances/reader/databases/alpha'
+
+
+def seed_restart_grant(url):
+    payload=dict(targets=[JIT_READER],query=JIT_RESTART,queryHash=hashlib.sha256(JIT_RESTART.encode()).hexdigest(),
+                 unmask=True,export=True)
+    sql(url,f"""UPDATE project SET setting=jsonb_set(setting,'{{allowJustInTimeAccess}}','true')
+                  WHERE workspace='ws-a' AND resource_id='alpha';
+                INSERT INTO access_grant(id,project,creator,status,expire_time,payload)
+                VALUES ('after-restart','alpha','{OWNER}','ACTIVE','2099-01-01',$g${json.dumps(payload)}$g$)""")
+
+
 def restart_with_policy(plan, path, go, rust, key, urls, records):
     # Reopen the same stores with policy rows installed while both processes are down.
     for url in urls:
@@ -435,6 +550,21 @@ def restart_with_policy(plan, path, go, rust, key, urls, records):
     opts = dict(prefix='sql-policy-'+plan,extra_env={'BB_TEST_PUBLIC_KEY':str(key)})
     with app(go,urls[0],path,go=True,go_args=['--ha'],**opts) as g, app(rust,urls[1],path,**opts) as r:
         records.extend(policy_cases(plan,urls,[g,r]))
+        for active in (True,False):
+            if not active:
+                for url in urls:
+                    sql(url,"UPDATE access_grant SET status='REVOKED' WHERE id='after-restart'")
+            count=9 if plan=='ENTERPRISE' else 4
+            pair=[checked(invoke(url,port,name=JIT_READER,statement=JIT_RESTART),count)
+                  for url,port in zip(urls,[g,r])]
+            assert pair[0]==pair[1],(plan,active,pair)
+            expected='projects/alpha/accessGrants/after-restart' if active else None
+            assert pair[0]['reply']['body'].get('appliedAccessGrant')==expected
+            records.append(dict(label=f'{plan} restart grant active {active}',**pair[0]))
+            archive=compare_export(f'{plan} restart grant active {active}',urls,[g,r],
+                                   name=JIT_READER,statement=JIT_RESTART,format='JSON')
+            assert archive['reply']['body'].get('appliedAccessGrant')==expected
+            records.append(archive)
         query=' UNION ALL '.join(f'SELECT {i}' for i in range(12))
         for fmt in ('SQL','XLSX'):
             record=compare_export(plan+' limited '+fmt,urls,[g,r],name='instances/reader/databases/alpha',
@@ -473,6 +603,7 @@ def licensed_routes(root, source):
                          prefix='sql-reader-'+plan) as (urls,g,r):
                 prepare(urls,numbers)
                 for url in urls:
+                    seed_restart_grant(url)
                     # Break the admin credentials. A successful read must use the chosen reader.
                     sql(url,"""UPDATE setting SET value=jsonb_build_object('license','"""+plans[plan]+"""')
                         WHERE workspace='ws-a' AND name='SYSTEM';
