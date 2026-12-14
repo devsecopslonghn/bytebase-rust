@@ -41,7 +41,11 @@ def servers(root,go,rust,*,info=False,saas=False,external="",prefix=None,fixture
             urls.append(f'postgresql:///{db}?host={root}&sslmode=disable')
         with app(go,urls[0],root,go=True,prefix=prefix,logsuffix='-bootstrap',go_args=['--ha']):
             pass
-        sql(urls[0],"""UPDATE server_config SET payload='{"authSecret":"synthetic-logout-fixture-key"}';
+        # The bootstrap process has exited. Its final heartbeat can outlive
+        # shutdown and would otherwise be cloned into both metadata stores.
+        # Live HA fixtures add their own replicas in before_start below.
+        sql(urls[0],"""DELETE FROM replica_heartbeat;
+        UPDATE server_config SET payload='{"authSecret":"synthetic-logout-fixture-key"}';
         INSERT INTO workspace(resource_id) VALUES ('ws-a');
         INSERT INTO workspace(resource_id,deleted) VALUES ('old',TRUE);
         INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES

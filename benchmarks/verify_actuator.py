@@ -14,6 +14,9 @@ METHOD='/bytebase.v1.ActuatorService/GetActuatorInfo'
 
 
 def verify(urls,go_port,rust_port,saas,descriptor,web):
+    from verify_task_pg import wait_for
+    for url in urls:
+        wait_for(url, "SELECT count(*) FROM replica_heartbeat WHERE last_heartbeat>now()-interval '30 seconds'", '1')
     records=[]
     def mutate(statement):
         for url in urls:sql(url,statement)
@@ -34,6 +37,7 @@ def verify(urls,go_port,rust_port,saas,descriptor,web):
             if status==200:
                 body=response['body']
                 assert start<=datetime.fromisoformat(body.pop('lastActiveTime')).timestamp()<=time.time()
+                assert body['replicaCount']==1,(side,name,body['replicaCount'])
                 assert body['workspace']=='workspaces/'+workspace
                 assert 'hidden' not in json.dumps(body)
             values.append(response)
