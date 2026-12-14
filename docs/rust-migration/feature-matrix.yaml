@@ -4414,7 +4414,7 @@
       "contracts": [
         "Expose generated v1 Connect JSON and binary responses. Preserve message presence and omit scalar defaults.",
         "Serve both REST GET bindings with numeric status codes and scoped path precedence. Self-hosted singleton and SaaS workspace/global selection run against isolated metadata.",
-        "Five malformed request diagnostics and one abrupt TLS shutdown differ. Full application mounting, authenticated caller middleware and broader protocol edge cases remain open."
+        "Compare malformed JSON, compressed requests and truncated protobuf diagnostics with Go. An abrupt OIDC TLS shutdown still differs. Full application mounting, authenticated caller middleware and broader protocol edge cases remain open."
       ],
       "dependencies": [
         "auth-info-handler"
@@ -4424,6 +4424,7 @@
         "crates/bytebase-wire/src/lib.rs",
         "src/auth/service.rs",
         "src/auth/authentication_info.rs",
+        "src/auth/gateway_json.rs",
         "src/auth/gateway.rs",
         "proto/auth-descriptors.bin"
       ],

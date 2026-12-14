@@ -78,6 +78,7 @@ fn object(
     raw: &RawValue,
     root: &MessageDescriptor,
     desc: MessageDescriptor,
+    discard_unknown: bool,
 ) -> Result<DynamicMessage, String> {
     use serde::Deserializer;
     let text = raw.get();
@@ -90,7 +91,11 @@ fn object(
         ));
     }
     let fields = (&mut serde_json::Deserializer::from_str(text))
-        .deserialize_map(Fields(desc.fields().len()))
+        .deserialize_map(Fields(if discard_unknown {
+            64
+        } else {
+            desc.fields().len()
+        }))
         .map_err(|e| e.to_string())?;
     let mut seen = HashSet::new();
     let mut result = DynamicMessage::new(desc.clone());
@@ -105,6 +110,9 @@ fn object(
             .get_field_by_json_name(&key)
             .or_else(|| desc.get_field_by_name(&key))
         else {
+            if discard_unknown {
+                continue;
+            }
             return Err(format!(
                 "{}: proto: {}: unknown field {key:?}",
                 suggestion(root, &key),
@@ -147,7 +155,9 @@ fn object(
                     .map_err(|_| invalid("message"))?;
                 tmp.get_field(&field).into_owned()
             }
-            Kind::Message(child) => Value::Message(object(source, raw, root, child)?),
+            Kind::Message(child) => {
+                Value::Message(object(source, raw, root, child, discard_unknown)?)
+            }
             Kind::String if field.is_list() => Value::List(
                 serde_json::from_str::<Vec<String>>(value)
                     .map_err(|_| invalid("string"))?
@@ -173,6 +183,62 @@ fn object(
     Ok(result)
 }
 
+// The Connect handler owns content negotiation and decompression. Parse a
+// bounded failed request only to recover the original JSON token positions.
+pub(super) fn info_diagnostics() -> impl connectrpc::Interceptor {
+    connectrpc::unary_interceptor(|req, next| {
+        Box::pin(async move {
+            let bytes = req.payload.bytes().clone();
+            let format = req.payload.format();
+            next.run(req).await.map_err(|mut error| {
+                if error.code == connectrpc::ErrorCode::InvalidArgument
+                    && let Some(message) = error.message.as_deref()
+                    && let Some(detail) = info_decode_error(format, &bytes, message)
+                {
+                    error.message = Some(detail);
+                }
+                error
+            })
+        })
+    })
+}
+
+fn info_decode_error(
+    format: connectrpc::CodecFormat,
+    body: &[u8],
+    message: &str,
+) -> Option<String> {
+    use connectrpc::CodecFormat;
+    let reason = match format {
+        CodecFormat::Proto if message.starts_with("failed to decode proto:") => {
+            "proto: cannot parse invalid wire-format data".to_string()
+        }
+        CodecFormat::Json
+            if message.starts_with("failed to decode JSON:") && body.len() <= 65536 =>
+        {
+            if body.is_empty() {
+                return Some(
+                    "unmarshal message: zero-length payload is not a valid JSON object".into(),
+                );
+            }
+            let source = std::str::from_utf8(body).ok()?;
+            match serde_json::from_str::<&RawValue>(source) {
+                Ok(raw) => {
+                    let root =
+                        POOL.get_message_by_name("bytebase.v1.GetAuthenticationInfoRequest")?;
+                    object(source, raw, &root, root.clone(), true).err()?
+                }
+                Err(e) if e.is_eof() || source.trim().is_empty() => "proto: unexpected EOF".into(),
+                Err(_) => return None,
+            }
+        }
+        _ => return None,
+    };
+    Some(format!(
+        "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: {reason}"
+    ))
+}
+
 pub(super) fn decode<T: buffa::Message + Default>(
     name: &str,
     body: &[u8],
@@ -192,7 +258,7 @@ pub(super) fn decode<T: buffa::Message + Default>(
     })?;
     let root = POOL.get_message_by_name(name).expect("pinned REST message");
     let message =
-        object(source, raw, &root, root.clone()).map_err(ConnectError::invalid_argument)?;
+        object(source, raw, &root, root.clone(), false).map_err(ConnectError::invalid_argument)?;
     T::decode_from_slice(&message.encode_to_vec())
         .map_err(|_| ConnectError::internal("invalid gateway message"))
 }
@@ -311,6 +377,29 @@ mod tests {
         assert_eq!(
             err.message.as_deref(),
             Some("valid fields: : proto: (line 1:2): unknown field \"bad\"")
+        );
+    }
+}
+
+#[cfg(test)]
+mod connect_diagnostics {
+    use super::info_decode_error;
+    use connectrpc::CodecFormat::Json;
+
+    #[test]
+    fn discovery_keeps_unknown_fields_and_handler_errors_separate() {
+        let body = b"{\"extra\":false,\n  \"workspace\":42}";
+        let reason = info_decode_error(Json, body, "failed to decode JSON: type").unwrap();
+        assert!(
+            reason.ends_with("(line 2:15): invalid value for string field workspace: 42"),
+            "{reason}"
+        );
+        assert!(info_decode_error(Json, body, "invalid workspace name").is_none());
+        assert!(
+            info_decode_error(Json, br#"{"extra":true}"#, "failed to decode JSON: type").is_none()
+        );
+        assert!(
+            info_decode_error(Json, &vec![b'{'; 65537], "failed to decode JSON: type").is_none()
         );
     }
 }

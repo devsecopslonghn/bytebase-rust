@@ -1889,3 +1889,12 @@ two-column instance_change_history schema. A database at that version
 runs 234 steps. The test preserves a synthetic auth secret and workspace
 ID through the old key names, the SYSTEM setting and the current
 server_config and workspace tables.
+
+### Connect authentication discovery diagnostics
+
+Only the GetAuthenticationInfo route installs the unary diagnostics interceptor.
+Connect handles decompression, decoding and handler dispatch. The interceptor
+retains a shared reference to the decoded transport bytes until the handler
+returns. It rewrites recognized decoder errors with INVALID_ARGUMENT and uses
+the pinned request descriptor for JSON token positions. Successful requests
+skip reparsing. The REST gateway continues to reject unknown fields.

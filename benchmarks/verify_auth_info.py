@@ -121,20 +121,26 @@ def transports(ports, records):
         ('duplicate',b'{"workspace":"bad","workspace":""}',False,False),
         ('unfinished',b'{',False,False),
         ('empty',b'',False,False),
+        ('unknown-before-wrong',b'{"extra":1,"workspace":true}',False,False),
+        ('multiline',b'{\n "workspace":false}',False,False),
+        ('object',b'{"workspace":{}}',False,False),
+        ('array',b'{"workspace":[]}',False,False),
+        ('gzip-duplicate',b'{"workspace":"a","workspace":"b"}',False,True),
+        ('gzip-truncated',b'\x0a\x07ab',True,True),
         ('truncated',b'\x0a\x03a',True,False),
     ]:
         mime='application/proto' if binary else 'application/json'
         path='/bytebase.v1.AuthService/'+METHOD
         left,right=[http_result(port,'POST',path,body,mime,compress) for port in ports]
-        if label in diagnostics:
+        if label in diagnostics or label in ('unknown-before-wrong','multiline','object','array','gzip-duplicate','gzip-truncated'):
             for result in (left,right):
                 assert result['status']==400 and result['body']['code']=='invalid_argument'
-            messages = [r['body']['message'].replace('proto:\u00a0', 'proto: ') for r in (left,right)]
-            assert messages==diagnostics[label], (label,messages)
-            assert dict(left,body=right['body'])==right
-            assert set(left['body'])==set(right['body'])=={'code','message'}
-        else:
-            assert left==right,(label,left,right)
+                assert set(result['body'])=={'code','message'}
+                # Go protobuf randomizes the space immediately following proto:.
+                result['body']['message']=result['body']['message'].replace('proto:\u00a0','proto: ')
+            if label in diagnostics:
+                assert left['body']['message']==diagnostics[label],(label,left)
+        assert left==right,(label,left,right)
         records.append(dict(name=label,requestHex=body.hex(),go=left,rust=right))
 
 

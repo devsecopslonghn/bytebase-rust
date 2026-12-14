@@ -4179,3 +4179,23 @@ interval was 5ms and the idle reading was taken one second after the
 health check. Process memory excludes PostgreSQL. Shared cgroup readings
 include other processes. This pilot cannot establish steady-state memory
 or throughput improvements under a full application workload.
+
+### 2026-12-15 Connect authentication discovery errors
+
+On base 8740a91, the two descriptor checks, fmt, strict Clippy, workspace
+tests (467 passed, 5 ignored) and release binaries including examples passed.
+Clippy first flagged an identity String conversion. After removal, fmt and
+Clippy passed and the release comparison used the corrected code.
+Pre-fix debug comparison took 22 s. From the first descriptor check
+through the last affected verifier took 908 s including the lint correction.
+One release build took 664 s. Eight affected comparisons took
+109 s with the same release binary and pinned Go server.
+
+The suites covered auth discovery, login, logout, signup, actuator, OAuth
+login, workspace switching and exchange (438 paired cases, 144 web calls).
+Discovery matched 65/66, with all 16 Connect-Web calls passing. The previously
+divergent five malformed request diagnostics matched. Added multiline,
+unknown-field, array, object and two gzip error checks. The OIDC fixture
+with an abrupt TLS shutdown still differs. See auth-info-cases.json,
+auth-info-summary.json and m2-auth-diagnostics-* in benchmarks/results.
+Full CI for this revision remains pending.

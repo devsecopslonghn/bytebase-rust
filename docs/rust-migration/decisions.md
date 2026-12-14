@@ -2164,3 +2164,12 @@ creates a synthetic owner before retrying. The server never invents an
 identity. The earlier scripts through 3.13.20 use normalized trailing
 whitespace, checked against source in the startup verifier. The real
 Go comparison runs its embedded originals.
+
+### Bound error reconstruction for authentication discovery
+
+Use the existing gateway position parser on failed JSON inputs up to 64 KiB,
+with a 64-field scan bound. Ignore unknown Connect fields when locating the
+first invalid known value. Preserve decoder errors for unrecognized syntax.
+Compare complete responses after normalizing the Go protobuf library's
+random space after its prefix. Keep TLS framing strict even when an OIDC
+issuer closes without a final TLS alert. Record that difference separately.

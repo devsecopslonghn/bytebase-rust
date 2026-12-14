@@ -1,0 +1,78 @@
+{
+  "auth_info": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 66,
+    "matched": 65,
+    "known_differences": [
+      "abrupt-close"
+    ],
+    "oracle": "full Go app --ha",
+    "rust": "release HTTP server",
+    "web_calls": 16,
+    "status": "reviewed differences",
+    "services_cleaned": true
+  },
+  "login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 79,
+    "oracle": "full Go app --ha",
+    "rust": "release Connect server",
+    "rest_cases": 31,
+    "rest_audit_agent_difference": "internal grpc-go vs original HTTP client",
+    "web_flows": 4,
+    "web_calls": 24,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "logout": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 42,
+    "oracle": "full Go app",
+    "connect_web_calls": 8,
+    "audit_and_session_effects": true,
+    "services_cleaned": true,
+    "status": "passed",
+    "web_calls": 8
+  },
+  "signup": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 39,
+    "web_flows": 4,
+    "web_calls": 24,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "actuator": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "web_calls": 8,
+    "cases": 36,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "oauth_login": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 22,
+    "oracle": "full Go app --ha",
+    "issuer": "loopback only",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "switch": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 100,
+    "web_flows": 8,
+    "web_calls": 64,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  },
+  "exchange": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 54,
+    "oracle": "full Go app --ha",
+    "services_cleaned": true,
+    "status": "passed"
+  }
+}

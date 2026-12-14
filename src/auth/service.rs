@@ -2314,7 +2314,12 @@ impl AuthService {
                 connectrpc::compression::CompressionPolicy::default().with_min_size(0),
             );
         axum::Router::new()
-            .route_service(super::authentication_info::INFO_PATH, service.clone())
+            .route_service(
+                super::authentication_info::INFO_PATH,
+                service
+                    .clone()
+                    .with_interceptor(super::gateway_json::info_diagnostics()),
+            )
             .route_service(super::projects::SEARCH_PATH, service.clone())
             .route_service(super::projects::GET_PATH, service.clone())
             .route_service(super::projects::BATCH_PATH, service.clone())

@@ -2421,3 +2421,14 @@ four starting schemas, fresh startup and a mixed replica race. The
 3.24.2 fixture reconstructs affected shapes. The other three start
 from historical LATEST.sql. Earlier formats and complete historical
 data coverage remain open. Full CI is pending for this group.
+
+### 2026-12-15 Authentication discovery diagnostics
+
+The malformed JSON and protobuf cases for GetAuthenticationInfo now compare
+the full error response with Go, including gzip and token positions.
+Eight affected release suites ran against disposable metadata databases.
+Discovery matched 65 of 66 cases. The abruptly closed OIDC response remains
+different, and the existing login REST audit user-agent distinction remains.
+The shared release build took 664 seconds wall time and affected checks took
+109 seconds. Full CI is pending. Continue with SQL Review V2 constraint
+drops, finding lifecycle and recovery during completion.

@@ -203,8 +203,8 @@
     "request": {},
     "hits": null,
     "seconds": [
-      0.023504205979406834,
-      0.010215243324637413
+      0.01586670899996534,
+      0.0029099629900883883
     ],
     "go": {
       "status": 200,
@@ -239,8 +239,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002484617754817009,
-      0.0033467020839452744
+      0.001970912009710446,
+      0.002262983995024115
     ],
     "go": {
       "status": 200,
@@ -275,8 +275,8 @@
     },
     "hits": null,
     "seconds": [
-      0.0015249233692884445,
-      0.0009922301396727562
+      0.0008056140213739127,
+      0.0007483419904019684
     ],
     "go": {
       "status": 400,
@@ -303,8 +303,8 @@
     },
     "hits": null,
     "seconds": [
-      0.0013494882732629776,
-      0.0010716021060943604
+      0.0008061739790719002,
+      0.0006271300080697984
     ],
     "go": {
       "status": 400,
@@ -331,8 +331,8 @@
     },
     "hits": null,
     "seconds": [
-      0.0015287846326828003,
-      0.001149732619524002
+      0.0008387129928451031,
+      0.0006220890209078789
     ],
     "go": {
       "status": 400,
@@ -359,8 +359,8 @@
     },
     "hits": null,
     "seconds": [
-      0.001869315281510353,
-      0.0018188143149018288
+      0.0008702499908395112,
+      0.0010448219836689532
     ],
     "go": {
       "status": 400,
@@ -387,8 +387,8 @@
     },
     "hits": null,
     "seconds": [
-      0.0018940865993499756,
-      0.0029661227017641068
+      0.0008904440037440509,
+      0.00099308998323977
     ],
     "go": {
       "status": 400,
@@ -415,8 +415,8 @@
     },
     "hits": null,
     "seconds": [
-      0.003437438979744911,
-      0.002679792232811451
+      0.0020181020081508905,
+      0.0021734400070272386
     ],
     "go": {
       "status": 200,
@@ -1336,7 +1336,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto:\u00a0(line 1:14): invalid value for string field workspace: 45"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: 45"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1346,7 +1346,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "failed to decode JSON: invalid type: integer `45`, expected a string or null at line 1 column 15"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: 45"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1360,7 +1360,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto:\u00a0(line 1:20): duplicate field \"workspace\""
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:20): duplicate field \"workspace\""
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1370,7 +1370,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "failed to decode JSON: duplicate field `workspace` at line 1 column 30"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:20): duplicate field \"workspace\""
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1384,7 +1384,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto:\u00a0unexpected EOF"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: unexpected EOF"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1394,7 +1394,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "failed to decode JSON: EOF while parsing an object at line 1 column 1"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: unexpected EOF"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1418,7 +1418,151 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "failed to decode JSON: EOF while parsing a value at line 1 column 0"
+        "message": "unmarshal message: zero-length payload is not a valid JSON object"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "unknown-before-wrong",
+    "requestHex": "7b226578747261223a312c22776f726b7370616365223a747275657d",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:24): invalid value for string field workspace: true"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:24): invalid value for string field workspace: true"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "multiline",
+    "requestHex": "7b0a2022776f726b7370616365223a66616c73657d",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 2:14): invalid value for string field workspace: false"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 2:14): invalid value for string field workspace: false"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "object",
+    "requestHex": "7b22776f726b7370616365223a7b7d7d",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: {"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: {"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "array",
+    "requestHex": "7b22776f726b7370616365223a5b5d7d",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: ["
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:14): invalid value for string field workspace: ["
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "gzip-duplicate",
+    "requestHex": "7b22776f726b7370616365223a2261222c22776f726b7370616365223a2262227d",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:18): duplicate field \"workspace\""
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: (line 1:18): duplicate field \"workspace\""
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    }
+  },
+  {
+    "name": "gzip-truncated",
+    "requestHex": "0a076162",
+    "go": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: cannot parse invalid wire-format data"
+      },
+      "contentType": "application/json",
+      "encoding": null,
+      "cookies": []
+    },
+    "rust": {
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: cannot parse invalid wire-format data"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1432,7 +1576,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto:\u00a0cannot parse invalid wire-format data"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: cannot parse invalid wire-format data"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1442,7 +1586,7 @@
       "status": 400,
       "body": {
         "code": "invalid_argument",
-        "message": "failed to decode proto: unexpected end of buffer"
+        "message": "unmarshal message: unmarshal into *v1.GetAuthenticationInfoRequest: proto: cannot parse invalid wire-format data"
       },
       "contentType": "application/json",
       "encoding": null,
@@ -1459,8 +1603,8 @@
       "ok": 1
     },
     "seconds": [
-      0.0036799199879169464,
-      0.0317868459969759
+      0.0026919049851130694,
+      0.011304241983452812
     ],
     "go": {
       "status": 200,
@@ -1559,8 +1703,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002554662525653839,
-      0.002360316924750805
+      0.001581638993229717,
+      0.0018553900008555502
     ],
     "go": {
       "status": 200,
@@ -1661,8 +1805,8 @@
       "ok": 1
     },
     "seconds": [
-      0.006134752184152603,
-      0.034942129626870155
+      0.002378915000008419,
+      0.011285326007055119
     ],
     "go": {
       "status": 200,
@@ -1763,8 +1907,8 @@
       "bad": 1
     },
     "seconds": [
-      0.005528604611754417,
-      0.02112126536667347
+      0.0025374320102855563,
+      0.011243079992709681
     ],
     "go": {
       "status": 200,
@@ -1861,8 +2005,8 @@
     },
     "hits": null,
     "seconds": [
-      0.0073404572904109955,
-      0.003246886655688286
+      0.0016819760203361511,
+      0.0017801899812184274
     ],
     "go": {
       "status": 200,
@@ -1961,8 +2105,8 @@
       "wrong": 1
     },
     "seconds": [
-      0.003781135194003582,
-      0.02218292746692896
+      0.0027618059830274433,
+      0.010760160977952182
     ],
     "go": {
       "status": 200,
@@ -2059,8 +2203,8 @@
     },
     "hits": null,
     "seconds": [
-      0.003260246478021145,
-      0.002780032344162464
+      0.0016047840181272477,
+      0.0019235119980294257
     ],
     "go": {
       "status": 200,
@@ -2159,8 +2303,8 @@
       "missing": 1
     },
     "seconds": [
-      0.0036850580945611,
-      0.01372381579130888
+      0.002304531983099878,
+      0.011278007994405925
     ],
     "go": {
       "status": 200,
@@ -2257,8 +2401,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002322823740541935,
-      0.002468290738761425
+      0.0018041720031760633,
+      0.0020591579959727824
     ],
     "go": {
       "status": 200,
@@ -2357,8 +2501,8 @@
       "down": 1
     },
     "seconds": [
-      0.005389247089624405,
-      0.01754897180944681
+      0.0024732560268603265,
+      0.011190916004125029
     ],
     "go": {
       "status": 200,
@@ -2455,8 +2599,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002753615379333496,
-      0.0025836313143372536
+      0.0017533210047986358,
+      0.0017270329990424216
     ],
     "go": {
       "status": 200,
@@ -2555,8 +2699,8 @@
       "burst": 1
     },
     "seconds": [
-      0.3135548662394285,
-      0.3571214508265257
+      0.310122045018943,
+      0.31499309599166736
     ],
     "go": {
       "status": 200,
@@ -2655,8 +2799,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002660546451807022,
-      0.005639965645968914
+      0.0018489389913156629,
+      0.0018443340086378157
     ],
     "go": {
       "status": 200,
@@ -2757,8 +2901,8 @@
       "slow": 1
     },
     "seconds": [
-      3.00479132309556,
-      3.026696645654738
+      3.003053324006032,
+      3.0128721029905137
     ],
     "go": {
       "status": 200,
@@ -2855,8 +2999,8 @@
     },
     "hits": null,
     "seconds": [
-      0.005643329583108425,
-      0.005382719449698925
+      0.002964382991194725,
+      0.0023055130150169134
     ],
     "go": {
       "status": 200,
@@ -2953,8 +3097,8 @@
     },
     "hits": null,
     "seconds": [
-      0.11281110346317291,
-      0.03247921820729971
+      0.04459526599384844,
+      0.013139555987436324
     ],
     "go": {
       "status": 200,
@@ -3047,8 +3191,8 @@
       "self-signed": 1
     },
     "seconds": [
-      0.005896149203181267,
-      0.030287140980362892
+      0.004180269024800509,
+      0.01401702401926741
     ],
     "go": {
       "status": 200,
@@ -3141,8 +3285,8 @@
     },
     "hits": null,
     "seconds": [
-      0.005749033764004707,
-      0.009606104344129562
+      0.001993643003515899,
+      0.0021325369889382273
     ],
     "go": {
       "status": 200,
@@ -3235,8 +3379,8 @@
       "abrupt": 1
     },
     "seconds": [
-      0.008327238261699677,
-      0.04072459042072296
+      0.004069390008226037,
+      0.0138083630008623
     ],
     "go": {
       "status": 200,
@@ -3328,8 +3472,8 @@
     },
     "hits": null,
     "seconds": [
-      0.002844695933163166,
-      0.008047142066061497
+      0.0016046699893195182,
+      0.0021121089812368155
     ],
     "go": {
       "status": 500,
