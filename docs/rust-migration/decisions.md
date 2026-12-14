@@ -2002,3 +2002,11 @@ Declare zip 9.9.0 directly with deflate. The spreadsheet exporter already
 uses this locked version. Compare decoded files because compressors can
 produce different bytes for the same SQL. Keep unsupported object types
 explicit to avoid returning an incomplete migration script.
+
+### Preserve the target catalog after DDL
+
+Use the existing post-migration snapshot after a rename or drop.
+A later statement can abort the transaction. The target catalog
+then still contains the original data and names. A stopped replica
+can also leave committed DDL and a pending changelog. Recovery must
+retain that distinction and avoid running the sheet again.

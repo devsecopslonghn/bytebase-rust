@@ -69,18 +69,55 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.journal DROP COLUMN IF EXISTS seq;'
         ' ALTER TABLE public.journal ADD COLUMN info text;'
         " UPDATE public.journal SET info='active' WHERE id=1;",
+        'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
+        ' DROP TABLE public.journal;'
+        ' CREATE TABLE public.accounts(id integer);',
+        'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
+        ' DROP TABLE public.journal;'
+        ' DROP TABLE IF EXISTS public.journal;',
     ]
     cases = []
     for plan, statement in enumerate(statements, 1):
         run = 100+plan
-        for url, port in zip(urls, ports):
-            sql(url, 'DELETE FROM audit_log;' + task_sql(plan, statement))
-            reply = schedule(port, plan, OWNER)
-            assert reply['status'] == 200 and reply['body'] == {}, reply
+        with ExitStack() as stack:
+            locks = []
+            if plan == 11:
+                # Let the rename execute and block the subsequent DROP. Neither the
+                # renamed relation nor the new projection may become visible yet.
+                for _, managed in targets:
+                    lock = stack.enter_context(subprocess.Popen(
+                        [pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', managed],
+                        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+                    lock.stdin.write('BEGIN; LOCK TABLE public.journal IN ACCESS SHARE MODE; SELECT 1;\n')
+                    lock.stdin.flush()
+                    assert lock.stdout.readline().strip() == '1'
+                    locks.append(lock)
+            for url, port in zip(urls, ports):
+                sql(url, 'DELETE FROM audit_log;' + task_sql(plan, statement))
+                reply = schedule(port, plan, OWNER)
+                assert reply['status'] == 200 and reply['body'] == {}, reply
+            if plan == 11:
+                for url, (_, managed) in zip(urls, targets):
+                    wait_for(managed, """SELECT count(*) FROM pg_locks
+                        WHERE relation='public.journal'::regclass AND mode='AccessExclusiveLock'
+                        AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                        AND NOT granted""", '1')
+                    assert sql(managed, """SELECT string_agg(tablename,',' ORDER BY tablename)
+                        FROM pg_tables WHERE schemaname='public'""") == 'accounts,clients,invoices,journal'
+                    assert sql(url, f"SELECT status FROM task_run WHERE id={run}") == 'RUNNING'
+                    assert sql(url, """SELECT raw_dump FROM db_schema WHERE instance='local'
+                        AND db_name='alpha'""") == cases[-1]['projection'][1].strip()
+                for lock in locks:
+                    lock.communicate('ROLLBACK;\n', timeout=5)
+                    assert lock.returncode == 0
         states = []
         for url, port, (_, managed) in zip(urls, ports, targets):
             wait_for(url, f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}', '1')
             data = snapshot(url, managed, run)
+            if plan == 11:
+                data['blocked_drop_checked'] = True
             data['view'] = log_view(url, port, plan, run)
             data['audit'] = project_state(url)['audit']
             if plan >= 8:
@@ -94,11 +131,26 @@ def exercise(urls, ports, targets):
                 schema = next(s for s in data['projection'][0]['schemas'] if s['name']=='public')
                 table = next(t for t in schema['tables'] if t['name']=='journal')
                 assert table['indexes'][0]['expressions'] == ['tenant','id']
+            if plan >= 10:
+                names = sorted(t['name'] for ns in data['projection'][0]['schemas']
+                               if ns['name']=='public' for t in ns.get('tables', []))
+                expected = ['accounts', 'clients', 'invoices', 'journal'] if plan==10 else [
+                    'accounts', 'customers', 'invoices']
+                assert names==expected, (plan, names)
+                current = 'clients' if plan==10 else 'customers'
+                relation = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
+                                for t in ns['tables'] if t['name']==current)
+                assert relation['indexes'][0]['name']==current+'_pkey'
+                assert f'CONSTRAINT "{current}_pkey" PRIMARY KEY' in data['projection'][1]
+                assert sql(managed, "SELECT string_agg(tablename,',' ORDER BY tablename) "
+                            "FROM pg_tables WHERE schemaname='public'")==','.join(expected)
+                if plan==10:
+                    assert sql(managed, 'SELECT count(*) FROM journal')=='2'
             states.append(data)
         go, rust = states
         assert go == rust, (plan, go, rust)
         assert len(go['audit']) == 1
-        status = 'FAILED' if plan in (3, 4) else 'DONE'
+        status = 'FAILED' if plan in (3, 4, 10) else 'DONE'
         assert go['run'][0] == go['history'][-1][0] == status
         assert go['sync'] == 1 + plan - int(plan >= 5)
         assert len(go['history']) == 1 + plan
@@ -131,12 +183,13 @@ def interrupted(root, urls, targets, binaries):
             locks.append(lock)
         processes = start(stack, '-active')
         for url in urls:
-            add(url, 10, 'ALTER TABLE public.accounts ADD COLUMN durable integer;')
+            add(url, 12, 'ALTER TABLE public.accounts ADD COLUMN durable integer;'
+                ' ALTER TABLE public.customers RENAME TO durable_clients;')
         for url in urls:
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
                 AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
                 AND objid=707070 AND NOT granted""", '1')
-            assert sql(url, "SELECT status FROM task_run WHERE id=10") == 'RUNNING'
+            assert sql(url, "SELECT status FROM task_run WHERE id=12") == 'RUNNING'
         for process in processes:
             assert process.poll() is None
             process.kill()
@@ -152,11 +205,14 @@ def interrupted(root, urls, targets, binaries):
         start(stack, '-restart')
         states = []
         for url, (_, managed) in zip(urls, targets):
-            wait_for(url, 'SELECT status FROM task_run WHERE id=10', 'FAILED')
-            data = snapshot(url, managed, 10)
+            wait_for(url, 'SELECT status FROM task_run WHERE id=12', 'FAILED')
+            data = snapshot(url, managed, 12)
             assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
             assert data['columns'][-1] == 'durable'
-            assert data['sync'] == 10 and '"durable" integer' in data['projection'][1]
+            assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
+                       "AND to_regclass('public.customers') IS NULL")=='t'
+            assert '"public"."durable_clients"' in data['projection'][1]
+            assert data['sync'] == 12 and '"durable" integer' in data['projection'][1]
             assert data['history'][-1][0] == 'PENDING' and data['history'][-1][2:] == [None, None]
             states.append(data)
         assert states[0] == states[1], states

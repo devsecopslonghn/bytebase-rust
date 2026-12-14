@@ -2210,3 +2210,19 @@ separate run in 49288971142.
 The local release comparison passed all 30 schema export cases and
 eight browser calls. Eleven affected suites completed with the six
 known auth_info differences. Full CI for schema export is pending.
+
+### PostgreSQL table lifecycle in Task Executor
+
+Extended scoped public-table DDL to rename tables and constraints
+and drop a single table with optional IF EXISTS. The workflow checks
+rollback, blocked drops, post-commit catalog history, audit records
+and replica abandonment after an interruption. Multi-table drops,
+CASCADE and general DDL remain open.
+
+CI [49288971142](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49288971142)
+passed all seven jobs on SQL Editor revision 5a4a8f5 in 27m28s.
+The schema export commit 9e5f0ae was published after that run.
+
+Local gates and 13 affected suites passed. The full matrix for this
+change is pending. The preceding schema export build is being checked
+in run 49294256035.

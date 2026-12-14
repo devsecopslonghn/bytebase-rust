@@ -46,11 +46,15 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     );
     let add = format!(r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?{column}");
     let remove = format!(r"DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?{id}");
-    let rename = format!(r"RENAME\s+COLUMN\s+{id}\s+TO\s+{id}");
+    let rename = format!(r"RENAME\s+(?:COLUMN|CONSTRAINT)\s+{id}\s+TO\s+{id}");
+    let rename_table = format!(r"RENAME\s+TO\s+{id}");
+    let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
-    let alter = format!(r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{nullable}|{remove})");
+    let alter = format!(
+        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove})"
+    );
     Regex::new(&format!(
-        r"(?i-u)^\s*(?:{create}|{keyed}|{alter})\s*(?:;|\z)"
+        r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table})\s*(?:;|\z)"
     ))
     .unwrap()
 });
@@ -675,6 +679,13 @@ mod tests {
         assert!(supported(
             "ALTER TABLE public.t DROP COLUMN IF EXISTS obsolete;"
         ));
+        assert!(supported(
+            "ALTER TABLE public.t RENAME CONSTRAINT t_pkey TO primary_t;"
+        ));
+        let lifecycle = "ALTER TABLE public.t RENAME TO old_t; DROP TABLE IF EXISTS public.old_t;";
+        let script = Script::parse(lifecycle).unwrap();
+        assert!(script.changes_schema);
+        assert_eq!(script.ends.len(), 2);
         let keys = ["a"; 17].join(",");
         assert!(!supported(&format!(
             "CREATE TABLE public.t(a int, PRIMARY KEY ({keys}));"
@@ -685,6 +696,11 @@ mod tests {
             "CREATE TABLE public.t (a integer,b integer PRIMARY KEY);",
             "ALTER TABLE public.t ADD COLUMN a text DEFAULT 'x';",
             "ALTER TABLE public.t DROP COLUMN a CASCADE;",
+            "ALTER TABLE public.t DROP CONSTRAINT t_pkey CASCADE;",
+            "DROP TABLE public.t CASCADE;",
+            "DROP TABLE public.t, public.u;",
+            "DROP TABLE other.t;",
+            "ALTER TABLE public.t RENAME TO other.u;",
             "CREATE TABLE public.t (a text) INHERITS (base);",
         ] {
             assert!(!supported(&format!("{create}{sql}")));

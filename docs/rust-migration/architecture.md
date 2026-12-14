@@ -1692,3 +1692,12 @@ backup schema. The dump uses ALTER statements. Validate metadata shape
 before returning output. Multi-file downloads validate entry names and
 reject duplicates. The comparison decodes each archive, checks CRCs
 and compares the full mapping of paths to SQL.
+
+### Table and constraint renames during rollout
+
+The PostgreSQL executor validates all statements before claiming a
+sheet. For public tables it recognizes table and constraint renames
+and single-table drops with optional IF EXISTS. The same command
+boundaries drive execution and task logs. Read the live catalog after
+execution to project the actual relation and index names. A table
+rename alone can leave the primary key with its previous name.

@@ -3752,3 +3752,24 @@ The schema export comparison passed 30 cases and eight browser calls
 in 7s. See `benchmarks/results/schema-export-cases.json`,
 `m2-schema-export-affected.json` and `m2-schema-export-timings.json`.
 Full CI on this revision is pending.
+
+### PostgreSQL table lifecycle
+
+The incremental check took 3s, 12 focused tests took 26s and the
+debug build took 32s. Twelve paired DDL scenarios passed on each of
+PostgreSQL 16.16 and 18.7. After adding a contention barrier each
+expanded comparison took 21s using the same debug server. An access
+share lock delays the drop after the transaction renames a table and
+primary key. Other connections still see the original tables and
+stored dump during the wait. A duplicate table error rolls back both
+changes and preserves the two journal rows. The interruption scenario
+checks the target after commit, the pending changelog and the failed
+attempt after replica expiry.
+
+Both descriptor checks, formatting, clippy and 449 workspace tests
+passed with five ignored. Integration gates took 12m18s through the
+10m57s release build. Thirteen affected suites compared 190 cases,
+32 Connect-Web calls and five Rust guards in 6m32s. This includes
+retry, interruption, restart, backup, resync and SDL export.
+See `benchmarks/results/task-ddl-cases.json`, `m2-table-lifecycle-affected.json`
+and `m2-table-lifecycle-timings.json`. Full CI is pending.
