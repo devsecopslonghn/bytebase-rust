@@ -3058,16 +3058,31 @@ fn parse_page_size(value: &str) -> Result<i32, String> {
     })
 }
 
+async fn schema_diff_request(
+    service: AuthService,
+    ctx: RequestContext,
+    body: axum::body::Body,
+    name: String,
+) -> Response {
+    let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    };
+    let mut req: super::wire::bytebase::v1::DiffSchemaRequest =
+        match gateway_json::typed_body("bytebase.v1.DiffSchemaRequest", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+    req.name = name;
+    gateway_response(service.diff_schema(ctx, req).await)
+}
+
 async fn changelog(
     State(service): State<AuthService>,
     Path(ids): Path<std::collections::HashMap<String, String>>,
     request: Request,
 ) -> Response {
     use super::wire::bytebase::v1::{GetChangelogRequest, ListChangelogsRequest};
-    let (parts, _) = request.into_parts();
-    if parts.method != Method::GET {
-        return method_error(parts.method, parts.uri);
-    }
+    let (parts, body) = request.into_parts();
     let ctx = RequestContext::new(parts.headers).with_extensions(parts.extensions);
     let prefix = ids
         .get("project")
@@ -3077,6 +3092,14 @@ async fn changelog(
         "{prefix}instances/{}/databases/{}",
         ids["instance"], ids["database"]
     );
+    if parts.method == Method::POST
+        && let Some(id) = ids.get("entry").and_then(|v| v.strip_suffix(":diffSchema"))
+    {
+        return schema_diff_request(service, ctx, body, format!("{parent}/changelogs/{id}")).await;
+    }
+    if parts.method != Method::GET {
+        return method_error(parts.method, parts.uri);
+    }
     let query = parts.uri.query().unwrap_or_default();
     if let Err(e) = validate_query(query) {
         return gateway_error(ConnectError::invalid_argument(e));
@@ -3757,6 +3780,28 @@ async fn database_resource(
         );
     }
     if parts.method == Method::POST {
+        if let Some(id) = ids
+            .get("database")
+            .and_then(|id| id.strip_suffix(":diffSchema"))
+        {
+            return schema_diff_request(service, ctx, body, format!("{parent}/databases/{id}"))
+                .await;
+        }
+        if let Some(id) = ids
+            .get("database")
+            .and_then(|id| id.strip_suffix(":diffMetadata"))
+        {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::DiffMetadataRequest =
+                match gateway_json::typed_body("bytebase.v1.DiffMetadataRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = format!("{parent}/databases/{id}");
+            return gateway_response(service.diff_metadata(ctx, req).await);
+        }
         if let Some(id) = ids.get("database").and_then(|id| id.strip_suffix(":query")) {
             let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
                 return StatusCode::PAYLOAD_TOO_LARGE.into_response();

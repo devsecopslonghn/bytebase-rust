@@ -63,6 +63,161 @@ def verify(urls,ports):
     check('negative',limit=-1)
     return records
 
+
+DIFF='instances/shared/databases/current'
+SCOPED='projects/alpha/instances/owned/databases/current'
+BEFORE=DIFF+'/changelogs/before'
+AFTER=DIFF+'/changelogs/after'
+
+
+def model(*columns,table='reports'):
+    schema=dict(name='public')
+    if columns:
+        schema['tables']=[dict(name=table,columns=[
+            dict(name=name,type=kind,position=i,nullable=nullable)
+            for i,(name,kind,nullable) in enumerate(columns,1)])]
+    return dict(schemas=[schema])
+
+
+ID=('id','integer',False)
+NOTE=('note','text',True)
+BASE=model(ID)
+NEXT=model(ID,NOTE)
+
+
+def seed_diff(urls):
+    for url in urls:
+        sql(url,f"""INSERT INTO instance(resource_id,workspace,project,metadata) VALUES
+                ('owned','ws-a','alpha','{{"engine":"POSTGRES"}}');
+            INSERT INTO db(instance,name,project) VALUES
+                ('shared','current','alpha'),('owned','current','alpha'),('shared','blank','alpha');
+            INSERT INTO db_schema(instance,db_name,metadata) VALUES
+                ('shared','current','{json.dumps(BASE)}'),('owned','current','{json.dumps(BASE)}'),
+                ('shared','blank','{json.dumps(model())}');
+            INSERT INTO sync_history(resource_id,instance,db_name,metadata) VALUES
+                ('past','shared','current','{json.dumps(model())}'),
+                ('future','shared','current','{json.dumps(NEXT)}');
+            INSERT INTO changelog(resource_id,instance,db_name,status,sync_history) VALUES
+                ('before','shared','current','DONE','past'),
+                ('after','shared','current','DONE','future'),
+                ('fallback','shared','current','DONE',NULL),
+                ('private','shared','denied','DONE',NULL)""")
+
+
+def diff_cases():
+    for op in ('DiffMetadata','DiffSchema'):
+        body=dict(targetMetadata=NEXT) if op=='DiffMetadata' else dict(changelog=AFTER)
+        for label,name,actor in [('anonymous',DIFF,None),('malformed','bad',OWNER),
+                ('member',DIFF,USER),('foreign','instances/foreign/databases/other',OWNER),
+                ('missing',DIFF.replace('/current','/missing'),OWNER),
+                ('denied',DIFF.replace('/current','/denied'),USER),
+                ('unsynced',DIFF.replace('/current','/empty'),OWNER)]:
+            yield op+' '+label,op,name,body,actor,False
+        yield op+' no target',op,DIFF,{},OWNER,False
+    for label,name,target,rest in [
+        ('equal',DIFF,BASE,False),('add nullable',DIFF,NEXT,False),
+        ('add required',SCOPED,model(ID,('active','boolean',False)),True),
+        ('relax',DIFF,model(('id','integer',True)),True),
+        ('change type',DIFF,model(('id','bigint',False)),False),
+        ('drop table',DIFF,model(),False),('create table',DIFF.replace('current','blank'),NEXT,False),
+        ('add two',DIFF,model(ID,NOTE,('flag','boolean',False)),False),
+        ('scoped',SCOPED,NEXT,False)]:
+        yield label,'DiffMetadata',name,dict(targetMetadata=target),OWNER,rest
+    for label,name,target,rest in [
+        ('same project',DIFF,AFTER,False),('same history',AFTER,AFTER,True),
+        ('history to history',BEFORE,AFTER,False),('reverse',AFTER,DIFF+'/changelogs/fallback',False),
+        ('fallback',DIFF,DIFF+'/changelogs/fallback',True),
+        ('missing changelog',DIFF,DIFF+'/changelogs/absent',False),
+        ('unknown db',DIFF,'instances/shared/databases/absent/changelogs/private',False),
+        ('other project',DIFF,'instances/shared/databases/denied/changelogs/private',False),
+        ('other workspace',DIFF,'instances/foreign/databases/other/changelogs/private',False)]:
+        yield label,'DiffSchema',name,dict(changelog=target),OWNER,rest
+    for label,name,columns,rest in [
+        ('raw equal',DIFF,'id integer NOT NULL',False),
+        ('raw add',SCOPED,'id integer NOT NULL, note text',True),
+        ('raw history',BEFORE,'id integer NOT NULL, note text',True),
+        ('raw no schema',DIFF.replace('current','empty'),'id integer',False)]:
+        yield label,'DiffSchema',name,dict(schema=f'CREATE TABLE public.reports ({columns});'),OWNER,rest
+
+
+def diff_call(port,op,name,body,actor,rest):
+    headers={'Authorization':'Bearer '+jwt(actor)} if actor else {}
+    if rest:
+        return rest_call(port,'POST','/v1/'+name+':'+op[0].lower()+op[1:],body,headers)
+    return call(port,dict(name=name,**body),'','/bytebase.v1.DatabaseService/'+op,headers)
+
+
+def diff_state(url):
+    return sql(url,"""SELECT (SELECT json_agg(s ORDER BY instance,db_name) FROM db_schema s),
+        (SELECT json_agg(h ORDER BY resource_id) FROM sync_history h),
+        (SELECT json_agg(c ORDER BY resource_id) FROM changelog c),
+        (SELECT count(*) FROM audit_log WHERE payload->>'method' LIKE '%DatabaseService/Diff%')""")
+
+
+
+def apply_diffs(records):
+    from verify_pg_preview import target
+    # Only execute statements from paired, explicitly successful synthetic
+    # previews. Roll each one back before trying the next source snapshot.
+    examples={
+        'add nullable':(BASE,NEXT),
+        'add required':(BASE,model(ID,('active','boolean',False))),
+        'relax':(BASE,model(('id','integer',True))),
+        'change type':(BASE,model(('id','bigint',False))),
+        'drop table':(BASE,model()),
+        'create table':(model(),NEXT),
+        'add two':(BASE,model(ID,NOTE,('flag','boolean',False))),
+        'same project':(BASE,NEXT),
+        'history to history':(model(),NEXT),
+        'reverse':(NEXT,BASE),
+        'raw add':(BASE,NEXT),
+        'raw history':(model(),NEXT),
+    }
+    def columns(meta):
+        tables=meta['schemas'][0].get('tables',[])
+        return tables[0]['columns'] if tables else []
+    found=set()
+    with tempfile.TemporaryDirectory(prefix='bb-preview-') as tmp,target(Path(tmp)) as port:
+        managed=f'postgresql://preview@/alpha?host={tmp}&port={port}'
+        for record in records:
+            label=record['name']
+            if label not in examples:
+                continue
+            found.add(label)
+            old,new=examples[label]
+            cols=[c['name']+' '+c['type']+('' if c['nullable'] else ' NOT NULL') for c in columns(old)]
+            setup=('CREATE TABLE public.reports ('+', '.join(cols)+');') if cols else ''
+            assert record['reply']['status']==200,record
+            preview=record['reply']['body']['diff']
+            result=sql(managed,f"""BEGIN; {setup} {preview};
+                SELECT COALESCE(json_agg(json_build_array(column_name,data_type,is_nullable='YES')
+                    ORDER BY ordinal_position),'[]') FROM information_schema.columns
+                    WHERE table_schema='public' AND table_name='reports'; ROLLBACK;""")
+            expected=[[c['name'],c['type'],c['nullable']] for c in columns(new)]
+            assert json.loads(result)==expected,(label,preview,result,expected)
+            record['applied']=expected
+            assert sql(managed,"SELECT to_regclass('public.reports') IS NULL")=='t'
+    assert found==set(examples)
+
+
+def verify_diff(urls,ports):
+    seed_diff(urls)
+    before=list(map(diff_state,urls))
+    records=[]
+    for label,*args in diff_cases():
+        a,b=[diff_call(port,*args) for port in ports]
+        assert a==b,(label,a,b)
+        records.append(dict(name=label,reply=a))
+    for op,body in [
+            ('DiffMetadata',dict(targetMetadata=dict(schemas=[dict(name="public",views=[dict(name="summary",definition="SELECT 1")])]))),
+            ('DiffSchema',dict(schema='CREATE TABLE public.reports (id integer); SELECT 1'))]:
+        denied=diff_call(ports[1],op,DIFF,body,OWNER,False)
+        assert denied['body']['code']=='unimplemented',denied
+    assert before==list(map(diff_state,urls))
+    apply_diffs(records)
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -80,12 +235,13 @@ def main():
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
         with servers(root,go,args.binary.resolve(),prefix='database-metadata') as (urls,port,rust):
             records=verify(urls,[port,rust])
+            records.extend(verify_diff(urls,[port,rust]))
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/database-metadata.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=2,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/database-metadata-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

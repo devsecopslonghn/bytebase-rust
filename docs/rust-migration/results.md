@@ -3966,3 +3966,29 @@ them and fails if the artifact is missing. Full CI is pending.
 SQL export at `a0abe04` passed all seven jobs of
 [run 49334316961](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49334316961)
 in 27m44s. PostgreSQL text changes at `e5ae90f` are next in CI.
+
+### PostgreSQL metadata and changelog previews
+
+The initial focused run caught a regex that could match non-UTF-8 bytes.
+Restricted the SDL column list to accepted ASCII tokens. Go returned
+401 for an unauthenticated request where the Rust HTTP router still
+returned 405. Registered both RPC paths and repeated the affected tests.
+The final incremental check took 8s and six Rust tests passed in 27s.
+The debug comparison took 10s for 69 cases, 12 Connect-Web calls and
+two Rust guards. Twelve paired previews executed against a disposable
+PostgreSQL database with column checks and a rollback after each.
+The API left metadata, history, changelogs and diff audit counts intact.
+
+PostgreSQL text changes at `e5ae90f` passed seven jobs in 24m33s on
+[run 49340600006](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49340600006).
+
+The frozen schema revision passed both descriptor checks, fmt, Clippy
+and 459 Rust tests with five ignored. Cargo reported 14m13s for release.
+A shell check assumed that a lazily created fixture already existed.
+After correcting that check, the same release binary ran all eleven
+affected suites in 252s. The 525 cases include six previously reviewed
+auth-info diagnostic differences. There were 108 Connect-Web calls and
+nine Rust guards. Wall time from descriptor checks to logout was
+22m48s, including the interruption. See
+`benchmarks/results/m2-database-diff-{affected,timings}.json`. Full CI
+on this revision is pending.

@@ -1798,3 +1798,18 @@ Unsupported conditions or templates stop creation before any write.
 An approval with a human step keeps the grant pending. Otherwise the
 existing issue completion path starts the TTL or retains the absolute
 expiration and appends a status comment.
+
+### Database schema previews
+
+DiffMetadata checks `bb.databases.diffMetadata`. DiffSchema checks
+`bb.databases.get` on the database behind the source name. Resolve
+the target changelog inside the same workspace and database project.
+Use its sync history if present and the stored schema otherwise. The
+preview path reads metadata without requesting a synchronization or
+opening a connection to the managed database.
+
+The initial PostgreSQL model covers an empty public schema or one table
+with up to 128 columns. It renders create, drop, trailing column changes,
+nullability and integer widening. The SDL input accepts a single simple
+CREATE TABLE in public. Indexes, references, defaults, quoted or reserved
+names, other engines and general multi-object diffs remain open.

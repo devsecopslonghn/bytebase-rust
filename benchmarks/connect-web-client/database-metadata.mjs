@@ -33,6 +33,15 @@ for(const binary of [false,true]){
     assert.equal(result.schemas[0].tables[0].rowCount,42n);
     assert.equal(result.schemas[0].tables[0].columns[0].hasDefault,true);
     records.push({backend,binary,method:"GetDatabaseMetadata"});
+    const source="instances/shared/databases/current";
+    const targetMetadata={schemas:[{name:"public",tables:[{name:"reports",columns:[
+      {name:"id",position:1,type:"integer"},{name:"note",position:2,type:"text",nullable:true}
+    ]}]}]};
+    const meta=await client.diffMetadata({name:source,targetMetadata},opts);
+    assert.match(meta.diff,/ADD COLUMN/);
+    const history=await client.diffSchema({name:source,target:{case:"changelog",value:source+"/changelogs/after"}},opts);
+    assert.equal(history.diff,meta.diff);
+    for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:meta.diff});
   }
 }
 console.log(JSON.stringify(records));

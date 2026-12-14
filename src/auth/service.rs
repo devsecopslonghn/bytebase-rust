@@ -412,7 +412,8 @@ impl AuthService {
             BatchUpdateIssuesStatusResponse, CancelPlanCheckRunRequest, CancelPlanCheckRunResponse,
             CreateInstanceRequest, CreateIssueCommentRequest, CreateIssueRequest,
             CreatePlanRequest, CreateRolloutRequest, Database, DatabaseCatalog, DatabaseMetadata,
-            DatabaseSDLSchema, DatabaseSchema, DeleteInstanceRequest, GetDatabaseCatalogRequest,
+            DatabaseSDLSchema, DatabaseSchema, DeleteInstanceRequest, DiffMetadataRequest,
+            DiffMetadataResponse, DiffSchemaRequest, DiffSchemaResponse, GetDatabaseCatalogRequest,
             GetDatabaseMetadataRequest, GetDatabaseRequest, GetDatabaseSDLSchemaRequest,
             GetDatabaseSchemaRequest, GetInstanceRequest, GetIssueCommentRequest, GetIssueRequest,
             GetPlanCheckRunRequest, GetPlanRequest, GetReviewRunRequest, GetRolloutRequest,
@@ -473,6 +474,8 @@ impl AuthService {
         let sync_database = self.clone();
         let batch_sync_databases = self.clone();
         let batch_update_databases = self.clone();
+        let diff_metadata = self.clone();
+        let diff_schema = self.clone();
         let get_database_metadata = self.clone();
         let get_database_schema = self.clone();
         let get_sdl = self.clone();
@@ -1252,6 +1255,22 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = batch_update_databases.clone();
                     async move { service.batch_update_databases(ctx, req).await }
+                }),
+            )
+            .route::<_, DiffMetadataRequest, DiffMetadataResponse>(
+                "bytebase.v1.DatabaseService",
+                "DiffMetadata",
+                handler_fn(move |ctx, req| {
+                    let service = diff_metadata.clone();
+                    async move { service.diff_metadata(ctx, req).await }
+                }),
+            )
+            .route::<_, DiffSchemaRequest, DiffSchemaResponse>(
+                "bytebase.v1.DatabaseService",
+                "DiffSchema",
+                handler_fn(move |ctx, req| {
+                    let service = diff_schema.clone();
+                    async move { service.diff_schema(ctx, req).await }
                 }),
             )
             .route::<_, GetDatabaseMetadataRequest, DatabaseMetadata>(
@@ -2375,6 +2394,8 @@ impl AuthService {
             .route_service(super::database::UPDATE, service.clone())
             .route_service(super::database::BATCH_UPDATE, service.clone())
             .route_service(super::database::METADATA, service.clone())
+            .route_service(super::database::diff::METADATA, service.clone())
+            .route_service(super::database::diff::SCHEMA, service.clone())
             .route_service(super::database::SCHEMA, service.clone())
             .route_service(super::database::definition::SDL, service.clone())
             .route_service(super::database::definition::STRING, service.clone())

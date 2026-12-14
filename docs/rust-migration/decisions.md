@@ -2083,3 +2083,11 @@ one as a nonmatch could grant access without a required human decision.
 The initial search vector splits punctuation for Latin words and email
 addresses. General language segmentation and approval notifications
 remain open.
+
+### Bound schema previews to complete inputs
+
+Keep DiffMetadata separate from filtered GetDatabaseMetadata responses.
+An omitted table can mean a requested drop. Reject unsupported objects
+in either input before generating SQL. Parse only the accepted SDL
+grammar in memory. For changelogs outside the authorized project, use
+the same not-found response as for a missing target database.

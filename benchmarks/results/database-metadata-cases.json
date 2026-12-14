@@ -1,8 +1,9 @@
 {
   "summary": {
-    "web_calls": 4,
+    "rust_guards": 2,
+    "web_calls": 12,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 31,
+    "cases": 69,
     "status": "passed",
     "services_cleaned": true
   },
@@ -962,6 +963,550 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "DiffMetadata anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/DiffMetadata\", user does not have permission \"bb.databases.diffMetadata\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CikvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0RpZmZNZXRhZGF0YRIZYmIuZGF0YWJhc2VzLmRpZmZNZXRhZGF0YRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/DiffMetadata",
+                "requiredPermissions": [
+                  "bb.databases.diffMetadata"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata unsynced",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "schema not found for database \"instances/shared/databases/empty\"; sync the database first"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffMetadata no target",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "target_metadata is required"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema malformed",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/DiffSchema\", user does not have permission \"bb.databases.get\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CicvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0RpZmZTY2hlbWESEGJiLmRhdGFiYXNlcy5nZXQaEXByb2plY3RzL2FyY2hpdmVk",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/DiffSchema",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema unsynced",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get source schema: database schema not found for shared/empty"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "DiffSchema no target",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get target schema: must set the schema or change history id as the target"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "equal",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "add nullable",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "add required",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "active",
+          "boolean",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "relax",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id DROP NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "change type",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "bigint",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "drop table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "DROP TABLE \"public\".\"reports\" CASCADE"
+        },
+        "cookies": []
+      },
+      "applied": []
+    },
+    {
+      "name": "create table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "add two",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text;\nALTER TABLE public.reports ADD COLUMN flag boolean NOT NULL"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ],
+        [
+          "flag",
+          "boolean",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "same project",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "same history",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "history to history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "reverse",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN note"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ]
+      ]
+    },
+    {
+      "name": "fallback",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "missing changelog",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to get target schema: changelog \"absent\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unknown db",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/shared/databases/absent/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/shared/databases/denied/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "other workspace",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "changelog \"instances/foreign/databases/other/changelogs/private\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "raw equal",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "raw add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "raw history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"note\" text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false
+        ],
+        [
+          "note",
+          "text",
+          true
+        ]
+      ]
+    },
+    {
+      "name": "raw no schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to compute schema diff: database schema not found for shared/empty"
+        },
+        "cookies": []
+      }
     }
   ],
   "web": [
@@ -971,9 +1516,33 @@
       "method": "GetDatabaseMetadata"
     },
     {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
       "backend": "rust",
       "binary": false,
       "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
       "backend": "go",
@@ -981,9 +1550,33 @@
       "method": "GetDatabaseMetadata"
     },
     {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
       "backend": "rust",
       "binary": true,
       "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     }
   ]
 }

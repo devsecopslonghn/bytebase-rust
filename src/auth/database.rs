@@ -626,6 +626,7 @@ impl AuthService {
 }
 
 pub(super) mod definition;
+pub(super) mod diff;
 mod metadata;
 pub(super) const METADATA: &str = "/bytebase.v1.DatabaseService/GetDatabaseMetadata";
 

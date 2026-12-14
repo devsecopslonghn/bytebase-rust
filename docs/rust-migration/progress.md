@@ -2347,3 +2347,11 @@ The differential follows a request through self-approval denial and a
 separate administrator vote, compares the immediate path and inspects
 both failed and contended project issue allocation. Work on more general
 query and approval expressions remains open. CI is pending.
+
+### Compare stored and proposed PostgreSQL schemas
+
+Added DiffMetadata and DiffSchema for a bounded public schema. The
+fixture compares raw DDL, stored metadata and changelog history through
+Connect and REST. It applies twelve matched previews in isolated
+transactions to check PostgreSQL column types, order and nullability.
+Full CI is pending.

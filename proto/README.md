@@ -221,3 +221,7 @@ on binary Connect and a base64 string on JSON transports.
 CreateAccessGrantRequest carries a project parent and an AccessGrant.
 The REST binding takes the nested grant as its body. The existing
 expiration oneof preserves the distinction between TTL and expire time.
+
+DiffMetadataRequest embeds the complete target DatabaseMetadata. DiffSchemaRequest
+uses a oneof for SDL text and changelog names, including an explicitly empty
+schema string. The REST bindings take the source name from the URL.

@@ -428,6 +428,7 @@
         "UpdateDatabase and BatchUpdateDatabases with transfer permissions, label and environment changes, per-project audits, rollback and stale ownership checks.",
         "GetSchemaString and GetDatabaseSDLSchema for stored PostgreSQL schemas, tables, primary keys and simple views. Check bb.databases.getSchema, object lookup, single-file SQL, ZIP entries and unchanged metadata.",
         "GetDatabaseSchema returns stored dumps. On a cache miss, schema and metadata reads synchronize supported PostgreSQL targets and read the winning projection.",
+        "DiffMetadata and DiffSchema for one public PostgreSQL table. Compare database and changelog sources against metadata, changelogs or a simple CREATE TABLE. Test project isolation and apply matched previews in rolled-back transactions.",
         "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit.",
         "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh."
       ],
@@ -438,6 +439,7 @@
       ],
       "rust_paths": [
         "src/auth/database.rs",
+        "src/auth/database/diff.rs",
         "src/auth/service.rs",
         "src/auth/gateway.rs",
         "src/store/database_filter.rs",
@@ -468,6 +470,7 @@
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
         "benchmarks/results/database-metadata-cases.json",
+        "benchmarks/results/m2-database-diff-affected.json",
         "benchmarks/verify_database_sync.py",
         "benchmarks/connect-web-client/database-sync.mjs",
         "benchmarks/results/database-sync-cases.json"
