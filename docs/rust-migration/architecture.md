@@ -1962,3 +1962,13 @@ After joining the schedulers, main broadcasts shutdown and waits up to three
 seconds for the receivers to disappear while HTTP drains. Active drivers
 request cancellation over a second connection with the same TLS settings.
 The heartbeat is released after this bounded wait and the HTTP drain.
+
+### PostgreSQL key changes on newly created tables
+
+SQL Review tracks the final primary key state for each supported CREATE
+in a sheet. A named key dropped later can reopen a missing-key finding
+at the CREATE. An ADD can settle it again. The target filter checks the
+names of tables and named indexes against synchronized public schemas.
+The executor separately tracks eligible columns of fresh tables inside a
+transaction. A matching explicit constraint drop makes those columns
+available for a new primary key. Other DDL clears the evidence.

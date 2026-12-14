@@ -83,7 +83,7 @@ pub(super) fn evaluate(
                 continue;
             };
             let (table, _) = rest.split_once(' ')?;
-            if tables.get(table)?.primary {
+            if !require_key || tables.get(table)?.primary {
                 continue;
             }
             Violation {
@@ -342,6 +342,26 @@ mod tests {
         let missing = "CREATE TABLE public.events (id INT, payload TEXT);";
         let keyed = "CREATE TABLE public.logs (id BIGINT PRIMARY KEY);";
         assert!(check(keyed).unwrap().is_empty());
+        let inline = "CREATE TABLE public.logs (id UUID NOT NULL CONSTRAINT logs_pk PRIMARY KEY);";
+        let composite = "CREATE TABLE public.events (id SMALLINT, tenant UUID, CONSTRAINT event_key PRIMARY KEY (tenant, id));";
+        assert!(check(&format!("{inline}\n{composite}")).unwrap().is_empty());
+        for name in ["logs", "logs_pk", "events", "select"] {
+            let collision = composite.replace("event_key", name);
+            assert!(check(&format!("{inline}\n{collision}")).is_none());
+            assert!(check(&format!("{collision}\n{inline}")).is_none());
+        }
+        assert!(check(&inline.replace("UUID", "TEXT")).is_none());
+        assert!(check(&composite.replace("tenant, id", "tenant, tenant")).is_none());
+        let drop = "ALTER TABLE public.logs DROP CONSTRAINT logs_pk RESTRICT;";
+        assert_eq!(check(&format!("{inline}\n{drop}")).unwrap().len(), 1);
+        assert!(check(&format!("{inline}\n{drop}\n{drop}")).is_none());
+        assert!(
+            check(&format!(
+                "{inline}\n{drop}\nALTER TABLE public.logs ADD PRIMARY KEY (id);"
+            ))
+            .unwrap()
+            .is_empty()
+        );
         let named = "ALTER TABLE public.events ADD CONSTRAINT events_pk PRIMARY KEY (id);";
         assert!(check(&format!("{missing}\n{named}")).unwrap().is_empty());
         for bad in ["events", "select"] {

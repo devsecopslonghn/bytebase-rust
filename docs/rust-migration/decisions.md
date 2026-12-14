@@ -2231,3 +2231,13 @@ on restart. A cancel request can race with a commit and cannot undo an
 already committed write. If a target is unreachable, log the drain timeout
 and keep the existing process deadline. This leaves uncertain outcomes for
 reconciliation after restart.
+
+### Follow explicit primary key names within one change
+
+The pinned PostgreSQL reviewer distinguishes keys supplied by the change
+from constraints in the synchronized schema. Only the latter can produce
+DC101. Keep the original CREATE as the location of PK101. Defer ambiguous
+index names and unsupported statements. The executor accepts key changes
+only when it can establish column types from that transaction. An implicit
+key name may depend on the live namespace. Avoid guessing it from the
+table name or cached metadata.

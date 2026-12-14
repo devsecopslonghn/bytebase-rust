@@ -45,9 +45,19 @@ impl Dialect {
         let alter = format!(
             r"\AALTER TABLE ({table}) (DROP COLUMN ({id})|RENAME (?:COLUMN ({id}) )?TO ({id}))\z"
         );
-        let field = format!(r"{id} (?:INT|INTEGER|BIGINT|TEXT)(?: NOT NULL)?(?: PRIMARY KEY)?");
+        let types = if postgres {
+            "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID"
+        } else {
+            "INT|INTEGER|BIGINT|TEXT"
+        };
+        let key = if postgres {
+            format!(r"(?:CONSTRAINT {id} )?PRIMARY KEY")
+        } else {
+            "PRIMARY KEY".to_owned()
+        };
+        let field = format!(r"{id} (?:{types})(?: NOT NULL)?(?: {key})?");
         let create = format!(
-            r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, PRIMARY KEY \(({id}(?:, {id}){{0,15}})\))?\)\z"
+            r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, {key} \(({id}(?:, {id}){{0,15}})\))?\)\z"
         );
         let add_key = format!(
             r"\AALTER TABLE ({table}) ADD (?:CONSTRAINT ({id}) )?PRIMARY KEY \(({id}(?:, {id}){{0,15}})\)\z"
@@ -87,12 +97,31 @@ impl Dialect {
             }
         }
         if let Some(key) = parts.get(3) {
-            if primary || !key.as_str().split(", ").all(|col| keyable.remove(col)) {
+            let mut seen = HashSet::new();
+            if primary
+                || !key
+                    .as_str()
+                    .split(", ")
+                    .all(|col| keyable.contains(col) && seen.insert(col))
+            {
                 return None;
             }
             primary = true;
         }
-        Some((table, CreatedTable { primary, keyable }))
+        // The full CREATE grammar above permits CONSTRAINT only on a
+        // primary key. The column checks already rejected multiple keys.
+        let constraint = body
+            .split_once(" CONSTRAINT ")
+            .and_then(|(_, rest)| rest.split_once(' ').map(|(name, _)| name));
+        Some((
+            table,
+            CreatedTable {
+                primary,
+                keyable,
+                constraint,
+                named_keys: constraint.into_iter().collect(),
+            },
+        ))
     }
 
     fn alteration(&self, body: &str, engine: &str) -> Option<Violation> {
@@ -165,6 +194,8 @@ fn dialect(engine: &str) -> Option<&'static Dialect> {
 
 pub(super) struct CreatedTable<'a> {
     pub primary: bool,
+    pub named_keys: Vec<&'a str>,
+    constraint: Option<&'a str>,
     keyable: HashSet<&'a str>,
 }
 
@@ -184,12 +215,32 @@ pub(super) fn creations<'a>(
         let body = line.strip_suffix(';')?;
         if body.starts_with("CREATE TABLE ") {
             let (name, table) = dialect.primary_key(body)?;
+            if let Some(key) = table.constraint
+                && (dialect.keywords.contains(key)
+                    || tables.contains_key(format!("public.{key}").as_str())
+                    || !constraints.insert(key))
+            {
+                return None;
+            }
             if constraints.contains(name.trim_start_matches("public."))
                 || tables.insert(name, table).is_some()
             {
                 return None;
             }
         } else {
+            if engine == "POSTGRES"
+                && let Some((name, key, _)) = constraints::pg_constraint(body)
+            {
+                // This key was created by this sheet, so it can revive
+                // PK101 on the CREATE but cannot remove a synced constraint.
+                let table = tables.get_mut(name)?;
+                if table.constraint != Some(key) || body.ends_with(" CASCADE") {
+                    return None;
+                }
+                table.primary = false;
+                table.constraint = None;
+                continue;
+            }
             let parts = dialect.add_key.captures(body)?;
             if let Some(name) = parts.get(2) {
                 let name = name.as_str();
@@ -202,10 +253,17 @@ pub(super) fn creations<'a>(
                 }
             }
             let table = tables.get_mut(&parts[1])?;
-            if table.primary || !parts[3].split(", ").all(|col| table.keyable.remove(col)) {
+            let mut seen = HashSet::new();
+            if table.primary
+                || !parts[3]
+                    .split(", ")
+                    .all(|col| table.keyable.contains(col) && seen.insert(col))
+            {
                 return None;
             }
             table.primary = true;
+            table.constraint = parts.get(2).map(|m| m.as_str());
+            table.named_keys.extend(table.constraint);
         }
     }
     Some(tables)

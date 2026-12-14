@@ -4337,3 +4337,25 @@ nor extra trigger rows survived. The four crash scenarios remain covered
 in benchmarks/results/task-pg-recovery-cases.json. Unreachable targets and
 cancellation racing a commit remain outside the graceful shutdown cases.
 See benchmarks/results/m2-task-drain-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL named primary key replacements
+
+[CI 49401461737](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49401461737) passed all seven jobs on
+3a59222e379c620dbddd9e4076267a741378b4f9 in 25 min 52 s.
+
+On base bf47302, incremental check took 3 s and 43 focused tests
+took 38 s. The debug build took 44 s and its comparison took
+77 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (474 passed, 5 ignored). One release build took 669 s.
+The 18 affected suites took 577 s on that release, with 373 paired
+cases, 48 Connect-Web calls and 79 Rust checks. Full CI pending.
+
+Seventeen new review cases cover named inline and composite keys on
+public tables, a key dropped later in its creating sheet, replacement,
+explicit RESTRICT, separate rule switches and reordered targets. The Go and
+Rust servers produced the same finding history. The executor suite checked
+a duplicate row rollback, a successful composite replacement and a crash
+after target commit. The projection and pg_constraint retained the new key
+on restart. The fixtures exercise review and execution separately. Evidence
+is in review-findings-cases.json and task-ddl-cases.json.
+See benchmarks/results/m2-review-create-* for timing and suite totals.

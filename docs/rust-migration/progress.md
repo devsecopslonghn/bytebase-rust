@@ -2474,3 +2474,9 @@ writes and abandoned runs across graceful restart.
 Managed PostgreSQL task sessions now receive cancellation on shutdown.
 Local release and affected checks passed. Full CI pending. Next, compare
 named primary key replacements through review, execution and restart.
+
+### 2026-12-15 PostgreSQL named primary key replacements
+
+Named key replacements on fresh PostgreSQL tables passed local review,
+execution, rollback and restart checks. Full CI pending. Next, verify
+encrypted SQL Editor downloads and audit redaction on the same client paths.

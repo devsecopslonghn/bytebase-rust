@@ -132,10 +132,16 @@ fn creation_targets(
     {
         return None;
     }
-    let tables = super::rules::creations(sql, engine)?
-        .into_keys()
-        .map(|name| name.trim_start_matches("public."))
-        .collect::<Vec<_>>();
+    let created = super::rules::creations(sql, engine)?;
+    // PostgreSQL named primary keys also create relations in the table's
+    // namespace. Check for collisions on every synchronized target.
+    let names = created
+        .iter()
+        .flat_map(|(name, table)| {
+            std::iter::once(name.trim_start_matches("public."))
+                .chain(table.named_keys.iter().copied())
+        })
+        .collect::<std::collections::HashSet<_>>();
     let mut eligible = Vec::new();
     for (target, raw) in targets.iter().zip(schemas) {
         let db: Value = serde_json::from_str(raw).ok()?;
@@ -159,8 +165,17 @@ fn creation_targets(
                 }
                 if let Some(existing) = schema.get("tables") {
                     for object in existing.as_array()? {
-                        if tables.contains(&object.get("name")?.as_str()?) {
+                        if names.contains(object.get("name")?.as_str()?) {
                             return None;
+                        }
+                        if engine == "POSTGRES"
+                            && let Some(indexes) = object.get("indexes")
+                        {
+                            for index in indexes.as_array()? {
+                                if names.contains(index.get("name")?.as_str()?) {
+                                    return None;
+                                }
+                            }
                         }
                     }
                 }
@@ -171,4 +186,22 @@ fn creation_targets(
         }
     }
     Some(eligible)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::creation_targets;
+
+    #[test]
+    fn named_key_must_be_free_on_every_target_even_when_dropped() {
+        let sql = "CREATE TABLE public.events (id UUID CONSTRAINT event_key PRIMARY KEY);\nALTER TABLE public.events DROP CONSTRAINT event_key RESTRICT;";
+        let targets = vec!["left".into(), "right".into()];
+        let empty = r#"{"schemas":[{"name":"public"}]}"#.to_owned();
+        let conflict = r#"{"schemas":[{"name":"public","tables":[{"name":"other","indexes":[{"name":"event_key"}]}]}]}"#.to_owned();
+        assert_eq!(
+            creation_targets(sql, "POSTGRES", &targets, &[empty.clone(), empty.clone()]),
+            Some(targets.clone())
+        );
+        assert!(creation_targets(sql, "POSTGRES", &targets, &[empty, conflict]).is_none());
+    }
 }

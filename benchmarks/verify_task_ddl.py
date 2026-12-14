@@ -85,10 +85,12 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' DROP TABLE IF EXISTS public.journal RESTRICT;',
-        'CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT);'
+        'CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
-        'CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT);'
+        'CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,3);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
         'ALTER TABLE public.recent DROP CONSTRAINT recent_by_tenant RESTRICT;'
@@ -246,7 +248,8 @@ def interrupted(root, urls, targets, binaries):
                 ' ALTER TABLE public.accounts ALTER COLUMN balance SET DATA TYPE bigint;'
                 ' ALTER TABLE public.customers DROP CONSTRAINT customers_pkey RESTRICT;'
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
-                ' CREATE TABLE public.durable_keys(id UUID, revision INT);'
+                ' CREATE TABLE public.durable_keys(id UUID, revision INT, CONSTRAINT original_key PRIMARY KEY (id));'
+                ' ALTER TABLE public.durable_keys DROP CONSTRAINT IF EXISTS original_key RESTRICT;'
                 ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);')
         for url in urls:
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
@@ -275,6 +278,8 @@ def interrupted(root, urls, targets, binaries):
             assert sql(managed,'SELECT pg_typeof(balance),balance FROM accounts')=='bigint|40'
             assert '"balance" bigint' in data['projection'][1]
             assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
+            assert 'original_key' not in data['projection'][1]
+            assert sql(managed, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='durable_keys'::regclass AND contype='p'")=='PRIMARY KEY (revision, id)'
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
                        "AND to_regclass('public.customers') IS NULL")=='t'
             assert '"public"."durable_clients"' in data['projection'][1]

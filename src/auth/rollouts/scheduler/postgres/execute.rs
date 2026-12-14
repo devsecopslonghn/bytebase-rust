@@ -70,26 +70,49 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
 
 // A later key is safe to project only when the sheet itself proves
 // the column types. Do not infer a schema from IF NOT EXISTS or from
-// a cached target. A different DDL command invalidates that evidence.
+// a cached target. Track explicit key names so that a matching DROP can
+// reopen the same columns for a new key. Other DDL invalidates the evidence.
 static FRESH_TABLE: LazyLock<Regex> = LazyLock::new(|| {
     let id = r"[a-z_][a-z0-9_]{0,62}";
     let column = format!(r"{id}\s+(?:int(?:eger)?|bigint|smallint|uuid|text)(?:\s+NOT\s+NULL)?");
+    let named = format!(r"CONSTRAINT\s+({id})\s+PRIMARY\s+KEY");
     Regex::new(&format!(
-        r"(?i-u)^\s*CREATE\s+TABLE\s+public\.({id})\s*\(\s*({column}(?:\s*,\s*{column})*)\s*\)\s*;?\z"
+        r"(?i-u)^\s*CREATE\s+TABLE\s+public\.({id})\s*\(\s*({column}(?:\s+{named})?(?:\s*,\s*{column})*)(?:\s*,\s*{named}\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\))?\s*\)\s*;?\z"
     )).unwrap()
 });
 static ATTACH_KEY: LazyLock<Regex> = LazyLock::new(|| {
     let id = r"[a-z_][a-z0-9_]{0,62}";
     Regex::new(&format!(
-        r"(?i-u)^\s*ALTER\s+TABLE\s+public\.({id})\s+ADD\s+(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY\s*\(\s*({id}(?:\s*,\s*{id}){{0,15}})\s*\)\s*(?:;|\z)"
+        r"(?i-u)^\s*ALTER\s+TABLE\s+public\.({id})\s+ADD\s+(?:CONSTRAINT\s+({id})\s+)?PRIMARY\s+KEY\s*\(\s*({id}(?:\s*,\s*{id}){{0,15}})\s*\)\s*(?:;|\z)"
+    )).unwrap()
+});
+static DETACH_KEY: LazyLock<Regex> = LazyLock::new(|| {
+    let id = r"[a-z_][a-z0-9_]{0,62}";
+    Regex::new(&format!(
+        r"(?i-u)^\s*ALTER\s+TABLE\s+public\.({id})\s+DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?({id})(?:\s+RESTRICT)?\s*;?\z"
     )).unwrap()
 });
 
+struct FreshTable {
+    fields: std::collections::HashSet<String>,
+    key: Option<String>,
+}
+
 #[derive(Default)]
-struct FreshTables(std::collections::HashMap<String, std::collections::HashSet<String>>);
+struct FreshTables(std::collections::HashMap<String, FreshTable>);
 
 impl FreshTables {
     fn observe(&mut self, command: &str) -> Option<()> {
+        if let Some(parts) = DETACH_KEY.captures(command)
+            && let Some(table) = self.0.get_mut(&parts[1].to_ascii_lowercase())
+            && table
+                .key
+                .as_ref()
+                .is_some_and(|key| key.eq_ignore_ascii_case(&parts[2]))
+        {
+            table.key = None;
+            return Some(());
+        }
         let Some(parts) = FRESH_TABLE.captures(command) else {
             self.0.clear();
             return Some(());
@@ -102,17 +125,34 @@ impl FreshTables {
                 fields.insert(name);
             }
         }
-        self.0.insert(parts[1].to_ascii_lowercase(), fields);
+        let key = parts
+            .get(3)
+            .or_else(|| parts.get(4))
+            .map(|m| m.as_str().to_ascii_lowercase());
+        self.0
+            .insert(parts[1].to_ascii_lowercase(), FreshTable { fields, key });
         Some(())
     }
 
     fn attach(&mut self, command: &str) -> Option<usize> {
         let parts = ATTACH_KEY.captures(command)?;
-        let mut eligible = self.0.remove(&parts[1].to_ascii_lowercase())?;
-        for column in parts[2].split(',') {
-            if !eligible.remove(&column.trim_ascii().to_ascii_lowercase()) {
+        let name = parts[1].to_ascii_lowercase();
+        let table = self.0.get_mut(&name)?;
+        if table.key.is_some() {
+            return None;
+        }
+        let mut seen = std::collections::HashSet::new();
+        for column in parts[3].split(',') {
+            let column = column.trim_ascii().to_ascii_lowercase();
+            if !table.fields.contains(&column) || !seen.insert(column) {
                 return None;
             }
+        }
+        if let Some(key) = parts.get(2) {
+            table.key = Some(key.as_str().to_ascii_lowercase());
+        } else {
+            // PostgreSQL picks the name, so a later DROP cannot be proven.
+            self.0.remove(&name);
         }
         Some(parts.get(0)?.end())
     }
@@ -898,6 +938,29 @@ mod tests {
             format!("{}{key}", create.replace("TABLE ", "TABLE IF NOT EXISTS ")),
         ] {
             assert!(!supported(&invalid), "{invalid}");
+        }
+    }
+
+    #[test]
+    fn replace_only_explicit_keys_on_fresh_tables() {
+        let drop = "ALTER TABLE public.t DROP CONSTRAINT IF EXISTS OLD_PK RESTRICT;";
+        let add = "ALTER TABLE public.t ADD CONSTRAINT new_pk PRIMARY KEY (tenant, id);";
+        for create in [
+            "CREATE TABLE public.t(id UUID CONSTRAINT old_pk PRIMARY KEY, tenant SMALLINT);",
+            "CREATE TABLE public.t(id UUID, tenant SMALLINT, CONSTRAINT old_pk PRIMARY KEY (id));",
+            "CREATE TABLE public.t(id UUID, tenant SMALLINT);ALTER TABLE public.t ADD CONSTRAINT old_pk PRIMARY KEY (id);",
+        ] {
+            assert!(supported(&format!("{create}{drop}{add}")));
+            for invalid in [
+                format!("{create}{add}"),
+                format!("{create}{drop}{add}{add}"),
+                format!("{create}{}{add}", drop.replace("OLD_PK", "wrong")),
+                format!("{create}{drop}{}", add.replace("tenant", "absent")),
+                format!("{create}{drop}ALTER TABLE public.t DROP COLUMN tenant;{add}"),
+                format!("-- txn-mode=off\n{create}{drop}{add}"),
+            ] {
+                assert!(!supported(&invalid), "{invalid}");
+            }
         }
     }
 

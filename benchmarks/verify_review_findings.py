@@ -315,6 +315,34 @@ def verify(root, urls, ports, source):
     run('\n'.join([drops[0],other,replace]), dict(attempt='81', keptCount=1, supersededCount=2), 1, mysql)
     run('\n'.join([drops[0],other,replace,'ALTER TABLE orders ADD PRIMARY KEY (id);']),
         dict(attempt='82', supersededCount=1), 0, mysql)
+    uuid = 'CREATE TABLE public.events (id UUID NOT NULL);'
+    inline = uuid.replace('NOT NULL', 'NOT NULL CONSTRAINT events_pk PRIMARY KEY')
+    pair = 'CREATE TABLE public.metrics (id SMALLINT, tenant UUID);'
+    composite = pair[:-2] + ', CONSTRAINT metrics_pk PRIMARY KEY (tenant, id));'
+    run(uuid, dict(attempt='83', postedCount=1), 1, both)
+    run(uuid, dict(attempt='84', keptCount=1), 1, both[::-1])
+    run(inline, dict(attempt='85', supersededCount=1), 0, both)
+    run(pair, dict(attempt='86', postedCount=1), 1, both)
+    run(composite, dict(attempt='87', supersededCount=1), 0, both)
+    run(inline+'\n'+pair, dict(attempt='88', postedCount=1), 1, both)
+    run(inline+'\n'+composite, dict(attempt='89', supersededCount=1), 0, both[::-1])
+    key_policy(['SYNTAX'])
+    run(uuid+'\n'+pair, dict(attempt='90'), 0, both)
+    key_policy(['SYNTAX','REQUIRE_PRIMARY_KEY'])
+    run(uuid+'\n'+pair, dict(attempt='91', postedCount=2), 2, both)
+    run(inline+'\n'+composite, dict(attempt='92', supersededCount=2), 0, both)
+    key_policy(['SYNTAX','DISALLOW_DROP_CONSTRAINT','REQUIRE_PRIMARY_KEY'])
+    dropped = inline+'\nALTER TABLE public.events DROP CONSTRAINT events_pk RESTRICT;'
+    run(dropped, dict(attempt='93', postedCount=1), 1, both)
+    run(dropped, dict(attempt='94', keptCount=1), 1, both[::-1])
+    replaced = dropped+'\nALTER TABLE public.events ADD CONSTRAINT new_pk PRIMARY KEY (id);'
+    run(replaced, dict(attempt='95', supersededCount=1), 0, both)
+    dropped_pair = composite+'\nALTER TABLE public.metrics DROP CONSTRAINT IF EXISTS metrics_pk;'
+    run(dropped_pair, dict(attempt='96', postedCount=1), 1, both)
+    key_policy(['SYNTAX','DISALLOW_DROP_CONSTRAINT'])
+    run(dropped_pair, dict(attempt='97', supersededCount=1), 0, both)
+    run(prefix + 'fk_owner RESTRICT;', dict(attempt='98', postedCount=1), 1)
+    run(prefix + 'IF EXISTS absent RESTRICT;', dict(attempt='99', supersededCount=1), 0)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

@@ -2469,7 +2469,8 @@
         "Report PK101 on newly created tables still missing keys at the end of the sheet under REQUIRE_PRIMARY_KEY. Follow ADD PRIMARY KEY on those tables, including explicit PostgreSQL constraint names. Filter missing PostgreSQL namespaces before fingerprinting. Defer other mixed ALTER sheets, conflicting relations and event triggers.",
         "Report DISALLOW_DROP_CONSTRAINT (DC101, P1) on explicit MySQL primary, foreign, check and named constraint drops. For a single MySQL named index or PostgreSQL public constraint, resolve synchronized metadata per target before grouping. Retain stable fingerprints after target reorder. Defer unsupported multi-command and ambiguous key or dependency analysis.",
         "Reconcile PK102 separately from DC101 for a PostgreSQL primary key dropped by name and explicit MySQL primary key removals. Match later MySQL ADD PRIMARY KEY by table. Preserve the constraint warning when the key is replaced. Defer mixed catalog changes and ambiguous replacements.",
-        "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
+        "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open.",
+        "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets."
       ],
       "dependencies": [
         "metadata"
@@ -2505,7 +2506,8 @@
         "benchmarks/results/review-unsynced-cases.json",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
-        "benchmarks/results/rollout-automatic-cases.json"
+        "benchmarks/results/rollout-automatic-cases.json",
+        "benchmarks/results/m2-review-create-affected.json"
       ],
       "status": "implementing"
     },
@@ -2647,7 +2649,8 @@
         "Execute named inline and composite primary keys and bounded public-schema DROP CONSTRAINT with IF EXISTS and RESTRICT. Compare rollback, catalog and changelog history, durable DDL after replica loss and failed attempts. Defer cascading and multi-action ALTER.",
         "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Wake the driver after a committed promotion and when an execution slot frees up. Accept multiple literal tuples, assignments, column arithmetic with one unsigned decimal operand, one level of AND/OR groups, comparisons, boolean and null tests, DISTINCT FROM, BETWEEN and literal IN conditions, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy. Include READ UNCOMMITTED and deferred constraint errors at COMMIT. Retry confirmed commit lock timeouts and preserve both transaction events.",
         "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads.",
-        "On graceful shutdown, request cancellation of outstanding PostgreSQL target commands over the configured transport. Check rollback of staged writes, two blocked attempts, heartbeat removal and restart with plain and mutual TLS sessions."
+        "On graceful shutdown, request cancellation of outstanding PostgreSQL target commands over the configured transport. Check rollback of staged writes, two blocked attempts, heartbeat removal and restart with plain and mutual TLS sessions.",
+        "For transactional PostgreSQL sheets, allow replacement of an explicit primary key on a table created in the same transaction. Revalidate projected column types and names before ADD and check rollback and recovery after target commit."
       ],
       "dependencies": [
         "metadata",
@@ -2718,7 +2721,8 @@
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json",
-        "benchmarks/results/m2-task-drain-affected.json"
+        "benchmarks/results/m2-task-drain-affected.json",
+        "benchmarks/results/m2-review-create-affected.json"
       ],
       "status": "implementing"
     },

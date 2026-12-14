@@ -116,11 +116,11 @@ pub(in crate::auth::review_run::worker) fn mysql_keys(sql: &str) -> Option<KeyCh
     Some(changes)
 }
 
-fn pg_constraint(body: &str) -> Option<(&str, &str, usize)> {
+pub(super) fn pg_constraint(body: &str) -> Option<(&str, &str, usize)> {
     static DROP: LazyLock<Regex> = LazyLock::new(|| {
         let id = r"[a-z_][a-z_0-9]{0,62}";
         Regex::new(&format!(
-            r"\AALTER TABLE (public\.{id}) (DROP CONSTRAINT (?:IF EXISTS )?({id})(?: CASCADE)?)\z"
+            r"\AALTER TABLE (public\.{id}) (DROP CONSTRAINT (?:IF EXISTS )?({id})(?: CASCADE| RESTRICT)?)\z"
         ))
         .unwrap()
     });
