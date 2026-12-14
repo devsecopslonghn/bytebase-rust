@@ -2019,3 +2019,10 @@ checks for a single surviving archive and no replay after heartbeat
 expiry. Publication and full CI evidence are separate. Multi-command
 archives, asynchronous schema refresh and general backup parsing remain
 open.
+
+### PostgreSQL batch archives and cancellation
+
+The local integration on d8294b9 covers multiple row copies, repeated
+writes, rollback previews and cancellation while waiting for a table.
+All 20 affected suites passed. The new revision still needs full CI.
+Next implement PostgreSQL review findings, thread retention and recovery.

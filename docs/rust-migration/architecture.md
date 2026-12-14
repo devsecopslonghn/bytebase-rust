@@ -1450,8 +1450,12 @@ and table references remain outside that grammar.
 Task payloads request prior backup. The executor reads the persisted
 attempt payload after promotion to determine whether to skip it. An
 INSERT-only sheet needs synchronized metadata even when it produces no
-archive table. A row copy requires one complete schema-qualified UPDATE
-or DELETE in the restricted grammar. Keep unsupported mixed sheets queued.
+archive table. A row copy requires complete schema-qualified UPDATE
+or DELETE statements. The execution parser supplies byte boundaries.
+Group predicates by table and preserve first-use order. UNION copies a
+matching row once when conditions overlap. Positions cover the first
+through last write on each table. Reject conflicting write kinds on the
+same table before copying anything. Keep unclassified sheets queued.
 
 Copy the predicate's original rows into a separate table under
 bbdataarchive and attach a task comment before opening the migration
@@ -1459,3 +1463,8 @@ changelog. Preserve the source and target names, positions and backup
 events for PreviewTaskRunRollback. The original write and any retries
 use the same backup. The application only returns preview SQL. The
 verifier runs that SQL in a disposable target to compare restored data.
+
+A rejected or canceled copy logs the failing operation. The attempt
+cannot enter migration until all copies and comments complete. Prior
+archives remain if a later table fails. A cancellation during the
+managed CREATE cancels the query and records CANCELED on the run.

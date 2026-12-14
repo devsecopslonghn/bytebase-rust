@@ -61,6 +61,17 @@ impl Script {
 
     // INSERT has no prior rows in the supported grammar. Check every
     // parsed command, never a prefix or text inside a string literal.
+    pub(super) fn archive_statements(&self) -> Option<impl Iterator<Item = &str>> {
+        if self.offset != 0 {
+            return None;
+        }
+        Some(self.ends.iter().scan(0, |start, &end| {
+            let command = &self.body[*start..end];
+            *start = end;
+            Some(command)
+        }))
+    }
+
     pub(super) fn inserts_only(&self) -> bool {
         let mut start = 0;
         self.ends.iter().all(|&end| {

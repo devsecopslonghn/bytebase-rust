@@ -1793,3 +1793,13 @@ simple lowercase identifiers and an explicit WHERE. Bound the generated
 identifier to PostgreSQL's 63-byte limit. Multi-statement writes requiring
 row copies, truncation of long identifiers and asynchronous archive
 schema synchronization need separate coverage.
+
+### Group prior backups by source table
+
+Use the pinned PostgreSQL analysis engine's first-occurrence order.
+Each recognized statement must still fit on one line. Use the executor's
+boundaries so a quoted semicolon cannot split a command. Preserve CRLF
+as one newline. Defer duplicate target names and unsupported directive
+combinations. Do not drop a successfully committed archive when copying
+a later table fails. Compare the error context in the backup log separately
+from the terminal cancellation status.

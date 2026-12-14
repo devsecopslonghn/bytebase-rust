@@ -71,7 +71,7 @@ impl Attempt {
         } else if script.inserts_only() {
             backup::Plan::Inserts
         } else {
-            backup::Plan::copy(row.get(7), row.get(13))?
+            backup::Plan::copy(&script, row.get(13))?
         };
         if !script.can_execute(retries) {
             return None;

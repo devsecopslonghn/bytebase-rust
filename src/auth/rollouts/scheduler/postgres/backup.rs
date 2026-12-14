@@ -6,19 +6,23 @@ use std::sync::LazyLock;
 pub(super) enum Plan {
     Disabled,
     Inserts,
-    Copy {
-        schema: String,
-        table: String,
-        condition: String,
-        end: usize,
-        scoped: bool,
-    },
+    Copy { groups: Vec<Group>, scoped: bool },
+}
+
+pub(super) struct Group {
+    schema: String,
+    table: String,
+    delete: bool,
+    mixed: bool,
+    conditions: Vec<String>,
+    start: Value,
+    end: Value,
 }
 
 impl Plan {
-    // The caller has already validated the complete execution grammar.
-    // Only one canonical statement with a literal predicate can be copied.
-    pub(super) fn copy(sheet: &str, scoped: bool) -> Option<Self> {
+    // Reuse the executor's validated boundaries. A semicolon in a
+    // literal must never start a separate copy or change a log range.
+    pub(super) fn copy(script: &super::execute::Script, scoped: bool) -> Option<Self> {
         static SINGLE: LazyLock<Regex> = LazyLock::new(|| {
             let id = "[a-z_][a-z_0-9]*";
             let value = crate::auth::rollouts::postgres_dml::LITERAL;
@@ -28,22 +32,60 @@ impl Plan {
                 r"(?-u)\A(UPDATE|DELETE FROM) ({id})\.({id})( SET {assignment}(?: *, *{assignment})*)? WHERE ((?i:{predicate}));\z"
             )).unwrap()
         });
-        if !sheet.is_ascii() || sheet.contains(['\n', '\r', '\t']) {
-            return None;
+        let mut groups: Vec<Group> = Vec::new();
+        let (mut line, mut column) = (1usize, 0usize);
+        for raw in script.archive_statements()? {
+            let statement = raw.trim_start_matches([' ', '\r', '\n', '\t']);
+            if !statement.is_ascii() || statement.contains(['\n', '\r', '\t']) {
+                return None;
+            }
+            let prefix = &raw[..raw.len() - statement.len()];
+            for ch in prefix.replace("\r\n", "\n").chars() {
+                if matches!(ch, '\r' | '\n') {
+                    line += 1;
+                    column = 0;
+                } else {
+                    column += 1;
+                }
+            }
+            let mut start = json!({"line":line});
+            if column != 0 {
+                start["column"] = json!(column);
+            }
+            column += statement.len();
+            let end = json!({"line":line,"column":column});
+            let fields = SINGLE.captures(statement)?;
+            let delete = &fields[1] == "DELETE FROM";
+            if delete == fields.get(4).is_some() || fields[2].len() + fields[3].len() > 46 {
+                return None;
+            }
+            if let Some(group) = groups
+                .iter_mut()
+                .find(|g| g.schema == fields[2] && g.table == fields[3])
+            {
+                group.end = end;
+                group.mixed |= group.delete != delete;
+                group.conditions.push(fields[5].into());
+            } else {
+                let suffix = format!("{}_{}", &fields[3], &fields[2]);
+                if groups
+                    .iter()
+                    .any(|g| format!("{}_{}", g.table, g.schema) == suffix)
+                {
+                    return None;
+                }
+                groups.push(Group {
+                    schema: fields[2].into(),
+                    table: fields[3].into(),
+                    delete,
+                    mixed: false,
+                    conditions: vec![fields[5].into()],
+                    start,
+                    end,
+                });
+            }
         }
-        let fields = SINGLE.captures(sheet)?;
-        if (fields[1] == *"UPDATE") != fields.get(4).is_some()
-            || fields[2].len() + fields[3].len() > 46
-        {
-            return None;
-        }
-        Some(Self::Copy {
-            schema: fields[2].into(),
-            table: fields[3].into(),
-            condition: fields[5].into(),
-            end: sheet.len(),
-            scoped,
-        })
+        Some(Self::Copy { groups, scoped })
     }
 }
 
@@ -60,6 +102,9 @@ impl Attempt {
             json!({"type":"PRIOR_BACKUP_START","priorBackupStart":{}}),
         )
         .await?;
+        // Preserve the in-flight operation in the backup event while
+        // keeping the terminal task state CANCELED.
+        let mut context = String::new();
         let outcome = tokio::select! {
             biased;
             _ = canceled => {
@@ -71,10 +116,11 @@ impl Attempt {
                 let _ = tokio::time::timeout(Duration::from_secs(3), interrupt).await;
                 Err(Error::Cancelled)
             },
-            result = self.copy_rows(db,client) => result,
+            result = self.copy_rows(db,client,&mut context) => result,
         };
         let detail = match &outcome {
             Ok(data) => json!({"priorBackupDetail":data}),
+            Err(Error::Cancelled) => json!({"error":format!("{context}context canceled")}),
             Err(error) => json!({"error":error.to_string()}),
         };
         self.log(
@@ -85,7 +131,12 @@ impl Attempt {
         outcome.map(|_| ())
     }
 
-    async fn copy_rows(&self, db: &Client, client: &Client) -> Result<Value, Error> {
+    async fn copy_rows(
+        &self,
+        db: &Client,
+        client: &Client,
+        context: &mut String,
+    ) -> Result<Value, Error> {
         // The Go generator resolves metadata even for an INSERT-only sheet.
         if db
             .query_opt(
@@ -100,40 +151,15 @@ impl Attempt {
                 self.database
             )));
         }
-        let Plan::Copy {
-            schema,
-            table,
-            condition,
-            end,
-            scoped,
-        } = &self.prior_backup
-        else {
+        let Plan::Copy { groups, scoped } = &self.prior_backup else {
             return Ok(json!({}));
         };
-        if !self.owned(db).await? {
-            return Err(Error::Cancelled);
+        if let Some(group) = groups.iter().find(|group| group.mixed) {
+            return Err(Error::Other(format!(
+                "failed to transform DML to select: The statement type is not the same for all statements on the same table \"{}.{}\"",
+                group.schema, group.table
+            )));
         }
-        let stamp = chrono::Local::now().format("%Y%m%d%H%M%S").to_string();
-        let target = format!("_{stamp}_{table}_{schema}");
-        let create = format!(
-            "CREATE TABLE \"bbdataarchive\".\"{target}\" AS\n  SELECT \"{schema}\".\"{table}\".* FROM {schema}.{table} WHERE {condition};"
-        );
-        client.batch_execute(&create).await.map_err(|e| {
-            Error::Other(format!(
-                "failed to execute backup statement {create:?}: {}",
-                Error::Database(e)
-            ))
-        })?;
-        let comment = format!(
-            "COMMENT ON TABLE \"bbdataarchive\".\"{target}\" IS 'task {}, source table ({schema}, {table})'",
-            self.task
-        );
-        client.batch_execute(&comment).await.map_err(|e| {
-            Error::Other(format!(
-                "failed to set table comment: {}",
-                Error::Database(e)
-            ))
-        })?;
         let prefix = if *scoped {
             format!("projects/{}/", self.project)
         } else {
@@ -143,10 +169,76 @@ impl Attempt {
             "{prefix}instances/{}/databases/{}",
             self.instance, self.database
         );
-        Ok(json!({"items":[{
+        let stamp = chrono::Local::now().format("%Y%m%d%H%M%S").to_string();
+        let mut items = Vec::with_capacity(groups.len());
+        for group in groups {
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            items.push(
+                self.copy_group(client, group, &name, &stamp, context)
+                    .await?,
+            );
+        }
+        Ok(json!({"items":items}))
+    }
+
+    async fn copy_group(
+        &self,
+        client: &Client,
+        group: &Group,
+        name: &str,
+        stamp: &str,
+        context: &mut String,
+    ) -> Result<Value, Error> {
+        let schema = &group.schema;
+        let table = &group.table;
+        let target = format!("_{stamp}_{table}_{schema}");
+        let selects = group
+            .conditions
+            .iter()
+            .map(|condition| {
+                format!(
+                    "  SELECT \"{schema}\".\"{table}\".* FROM {schema}.{table} WHERE {condition}"
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("\n  UNION\n");
+        let create = format!("CREATE TABLE \"bbdataarchive\".\"{target}\" AS\n{selects};");
+        *context = format!("failed to execute backup statement {create:?}: ");
+        client
+            .batch_execute(&create)
+            .await
+            .map_err(|e| Error::Other(format!("{context}{}", Error::Database(e))))?;
+        let comment = format!(
+            "COMMENT ON TABLE \"bbdataarchive\".\"{target}\" IS 'task {}, source table ({schema}, {table})'",
+            self.task
+        );
+        *context = "failed to set table comment: ".into();
+        client
+            .batch_execute(&comment)
+            .await
+            .map_err(|e| Error::Other(format!("{context}{}", Error::Database(e))))?;
+        context.clear();
+        Ok(json!({
             "sourceTable":{"database":name,"schema":schema,"table":table},
             "targetTable":{"database":name,"schema":"bbdataarchive","table":target},
-            "startPosition":{"line":1},"endPosition":{"line":1,"column":end}
-        }]}))
+            "startPosition":group.start,"endPosition":group.end
+        }))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{super::execute::Script, Plan};
+    #[test]
+    fn defer_collisions_and_unclassified_writes() {
+        for sql in [
+            "DELETE FROM c.a_b WHERE id=1; DELETE FROM b_c.a WHERE id=2;",
+            "INSERT INTO public.t(id) VALUES (2); DELETE FROM public.t WHERE id=2;",
+            "-- txn-mode=off\nDELETE FROM public.t WHERE id=2;",
+        ] {
+            assert!(Plan::copy(&Script::parse(sql).unwrap(), false).is_none());
+        }
     }
 }

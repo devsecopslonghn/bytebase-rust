@@ -3371,3 +3371,20 @@ was committed. Each restarted server failed the abandoned attempt and
 preserved the single original archive without applying the update.
 See m2-pg-backup-*, task-executor-cases.json, task-pg-backup-cases.json
 and task-backup-restart-cases.json in benchmarks/results.
+
+## PostgreSQL batch archives (2026-12-14)
+
+The frozen local run took 18m40s from descriptor verification through
+the last differential. Both descriptor checks, formatting, strict Clippy,
+workspace tests (434 passed, five ignored) and the release build passed.
+The build took 11m45s. The 20 affected verifiers used one release binary
+and the pinned Go server for 5m22s of checks across 419 paired cases,
+52 Web calls and 12 Rust guards. Full CI is pending for this revision.
+
+The first debug cancellation comparison caught missing statement context
+in the Rust backup error. After restoring it, both servers reported
+CANCELED and retained the prior copy. A missing second table produced
+42P01 without changing live rows or adding history. Successful copies
+preserved statement ranges and rollback restored both tables. Fixtures
+validate timestamped archive names before comparing normalized values.
+See benchmarks/results/m2-multi-archive-* and task-archive-batch-cases.json.
