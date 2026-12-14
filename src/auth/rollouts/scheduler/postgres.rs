@@ -2,6 +2,7 @@
 mod backup;
 mod baseline;
 mod execute;
+mod release;
 mod signals;
 
 use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
@@ -19,28 +20,39 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')::text,
  COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL,
  NOT EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name),
- ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,d.xmin::text,b.xmin::text]
+ ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,d.xmin::text,COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
+ COALESCE(t.payload->>'release',''),v.payload::text
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
  JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
  JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
- JOIN sheet_blob_ref ref ON ref.project=t.project AND ref.sha256=CASE
+ LEFT JOIN sheet_blob_ref ref ON ref.project=t.project AND ref.sha256=CASE
  WHEN t.payload->>'sheetSha256' ~ '^[A-Fa-f0-9]{64}$' THEN decode(t.payload->>'sheetSha256','hex') END
- JOIN sheet_blob b ON b.sha256=ref.sha256
+ LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
+ LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
+    AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
  WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine'='POSTGRES'
  AND t.environment=COALESCE(d.environment,i.environment)
  AND (i.project IS NULL OR i.project=t.project)
- AND COALESCE(t.payload->>'release','')=''
  AND NOT (t.payload ? 'enablePriorBackup' AND t.payload ? 'enable_prior_backup')
  AND NOT (r.payload ? 'skipPriorBackup' AND r.payload ? 'skip_prior_backup')
  AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
  AND (r.project,r.id)>($1::text,$2::bigint)
- AND octet_length(b.content) BETWEEN 1 AND 8192
+ AND ((COALESCE(t.payload->>'release','')='' AND octet_length(b.content) BETWEEN 1 AND 8192)
+   OR (v.payload->>'type'='VERSIONED' AND NOT t.payload ?| ARRAY['sheetSha256','sheet_sha256']
+       AND v.release_id ~ '^[a-zA-Z0-9_-]+$' AND octet_length(v.payload::text)<=32768
+       AND (SELECT count(*) FROM release other WHERE other.project=v.project
+         AND other.release_id=v.release_id AND NOT other.deleted)=1))
  ORDER BY r.project,r.id LIMIT 32 FOR UPDATE OF r SKIP LOCKED";
 const CLAIM: &str =
     "UPDATE task_run SET status='RUNNING',replica_id=$3,started_at=now(),updated_at=now()
  WHERE project=$1 AND id=$2 AND status='AVAILABLE'";
+
+enum Work {
+    Single(execute::Script),
+    Versioned(release::Release),
+}
 
 struct Attempt {
     project: String,
@@ -51,7 +63,7 @@ struct Attempt {
     database: String,
     environment: String,
     replica: String,
-    script: execute::Script,
+    work: Work,
     source: Value,
     config: Config,
     retries: u32,
@@ -59,25 +71,35 @@ struct Attempt {
 }
 
 impl Attempt {
-    fn parse(row: Row, service: &AuthService) -> Option<Self> {
-        let script: String = row.get(7);
-        if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
-            return None;
-        }
-        let script = execute::Script::parse(&script)?;
+    async fn parse(
+        row: Row,
+        service: &AuthService,
+        tx: &tokio_postgres::Transaction<'_>,
+    ) -> Option<Self> {
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
-        let enabled = row.get::<_, &str>(11).parse::<bool>().ok()?;
-        let skip = row.get::<_, &str>(12).parse::<bool>().ok()?;
-        let prior_backup = if !enabled || skip {
-            backup::Plan::Disabled
-        } else if script.inserts_only() {
-            backup::Plan::Inserts
+        let (work, prior_backup) = if row.get::<_, &str>(16).is_empty() {
+            let script: String = row.get(7);
+            if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
+                return None;
+            }
+            let script = execute::Script::parse(&script)?;
+            let enabled = row.get::<_, &str>(11).parse::<bool>().ok()?;
+            let skip = row.get::<_, &str>(12).parse::<bool>().ok()?;
+            let prior_backup = if !enabled || skip {
+                backup::Plan::Disabled
+            } else if script.inserts_only() {
+                backup::Plan::Inserts
+            } else {
+                backup::Plan::copy(&script, row.get(13))?
+            };
+            if !script.can_execute(retries) {
+                return None;
+            }
+            (Work::Single(script), prior_backup)
         } else {
-            backup::Plan::copy(&script, row.get(13))?
+            let release = release::Release::load(tx, &row, retries).await?;
+            (Work::Versioned(release), backup::Plan::Disabled)
         };
-        if !script.can_execute(retries) {
-            return None;
-        }
         let meta: Value = serde_json::from_str(row.get(9)).ok()?;
         let source = meta["dataSources"]
             .as_array()?
@@ -101,7 +123,7 @@ impl Attempt {
             database,
             environment: row.get(6),
             replica: service.replica_id.to_string(),
-            script,
+            work,
             source,
             config,
         })
@@ -122,12 +144,14 @@ impl Attempt {
         Ok(())
     }
 
-    async fn history(&self, db: &Client) -> Result<String, Error> {
-        let name = format!(
+    fn task_run(&self) -> String {
+        format!(
             "projects/{}/plans/{}/rollout/stages/{}/tasks/{}/taskRuns/{}",
             self.project, self.plan, self.environment, self.task, self.id
-        );
-        let payload = json!({"taskRun":name,"gitCommit":option_env!("BYTEBASE_GIT_COMMIT").unwrap_or("unknown")});
+        )
+    }
+    async fn history(&self, db: &Client) -> Result<String, Error> {
+        let payload = json!({"taskRun":self.task_run(),"gitCommit":option_env!("BYTEBASE_GIT_COMMIT").unwrap_or("unknown")});
         Ok(db.query_one("INSERT INTO changelog(instance,db_name,status,payload) VALUES($1,$2,'PENDING',$3::text::jsonb) RETURNING resource_id",
             &[&self.instance,&self.database,&payload.to_string()]).await?.get(0))
     }
@@ -251,7 +275,7 @@ impl AuthService {
             *cursor = (row.get(0), row.get(1));
             let needs_baseline: bool = row.get(14);
             let versions: Vec<String> = row.get(15);
-            if let Some(job) = Attempt::parse(row, self) {
+            if let Some(job) = Attempt::parse(row, self, &tx).await {
                 next = Some((
                     job,
                     index + 1 < page_len || full_page,
@@ -267,7 +291,7 @@ impl AuthService {
             }
             return Ok(false);
         };
-        let snapshot = if needs_baseline {
+        let snapshot = if needs_baseline || matches!(job.work, Work::Versioned(_)) {
             // Do not claim an unknown schema or hold metadata locks over
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;
@@ -288,13 +312,18 @@ impl AuthService {
             if !current.iter().any(|r| {
                 r.get::<_, &str>(0) == job.project
                     && r.get::<_, i64>(1) == job.id
-                    && r.get::<_, bool>(14)
+                    && r.get::<_, bool>(14) == needs_baseline
                     && r.get::<_, Vec<String>>(15) == versions
             }) {
                 *cursor = Default::default();
                 return Ok(false);
             }
-            Some(snapshot)
+            if let Work::Versioned(release) = &job.work
+                && !release.still_referenced(&tx, &job.project).await?
+            {
+                return Ok(more);
+            }
+            needs_baseline.then_some(snapshot)
         } else {
             None
         };

@@ -3451,3 +3451,23 @@ compilation took 10m05s. The same binary passed 21 affected suites in
 6m07s with 426 paired cases, 52 Web calls and 12 Rust guards. Local
 integration took 17m20s including gates. Full CI is pending. See
 m2-baseline-* and task-baseline-cases.json under benchmarks/results.
+
+### Versioned PostgreSQL releases
+
+The eight paired debug cases ran in 21s. After extracting the revision
+write into its own method, release took 17s for the same fixture with
+byte-identical evidence. The comparison includes permission denial,
+audit, log entries, a failure in the second file, retry, an already
+applied release, injected revision and history errors, cancellation
+under a row lock and restart between a managed commit and a revision
+write. After heartbeat expiry the second file's data remained visible,
+only the first revision existed and the abandoned task failed.
+
+Both descriptor checks, formatting, strict Clippy, workspace tests
+(438 passed, five ignored) and a single 10m05s release build passed.
+All 14 affected suites passed in 4m43s with 255 paired cases, 28 Web
+calls and five Rust guards. Local integration took 16m54s. See
+m2-versioned-* and task-versioned-cases.json under benchmarks/results.
+CI 49229644231 spent 14m13s on rollout and 5m46s on probes. Fourteen
+plan verifiers now run on the probes runner with the same commands and
+server artifacts. The timing effect and full CI are pending.

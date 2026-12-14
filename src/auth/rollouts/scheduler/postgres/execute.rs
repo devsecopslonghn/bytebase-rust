@@ -203,7 +203,20 @@ impl Attempt {
             }
         }
         let history = self.history(db).await?;
-        let result = self.with_retries(db, &mut client, &mut canceled, tls).await;
+        let script = match &self.work {
+            super::Work::Single(script) => script,
+            super::Work::Versioned(release) => {
+                return release
+                    .run(self, db, &mut client, &mut canceled, tls, &history)
+                    .await;
+            }
+        };
+        let result = Execution {
+            attempt: self,
+            script,
+        }
+        .with_retries(db, &mut client, &mut canceled, tls)
+        .await;
         let status = if result.is_ok() { "DONE" } else { "FAILED" };
         db.execute(
             "UPDATE changelog SET status=$2 WHERE resource_id=$1 AND status='PENDING'",
@@ -212,8 +225,22 @@ impl Attempt {
         .await?;
         result
     }
+}
 
-    async fn with_retries(
+pub(super) struct Execution<'a> {
+    pub(super) attempt: &'a Attempt,
+    pub(super) script: &'a Script,
+}
+
+impl std::ops::Deref for Execution<'_> {
+    type Target = Attempt;
+    fn deref(&self) -> &Attempt {
+        self.attempt
+    }
+}
+
+impl Execution<'_> {
+    pub(super) async fn with_retries(
         &self,
         db: &Client,
         client: &mut Client,

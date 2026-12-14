@@ -1836,3 +1836,17 @@ the target schema without losing unsupported objects. This introduces
 a read before the claim and defers unsupported targets. It leaves a gap
 in parity for connection errors and changes during that read. Never use
 a partial schema dump as evidence of a complete migration.
+
+### Recovering partially applied PostgreSQL releases
+
+A managed database commit can precede the corresponding metadata commit.
+Heartbeat expiry must leave an abandoned attempt failed. It cannot decide
+whether a missing revision means the command never ran. Operators need
+to reconcile that gap before retrying non-idempotent work. Preserve the
+pinned executor's per-file boundary and keep the prior versions visible.
+
+Limit this implementation to canonical references, one live release,
+one to sixteen distinct versions and the supported DML subset up to
+8192 bytes per file. Prevalidation can defer work the Go executor would
+start, including releases with missing sheets. General schema sync,
+asynchronous retry after a failed dump and declarative releases remain open.

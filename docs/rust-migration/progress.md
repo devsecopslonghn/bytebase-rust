@@ -2051,3 +2051,11 @@ on 87909ce. The local baseline integration passed all 21 affected suites.
 It covers initial history, stale projection writes, failures between
 commits and abandoned runs. Full CI for this revision is pending.
 Next, use the same snapshot path after versioned release execution.
+
+### Versioned PostgreSQL release execution
+
+CI 49233546825 passed on 87909ce in 27m54s. Baseline bb87e1a is in CI
+49237552893. Versioned execution passed 14 affected suites locally.
+The fixture uses BatchRunTasks, GetTaskRunLog and BatchCancelTaskRuns
+against both servers. Full CI for this revision is pending. The next
+workflow covers schema changes and mixed DDL and DML transactions.

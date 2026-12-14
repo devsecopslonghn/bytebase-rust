@@ -1517,3 +1517,17 @@ row. Its upsert preserves catalog configuration and compares the time of
 the read with the current projection. Only a successful projection changes
 the database sync status. A stale read can still supply its own immutable
 history. The baseline and subsequent migration have separate changelogs.
+
+### PostgreSQL versioned releases
+
+The executor loads the release and its project-owned sheets in file order.
+It checks the digests and parses the entire batch before claiming the run.
+One query fetches the distinct blobs and another checks the project references
+after the catalog preflight. A live VERSIONED revision on that database
+suppresses just that version. Deleted revisions permit execution again.
+
+A release uses one pending changelog. Each unapplied file uses the same
+command, cancellation and retry path as a single sheet. A separate
+metadata write records its version and authoring project after execution.
+A post-run snapshot is attempted even after a file error. Only a successful
+release updates the database release pointer.

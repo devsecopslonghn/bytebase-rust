@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""Execute release files, fail after a durable revision, resume and skip applied versions."""
+import argparse
+from contextlib import ExitStack
+from datetime import datetime
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+from verify_login import PIN, call, jwt, pg_tool, servers, sql
+from verify_logout import app
+from verify_org_read import OWNER, USER
+from verify_project_create import snapshot as project_state
+from verify_task_run_batch import METHOD
+from verify_task_run_cancel import METHOD as CANCEL
+from verify_pg_preview import target
+from verify_task_pg import seed, seed_org, wait_for
+
+
+RELEASE = 'projects/alpha/releases/train'
+
+
+def prepare(url, port, managed):
+    seed(url, port)
+    sql(managed, """CREATE TABLE accounts(id integer PRIMARY KEY, amount integer);
+        INSERT INTO accounts VALUES(2,99)""")
+    files = []
+    for number, query in enumerate(['INSERT INTO public.accounts(id,amount) VALUES(1,10);',
+                                    'INSERT INTO public.accounts(id,amount) VALUES(2,20);',
+                                    'UPDATE public.accounts SET amount=30 WHERE id=1;'], 1):
+        sha = hashlib.sha256(query.encode()).hexdigest()
+        files.append(dict(version=f'00{number}', path=f'v{number}.sql', sheetSha256=sha))
+        sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{sha}','hex'),$s${query}$s$);
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'))""")
+    release = json.dumps(dict(type='VERSIONED', files=files))
+    sql(url, f"""DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha';
+        INSERT INTO release(project,train,iteration,release_id,creator,payload)
+            VALUES ('alpha','train',1,'train','a@example.com','{release}');
+        INSERT INTO revision(instance,db_name,version,deleted_at,deleter,payload) VALUES
+            ('local','alpha','001',now(),'a@example.com','{{"type":"VERSIONED"}}');
+        INSERT INTO plan(project,id,creator,name,description)
+            SELECT 'alpha',n,'a@example.com','Release','' FROM generate_series(1,7) n;
+        INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+            SELECT 'alpha',n,n,'local','prod','alpha','DATABASE_MIGRATE','{{"release":"{RELEASE}"}}'
+            FROM generate_series(1,7) n""")
+
+
+def snapshot(url, managed, i, plan):
+    data = json.loads(sql(url, f"""SELECT json_build_object(
+        'run',(SELECT json_build_array(status,result) FROM task_run WHERE id={i}),
+        'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at) FROM task_run_log WHERE task_run_id={i}),
+        'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id={plan}),
+        'versions',(SELECT json_agg(json_build_array(version,payload) ORDER BY version) FROM revision
+                    WHERE instance='local' AND db_name='alpha' AND deleted_at IS NULL),
+        'db',(SELECT metadata-'lastSyncTime' FROM db WHERE instance='local' AND name='alpha'),
+        'history',(SELECT json_agg(json_build_array(c.status,c.payload,s.metadata,s.raw_dump) ORDER BY c.created_at)
+                  FROM changelog c LEFT JOIN sync_history s ON c.sync_history=s.resource_id
+                  WHERE c.payload ? 'taskRun'))"""))
+    data['audit'] = project_state(url)['audit']
+    data['rows'] = sql(managed, 'SELECT * FROM accounts ORDER BY id')
+    return data
+
+
+def schedule(port, plan, subject):
+    stage = f'projects/alpha/plans/{plan}/rollout/stages/prod'
+    return call(port, dict(parent=stage, tasks=[f'{stage}/tasks/{plan}']), '', METHOD,
+                {'Authorization': 'Bearer ' + jwt(subject)})
+
+
+def log_view(url, port, plan, run):
+    name = f'projects/alpha/plans/{plan}/rollout/stages/prod/tasks/{plan}/taskRuns/{run}'
+    reply = call(port, dict(parent=name), '', '/bytebase.v1.RolloutService/GetTaskRunLog',
+                 {'Authorization': 'Bearer ' + jwt(OWNER)})
+    assert reply['status'] == 200, reply
+    entries = reply['body']['entries']
+    replica = sql(url, f"SELECT replica_id FROM task_run WHERE id={run}")
+    times = sql(url, f"""SELECT to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US')
+                        FROM task_run_log WHERE task_run_id={run} ORDER BY created_at""").splitlines()
+    assert replica and entries and times
+    for entry in entries:
+        assert entry.pop('replicaId') == replica
+
+    def normalize(obj):
+        if isinstance(obj, dict):
+            for key, value in obj.items():
+                if key in ('logTime', 'startTime', 'endTime'):
+                    assert value.endswith('Z')
+                    stamp = datetime.fromisoformat(value[:-1]).isoformat(timespec='microseconds')
+                    assert stamp in times
+                    obj[key] = 'recorded'
+                else:
+                    normalize(value)
+    for entry in entries:
+        normalize(entry)
+    return reply['body']
+
+
+def exercise(urls, ports, targets):
+    seed_org(urls)
+    for url, (port, managed) in zip(urls, targets):
+        prepare(url, port, managed)
+    denied = []
+    for url, port in zip(urls, ports):
+        reply = schedule(port, 1, USER)
+        assert reply['status'] == 403, reply
+        assert sql(url, 'SELECT count(*) FROM task_run') == '0'
+        denied.append(dict(reply=reply, audit=project_state(url)['audit']))
+    assert denied[0] == denied[1], denied
+    cases = [denied[0]]
+    for i, plan in enumerate([1, 1, 3], 1):
+        for url, port, (_, managed) in zip(urls, ports, targets):
+            sql(url, 'DELETE FROM audit_log')
+            if i == 2:
+                sql(managed, 'DELETE FROM accounts WHERE id=2')
+            reply = schedule(port, plan, OWNER)
+            assert reply['status'] == 200 and reply['body'] == {}, reply
+        states = []
+        for url, port, (_, managed) in zip(urls, ports, targets):
+            wait_for(url, f"SELECT count(*) FROM task_run WHERE id={100+i} AND status IN ('FAILED','DONE')", '1')
+            wait_for(url, f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}', '1')
+            view = log_view(url, port, plan, 100+i)
+            state = snapshot(url, managed, 100+i, plan)
+            state["view"] = view
+            assert len(state['audit']) == 1
+            states.append(state)
+        go, rust = states
+        assert go == rust, (go, rust)
+        assert go['run'][0] == ('FAILED' if i == 1 else 'DONE')
+        assert [v[0] for v in go['versions']] == (['001'] if i == 1 else ['001', '002', '003'])
+        assert go['rows'] == ('1|10\n2|99' if i == 1 else '1|30\n2|20')
+        assert go['db'].get('release') == (None if i == 1 else RELEASE)
+        assert len(go['history']) == i and go['history'][-1][0] == go['run'][0]
+        assert go['history'][-1][2] and go['history'][-1][3]
+        logged = [e['releaseFileExecute']['version'] for e in go['logs'] if e['type'] == 'RELEASE_FILE_EXECUTE']
+        assert logged == [['001', '002'], ['002', '003'], []][i-1]
+        cases.append(go)
+    return cases
+
+
+def failures(urls, ports, targets):
+    cases = []
+    for plan, table in [(5, 'revision'), (6, 'sync_history')]:
+        for url, port, (_, managed) in zip(urls, ports, targets):
+            if plan == 5:
+                sql(url, """UPDATE revision SET deleted_at=now() WHERE version='003' AND deleted_at IS NULL;
+                    UPDATE db SET metadata=metadata-'release' WHERE instance='local' AND name='alpha'""")
+                sql(managed, 'UPDATE accounts SET amount=35 WHERE id=1')
+            sql(url, f"""DELETE FROM audit_log;
+                CREATE OR REPLACE FUNCTION reject_write() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'synthetic write rejected'; END $$;
+                CREATE TRIGGER reject_write BEFORE INSERT ON {table} FOR EACH ROW EXECUTE FUNCTION reject_write()""")
+            reply = schedule(port, plan, OWNER)
+            assert reply['status'] == 200 and reply['body'] == {}, reply
+        states = []
+        for url, (_, managed) in zip(urls, targets):
+            wait_for(url, f'SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}', '1')
+            sql(url, f'DROP TRIGGER reject_write ON {table}')
+            data = snapshot(url, managed, 99+plan, plan)
+            assert data['rows'] == '1|30\n2|20'
+            assert [v[0] for v in data['versions']] == ['001', '002', '003'][:plan-3]
+            if plan == 5:
+                assert data['run'][0] == 'FAILED' and 'synthetic write rejected' in data['run'][1]['detail']
+                assert 'release' not in data['db'] and data['history'][-1][0] == 'FAILED'
+            else:
+                assert data['run'][0] == 'DONE' and data['db']['release'] == RELEASE
+                assert data['history'][-1][2:] == [None, None]
+                assert 'synthetic write rejected' in data['logs'][-1]['databaseSyncEnd']['error']
+            states.append(data)
+        assert states[0] == states[1], states
+        cases.append(dict(rejected=table, state=states[0]))
+    return cases
+
+
+def cancel_blocked(urls, ports, targets):
+    # The first two versions are live. Block the third after its transaction
+    # starts so cancellation must interrupt PostgreSQL and release the lock.
+    with ExitStack() as stack:
+        for url, port, (_, managed) in zip(urls, ports, targets):
+            sql(url, """DELETE FROM audit_log;
+                UPDATE revision SET deleted_at=now() WHERE version='003' AND deleted_at IS NULL;
+                UPDATE db SET metadata=metadata-'release' WHERE instance='local' AND name='alpha'""")
+            sql(managed, 'UPDATE accounts SET amount=37 WHERE id=1')
+            lock = stack.enter_context(subprocess.Popen(
+                [pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', managed],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+            lock.stdin.write('BEGIN; SELECT id FROM accounts WHERE id=1 FOR UPDATE;\n')
+            lock.stdin.flush()
+            assert lock.stdout.readline().strip() == '1'
+            assert schedule(port, 7, OWNER)['status'] == 200
+        for _, managed in targets:
+            wait_for(managed, """SELECT count(*) FROM pg_stat_activity
+                WHERE application_name='bytebase-taskrun-106' AND wait_event_type='Lock'""", '1')
+        parent = 'projects/alpha/plans/7/rollout/stages/prod/tasks/-'
+        request = dict(parent=parent, taskRuns=[parent[:-1] + '7/taskRuns/106'])
+        replies = [call(port, request, '', CANCEL, {'Authorization': 'Bearer ' + jwt(OWNER)}) for port in ports]
+        assert replies[0] == replies[1] and replies[0]['status'] == 200, replies
+        for url in urls:
+            wait_for(url, "SELECT status FROM task_run WHERE id=106", 'CANCELED')
+            wait_for(url, """SELECT count(*) FROM changelog WHERE status='FAILED'
+                AND payload->>'taskRun' LIKE '%/taskRuns/106'""", '1')
+    states = [snapshot(url, managed, 106, 7) for url, (_, managed) in zip(urls, targets)]
+    assert states[0] == states[1], states
+    data = states[0]
+    assert len(data['audit']) == 2 and data['delivery'] is None
+    assert data['rows'] == '1|37\n2|20' and 'release' not in data['db']
+    assert [v[0] for v in data['versions']] == ['001', '002']
+    return dict(canceled='blocked command', state=data)
+
+
+def interrupted(root, urls, targets, binaries):
+    def start(stack, suffix):
+        return [stack.enter_context(app(binary, url, root, go=i == 0, go_args=['--ha'],
+                prefix='version-recovery', logsuffix=suffix, with_process=True))[1]
+                for i, (binary, url) in enumerate(zip(binaries, urls))]
+
+    with ExitStack() as stack:
+        locks = []
+        for url, (_, managed) in zip(urls, targets):
+            sql(managed, 'TRUNCATE accounts')
+            sql(url, """UPDATE revision SET deleted_at=now() WHERE deleted_at IS NULL;
+                UPDATE db SET metadata=metadata-'release' WHERE instance='local' AND name='alpha';
+                CREATE FUNCTION hold_revision() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN PERFORM pg_advisory_xact_lock(707074); RAISE EXCEPTION 'interrupted revision'; END $$;
+                CREATE TRIGGER hold_revision BEFORE INSERT ON revision FOR EACH ROW WHEN (NEW.version='002')
+                  EXECUTE FUNCTION hold_revision()""")
+            lock = stack.enter_context(subprocess.Popen(
+                [pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', url],
+                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True))
+            lock.stdin.write('BEGIN; SELECT 1 FROM pg_advisory_xact_lock(707074);\n')
+            lock.stdin.flush()
+            assert lock.stdout.readline().strip() == '1'
+            locks.append(lock)
+        processes = start(stack, '-active')
+        for url in urls:
+            sql(url, "INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',4,4,0,'AVAILABLE')")
+        for url in urls:
+            wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
+                AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                AND objid=707074 AND NOT granted""", '1')
+            assert sql(url, "SELECT status FROM task_run WHERE id=4") == 'RUNNING'
+        for process in processes:
+            assert process.poll() is None
+            process.kill()
+            process.wait(timeout=10)
+        for lock in locks:
+            lock.communicate('ROLLBACK;\n', timeout=5)
+            assert lock.returncode == 0
+    for url in urls:
+        sql(url, """DROP TRIGGER hold_revision ON revision;
+            DROP FUNCTION hold_revision();
+            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'""")
+    with ExitStack() as stack:
+        start(stack, '-restart')
+        states = []
+        for url, (_, managed) in zip(urls, targets):
+            wait_for(url, "SELECT status FROM task_run WHERE id=4", 'FAILED')
+            data = snapshot(url, managed, 4, 4)
+            assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
+            assert data['rows'] == '1|10\n2|20'
+            assert [v[0] for v in data['versions']] == ['001']
+            assert 'release' not in data['db']
+            assert data['history'][-1][0] == 'PENDING'
+            states.append(data)
+        assert states[0] == states[1], states
+        return dict(interrupted='second revision', state=states[0])
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for key in ('source', 'go-binary', 'binary'):
+        parser.add_argument('--' + key, required=True, type=Path)
+    args = parser.parse_args()
+    assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
+    subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-version-') as tmp, ExitStack() as stack:
+        root = Path(tmp)
+        targets = []
+        for side in ('a', 'b'):
+            (root / side).mkdir()
+            port = stack.enter_context(target(root / side))
+            targets.append((port, f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
+        binaries = [args.go_binary.resolve(), args.binary.resolve()]
+        cases = []
+
+        def after_stop(urls):
+            cases.append(interrupted(root, urls, targets, binaries))
+
+        with servers(root, *binaries, prefix='task-versioned', after_stop=after_stop) as (urls, go, rust):
+            cases.extend(exercise(urls, [go, rust], targets))
+            cases.extend(failures(urls, [go, rust], targets))
+            cases.append(cancel_blocked(urls, [go, rust], targets))
+    summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
+    Path('benchmarks/results/task-versioned-cases.json').write_text(
+        json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
+    print(summary)
+
+
+if __name__ == '__main__':
+    main()
