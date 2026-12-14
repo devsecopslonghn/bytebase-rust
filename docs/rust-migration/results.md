@@ -4014,3 +4014,24 @@ passed with five ignored. Frozen integration took 15m35s, including
 Connect-Web calls and seven Rust guards. See
 `benchmarks/results/m2-export-formats-{affected,timings}.json`. CI is
 pending for this change.
+
+### PostgreSQL integer column changes
+
+The incremental check took 2s, 29 focused tests took 33s and the debug
+build took 31s. The paired DDL verifier took 28s for 15 cases. It ran a
+DiffMetadata preview through BatchRunTasks, inserted a value above the
+signed 32-bit range and compared catalog, schema history and metadata.
+The fixture also checks rollback, lock contention and recovery after the
+managed commit. Coverage is limited to the integer targets in the DDL
+parser.
+
+Database diff at `1db84e1` passed all seven jobs of
+[run 49351618647](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49351618647)
+in 24m51s.
+
+Both descriptor checks, formatting, Clippy and 461 workspace tests
+passed with five ignored. Frozen integration took 18m19s, including
+11m05s wall time for the release build and 6m01s for 12 affected suites.
+The release checks covered 235 paired cases, 32 Connect-Web calls and
+14 Rust guards. See `benchmarks/results/m2-column-types-{affected,timings}.json`.
+Full CI on this revision is pending.

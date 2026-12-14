@@ -1821,3 +1821,12 @@ and authorization for all four download formats. SQL output emits one
 INSERT per row with a quoted placeholder table for constant projections.
 XLSX output uses a single Sheet1 with inline text cells, including empty
 text for NULL. The workbook is a nested ZIP part in the download.
+
+### Apply integer column changes
+
+PostgreSQL migration sheets accept ALTER COLUMN TYPE and SET DATA TYPE
+for smallint, int, integer and bigint on simple public table names.
+These statements enter the existing DDL transaction and schema snapshot
+path. PostgreSQL validates the conversion against the actual values.
+Expressions in USING, custom types, arrays and combined ALTER clauses
+remain outside the supported grammar.

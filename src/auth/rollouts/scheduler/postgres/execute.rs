@@ -50,9 +50,10 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let rename = format!(r"RENAME\s+(?:COLUMN|CONSTRAINT)\s+{id}\s+TO\s+{id}");
     let rename_table = format!(r"RENAME\s+TO\s+{id}");
     let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}");
+    let change_type = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET\s+DATA\s+)?TYPE\s+{integer}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
     let alter = format!(
-        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove})"
+        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove}|{change_type})"
     );
     Regex::new(&format!(
         r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table})\s*(?:;|\z)"
@@ -742,6 +743,29 @@ mod tests {
             )));
         }
         assert!(!supported("UPDATE public.t SET a>=1 WHERE id IS NULL"));
+    }
+
+    #[test]
+    fn integer_type_changes_keep_the_whole_sheet_boundary() {
+        for ty in ["smallint", "int", "integer", "bigint"] {
+            let sql = format!("ALTER TABLE public.events ALTER COLUMN seq TYPE {ty};");
+            assert!(Script::parse(&sql).unwrap().changes_schema);
+            assert!(Script::parse(&format!("{sql} COMMIT;")).is_none());
+        }
+        assert!(supported(
+            "ALTER TABLE public.events ALTER COLUMN seq SET DATA TYPE BIGINT"
+        ));
+        for tail in [
+            "numeric",
+            "public.id",
+            "integer USING seq+1",
+            "int, DROP COLUMN id",
+            "bigint[]",
+        ] {
+            assert!(!supported(&format!(
+                "ALTER TABLE public.events ALTER COLUMN seq TYPE {tail};"
+            )));
+        }
     }
 
     #[test]

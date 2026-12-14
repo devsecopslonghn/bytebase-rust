@@ -2362,3 +2362,11 @@ Extended the existing constant projection export to SQL and XLSX for
 single statements and batches. Compare permissions, reader limits,
 history, audits, REST and binary and JSON Connect-Web. Table queries,
 encrypted archives and remote delivery remain open. CI is pending.
+
+### PostgreSQL integer column migrations
+
+Extended Task Executor to apply integer type changes. The fixture follows
+an integer-to-bigint preview into a scheduled task and checks a value
+above the original integer range. Other scenarios combine type changes
+with a later failing statement, lock contention and process interruption
+after commit. Full CI is pending.

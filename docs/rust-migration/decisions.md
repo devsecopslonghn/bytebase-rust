@@ -2100,3 +2100,11 @@ decoded text, including headers, spaces and exact large integer values.
 Reject formula nodes. Validate SQL output by comparing the actual INSERT
 text and loading representative downloads into temporary PostgreSQL tables
 inside transactions that are rolled back.
+
+### Keep the preview and executor contracts distinct
+
+DiffMetadata generates a limited set of widening changes. The executor
+also accepts an explicit integer target type in a submitted sheet.
+Validate the entire sheet before claiming it and let PostgreSQL enforce
+conversion and transaction semantics. Compare a generated preview
+through task scheduling, execution, changelog and sync history.

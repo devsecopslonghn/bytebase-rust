@@ -12,7 +12,7 @@ from verify_logout import app
 from verify_org_read import OWNER, seed as seed_org
 from verify_pg_preview import target
 from verify_project_create import snapshot as project_state
-from verify_task_pg import add, seed, task_sql, wait_for
+from verify_task_pg import add, admin_metadata, seed, task_sql, wait_for
 from verify_task_pg_recovery import barrier
 from verify_task_versioned import schedule, log_view
 
@@ -70,10 +70,12 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.journal ADD COLUMN info text;'
         " UPDATE public.journal SET info='active' WHERE id=1;",
         'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' CREATE TABLE public.accounts(id integer);',
         'ALTER TABLE public.clients RENAME TO customers;'
+        ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' DROP TABLE IF EXISTS public.journal;',
@@ -155,6 +157,9 @@ def exercise(urls, ports, targets):
                 assert f'CONSTRAINT "{current}_pkey" PRIMARY KEY' in data['projection'][1]
                 assert sql(managed, "SELECT string_agg(tablename,',' ORDER BY tablename) "
                             "FROM pg_tables WHERE schemaname='public'")==','.join(expected)
+                data['amount_type']=sql(managed,'SELECT pg_typeof(amount) FROM accounts')
+                assert data['amount_type']==('integer' if plan==10 else 'bigint')
+                assert '"amount" '+data['amount_type']+' NOT NULL' in data['projection'][1]
                 if plan==10:
                     assert sql(managed, 'SELECT count(*) FROM journal')=='2'
             states.append(data)
@@ -195,6 +200,7 @@ def interrupted(root, urls, targets, binaries):
         processes = start(stack, '-active')
         for url in urls:
             add(url, 14, 'ALTER TABLE public.accounts ADD COLUMN durable integer;'
+                ' ALTER TABLE public.accounts ALTER COLUMN balance SET DATA TYPE bigint;'
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
                 ' CREATE TABLE public.durable_keys(id UUID, revision INT);'
                 ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);')
@@ -222,6 +228,8 @@ def interrupted(root, urls, targets, binaries):
             data = snapshot(url, managed, 14)
             assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
             assert data['columns'][-1] == 'durable'
+            assert sql(managed,'SELECT pg_typeof(balance),balance FROM accounts')=='bigint|40'
+            assert '"balance" bigint' in data['projection'][1]
             assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
                        "AND to_regclass('public.customers') IS NULL")=='t'
@@ -231,6 +239,46 @@ def interrupted(root, urls, targets, binaries):
             states.append(data)
         assert states[0] == states[1], states
         return states[0]
+
+
+
+def execute_preview(urls,ports,targets):
+    from verify_database_metadata import ID, model, diff_call
+    seed_org(urls)
+    desired=model(('id','bigint',False))
+    name='instances/local/databases/zulu'
+    records=[]
+    for url,(number,managed),port in zip(urls,targets,ports):
+        managed=managed.replace('/alpha?', '/zulu?')
+        sql(url,f"""INSERT INTO instance(workspace,resource_id,environment,metadata)
+            VALUES ('ws-a','local','prod',$m${admin_metadata(number)}$m$);
+            INSERT INTO db(instance,project,name) VALUES ('local','alpha','zulu');
+            INSERT INTO changelog(instance,db_name,status) VALUES ('local','zulu','DONE')""")
+        sql(managed,"""CREATE TABLE public.reports(id integer NOT NULL);
+            INSERT INTO public.reports VALUES (2147483647)""")
+        sql(url,f"""INSERT INTO db_schema(instance,db_name,metadata)
+            VALUES ('local','zulu','{json.dumps(model(ID))}')""")
+        reply=diff_call(port,'DiffMetadata',name,dict(targetMetadata=desired),OWNER,False)
+        assert reply['status']==200,reply
+        statement=reply['body']['diff']
+        assert statement=='ALTER TABLE public.reports ALTER COLUMN id TYPE bigint'
+        sql(url,'DELETE FROM audit_log;'+task_sql(1,statement)+
+            "UPDATE task SET db_name='zulu' WHERE project='alpha' AND id=1")
+        assert schedule(port,1,OWNER)['status']==200
+        wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=1",'1')
+        state=json.loads(sql(url,"""SELECT json_build_object(
+            'run',(SELECT json_build_array(status,result) FROM task_run WHERE task_id=1),
+            'projection',(SELECT json_build_array(metadata,raw_dump) FROM db_schema WHERE db_name='zulu'),
+            'history',(SELECT json_build_array(c.status,h.metadata,h.raw_dump) FROM changelog c
+                JOIN sync_history h ON h.resource_id=c.sync_history))"""))
+        assert state['run'][0]==state['history'][0]=='DONE',state
+        assert state['projection']==state['history'][1:]
+        assert '"id" bigint NOT NULL' in state['projection'][1]
+        assert sql(managed,"SELECT pg_typeof(id),id FROM reports")=='bigint|2147483647'
+        assert sql(managed,"BEGIN; INSERT INTO reports VALUES (2147483648) RETURNING id; ROLLBACK;")=='2147483648'
+        records.append(dict(preview=statement,state=state,audit=project_state(url)['audit']))
+    assert records[0]==records[1],records
+    return records[0]
 
 
 def main():
@@ -255,6 +303,10 @@ def main():
 
         with servers(root, *binaries, prefix='task-ddl', after_stop=after_stop) as (urls, go, rust):
             cases.extend(exercise(urls, [go, rust], targets))
+        preview=root/'preview'
+        preview.mkdir()
+        with servers(preview,*binaries,prefix='task-type-preview') as (urls,go,rust):
+            cases.append(execute_preview(urls,[go,rust],targets))
     summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
     Path('benchmarks/results/task-ddl-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
