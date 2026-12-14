@@ -1338,3 +1338,15 @@ when the linked plan version has advanced. The slot keeps its original
 approval input version through success or failure. GetReviewRun reports
 outdated by comparing that version to the plan. Replacement attempts
 and a change in replica ownership still invalidate the terminal write.
+
+### Concurrent managed PostgreSQL migrations
+
+The pending scheduler admits attempts under the plan limit. Each
+replica dispatches up to two supported non-release PostgreSQL attempts
+from AVAILABLE. A short metadata transaction locks candidates with
+SKIP LOCKED, validates the sheet and publishes the owner. Register
+the project and run ID with a dedicated LISTEN connection before
+commit. Move the connection and cancellation receiver into a separate
+Tokio task after commit. The next poll reaps finished tasks, checks
+the replica gate and uses available slots. Only a current RUNNING
+owner may publish terminal results.

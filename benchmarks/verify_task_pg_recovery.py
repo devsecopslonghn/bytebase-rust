@@ -87,6 +87,58 @@ def run_phase(root,urls,targets,binaries,phase):
         return go
 
 
+def concurrent_crash(root,urls,targets,binaries):
+    def start(stack,stage):
+        return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
+                    prefix='task-pg-recovery',logsuffix=f'-overlap-{stage}',with_process=True))[1]
+                for i,(binary,url) in enumerate(zip(binaries,urls))]
+    sessions="""SELECT count(*) FROM pg_stat_activity
+        WHERE application_name IN ('bytebase-taskrun-4','bytebase-taskrun-5')"""
+    with ExitStack() as stack:
+        locks=[]
+        for managed in targets:
+            sql(managed,"INSERT INTO accounts VALUES(2,55,'untouched')")
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write("BEGIN; SELECT id FROM accounts ORDER BY id FOR UPDATE;\n")
+            lock.stdin.flush()
+            assert [lock.stdout.readline().strip() for _ in range(2)]==['1','2']
+            locks.append(lock)
+        processes=start(stack,'running')
+        for url in urls:
+            for i in (4,5):
+                add(url,i,f"UPDATE public.accounts SET balance={i},note='interrupted' WHERE id={i-3};")
+        for url,managed in zip(urls,targets):
+            wait_for(managed,sessions+" AND wait_event_type='Lock'",'2')
+            assert sql(url,"SELECT count(*) FROM task_run WHERE status='RUNNING' AND id IN (4,5)")=='2'
+        for process in processes:
+            assert process.poll() is None
+            process.kill()
+            process.wait(timeout=10)
+        for lock in locks:
+            lock.communicate('ROLLBACK;\n',timeout=5)
+    for url,managed in zip(urls,targets):
+        wait_for(managed,sessions,'0')
+        sql(url,"UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'")
+    with ExitStack() as stack:
+        start(stack,'restart')
+        results=[]
+        for url,managed in zip(urls,targets):
+            wait_for(url,"SELECT count(*) FROM task_run WHERE status='FAILED' AND id IN (4,5)",'2')
+            data=state(url,managed)
+            data['logs'].sort(key=lambda entry:entry[0])
+            data['history'].sort(key=lambda entry:entry[1].get('taskRun',''))
+            data['rows']=json.loads(sql(managed,"SELECT json_agg(json_build_array(balance,note) ORDER BY id) FROM accounts"))
+            assert data['rows']==[[23,'stage; 3'],[55,'untouched']],data
+            assert sql(managed,'SELECT count(*) FROM writes')=='2'
+            assert [h[0] for h in data['history']]==['DONE']+['PENDING']*5
+            assert all(r[2]['detail']=='Task run abandoned: owning replica stopped responding' for r in data['runs'])
+            assert data['delivery'] is None
+            results.append(data)
+        assert results[0]==results[1],results
+        return results[0]
+
+
 def main():
     parser=argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
@@ -118,6 +170,7 @@ def main():
                 seed(url,port)
             for phase in [1,2,3]:
                 cases.append(run_phase(root,urls,targets,binaries,phase))
+            cases.append(concurrent_crash(root,urls,targets,binaries))
         with servers(root,*binaries,prefix='task-pg-init',after_stop=exercise):
             pass
     summary=dict(source=PIN,cases=len(cases),web_calls=0,status='passed',services_cleaned=True)

@@ -1691,3 +1691,13 @@ comment is limited to 1,000 characters before splitting nested comment
 delimiters. Unsupported statements anywhere in a sheet prevent partial
 preview. SET search_path within a sheet and general expressions remain
 outside this implementation.
+
+### Limit simultaneous managed PostgreSQL sessions
+
+The Go running scheduler starts independent non-release migrations
+even on the same database. A serial Rust worker let one lock wait
+delay every later attempt. Use a bounded JoinSet so a blocked task
+can coexist with another attempt. The initial limit of two bounds
+dedicated metadata and target connections while testing independent
+cancellation and restart. This is a Rust capacity choice. Higher
+concurrency and throughput parity remain unverified.

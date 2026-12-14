@@ -1,0 +1,247 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 1,
+    "web_calls": 0,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "denied": {
+    "status": 403,
+    "body": {
+      "code": "permission_denied",
+      "message": "Not allowed to cancel tasks"
+    },
+    "cookies": []
+  },
+  "accepted": {
+    "status": 200,
+    "body": {},
+    "cookies": []
+  },
+  "state": {
+    "runs": [
+      [
+        1,
+        "CANCELED",
+        {},
+        true
+      ],
+      [
+        2,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        3,
+        "DONE",
+        {},
+        true
+      ]
+    ],
+    "history": [
+      [
+        "DONE",
+        {},
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+          "gitCommit": "unknown"
+        },
+        true
+      ]
+    ],
+    "logs": [
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "context canceled"
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK",
+            "error": "conn closed"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        2,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        3,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ]
+    ],
+    "delivery": [
+      [
+        2,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        3,
+        "PIPELINE_COMPLETED"
+      ]
+    ],
+    "balance": "42",
+    "rows": [
+      42,
+      12,
+      13
+    ],
+    "audit": [
+      {
+        "user": "users/b@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+        "parent": "projects/alpha",
+        "status": {
+          "code": 7,
+          "message": "Not allowed to cancel tasks"
+        },
+        "request": {
+          "parent": "projects/alpha/plans/1/rollout/stages/prod/tasks/-",
+          "taskRuns": [
+            "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1"
+          ]
+        },
+        "resource": "projects/alpha/plans/1/rollout/stages/prod/tasks/-",
+        "severity": "WARNING"
+      },
+      {
+        "user": "users/a@example.com",
+        "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+        "parent": "projects/alpha",
+        "request": {
+          "parent": "projects/alpha/plans/1/rollout/stages/prod/tasks/-",
+          "taskRuns": [
+            "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1"
+          ]
+        },
+        "resource": "projects/alpha/plans/1/rollout/stages/prod/tasks/-",
+        "response": {},
+        "severity": "INFO"
+      }
+    ]
+  }
+}

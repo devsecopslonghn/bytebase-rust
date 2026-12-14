@@ -2458,7 +2458,7 @@
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
         "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
-        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Accept multiple literal tuples, assignments, AND predicates, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Listen for replica cancellation by project and run ID. Retry lock timeouts after rollback within the project retry policy.",
+        "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Accept multiple literal tuples, assignments, AND predicates, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy.",
         "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
       "dependencies": [
@@ -2488,6 +2488,8 @@
         "benchmarks/verify_task_pg.py",
         "benchmarks/verify_task_pg_retry.py",
         "benchmarks/verify_task_pg_recovery.py",
+        "benchmarks/verify_task_pg_concurrent.py",
+        "benchmarks/results/task-pg-concurrent-cases.json",
         "benchmarks/results/task-pg-cases.json",
         "benchmarks/results/task-pg-retry-cases.json",
         "benchmarks/results/task-pg-recovery-cases.json",

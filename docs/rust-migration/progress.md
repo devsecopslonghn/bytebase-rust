@@ -1927,3 +1927,12 @@ Local affected release checks passed on top of 65ce397. Both this
 preview and execution are pending full CI. The preceding 49186521568
 run is for cea0730. Next verify independent PostgreSQL task claims,
 cancellation and restart with more than one blocked session.
+
+### Concurrent PostgreSQL execution, cancellation and recovery
+
+[Run 49186521568](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49186521568)
+passed on cea0730 in 64m40s. On top of 65ce397 and 2b11c06 the
+PostgreSQL worker now handles two independent attempts per replica.
+The affected release suites passed. Full CI for these three changes
+is pending. Next compare SQL editor history across both RPC service
+names and independent review completion during a replica restart.

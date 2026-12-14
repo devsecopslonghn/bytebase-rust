@@ -5,7 +5,7 @@ use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
 use crate::auth::{instances::preview, rollouts::runs::skip};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use tokio::sync::oneshot;
+use tokio::{sync::oneshot, task::JoinSet};
 use tokio_postgres::{AsyncMessage, Client, Config, NoTls, Row};
 
 // Lock only the attempt. Never hold a metadata transaction over target I/O.
@@ -154,8 +154,20 @@ impl AuthService {
         poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         // Resume beyond an unsupported page so eligible work cannot starve.
         let mut cursor = (String::new(), 0_i64);
+        // Bound dedicated LISTEN and managed sessions per replica. The
+        // pending scheduler still controls the plan's admission limit.
+        const CAPACITY: usize = 2;
+        let mut running = JoinSet::new();
         loop {
             poll.tick().await;
+            while let Some(completion) = running.try_join_next() {
+                if !matches!(completion, Ok(Ok(()))) {
+                    eprintln!("PostgreSQL worker failed to finish an attempt");
+                }
+            }
+            if running.len() >= CAPACITY {
+                continue;
+            }
             let check = RequestDb::new(
                 self.pool.clone(),
                 Some(Instant::now() + Duration::from_secs(5)),
@@ -172,8 +184,15 @@ impl AuthService {
             if rows.is_empty() || !self.can_scan_runs(&check).await {
                 continue;
             }
-            if self.postgres_once(&config, &mut cursor).await.is_err() {
-                eprintln!("PostgreSQL task worker could not process an attempt")
+            while running.len() < CAPACITY {
+                match self.postgres_once(&config, &mut cursor, &mut running).await {
+                    Ok(true) => continue,
+                    Ok(false) => break,
+                    Err(_) => {
+                        eprintln!("PostgreSQL task worker could not claim an attempt");
+                        break;
+                    }
+                }
             }
         }
     }
@@ -182,7 +201,8 @@ impl AuthService {
         &self,
         config: &Config,
         cursor: &mut (String, i64),
-    ) -> Result<(), Error> {
+        running: &mut JoinSet<Result<(), Error>>,
+    ) -> Result<bool, Error> {
         let (mut db, mut conn) = config.connect(NoTls).await?;
         let (send, mut receive) = oneshot::channel::<(String, i64)>();
         let (cancel, canceled) = oneshot::channel();
@@ -215,30 +235,40 @@ impl AuthService {
         let tx = db.transaction().await?;
         let rows = tx.query(NEXT, &[&cursor.0, &cursor.1]).await?;
         let full_page = rows.len() == 32;
+        let page_len = rows.len();
         let mut next = None;
-        for row in rows {
+        for (index, row) in rows.into_iter().enumerate() {
             *cursor = (row.get(0), row.get(1));
             if let Some(job) = Attempt::parse(row, self) {
-                next = Some(job);
+                next = Some((job, index + 1 < page_len || full_page));
                 break;
             }
         }
-        let Some(job) = next else {
+        let Some((job, more)) = next else {
             if !full_page {
                 *cursor = Default::default();
             }
-            return Ok(());
+            return Ok(false);
         };
         if tx
             .execute(CLAIM, &[&job.project, &job.id, &job.replica])
             .await?
             != 1
         {
-            return Ok(());
+            return Ok(false);
         }
         let _ = send.send((job.project.clone(), job.id));
         tx.commit().await?;
-        let outcome = job.execute(&db, &self.secret, canceled).await;
-        job.finish(&db, outcome).await
+        // The listener already knows the project and run before the
+        // claim becomes visible. Each attempt owns its cancel channel.
+        let secret = self.secret.clone();
+        running.spawn(async move {
+            let outcome = job.execute(&db, &secret, canceled).await;
+            job.finish(&db, outcome).await
+        });
+        if !more {
+            *cursor = Default::default();
+        }
+        Ok(more)
     }
 }

@@ -3154,3 +3154,24 @@ and a single release build of binaries and examples (11m32s) via
 orca-build. Ten affected suites took 4m13s for 231 paired cases,
 44 Connect-Web calls and four Rust guards. Integration took 17m17s
 locally. Full CI remains pending. See benchmarks/results/m2-rollback-sheets-*.
+
+### Independent PostgreSQL attempts
+
+Go 746a8d401e9ecce10deec8e0069efe67660cef11 and Rust both kept
+two synthetic target sessions blocked through a wrong-project signal
+and a denied cancellation. Canceling one released capacity for the
+third task before the remaining lock was released. Final balances
+were 42, 12 and 13. Per-attempt log order, changelogs, deliveries
+and two audit entries matched. In a separate crash both transactions
+rolled back and both runs failed after heartbeat expiry without replay.
+The two-attempt bound is a Rust resource choice. Throughput at
+higher concurrency remains unmeasured.
+
+The incremental run passed 12 focused tests and three debug suites
+in 94s of differential time. With orca-build, both descriptors,
+fmt, clippy and locked workspace tests passed (425 passed, five
+ignored). One release build took 11m35s. Thirteen affected suites
+took 6m38s for 285 paired cases, 36 Connect-Web calls and four Rust
+guards. Local integration took 19m28s. See benchmarks/results/m2-task-concurrent-*.
+Full regression on the new SHA is pending. The preceding run 49186521568
+passed for cea0730 from 00:40:06 to 01:44:46 UTC on December 14.
