@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 136,
-    "web_calls": 28,
-    "rust_guards": 7,
+    "cases": 150,
+    "web_calls": 32,
+    "rust_guards": 10,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1102,6 +1102,95 @@
       "audit": []
     },
     {
+      "label": "export CSV mixed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id,label,enabled,amount\n1,\"one,; UNION ALL SELECT\",true,\"0.25\"\n9007199254740993,\"O'Reilly\",false,\"1.50\"\n3,,,"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV mixed capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "id,label,enabled,amount\n1,\"one,; UNION ALL SELECT\",true,\"0.25\"\n9007199254740993,\"O'Reilly\",false,\"1.50\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "limit": 2,
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export CSV empty",
       "reply": {
         "status": 200,
@@ -1281,6 +1370,95 @@
             "format": "CSV"
           },
           "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON mixed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"0.25\",\n    \"enabled\": true,\n    \"id\": 1,\n    \"label\": \"one,; UNION ALL SELECT\"\n  },\n  {\n    \"amount\": \"1.50\",\n    \"enabled\": false,\n    \"id\": 9007199254740993,\n    \"label\": \"O'Reilly\"\n  },\n  {\n    \"amount\": null,\n    \"enabled\": null,\n    \"id\": 3,\n    \"label\": null\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON mixed capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"0.25\",\n    \"enabled\": true,\n    \"id\": 1,\n    \"label\": \"one,; UNION ALL SELECT\"\n  },\n  {\n    \"amount\": \"1.50\",\n    \"enabled\": false,\n    \"id\": 9007199254740993,\n    \"label\": \"O'Reilly\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "limit": 2,
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
           "response": {},
           "severity": "INFO"
         }
@@ -1472,6 +1650,95 @@
       ]
     },
     {
+      "label": "export SQL mixed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (1,'one,; UNION ALL SELECT',true,'0.25');\nINSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (9007199254740993,'O''Reilly',false,'1.50');\nINSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (3,NULL,NULL,NULL);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL mixed capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (1,'one,; UNION ALL SELECT',true,'0.25');\nINSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (9007199254740993,'O''Reilly',false,'1.50');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "limit": 2,
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export SQL empty",
       "reply": {
         "status": 200,
@@ -1651,6 +1918,209 @@
             "format": "SQL"
           },
           "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX mixed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "label"
+                ],
+                [
+                  "C1",
+                  "enabled"
+                ],
+                [
+                  "D1",
+                  "amount"
+                ],
+                [
+                  "A2",
+                  "1"
+                ],
+                [
+                  "B2",
+                  "one,; UNION ALL SELECT"
+                ],
+                [
+                  "C2",
+                  "true"
+                ],
+                [
+                  "D2",
+                  "0.25"
+                ],
+                [
+                  "A3",
+                  "9007199254740993"
+                ],
+                [
+                  "B3",
+                  "O'Reilly"
+                ],
+                [
+                  "C3",
+                  "false"
+                ],
+                [
+                  "D3",
+                  "1.50"
+                ],
+                [
+                  "A4",
+                  "3"
+                ],
+                [
+                  "B4",
+                  ""
+                ],
+                [
+                  "C4",
+                  ""
+                ],
+                [
+                  "D4",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX mixed capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "label"
+                ],
+                [
+                  "C1",
+                  "enabled"
+                ],
+                [
+                  "D1",
+                  "amount"
+                ],
+                [
+                  "A2",
+                  "1"
+                ],
+                [
+                  "B2",
+                  "one,; UNION ALL SELECT"
+                ],
+                [
+                  "C2",
+                  "true"
+                ],
+                [
+                  "D2",
+                  "0.25"
+                ],
+                [
+                  "A3",
+                  "9007199254740993"
+                ],
+                [
+                  "B3",
+                  "O'Reilly"
+                ],
+                [
+                  "C3",
+                  "false"
+                ],
+                [
+                  "D3",
+                  "1.50"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "limit": 2,
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
           "response": {},
           "severity": "INFO"
         }
@@ -1886,6 +2356,598 @@
           },
           "resource": "instances/shared/databases/alpha",
           "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "mixed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "stringValue": "one,; UNION ALL SELECT"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "0.25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "O'Reilly"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "stringValue": "1.50"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "3",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "3",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "mixed cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "stringValue": "one,; UNION ALL SELECT"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "0.25"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "O'Reilly"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "stringValue": "1.50"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "mixed SQL cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "stringValue": "one,; UNION ALL SELECT"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "0.25"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1;",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "nullable",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "a",
+                "b"
+              ],
+              "columnTypeNames": [
+                "INT4",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT NULL AS a, NULL AS b UNION ALL SELECT 8, 'H\u00e0 N\u1ed9i';"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT NULL AS a, NULL AS b UNION ALL SELECT 8, 'H\u00e0 N\u1ed9i';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT NULL AS a, NULL AS b UNION ALL SELECT 8, 'H\u00e0 N\u1ed9i';"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "a",
+                  "b"
+                ],
+                "columnTypeNames": [
+                  "INT4",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT NULL AS a, NULL AS b UNION ALL SELECT 8, 'H\u00e0 N\u1ed9i';"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "numeric",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n"
+              ],
+              "columnTypeNames": [
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "1"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "stringValue": "-3.50"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 1 AS n UNION ALL SELECT -3.50;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS n UNION ALL SELECT -3.50;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS n UNION ALL SELECT -3.50;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n"
+                ],
+                "columnTypeNames": [
+                  "NUMERIC"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 1 AS n UNION ALL SELECT -3.50;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "two sets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?",
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4",
+                "BOOL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "boolValue": true
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT 1, TRUE UNION ALL SELECT 2, NULL;"
+            },
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "a"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "stringValue": "b"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": " SELECT 'a' UNION ALL SELECT 'b';"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1, TRUE UNION ALL SELECT 2, NULL; SELECT 'a' UNION ALL SELECT 'b';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1, TRUE UNION ALL SELECT 2, NULL; SELECT 'a' UNION ALL SELECT 'b';"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?",
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4",
+                  "BOOL"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT 1, TRUE UNION ALL SELECT 2, NULL;"
+              },
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": " SELECT 'a' UNION ALL SELECT 'b';"
+              }
+            ]
+          },
           "severity": "INFO"
         }
       ]
@@ -8030,6 +9092,19 @@
     {
       "backend": "go",
       "binary": false,
+      "columns": [
+        "id",
+        "label"
+      ],
+      "types": [
+        "INT8",
+        "TEXT"
+      ],
+      "sql": "SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL LIMIT 2;"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
@@ -8089,6 +9164,19 @@
     {
       "backend": "rust",
       "binary": false,
+      "columns": [
+        "id",
+        "label"
+      ],
+      "types": [
+        "INT8",
+        "TEXT"
+      ],
+      "sql": "SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL LIMIT 2;"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
@@ -8148,6 +9236,19 @@
     {
       "backend": "go",
       "binary": true,
+      "columns": [
+        "id",
+        "label"
+      ],
+      "types": [
+        "INT8",
+        "TEXT"
+      ],
+      "sql": "SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL LIMIT 2;"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "plan": "[\n  {\n    \"Plan\": {\n      \"Node Type\": \"Result\",\n      \"Parallel Aware\": false,\n      \"Async Capable\": false,\n      \"Startup Cost\": 0.00,\n      \"Total Cost\": 0.01,\n      \"Plan Rows\": 1,\n      \"Plan Width\": 4\n    }\n  }\n]"
     },
     {
@@ -8203,6 +9304,19 @@
       "backend": "rust",
       "binary": true,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "columns": [
+        "id",
+        "label"
+      ],
+      "types": [
+        "INT8",
+        "TEXT"
+      ],
+      "sql": "SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL LIMIT 2;"
     },
     {
       "backend": "rust",

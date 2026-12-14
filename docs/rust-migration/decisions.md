@@ -2203,3 +2203,12 @@ positions. Process both rules regardless of policy list order. Defer mixed
 MySQL sheets with renames, unmatched key additions or repeated removals
 on the same table. PostgreSQL multi-statement replacements still need a
 catalog simulation.
+
+### Keep PostgreSQL unions within the literal query path
+
+Accept numeric, boolean and quoted text columns with compatible nulls.
+After two leading nulls resolve to text, reject a numeric or boolean arm
+in that position. Leave implicit string conversions and arbitrary
+expressions to a future analyzer. Validate the entire batch before opening
+the target connection. This keeps table access, masking and grant evaluation
+outside the literal-only path.

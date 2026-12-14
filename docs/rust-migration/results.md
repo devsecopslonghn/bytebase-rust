@@ -4269,3 +4269,28 @@ target order, independent MySQL key replacement on two tables, the
 PostgreSQL primary versus unique distinction and the existing crash cases.
 See review-findings-cases.json and m2-review-key-loss-* in benchmarks/results.
 Full CI pending.
+
+### 2026-12-15 Authentication and constraint review CI
+
+[Run 49384825521](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49384825521)
+passed all seven jobs on ec191674ada421db214319dc08c7ae6df62f7d7b
+in 28 min 01 s. The discovery suite retains its documented TLS difference.
+The executor and primary key review group was published together through
+8d9a23d4517c4ce86b0709e4d0ab5b0c8f8f0418 in
+[run 49390520031](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49390520031).
+
+### 2026-12-15 PostgreSQL editor unions and downloads
+
+On 8d9a23d, 8 focused Rust tests and 150 loopback comparisons passed.
+The debug comparison took 78 s. Both descriptor checks, fmt, strict Clippy
+and workspace tests passed (472 passed, 5 ignored). A single release build
+took 666 s. Eleven affected suites ran for 160 s on that release, with
+666 paired cases, 160 Connect-Web calls and 10 Rust guards. The authentication
+discovery suite retains the documented abrupt TLS close discrepancy.
+
+The SQL suite took 43 s on release with the same licensed fixture cache as
+debug. It compared 150 cases including REST, four download formats, history,
+audit row omission, null handling, decimals, quoted delimiters and row limits.
+Its 32 web calls cover binary and JSON, including 9007199254740993. Timing
+includes test setup and does not measure backend throughput. See
+benchmarks/results/sql-query-cases.json and m2-query-sets-*. Full CI pending.

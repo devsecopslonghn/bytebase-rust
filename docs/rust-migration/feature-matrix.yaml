@@ -1717,7 +1717,7 @@
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
         "Query supports bounded PostgreSQL constant projections with admin and read-only routing, including license and activation checks. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
         "For constant SELECT batches, check bb.sql.explain and emit plans as TEXT, JSON, XML or YAML without executing the wrapped statements. Keep original query history and omit plan rows from audit.",
-        "Apply licensed workspace and project QUERY_DATA row caps and workspace admin permissions. Support terminal integer LIMIT and up to 32 integer SELECT branches joined by UNION ALL. Check actual rows, history and audit after restart and concurrent requests.",
+        "Apply licensed workspace and project QUERY_DATA row caps and workspace admin permissions. Support terminal integer LIMIT and up to 32 literal SELECT branches joined by UNION ALL with up to 64 compatible columns, explicit aliases and nulls. Check actual rows, history and audit after restart and concurrent requests.",
         "Export bounded PostgreSQL constant reads as the statement and its CSV, JSON, PostgreSQL INSERT or XLSX result in a download ZIP. Enforce database access and bb.sql.export, record EXPORT history and omit content and passwords from audit.",
         "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute, encrypted downloads and remote destinations remain open."
       ],
@@ -1743,6 +1743,7 @@
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/sql-query-cases.json",
         "benchmarks/results/m2-export-formats-affected.json",
+        "benchmarks/results/m2-query-sets-affected.json",
         "benchmarks/verify_history.py",
         "benchmarks/connect-web-client/history.mjs",
         "benchmarks/results/history-cases.json"

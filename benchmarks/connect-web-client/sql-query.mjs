@@ -42,6 +42,13 @@ for(const binary of [false,true]){
     assert.equal(page.rowsCount,1n);
     assert.equal(page.rows[0].values[0].kind.value,7n);
     records.push({backend,binary,limited:page.statement});
+    const union=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL;",limit:2},opts);
+    const [set]=union.results;
+    assert.equal(set.rowsCount,2n);
+    assert.deepEqual(set.columnNames,["id","label"]);
+    assert.equal(set.rows[1].values[0].kind.value,9007199254740993n);
+    assert.equal(set.rows[1].values[1].kind.value,"two");
+    records.push({backend,binary,columns:set.columnNames,types:set.columnTypeNames,sql:set.statement});
     const plan=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 42;",explain:true,queryOption:{explainFormat:2}},opts);
     const resultPlan=plan.results[0];
     assert.equal(resultPlan.queryPlan.format,2);

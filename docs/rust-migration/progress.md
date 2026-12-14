@@ -2454,3 +2454,10 @@ and PK102 under overlapping policies and replacement primary keys.
 PK102 and DC101 now reconcile independently for bounded MySQL and PostgreSQL
 drops. The 8 affected release suites passed locally. Full CI is pending.
 Next, exercise PostgreSQL editor results and exports with multi-column sets.
+
+### 2026-12-15 SQL editor unions and exports
+
+Multi-column PostgreSQL literal sets work across Query and Export with
+the existing access checks. Local release and affected suites completed.
+Full CI pending. Next, stop background scheduling before releasing the
+replica heartbeat and verify interrupted review recovery on shutdown.

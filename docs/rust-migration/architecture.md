@@ -1931,3 +1931,14 @@ the schema resolver carries the affected table only when the constraint is a
 primary key. For explicit MySQL key removals, the reviewer pairs later key
 additions by table and records unsettled drops by original line. The
 completion transaction can retain one thread and supersede the other.
+
+### SQL editor set operations
+
+Query and Export use the same PostgreSQL projection scanner. It consumes
+one literal and optional alias at a time so quoted commas, semicolons and
+UNION ALL text stay in the original statement. Each union has at most 32
+branches and 64 columns. Branches must have equal widths. The scanner
+checks type families by column, preserving PostgreSQL's left-to-right
+resolution of leading nulls. The existing row cap applies to each complete
+statement. The read-only driver supplies column names and result types.
+The plan-check and review worker recognizer remains independent.

@@ -171,6 +171,11 @@ def policy_cases(plan, urls, ports):
         yield dict(label=plan+' policy '+label,**pair[0])
 
 
+MIXED = ("SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount"
+         " UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50"
+         " UNION ALL SELECT 3, NULL, NULL, NULL;")
+
+
 def export_cases():
     yield 'csv', dict()
     yield 'json', dict(format='JSON',destination='DOWNLOAD')
@@ -192,6 +197,8 @@ def export_cases():
         yield fmt+' wide',dict(format=fmt,statement='SELECT '+','.join(f'{i} AS a{i}' for i in range(30)))
         yield fmt+' denied',dict(format=fmt,name='instances/shared/databases/zulu',subject=USER)
     for fmt in ('CSV','JSON','SQL','XLSX'):
+        yield fmt+' mixed',dict(format=fmt,statement=MIXED)
+        yield fmt+' mixed capped',dict(format=fmt,statement=MIXED,limit=2,rest=True,name=SCOPED)
         yield fmt+' empty',dict(format=fmt,statement='SELECT 1 AS id LIMIT 0;')
         yield fmt+' batch',dict(format=fmt,statement="SELECT 42; SELECT 'x;y' AS txt;")
         yield fmt+' capped',dict(format=fmt,statement='SELECT 8 UNION ALL SELECT 9;',limit=1)
@@ -300,6 +307,12 @@ def exercise(root, go, rust, source):
             assert not blocked['history'] and len(blocked['audit'])==1
             assert 'synthetic-secret' not in json.dumps(blocked)
         for label,statement,limit,count in [
+                ('mixed',MIXED,0,3),
+                ('mixed cap',MIXED,2,2),
+                ('mixed SQL cap',MIXED[:-1]+' LIMIT 1;',2,1),
+                ('nullable',"SELECT NULL AS a, NULL AS b UNION ALL SELECT 8, 'Hà Nội';",0,2),
+                ('numeric','SELECT 1 AS n UNION ALL SELECT -3.50;',0,2),
+                ('two sets',"SELECT 1, TRUE UNION ALL SELECT 2, NULL; SELECT 'a' UNION ALL SELECT 'b';",0,2),
                 ('no cap','SELECT 3 UNION ALL SELECT 5',0,2),
                 ('request cap','SELECT 3 UNION ALL SELECT 5;',1,1),
                 ('SQL smaller','SELECT 3 UNION ALL SELECT 5 LIMIT 1;',3,1),
@@ -320,6 +333,9 @@ def exercise(root, go, rust, source):
                     assert not result['queryPlan'].get('executed') and 'masked' not in result
             records.append(dict(label=label, **answers[0]))
         for label, statement in [('relation', 'SELECT * FROM accounts;'),
+                                 ('union table','SELECT 1 UNION ALL SELECT id FROM accounts;'),
+                                 ('inconsistent width','SELECT 1 UNION ALL SELECT 1, 2;'),
+                                 ('union write','SELECT 1 UNION ALL SELECT 2; DELETE FROM accounts;'),
                                  ('partial batch', 'SELECT 42; UPDATE accounts SET x=2;'),
                                  ('oversized batch', 'SELECT 1;'*33)]:
             blocked = invoke(urls[1],r,statement=statement)
@@ -328,7 +344,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==28
+        assert len(web)==32
         return records,web
 
 
@@ -436,7 +452,7 @@ def main():
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=7,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=10,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

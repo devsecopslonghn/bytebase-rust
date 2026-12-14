@@ -20,27 +20,76 @@ pub(super) fn constant_projections(sql: &str) -> bool {
 // Only PostgreSQL uses this path. An explicit AS cannot consume a clause
 // boundary. Keep the review and plan-check recognizer dialect-neutral.
 pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
-    static SELECT: LazyLock<Regex> = LazyLock::new(|| {
+    static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
         let alias = r#"(?:(?i-u:[a-z_][a-z_0-9]{0,62})|"(?:[^"\\\x00-\x1f]|"")+")"#;
-        let ws = r"[ \t\r\n]";
-        let atom = format!(r"{LITERAL}(?:[ \t]+(?i-u:AS)[ \t]+{alias})?");
-        let columns = format!(r"{atom}(?:{ws}*,{ws}*{atom})*");
-        // A bounded list of single integers has a fixed column count and
-        // compatible types without needing set-operation type resolution.
-        let integer = r"-?[0-9]{1,18}";
-        let union = format!(
-            r"{integer}(?:{ws}+(?i-u:UNION){ws}+(?i-u:ALL){ws}+(?i-u:SELECT){ws}+{integer}){{1,31}}"
-        );
-        Regex::new(&format!(
-            r"\A{ws}*(?i-u:SELECT){ws}+(?:{columns}|{union})(?:{ws}+(?i-u:LIMIT){ws}+[0-9]{{1,9}})?{ws}*(?:;|\z)"
-        )).unwrap()
+        Regex::new(&format!(r"\A({LITERAL})(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
     });
+    static SELECT: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\A(?i-u:SELECT)[ \t\r\n]+").unwrap());
+    static UNION: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A[ \t\r\n]+(?i-u:UNION)[ \t\r\n]+(?i-u:ALL)[ \t\r\n]+").unwrap()
+    });
+    static END: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A(?:[ \t\r\n]+(?i-u:LIMIT)[ \t\r\n]+[0-9]{1,9})?[ \t\r\n]*(?:;|\z)").unwrap()
+    });
+    const SPACE: [char; 4] = [' ', '\t', '\r', '\n'];
     let mut statements = Vec::new();
-    visit(sql, &SELECT, |s| {
-        statements.push(s);
-        statements.len() <= 32
-    })
-    .then_some(statements)
+    let mut rest = sql.trim_end_matches(SPACE);
+    while !rest.is_empty() {
+        if statements.len() >= 32 {
+            return None;
+        }
+        let original = rest;
+        rest = rest.trim_start_matches(SPACE);
+        let mut columns = Vec::new();
+        for arm in 0..32 {
+            rest = &rest[SELECT.find(rest)?.end()..];
+            let mut width = 0;
+            loop {
+                let col = COLUMN.captures(rest)?;
+                let value = &col[1];
+                // PostgreSQL resolves chained UNIONs left to right. Two
+                // leading untyped NULLs resolve to text before the next arm.
+                let class = if value.eq_ignore_ascii_case("null") {
+                    None
+                } else if value.starts_with('\'') {
+                    Some("text")
+                } else if value.as_bytes()[0].is_ascii_alphabetic() {
+                    Some("bool")
+                } else {
+                    Some("number")
+                };
+                if arm == 0 {
+                    columns.push(class);
+                } else {
+                    let current = columns.get_mut(width)?;
+                    match (*current, class) {
+                        (None, None) => *current = Some("text"),
+                        (None, known) => *current = known,
+                        (Some(a), Some(b)) if a != b => return None,
+                        _ => {}
+                    }
+                }
+                width += 1;
+                rest = &rest[col.get(0)?.end()..];
+                let Some(next) = rest.trim_start_matches(SPACE).strip_prefix(',') else {
+                    break;
+                };
+                rest = next.trim_start_matches(SPACE);
+            }
+            if width != columns.len() {
+                return None;
+            }
+            let Some(join) = UNION.find(rest) else { break };
+            if arm == 31 || width > 64 {
+                return None;
+            }
+            rest = &rest[join.end()..];
+        }
+        rest = &rest[END.find(rest)?.end()..];
+        statements.push(&original[..original.len() - rest.len()]);
+    }
+    (!statements.is_empty()).then_some(statements)
 }
 
 // Called only for validated editor projections. A terminal integer LIMIT
@@ -109,6 +158,33 @@ mod tests {
             " LIMIT 2; DELETE FROM x",
         ] {
             assert!(projection_statements(&format!("SELECT 1{tail}")).is_none());
+        }
+    }
+
+    #[test]
+    fn union_columns_preserve_quoted_delimiters_and_type_boundaries() {
+        let sql = r#"SELECT NULL AS id, 'x,; UNION ALL SELECT' AS "a,""b" UNION ALL SELECT 2, 'two'; SELECT TRUE;"#;
+        let parts = projection_statements(sql).unwrap();
+        assert_eq!(parts.len(), 2);
+        assert_eq!(parts.concat(), sql);
+        assert!(!constant_projections(sql));
+        assert!(
+            projection_statements("SELECT NULL UNION ALL SELECT NULL UNION ALL SELECT 'ok'")
+                .is_some()
+        );
+        for bad in [
+            "SELECT 1, TRUE UNION ALL SELECT 2;",
+            "SELECT 1 UNION ALL SELECT 2, TRUE;",
+            "SELECT 1 UNION ALL SELECT TRUE;",
+            "SELECT '2' UNION ALL SELECT 2;",
+            "SELECT NULL UNION ALL SELECT NULL UNION ALL SELECT 2;",
+            "SELECT 1 UNION ALL SELECT 2 FROM accounts;",
+            "SELECT 1 UNION ALL SELECT 2; DELETE FROM accounts;",
+            "SELECT 1 UNION ALL SELECT current_user;",
+            "SELECT 1 UNION ALL SELECT 2 LIMIT 3 OFFSET 1;",
+            "SELECT 1 UNION ALL SELECT 2 UNION ALL",
+        ] {
+            assert!(projection_statements(bad).is_none(), "{bad}");
         }
     }
 
