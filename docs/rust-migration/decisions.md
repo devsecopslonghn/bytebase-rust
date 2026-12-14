@@ -2184,3 +2184,12 @@ potential check inheritance and non-cascading key drops with foreign keys.
 When a drop could need a second primary-key finding, leave the job available
 for fuller analysis. Running only part of the policy can release a rollout
 with an incomplete review.
+
+### Restrict the scope of PostgreSQL constraint changes
+
+Keep the existing integer and UUID key types and 16-column key bound.
+Allow named keys in CREATE TABLE with the same restrictions as unnamed keys.
+DROP CONSTRAINT may omit a missing name with IF EXISTS. The worker defers
+CASCADE, multiple actions in one ALTER and changes to other schemas because
+effects can extend beyond the supported catalog projection. A review finding
+for a statement does not imply the executor supports that statement.

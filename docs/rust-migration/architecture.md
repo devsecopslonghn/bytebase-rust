@@ -1912,3 +1912,12 @@ Explicit MySQL constraint drops derive the kind from SQL. A single PostgreSQL
 DROP CONSTRAINT uses the public schema, matching foreign keys, checks, exclusions
 and constraint indexes in the order used by Omni. Exclusions produce no DC101.
 The existing completion transaction applies thread changes and review events.
+
+### PostgreSQL primary key lifecycle in migration tasks
+
+The executor recognizes optional constraint names in inline and table-level
+primary keys. It accepts DROP CONSTRAINT on public tables and the explicit
+RESTRICT form for column, constraint and table drops. The managed PostgreSQL
+server enforces dependency checks. A successful change is reflected through
+the existing catalog scan, including the actual backing index name, column
+order and nullability. Task history stores the schema and SQL dump together.

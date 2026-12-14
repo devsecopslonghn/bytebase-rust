@@ -2440,3 +2440,11 @@ and thread reconciliation. Tested reordered and corrected sheets, audit,
 approval gates and replica loss during completion on isolated PostgreSQL.
 Local release and affected comparisons passed. Full CI pending. Continue
 with PostgreSQL Task Executor constraint changes and crash recovery.
+
+### 2026-12-15 Named keys and restricted PostgreSQL drops
+
+Task Executor now supports explicit primary key names during creation and
+single-action DROP CONSTRAINT with optional IF EXISTS and RESTRICT in public.
+Fifteen affected suites passed locally, including replica recovery and schema
+history. Full CI pending. Continue with ReviewRun reconciliation of DC101
+and PK102 under overlapping policies and replacement primary keys.

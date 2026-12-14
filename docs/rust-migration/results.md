@@ -4229,3 +4229,27 @@ name without that suffix. The verifier compares complete responses and
 persisted state before interning rows, then checks reconstruction. The old
 58 cases round-tripped from 4,704,579 to 179,135 bytes in a local trial.
 The extended 77-case result occupies 230,327 bytes.
+
+### 2026-12-15 Metadata upgrade CI
+
+[Run 49379239099](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49379239099)
+passed all seven jobs on 8740a913052f01eaa3a151ccc20523cd5ab9da61
+in 26 min 08 s. The build took 9 min 20 s. Published the auth and
+review commits together on ec191674ada421db214319dc08c7ae6df62f7d7b,
+tracked by [run 49384825521](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49384825521).
+
+### 2026-12-15 PostgreSQL Task Executor constraint lifecycle
+
+On ec19167, incremental check took 3 s and 36 focused tests took
+31 s. Debug comparison took 32 s. Both descriptor checks,
+fmt, Clippy with warnings denied and workspace tests passed (471 passed,
+5 ignored). The integration took 1189 s, including 664 s for one release
+build and 451 s for 15 affected suites. The release and pinned Go app
+covered 298 paired cases, 36 web calls and 17 Rust guards. See
+benchmarks/results/m2-task-constraint-* and task-ddl-cases.json.
+
+The 18 DDL cases include named inline and composite primary keys, a failed
+transaction restoring a dropped key, duplicate rows after a committed drop,
+rollback after a missing constraint and restart after committing DDL but
+before finalizing the changelog. Compared the catalog, SQL dump, metadata,
+audit and task history. Full CI for this revision is pending.

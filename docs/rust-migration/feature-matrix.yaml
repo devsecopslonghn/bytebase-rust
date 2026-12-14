@@ -2633,6 +2633,7 @@
         "Start PostgreSQL migrations that cannot sync a first baseline without a data source or cannot find a sheet or release after baseline. Log sync attempts and claim a failure notification once per plan.",
         "Before migration, honor a persisted skip flag, check schema availability for INSERT-only backups and record backup failures before creating history. Group bounded PostgreSQL UPDATE or DELETE statements per table in first-use order. Compare deduplicated rows, Unicode character positions, quoted simple relations, cancellation while copying, a failed second table and rollback previews. General backup parsing, asynchronous schema refresh and broader dialects remain open.",
         "Use the same PostgreSQL text concatenation and LIKE, ILIKE and negated pattern grammar for task execution, prior backups and rollback preview. Check interrupted appends, overlapping owners, row selection and restoration of assigned columns only.",
+        "Execute named inline and composite primary keys and bounded public-schema DROP CONSTRAINT with IF EXISTS and RESTRICT. Compare rollback, catalog and changelog history, durable DDL after replica loss and failed attempts. Defer cascading and multi-action ALTER.",
         "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Wake the driver after a committed promotion and when an execution slot frees up. Accept multiple literal tuples, assignments, column arithmetic with one unsigned decimal operand, one level of AND/OR groups, comparisons, boolean and null tests, DISTINCT FROM, BETWEEN and literal IN conditions, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy. Include READ UNCOMMITTED and deferred constraint errors at COMMIT. Retry confirmed commit lock timeouts and preserve both transaction events.",
         "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
       ],
@@ -2668,6 +2669,7 @@
         "benchmarks/verify_rollout_database.py",
         "benchmarks/results/m2-create-worker-affected.json",
         "benchmarks/results/m2-column-defaults-affected.json",
+        "benchmarks/results/m2-task-constraint-affected.json",
         "benchmarks/results/m2-column-types-affected.json",
         "benchmarks/verify_task_baseline.py",
         "benchmarks/results/task-baseline-cases.json",

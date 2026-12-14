@@ -42,19 +42,20 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
         r"(?:{integer}\s+DEFAULT\s+[0-9]{{1,9}}|bool(?:ean)?\s+DEFAULT\s+(?:true|false)|text\s+DEFAULT\s+{text})"
     );
     let column = format!(r"{id}\s+(?:{ty}|{literal_column})(?:\s+NOT\s+NULL)?");
-    let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+PRIMARY\s+KEY|{column})");
+    let primary = format!(r"(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY");
+    let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+(?:NOT\s+NULL\s+)?{primary}|{column})");
     let create = format!(
         r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
     );
     let key_column = format!(r"{id}\s+(?:{integer}|uuid)(?:\s+NOT\s+NULL)?");
     let keyed = format!(
-        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{key_column}(?:\s*,\s*{key_column})*\s*,\s*PRIMARY\s+KEY\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\)\s*\)"
+        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{key_column}(?:\s*,\s*{key_column})*\s*,\s*{primary}\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\)\s*\)"
     );
     let add = format!(r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?{column}");
-    let remove = format!(r"DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?{id}");
+    let remove = format!(r"DROP\s+(?:COLUMN|CONSTRAINT)\s+(?:IF\s+EXISTS\s+)?{id}(?:\s+RESTRICT)?");
     let rename = format!(r"RENAME\s+(?:COLUMN|CONSTRAINT)\s+{id}\s+TO\s+{id}");
     let rename_table = format!(r"RENAME\s+TO\s+{id}");
-    let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}");
+    let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}(?:\s+RESTRICT)?");
     let default = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:DROP\s+DEFAULT|SET\s+DEFAULT\s+{constant})");
     let change_type = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET\s+DATA\s+)?TYPE\s+{integer}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
@@ -803,6 +804,26 @@ mod tests {
         assert!(supported(
             "ALTER TABLE public.t RENAME CONSTRAINT t_pkey TO primary_t;"
         ));
+        assert!(supported(
+            "CREATE TABLE public.t (id UUID NOT NULL CONSTRAINT t_pk PRIMARY KEY, note text);"
+        ));
+        assert!(supported(
+            "CREATE TABLE public.t (id int, tenant bigint, CONSTRAINT t_pk PRIMARY KEY (tenant, id));"
+        ));
+        assert!(!supported(
+            "CREATE TABLE public.t (id text CONSTRAINT t_pk PRIMARY KEY);"
+        ));
+        assert!(!supported(
+            "CREATE TABLE public.t (id int, CONSTRAINT t_pk PRIMARY KEY (id) DEFERRABLE);"
+        ));
+        for drop in [
+            "ALTER TABLE public.t DROP CONSTRAINT t_pkey;",
+            "ALTER TABLE public.t DROP CONSTRAINT IF EXISTS t_pkey RESTRICT;",
+            "ALTER TABLE public.t DROP COLUMN c RESTRICT;",
+            "DROP TABLE IF EXISTS public.t RESTRICT;",
+        ] {
+            assert!(supported(drop), "{drop}");
+        }
         let lifecycle = "ALTER TABLE public.t RENAME TO old_t; DROP TABLE IF EXISTS public.old_t;";
         let script = Script::parse(lifecycle).unwrap();
         assert!(script.changes_schema);
@@ -818,6 +839,10 @@ mod tests {
             "ALTER TABLE public.t ADD COLUMN a text DEFAULT lower('X');",
             "ALTER TABLE public.t DROP COLUMN a CASCADE;",
             "ALTER TABLE public.t DROP CONSTRAINT t_pkey CASCADE;",
+            "ALTER TABLE public.t DROP CONSTRAINT IF EXISTS t_pkey CASCADE;",
+            "ALTER TABLE public.t DROP CONSTRAINT c, DROP CONSTRAINT d;",
+            "ALTER TABLE other.t DROP CONSTRAINT c;",
+            "ALTER TABLE public.t DROP CONSTRAINT c RESTRICT; BEGIN;",
             "DROP TABLE public.t CASCADE;",
             "DROP TABLE public.t, public.u;",
             "DROP TABLE other.t;",
