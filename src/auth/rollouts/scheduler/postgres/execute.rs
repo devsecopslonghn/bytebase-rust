@@ -6,7 +6,8 @@ use tokio_postgres::config::SslMode;
 // Match the entire sheet before claiming. An unsupported command must
 // never cause a supported prefix to run on its own.
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    use crate::auth::rollouts::postgres_dml::{IDENTIFIER as id, LITERAL as literal};
+    use crate::auth::rollouts::postgres_dml::IDENTIFIER as id;
+    let literal = crate::auth::rollouts::postgres_dml::literal();
     let table = format!(r"{id}\.{id}");
     let value = crate::auth::rollouts::postgres_dml::assigned_value(id);
     let assignment = format!(r"{id}\s*=\s*{value}");
@@ -680,6 +681,35 @@ mod tests {
                 .unwrap()
                 .inserts_only()
         );
+    }
+
+    #[test]
+    fn text_changes_require_literal_patterns_and_an_entire_sheet() {
+        assert!(supported(
+            "UPDATE public.t SET v=v || 'x;''y' WHERE (v ILIKE 'O''B%' OR v LIKE '%!_%' ESCAPE '!') AND id=1; DELETE FROM public.t WHERE v NOT LIKE 'a%';"
+        ));
+        for condition in [
+            "v LIKE other",
+            "v LIKE lower('s')",
+            "v ILIKE 'a%' ESCAPE 'ab'",
+            "v NOT LIKE 'x' OR TRUE",
+            "v LIKE 'x'; COMMIT",
+            "v LIKE 'x' --",
+        ] {
+            assert!(!supported(&format!(
+                "DELETE FROM public.t WHERE {condition}"
+            )));
+        }
+        for value in [
+            "v || now()",
+            "v || 'x' || 'y'",
+            "v || (SELECT 1)",
+            "v || 'bad\\text'",
+        ] {
+            assert!(!supported(&format!(
+                "UPDATE public.t SET v={value} WHERE id=1"
+            )));
+        }
     }
 
     #[test]

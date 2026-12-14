@@ -155,6 +155,10 @@ def verify(urls,ports,managed):
     sheet(f'UPDATE public.users SET balance=id + 11 WHERE {grouped};')
     restored=check('grouped conditions retain original SQL')['body']['statement']
     assert grouped in restored and 'EXCLUDED."balance"' in restored and 'EXCLUDED."id"' not in restored
+    pattern = """UPDATE public.users SET "Display;Name"="Display;Name" || ';a,b' WHERE "Display;Name" NOT ILIKE 'X!_%' ESCAPE '!' AND balance>0;"""
+    sheet(pattern)
+    restored=check('concatenation and escaped pattern')['body']['statement']
+    assert 'EXCLUDED."Display;Name"' in restored and 'EXCLUDED."balance"' not in restored
     sheet('UPDATE public.other SET id=3 WHERE id=2; '+second)
     assert check('only matching table contributes fields')['status']==200
     sheet(second+' UPDATE public.users SET id=9 WHERE id=2;')

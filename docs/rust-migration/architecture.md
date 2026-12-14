@@ -1771,3 +1771,13 @@ its executed SQL and a formatted result under the instance and database
 directory. Format numeric text as strings, keep signed integers exact
 and preserve duplicate columns in CSV. JSON uses the last duplicate key
 and Go-compatible escaping. The audit response omits download bytes.
+
+### PostgreSQL text changes from review through recovery
+
+A PostgreSQL rule review can inspect a single literal pattern and a
+text append in an otherwise supported one-line statement. An unfiltered
+update still produces WH101 when REQUIRE_WHERE is enabled. The executor,
+backup query and rollback preview share the broader predicate grammar.
+PostgreSQL handles collation, NULL and wildcard matching on the target.
+The backup stores matching rows before execution. Rollback updates only
+columns identified on the left side of SET.

@@ -3909,3 +3909,31 @@ and seven Rust guards. Free cases use the release CLI. Licensed cases
 use the test server and synthetic Go overlay. See the reports in
 `benchmarks/results/m2-sql-export-affected.json`,
 `m2-sql-export-timings.json` and `sql-query-cases.json`.
+
+### PostgreSQL text changes and recovery
+
+Incremental check took 3s, 28 focused tests passed in 39s and the debug
+server built in 44s. The expanded review fixture exceeded a single
+100-comment page at attempt 52. The verifier now follows tokens and
+checks each page length, unique comment IDs and the complete sequence
+against stored rows. Reused the binaries for the failed review suite and
+the remaining recovery suite. Five successful debug comparisons took
+108s for 142 paired cases, eight Connect-Web calls and nine Rust guards.
+
+The archive contained just the row selected by the escaped pattern.
+Applying rollback restored its note and preserved a later balance edit.
+The autocommit interruption left one suffix on the row and two trigger
+events across both committed phases. The two blocked writers were reaped
+after restart without applying their changes.
+
+The frozen revision passed both descriptor checks, formatting, Clippy
+with warnings denied and 456 workspace tests with five ignored. Release
+compilation took 660s. Fifteen release suites reused one binary and took
+332s for 271 paired cases, 28 Connect-Web calls and 48 Rust guards. Wall
+time from descriptor verification through the last suite was 17m47s.
+See `benchmarks/results/m2-text-patterns-{affected,timings}.json`.
+Full regression for this change is pending CI.
+
+The preceding query policy change `724560f` passed all seven jobs of
+[run 49328493494](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49328493494)
+in 25m50s. The probes job warned about an unmatched artifact glob.

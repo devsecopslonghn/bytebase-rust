@@ -34,7 +34,7 @@ def submit(urls, ports, i, statement):
 
 def exercise(urls, ports, targets):
     seed_org(urls)
-    tables=['accounts','items','waiting']
+    tables=['accounts','items','waiting','pattern_items']
     meta=dict(schemas=[dict(name='public',tables=[
         dict(name=t,columns=[dict(name='id'),dict(name='balance'),dict(name='note')],
              indexes=[dict(name=t+'_pkey',unique=True,primary=True,expressions=['id'])])
@@ -134,7 +134,31 @@ def exercise(urls, ports, targets):
         assert sql(managed,'SELECT * FROM waiting ORDER BY id')=="1|42|a\n2|44|b"
         failures.append(error.replace(match[0],'_TIME_missing_public'))
     assert failures[0]==failures[1],failures
-    return dict(state=results[0],preview=previews[0],partial_failure=failures[0])
+    for _,managed in targets:
+        sql(managed,"UPDATE pattern_items SET note=CASE id WHEN 1 THEN 'A_1' ELSE 'ax1' END")
+    change="UPDATE public.pattern_items SET note=note || '; O''Brien' WHERE note ILIKE 'a!_%' ESCAPE '!' AND note NOT LIKE 'skip%';"
+    stage=submit(urls,ports,5,change)
+    restores=[]
+    for url,port,(_,managed) in zip(urls,ports,targets):
+        wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=5",'1')
+        data=state(url,managed)
+        assert data['runs'][-1]==[105,'DONE',{'hasPriorBackup':True},True],data
+        item,=[entry['priorBackupEnd']['priorBackupDetail']['items'][0]
+               for run,entry in data['logs'] if run==105 and 'priorBackupEnd' in entry]
+        archive=item['targetTable']['table']
+        assert re.fullmatch(r'_[0-9]{14}_pattern_items_public',archive)
+        assert sql(managed,f'SELECT * FROM bbdataarchive."{archive}"')=="1|42|A_1"
+        assert sql(managed,'SELECT * FROM pattern_items ORDER BY id')=="1|42|A_1; O'Brien\n2|44|ax1"
+        reply=call(port,dict(name=stage+'/tasks/5/taskRuns/105'),'',PREVIEW,HEADERS)
+        assert reply['status']==200,reply
+        rollback=reply['body']['statement']
+        assert 'EXCLUDED."note"' in rollback and 'EXCLUDED."balance"' not in rollback
+        restores.append(rollback.replace(archive,'_TIME_pattern_items_public'))
+        sql(managed,'UPDATE pattern_items SET balance=99 WHERE id=1')
+        sql(managed,rollback)
+        assert sql(managed,'SELECT * FROM pattern_items ORDER BY id')=="1|99|A_1\n2|44|ax1"
+    assert restores[0]==restores[1],restores
+    return dict(pattern_rollback=restores[0],state=results[0],preview=previews[0],partial_failure=failures[0])
 
 
 def main():
@@ -153,7 +177,7 @@ def main():
             targets.append((port, f'postgresql://preview@/alpha?host={root}/{key}&port={port}'))
         urls, go, rust = stack.enter_context(servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='archive-batch'))
         result = exercise(urls, [go,rust], targets)
-    summary = dict(source=PIN, cases=4, web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=5, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/task-archive-batch-cases.json').write_text(json.dumps(dict(summary=summary, **result), indent=2)+'\n')
     print(summary)
 

@@ -68,6 +68,10 @@ def exercise(urls,ports,targets):
         "UPDATE public.accounts SET balance=33 WHERE id NOT IN (1,2) AND balance<0 AND enabled IS NOT NULL;",
         "DELETE FROM public.accounts WHERE balance<>32 AND id<=3; INSERT INTO public.accounts(id) VALUES (2);",
         "DELETE FROM public.accounts WHERE balance!=32 AND note IS NOT NULL;",
+        "UPDATE public.accounts SET note='A_B' WHERE id=1; UPDATE public.accounts SET note='axb' WHERE id=2;",
+        "UPDATE public.accounts SET note=note || '; O''Brien' WHERE note ILIKE 'a!_b' ESCAPE '!';",
+        "UPDATE public.accounts SET note=note || '!' WHERE note LIKE 'a_b'; INSERT INTO public.accounts(id) VALUES (1);",
+        "UPDATE public.accounts SET note=NULL WHERE note NOT ILIKE 'no%' AND note NOT LIKE 'ignore';",
     ]
     amounts=[]
     notes=[]
@@ -121,6 +125,11 @@ def exercise(urls,ports,targets):
             actual=[json.loads(sql(managed,query)) for _,managed in targets]
             assert actual[0]==actual[1]==(['42.37','-0.30'] if i==22 else ['-1.25']),actual
             amounts.append(actual[0])
+        if i>=29:
+            observed=[json.loads(sql(managed,"SELECT json_agg(note ORDER BY id) FROM accounts")) for _,managed in targets]
+            want={29:['A_B','axb',None],32:[None]*3}.get(i,["A_B; O'Brien",'axb',None])
+            assert observed[0]==observed[1]==want,(i,observed)
+            notes.append(want)
         if 18<=i<=21:
             observed=[json.loads(sql(managed,"SELECT json_agg(note ORDER BY id) FROM accounts")) for _,managed in targets]
             want={18:["Hà Nội; O'Brien",None,None],21:[None]*3}.get(i,['',None,None,'a;b','東京'])
@@ -135,7 +144,7 @@ def exercise(urls,ports,targets):
     assert levels[0]==levels[1]==['read committed']*5+['repeatable read','serializable','serializable'],levels
     go,rust=[state(url,managed) for url,(_,managed) in zip(urls,targets)]
     assert go==rust,(go,rust)
-    expected_status=['CANCELED' if i==5 else 'FAILED' if i in (2,3,8,13,15,17,20,24,27) else 'DONE'
+    expected_status=['CANCELED' if i==5 else 'FAILED' if i in (2,3,8,13,15,17,20,24,27,31) else 'DONE'
                      for i in range(1,len(scripts)+1)]
     assert [r[1] for r in go['runs']]==expected_status
     assert [h[0] for h in go['history']]==['DONE']+['FAILED' if status=='CANCELED' else status for status in expected_status]

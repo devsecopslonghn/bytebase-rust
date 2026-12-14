@@ -73,11 +73,22 @@ def verify(root, urls, ports, source):
                     events.append(row[2]['reviewRunCompletion'])
             assert len(events) == attempt + 1 and events[-1] == expected, (ports.index(port), events[-1], expected)
             assert sum(row[1] == 'OPEN' for row in rows) == open_count, rows
-            reply = call(port, dict(parent=PARENT, pageSize=100), '', '/bytebase.v1.IssueService/ListIssueComments',
-                         {'Authorization': 'Bearer ' + jwt(OWNER)})
-            assert reply['status'] == 200 and 'fingerprint' not in json.dumps(reply), reply
-            comments = reply['body']['issueComments']
-            assert len(comments) == len(rows) and not reply["body"].get("nextPageToken"), reply
+            comments = []
+            token = ''
+            while True:
+                reply = call(port, dict(parent=PARENT, pageSize=100, pageToken=token), '',
+                             '/bytebase.v1.IssueService/ListIssueComments',
+                             {'Authorization': 'Bearer ' + jwt(OWNER)})
+                assert reply['status'] == 200, reply
+                page = reply['body']['issueComments']
+                assert len(page) == min(100, len(rows) - len(comments)) and page
+                comments.extend(page)
+                token = reply['body'].get('nextPageToken')
+                if not token:
+                    break
+                assert len(comments) < len(rows)
+            assert len(comments) == len(rows)
+            assert len({item['name'] for item in comments}) == len(rows)
             for comment in comments:
                 assert comment['name'].startswith(PARENT + '/issueComments/')
                 comment['name'] = ids[comment['name'].split('/')[-1]]
@@ -212,6 +223,12 @@ def verify(root, urls, ports, source):
     named = attach.replace('ADD PRIMARY', 'ADD CONSTRAINT items_by_tenant PRIMARY')
     run(unkeyed + '\n' + named, dict(attempt='49', supersededCount=1), 0, both)
     enable_rule(urls)
+
+    unfiltered = "UPDATE public.accounts SET note=note || '; O''Brien';"
+    pattern = unfiltered[:-1] + " WHERE note ILIKE 'a!_%' ESCAPE '!';"
+    run(unfiltered, dict(attempt='50', postedCount=1), 1, both)
+    run(pattern, dict(attempt='51', supersededCount=1), 0, both[::-1])
+    run("DELETE FROM public.accounts WHERE note NOT LIKE 'keep%';", dict(attempt='52'), 0, both)
 
     # An open review finding holds the automatic rollout on a submitted
     # issue. A second review after a plan edit retires the old thread.

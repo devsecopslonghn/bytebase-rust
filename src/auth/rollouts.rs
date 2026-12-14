@@ -1,5 +1,6 @@
 mod create;
 mod postgres_dml;
+pub(super) use postgres_dml::TEXT as POSTGRES_TEXT;
 pub(super) mod runs;
 mod scheduler;
 pub(super) const CREATE: &str = "/bytebase.v1.RolloutService/CreateRollout";

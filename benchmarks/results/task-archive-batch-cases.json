@@ -1,11 +1,12 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 4,
+    "cases": 5,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
   },
+  "pattern_rollback": "/*\nOriginal SQL:\nUPDATE public.pattern_items SET note=note || '; O''Brien' WHERE note ILIKE 'a!_%' ESCAPE '!' AND note NOT LIKE 'skip%'\n*/\nINSERT INTO \"public\".\"pattern_items\" (\"id\", \"balance\", \"note\") SELECT \"id\", \"balance\", \"note\" FROM \"bbdataarchive\".\"_TIME_pattern_items_public\" ON CONFLICT ON CONSTRAINT \"pattern_items_pkey\" DO UPDATE SET \"note\" = EXCLUDED.\"note\";",
   "state": {
     "runs": [
       [

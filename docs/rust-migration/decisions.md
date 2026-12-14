@@ -2060,3 +2060,12 @@ Check the archive CRC, member order, paths and decoded file content.
 Use the pinned service descriptor with binary and JSON Connect-Web
 clients to check the download envelope. Reject unsupported destinations
 and encrypted exports until the requested protections are available.
+
+### Restrict PostgreSQL patterns to literal operands
+
+Accept LIKE, ILIKE, their negations and an optional ESCAPE character
+from !, #, @ and ~. Accept a single column followed by || and a quoted
+literal. Exclude dynamic expressions and backslash escapes. Keep the
+PostgreSQL extension out of MySQL reviews because the dialects can
+interpret concatenation differently. A non-idempotent append makes
+unwanted replay visible in both the stored value and the trigger log.

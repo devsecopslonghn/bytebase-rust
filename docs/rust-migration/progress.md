@@ -2326,3 +2326,16 @@ in 26m34s. Query policy commit 724560f followed.
 Local download checks passed with 454 tests and five ignored. Eleven
 affected suites covered 624 cases and 148 browser calls, including
 six reviewed auth_info differences. Await full CI after publication.
+
+### Text changes with PostgreSQL prior backup
+
+Extended ReviewRun and the PostgreSQL migration worker for text
+patterns and literal appends. The fixture now exercises the complete
+review thread history across pages. Compare archive selection and
+generated rollback by executing the restore against separate managed
+databases. Check a transaction failure, a committed append followed by
+process loss and two blocked writers on restart. Full CI remains pending.
+
+Local integration passed with 456 tests and 15 affected release suites.
+The full matrix is pending for this change. Query policy at `724560f`
+passed all seven CI jobs in run 49328493494.

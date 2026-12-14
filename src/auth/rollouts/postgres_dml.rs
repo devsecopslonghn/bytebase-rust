@@ -2,25 +2,32 @@
 pub(super) const IDENTIFIER: &str = r#"(?:[a-z_][a-z_0-9]*|"(?u:[^"\x00\r\n]|"")+")"#;
 // Ordinary strings only. Backslash behavior depends on the server's
 // standard_conforming_strings setting. Quotes escape by doubling.
-pub(super) const LITERAL: &str =
-    r"(?:-?[0-9]+(?:\.[0-9]+)?|NULL|TRUE|FALSE|'(?u:[^'\\\x00\r\n]|'')*')";
+pub(in crate::auth) const TEXT: &str = r"'(?u:[^'\\\x00\r\n]|'')*'";
+pub(super) fn literal() -> String {
+    format!(r"(?:-?[0-9]+(?:\.[0-9]+)?|NULL|TRUE|FALSE|{TEXT})")
+}
 
 // Restrict the arithmetic operand to an unsigned decimal. In particular,
 // subtraction must never absorb a second minus and turn into a comment.
 pub(super) fn assigned_value(id: &str) -> String {
-    format!(r"(?:{LITERAL}|{id}\s*[+*/-]\s*[0-9]+(?:\.[0-9]+)?)")
+    let literal = literal();
+    format!(r"(?:{literal}|{id}\s*\|\|\s*{TEXT}|{id}\s*[+*/-]\s*[0-9]+(?:\.[0-9]+)?)")
 }
 
 // Conditions are intentionally distinct from SET assignments. Keep all
 // groups noncapturing so backup ranges retain their table and column slots.
 pub(super) fn predicate() -> String {
-    let list = format!(r"\(\s*{LITERAL}(?:\s*,\s*{LITERAL})*\s*\)");
-    let comparison = format!(r"\s*(?:=|<>|!=|<=|>=|<|>)\s*{LITERAL}");
+    let literal = literal();
+    let list = format!(r"\(\s*{literal}(?:\s*,\s*{literal})*\s*\)");
+    let comparison = format!(r"\s*(?:=|<>|!=|<=|>=|<|>)\s*{literal}");
     let test =
         format!(r"\s+(?:IS\s+(?:NOT\s+)?(?:NULL|TRUE|FALSE|UNKNOWN)|(?:NOT\s+)?IN\s*{list})");
-    let range = format!(r"\s+(?:NOT\s+)?BETWEEN\s+{LITERAL}\s+AND\s+{LITERAL}");
-    let distinct = format!(r"\s+IS\s+(?:NOT\s+)?DISTINCT\s+FROM\s+{LITERAL}");
-    let term = format!(r"{IDENTIFIER}(?:{comparison}|{test}|{range}|{distinct})");
+    let range = format!(r"\s+(?:NOT\s+)?BETWEEN\s+{literal}\s+AND\s+{literal}");
+    let distinct = format!(r"\s+IS\s+(?:NOT\s+)?DISTINCT\s+FROM\s+{literal}");
+    // Keep a pattern and its optional one-character escape in the same term.
+    // The database applies the original collation and wildcard semantics.
+    let pattern = format!(r"\s+(?:NOT\s+)?I?LIKE\s+{TEXT}(?:\s+ESCAPE\s+'[!#@~]')?");
+    let term = format!(r"{IDENTIFIER}(?:{comparison}|{test}|{range}|{distinct}|{pattern})");
     // One explicit grouping level. Keep the original text and PostgreSQL
     // precedence when copying rows and when logging rollback ranges.
     let join = r"\s+(?:AND|OR)\s+";

@@ -21,14 +21,25 @@ struct Dialect {
 }
 
 impl Dialect {
-    fn new(table: &str, column: &str, keywords: &'static str) -> Self {
+    fn new(table: &str, column: &str, keywords: &'static str, postgres: bool) -> Self {
         let integer = r"-?[0-9]{1,9}";
-        let value = format!(r"(?:{integer}|NULL|{column} [*/+-] [0-9]{{1,9}})");
+        // MySQL may interpret || as logical OR. Keep the literal pattern
+        // and concatenation extension confined to the PostgreSQL dialect.
+        let text = crate::auth::rollouts::POSTGRES_TEXT;
+        let (suffix, pattern) = if postgres {
+            (
+                format!(r"|{text}|{column} \|\| {text}"),
+                format!(r"|(?:NOT )?I?LIKE {text}(?: ESCAPE '[!#@~]')?"),
+            )
+        } else {
+            (String::new(), String::new())
+        };
+        let value = format!(r"(?:{integer}|NULL|{column} [*/+-] [0-9]{{1,9}}{suffix})");
         let write = format!(
             r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *({value}))?\z"
         );
         let comparison = format!(
-            r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE (?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer})))\z"
+            r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE (?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer}{pattern})))\z"
         );
         let id = r"[a-z_][a-z_0-9]{0,62}";
         let alter = format!(
@@ -134,6 +145,7 @@ fn dialect(engine: &str) -> Option<&'static Dialect> {
             r"public\.[a-z_][a-z_0-9]{0,62}",
             r#"(?:[a-z_][a-z_0-9]{0,62}|"[a-z_][a-z_0-9]{0,62}")"#,
             include_str!("rules/postgres.txt"),
+            true,
         )
     });
     static MYSQL: LazyLock<Dialect> = LazyLock::new(|| {
@@ -141,6 +153,7 @@ fn dialect(engine: &str) -> Option<&'static Dialect> {
             r"[a-z_][a-z_0-9]{0,63}",
             r"[a-z_][a-z_0-9]{0,63}",
             include_str!("rules/mysql.txt"),
+            false,
         )
     });
     match engine {

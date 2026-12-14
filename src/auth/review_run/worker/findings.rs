@@ -321,6 +321,27 @@ mod tests {
     }
 
     #[test]
+    fn postgres_pattern_review_preserves_dialect_and_whole_statement_guards() {
+        let sql = "UPDATE public.t SET x=x || '; O''Brien' WHERE x ILIKE 'a!_%' ESCAPE '!';";
+        let run = |statement: &str, engine: &str| {
+            evaluate(statement, "s", "sha", vec!["db".into()], "[1,5,6]", engine)
+        };
+        assert!(run(sql, "POSTGRES").unwrap().is_empty());
+        assert!(run(&sql.replace("public.", ""), "MYSQL").is_none());
+        assert!(run("UPDATE public.t SET x=x || ' WHERE id = 1';", "POSTGRES").is_none());
+        assert!(run("DELETE FROM public.t WHERE v LIKE x;", "POSTGRES").is_none());
+        assert!(
+            run(
+                "UPDATE public.t SET x=select || 'x' WHERE v LIKE 'A%';",
+                "POSTGRES"
+            )
+            .is_none()
+        );
+        let flagged = run("UPDATE public.t SET x=x || 'abc';", "POSTGRES").unwrap();
+        assert_eq!(flagged[0]["reviewMetadata"]["codes"], json!(["WH101"]));
+    }
+
+    #[test]
     fn defer_partial_or_ambiguous_sheets() {
         for sql in [
             "",

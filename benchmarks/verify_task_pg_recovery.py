@@ -48,6 +48,8 @@ def run_phase(root,urls,targets,binaries,phase):
         processes=start(stack,'running')
         statement=f"UPDATE public.accounts SET balance={20+phase},note='stage; {phase}' WHERE id=1;"
         if phase==3:
+            # A replay would append a second suffix and record a third trigger event.
+            statement="UPDATE public.accounts SET balance=23,note=note || '; 3' WHERE id=1 AND note ILIKE 'STAGE;%';"
             statement="-- txn-mode=off\n"+statement+" UPDATE public.accounts SET note='unexpected replay' WHERE id=1;"
         expected={1:'42',2:'22',3:'23'}[phase]
         for url in urls:
@@ -75,9 +77,9 @@ def run_phase(root,urls,targets,binaries,phase):
         go,rust=[state(url,managed) for url,managed in zip(urls,targets)]
         assert go==rust,(go,rust)
         notes=[sql(managed,"SELECT coalesce(note,'initial') FROM accounts WHERE id=1") for managed in targets]
-        assert notes[0]==notes[1]==('initial' if phase==1 else f'stage; {phase}'),notes
+        assert notes[0]==notes[1]==['initial','stage; 2','stage; 2; 3'][phase-1],notes
         writes=[json.loads(sql(managed,"SELECT coalesce(json_agg(note ORDER BY id),'[]') FROM writes")) for managed in targets]
-        assert writes[0]==writes[1]==[f'stage; {i}' for i in range(2,phase+1)],writes
+        assert writes[0]==writes[1]==['stage; 2','stage; 2; 3'][:phase-1],writes
         go['note']=notes[0]
         go['writes']=writes[0]
         assert go['balance']==expected
@@ -107,7 +109,7 @@ def concurrent_crash(root,urls,targets,binaries):
         processes=start(stack,'running')
         for url in urls:
             for i in (4,5):
-                add(url,i,f"UPDATE public.accounts SET balance={i},note='interrupted' WHERE id={i-3};")
+                add(url,i,f"UPDATE public.accounts SET balance={i},note=note || ' interrupted' WHERE id={i-3} AND note NOT LIKE 'skip%';")
         for url,managed in zip(urls,targets):
             wait_for(managed,sessions+" AND wait_event_type='Lock'",'2')
             assert sql(url,"SELECT count(*) FROM task_run WHERE status='RUNNING' AND id IN (4,5)")=='2'
@@ -129,7 +131,7 @@ def concurrent_crash(root,urls,targets,binaries):
             data['logs'].sort(key=lambda entry:entry[0])
             data['history'].sort(key=lambda entry:entry[1].get('taskRun',''))
             data['rows']=json.loads(sql(managed,"SELECT json_agg(json_build_array(balance,note) ORDER BY id) FROM accounts"))
-            assert data['rows']==[[23,'stage; 3'],[55,'untouched']],data
+            assert data['rows']==[[23,'stage; 2; 3'],[55,'untouched']],data
             assert sql(managed,'SELECT count(*) FROM writes')=='2'
             assert [h[0] for h in data['history']]==['DONE']+['PENDING']*5
             assert all(r[2]['detail']=='Task run abandoned: owning replica stopped responding' for r in data['runs'])

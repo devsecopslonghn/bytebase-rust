@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 28,
+    "cases": 32,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -190,6 +190,32 @@
       ],
       [
         128,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        129,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        130,
+        "DONE",
+        {},
+        true
+      ],
+      [
+        131,
+        "FAILED",
+        {
+          "detail": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+        },
+        true
+      ],
+      [
+        132,
         "DONE",
         {},
         true
@@ -421,6 +447,38 @@
         "DONE",
         {
           "taskRun": "projects/alpha/plans/28/rollout/stages/prod/tasks/28/taskRuns/128",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/29/rollout/stages/prod/tasks/29/taskRuns/129",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/30/rollout/stages/prod/tasks/30/taskRuns/130",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "FAILED",
+        {
+          "taskRun": "projects/alpha/plans/31/rollout/stages/prod/tasks/31/taskRuns/131",
+          "gitCommit": "unknown"
+        },
+        true
+      ],
+      [
+        "DONE",
+        {
+          "taskRun": "projects/alpha/plans/32/rollout/stages/prod/tasks/32/taskRuns/132",
           "gitCommit": "unknown"
         },
         true
@@ -2129,6 +2187,215 @@
             "type": "COMMIT"
           }
         }
+      ],
+      [
+        129,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        129,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 49
+            }
+          }
+        }
+      ],
+      [
+        129,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        129,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 99,
+              "start": 49
+            }
+          }
+        }
+      ],
+      [
+        129,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        129,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        130,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        130,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 88
+            }
+          }
+        }
+      ],
+      [
+        130,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        130,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 66
+            }
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 110,
+              "start": 66
+            }
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "ERROR: duplicate key value violates unique constraint \"accounts_pkey\" (SQLSTATE 23505)"
+          }
+        }
+      ],
+      [
+        131,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      [
+        132,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        }
+      ],
+      [
+        132,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 91
+            }
+          }
+        }
+      ],
+      [
+        132,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        }
+      ],
+      [
+        132,
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
       ]
     ],
     "delivery": [
@@ -2238,6 +2505,22 @@
       ],
       [
         28,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        29,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        30,
+        "PIPELINE_COMPLETED"
+      ],
+      [
+        31,
+        "PIPELINE_FAILED"
+      ],
+      [
+        32,
         "PIPELINE_COMPLETED"
       ]
     ],
@@ -2635,6 +2918,62 @@
       "resource": "projects/alpha/plans/28/rollout/stages/prod",
       "response": {},
       "severity": "INFO"
+    },
+    {
+      "user": "users/a@example.com",
+      "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+      "parent": "projects/alpha",
+      "request": {
+        "parent": "projects/alpha/plans/29/rollout/stages/prod",
+        "tasks": [
+          "projects/alpha/plans/29/rollout/stages/prod/tasks/29"
+        ]
+      },
+      "resource": "projects/alpha/plans/29/rollout/stages/prod",
+      "response": {},
+      "severity": "INFO"
+    },
+    {
+      "user": "users/a@example.com",
+      "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+      "parent": "projects/alpha",
+      "request": {
+        "parent": "projects/alpha/plans/30/rollout/stages/prod",
+        "tasks": [
+          "projects/alpha/plans/30/rollout/stages/prod/tasks/30"
+        ]
+      },
+      "resource": "projects/alpha/plans/30/rollout/stages/prod",
+      "response": {},
+      "severity": "INFO"
+    },
+    {
+      "user": "users/a@example.com",
+      "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+      "parent": "projects/alpha",
+      "request": {
+        "parent": "projects/alpha/plans/31/rollout/stages/prod",
+        "tasks": [
+          "projects/alpha/plans/31/rollout/stages/prod/tasks/31"
+        ]
+      },
+      "resource": "projects/alpha/plans/31/rollout/stages/prod",
+      "response": {},
+      "severity": "INFO"
+    },
+    {
+      "user": "users/a@example.com",
+      "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+      "parent": "projects/alpha",
+      "request": {
+        "parent": "projects/alpha/plans/32/rollout/stages/prod",
+        "tasks": [
+          "projects/alpha/plans/32/rollout/stages/prod/tasks/32"
+        ]
+      },
+      "resource": "projects/alpha/plans/32/rollout/stages/prod",
+      "response": {},
+      "severity": "INFO"
     }
   ],
   "rows_after_each_run": [
@@ -3021,6 +3360,62 @@
         3,
         33
       ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        32
+      ],
+      [
+        3,
+        33
+      ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        32
+      ],
+      [
+        3,
+        33
+      ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        32
+      ],
+      [
+        3,
+        33
+      ]
+    ],
+    [
+      [
+        1,
+        87
+      ],
+      [
+        2,
+        32
+      ],
+      [
+        3,
+        33
+      ]
     ]
   ],
   "isolation": [
@@ -3057,12 +3452,44 @@
       null,
       null,
       null
+    ],
+    [
+      "A_B",
+      "axb",
+      null
+    ],
+    [
+      "A_B; O'Brien",
+      "axb",
+      null
+    ],
+    [
+      "A_B; O'Brien",
+      "axb",
+      null
+    ],
+    [
+      null,
+      null,
+      null
     ]
   ],
   "amounts": [
     [
       "42.37",
       "-0.30"
+    ],
+    [
+      "-1.25"
+    ],
+    [
+      "-1.25"
+    ],
+    [
+      "-1.25"
+    ],
+    [
+      "-1.25"
     ],
     [
       "-1.25"
