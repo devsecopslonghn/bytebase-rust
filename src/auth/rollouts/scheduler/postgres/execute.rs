@@ -25,7 +25,8 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // Keep schema changes inside the catalog subset supported by baseline.
-// Only the first column can declare an integer or UUID primary key.
+// Table-level keys are bounded to the integer and UUID types handled by
+// schema history. Keep other column types on the inline-key path.
 static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let id = r"[a-z_][a-z0-9_]{0,62}";
     let integer = r"(?:int(?:eger)?|smallint|bigint)";
@@ -38,11 +39,19 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let create = format!(
         r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
     );
+    let key_column = format!(r"{id}\s+(?:{integer}|uuid)(?:\s+NOT\s+NULL)?");
+    let keyed = format!(
+        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{key_column}(?:\s*,\s*{key_column})*\s*,\s*PRIMARY\s+KEY\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\)\s*\)"
+    );
     let add = format!(r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?{column}");
+    let remove = format!(r"DROP\s+COLUMN\s+(?:IF\s+EXISTS\s+)?{id}");
     let rename = format!(r"RENAME\s+COLUMN\s+{id}\s+TO\s+{id}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
-    let alter = format!(r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{nullable})");
-    Regex::new(&format!(r"(?i-u)^\s*(?:{create}|{alter})\s*(?:;|\z)")).unwrap()
+    let alter = format!(r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{nullable}|{remove})");
+    Regex::new(&format!(
+        r"(?i-u)^\s*(?:{create}|{keyed}|{alter})\s*(?:;|\z)"
+    ))
+    .unwrap()
 });
 
 // A server-reported lock timeout at COMMIT aborts the transaction.
@@ -633,12 +642,25 @@ mod tests {
             [create.len(), create.len() + write.len(), sheet.len()]
         );
         assert!(!Script::parse(write).unwrap().changes_schema);
+        assert!(supported(
+            "CREATE TABLE public.t (a int,b bigint, PRIMARY KEY (b,a));"
+        ));
+        assert!(!supported(
+            "CREATE TABLE public.t (a text,b bigint, PRIMARY KEY (b,a));"
+        ));
+        assert!(supported(
+            "ALTER TABLE public.t DROP COLUMN IF EXISTS obsolete;"
+        ));
+        let keys = ["a"; 17].join(",");
+        assert!(!supported(&format!(
+            "CREATE TABLE public.t(a int, PRIMARY KEY ({keys}));"
+        )));
         for sql in [
             "CREATE TABLE public.t (a serial);",
             "CREATE TABLE other.t (a integer);",
             "CREATE TABLE public.t (a integer,b integer PRIMARY KEY);",
             "ALTER TABLE public.t ADD COLUMN a text DEFAULT 'x';",
-            "ALTER TABLE public.t DROP COLUMN a;",
+            "ALTER TABLE public.t DROP COLUMN a CASCADE;",
             "CREATE TABLE public.t (a text) INHERITS (base);",
         ] {
             assert!(!supported(&format!("{create}{sql}")));

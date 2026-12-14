@@ -34,14 +34,14 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
          OR COALESCE(obj_description(c.oid,'pg_class'),'') !~ '^task [0-9]+, source table [(][a-z_][a-z0-9_]*, [a-z_][a-z0-9_]*[)]$'))
        OR c.relname !~ '^[a-z_][a-z0-9_]*$'
        OR (c.relkind='i' AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_constraint k ON k.conindid=i.indexrelid
-          WHERE i.indexrelid=c.oid AND i.indisprimary AND i.indisvalid AND i.indnatts=1
+          WHERE i.indexrelid=c.oid AND i.indisprimary AND i.indisvalid AND i.indnatts=i.indnkeyatts AND i.indnatts BETWEEN 1 AND 16
           AND k.contype='p' AND NOT k.condeferrable))))
    AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND (contype NOT IN ('p','n')
        OR (contype='n' AND (connoinherit OR NOT convalidated OR NOT conislocal))))
    AND NOT EXISTS (SELECT FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid WHERE c.relnamespace=n.oid)
    AND NOT EXISTS (SELECT FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid
-       WHERE c.relnamespace=n.oid AND c.relkind='r' AND a.attnum>0 AND (
-       a.attisdropped OR a.atthasdef OR a.attidentity<>'' OR a.attname !~ '^[a-z_][a-z0-9_]*$'
+       WHERE c.relnamespace=n.oid AND c.relkind='r' AND a.attnum>0 AND NOT a.attisdropped AND (
+       a.atthasdef OR a.attidentity<>'' OR a.attname !~ '^[a-z_][a-z0-9_]*$'
        OR a.atttypid NOT IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'text'::regtype,
           'bool'::regtype,'uuid'::regtype,'date'::regtype,'timestamp'::regtype,'timestamptz'::regtype,
           'varchar'::regtype,'numeric'::regtype)
@@ -54,12 +54,12 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
  ORDER BY c.relname LIMIT 33";
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
     i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname),
-    nn.conname
+    nn.conname,array_position(i.indkey::smallint[],a.attnum),op.opcdefault
  FROM pg_attribute a
  LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
- LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND i.indkey[0]=a.attnum
- LEFT JOIN pg_opclass op ON op.oid=i.indclass[0]
- WHERE a.attrelid=$1 AND a.attnum>0 ORDER BY a.attnum LIMIT 129";
+ LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND a.attnum=ANY(i.indkey)
+ LEFT JOIN pg_opclass op ON op.oid=i.indclass[array_position(i.indkey::smallint[],a.attnum)]
+ WHERE a.attrelid=$1 AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum LIMIT 129";
 
 const HEADER: &str = r#"
 SET statement_timeout = 0;
@@ -166,6 +166,8 @@ async fn tables(
         }
         let mut definitions = Vec::new();
         let mut fields = Vec::new();
+        let mut primary = Vec::new();
+        let mut constraint_index = None;
         for col in columns {
             let field: &str = col.get(0);
             let original: &str = col.get(2);
@@ -208,11 +210,27 @@ async fn tables(
                 {
                     return Ok(None);
                 }
-                table["indexes"] = json!([{"name":index,"expressions":[field],"descending":[false],"type":"btree",
-                    "unique":true,"primary":true,"definition":format!("{};",col.get::<_,&str>(5)),
-                    "isConstraint":true,"opclassNames":[col.get::<_,&str>(6)],"opclassDefaults":[true]}]);
-                constraints.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" PRIMARY KEY ({field});\n\n"));
+                if col.get::<_, Option<bool>>(10) != Some(true) {
+                    return Ok(None);
+                }
+                constraint_index.get_or_insert_with(|| (index.to_owned(), col.get::<_, String>(5)));
+                primary.push((
+                    col.get::<_, i32>(9),
+                    field.to_owned(),
+                    col.get::<_, String>(6),
+                ));
             }
+        }
+        // Catalog order describes the row. The key's constraint, opclasses
+        // and restore SQL follow indkey order instead.
+        primary.sort_unstable_by_key(|key| key.0);
+        if let Some((index, definition)) = constraint_index {
+            let expressions: Vec<_> = primary.iter().map(|key| key.1.as_str()).collect();
+            let classes: Vec<_> = primary.iter().map(|key| key.2.as_str()).collect();
+            table["indexes"] = json!([{"name":index,"expressions":expressions,"descending":vec![false;primary.len()],"type":"btree",
+                "unique":true,"primary":true,"definition":format!("{definition};"),
+                "isConstraint":true,"opclassNames":classes,"opclassDefaults":vec![true;primary.len()]}]);
+            constraints.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" PRIMARY KEY ({});\n\n",expressions.join(", ")));
         }
         table["columns"] = Value::Array(fields);
         tables.push(table);

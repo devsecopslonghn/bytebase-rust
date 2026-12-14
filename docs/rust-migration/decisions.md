@@ -1944,3 +1944,13 @@ Treat a VCS refresh as a separate metadata operation. The verifier holds
 the same advisory key as the store while two requests compete for the
 last active slot. It checks that only one new identity survives, recent
 users can refresh at capacity and an expired row frees a slot.
+
+### Preserve physical and logical order independently
+
+A key on (tenant, id) may index a table declared with id first.
+The migration fixture uses unequal integer widths so reversing the
+operator classes changes the result. It also inserts two rows with
+the same id under different tenants, drops another column and appends
+one after the gap. The rollback fixture drops an existing column and
+creates a keyed table before a duplicate insert fails. Both changes
+must roll back with the transaction.

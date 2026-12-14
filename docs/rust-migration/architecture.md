@@ -1622,3 +1622,14 @@ take advisory transaction lock 1004 keyed by the workspace hash,
 recheck activity, count seats over 2160 hours and upsert when permitted.
 Admission commits before checking each database. Applied versions with
 a changed digest yield warnings. Unsupported analysis returns an error.
+
+### PostgreSQL primary key order and removed columns
+
+Read column metadata in physical order, skipping dropped attributes.
+Read the key position from pg_index.indkey and select the operator
+class at the same subscript. Sort the key columns by this position
+before writing index metadata and restore SQL. Limit primary keys to
+16 simple columns with default operator classes and no included
+columns. Table-level key creation currently accepts integer and UUID
+columns. DROP COLUMN supports the default dependency checks and
+optional IF EXISTS.

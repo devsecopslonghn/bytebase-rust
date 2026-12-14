@@ -44,7 +44,9 @@ def exercise(urls, ports, targets):
         ' INSERT INTO public.accounts(id,amount) VALUES(1,10);',
         "ALTER TABLE public.accounts ADD COLUMN note text;"
         " UPDATE public.accounts SET note='initial; value' WHERE id=1;",
-        'ALTER TABLE public.accounts ADD COLUMN failed int;'
+        'ALTER TABLE public.accounts DROP COLUMN note;'
+        ' CREATE TABLE public.aborted(a int,b int,PRIMARY KEY (a,b));'
+        ' ALTER TABLE public.accounts ADD COLUMN failed int;'
         ' INSERT INTO public.accounts(id,amount) VALUES(1,20);',
         '-- txn-mode=off\nALTER TABLE public.accounts ADD COLUMN retained integer;'
         ' INSERT INTO public.accounts(id,amount) VALUES(1,30);',
@@ -60,7 +62,13 @@ def exercise(urls, ports, targets):
         " INSERT INTO public.invoices(id,customer,paid,payment,credits,code)"
         " VALUES(1,'00000000-0000-0000-0000-000000000001',TRUE,35.15,12,'PG');",
         'CREATE TABLE public.clients(id uuid PRIMARY KEY, label character varying(31));'
-        ' ALTER TABLE public.clients ADD COLUMN expires timestamp(0) with time zone;',
+        ' ALTER TABLE public.clients ADD COLUMN expires timestamp(0) with time zone;'
+        ' CREATE TABLE public.journal(id bigint, tenant integer, seq smallint NOT NULL, PRIMARY KEY (tenant,id));'
+        ' INSERT INTO public.journal(id,tenant,seq) VALUES(1,10,1),(1,20,2);'
+        ' ALTER TABLE public.journal DROP COLUMN seq;'
+        ' ALTER TABLE public.journal DROP COLUMN IF EXISTS seq;'
+        ' ALTER TABLE public.journal ADD COLUMN info text;'
+        " UPDATE public.journal SET info='active' WHERE id=1;",
     ]
     cases = []
     for plan, statement in enumerate(statements, 1):
@@ -78,6 +86,14 @@ def exercise(urls, ports, targets):
             if plan >= 8:
                 data['invoice'] = sql(managed, 'SELECT paid,payment,credits,code FROM invoices')
                 assert data['invoice'] == 't|35.15|12|PG'
+            if plan >= 3:
+                assert sql(managed, "SELECT to_regclass('public.aborted') IS NULL") == 't'
+            if plan == 9:
+                data['journal'] = sql(managed, 'SELECT * FROM journal ORDER BY tenant')
+                assert data['journal'] == '1|10|active\n1|20|active'
+                schema = next(s for s in data['projection'][0]['schemas'] if s['name']=='public')
+                table = next(t for t in schema['tables'] if t['name']=='journal')
+                assert table['indexes'][0]['expressions'] == ['tenant','id']
             states.append(data)
         go, rust = states
         assert go == rust, (plan, go, rust)

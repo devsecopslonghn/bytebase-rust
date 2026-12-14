@@ -3625,3 +3625,23 @@ verifiers took 2m51s across 351 cases and 104 Web calls. Six malformed
 authentication requests retained their recorded differences. Compare
 `benchmarks/results/m2-release-check-affected.json` with the checked-in
 auth-info summary. The timing file also includes earlier debug builds.
+
+[Run 49268169087](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49268169087)
+passed all seven jobs on `1784fa2` in 27m23s. The build took 11m02s
+and the HA lane took 16m09s.
+
+### Composite keys and dropped attributes
+
+The final debug revision passed 11 focused tests and ten paired DDL
+cases on each of PostgreSQL 16.16 and 18.7 in 22s and 20s respectively.
+The builds took 3s for check, 37s for focused tests and 42s for debug.
+Both versions reported the index expressions tenant then id, with
+int4_ops then int8_ops. PostgreSQL 18 also preserved named NOT NULL
+constraints.
+
+The 17m02s local integration passed descriptor checks, formatting, clippy,
+443 workspace tests (five ignored), a 10m21s release build and 10
+affected suites in 5m28s. The suites compared 126 paired cases and
+24 Web calls with five Rust guards. The release snapshots are in
+`benchmarks/results/task-ddl-cases.json`. The last two task_ddl entries
+in the debug timing log cover PostgreSQL 16 and 18 respectively.

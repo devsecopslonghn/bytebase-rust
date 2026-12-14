@@ -2137,3 +2137,14 @@ The release checks passed local gates and 10 affected suites with six
 previously recorded auth-info differences. Full CI is pending for this
 revision. The preceding periodic release comparison passed in run
 49262877724 on d96242e.
+
+### PostgreSQL composite keys and DROP COLUMN
+
+Extended the migration executor and schema history projection together.
+The paired DDL comparison includes transaction rollback, partial
+autocommit, a process interruption and replica recovery. Both PostgreSQL
+16 and 18 passed the debug comparison. General index definitions,
+CASCADE and arbitrary DDL remain open.
+
+Local integration passed 10 affected suites. Full CI is pending for
+the composite key revision.
