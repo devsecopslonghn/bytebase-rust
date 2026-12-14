@@ -175,6 +175,86 @@ def verify(root, urls, ports, source):
     batch = '\n'.join([composite, missing.replace('logs', 'events'), missing.replace('logs', 'messages')])
     run(batch, dict(attempt='33', postedCount=2), 2)
     run(batch.replace('public.', ''), dict(attempt='34', postedCount=2, supersededCount=2), 2, mysql)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE"]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    clean = 'UPDATE public.accounts SET amount=amount + 1 WHERE id BETWEEN 2 AND 4;'
+    missing = 'UPDATE public.accounts SET amount=amount - 1;'
+    comparison = 'UPDATE public.accounts SET amount=NULL WHERE NULL <> id;'
+    mixed = '\n'.join([clean, missing, comparison])
+    run(mixed, dict(attempt='35', postedCount=2, supersededCount=2), 2, both)
+    run('\n'.join([comparison, clean, missing]), dict(attempt='36', keptCount=2), 2, both[::-1])
+    fixed = clean + '\nDELETE FROM public.accounts WHERE amount IS NOT NULL;'
+    run(fixed, dict(attempt='37', supersededCount=2), 0, both)
+    run(mixed.replace('public.', ''), dict(attempt='38', postedCount=2), 2, mysql)
+    run(fixed.replace('public.', ''), dict(attempt='39', supersededCount=2), 0, mysql)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,5]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    run(mixed, dict(attempt='40', postedCount=1), 1, both)
+    enable_rule(urls)
+    run(mixed, dict(attempt='41', postedCount=1, supersededCount=1), 1, both)
+    run(fixed, dict(attempt='42', supersededCount=1), 0, both)
+
+    # An open review finding holds the automatic rollout on a submitted
+    # issue. A second review after a plan edit retires the old thread.
+    # Keep execution manual so the new task can be inspected before claim.
+    for url in urls:
+        sql(url, """UPDATE instance SET environment='prod' WHERE resource_id='pg';
+            UPDATE policy SET payload='{"automatic":false}'
+              WHERE resource='environments/prod' AND type='ROLLOUT';
+            INSERT INTO plan(project,id,creator,name,description,config)
+              SELECT 'alpha',303,creator,'Correction','',config FROM plan
+              WHERE project='alpha' AND id=302;
+            INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+              VALUES ('alpha',303,303,'a@example.com','Correction','DATABASE_CHANGE','OPEN',
+                     '{"approval":{"approvalFindingDone":true,"approvalInputVersion":"9007199254740993"}}')""")
+
+    initial_audits = len(cases)
+    for attempt, statement in enumerate([mixed, fixed]):
+        set_sheet(urls, statement, 303)
+        if attempt:
+            for url in urls:
+                sql(url, """UPDATE plan SET config=jsonb_set(config,'{approvalInputVersion}','"9007199254740994"')
+                    WHERE project='alpha' AND id=303;
+                    UPDATE issue SET payload=jsonb_set(payload,'{approval,approvalInputVersion}','"9007199254740994"')
+                    WHERE project='alpha' AND id=303""")
+        start = rpc(active, 303)
+        states = []
+        for url in urls:
+            wait_for(url, "SELECT status FROM review_run WHERE project='alpha' AND issue_id=303", 'DONE')
+            if attempt:
+                wait_for(url, "SELECT status FROM issue WHERE project='alpha' AND id=303", 'DONE')
+            state = json.loads(sql(url, """SELECT json_build_object(
+                'issue',i.status,'rollout',p.config->'hasRollout',
+                'review',json_build_array(r.status,r.attempt,r.payload,
+                    EXISTS(SELECT FROM replica_heartbeat h WHERE h.replica_id=r.replica_id)),
+                'comments',(SELECT json_agg(json_build_array(thread_state,payload) ORDER BY created_at)
+                    FROM issue_comment WHERE project='alpha' AND issue_id=303),
+                'tasks',(SELECT json_agg(json_build_array(instance,db_name,environment,type,payload) ORDER BY id)
+                    FROM task WHERE project='alpha' AND plan_id=303),
+                'runs',(SELECT count(*) FROM task_run WHERE project='alpha'))
+                FROM plan p JOIN issue i ON p.project=i.project AND p.id=i.plan_id
+                JOIN review_run r ON i.project=r.project AND i.id=r.issue_id
+                WHERE p.project='alpha' AND p.id=303"""))
+            assert state['review'] == ['DONE', attempt, {'approvalInputVersion':str(9007199254740993 + attempt)}, True],state
+            thread, = [c for c in state['comments'] if 'reviewMetadata' in c[1]]
+            assert thread[0] == ('RESOLVED' if attempt else 'OPEN'),state
+            assert state['runs'] == 0,state
+            if attempt:
+                assert thread[1]['reviewMetadata']['superseded'] and state['rollout'],state
+                task, = state['tasks']
+                assert task[:3] == ['pg','app','prod'],task
+                assert task[4]['sheetSha256'] == hashlib.sha256(fixed.encode()).hexdigest(),task
+            else:
+                assert state['issue']=='OPEN' and not state['rollout'] and not state['tasks'],state
+            audit = snapshot(url)['audit']
+            assert len(audit) == initial_audits + attempt + 1, audit[-1]
+            state['audit'] = audit[-1]
+            assert state['audit']['response'].pop('createTime')
+            states.append(state)
+        assert states[0] == states[1],states
+        cases.append(dict(statement=statement, start=start, state=states[0], end=rpc(active,303,'GetReviewRun')))
     return cases, web
 
 
@@ -195,7 +275,7 @@ def main():
 
         def prepare_crash(urls):
             enable_rule(urls)
-            set_sheet(urls, DELETE, 301)
+            set_sheet(urls, 'UPDATE public.accounts SET amount=amount + 1 WHERE id = 2;\n' + DELETE, 301)
 
         def after_stop(urls):
             cases.extend(exercise(root, urls, binaries, 'syntax', finding_setup=prepare_crash))

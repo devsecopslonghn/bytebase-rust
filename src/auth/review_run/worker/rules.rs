@@ -21,11 +21,13 @@ struct Dialect {
 
 impl Dialect {
     fn new(table: &str, column: &str, keywords: &'static str) -> Self {
+        let integer = r"-?[0-9]{1,9}";
+        let value = format!(r"(?:{integer}|NULL|{column} [*/+-] [0-9]{{1,9}})");
         let write = format!(
-            r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *-?[0-9]{{1,9}})?\z"
+            r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *({value}))?\z"
         );
         let comparison = format!(
-            r"\A(?:SELECT \* FROM|DELETE FROM) ({table}) WHERE (({column}) (=|!=|<>) NULL)\z"
+            r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE (?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer})))\z"
         );
         let id = r"[a-z_][a-z_0-9]{0,62}";
         let alter = format!(
@@ -125,7 +127,7 @@ fn dialect(engine: &str) -> Option<&'static Dialect> {
     static PG: LazyLock<Dialect> = LazyLock::new(|| {
         Dialect::new(
             r"public\.[a-z_][a-z_0-9]{0,62}",
-            r#""[a-z_][a-z_0-9]{0,62}""#,
+            r#"(?:[a-z_][a-z_0-9]{0,62}|"[a-z_][a-z_0-9]{0,62}")"#,
             include_str!("rules/postgres.txt"),
         )
     });
@@ -147,33 +149,64 @@ pub(super) fn created_table<'a>(body: &'a str, engine: &str) -> Option<(&'a str,
     dialect(engine)?.primary_key(body)
 }
 
+pub(super) enum Filtered {
+    Clean,
+    Finding(Violation),
+}
+
+impl Dialect {
+    fn valid_assignment(&self, target: &str, value: &str) -> bool {
+        !self.keywords.contains(target)
+            && !value
+                .split_once(' ')
+                .is_some_and(|(name, _)| self.keywords.contains(name))
+    }
+}
+
+// Only classify a whole, simple WHERE clause. A clean predicate is different
+// from an expression whose semantics require a full SQL parser.
+pub(super) fn filtered(body: &str, engine: &str) -> Option<Filtered> {
+    let dialect = dialect(engine)?;
+    let captures = dialect.comparison.captures(body)?;
+    if dialect.keywords.contains(&captures[1])
+        || body.starts_with("UPDATE ") != captures.get(2).is_some()
+        || captures
+            .get(2)
+            .is_some_and(|target| !dialect.valid_assignment(target.as_str(), &captures[3]))
+        || ["left", "right", "tested"]
+            .into_iter()
+            .filter_map(|name| captures.name(name))
+            .any(|c| dialect.keywords.contains(c.as_str()))
+    {
+        return None;
+    }
+    let Some(op) = captures.name("op").or_else(|| captures.name("rev")) else {
+        return Some(Filtered::Clean);
+    };
+    let expr = captures.name("expr")?;
+    let fix = if op.as_str() == "=" {
+        "IS NULL"
+    } else {
+        "IS NOT NULL"
+    };
+    Some(Filtered::Finding(Violation {
+        rule: "REQUIRE_IS_NULL",
+        code: "NU101",
+        message: format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str()),
+        start: expr.start(),
+    }))
+}
+
 pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
     let dialect = dialect(engine)?;
     if body.starts_with("ALTER TABLE ") {
         return dialect.alteration(body, engine);
     }
-    if let Some(captures) = dialect.comparison.captures(body) {
-        if dialect.keywords.contains(&captures[1]) || dialect.keywords.contains(&captures[3]) {
-            return None;
-        }
-        let expr = captures.get(2)?;
-        let fix = if &captures[4] == "=" {
-            "IS NULL"
-        } else {
-            "IS NOT NULL"
-        };
-        return Some(Violation {
-            rule: "REQUIRE_IS_NULL",
-            code: "NU101",
-            message: format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str()),
-            start: expr.start(),
-        });
-    }
     let captures = dialect.write.captures(body)?;
     let name = &captures[2];
     if captures
         .get(4)
-        .is_some_and(|column| dialect.keywords.contains(column.as_str()))
+        .is_some_and(|column| !dialect.valid_assignment(column.as_str(), &captures[5]))
     {
         return None;
     }

@@ -1978,3 +1978,12 @@ Exclude workspace crates from both profiles. Keep the single build
 job and revision checks on every published artifact. A cold cache
 still runs the same gates. The HA lane needs the real fifteen-minute
 periodic sync tick even with a warm cache.
+
+### Distinguish clean DML from an incomplete review
+
+A review that finishes with no findings can supersede open threads
+and start an approved rollout. Require a complete classification of
+every statement before claiming a mixed sheet. Counting all statements
+toward the 64-statement bound keeps a long sequence of clean writes
+from bypassing the limit. Compare retained fingerprints after moving
+a finding across a clean statement and changing the target order.

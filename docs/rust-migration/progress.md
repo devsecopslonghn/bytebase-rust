@@ -2164,3 +2164,14 @@ its own check in 49278560473.
 
 The local integration passed 112 paired cases. Full CI for this
 revision remains pending.
+
+### SQL Review V2 and rollout after corrected writes
+
+PostgreSQL and MySQL explicit policies now cover simple filtered
+writes alongside missing WHERE clauses and null comparisons. The
+submitted issue comparison checks approval at both generations and
+the task's corrected sheet hash after review completion. Compound
+predicates, broad SQL parsing, default-policy DML and AI remain open.
+
+The local integration passed 303 paired cases. Full CI for this
+revision remains pending.

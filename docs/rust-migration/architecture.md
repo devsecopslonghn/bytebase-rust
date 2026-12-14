@@ -1647,3 +1647,19 @@ Backup and preview advance a shared character cursor over the original
 sheet with CRLF counted as a single line break. The execution log
 continues to store byte offsets. Rollback reads only assignment targets
 when deciding whether a unique key remains usable.
+
+### PostgreSQL and MySQL review of mixed writes
+
+SQL review distinguishes a clean statement, a finding and a statement
+outside the supported grammar. A disabled REQUIRE_WHERE or REQUIRE_IS_NULL
+rule emits no finding. An unsupported predicate defers the whole review.
+The worker bounds the number of statements even when all are clean.
+One-line updates accept integer arithmetic and literal NULL. Simple
+WHERE comparisons include NULL on either side, IS NULL, IS NOT NULL
+and integer ranges.
+
+The differential fixture compares reordered statements and target
+sets, switches review rules, and retries a mixed sheet after a crash.
+A separate submitted issue retains the open finding until its next
+review supersedes the thread. Check for one task for the corrected
+statement and no execution under a manual rollout policy.

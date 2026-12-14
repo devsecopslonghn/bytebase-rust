@@ -3671,3 +3671,26 @@ include cancellation under a table lock, failed second copy, transaction
 rollback, commit retries and recovery before and after commit.
 See `benchmarks/results/m2-predicates-affected.json` and
 `benchmarks/results/m2-predicates-timings.json` for inputs and timings.
+
+### SQL Review V2 and rollout after corrected writes
+
+The initial submitted issue had no approval. It stayed OPEN on Go
+after the second review. The updated fixture sets approvalFindingDone
+and the matching approvalInputVersion at each generation. An open
+review thread still prevents the first rollout. The second run retires
+that thread and creates one task under a manual stage policy.
+
+The incremental check took three seconds, seven focused tests took
+32 seconds and the debug build took 36 seconds. Using the same binary,
+the updated differential passed 48 paired cases, four Web calls and
+nine Rust guards in 24 seconds. The timing log includes the failed
+fixture and the time to record its diagnostics.
+
+The integration gates took 14m10s including the 10m23s release build.
+Both descriptor checks, formatting, clippy and 445 Rust tests passed
+with five ignored. Eleven affected release suites took 2m34s and compared
+303 paired cases, 56 Connect-Web calls and 43 Rust guards. The suites
+include approval, review, thread resolution, worker interruption, restart
+and automatic rollout.
+See `benchmarks/results/m2-review-dml-affected.json` and
+`benchmarks/results/m2-review-dml-timings.json` for inputs and timings.

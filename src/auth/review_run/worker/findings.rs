@@ -1,6 +1,6 @@
 //! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
 //! if even one line falls outside this grammar.
-use super::rules::{Violation, classify, created_table};
+use super::rules::{Filtered, Violation, classify, created_table, filtered};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -40,19 +40,21 @@ pub(super) fn evaluate(
         return None;
     }
     let mut created = std::collections::HashSet::new();
+    let mut statements = 0;
     for (index, line) in sql.lines().enumerate() {
         if line.is_empty() {
             continue;
+        }
+        statements += 1;
+        if statements > 64 {
+            return None;
         }
         let body = line.strip_suffix(';')?;
         // A later DROP or ALTER may remove the table or supply its missing
         // key. Evaluate only sheets of independent simple creates here.
         let v = if body.starts_with("CREATE TABLE ") {
             let (table, primary) = created_table(body, engine)?;
-            if created.is_empty() && !entries.is_empty()
-                || !created.insert(table)
-                || created.len() > 64
-            {
+            if created.is_empty() && statements != 1 || !created.insert(table) {
                 return None;
             }
             if primary {
@@ -68,7 +70,14 @@ pub(super) fn evaluate(
             if !created.is_empty() {
                 return None;
             }
-            classify(body, engine)?
+            if body.contains(" WHERE ") {
+                match filtered(body, engine)? {
+                    Filtered::Clean => continue,
+                    Filtered::Finding(v) => v,
+                }
+            } else {
+                classify(body, engine)?
+            }
         };
         let number = match v.rule {
             "REQUIRE_IS_NULL" => 5,
@@ -83,6 +92,9 @@ pub(super) fn evaluate(
             .iter()
             .any(|r| r == v.rule || r.as_i64() == Some(number))
         {
+            if matches!(v.rule, "REQUIRE_IS_NULL" | "REQUIRE_WHERE") {
+                continue;
+            }
             return None;
         }
         let range = format!("{}-{}", v.start, body.len());
@@ -97,11 +109,8 @@ pub(super) fn evaluate(
             violation: v,
             key: format!("{key}/{count}"),
         });
-        if entries.len() > 64 {
-            return None;
-        }
     }
-    if entries.is_empty() && created.is_empty() {
+    if statements == 0 {
         return None;
     }
     let mut results = Vec::new();
@@ -264,6 +273,36 @@ mod tests {
         assert_eq!(results[1]["statementAnchor"]["startPosition"]["line"], 3);
     }
     #[test]
+    fn distinguish_clean_disabled_and_unsupported_conditions() {
+        let run = |sql: &str, rules: &str| {
+            evaluate(sql, "s", "sha", vec!["db".into()], rules, "POSTGRES")
+        };
+        let clean = "UPDATE public.t SET x=x + 1 WHERE id BETWEEN 2 AND 4;";
+        let bad = "UPDATE public.t SET x=NULL WHERE NULL <> id;";
+        let mixed = format!("{clean}\n{bad}\nDELETE FROM public.t;");
+        let results = run(&mixed, "[1,5,6]").unwrap();
+        assert_eq!(results.len(), 2);
+        assert_eq!(results[0]["statementAnchor"]["startPosition"]["line"], 2);
+        assert_eq!(results[0]["reviewMetadata"]["codes"], json!(["NU101"]));
+        assert_eq!(results[1]["reviewMetadata"]["codes"], json!(["WH101"]));
+        assert!(run(&mixed, "[1]").unwrap().is_empty());
+        assert!(run(&format!("{clean}\n").repeat(65), "[1,6]").is_none());
+        for extra in [
+            "DELETE FROM public.t WHERE select = 1;",
+            "UPDATE public.t WHERE id = 2;",
+            "DELETE FROM public.t SET x=1 WHERE id = 2;",
+            "DELETE FROM public.t WHERE id = NULL OR x = 1;",
+            "UPDATE public.t SET x=select + 1 WHERE x = 2;",
+            "CREATE TABLE public.c (id INT);",
+        ] {
+            assert!(
+                run(&format!("{clean}\n{extra}"), "[1,5,6]").is_none(),
+                "{extra}"
+            );
+        }
+    }
+
+    #[test]
     fn defer_partial_or_ambiguous_sheets() {
         for sql in [
             "",
@@ -271,7 +310,7 @@ mod tests {
             "UPDATE public.x;",
             "DELETE FROM public.x WHERE true;",
             "DELETE FROM public.x; DROP TABLE t;",
-            "UPDATE public.t SET x=1;",
+            "UPDATE public.t SET x=unknown();",
             &"DELETE FROM public.t;\n".repeat(65),
         ] {
             assert!(missing_where(sql, "s", "sha", "db").is_none());
