@@ -1920,3 +1920,10 @@ in progress. Local PostgreSQL changes on that base passed the affected
 checks. Full regression for the new revision is pending publication
 and CI. The next workflow expands PreviewTaskRunRollback to select
 multiple writes from a backed-up range. Frontend sources are unchanged.
+
+### Backup range preview on PostgreSQL
+
+Local affected release checks passed on top of 65ce397. Both this
+preview and execution are pending full CI. The preceding 49186521568
+run is for cea0730. Next verify independent PostgreSQL task claims,
+cancellation and restart with more than one blocked session.

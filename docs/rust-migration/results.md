@@ -3134,3 +3134,23 @@ first descriptor check to the final local verifier was 17m35s.
 The earlier 38m38s checkpoint included 58 suites and debug work,
 so these durations cover different scopes. Full CI for the new
 revision is pending. See benchmarks/results/m2-task-text-*.
+
+### Multiple writes in one rollback preview
+
+Against Go 746a8d401e9ecce10deec8e0069efe67660cef11,
+verify_task_rollback.py passed 39 release cases and four Connect-Web
+calls. The harness applied the generated SQL on isolated PostgreSQL
+targets. The deleted row returned, both updated columns were restored
+and a later change in another column survived. Tests include CRLF,
+Unicode positions, quoted identifiers, nested comment delimiters,
+truncation, search path shadowing and alternative keys. No preview
+request added an audit entry. The app never runs generated SQL.
+
+Two incremental iterations checked the shared grammar and then catalog
+resolution. The latter passed 12 focused Rust tests. Debug differentials
+took 155s across both iterations. The frozen gate ran both descriptor
+checks, fmt, clippy, locked workspace tests (425 passed, five ignored)
+and a single release build of binaries and examples (11m32s) via
+orca-build. Ten affected suites took 4m13s for 231 paired cases,
+44 Connect-Web calls and four Rust guards. Integration took 17m17s
+locally. Full CI remains pending. See benchmarks/results/m2-rollback-sheets-*.

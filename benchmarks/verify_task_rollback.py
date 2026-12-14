@@ -112,7 +112,79 @@ def verify(urls,ports,managed):
     sheet('DELETE FROM public.users WHERE id=1;')
     log([item,dict(item,targetTable=dict(item['targetTable'],table='copy"two'))])
     check('quoted backup names and item order')
-    log([item])
+    # A single backup can cover several changes to the same table. The
+    # preview quotes every selected DML but only restores matching fields.
+    both("""UPDATE db_schema SET metadata=jsonb_set(metadata::jsonb,'{schemas,0,tables,0,columns}',
+          '[{"name":"id"},{"name":"balance"},{"name":"Display;Name"},{"name":"untouched"}]')
+          WHERE instance='local' AND db_name='demo'""")
+    for url in managed:
+        sql(url,"""ALTER TABLE users ADD COLUMN "Display;Name" text, ADD COLUMN untouched text;
+            ALTER TABLE backup.copied ADD COLUMN "Display;Name" text, ADD COLUMN untouched text;
+            UPDATE backup.copied SET "Display;Name"='Bình',untouched='backup';
+            INSERT INTO backup.copied VALUES(2,18,'second','original');
+            UPDATE users SET balance=3,"Display;Name"='changed',untouched='newer'""")
+    first="""UPDATE "public"."users" SET "Display;Name"='Hà Nội; O''Brien',balance=-2.50 WHERE id=1;"""
+    second='UPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50;'
+    third='DELETE FROM public.users WHERE id=2;'
+    wide=dict(item,endPosition=dict(line=5,column=0))
+    log([wide])
+    sheet('\r\n'.join([first,second,third]))
+    restore=check('restore several changes',rest=True)
+    assert restore['status']==200,restore
+    statement=restore['body']['statement']
+    assert statement.count('EXCLUDED."balance"')==1 and 'EXCLUDED."untouched"' not in statement
+    for url in managed:
+        sql(url,statement)
+        actual=json.loads(sql(url,'SELECT json_agg(json_build_array(id,balance,"Display;Name",untouched) ORDER BY id) FROM users'))
+        assert actual==[[1,42,'Bình','newer'],[2,18,'second','original']],actual
+    log([dict(item,startPosition=dict(line=2,column=0),endPosition=dict(line=3,column=0))])
+    selected=check('select middle command')['body']['statement']
+    assert second[:-1] in selected and 'EXCLUDED."Display;Name"' not in selected and third[:-1] not in selected
+    log([dict(item,endPosition=dict(line=1,column=len(first)))])
+    assert check('unicode end column')['status']==200
+    log([dict(item,endPosition=dict(line=1,column=len(first)-1))])
+    assert check('partial first command')['status']==500
+    log([wide])
+    sheet('UPDATE public.other SET id=3 WHERE id=2; '+second)
+    assert check('only matching table contributes fields')['status']==200
+    sheet(second+' UPDATE public.users SET id=9 WHERE id=2;')
+    assert check('second update changes key')['status']==500
+    sheet("""UPDATE public.users SET "Display;Name"='/*/ */' WHERE id=1;""")
+    escaped=check('comment delimiters')['body']['statement']
+    assert escaped.count('/*')==escaped.count('*/')==1
+    sheet("""UPDATE public.users SET "Display;Name"='"""+'đ'*1050+"""' WHERE id=1;""")
+    assert '...\n*/' in check('truncate at character boundary')['body']['statement']
+    # A relation in the first schema can hide the backup table.
+    def catalog(path,extra):
+        both(f"""UPDATE db_schema SET metadata=jsonb_set(jsonb_set(metadata::jsonb,
+            '{{searchPath}}',$p$ {json.dumps(path)} $p$),
+            '{{schemas,1}}',$p$ {json.dumps(extra)} $p$) WHERE instance='local' AND db_name='demo'""")
+    sheet('UPDATE users SET balance=1 WHERE id=2;')
+    shadow=dict(name='Region,East',views=[dict(name='users')])
+    catalog('"$user", pg_catalog, "Region,East", PUBLIC',shadow)
+    assert check('view shadows public')['status']==500
+    catalog('missing, PUBLIC',shadow)
+    assert check('catalog path fallback')['status']==200
+    catalog('missing',shadow)
+    assert check('configured path misses relation')['status']==500
+    sheet('UPDATE public.users SET balance=1 WHERE id=2;')
+    assert check('explicit schema overrides path')['status']==200
+    both("""UPDATE db_schema SET metadata=metadata::jsonb-'searchPath' WHERE instance='local' AND db_name='demo'""")
+    sheet('UPDATE public.users SET balance=0,id=3 WHERE id=1;')
+    def index(value):
+        both(f"""UPDATE db_schema SET metadata=jsonb_set(metadata::jsonb,
+            '{{schemas,0,tables,0,indexes,1}}',$p$ {json.dumps(value)} $p$)
+            WHERE instance='local' AND db_name='demo'""")
+    alternative=dict(name='other_key',unique=True,expressions=['untouched'],isConstraint=True)
+    index(alternative)
+    assert 'ON CONSTRAINT "other_key"' in check('alternate unique constraint')['body']['statement']
+    definition='CREATE UNIQUE INDEX ux ON public.users (untouched)'
+    index(dict(alternative,isConstraint=False,definition=definition))
+    assert 'ON CONFLICT ("untouched")' in check('unique index inference')['body']['statement']
+    index(dict(alternative,isConstraint=False,definition=definition+' WHERE balance > 0'))
+    assert check('skip partial index')['status']==500
+    sheet(first+'\n'+second+'\n'+third)
+    log([wide])
     return records
 
 

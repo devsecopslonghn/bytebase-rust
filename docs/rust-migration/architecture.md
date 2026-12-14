@@ -1132,6 +1132,16 @@ one restore per backup item in log order. The handler opens no connection
 to a managed PostgreSQL server. Only the differential harness executes
 the output, on two disposable targets populated with synthetic rows.
 
+For a sheet up to 8 KiB the preview parser reads the complete supported
+UPDATE and DELETE sequence, then selects the statements inside each
+backup range. Columns use character positions, with CRLF counting as a
+single newline. Execution log offsets remain byte based. The original
+SQL comment includes all selected writes. Only writes to the backed-up
+table contribute to the ordered list of fields to restore. Unqualified
+names use the stored search path, including relation shadowing. An
+empty effective path defaults to public. The preview skips generated
+columns and checks every updated column against candidate conflict keys.
+
 ### Migration executor prerequisites
 
 The available task loop checks freshness first. Its next claim selects

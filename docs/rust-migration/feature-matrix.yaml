@@ -1332,7 +1332,7 @@
         "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
         "Release tasks record pending file ranges in release order, applied counts and latest deleted revisions. Missing or unreadable releases can still create tasks without a snapshot.",
         "GetTaskRunSession checks bb.taskRuns.list, scopes tasks to a plan and reads PostgreSQL activity by application name. CockroachDB remains pending.",
-        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for a single simple PostgreSQL DELETE or UPDATE. Other dialects and general SQL parsing remain pending."
+        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Other dialects and general SQL parsing remain pending."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1345,6 +1345,8 @@
         "src/auth/rollouts/runs/log.rs",
         "src/auth/rollouts/runs/session.rs",
         "src/auth/rollouts/runs/rollback.rs",
+        "src/auth/rollouts/runs/rollback/statements.rs",
+        "src/auth/rollouts/postgres_dml.rs",
         "src/auth/instances/preview.rs",
         "src/store/rollout_filter.rs",
         "src/auth/service.rs",

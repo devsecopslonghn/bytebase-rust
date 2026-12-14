@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 24,
+    "cases": 39,
     "status": "passed",
     "services_cleaned": true
   },
@@ -275,6 +275,161 @@
         "status": 200,
         "body": {
           "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copied\";\n/*\nOriginal SQL:\nDELETE FROM public.users WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"backup\".\"copy\"\"two\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "restore several changes",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE \"public\".\"users\" SET \"Display;Name\"='H\u00e0 N\u1ed9i; O''Brien',balance=-2.50 WHERE id=1;\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50;\nDELETE FROM public.users WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\", \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "select middle command",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unicode end column",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE \"public\".\"users\" SET \"Display;Name\"='H\u00e0 N\u1ed9i; O''Brien',balance=-2.50 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\", \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "partial first command",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no original SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "only matching table contributes fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.other SET id=3 WHERE id=2;\nUPDATE public.users SET balance=3 WHERE id=1 AND balance=-2.50\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "second update changes key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "comment delimiters",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"='/ * / * /' WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "truncate at character boundary",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET \"Display;Name\"='\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111\u0111...\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"Display;Name\" = EXCLUDED.\"Display;Name\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "view shadows public",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 5:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "catalog path fallback",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "configured path misses relation",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: could not find statement at position (line 1:0 - 5:0)"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "explicit schema overrides path",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=1 WHERE id=2\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "alternate unique constraint",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0,id=3 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"other_key\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\", \"id\" = EXCLUDED.\"id\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "unique index inference",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0,id=3 WHERE id=1\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT (\"untouched\") DO UPDATE SET \"balance\" = EXCLUDED.\"balance\", \"id\" = EXCLUDED.\"id\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "skip partial index",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for table"
         },
         "cookies": []
       }

@@ -6,11 +6,8 @@ use tokio_postgres::config::SslMode;
 // Match the entire sheet before claiming. An unsupported command must
 // never cause a supported prefix to run on its own.
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    let id = r#"(?:[a-z_][a-z_0-9]*|"(?u:[^"\x00\r\n]|"")+")"#;
+    use crate::auth::rollouts::postgres_dml::{IDENTIFIER as id, LITERAL as literal};
     let table = format!(r"{id}\.{id}");
-    // Ordinary strings only. Backslash behavior depends on the server's
-    // standard_conforming_strings setting. Quotes escape by doubling.
-    let literal = r"(?:-?[0-9]+(?:\.[0-9]+)?|NULL|TRUE|FALSE|'(?u:[^'\\\x00\r\n]|'')*')";
     let assignment = format!(r"{id}\s*=\s*{literal}");
     let predicate = format!(r"{assignment}(?:\s+AND\s+{assignment})*");
     let update = format!(

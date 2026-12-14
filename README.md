@@ -32,7 +32,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - PlanService validates gh-ost flags on change sheets. The worker reports unsupported engines. Live MySQL and MariaDB migration checks remain pending.
 - RolloutService GetRollout, ListRollouts, GetTaskRun, ListTaskRuns and GetTaskRunLog.
 - GetTaskRunSession reads PostgreSQL activity, including sessions blocked by a task and sessions blocking it. The connection uses the same transport restrictions as database preview.
-- PreviewTaskRunRollback generates PostgreSQL restore SQL for a single simple DELETE or UPDATE with integer literals. The API only returns a preview.
+- PreviewTaskRunRollback generates PostgreSQL restore SQL for supported UPDATE and DELETE statements in the logged backup range, including multiple assignments, quoted names and ordinary text. The API only returns a preview.
 - RolloutService CreateRollout for change sheets with direct targets and database groups. An omitted or empty target selects all stages in the pinned implementation. Database creation specs generate project sheets and tasks for the 14 engines enabled by the reference server. Versioned releases retain per-database snapshots of pending files, applied counts and deleted revisions.
 - RolloutService BatchRunTasks queues manual and scheduled attempts, including retries. The pending scheduler promotes due attempts to AVAILABLE under rollout and database limits.
 - The task scheduler tracks the ten-minute HA grace period and checks migration target drift before execution. Failure notification delivery remains pending.

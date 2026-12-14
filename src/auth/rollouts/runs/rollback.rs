@@ -6,8 +6,7 @@ use super::{
 use crate::auth::wire::bytebase::v1::{
     PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse,
 };
-use regex::Regex;
-use std::sync::LazyLock;
+mod statements;
 
 pub(crate) const ROLLBACK: &str = "/bytebase.v1.RolloutService/PreviewTaskRunRollback";
 const INPUTS:&str="SELECT r.status,COALESCE((COALESCE(r.result->>'hasPriorBackup',r.result->>'has_prior_backup'))::boolean,false),
@@ -135,13 +134,6 @@ fn pos(item: &Value, key: &str) -> (u64, u64) {
     )
 }
 
-// Accept a single simple statement only. Do not guess a write set from
-// compound SQL, expressions, quoted names or a partially matched script.
-static SIMPLE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
-    r"(?ix)^(delete\s+from|update)\s+([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)(?:\s+set\s+([a-z_][a-z0-9_]*)\s*=\s*-?[0-9]+)?(?:\s+where\s+[a-z_][a-z0-9_]*\s*=\s*-?[0-9]+)?$").unwrap()
-});
-
 async fn postgres(
     db: &RequestDb,
     instance: &str,
@@ -174,23 +166,13 @@ async fn postgres(
             database = value.to_owned()
         }
     }
-    let unsupported = || {
-        ConnectError::unimplemented(
-            "rollback preview requires a simple PostgreSQL DELETE or UPDATE",
-        )
-    };
-    let script = script.trim_end();
-    let original = script.strip_suffix(';').unwrap_or(script);
-    if !original.is_ascii() || original.contains(['\n', '\r']) || original.len() > 1000 {
-        return Err(unsupported());
-    }
-    let captures = SIMPLE.captures(original).ok_or_else(unsupported)?;
-    let field = captures.get(3).map(|c| c.as_str().to_ascii_lowercase());
-    if captures[1].eq_ignore_ascii_case("update") != field.is_some() {
-        return Err(unsupported());
-    }
     let (start, end) = (pos(item, "startPosition"), pos(item, "endPosition"));
-    if start > (1, 0) || end < (1, script.len() as u64) {
+    let writes = statements::parse(script, start, end).ok_or_else(|| {
+        ConnectError::unimplemented(
+            "rollback preview requires supported PostgreSQL DELETE or UPDATE statements",
+        )
+    })?;
+    if writes.is_empty() {
         return Err(failure("no original SQL"));
     }
     let rows=db.query("SELECT s.metadata::text FROM db_schema s JOIN db d ON d.instance=s.instance AND d.name=s.db_name WHERE s.instance=$1 AND s.db_name=$2 AND NOT d.deleted".into(),vec![Box::new(instance.to_owned()),Box::new(database.clone())]).await.map_err(|_|failure("failed to get database metadata"))?;
@@ -212,16 +194,42 @@ async fn postgres(
         .iter()
         .find(|t| t["name"] == name)
         .ok_or_else(|| failure(format!("table metadata not found for {schema}.{name}")))?;
-    let relation = captures[2].to_ascii_lowercase();
-    if relation != format!("{schema}.{name}")
-        && !(schema == "public" && relation == name && list(&meta, "searchPath").is_empty())
-    {
+    let mut fields = Vec::new();
+    let mut matched = false;
+    let resolved = std::cell::OnceCell::new();
+    for write in &writes {
+        if write.table != name {
+            continue;
+        }
+        let namespace = write.schema.as_deref().or_else(|| {
+            resolved
+                .get_or_init(|| unqualified_schema(&meta, name))
+                .as_deref()
+        });
+        if namespace != Some(schema) {
+            continue;
+        }
+        matched = true;
+        for field in &write.fields {
+            if !fields.contains(field) {
+                fields.push(field.clone());
+            }
+        }
+    }
+    if !matched {
         return Err(failure(format!(
             "could not find statement at position (line {}:{} - {}:{})",
             start.0, start.1, end.0, end.1
         )));
     }
-    restore(table, schema, name, backup, original, field.as_deref())
+    restore(
+        table,
+        schema,
+        name,
+        backup,
+        &statements::comment(&writes),
+        &fields,
+    )
 }
 
 fn restore(
@@ -230,7 +238,7 @@ fn restore(
     name: &str,
     backup: &Value,
     original: &str,
-    field: Option<&str>,
+    fields: &[String],
 ) -> Result<String, ConnectError> {
     let columns = list(table, "columns");
     let mut names = Vec::new();
@@ -241,7 +249,7 @@ fn restore(
         }
         let key = text(col, "name");
         if col["identityGeneration"] == "ALWAYS" {
-            if field == Some(key) {
+            if fields.iter().any(|field| field == key) {
                 return Err(failure(format!(
                     "cannot restore an UPDATE of {key:?}, a GENERATED ALWAYS identity column"
                 )));
@@ -258,7 +266,7 @@ fn restore(
         quote(text(backup, "schema")),
         quote(text(backup, "table"))
     );
-    if let Some(field) = field {
+    if !fields.is_empty() {
         let indexes = list(table, "indexes");
         let target = indexes
             .iter()
@@ -276,7 +284,7 @@ fn restore(
                             .iter()
                             .map(|c| text(c, "name"))
                             .find(|key| v == key || v == &quote(key))?;
-                        (col != field).then(|| quote(col))
+                        (!fields.iter().any(|field| field == col)).then(|| quote(col))
                     })
                     .collect::<Option<Vec<_>>>()?;
                 if index["primary"] == true || index["isConstraint"] == true {
@@ -287,11 +295,111 @@ fn restore(
                     .then(|| format!("({})", parts.join(", ")))
             })
             .ok_or_else(|| failure("no disjoint unique key found for table"))?;
-        let f = quote(field);
+        let assignments = fields
+            .iter()
+            .map(|field| {
+                let f = quote(field);
+                format!("{f} = EXCLUDED.{f}")
+            })
+            .collect::<Vec<_>>()
+            .join(", ");
         out.push_str(&format!(
-            " ON CONFLICT {target} DO UPDATE SET {f} = EXCLUDED.{f}"
+            " ON CONFLICT {target} DO UPDATE SET {assignments}"
         ));
     }
     out.push(';');
     Ok(out)
+}
+
+// A view or sequence can hide a table later in the catalog search path.
+fn unqualified_schema(meta: &Value, name: &str) -> Option<String> {
+    let mut quoted = None;
+    let mut entries = Vec::new();
+    let mut start = 0;
+    let path = text(meta, "searchPath");
+    let mut chars = path.char_indices().peekable();
+    while let Some((pos, ch)) = chars.next() {
+        match quoted {
+            Some(q) if ch == q => {
+                if chars.next_if(|(_, next)| *next == q).is_none() {
+                    quoted = None
+                }
+            }
+            Some(_) => {}
+            None if matches!(ch, '"' | '\'') => quoted = Some(ch),
+            None if ch == ',' => {
+                entries.push(&path[start..pos]);
+                start = pos + 1;
+            }
+            None => {}
+        }
+    }
+    if quoted.is_some() {
+        return None;
+    }
+    entries.push(&path[start..]);
+    let mut names = entries
+        .into_iter()
+        .map(|part| {
+            let part = part.trim();
+            for delim in ['"', '\''] {
+                if let Some(inner) = part.strip_prefix(delim).and_then(|s| s.strip_suffix(delim)) {
+                    return inner.replace(&format!("{delim}{delim}"), &delim.to_string());
+                }
+            }
+            part.to_lowercase()
+        })
+        .filter(|schema| {
+            !schema.is_empty()
+                && schema != "$user"
+                && ![
+                    "pg_catalog",
+                    "information_schema",
+                    "pg_toast",
+                    "pg_temp_1",
+                    "pg_temp_2",
+                    "pg_global",
+                ]
+                .iter()
+                .any(|system| schema.eq_ignore_ascii_case(system))
+        })
+        .peekable();
+    if names.peek().is_none() {
+        return Some("public".into());
+    }
+    names.find(|schema| {
+        list(meta, "schemas").iter().any(|s| {
+            s["name"] == schema.as_str()
+                && [
+                    "tables",
+                    "views",
+                    "materializedViews",
+                    "externalTables",
+                    "sequences",
+                ]
+                .iter()
+                .any(|kind| {
+                    list(s, kind)
+                        .iter()
+                        .any(|relation| relation["name"] == name)
+                })
+        })
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn lookup_obeys_quoted_path_and_shadowing() {
+        let mut meta = json!({"searchPath":r#""$user", pg_catalog, "A,""B", PUBLIC"#,
+             "schemas":[{"name":"public","tables":[{"name":"t"}]},
+                        {"name":"A,\"B","sequences":[{"name":"t"}]}]});
+        assert_eq!(unqualified_schema(&meta, "t").as_deref(), Some("A,\"B"));
+        meta["searchPath"] = json!("missing");
+        assert!(unqualified_schema(&meta, "t").is_none());
+        meta["searchPath"] = json!("$user, pg_catalog");
+        assert_eq!(unqualified_schema(&meta, "t").as_deref(), Some("public"));
+    }
 }

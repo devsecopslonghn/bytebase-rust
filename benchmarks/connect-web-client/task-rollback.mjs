@@ -29,6 +29,9 @@ for(const binary of [false,true]){
     const name=parent+"/taskRuns/2";
     const preview=await client.previewTaskRunRollback({name},opts);
     assert.ok(preview.statement.includes('INSERT INTO "public"."users"'));
+    assert.ok(preview.statement.includes('EXCLUDED."Display;Name"'));
+    assert.ok(preview.statement.includes('Hà Nội; O'));
+    assert.ok(!preview.statement.includes('EXCLUDED."untouched"'));
     records.push({backend,binary,method:"PreviewTaskRunRollback"});
   }
 }

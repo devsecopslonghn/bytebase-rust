@@ -1,4 +1,5 @@
 mod create;
+mod postgres_dml;
 pub(super) mod runs;
 mod scheduler;
 pub(super) const CREATE: &str = "/bytebase.v1.RolloutService/CreateRollout";

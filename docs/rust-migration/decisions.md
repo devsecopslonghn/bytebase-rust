@@ -1679,3 +1679,15 @@ Use a managed target trigger in crash fixtures to count committed writes.
 Repeated assignments of the same value would otherwise conceal replay.
 A stopped replica can leave a pending changelog even when the target has
 committed. Automatic replay remains unsafe in this window.
+
+### Expand preview by backup range and table
+
+The original single-statement restriction is lifted for the bounded
+PostgreSQL literal grammar. Match the pinned Omni RestoreSQL selection
+and field ordering. A later update that changes the primary key rules it
+out for the whole restore. Use an unaffected unique constraint or a
+suitable non-partial unique index when available. The original SQL
+comment is limited to 1,000 characters before splitting nested comment
+delimiters. Unsupported statements anywhere in a sheet prevent partial
+preview. SET search_path within a sheet and general expressions remain
+outside this implementation.
