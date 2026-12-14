@@ -9,7 +9,7 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  migration-slices:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,11 @@ jobs:
         with:
           go-version: '1.27.5'
           cache-dependency-path: reference-source/go.sum
+      - name: Isolate results from checked-in evidence
+        run: |
+          echo "BB_WEB_DESCRIPTOR_DIR=$RUNNER_TEMP/web-descriptors" >> "$GITHUB_ENV"
+          mv benchmarks/results "$RUNNER_TEMP/previous-results"
+          mkdir benchmarks/results
       - run: cargo fmt --all --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - run: cargo test --locked --workspace
@@ -75,14 +80,104 @@ jobs:
       - name: Build pinned Go reference server
         working-directory: reference-source
         run: go build -p=4 -ldflags="-w -s" -o "$RUNNER_TEMP/bytebase-go" ./backend/bin/server/main.go
-      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_oauth_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_oidc_login.py --source reference-source --binary target/release/bytebase-rust
       - run: python3 benchmarks/verify_ldap_login.py --source reference-source --binary target/release/bytebase-rust
+      - run: python3 benchmarks/verify_exchange_cached.py --source reference-source
+      - run: python3 benchmarks/verify_plan_rules.py --source reference-source
+      - run: python3 benchmarks/verify_project_delivery.py --source reference-source
+      - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
+      - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: workspace-provision-differential
+          path: |
+            benchmarks/results/workspace-create-*
+            benchmarks/results/idp-store-*
+            benchmarks/results/login-provision-*
+            benchmarks/results/login-policy-*
+            benchmarks/results/login-finalize-*
+            benchmarks/results/oidc-login-*.json
+            benchmarks/results/ldap-login-*.json
+            benchmarks/results/exchange-cached.json
+            benchmarks/results/plan-rules-cases.json
+            benchmarks/results/project-delivery-*.json
+            benchmarks/results/sharepoint-url.json
+            benchmarks/results/sharepoint-graph.json
+      - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: login-workspace-differential
+          path: benchmarks/results/login-workspace-*
+      - run: python3 benchmarks/verify_workspaces.py --source reference-source --binary target/release/examples/workspace_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: conditional-workspace-differential
+          path: benchmarks/results/workspace-*
+      - run: python3 benchmarks/export_roles.py --source reference-source --check
+      - run: python3 benchmarks/export_license_config.py --source reference-source --check
+      - run: python3 benchmarks/verify_session_policy.py --source reference-source --binary target/release/examples/session_policy_probe
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: session-policy-differential
+          path: benchmarks/results/session-policy-*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authentication-info-differential
+          path: benchmarks/results/auth-info-*
+      - run: python3 benchmarks/verify_connect.py --source reference-source --binary target/release/examples/connect_probe --node node
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: connect-runtime-evaluation
+          path: benchmarks/results/connect-*
+      - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refresh-differential
+          path: benchmarks/results/refresh-*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: logout-differential
+          path: benchmarks/results/logout-*
+      - name: Bind release binaries to this run
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/servers"
+          cp target/release/bytebase-rust target/release/examples/project_probe "$RUNNER_TEMP/bytebase-go" "$RUNNER_TEMP/servers/"
+          test_bin=$(PYTHONPATH=benchmarks python3 -c 'from verify_project_delivery import loopback_binary; print(loopback_binary())')
+          strip --strip-debug -o "$RUNNER_TEMP/servers/loopback-test" "$test_bin"
+          "$RUNNER_TEMP/servers/loopback-test" --ignored --list | grep -Fx 'auth::service::loopback_server: test'
+          git rev-parse HEAD > "$RUNNER_TEMP/servers/revision"
+          git -C reference-source rev-parse HEAD > "$RUNNER_TEMP/servers/reference"
+          cd "$RUNNER_TEMP/servers"
+          sha256sum bytebase-go bytebase-rust project_probe loopback-test revision reference > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: servers-${{ github.sha }}
+          path: ${{ runner.temp }}/servers/
+          retention-days: 3
+          if-no-files-found: error
+          overwrite: true
+
+  identity:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_oauth_login.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_signup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_switch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_exchange.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_exchange_cached.py --source reference-source
       - run: python3 benchmarks/verify_reset.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_mail.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_actuator.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -119,6 +214,19 @@ jobs:
       - run: python3 benchmarks/verify_database_schema.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-identity
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  rollout:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
       - run: python3 benchmarks/verify_issue_comment_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_comment_update.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_issue_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -139,7 +247,6 @@ jobs:
       - run: python3 benchmarks/verify_plan_directive.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_wakeup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_plan_finding.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_plan_rules.py --source reference-source
       - run: python3 benchmarks/verify_plan_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_retention.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_rollout_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -155,7 +262,6 @@ jobs:
       - run: python3 benchmarks/verify_task_pg_recovery.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_pg_concurrent.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_pg_commit.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_ha.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_run_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_session.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_task_rollback.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -168,6 +274,19 @@ jobs:
       - run: python3 benchmarks/verify_review_restart.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_unsynced.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_run.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: differential-rollout
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  catalog:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
       - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_im_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -208,196 +327,35 @@ jobs:
       - run: python3 benchmarks/verify_service_account.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_project_delivery.py --source reference-source
-      - run: python3 benchmarks/verify_sharepoint_url.py --source reference-source
-      - run: python3 benchmarks/verify_sharepoint_graph.py --source reference-source
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: workspace-provision-differential
-          path: |
-            benchmarks/results/workspace-create-*
-            benchmarks/results/idp-store-*
-            benchmarks/results/login-provision-*
-            benchmarks/results/login-policy-*
-            benchmarks/results/login-finalize-*
-            benchmarks/results/login-core-*
-            benchmarks/results/oauth-login-*.json
-            benchmarks/results/oidc-login-*.json
-            benchmarks/results/ldap-login-*.json
-            benchmarks/results/signup-*.json
-            benchmarks/results/switch-*.json
-            benchmarks/results/exchange-*.json
-            benchmarks/results/reset-*.json
-            benchmarks/results/mail-*.json
-            benchmarks/results/actuator-*.json
-            benchmarks/results/project-list-*.json
-            benchmarks/results/project-create-*.json
-            benchmarks/results/project-update-*.json
-            benchmarks/results/project-delete-*.json
-            benchmarks/results/project-iam-*.json
-            benchmarks/results/project-policy-*.json
-            benchmarks/results/project-webhook-*.json
-            benchmarks/results/workspace-read-*.json
-            benchmarks/results/workspace-rotate-*.json
-            benchmarks/results/workspace-iam-*.json
-            benchmarks/results/workspace-leave-*.json
-            benchmarks/results/workspace-delete-*.json
-            benchmarks/results/role-cases.json
-            benchmarks/results/group-write-cases.json
-            benchmarks/results/user-read-cases.json
-            benchmarks/results/group-read-cases.json
-            benchmarks/results/provider-read-cases.json
-            benchmarks/results/provider-write-cases.json
-            benchmarks/results/provider-test-cases.json
-            benchmarks/results/sheet-cases.json
-            benchmarks/results/history-cases.json
-            benchmarks/results/saved-read-cases.json
-            benchmarks/results/pg-tls-cases.json
-            benchmarks/results/pg-preview-cases.json
-            benchmarks/results/instance-sources-cases.json
-            benchmarks/results/instance-create-cases.json
-            benchmarks/results/instance-update-cases.json
-            benchmarks/results/instance-lifecycle-cases.json
-            benchmarks/results/instance-read-cases.json
-            benchmarks/results/database-metadata-cases.json
-            benchmarks/results/database-schema-cases.json
-            benchmarks/results/database-write-cases.json
-            benchmarks/results/database-list-cases.json
-            benchmarks/results/issue-comment-create-cases.json
-            benchmarks/results/issue-comment-update-cases.json
-            benchmarks/results/issue-read-cases.json
-            benchmarks/results/issue-list-cases.json
-            benchmarks/results/issue-edit-cases.json
-            benchmarks/results/issue-decisions-cases.json
-            benchmarks/results/issue-draft-cases.json
-            benchmarks/results/plan-read-cases.json
-            benchmarks/results/plan-list-cases.json
-            benchmarks/results/plan-check-read-cases.json
-            benchmarks/results/plan-check-cancel-cases.json
-            benchmarks/results/plan-create-cases.json
-            benchmarks/results/plan-edit-cases.json
-            benchmarks/results/plan-specs-cases.json
-            benchmarks/results/plan-queue-cases.json
-            benchmarks/results/plan-worker-cases.json
-            benchmarks/results/plan-reports-cases.json
-            benchmarks/results/plan-directive-cases.json
-            benchmarks/results/plan-wakeup-cases.json
-            benchmarks/results/plan-finding-cases.json
-            benchmarks/results/plan-rules-cases.json
-            benchmarks/results/plan-recovery-cases.json
-            benchmarks/results/retention-cases.json
-            benchmarks/results/rollout-read-cases.json
-            benchmarks/results/rollout-create-cases.json
-            benchmarks/results/rollout-database-cases.json
-            benchmarks/results/rollout-automatic-cases.json
-            benchmarks/results/rollout-release-cases.json
-            benchmarks/results/task-pending-cases.json
-            benchmarks/results/task-drift-cases.json
-            benchmarks/results/task-executor-cases.json
-            benchmarks/results/task-pg-cases.json
-            benchmarks/results/task-pg-retry-cases.json
-            benchmarks/results/task-pg-recovery-cases.json
-            benchmarks/results/task-pg-concurrent-cases.json
-            benchmarks/results/task-pg-commit-cases.json
-            benchmarks/results/task-ha-cases.json
-            benchmarks/results/task-run-batch-cases.json
-            benchmarks/results/task-session-cases.json
-            benchmarks/results/task-rollback-cases.json
-            benchmarks/results/task-run-read-cases.json
-            benchmarks/results/task-read-pilot.json
-            benchmarks/results/task-run-cancel-cases.json
-            benchmarks/results/task-skip-cases.json
-            benchmarks/results/issue-comments-cases.json
-            benchmarks/results/review-start-cases.json
-            benchmarks/results/review-restart-cases.json
-            benchmarks/results/review-unsynced-cases.json
-            benchmarks/results/review-run-cases.json
-            benchmarks/results/database-read-cases.json
-            benchmarks/results/ai-chat-cases.json
-            benchmarks/results/im-write-cases.json
-            benchmarks/results/approval-write-cases.json
-            benchmarks/results/semantic-write-cases.json
-            benchmarks/results/profile-write-cases.json
-            benchmarks/results/environment-cases.json
-            benchmarks/results/setting-write-cases.json
-            benchmarks/results/settings-cases.json
-            benchmarks/results/subscription-cases.json
-            benchmarks/results/access-grants-cases.json
-            benchmarks/results/releases-cases.json
-            benchmarks/results/revisions-cases.json
-            benchmarks/results/changelog-cases.json
-            benchmarks/results/instance-roles-cases.json
-            benchmarks/results/database-catalog-cases.json
-            benchmarks/results/database-groups-cases.json
-            benchmarks/results/org-write-cases.json
-            benchmarks/results/org-delete-cases.json
-            benchmarks/results/org-read-cases.json
-            benchmarks/results/review-write-cases.json
-            benchmarks/results/review-read-cases.json
-            benchmarks/results/cel-service-cases.json
-            benchmarks/results/saved-write-cases.json
-            benchmarks/results/saved-search-cases.json
-            benchmarks/results/saved-list-cases.json
-            benchmarks/results/saved-organize-cases.json
-            benchmarks/results/saved-policy-cases.json
-            benchmarks/results/audit-search-cases.json
-            benchmarks/results/audit-export-cases.json
-            benchmarks/results/user-list-cases.json
-            benchmarks/results/user-lifecycle-cases.json
-            benchmarks/results/user-create-cases.json
-            benchmarks/results/user-update-cases.json
-            benchmarks/results/user-email-cases.json
-            benchmarks/results/user-password-cases.json
-            benchmarks/results/user-factor-cases.json
-            benchmarks/results/service-account-cases.json
-            benchmarks/results/workload-identity-cases.json
-            benchmarks/results/reauth-cases.json
-            benchmarks/results/reauth-summary.json
-            benchmarks/results/project-delivery-*.json
-            benchmarks/results/sharepoint-url.json
-            benchmarks/results/sharepoint-graph.json
-      - run: python3 benchmarks/verify_login_workspace.py --source reference-source --binary target/release/examples/login_workspace_probe
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: login-workspace-differential
-          path: benchmarks/results/login-workspace-*
-      - run: python3 benchmarks/verify_workspaces.py --source reference-source --binary target/release/examples/workspace_probe
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: conditional-workspace-differential
-          path: benchmarks/results/workspace-*
-      - run: python3 benchmarks/export_roles.py --source reference-source --check
-      - run: python3 benchmarks/export_license_config.py --source reference-source --check
-      - run: python3 benchmarks/verify_session_policy.py --source reference-source --binary target/release/examples/session_policy_probe
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: session-policy-differential
-          path: benchmarks/results/session-policy-*
       - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: authentication-info-differential
-          path: benchmarks/results/auth-info-*
-      - run: python3 benchmarks/verify_connect.py --source reference-source --binary target/release/examples/connect_probe --node node
+          name: differential-catalog
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  ha:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/differential
+      - run: python3 benchmarks/verify_task_ha.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: connect-runtime-evaluation
-          path: benchmarks/results/connect-*
-      - run: python3 benchmarks/verify_logout.py --source reference-source --binary target/release/bytebase-rust --node node
-      - run: python3 benchmarks/verify_refresh.py --source reference-source --binary target/release/bytebase-rust --node node
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: refresh-differential
-          path: benchmarks/results/refresh-*
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: logout-differential
-          path: benchmarks/results/logout-*
+          name: differential-ha
+          path: benchmarks/results/
+          if-no-files-found: error
+
+  migration-slices:
+    needs: [build, identity, rollout, catalog, ha]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every lane to pass
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'length == 5 and all(.[]; .result == "success")' <<< "$RESULTS"

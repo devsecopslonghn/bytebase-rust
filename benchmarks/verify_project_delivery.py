@@ -3,6 +3,7 @@
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 from pathlib import Path
 import shlex
 import subprocess
@@ -43,10 +44,20 @@ def binaries(root,source,transport='webhook_transport.go'):
     return go,test_server(root)
 
 
+def loopback_binary():
+    # Licensed fixtures need the ignored loopback test, not the release CLI.
+    if binary := os.environ.get('BB_LOOPBACK_TEST_BINARY'):
+        return str(Path(binary).resolve(strict=True))
+    output = subprocess.check_output(
+        ['cargo', 'test', '--locked', '--lib', '--no-run', '--message-format=json'],
+        cwd=HERE.parent, text=True)
+    binary, = [msg['executable'] for msg in map(json.loads, output.splitlines())
+               if msg.get('executable') and msg['target']['name'] == 'bytebase_rust']
+    return binary
+
+
 def test_server(root):
-    output=subprocess.check_output(['cargo','test','--locked','--lib','--no-run','--message-format=json'],
-                                   cwd=HERE.parent,text=True)
-    binary=next(msg['executable'] for msg in map(json.loads,output.splitlines()) if msg.get('executable'))
+    binary = loopback_binary()
     rust=root/'test-server'
     rust.write_text('#!/bin/sh\nexec '+shlex.quote(binary)+' --ignored --exact auth::service::loopback_server\n')
     rust.chmod(0o700)

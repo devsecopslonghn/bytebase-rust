@@ -86,18 +86,41 @@ def auth_descriptor(source,go,root):
     import("os";"sort";"google.golang.org/protobuf/proto";"google.golang.org/protobuf/reflect/protodesc";"google.golang.org/protobuf/reflect/protoreflect";"google.golang.org/protobuf/types/descriptorpb";v1 "github.com/bytebase/bytebase/backend/generated-go/v1")
     func main(){files:=map[string]*descriptorpb.FileDescriptorProto{};var add func(protoreflect.FileDescriptor);add=func(f protoreflect.FileDescriptor){if files[f.Path()]!=nil{return};files[f.Path()]=protodesc.ToFileDescriptorProto(f);for i:=0;i<f.Imports().Len();i++{add(f.Imports().Get(i).FileDescriptor)}};add((&v1.GetServiceAccountRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetWorkloadIdentityRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetIdentityProviderRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetQueryHistoryRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.QueryRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.SearchAuditLogsRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.BatchParseRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetPolicyRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.AIChatRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetSettingRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetSubscriptionRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetAccessGrantRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetReleaseRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetRevisionRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetChangelogRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.ListInstanceRolesRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetInstanceRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetDatabaseRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetDatabaseCatalogRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetDatabaseGroupRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetRolloutRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetPlanRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetIssueCommentRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetReviewConfigRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetSavedQueryRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetSheetRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetGroupRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetRoleRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetWorkspaceRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.ListProjectsRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.GetActuatorInfoRequest{}).ProtoReflect().Descriptor().ParentFile());add((&v1.LogoutRequest{}).ProtoReflect().Descriptor().ParentFile());names:=[]string{};for name:=range files{names=append(names,name)};sort.Strings(names);set:=&descriptorpb.FileDescriptorSet{};for _,name:=range names{set.File=append(set.File,files[name])};b,err:=proto.Marshal(set);if err!=nil{panic(err)};if err:=os.WriteFile(os.Args[1],b,0600);err!=nil{panic(err)}}
     ''')
+    # Opt in only for one isolated runner or one frozen local revision.
+    # Each verifier still gets a private file, never a writable shared input.
+    cache = os.environ.get('BB_WEB_DESCRIPTOR_DIR')
+    if cache:
+        key = hashlib.sha256(PIN.encode())
+        for file in (generator/'go.mod', generator/'main.go', source/'go.mod', source/'go.sum'):
+            key.update(hashlib.sha256(file.read_bytes()).digest())
+        key.update(subprocess.check_output([go, 'env', '-json', 'GOVERSION', 'GOOS', 'GOARCH', 'GOFLAGS', 'GOWORK'],cwd=generator))
+        path = Path(cache)/key.hexdigest()
+        if path.is_file():
+            digest, data = path.read_bytes().split(b'\n', 1)
+            if not data or hashlib.sha256(data).hexdigest().encode() != digest:
+                raise ValueError('corrupt Connect-Web descriptor')
+            descriptor.write_bytes(data)
+            return descriptor
     subprocess.run([go,'run','-mod=mod','.',str(descriptor)],cwd=generator,check=True)
+    if cache:
+        data = descriptor.read_bytes()
+        path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as out:
+            out.write(hashlib.sha256(data).hexdigest().encode()+b'\n'+data)
+        os.replace(out.name, path)
     return descriptor
 
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--source',required=True,type=Path);parser.add_argument('--go',default='go');parser.add_argument('--node',required=True);parser.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--source',required=True,type=Path);parser.add_argument('--go',default='go');parser.add_argument('--go-binary',type=Path);parser.add_argument('--node',required=True);parser.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));args=parser.parse_args()
     source=args.source.resolve();assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     records=[]
     with tempfile.TemporaryDirectory(prefix='bytebase-logout-') as folder:
-        root=Path(folder);pg=root/'pg';go_binary=root/'go-bytebase'
-        subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',str(go_binary),'./backend/bin/server/main.go'],cwd=source,check=True)
+        root=Path(folder);pg=root/'pg'
+        go_binary=args.go_binary.resolve() if args.go_binary else root/'go-bytebase'
+        if not args.go_binary:
+            subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',str(go_binary),'./backend/bin/server/main.go'],cwd=source,check=True)
         descriptor=auth_descriptor(source,args.go,root)
         subprocess.run([pg_tool('initdb'),'-D',str(pg),'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
         subprocess.run([pg_tool('pg_ctl'),'-D',str(pg),'-l',str(root/'postgres.log'),'-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
@@ -144,7 +167,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                         assert len(states[0]['audits'])==int(audited),(name,states)
                         records.append(dict(name=name,binary=binary,go_response=responses[0],rust_response=responses[1],go_state=states[0],rust_state=states[1]))
                 for url in urls:sql(url,'TRUNCATE audit_log,web_refresh_token')
-                web=json.loads(subprocess.check_output([args.node,'benchmarks/connect-web-client/logout.mjs',f'http://127.0.0.1:{go_port}',f'http://127.0.0.1:{rust_port}',str(descriptor),token],text=True))
+                web=json.loads(subprocess.check_output([args.node,Path(__file__).resolve().parent/'connect-web-client/logout.mjs',f'http://127.0.0.1:{go_port}',f'http://127.0.0.1:{rust_port}',str(descriptor),token],text=True))
                 states=[state(url) for url in urls]
                 assert normalized(states[0])==normalized(states[1]) and len(states[0]['audits'])==2,states
                 Path('benchmarks/results/logout-web-cases.json').write_text(json.dumps(dict(calls=web,go_state=states[0],rust_state=states[1]),indent=2)+'\n')

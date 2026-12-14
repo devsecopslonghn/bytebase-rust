@@ -99,12 +99,14 @@ def settled_cancellation(url,pid):
     raise AssertionError(('request remained blocked after cancellation',url,pid))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--source',required=True,type=Path);p.add_argument('--go',default='go');p.add_argument('--node');p.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));a=p.parse_args();source=a.source.resolve();records=[];diagnostic_differences={}
+    p=argparse.ArgumentParser();p.add_argument('--source',required=True,type=Path);p.add_argument('--go',default='go');p.add_argument('--go-binary',type=Path);p.add_argument('--node');p.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));a=p.parse_args();source=a.source.resolve();records=[];diagnostic_differences={}
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bytebase-refresh-') as folder:
-        root=Path(folder);pg=root/'pg';go=root/'go-bytebase'
-        subprocess.run([a.go,'build','-p=4','-ldflags=-w -s','-o',str(go),'./backend/bin/server/main.go'],cwd=source,check=True)
+        root=Path(folder);pg=root/'pg'
+        go=a.go_binary.resolve() if a.go_binary else root/'go-bytebase'
+        if not a.go_binary:
+            subprocess.run([a.go,'build','-p=4','-ldflags=-w -s','-o',str(go),'./backend/bin/server/main.go'],cwd=source,check=True)
         descriptor=auth_descriptor(source,a.go,root)
         subprocess.run([pg_tool('initdb'),'-D',str(pg),'-A','trust','--no-locale','-E','UTF8'],check=True,stdout=subprocess.DEVNULL)
         subprocess.run([pg_tool('pg_ctl'),'-D',str(pg),'-l',str(root/'postgres.log'),'-o',f"-h '' -k {root}",'-w','start'],check=True,stdout=subprocess.DEVNULL)
@@ -221,7 +223,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                         for refresh in ['node-json','node-proto']:
                             digest=base64.urlsafe_b64encode(hashlib.sha256(refresh.encode()).digest()).decode().rstrip('=')
                             sql(url,f"INSERT INTO web_refresh_token(token_hash,user_email,expires_at) VALUES ('{digest}','a@example.com',to_timestamp({EXPIRY}))")
-                    web=json.loads(subprocess.check_output([a.node,'benchmarks/connect-web-client/refresh.mjs',f'http://127.0.0.1:{gp}',f'http://127.0.0.1:{rp}',str(descriptor),expired],text=True))
+                    web=json.loads(subprocess.check_output([a.node,Path(__file__).resolve().parent/'connect-web-client/refresh.mjs',f'http://127.0.0.1:{gp}',f'http://127.0.0.1:{rp}',str(descriptor),expired],text=True))
                     for backend,url in zip(['go','rust'],urls):
                         current=rows(url);assert len(current)==2,current
                         expected=[]
@@ -233,7 +235,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                     Path('benchmarks/results/refresh-web-cases.json').write_text(json.dumps(dict(calls=web,go_state=rows(urls[0]),rust_state=rows(urls[1])),indent=2)+'\n')
 
         finally:subprocess.run([pg_tool('pg_ctl'),'-D',str(pg),'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-    expected=json.loads(Path('benchmarks/fixtures/refresh-diagnostic-differences.json').read_text())
+    expected=json.loads((Path(__file__).resolve().parent/'fixtures/refresh-diagnostic-differences.json').read_text())
     assert diagnostic_differences==expected['differences'],('unreviewed Refresh diagnostic differences',diagnostic_differences)
     Path('benchmarks/results/refresh-cases.json').write_text(json.dumps(records,indent=2)+'\n')
     print(json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha (cold metadata reads)',connect_web_calls=12 if a.node else 0,parser_diagnostic_differences=len(diagnostic_differences),services_cleaned=True,status='passed with reviewed parser diagnostic differences'),indent=2))
