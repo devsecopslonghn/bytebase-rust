@@ -213,3 +213,7 @@ GetSchemaString and GetDatabaseSDLSchema use the pinned database
 service request and response messages, including the object and SDL
 format enums. The wire schema for an SDL download carries raw bytes
 and a content type. Proto JSON transports the bytes as base64.
+
+SQLService.Export uses ExportRequest, ExportResponse, ExportDestination
+and the existing ExportFormat enum. Download content carries ZIP bytes
+on binary Connect and a base64 string on JSON transports.

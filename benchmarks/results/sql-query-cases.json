@@ -1,13 +1,748 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 90,
-    "web_calls": 16,
-    "rust_guards": 3,
+    "cases": 114,
+    "web_calls": 20,
+    "rust_guards": 7,
     "status": "passed",
     "services_cleaned": true
   },
   "cases": [
+    {
+      "label": "export csv",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id,d,b,n,s\n9007199254740993,\"-2.50\",true,,\"H\u00e0 N\u1ed9i,\"\"&<>\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export json",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"b\": true,\n    \"d\": \"-2.50\",\n    \"id\": 9007199254740993,\n    \"n\": null,\n    \"s\": \"H\u00e0 N\u1ed9i,\\\"\\u0026\\u003c\\u003e\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "JSON",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export scoped REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "id,d,b,n,s\n9007199254740993,\"-2.50\",true,,\"H\u00e0 N\u1ed9i,\"\"&<>\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "failed to parse \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "name": "bad",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/absent\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export forbidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.SQLService/Export\", user does not have permission \"bb.databases.get\", extra [projects/other]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ch4vYnl0ZWJhc2UudjEuU1FMU2VydmljZS9FeHBvcnQSEGJiLmRhdGFiYXNlcy5nZXQaDnByb2plY3RzL290aGVy",
+              "debug": {
+                "method": "/bytebase.v1.SQLService/Export",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/other"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id,d,b,n,s\n9007199254740993,\"-2.50\",true,,\"H\u00e0 N\u1ed9i,\"\"&<>\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export unknown source",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source \"unknown\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "data source \"unknown\" not found"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV",
+            "dataSourceId": "unknown"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export multiple readers",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance has multiple read-only data sources, please specify data_source_id explicitly"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance has multiple read-only data sources, please specify data_source_id explicitly"
+          },
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export unlicensed reader",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "feature FEATURE_INSTANCE_READ_ONLY_CONNECTION is a TEAM feature, please upgrade to access it"
+          },
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV"
+          },
+          "resource": "instances/reader/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id LIMIT 0;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id\n"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id LIMIT 0;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id LIMIT 0;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 42;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "?column?\n42"
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 'x;y' AS txt;"
+            ],
+            [
+              "shared/alpha/statement-2.result.csv",
+              "txt\n\"x;y\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42; SELECT 'x;y' AS txt;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42; SELECT 'x;y' AS txt;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 8 UNION ALL SELECT 9 LIMIT 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "?column?\n8"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 8 UNION ALL SELECT 9;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 8 UNION ALL SELECT 9;",
+            "limit": 1,
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV duplicate",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS x, 2 AS x;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "x,x\n1,2"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS x, 2 AS x;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS x, 2 AS x;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON empty",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id LIMIT 0;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id LIMIT 0;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id LIMIT 0;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 42;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"?column?\": 42\n  }\n]"
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 'x;y' AS txt;"
+            ],
+            [
+              "shared/alpha/statement-2.result.json",
+              "[\n  {\n    \"txt\": \"x;y\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42; SELECT 'x;y' AS txt;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42; SELECT 'x;y' AS txt;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON capped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 8 UNION ALL SELECT 9 LIMIT 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"?column?\": 8\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 8 UNION ALL SELECT 9;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 8 UNION ALL SELECT 9;",
+            "limit": 1,
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON duplicate",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS x, 2 AS x;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"x\": 2\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS x, 2 AS x;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS x, 2 AS x;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
     {
       "label": "no cap",
       "reply": {
@@ -4054,6 +4789,81 @@
       ]
     },
     {
+      "label": "export TEAM reader",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "reader/alpha/statement-1.sql",
+              "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4"
+            ],
+            [
+              "reader/alpha/statement-1.result.json",
+              "[\n  {\n    \"?column?\": 0\n  },\n  {\n    \"?column?\": 1\n  },\n  {\n    \"?column?\": 2\n  },\n  {\n    \"?column?\": 3\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+            "format": "JSON"
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export TEAM admin",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "data source \"admin\" is not queryable"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "data source \"admin\" is not queryable"
+          },
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV",
+            "dataSourceId": "admin"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "TEAM concurrent 0",
       "reply": {
         "status": 200,
@@ -5530,6 +6340,95 @@
       ]
     },
     {
+      "label": "export ENTERPRISE reader",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "reader/alpha/statement-1.sql",
+              "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 9"
+            ],
+            [
+              "reader/alpha/statement-1.result.json",
+              "[\n  {\n    \"?column?\": 0\n  },\n  {\n    \"?column?\": 1\n  },\n  {\n    \"?column?\": 2\n  },\n  {\n    \"?column?\": 3\n  },\n  {\n    \"?column?\": 4\n  },\n  {\n    \"?column?\": 5\n  },\n  {\n    \"?column?\": 6\n  },\n  {\n    \"?column?\": 7\n  },\n  {\n    \"?column?\": 8\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/reader/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/reader/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11",
+            "format": "JSON"
+          },
+          "resource": "instances/reader/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export ENTERPRISE admin",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "multiple/alpha/statement-1.sql",
+              "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s LIMIT 9;"
+            ],
+            [
+              "multiple/alpha/statement-1.result.csv",
+              "id,d,b,n,s\n9007199254740993,\"-2.50\",true,,\"H\u00e0 N\u1ed9i,\"\"&<>\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/multiple/databases/alpha",
+          "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'H\u00e0 N\u1ed9i,\"&<>' AS s;",
+            "format": "CSV",
+            "dataSourceId": "admin"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "ENTERPRISE concurrent 0",
       "reply": {
         "status": 200,
@@ -5726,6 +6625,11 @@
     {
       "backend": "go",
       "binary": false,
+      "csv": true
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
     },
     {
@@ -5770,6 +6674,11 @@
     {
       "backend": "rust",
       "binary": false,
+      "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
     },
     {
@@ -5814,6 +6723,11 @@
     {
       "backend": "go",
       "binary": true,
+      "csv": true
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
     },
     {
@@ -5854,6 +6768,11 @@
           "42"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "csv": true
     },
     {
       "backend": "rust",

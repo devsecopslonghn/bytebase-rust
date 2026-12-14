@@ -2310,3 +2310,19 @@ in 27m43s. EXPLAIN commit 67002e7 was published after that run.
 Query policy passed local release gates with 453 tests and five
 ignored. Eight affected suites covered 437 cases and 96 Connect-Web
 calls with six known auth_info differences. Full CI is pending.
+
+### SQL Editor downloads
+
+Implemented SQLService.Export for bounded PostgreSQL constants and
+integer UNION ALL chains in CSV and JSON download mode. The existing
+SQL verifier now exercises both methods in CI. General queries, SQL
+and XLSX formatting, encrypted ZIPs, grants and remote delivery remain
+open. Full CI for this revision is pending.
+
+EXPLAIN commit 67002e7 passed all seven jobs in
+[CI 49322556449](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49322556449)
+in 26m34s. Query policy commit 724560f followed.
+
+Local download checks passed with 454 tests and five ignored. Eleven
+affected suites covered 624 cases and 148 browser calls, including
+six reviewed auth_info differences. Await full CI after publication.

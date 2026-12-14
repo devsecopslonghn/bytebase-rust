@@ -13,6 +13,9 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 
+mod export;
+
+pub(super) const EXPORT: &str = "/bytebase.v1.SQLService/Export";
 pub(super) const QUERY: &str = "/bytebase.v1.SQLService/Query";
 
 fn duration(elapsed: Duration) -> String {
@@ -113,33 +116,11 @@ impl AuthService {
         req: QueryRequest,
     ) -> ServiceResult<QueryResponse> {
         let started = Instant::now();
-        use super::projects::resource_ids;
-        if resource_ids(&req.name, ["instances", "databases"]).is_err()
-            && let Err(e) = resource_ids(&req.name, ["projects", "instances", "databases"])
-        {
-            let access = self
-                .authorize_projects(&ctx, QUERY, "bb.databases.get", &[])
-                .await?;
-            let error = ConnectError::invalid_argument(format!(
-                "failed to parse {:?}: {}",
-                req.name,
-                e.message.unwrap_or_default()
-            ));
-            ProjectAudit {
-                started,
-                method: QUERY,
-                parent: format!("workspaces/{}", access.claims.workspace_id),
-                resource: req.name.clone(),
-                request: json!(req),
-            }
-            .write::<Value>(self, &ctx, &access.user, access.claims, &Err(error.clone()))
-            .await;
-            return Err(error);
-        }
+        let request = json!(req);
         let target = self
-            .database_target(&ctx, &req.name, QUERY, "bb.databases.get", "")
+            .editor_target(&ctx, started, QUERY, &req.name, &request)
             .await?;
-        let result = self.project_constants(&ctx, &target, &req).await;
+        let result = self.project_constants(&ctx, &target, &req, QUERY, Ok).await;
         let audit = result
             .as_ref()
             .map(|response| {
@@ -159,7 +140,7 @@ impl AuthService {
             method: QUERY,
             parent: format!("projects/{}", target.project),
             resource: req.name.clone(),
-            request: json!(req),
+            request,
         }
         .write(
             self,
@@ -172,12 +153,49 @@ impl AuthService {
         result.map(Response::new)
     }
 
-    async fn project_constants(
+    async fn editor_target(
+        &self,
+        ctx: &RequestContext,
+        started: Instant,
+        method: &'static str,
+        name: &str,
+        request: &Value,
+    ) -> Result<DatabaseTarget, ConnectError> {
+        use super::projects::resource_ids;
+        if resource_ids(name, ["instances", "databases"]).is_err()
+            && let Err(e) = resource_ids(name, ["projects", "instances", "databases"])
+        {
+            let access = self
+                .authorize_projects(ctx, method, "bb.databases.get", &[])
+                .await?;
+            let error = ConnectError::invalid_argument(format!(
+                "failed to parse {:?}: {}",
+                name,
+                e.message.unwrap_or_default()
+            ));
+            ProjectAudit {
+                started,
+                method,
+                parent: format!("workspaces/{}", access.claims.workspace_id),
+                resource: name.to_owned(),
+                request: request.clone(),
+            }
+            .write::<Value>(self, ctx, &access.user, access.claims, &Err(error.clone()))
+            .await;
+            return Err(error);
+        }
+        self.database_target(ctx, name, method, "bb.databases.get", "")
+            .await
+    }
+
+    async fn project_constants<T>(
         &self,
         ctx: &RequestContext,
         target: &DatabaseTarget,
         req: &QueryRequest,
-    ) -> Result<QueryResponse, ConnectError> {
+        method: &'static str,
+        finish: impl FnOnce(QueryResponse) -> Result<T, ConnectError>,
+    ) -> Result<T, ConnectError> {
         if req.statement.len() > 65536
             || req.container.as_deref().is_some_and(|s| !s.is_empty())
             || !matches!(req.schema.as_deref(), None | Some("" | "public"))
@@ -255,8 +273,10 @@ impl AuthService {
         }
         self.authorize_project_principal(
             ctx,
-            QUERY,
-            if explain.is_some() {
+            method,
+            if method == EXPORT {
+                "bb.sql.export"
+            } else if explain.is_some() {
                 "bb.sql.explain"
             } else {
                 "bb.sql.select"
@@ -282,6 +302,7 @@ impl AuthService {
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
         .and_then(|x| x);
         drop(db);
+        let outcome = outcome.and_then(finish);
         let mut payload = json!({"duration":duration(started.elapsed())});
         if let Err(error) = &outcome {
             payload["error"] = json!(error.message.as_deref().unwrap_or_default());
@@ -293,13 +314,14 @@ impl AuthService {
         if history
             .query_static(
                 "INSERT INTO query_history(creator,project,database,statement,type,payload)
-            VALUES ($1,$2,$3,$4,'QUERY',$5::text::jsonb)",
+            VALUES ($1,$2,$3,$4,$6,$5::text::jsonb)",
                 vec![
                     Box::new(access.user.email.clone()),
                     Box::new(target.project.clone()),
                     Box::new(req.name.clone()),
                     Box::new(req.statement.clone()),
                     Box::new(payload.to_string()),
+                    Box::new(if method == EXPORT { "EXPORT" } else { "QUERY" }),
                 ],
             )
             .await

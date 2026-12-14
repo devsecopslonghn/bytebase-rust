@@ -70,6 +70,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - ReviewConfigService GetReviewConfig, ListReviewConfigs, CreateReviewConfig, UpdateReviewConfig and DeleteReviewConfig.
 - AuditLogService SearchAuditLogs and ExportAuditLogs (CSV, JSON and XLSX).
 - SQLService Query for bounded constant SELECT statements and their EXPLAIN plans in text, JSON, XML or YAML against a PostgreSQL database with automatic or explicit data source selection. Applies licensed workspace and project row limits to reads, including integer UNION ALL chains and existing numeric LIMIT clauses. The workspace policy controls admin selection when readers exist. Includes shared and project-scoped names, audit records and query history.
+- SQLService Export for the same bounded PostgreSQL reads. Download a ZIP with the SQL and one CSV or JSON file per result. Admin mode, encrypted downloads and remote delivery remain open.
 - QueryHistoryService GetQueryHistory, SearchQueryHistories and ListQueryHistories, including the three deprecated SQLService RPCs used during upgrades.
 - SavedQueryService GetSavedQuery, GetSavedQueryPolicy, SetSavedQueryPolicy, UpdateSavedQueryStar, MoveMySavedQueries, DeleteSavedQuery, ListSavedQueries, SearchSavedQueries, SearchSavedQueryFolders, CreateSavedQuery and UpdateSavedQuery.
 - SheetService CreateSheet, BatchCreateSheets and GetSheet.

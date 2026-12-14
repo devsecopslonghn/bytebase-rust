@@ -1674,6 +1674,10 @@
       "source_paths": [
         "proto/v1/v1/sql_service.proto",
         "backend/api/v1/sql_service.go",
+        "backend/api/v1/sql_service_export.go",
+        "backend/component/export/csv.go",
+        "backend/component/export/json.go",
+        "frontend/src/stores/app/sql.ts",
         "backend/component/query/query.go",
         "backend/plugin/db/drivers/result.go",
         "frontend/src/hooks/useExecuteSQL.ts",
@@ -1691,6 +1695,9 @@
         "prepareRelatedMessage",
         "routeDataSource",
         "checkAndGetDataSourceQueriable",
+        "doExport",
+        "buildExportFiles",
+        "zipExportFiles",
         "getEffectiveQueryDataPolicy",
         "GetEffectiveQueryDataPolicy",
         "createQueryHistory",
@@ -1705,7 +1712,8 @@
         "Query supports bounded PostgreSQL constant projections with admin and read-only routing, including license and activation checks. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
         "For constant SELECT batches, check bb.sql.explain and emit plans as TEXT, JSON, XML or YAML without executing the wrapped statements. Keep original query history and omit plan rows from audit.",
         "Apply licensed workspace and project QUERY_DATA row caps and workspace admin permissions. Support terminal integer LIMIT and up to 32 integer SELECT branches joined by UNION ALL. Check actual rows, history and audit after restart and concurrent requests.",
-        "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and Export remain open."
+        "Export bounded PostgreSQL constant reads as SQL plus CSV or JSON in a download ZIP. Enforce database access and bb.sql.export, record EXPORT history and omit content and passwords from audit.",
+        "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute, SQL and XLSX export formats, encrypted downloads and remote destinations remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1715,6 +1723,7 @@
       "rust_paths": [
         "src/auth/service.rs",
         "src/auth/sql_query.rs",
+        "src/auth/sql_query/export.rs",
         "src/auth/instances/data_source.rs",
         "src/auth/instances/preview.rs",
         "src/auth/projections.rs",

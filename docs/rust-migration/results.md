@@ -3887,3 +3887,25 @@ recognizer, so the local set includes org_read and review_run.
 The full CI matrix still covers database and instance synchronization.
 Reusing the debug test server moved compilation into workspace tests.
 No independent compiler speedup has been established.
+
+### SQL Editor downloads
+
+Captured 20 reference calls against the pinned Go server. Incremental
+check took 42s and eight focused tests passed in 2m32s after regenerating
+the wire types. Debug comparisons took 71s for 114 paired requests,
+20 Connect-Web calls and seven Rust guards across Query and Export.
+The fixtures cover CSV and JSON escaping, duplicate aliases, empty and
+multi-statement results, 64-bit integers, REST, explicit and automatic
+data sources and licensed row caps. The guard cases include rejection
+of passwords, admin mode, remote delivery and a mixed read/write batch.
+
+Both descriptor checks, fmt, clippy and workspace tests passed with
+454 Rust tests and five ignored. The frozen gates through release took
+18m19s including 14m06s for release. The regenerated descriptor required
+recompiling bytebase-wire. Eleven affected suites took 2m29s for 624
+cases and 148 Connect-Web calls with the six known auth_info differences.
+Query and Export took 37s for 114 paired requests, 20 browser calls
+and seven Rust guards. Free cases use the release CLI. Licensed cases
+use the test server and synthetic Go overlay. See the reports in
+`benchmarks/results/m2-sql-export-affected.json`,
+`m2-sql-export-timings.json` and `sql-query-cases.json`.

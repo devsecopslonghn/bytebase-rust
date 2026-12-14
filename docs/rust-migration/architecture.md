@@ -1756,3 +1756,18 @@ request bounds. Rewrite only the numeric token of a larger existing
 limit. Keep a smaller limit or zero unchanged. When no clause exists,
 insert it before trailing whitespace and the terminator. Plans bypass
 this rewrite. Neither ReviewRun nor plan checks accept these extensions.
+
+### SQL Editor download archives
+
+The Connect and REST Export handlers reuse database resolution, source
+selection, licensed limits and the read-only projection transaction.
+The method selects bb.sql.export and the EXPORT history type. Only
+the default and DOWNLOAD destinations are supported for CSV and JSON.
+Reject unsafe archive path segments, password requests and admin mode.
+Clear the password before building any audit request.
+
+A successful response contains ZIP bytes. Each statement contributes
+its executed SQL and a formatted result under the instance and database
+directory. Format numeric text as strings, keep signed integers exact
+and preserve duplicate columns in CSV. JSON uses the last duplicate key
+and Go-compatible escaping. The audit response omits download bytes.

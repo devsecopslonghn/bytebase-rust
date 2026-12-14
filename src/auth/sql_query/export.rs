@@ -1,0 +1,183 @@
+//! Download bounded SQL Editor results as one archive of SQL and CSV or JSON pairs.
+use super::*;
+use crate::auth::wire::bytebase::v1::{
+    __buffa::oneof::row_value::Kind, ExportRequest, ExportResponse, RowValue,
+};
+use std::{
+    collections::BTreeMap,
+    io::{Cursor, Write},
+};
+
+impl AuthService {
+    pub(in crate::auth) async fn sql_export(
+        &self,
+        ctx: RequestContext,
+        mut req: ExportRequest,
+    ) -> ServiceResult<ExportResponse> {
+        let started = Instant::now();
+        let encrypted = !req.password.is_empty();
+        req.password.clear();
+        let request = json!(req);
+        let target = self
+            .editor_target(&ctx, started, EXPORT, &req.name, &request)
+            .await?;
+        let format = req.format.to_i32();
+        let result = if encrypted
+            || req.admin
+            || !matches!(req.destination.to_i32(), 0 | 1)
+            || !matches!(format, 1 | 2)
+            || !safe_name(&target.instance)
+            || !safe_name(&target.database)
+        {
+            Err(ConnectError::unimplemented(
+                "unsupported SQL export options",
+            ))
+        } else {
+            let query = QueryRequest {
+                name: req.name.clone(),
+                statement: req.statement,
+                limit: req.limit,
+                data_source_id: req.data_source_id,
+                schema: req.schema,
+                container: req.container,
+                ..Default::default()
+            };
+            self.project_constants(&ctx, &target, &query, EXPORT, |response| {
+                archive(&target.instance, &target.database, format, &response)
+            })
+            .await
+        };
+        // ExportResponse.content is marked OMIT in the pinned descriptor.
+        let audit = result.as_ref().map(|_| json!({})).map_err(Clone::clone);
+        ProjectAudit {
+            started,
+            method: EXPORT,
+            parent: format!("projects/{}", target.project),
+            resource: req.name,
+            request,
+        }
+        .write(
+            self,
+            &ctx,
+            &target.access.user,
+            target.access.claims,
+            &audit,
+        )
+        .await;
+        result.map(Response::new)
+    }
+}
+
+fn safe_name(s: &str) -> bool {
+    !matches!(s, "" | "." | "..") && !s.contains(['/', '\\', ':', '\0'])
+}
+
+fn archive(
+    instance: &str,
+    database: &str,
+    format: i32,
+    response: &QueryResponse,
+) -> Result<ExportResponse, ConnectError> {
+    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    let opts = zip::write::SimpleFileOptions::default()
+        .compression_method(zip::CompressionMethod::Deflated);
+    for (index, result) in response.results.iter().enumerate() {
+        let prefix = format!("{instance}/{database}/statement-{}", index + 1);
+        zip.start_file(format!("{prefix}.sql"), opts)
+            .map_err(internal)?;
+        zip.write_all(result.statement.as_bytes())
+            .map_err(internal)?;
+        let ext = if format == 1 { "csv" } else { "json" };
+        zip.start_file(format!("{prefix}.result.{ext}"), opts)
+            .map_err(internal)?;
+        let rows = result
+            .rows
+            .iter()
+            .map(|row| row.values.iter().map(cell).collect::<Result<Vec<_>, _>>())
+            .collect::<Result<Vec<_>, _>>()?;
+        let data = format_rows(&result.column_names, &rows, format)?;
+        zip.write_all(data.as_bytes()).map_err(internal)?;
+    }
+    Ok(ExportResponse {
+        content: zip.finish().map_err(internal)?.into_inner(),
+        ..Default::default()
+    })
+}
+
+// Decode just the four scalar representations produced by the projection reader.
+fn cell(value: &RowValue) -> Result<Value, ConnectError> {
+    match value.kind.as_ref() {
+        Some(Kind::Int64Value(integer)) => Ok(json!(integer)),
+        Some(Kind::StringValue(text)) => Ok(json!(text)),
+        Some(Kind::BoolValue(flag)) => Ok(json!(flag)),
+        Some(Kind::NullValue(_)) => Ok(Value::Null),
+        _ => Err(unsupported()),
+    }
+}
+
+fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<String, ConnectError> {
+    if format == 1 {
+        let mut csv = names.join(",");
+        csv.push('\n');
+        for (i, row) in rows.iter().enumerate() {
+            if i != 0 {
+                csv.push('\n');
+            }
+            for (j, value) in row.iter().enumerate() {
+                if j != 0 {
+                    csv.push(',');
+                }
+                match value {
+                    Value::Null => {}
+                    Value::String(s) => {
+                        csv.push('"');
+                        csv.push_str(&s.replace('"', "\"\""));
+                        csv.push('"');
+                    }
+                    _ => csv.push_str(&value.to_string()),
+                }
+            }
+        }
+        return Ok(csv);
+    }
+    // Go's MarshalIndent sorts object keys, escapes HTML and keeps the last duplicate name.
+    let records = rows
+        .iter()
+        .map(|row| names.iter().zip(row).collect::<BTreeMap<_, _>>())
+        .collect::<Vec<_>>();
+    Ok(serde_json::to_string_pretty(&records)
+        .map_err(internal)?
+        .replace('&', r"\u0026")
+        .replace('<', r"\u003c")
+        .replace('>', r"\u003e")
+        .replace('\u{2028}', r"\u2028")
+        .replace('\u{2029}', r"\u2029"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn safe_archive_paths_and_exact_cells() {
+        for name in ["", ".", "..", "../other", "a\\b", "a:b", "a\0b"] {
+            assert!(!safe_name(name));
+        }
+        let names = vec!["x".to_owned(), "x".to_owned()];
+        let rows = vec![vec![
+            cell(&RowValue {
+                kind: Some(Kind::Int64Value(9007199254740993)),
+                ..Default::default()
+            })
+            .unwrap(),
+            json!("<a&b>"),
+        ]];
+        assert_eq!(
+            format_rows(&names, &rows, 1).unwrap(),
+            "x,x\n9007199254740993,\"<a&b>\""
+        );
+        assert_eq!(
+            format_rows(&names, &rows, 2).unwrap(),
+            "[\n  {\n    \"x\": \"\\u003ca\\u0026b\\u003e\"\n  }\n]"
+        );
+    }
+}

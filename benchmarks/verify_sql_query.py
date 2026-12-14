@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Run the SQL editor against isolated PostgreSQL and metadata stores."""
 import argparse
+from base64 import b64decode
+from io import BytesIO
+from zipfile import ZipFile
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import json
@@ -93,14 +96,15 @@ def cases():
     yield 'escaped string', dict(statement="SELECT 'it''s Friday', 'x;y';")
 
 
-def invoke(url, port, *, name=NAME, subject=OWNER, rest=False, statement='SELECT 42;', **opts):
+def invoke(url, port, *, name=NAME, subject=OWNER, rest=False, statement='SELECT 42;', export=False, **opts):
     headers = {'Authorization':'Bearer '+jwt(subject)} if subject else {}
     sql(url, 'DELETE FROM audit_log; DELETE FROM query_history')
     request = dict(statement=statement, **opts)
+    method = METHOD.replace('/Query','/Export') if export else METHOD
     if rest:
-        reply = rest_call(port,'POST','/v1/'+name+':query',request,headers)
+        reply = rest_call(port,'POST','/v1/'+name+(':export' if export else ':query'),request,headers)
     else:
-        reply = call(port,dict(name=name, **request),'',METHOD,headers)
+        reply = call(port,dict(name=name, **request),'',method,headers)
     history = json.loads(sql(url, """SELECT coalesce(json_agg(json_build_array(creator,project,database,
         statement,type,payload) ORDER BY created_at),'[]') FROM query_history"""))
     return dict(reply=reply, history=history, audit=snapshot(url)['audit'] or [])
@@ -167,6 +171,50 @@ def policy_cases(plan, urls, ports):
         yield dict(label=plan+' policy '+label,**pair[0])
 
 
+def export_cases():
+    yield 'csv', dict()
+    yield 'json', dict(format='JSON',destination='DOWNLOAD')
+    yield 'scoped REST', dict(name=SCOPED,rest=True)
+    yield 'invalid', dict(name='bad')
+    yield 'missing', dict(name='instances/shared/databases/absent')
+    yield 'foreign', dict(name='instances/foreign/databases/other')
+    yield 'forbidden', dict(name='instances/shared/databases/zulu',subject=USER)
+    yield 'anonymous', dict(subject=None)
+    yield 'member', dict(subject=USER)
+    yield 'unknown source', dict(dataSourceId='unknown')
+    yield 'multiple readers', dict(name='instances/multiple/databases/alpha')
+    yield 'unlicensed reader', dict(name='instances/reader/databases/alpha')
+    for fmt in ('CSV','JSON'):
+        yield fmt+' empty',dict(format=fmt,statement='SELECT 1 AS id LIMIT 0;')
+        yield fmt+' batch',dict(format=fmt,statement="SELECT 42; SELECT 'x;y' AS txt;")
+        yield fmt+' capped',dict(format=fmt,statement='SELECT 8 UNION ALL SELECT 9;',limit=1)
+        yield fmt+' duplicate',dict(format=fmt,statement='SELECT 1 AS x, 2 AS x;')
+
+
+def exported(url,port,**opts):
+    value=invoke(url,port,export=True,**opts)
+    reply=value['reply']
+    if reply['status']==200:
+        encoded=reply['body'].pop('content')
+        with ZipFile(BytesIO(b64decode(encoded,validate=True))) as archive:
+            assert not archive.testzip()
+            assert len(archive.namelist())==len(set(archive.namelist()))>=2
+            reply['body']['files']=[[path,archive.read(path).decode()] for path in archive.namelist()]
+        assert len(value['audit'])==len(value['history'])==1
+        assert 'content' not in value['audit'][0].get('response',{})
+    for row in value['history']:
+        assert row[4]=='EXPORT' and re.fullmatch(r'\d+(?:\.\d{1,9})?s',row[-1].pop('duration'))
+    return value
+
+
+def compare_export(label,urls,ports,**opts):
+    opts.setdefault('format','CSV')
+    opts.setdefault('statement',"""SELECT 9007199254740993 AS id, -2.50 AS d, TRUE AS b, NULL AS n, 'Hà Nội,"&<>' AS s;""")
+    answers=[exported(url,port,**opts) for url,port in zip(urls,ports)]
+    assert answers[0]==answers[1],(label,answers)
+    return dict(label='export '+label,**answers[0])
+
+
 def exercise(root, go, rust, source):
     with ExitStack() as stack:
         numbers = []
@@ -178,7 +226,13 @@ def exercise(root, go, rust, source):
         prepare(urls,numbers)
         for url in urls:
             seed_policy(url,'FREE')
-        records = []
+        records = [compare_export(label,urls,[g,r],**opts) for label,opts in export_cases()]
+        for opts in [dict(password='synthetic-secret'),dict(admin=True),dict(destination='SHAREPOINT'),
+                     dict(statement='SELECT 1; DELETE FROM demo;')]:
+            blocked=invoke(urls[1],r,export=True,format='CSV',**opts)
+            assert blocked['reply']['body'].get('code')=='unimplemented',blocked
+            assert not blocked['history'] and len(blocked['audit'])==1
+            assert 'synthetic-secret' not in json.dumps(blocked)
         for label,statement,limit,count in [
                 ('no cap','SELECT 3 UNION ALL SELECT 5',0,2),
                 ('request cap','SELECT 3 UNION ALL SELECT 5;',1,1),
@@ -208,7 +262,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==16
+        assert len(web)==20
         return records,web
 
 
@@ -243,6 +297,12 @@ def restart_with_policy(plan, path, go, rust, key, urls, records):
     opts = dict(prefix='sql-policy-'+plan,extra_env={'BB_TEST_PUBLIC_KEY':str(key)})
     with app(go,urls[0],path,go=True,go_args=['--ha'],**opts) as g, app(rust,urls[1],path,**opts) as r:
         records.extend(policy_cases(plan,urls,[g,r]))
+        query=' UNION ALL '.join(f'SELECT {i}' for i in range(12))
+        for label,opts in [('reader',dict(name='instances/reader/databases/alpha',statement=query,format='JSON')),
+                           ('admin',dict(name='instances/multiple/databases/alpha',dataSourceId='admin'))]:
+            record=compare_export(plan+' '+label,urls,[g,r],**opts)
+            assert record['reply']['status']==(403 if plan=='TEAM' and label=='admin' else 200)
+            records.append(record)
         pairs = [concurrent_limits(url,port,9 if plan=='ENTERPRISE' else 4)
                  for url,port in zip(urls,[g,r])]
         assert pairs[0]==pairs[1],pairs
@@ -305,7 +365,7 @@ def main():
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=3,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=7,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

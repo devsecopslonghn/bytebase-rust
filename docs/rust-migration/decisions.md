@@ -2052,3 +2052,11 @@ Use a read-only transaction and preserve the user's SQL in query history.
 Fail closed on unreadable licensed policy payloads. Exact Go diagnostics
 for corrupt metadata, result byte budgets and configurable timeouts remain
 open. General set operations require further type and access analysis.
+
+### Compare exported files after decompression
+
+ZIP libraries may encode the same files with different deflate blocks.
+Check the archive CRC, member order, paths and decoded file content.
+Use the pinned service descriptor with binary and JSON Connect-Web
+clients to check the download envelope. Reject unsupported destinations
+and encrypted exports until the requested protections are available.
