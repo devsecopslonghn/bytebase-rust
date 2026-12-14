@@ -1,8 +1,8 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 150,
-    "web_calls": 32,
+    "cases": 160,
+    "web_calls": 36,
     "rust_guards": 10,
     "status": "passed",
     "services_cleaned": true
@@ -2359,6 +2359,522 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "label": "export CSV encrypted short",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 7 LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "?column?\n7"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7;",
+            "limit": 2,
+            "format": "CSV",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV encrypted batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id,label,enabled,amount\n1,\"one,; UNION ALL SELECT\",true,\"0.25\"\n9007199254740993,\"O'Reilly\",false,\"1.50\""
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 8 AS id LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-2.result.csv",
+              "id\n8"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+            "limit": 2,
+            "format": "CSV",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON encrypted short",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 7 LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"?column?\": 7\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7;",
+            "limit": 2,
+            "format": "JSON",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON encrypted batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"0.25\",\n    \"enabled\": true,\n    \"id\": 1,\n    \"label\": \"one,; UNION ALL SELECT\"\n  },\n  {\n    \"amount\": \"1.50\",\n    \"enabled\": false,\n    \"id\": 9007199254740993,\n    \"label\": \"O'Reilly\"\n  }\n]"
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 8 AS id LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-2.result.json",
+              "[\n  {\n    \"id\": 8\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+            "limit": 2,
+            "format": "JSON",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL encrypted short",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 7 LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"?column?\") VALUES (7);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7;",
+            "limit": 2,
+            "format": "SQL",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL encrypted batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (1,'one,; UNION ALL SELECT',true,'0.25');\nINSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (9007199254740993,'O''Reilly',false,'1.50');"
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 8 AS id LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-2.result.sql",
+              "INSERT INTO \"<table_name>\" (\"id\") VALUES (8);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+            "limit": 2,
+            "format": "SQL",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX encrypted short",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 7 LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "?column?"
+                ],
+                [
+                  "A2",
+                  "7"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7;",
+            "limit": 2,
+            "format": "XLSX",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX encrypted batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "encryption": "AE-2 AES-256",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "label"
+                ],
+                [
+                  "C1",
+                  "enabled"
+                ],
+                [
+                  "D1",
+                  "amount"
+                ],
+                [
+                  "A2",
+                  "1"
+                ],
+                [
+                  "B2",
+                  "one,; UNION ALL SELECT"
+                ],
+                [
+                  "C2",
+                  "true"
+                ],
+                [
+                  "D2",
+                  "0.25"
+                ],
+                [
+                  "A3",
+                  "9007199254740993"
+                ],
+                [
+                  "B3",
+                  "O'Reilly"
+                ],
+                [
+                  "C3",
+                  "false"
+                ],
+                [
+                  "D3",
+                  "1.50"
+                ]
+              ]
+            ],
+            [
+              "shared/alpha/statement-2.sql",
+              " SELECT 8 AS id LIMIT 2;"
+            ],
+            [
+              "shared/alpha/statement-2.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "A2",
+                  "8"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL; SELECT 8 AS id;",
+            "limit": 2,
+            "format": "XLSX",
+            "destination": "DOWNLOAD"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export encrypted forbidden",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.SQLService/Export\", user does not have permission \"bb.databases.get\", extra [projects/other]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ch4vYnl0ZWJhc2UudjEuU1FMU2VydmljZS9FeHBvcnQSEGJiLmRhdGFiYXNlcy5nZXQaDnByb2plY3RzL290aGVy",
+              "debug": {
+                "method": "/bytebase.v1.SQLService/Export",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/other"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export encrypted missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/absent\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
     },
     {
       "label": "mixed",
@@ -9077,6 +9593,11 @@
     {
       "backend": "go",
       "binary": false,
+      "encrypted": true
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "ext": "sql"
     },
     {
@@ -9149,6 +9670,11 @@
     {
       "backend": "rust",
       "binary": false,
+      "encrypted": true
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "ext": "sql"
     },
     {
@@ -9221,6 +9747,11 @@
     {
       "backend": "go",
       "binary": true,
+      "encrypted": true
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "ext": "sql"
     },
     {
@@ -9289,6 +9820,11 @@
       "backend": "rust",
       "binary": true,
       "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "encrypted": true
     },
     {
       "backend": "rust",

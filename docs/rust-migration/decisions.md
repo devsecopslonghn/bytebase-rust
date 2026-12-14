@@ -2241,3 +2241,13 @@ index names and unsupported statements. The executor accepts key changes
 only when it can establish column types from that transaction. An implicit
 key name may depend on the live namespace. Avoid guessing it from the
 table name or cached metadata.
+
+### Match WinZip AE-2 for every protected entry
+
+The pinned Go writer uses AES-256 with AE-2 for every nonempty password.
+Enable the AES feature of the existing Rust ZIP dependency. Its streaming
+writer retains AE-2 on files of all sizes. The seekable writer would change
+to AE-1 and include a plaintext CRC on larger files. Use fresh library
+salts for the statement and result entries. Entry paths remain visible as
+in Go. Only the test fixture uses the Go ZIP reader. Compare decrypted
+contents and reject modified authentication codes and incorrect passwords.

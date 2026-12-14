@@ -1972,3 +1972,12 @@ names of tables and named indexes against synchronized public schemas.
 The executor separately tracks eligible columns of fresh tables inside a
 transaction. A matching explicit constraint drop makes those columns
 available for a new primary key. Other DDL clears the evidence.
+
+### SQL Editor download encryption
+
+Export takes the password out of the request before constructing the audit
+payload. The query path checks access, selects the data source and applies
+row limits as usual. After releasing the PostgreSQL client, at most two
+blocking workers at a time can format and compress these archives. A worker
+holds its permit until it exits even if the caller disconnects. The output
+is buffered in memory for the existing ExportResponse.content field.

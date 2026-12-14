@@ -188,13 +188,13 @@ impl AuthService {
             .await
     }
 
-    async fn project_constants<T>(
+    async fn project_constants<T: Send + 'static>(
         &self,
         ctx: &RequestContext,
         target: &DatabaseTarget,
         req: &QueryRequest,
         method: &'static str,
-        finish: impl FnOnce(QueryResponse) -> Result<T, ConnectError>,
+        finish: impl FnOnce(QueryResponse) -> Result<T, ConnectError> + Send + 'static,
     ) -> Result<T, ConnectError> {
         if req.statement.len() > 65536
             || req.container.as_deref().is_some_and(|s| !s.is_empty())
@@ -302,7 +302,22 @@ impl AuthService {
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
         .and_then(|x| x);
         drop(db);
-        let outcome = outcome.and_then(finish);
+        // Per-entry key derivation, workbook generation and compression are
+        // CPU work. Keep the permit until the blocking job actually exits.
+        let outcome = match outcome {
+            Ok(response) if method == EXPORT => {
+                static ARCHIVES: tokio::sync::Semaphore = tokio::sync::Semaphore::const_new(2);
+                let permit = ARCHIVES.acquire().await.map_err(internal)?;
+                tokio::task::spawn_blocking(move || {
+                    let _permit = permit;
+                    finish(response)
+                })
+                .await
+                .map_err(internal)
+                .and_then(|r| r)
+            }
+            other => other.and_then(finish),
+        };
         let mut payload = json!({"duration":duration(started.elapsed())});
         if let Err(error) = &outcome {
             payload["error"] = json!(error.message.as_deref().unwrap_or_default());

@@ -1693,7 +1693,9 @@
         "proto/store/store/policy.proto",
         "backend/api/v1/query_history_service.go",
         "backend/store/query_history.go",
-        "frontend/src/modules/sql-editor/store/queryHistory.ts"
+        "frontend/src/modules/sql-editor/store/queryHistory.ts",
+        "backend/component/export/zip.go",
+        "backend/api/v1/audit_redact.go"
       ],
       "source_symbols": [
         "SQLService",
@@ -1711,7 +1713,9 @@
         "SearchQueryHistories",
         "ListQueryHistories",
         "GetQueryHistory",
-        "Export"
+        "Export",
+        "CreateZipFileHeader",
+        "WriteZipEntry"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -1719,7 +1723,8 @@
         "For constant SELECT batches, check bb.sql.explain and emit plans as TEXT, JSON, XML or YAML without executing the wrapped statements. Keep original query history and omit plan rows from audit.",
         "Apply licensed workspace and project QUERY_DATA row caps and workspace admin permissions. Support terminal integer LIMIT and up to 32 literal SELECT branches joined by UNION ALL with up to 64 compatible columns, explicit aliases and nulls. Check actual rows, history and audit after restart and concurrent requests.",
         "Export bounded PostgreSQL constant reads as the statement and its CSV, JSON, PostgreSQL INSERT or XLSX result in a download ZIP. Enforce database access and bb.sql.export, record EXPORT history and omit content and passwords from audit.",
-        "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute, encrypted downloads and remote destinations remain open."
+        "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and remote destinations remain open.",
+        "Encrypt every SQL Editor download entry with WinZip AES-256 AE-2 when ExportRequest.password is nonempty. Keep the password and archive out of audits, check data access, history, client download bytes and compatibility with the pinned reader."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1746,7 +1751,9 @@
         "benchmarks/results/m2-query-sets-affected.json",
         "benchmarks/verify_history.py",
         "benchmarks/connect-web-client/history.mjs",
-        "benchmarks/results/history-cases.json"
+        "benchmarks/results/history-cases.json",
+        "benchmarks/fixtures/zip-read/main.go",
+        "benchmarks/results/m2-download-aes-affected.json"
       ],
       "status": "implementing"
     },

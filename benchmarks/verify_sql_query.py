@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run the SQL editor against isolated PostgreSQL and metadata stores."""
 import argparse
-from base64 import b64decode
+from base64 import b64decode, b64encode
 from io import BytesIO
 from zipfile import ZipFile
 from concurrent.futures import ThreadPoolExecutor
@@ -232,17 +232,57 @@ def read_workbook(data):
         return cells
 
 
-def exported(url,port,**opts):
+def encrypted_files(reader,raw,password,archive):
+    def unpack(data,secret,expected):
+        request=json.dumps(dict(Content=b64encode(data).decode(),Password=secret))
+        result=subprocess.run([reader],input=request,capture_output=True,text=True)
+        assert result.returncode==expected, result.returncode
+        return result.stdout
+
+    salts=set()
+    corrupted=bytearray(raw)
+    for info in archive.infolist():
+        assert info.flag_bits & 1 and info.compress_type==99 and info.CRC==0
+        # WinZip AE-2, 256-bit key, Deflate. Check both headers.
+        marker=bytes.fromhex('0199070002004145030800')
+        assert marker in info.extra
+        offset=info.header_offset
+        assert raw[offset:offset+4]==b'PK\x03\x04' and raw[offset+6]&1
+        lengths=raw[offset+26:offset+30]
+        start=offset+30+int.from_bytes(lengths[:2],'little')+int.from_bytes(lengths[2:],'little')
+        assert marker in raw[offset+30:start]
+        salt=raw[start:start+16]
+        assert len(salt)==16 and salt not in salts
+        salts.add(salt)
+        corrupted[start+info.compress_size-1]^=1
+    unpack(raw,password+'-invalid',2)
+    unpack(corrupted,password,2)
+    files=json.loads(unpack(raw,password,0))
+    assert len(files)==len(archive.infolist())
+    return [b64decode(data,validate=True) for data in files]
+
+
+def exported(url,port,*,reader=None,**opts):
     value=invoke(url,port,export=True,**opts)
     reply=value['reply']
+    password=opts.get('password','')
+    if password:
+        assert password not in json.dumps(value,ensure_ascii=False)
+        assert all('password' not in a.get('request',{}) for a in value['audit'])
     if reply['status']==200:
         encoded=reply['body'].pop('content')
-        with ZipFile(BytesIO(b64decode(encoded,validate=True))) as archive:
-            assert not archive.testzip()
+        raw=b64decode(encoded,validate=True)
+        with ZipFile(BytesIO(raw)) as archive:
             assert len(archive.namelist())==len(set(archive.namelist()))>=2
+            if password:
+                contents=encrypted_files(reader,raw,password,archive)
+                reply['body']['encryption']='AE-2 AES-256'
+            else:
+                assert not archive.testzip()
+                contents=[archive.read(path) for path in archive.namelist()]
             reply['body']['files']=[
-                [path,read_workbook(archive.read(path)) if path.endswith('.xlsx') else archive.read(path).decode()]
-                for path in archive.namelist()]
+                [path,read_workbook(data) if path.endswith('.xlsx') else data.decode()]
+                for path,data in zip(archive.namelist(),contents)]
         assert len(value['audit'])==len(value['history'])==1
         assert 'content' not in value['audit'][0].get('response',{})
     for row in value['history']:
@@ -300,7 +340,23 @@ def exercise(root, go, rust, source):
             seed_policy(url,'FREE')
         records = [compare_export(label,urls,[g,r],**opts) for label,opts in export_cases()]
         check_downloads(records,f'postgresql://preview@/alpha?host={root}/candidate&port={numbers[1]}')
-        for opts in [dict(password='synthetic-secret'),dict(admin=True),dict(destination='SHAREPOINT'),
+        reader=root/'zip-read'
+        subprocess.run(['go','build','-mod=readonly','-o',reader,
+                        Path(__file__).resolve().parent/'fixtures/zip-read/main.go'],cwd=source,check=True)
+        for fmt in ('CSV','JSON','SQL','XLSX'):
+            for kind,stmt in [('short','SELECT 7;'),('batch',MIXED+' SELECT 8 AS id;')]:
+                opts=dict(reader=reader,format=fmt,password='synthetic-mật-khẩu',statement=stmt,
+                          rest=kind=='batch',destination='DOWNLOAD',limit=2)
+                record=compare_export(fmt+' encrypted '+kind,urls,[g,r],**opts)
+                assert record['reply']['status']==200
+                assert len(record['reply']['body']['files'])==(2 if kind=='short' else 4)
+                records.append(record)
+        for label,opts,status in [('forbidden',dict(name='instances/shared/databases/zulu',subject=USER),403),
+                                  ('missing',dict(name='instances/shared/databases/absent'),404)]:
+            record=compare_export('encrypted '+label,urls,[g,r],reader=reader,password='synthetic-secret',**opts)
+            assert record['reply']['status']==status and not record['history']
+            records.append(record)
+        for opts in [dict(password='synthetic-secret',destination='SHAREPOINT'),dict(admin=True),dict(destination='SHAREPOINT'),
                      dict(statement='SELECT 1; DELETE FROM demo;')]:
             blocked=invoke(urls[1],r,export=True,format='CSV',**opts)
             assert blocked['reply']['body'].get('code')=='unimplemented',blocked
@@ -344,7 +400,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==32
+        assert len(web)==36
         return records,web
 
 

@@ -2480,3 +2480,10 @@ named primary key replacements through review, execution and restart.
 Named key replacements on fresh PostgreSQL tables passed local review,
 execution, rollback and restart checks. Full CI pending. Next, verify
 encrypted SQL Editor downloads and audit redaction on the same client paths.
+
+### 2026-12-15 Encrypted SQL Editor downloads
+
+The SQL Editor supports password-protected downloads for bounded
+PostgreSQL projections. Local release and affected suites completed with
+the existing authentication discovery exception. Full CI pending. Next,
+match active JIT grants and verify revocation across query and export.

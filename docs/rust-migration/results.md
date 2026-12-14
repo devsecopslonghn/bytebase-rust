@@ -4359,3 +4359,26 @@ after target commit. The projection and pg_constraint retained the new key
 on restart. The fixtures exercise review and execution separately. Evidence
 is in review-findings-cases.json and task-ddl-cases.json.
 See benchmarks/results/m2-review-create-* for timing and suite totals.
+
+### 2026-12-15 Encrypted SQL Editor downloads
+
+[CI 49406997734](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49406997734) on bf473020c43d826db8f5369f337e2f4168872395 was pending at local freeze.
+
+On base 614b334, incremental check took 26 s and 9 focused tests
+took 111 s. The loopback comparison took
+82 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (475 passed, 5 ignored). One release build took 725 s.
+The 11 affected suites took 165 s on that release, with 676 paired
+cases, 164 Connect-Web calls and 10 Rust checks. Full CI pending.
+
+The 160 SQL cases include eight protected downloads, each opened by
+the pinned Go reader. Compare statement and result files for CSV, JSON,
+SQL and XLSX, including REST batches, Unicode passwords, row limits and
+an empty result path in the plain export cases. Check AE-2 headers, distinct
+salts, incorrect passwords and tampered authentication codes. Both servers
+omit the password and response content from audit. Two additional protected
+requests exercise an inaccessible database and a missing database. The 36
+Connect-Web calls include binary and JSON protected downloads.
+The independent authentication discovery suite retains the documented
+abrupt TLS close difference. See benchmarks/results/sql-query-cases.json.
+See benchmarks/results/m2-download-aes-* for timing and suite totals.

@@ -30,6 +30,14 @@ for(const binary of [false,true]){
     assert.deepEqual(Array.from(archive.content.slice(0,4)),[80,75,3,4]);
     assert.ok(Buffer.from(archive.content).includes("shared/alpha/statement-1.result.csv"));
     records.push({backend,binary,csv:true});
+    const encrypted=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format:1,password:"fixture-web"},opts);
+    const bytes=Buffer.from(encrypted.content);
+    assert.equal(encrypted.uri,"");
+    assert.equal(bytes.readUInt16LE(6)&1,1);
+    assert.equal(bytes.readUInt16LE(8),99);
+    assert.ok(bytes.includes(Buffer.from("0199070002004145030800","hex")));
+    assert.ok(bytes.includes("shared/alpha/statement-1.result.csv"));
+    records.push({backend,binary,encrypted:true});
     for(const [format,ext] of [[3,"sql"],[4,"xlsx"]]){
       const result=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format},opts);
       assert.equal(result.uri,"");

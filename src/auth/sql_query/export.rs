@@ -16,15 +16,14 @@ impl AuthService {
         mut req: ExportRequest,
     ) -> ServiceResult<ExportResponse> {
         let started = Instant::now();
-        let encrypted = !req.password.is_empty();
-        req.password.clear();
+        // Both success and failure audit records must omit the password.
+        let password = std::mem::take(&mut req.password);
         let request = json!(req);
         let target = self
             .editor_target(&ctx, started, EXPORT, &req.name, &request)
             .await?;
         let format = req.format.to_i32();
-        let result = if encrypted
-            || req.admin
+        let result = if req.admin
             || !matches!(req.destination.to_i32(), 0 | 1)
             || !matches!(format, 1..=4)
             || !safe_name(&target.instance)
@@ -43,8 +42,10 @@ impl AuthService {
                 container: req.container,
                 ..Default::default()
             };
-            self.project_constants(&ctx, &target, &query, EXPORT, |response| {
-                archive(&target.instance, &target.database, format, &response)
+            let instance = target.instance.clone();
+            let database = target.database.clone();
+            self.project_constants(&ctx, &target, &query, EXPORT, move |response| {
+                archive(&instance, &database, format, &response, &password)
             })
             .await
         };
@@ -78,10 +79,18 @@ fn archive(
     database: &str,
     format: i32,
     response: &QueryResponse,
+    password: &str,
 ) -> Result<ExportResponse, ConnectError> {
-    let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+    // Streaming keeps every entry on AE-2, including files of 20 bytes or
+    // more for which a seekable writer would switch to AE-1 with a CRC.
+    let mut zip = zip::ZipWriter::new_stream(Vec::new());
     let opts = zip::write::SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated);
+    let opts = if password.is_empty() {
+        opts
+    } else {
+        opts.with_aes_encryption(zip::AesMode::Aes256, password)
+    };
     for (index, result) in response.results.iter().enumerate() {
         let prefix = format!("{instance}/{database}/statement-{}", index + 1);
         zip.start_file(format!("{prefix}.sql"), opts)
@@ -198,6 +207,34 @@ fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn every_download_entry_uses_fresh_encryption() {
+        use std::io::Read;
+        let statement = "SELECT 7 AS synthetic_column;";
+        let response: QueryResponse = serde_json::from_value(json!({
+            "results":[{"statement":statement,"columnNames":["synthetic_column"]}]
+        }))
+        .unwrap();
+        let download = || {
+            archive("local", "sample", 1, &response, "fixture")
+                .unwrap()
+                .content
+        };
+        let content = download();
+        assert_ne!(content, download());
+        let mut reader = zip::ZipArchive::new(Cursor::new(content)).unwrap();
+        assert_eq!(reader.len(), 2);
+        for (index, expected) in [statement, "synthetic_column\n"].into_iter().enumerate() {
+            assert!(reader.by_index(index).is_err());
+            let mut entry = reader.by_index_decrypt(index, b"fixture").unwrap();
+            assert!(entry.encrypted());
+            assert_eq!(entry.crc32(), 0);
+            let mut decoded = String::new();
+            entry.read_to_string(&mut decoded).unwrap();
+            assert_eq!(decoded, expected);
+        }
+    }
+
     #[test]
     fn safe_archive_paths_and_exact_cells() {
         for name in ["", ".", "..", "../other", "a\\b", "a:b", "a\0b"] {
