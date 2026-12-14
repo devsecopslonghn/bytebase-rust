@@ -16,6 +16,8 @@ use crate::store::{
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 
+mod create;
+pub(super) const CREATE: &str = "/bytebase.v1.AccessGrantService/CreateAccessGrant";
 pub(super) const GET: &str = "/bytebase.v1.AccessGrantService/GetAccessGrant";
 pub(super) const LIST: &str = "/bytebase.v1.AccessGrantService/ListAccessGrants";
 pub(super) const SEARCH: &str = "/bytebase.v1.AccessGrantService/SearchMyAccessGrants";

@@ -2069,3 +2069,17 @@ literal. Exclude dynamic expressions and backslash escapes. Keep the
 PostgreSQL extension out of MySQL reviews because the dialects can
 interpret concatenation differently. A non-idempotent append makes
 unwanted replay visible in both the stored value and the trigger log.
+
+### Preserve the grant creation boundaries
+
+The pinned service inserts a pending grant before allocating a project
+issue number. Keep the project lock and issue insert in one transaction,
+then persist the backlink before attempting activation. Rolling back the
+issue can leave a pending grant without a link. Keep that outcome visible
+to callers and operators. A retry can create another request.
+
+Treat unrecognized approval expressions as unsupported. Interpreting
+one as a nonmatch could grant access without a required human decision.
+The initial search vector splits punctuation for Latin words and email
+addresses. General language segmentation and approval notifications
+remain open.

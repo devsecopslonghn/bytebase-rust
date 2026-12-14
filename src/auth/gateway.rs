@@ -3405,6 +3405,28 @@ async fn access_grants(
         req.parent = parent;
         return gateway_response(service.search_my_access_grants(ctx, req).await);
     }
+    if parts.method == Method::POST && !ids.contains_key("entry") {
+        use super::wire::bytebase::v1::{AccessGrant, CreateAccessGrantRequest};
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let grant: AccessGrant = match gateway_json::typed_body("bytebase.v1.AccessGrant", &bytes) {
+            Ok(v) => v,
+            Err(e) => return gateway_error(e),
+        };
+        return gateway_response(
+            service
+                .create_access_grant(
+                    ctx,
+                    CreateAccessGrantRequest {
+                        parent,
+                        access_grant: grant.into(),
+                        ..Default::default()
+                    },
+                )
+                .await,
+        );
+    }
     if parts.method == Method::POST
         && let Some(id) = ids.get("entry").and_then(|s| s.strip_suffix(":activate"))
     {

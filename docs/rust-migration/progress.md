@@ -2339,3 +2339,11 @@ process loss and two blocked writers on restart. Full CI remains pending.
 Local integration passed with 456 tests and 15 affected release suites.
 The full matrix is pending for this change. Query policy at `724560f`
 passed all seven CI jobs in run 49328493494.
+
+### JIT requests through approval
+
+Added CreateAccessGrant to the generated transport and REST gateway.
+The differential follows a request through self-approval denial and a
+separate administrator vote, compares the immediate path and inspects
+both failed and contended project issue allocation. Work on more general
+query and approval expressions remains open. CI is pending.

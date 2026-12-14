@@ -34,9 +34,10 @@ for(const binary of [false,true]){
     const mine=await client.searchMyAccessGrants({parent},opts);
     assert.equal(mine.accessGrants.length,4);
     assert.ok(mine.accessGrants.every(grant=>grant.creator==="users/a@example.com"));
+    await assert.rejects(client.createAccessGrant({parent},opts),e=>e.code===7);
     await assert.rejects(client.activateAccessGrant({name},opts),e=>e.code===7);
     await assert.rejects(client.revokeAccessGrant({name},opts),e=>e.code===7);
-    for(const method of ["ActivateAccessGrant","RevokeAccessGrant","ListAccessGrants","GetAccessGrant","SearchMyAccessGrants"]){
+    for(const method of ["CreateAccessGrant","ActivateAccessGrant","RevokeAccessGrant","ListAccessGrants","GetAccessGrant","SearchMyAccessGrants"]){
       records.push({backend,binary,method,name});
     }
   }

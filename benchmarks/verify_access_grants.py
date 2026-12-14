@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Compare access grant reads, issue status filters and caller scope."""
 import argparse
+from datetime import datetime, timezone
+import uuid
 import json
 from pathlib import Path
 import subprocess
@@ -137,6 +139,228 @@ def actions(urls,ports,plan='FREE',license=None):
         change('cross scope','other',False,404)
     return records
 
+CREATE='/bytebase.v1.AccessGrantService/CreateAccessGrant'
+TARGET='instances/primary/databases/demo'
+SCOPED='projects/alpha/instances/scoped/databases/demo'
+
+
+def seed_requests(urls,license):
+    from verify_database_catalog import seed as catalog
+    catalog(urls)
+    for url in urls:
+        sql(url,f"""UPDATE setting SET value=jsonb_build_object('license','{license}')
+            WHERE workspace='ws-a' AND name='SYSTEM';
+            UPDATE setting SET value='{{"maximumRequestExpiration":"3600s"}}'
+            WHERE workspace='ws-a' AND name='WORKSPACE_PROFILE';
+            INSERT INTO setting(workspace,name,value) VALUES ('ws-a','WORKSPACE_APPROVAL',
+              '{{"rules":[{{"source":"REQUEST_ACCESS","condition":{{"expression":"request.data_export"}},
+                "template":{{"flow":{{"roles":["roles/workspaceAdmin"]}}}}}}]}}')
+              ON CONFLICT (workspace,name) DO UPDATE SET value=excluded.value;
+            UPDATE project SET setting='{{"allowJustInTimeAccess":true}}' WHERE resource_id='alpha';
+            INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','disabled','Disabled');
+            INSERT INTO instance(workspace,project,resource_id,metadata) VALUES
+              ('ws-a',NULL,'primary','{{"engine":"POSTGRES"}}'),
+              ('ws-a','alpha','scoped','{{"engine":"POSTGRES"}}');
+            INSERT INTO db(instance,name,project) VALUES
+              ('primary','demo','alpha'),('scoped','demo','alpha'),('primary','no','disabled');
+            INSERT INTO db_schema(instance,db_name,metadata)
+              SELECT id,'demo','{{"schemas":[{{"name":"public"}}]}}' FROM unnest(ARRAY['primary','scoped']) id;""")
+
+
+def requests():
+    base=dict(targets=[TARGET],query=' SELECT 42; ',reason='Investigate report',ttl='600s')
+    yield 'anonymous',401,dict(subject=None)
+    yield 'member wrong project',404,dict(subject=USER,parent='projects/disabled',grant=base)
+    yield 'foreign project',404,dict(parent='projects/outside',grant=base)
+    yield 'missing grant',400,dict()
+    for field in ['targets','query','reason','ttl']:
+        yield 'missing '+field,400,dict(grant={k:v for k,v in base.items() if k!=field})
+    for label,name,status in [('absent','instances/primary/databases/unknown',404),
+            ('other project','instances/primary/databases/no',404),
+            ('other workspace','instances/foreign/databases/other',404),
+            ('nested','projects/alpha/instances/primary/databases/demo',400),
+            ('unscoped','instances/scoped/databases/demo',400),
+            ('bad','bad',400)]:
+        yield label,status,dict(grant=dict(base,targets=[TARGET,name]))
+    yield 'JIT disabled',400,dict(parent='projects/disabled',grant=dict(base,targets=['instances/primary/databases/no']))
+    yield 'ttl cap',400,dict(grant=dict(base,ttl='3601s'))
+    absolute=dict(base,expireTime='2099-01-01T00:00:00Z')
+    absolute.pop('ttl')
+    yield 'time cap',400,dict(grant=absolute)
+    yield 'pending export',200,dict(grant=dict(base,export=True,targets=[TARGET,SCOPED],
+             creator='users/b@example.com',status='ACTIVE',issue='projects/alpha/issues/7',schema='public'))
+    yield 'auto approved',200,dict(grant=dict(base,unmask=True))
+    yield 'REST',200,dict(grant=dict(base,targets=[SCOPED],export=True),rest=True)
+    yield 'expired request',200,dict(grant=dict(absolute,expireTime='2020-01-01T00:00:00Z'))
+
+
+def create(url,port,*,parent='projects/alpha',grant=None,subject=OWNER,rest=False):
+    headers={'Authorization':'Bearer '+jwt(subject)} if subject else {}
+    sql(url,'DELETE FROM audit_log')
+    req=dict(parent=parent)
+    if grant is not None:
+        req['accessGrant']=grant
+    if rest:
+        reply=rest_call(port,'POST','/v1/'+parent+'/accessGrants',grant,headers)
+    else:
+        reply=call(port,req,'',CREATE,headers)
+    audit=snapshot(url)['audit'] or []
+    body=reply['body']
+    if reply['status']==200:
+        assert len(audit)==1 and audit[0]['response']==body
+        assert body['creator']=='users/'+subject
+        key=body['name'].split('/')[-1]
+        assert str(uuid.UUID(key,version=4))==key
+        assert parse_time(body['createTime'])<=parse_time(body['updateTime'])
+        for field in ('createTime','updateTime'):
+            body.pop(field)
+        if 'ttl' in grant and body['status']=='ACTIVE':
+            remaining=parse_time(body['expireTime'])-datetime.now(timezone.utc)
+            assert abs(remaining.total_seconds()-int(grant['ttl'][:-1]))<10,remaining
+            body['expireTime']='computed'
+        audit[0]['response']=body
+    state=json.loads(sql(url,"""SELECT json_build_object(
+       'grants',(SELECT json_agg(json_build_array(id,creator,project,status,payload,expire_time IS NOT NULL)
+                     ORDER BY created_at) FROM access_grant),
+       'issues',(SELECT json_agg(json_build_array(id,creator,name,status,type,description,payload,ts_vector::text)
+                     ORDER BY id) FROM issue WHERE type='ACCESS_GRANT'),
+       'comments',(SELECT json_agg(json_build_array(issue_id,creator,payload) ORDER BY created_at)
+                     FROM issue_comment WHERE project='alpha'))"""))
+    record=dict(reply=reply,audit=audit,state=state)
+    text=json.dumps(record,ensure_ascii=False)
+    for index,row in enumerate(state['grants'] or []):
+        text=text.replace(row[0],f'GRANT-{index+1}')
+    return json.loads(text)
+
+
+def parse_time(value):
+    return datetime.fromisoformat(value.replace('Z','+00:00'))
+
+
+def approval(url,port):
+    result=create(url,port,subject=USER,grant=dict(targets=[TARGET],query='SELECT 4',
+                  reason='Approval check',ttl='300s',export=True))
+    assert result['reply']['status']==200,result
+    grant=result['reply']['body']
+    assert grant['status']=='PENDING' and grant['ttl']=='300s'
+    req=dict(name=grant['issue'],comment='Allow report')
+    before=datetime.now(timezone.utc)
+    records=[]
+    for user,status in [(USER,403),(OWNER,200)]:
+        sql(url,'DELETE FROM audit_log')
+        reply=call(port,req,'','/bytebase.v1.IssueService/ApproveIssue',{'Authorization':'Bearer '+jwt(user)})
+        assert reply['status']==status,reply
+        audit=snapshot(url)['audit']
+        row=json.loads(sql(url,"""SELECT json_build_array(i.status,g.status,g.expire_time,g.id)
+            FROM issue i JOIN access_grant g ON i.project=g.project AND i.payload->>'accessGrantId'=g.id
+            WHERE i.description='Approval check'"""))
+        if status==403:
+            assert row[:3]==['OPEN','PENDING',None],row
+        else:
+            assert row[:2]==['DONE','ACTIVE'] and 298<(parse_time(row[2])-before).total_seconds()<310,row
+            assert audit[0]['response']==reply['body']
+            for field in ('createTime','updateTime'):
+                assert reply['body'].pop(field)
+            audit[0]['response']=reply['body']
+        records.append(dict(reply=reply,audit=audit,state=row[:2]))
+    return json.loads(json.dumps(dict(name='self denial and human approval',votes=records)).replace(row[3],'GRANT'))
+
+
+def guards(url,port):
+    count=0
+    for query,condition in [('UPDATE t SET a=1','true'),('SELECT 1','resource.project_id == "alpha"')]:
+        workflow=dict(rules=[dict(source='REQUEST_ACCESS',condition=dict(expression=condition),
+                                template=dict(flow=dict(roles=['roles/workspaceAdmin'])))])
+        sql(url,"UPDATE setting SET value='"+json.dumps(workflow)+"' WHERE workspace='ws-a' AND name='WORKSPACE_APPROVAL'")
+        before=sql(url,'SELECT (SELECT count(*) FROM access_grant),count(*) FROM issue')
+        result=create(url,port,grant=dict(targets=[TARGET],query=query,reason='Guard',ttl='60s'))
+        assert result['reply']['body']['code']=='unimplemented',result
+        assert sql(url,'SELECT (SELECT count(*) FROM access_grant),count(*) FROM issue')==before
+        count+=1
+    return count
+
+
+def contention(url,port):
+    from concurrent.futures import ThreadPoolExecutor
+    from verify_sessions import pg_tool
+    import time
+
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    def submit(i):
+        grant=dict(targets=[TARGET],query='SELECT 1',reason=f'Concurrent {i}',ttl='60s',export=True)
+        return call(port,dict(parent='projects/alpha',accessGrant=grant),'',CREATE,headers)
+
+    sql(url,'DELETE FROM audit_log')
+    with ThreadPoolExecutor(2) as pool, subprocess.Popen(
+        [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+        stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,
+    ) as writer:
+        try:
+            writer.stdin.write("BEGIN; SELECT pg_backend_pid() FROM project WHERE resource_id='alpha' FOR NO KEY UPDATE;\n")
+            writer.stdin.flush()
+            pid=int(writer.stdout.readline())
+            futures=[pool.submit(submit,i) for i in (1,2)]
+            deadline=time.monotonic()+8
+            while time.monotonic()<deadline:
+                n=sql(url,f"""WITH RECURSIVE waiters AS (SELECT {pid} AS blocker UNION
+                    SELECT a.pid FROM pg_stat_activity a JOIN waiters w ON w.blocker=ANY(pg_blocking_pids(a.pid)))
+                    SELECT count(*)-1 FROM waiters""")
+                if n=='2':
+                    break
+                time.sleep(.02)
+            assert n=='2',n
+            assert sql(url,"""SELECT count(*) FROM access_grant WHERE payload->>'reason' LIKE 'Concurrent %'
+                AND status='PENDING' AND NOT (payload ? 'issueId')""")=='2'
+            writer.stdin.write("COMMIT;\n")
+            writer.stdin.flush()
+            replies=[f.result(timeout=10) for f in futures]
+        finally:
+            writer.stdin.close()
+            writer.wait(timeout=5)
+    assert all(r['status']==200 and r['body']['status']=='PENDING' for r in replies),replies
+    names={r['body']['name'] for r in replies}
+    issues=sorted(r['body']['issue'] for r in replies)
+    assert len(names)==2 and len(set(issues))==2
+    rows=json.loads(sql(url,"""SELECT json_agg('projects/alpha/issues/'||i.id ORDER BY i.id)
+        FROM access_grant g JOIN issue i ON i.project=g.project AND i.id::text=g.payload->>'issueId'
+        AND i.payload->>'accessGrantId'=g.id AND i.description=g.payload->>'reason'
+        WHERE g.status='PENDING' AND i.status='OPEN' AND i.description LIKE 'Concurrent %'"""))
+    assert rows==issues
+    audit=snapshot(url)['audit']
+    assert len(audit)==2 and {a['response']['name'] for a in audit}==names
+    return dict(name='project lock and concurrent grants',issues=issues,audits=len(audit))
+
+
+def rollback(url,port):
+    sql(url,"""CREATE FUNCTION reject_issue() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'fixture issue failure'; END $$;
+        CREATE TRIGGER reject_issue BEFORE INSERT ON issue FOR EACH ROW EXECUTE FUNCTION reject_issue()""")
+    try:
+        result=create(url,port,grant=dict(targets=[TARGET],query='SELECT 2',reason='Rollback',ttl='60s'))
+    finally:
+        sql(url,'DROP TRIGGER reject_issue ON issue; DROP FUNCTION reject_issue()')
+    assert result['reply']['status']==500,result
+    orphan,=[g for g in result['state']['grants'] if g[4]['reason']=='Rollback']
+    assert orphan[3]=='PENDING' and 'issueId' not in orphan[4]
+    assert not any(i[5]=='Rollback' for i in result['state']['issues'])
+    return dict(name='issue rollback leaves only pending grant',reply=result['reply'],audit=result['audit'],grant=orphan)
+
+
+def creations(urls,ports):
+    records=[]
+    for label,status,opts in requests():
+        pair=[create(url,port,**opts) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==status,(label,pair)
+        if status!=200:
+            assert not pair[0]['state']['grants'] and not pair[0]['state']['issues']
+        records.append(dict(name=label,**pair[0]))
+    for check in (rollback,contention,approval):
+        pair=[check(url,port) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1],pair
+        records.append(pair[0])
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -168,7 +392,13 @@ def main():
             data.mkdir()
             with servers(data,paid_go,paid_rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},prefix='access-grants-'+plan) as (urls,p,q):
                 records.extend(actions(urls,[p,q],plan,plans[plan]))
-    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+        data=root/'requests'
+        data.mkdir()
+        with servers(data,paid_go,paid_rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},prefix='access-requests') as (urls,p,q):
+            seed_requests(urls,plans['ENTERPRISE'])
+            records.extend(creations(urls,[p,q]))
+            guard_count=guards(urls[1],q)
+    summary=dict(rust_guards=guard_count,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/access-grants-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

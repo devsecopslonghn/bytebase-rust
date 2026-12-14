@@ -195,11 +195,6 @@ jobs:
         with:
           name: session-policy-differential
           path: benchmarks/results/session-policy-*
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: authentication-info-differential
-          path: benchmarks/results/auth-info-*
       - run: python3 benchmarks/verify_connect.py --source reference-source --binary target/release/examples/connect_probe --node node
       - uses: actions/upload-artifact@v4
         if: always()
@@ -403,6 +398,12 @@ jobs:
       - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authentication-info-differential
+          path: benchmarks/results/auth-info-*
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:

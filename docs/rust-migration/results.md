@@ -3937,3 +3937,32 @@ Full regression for this change is pending CI.
 The preceding query policy change `724560f` passed all seven jobs of
 [run 49328493494](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49328493494)
 in 25m50s. The probes job warned about an unmatched artifact glob.
+
+### Request and approve PostgreSQL access grants
+
+Verified against pinned Go and isolated PostgreSQL with a synthetic
+Enterprise entitlement. The stored caller, query digest, search vector,
+approval finding and audits matched. An injected issue insert failure
+left one pending grant without a backlink. With the project locked, two
+requests committed pending rows and waited, then acquired distinct
+issue numbers and reciprocal links. A denied self-vote left the grant
+pending. An administrator vote activated its TTL.
+
+Incremental check took 40s, five focused Rust tests took 161s including
+wire regeneration, and debug differential took 27s. Both debug and
+release ran 91 grant cases, 24 Connect-Web calls and two Rust guards
+that rejected a write query and an unsupported approval condition
+before creating any grant or issue.
+
+Frozen integration took 20m51s. Both descriptor checks, formatting,
+Clippy and workspace tests passed with 457 tests and five ignored.
+Release compilation took 855s. Ten suites took 147s for 523 cases, 116
+Connect-Web calls and nine Rust guards. The count includes the existing
+six reviewed authentication diagnostic differences among 60 auth-info
+cases. See `benchmarks/results/m2-grant-create-{affected,timings}.json`.
+CI now uploads the authentication diagnostics from the job that creates
+them and fails if the artifact is missing. Full CI is pending.
+
+SQL export at `a0abe04` passed all seven jobs of
+[run 49334316961](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49334316961)
+in 27m44s. PostgreSQL text changes at `e5ae90f` are next in CI.

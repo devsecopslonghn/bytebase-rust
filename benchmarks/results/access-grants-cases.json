@@ -1,8 +1,9 @@
 {
   "summary": {
-    "web_calls": 20,
+    "rust_guards": 2,
+    "web_calls": 24,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 67,
+    "cases": 91,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1491,12 +1492,1491 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "name": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "member wrong project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/primary/databases/demo\" not found in project \"disabled\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/disabled",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/primary/databases/demo\" not found in project \"disabled\""
+          },
+          "request": {
+            "parent": "projects/disabled",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/disabled",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "foreign project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"outside\" not found"
+        },
+        "cookies": []
+      },
+      "audit": [],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "missing grant",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "access_grant is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "access_grant is required"
+          },
+          "request": {
+            "parent": "projects/alpha"
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "missing targets",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "targets is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "targets is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "missing query",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "query is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "query is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "missing reason",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "reason is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "reason is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; "
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "missing ttl",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expiration (expire_time or ttl) is required"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "expiration (expire_time or ttl) is required"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "absent",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/primary/databases/unknown\" not found in project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/primary/databases/unknown\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "instances/primary/databases/unknown"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "other project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/primary/databases/no\" not found in project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/primary/databases/no\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "instances/primary/databases/no"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "other workspace",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/foreign/databases/other\" not found in project \"alpha\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/foreign/databases/other\" not found in project \"alpha\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "instances/foreign/databases/other"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "nested",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "target \"projects/alpha/instances/primary/databases/demo\" is not canonical for its instance"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "target \"projects/alpha/instances/primary/databases/demo\" is not canonical for its instance"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "unscoped",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "target \"instances/scoped/databases/demo\" is not canonical for its instance"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "target \"instances/scoped/databases/demo\" is not canonical for its instance"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "instances/scoped/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "bad",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "invalid target \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "invalid target \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "bad"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "JIT disabled",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "just-in-time access is off for project \"disabled\", so an access grant there would not apply; a project owner can turn on \"Allow access grants\" in the project settings"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/disabled",
+          "status": {
+            "code": 9,
+            "message": "just-in-time access is off for project \"disabled\", so an access grant there would not apply; a project owner can turn on \"Allow access grants\" in the project settings"
+          },
+          "request": {
+            "parent": "projects/disabled",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/no"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/disabled",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "ttl cap",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expiration exceeds maximum access grant expiration 1h0m0s"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "expiration exceeds maximum access grant expiration 1h0m0s"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "3601s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "time cap",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "expiration exceeds maximum access grant expiration 1h0m0s"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "expiration exceeds maximum access grant expiration 1h0m0s"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "expireTime": "2099-01-01T00:00:00Z",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": null,
+        "issues": null,
+        "comments": null
+      }
+    },
+    {
+      "name": "pending export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-1",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/101",
+          "targets": [
+            "instances/primary/databases/demo",
+            "projects/alpha/instances/scoped/databases/demo"
+          ],
+          "query": " SELECT 42; ",
+          "reason": "Investigate report",
+          "export": true,
+          "schema": "public"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "creator": "users/b@example.com",
+              "status": "ACTIVE",
+              "ttl": "600s",
+              "issue": "projects/alpha/issues/7",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "export": true,
+              "schema": "public"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-1",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/101",
+            "targets": [
+              "instances/primary/databases/demo",
+              "projects/alpha/instances/scoped/databases/demo"
+            ],
+            "query": " SELECT 42; ",
+            "reason": "Investigate report",
+            "export": true,
+            "schema": "public"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "schema": "public",
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "auto approved",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-2",
+          "creator": "users/a@example.com",
+          "status": "ACTIVE",
+          "expireTime": "computed",
+          "issue": "projects/alpha/issues/102",
+          "targets": [
+            "instances/primary/databases/demo"
+          ],
+          "query": " SELECT 42; ",
+          "unmask": true,
+          "reason": "Investigate report"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "unmask": true,
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-2",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "computed",
+            "issue": "projects/alpha/issues/102",
+            "targets": [
+              "instances/primary/databases/demo"
+            ],
+            "query": " SELECT 42; ",
+            "unmask": true,
+            "reason": "Investigate report"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "schema": "public",
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "ACTIVE",
+            {
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            true
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "DONE",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ]
+        ],
+        "comments": [
+          [
+            102,
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-3",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/103",
+          "targets": [
+            "projects/alpha/instances/scoped/databases/demo"
+          ],
+          "query": " SELECT 42; ",
+          "reason": "Investigate report",
+          "export": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "export": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-3",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/103",
+            "targets": [
+              "projects/alpha/instances/scoped/databases/demo"
+            ],
+            "query": " SELECT 42; ",
+            "reason": "Investigate report",
+            "export": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "schema": "public",
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "ACTIVE",
+            {
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            true
+          ],
+          [
+            "GRANT-3",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "issueId": "103",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "DONE",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            103,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-3"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ]
+        ],
+        "comments": [
+          [
+            102,
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "expired request",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-4",
+          "creator": "users/a@example.com",
+          "status": "ACTIVE",
+          "expireTime": "2020-01-01T00:00:00Z",
+          "issue": "projects/alpha/issues/104",
+          "targets": [
+            "instances/primary/databases/demo"
+          ],
+          "query": " SELECT 42; ",
+          "reason": "Investigate report"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "expireTime": "2020-01-01T00:00:00Z",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": " SELECT 42; ",
+              "reason": "Investigate report"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-4",
+            "creator": "users/a@example.com",
+            "status": "ACTIVE",
+            "expireTime": "2020-01-01T00:00:00Z",
+            "issue": "projects/alpha/issues/104",
+            "targets": [
+              "instances/primary/databases/demo"
+            ],
+            "query": " SELECT 42; ",
+            "reason": "Investigate report"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "schema": "public",
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "ACTIVE",
+            {
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            true
+          ],
+          [
+            "GRANT-3",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": " SELECT 42; ",
+              "export": true,
+              "reason": "Investigate report",
+              "issueId": "103",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-4",
+            "a@example.com",
+            "alpha",
+            "ACTIVE",
+            {
+              "query": " SELECT 42; ",
+              "reason": "Investigate report",
+              "issueId": "104",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "10b80d69e424201fec6889d175c32426267fdaa2593b453337779e16b32e25f3"
+            },
+            true
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "DONE",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            103,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-3"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ],
+          [
+            104,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "DONE",
+            "ACCESS_GRANT",
+            "Investigate report",
+            {
+              "approval": {
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-4"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'investigate':8 'report':9 'request':3"
+          ]
+        ],
+        "comments": [
+          [
+            102,
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ],
+          [
+            104,
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ]
+      }
+    },
+    {
+      "name": "issue rollback leaves only pending grant",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to create issue: ERROR: fixture issue failure (SQLSTATE P0001)"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to create issue: ERROR: fixture issue failure (SQLSTATE P0001)"
+          },
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "60s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": "SELECT 2",
+              "reason": "Rollback"
+            }
+          },
+          "resource": "projects/alpha",
+          "severity": "INFO"
+        }
+      ],
+      "grant": [
+        "GRANT-5",
+        "a@example.com",
+        "alpha",
+        "PENDING",
+        {
+          "query": "SELECT 2",
+          "reason": "Rollback",
+          "targets": [
+            "instances/primary/databases/demo"
+          ],
+          "queryHash": "ebbb5b332060a3ede7047bd7528883b0a560e729848f9feb8ff742145e909b01",
+          "requestedDuration": "60s"
+        },
+        false
+      ]
+    },
+    {
+      "name": "project lock and concurrent grants",
+      "issues": [
+        "projects/alpha/issues/105",
+        "projects/alpha/issues/106"
+      ],
+      "audits": 2
+    },
+    {
+      "name": "self denial and human approval",
+      "votes": [
+        {
+          "reply": {
+            "status": 403,
+            "body": {
+              "code": "permission_denied",
+              "message": "cannot approve because the user does not have the required permission"
+            },
+            "cookies": []
+          },
+          "audit": [
+            {
+              "user": "users/b@example.com",
+              "method": "/bytebase.v1.IssueService/ApproveIssue",
+              "parent": "projects/alpha",
+              "status": {
+                "code": 7,
+                "message": "cannot approve because the user does not have the required permission"
+              },
+              "request": {
+                "name": "projects/alpha/issues/107",
+                "comment": "Allow report"
+              },
+              "resource": "projects/alpha/issues/107",
+              "severity": "WARNING"
+            }
+          ],
+          "state": [
+            "OPEN",
+            "PENDING"
+          ]
+        },
+        {
+          "reply": {
+            "status": 200,
+            "body": {
+              "name": "projects/alpha/issues/107",
+              "title": "Access grant request by b@example.com",
+              "description": "Approval check",
+              "type": "ACCESS_GRANT",
+              "status": "DONE",
+              "approvers": [
+                {
+                  "status": "APPROVED",
+                  "principal": "users/a@example.com"
+                }
+              ],
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/workspaceAdmin"
+                  ]
+                }
+              },
+              "creator": "users/b@example.com",
+              "riskLevel": "LOW",
+              "approvalStatus": "APPROVED",
+              "accessGrant": "projects/alpha/accessGrants/GRANT"
+            },
+            "cookies": []
+          },
+          "audit": [
+            {
+              "user": "users/a@example.com",
+              "method": "/bytebase.v1.IssueService/ApproveIssue",
+              "parent": "projects/alpha",
+              "request": {
+                "name": "projects/alpha/issues/107",
+                "comment": "Allow report"
+              },
+              "resource": "projects/alpha/issues/107",
+              "response": {
+                "name": "projects/alpha/issues/107",
+                "title": "Access grant request by b@example.com",
+                "description": "Approval check",
+                "type": "ACCESS_GRANT",
+                "status": "DONE",
+                "approvers": [
+                  {
+                    "status": "APPROVED",
+                    "principal": "users/a@example.com"
+                  }
+                ],
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "creator": "users/b@example.com",
+                "riskLevel": "LOW",
+                "approvalStatus": "APPROVED",
+                "accessGrant": "projects/alpha/accessGrants/GRANT"
+              },
+              "severity": "INFO"
+            }
+          ],
+          "state": [
+            "DONE",
+            "ACTIVE"
+          ]
+        }
+      ]
     }
   ],
   "web": [
     {
       "backend": "go",
       "binary": false,
+      "method": "CreateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "method": "ActivateAccessGrant",
       "name": "projects/alpha/accessGrants/a"
     },
@@ -1527,6 +3007,12 @@
     {
       "backend": "rust",
       "binary": false,
+      "method": "CreateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "method": "ActivateAccessGrant",
       "name": "projects/alpha/accessGrants/a"
     },
@@ -1557,6 +3043,12 @@
     {
       "backend": "go",
       "binary": true,
+      "method": "CreateAccessGrant",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "method": "ActivateAccessGrant",
       "name": "projects/alpha/accessGrants/a"
     },
@@ -1582,6 +3074,12 @@
       "backend": "go",
       "binary": true,
       "method": "SearchMyAccessGrants",
+      "name": "projects/alpha/accessGrants/a"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CreateAccessGrant",
       "name": "projects/alpha/accessGrants/a"
     },
     {

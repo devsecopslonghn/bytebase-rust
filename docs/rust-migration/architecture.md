@@ -1781,3 +1781,20 @@ backup query and rollback preview share the broader predicate grammar.
 PostgreSQL handles collation, NULL and wildcard matching on the target.
 The backup stores matching rows before execution. Rollback updates only
 columns identified on the left side of SET.
+
+### Access grant requests
+
+CreateAccessGrant and its REST route use the same project permission
+check, Enterprise JIT entitlement and project switch. Target lookups
+bind each database to its project and workspace and enforce the shared
+or project-scoped instance name. The handler accepts up to 64 PostgreSQL
+targets and 64 KiB of SQL recognized by the constant projection parser.
+It preserves the original SQL and stores a SHA-256 digest of the trimmed
+query. The authenticated principal owns the grant.
+
+Approval selection considers REQUEST_ACCESS before fallback rules.
+It recognizes boolean constants and direct unmask and data export flags.
+Unsupported conditions or templates stop creation before any write.
+An approval with a human step keeps the grant pending. Otherwise the
+existing issue completion path starts the TTL or retains the absolute
+expiration and appends a status comment.

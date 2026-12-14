@@ -220,10 +220,11 @@ impl AuthService {
 
 const FIND_PLAN: &str = "SELECT 1 FROM plan pl JOIN project p ON p.resource_id=pl.project WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3";
 
-const LOCK_PROJECT: &str =
+pub(in crate::auth) const LOCK_PROJECT: &str =
     "SELECT 1 FROM project WHERE workspace=$1 AND resource_id=$2 AND NOT deleted FOR NO KEY UPDATE";
 
-const NEXT_ID: &str = "SELECT GREATEST(COALESCE(MAX(id),0)+1,101) FROM issue WHERE project=$1";
+pub(in crate::auth) const NEXT_ID: &str =
+    "SELECT GREATEST(COALESCE(MAX(id),0)+1,101) FROM issue WHERE project=$1";
 
 pub(super) const PLAN_KEY: &str = "SELECT pg_advisory_xact_lock(1005,hashtext($1))";
 

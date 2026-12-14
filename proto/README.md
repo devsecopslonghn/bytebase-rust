@@ -217,3 +217,7 @@ and a content type. Proto JSON transports the bytes as base64.
 SQLService.Export uses ExportRequest, ExportResponse, ExportDestination
 and the existing ExportFormat enum. Download content carries ZIP bytes
 on binary Connect and a base64 string on JSON transports.
+
+CreateAccessGrantRequest carries a project parent and an AccessGrant.
+The REST binding takes the nested grant as its body. The existing
+expiration oneof preserves the distinction between TTL and expire time.

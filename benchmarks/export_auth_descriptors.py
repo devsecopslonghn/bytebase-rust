@@ -261,6 +261,7 @@ func main() {
             message(&v1.ListReleasesResponse{}),
             message(&v1.ListReleaseCategoriesResponse{}),
             message(&v1.ListAccessGrantsRequest{}),
+            message(&v1.CreateAccessGrantRequest{}),
             message(&v1.ActivateAccessGrantRequest{}),
             message(&v1.RevokeAccessGrantRequest{}),
             message(&v1.GetAccessGrantRequest{}),

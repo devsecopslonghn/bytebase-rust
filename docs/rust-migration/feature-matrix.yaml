@@ -54,7 +54,7 @@
         "SearchMyAccessGrants"
       ],
       "contracts": [
-        "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. Creation remains open."
+        "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. CreateAccessGrant covers PostgreSQL constant projections with direct flag rules, human or immediate approval, TTL and absolute expiry. General query analysis, CEL, multilingual segmentation and notifications remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -63,6 +63,8 @@
       ],
       "rust_paths": [
         "src/auth/access_grants.rs",
+        "src/auth/access_grants/create.rs",
+        "src/auth/issues/grants.rs",
         "src/store/access_filter.rs",
         "src/auth/gateway.rs",
         "src/auth/service.rs"
@@ -70,7 +72,8 @@
       "checks": [
         "benchmarks/verify_access_grants.py",
         "benchmarks/connect-web-client/access-grants.mjs",
-        "benchmarks/results/access-grants-cases.json"
+        "benchmarks/results/access-grants-cases.json",
+        "benchmarks/results/m2-grant-create-affected.json"
       ],
       "status": "implementing"
     },

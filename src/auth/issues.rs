@@ -109,6 +109,21 @@ mod batch;
 mod create;
 mod decisions;
 mod grants;
+pub(super) use create::{LOCK_PROJECT as LOCK_ISSUE_PROJECT, NEXT_ID as NEXT_ISSUE_ID};
+
+pub(super) async fn complete_access_request(
+    db: &RequestDb,
+    ws: &str,
+    project: &str,
+    issue_id: i64,
+    creator: &str,
+    payload: Value,
+) -> Option<()> {
+    grants::Completion::new("ACCESS_GRANT", "OPEN".into(), payload)?
+        .complete(db, ws, project, issue_id, creator)
+        .await?;
+    Some(())
+}
 mod list;
 mod retry;
 pub(super) const APPROVE: &str = "/bytebase.v1.IssueService/ApproveIssue";

@@ -397,9 +397,9 @@ impl AuthService {
             UpdateSettingRequest,
         };
         use super::wire::bytebase::v1::{
-            AccessGrant, ActivateAccessGrantRequest, GetAccessGrantRequest,
-            ListAccessGrantsRequest, ListAccessGrantsResponse, RevokeAccessGrantRequest,
-            SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
+            AccessGrant, ActivateAccessGrantRequest, CreateAccessGrantRequest,
+            GetAccessGrantRequest, ListAccessGrantsRequest, ListAccessGrantsResponse,
+            RevokeAccessGrantRequest, SearchMyAccessGrantsRequest, SearchMyAccessGrantsResponse,
         };
         use super::wire::bytebase::v1::{
             AddDataSourceRequest, ApproveIssueRequest, BatchCancelTaskRunsRequest,
@@ -543,6 +543,7 @@ impl AuthService {
         let update_release = self.clone();
         let delete_release = self.clone();
         let undelete_release = self.clone();
+        let create_access_grant = self.clone();
         let activate_access_grant = self.clone();
         let revoke_access_grant = self.clone();
         let list_access_grants = self.clone();
@@ -1813,6 +1814,14 @@ impl AuthService {
                     async move { service.undelete_release(ctx, req).await }
                 }),
             )
+            .route::<_, CreateAccessGrantRequest, AccessGrant>(
+                "bytebase.v1.AccessGrantService",
+                "CreateAccessGrant",
+                handler_fn(move |ctx, req| {
+                    let service = create_access_grant.clone();
+                    async move { service.create_access_grant(ctx, req).await }
+                }),
+            )
             .route::<_, ActivateAccessGrantRequest, AccessGrant>(
                 "bytebase.v1.AccessGrantService",
                 "ActivateAccessGrant",
@@ -2435,6 +2444,7 @@ impl AuthService {
             .route_service(super::releases::UPDATE, service.clone())
             .route_service(super::releases::DELETE, service.clone())
             .route_service(super::releases::UNDELETE, service.clone())
+            .route_service(super::access_grants::CREATE, service.clone())
             .route_service(super::access_grants::ACTIVATE, service.clone())
             .route_service(super::access_grants::REVOKE, service.clone())
             .route_service(super::access_grants::LIST, service.clone())
