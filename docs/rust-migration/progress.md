@@ -2448,3 +2448,9 @@ single-action DROP CONSTRAINT with optional IF EXISTS and RESTRICT in public.
 Fifteen affected suites passed locally, including replica recovery and schema
 history. Full CI pending. Continue with ReviewRun reconciliation of DC101
 and PK102 under overlapping policies and replacement primary keys.
+
+### 2026-12-15 SQL Review V2 primary key loss
+
+PK102 and DC101 now reconcile independently for bounded MySQL and PostgreSQL
+drops. The 8 affected release suites passed locally. Full CI is pending.
+Next, exercise PostgreSQL editor results and exports with multi-column sets.

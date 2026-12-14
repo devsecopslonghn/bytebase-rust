@@ -2459,6 +2459,7 @@
         "Reconcile mixed clean and flagged DML under REQUIRE_WHERE and REQUIRE_IS_NULL. Respect policy switches, approval versions and thread state. A corrected review can release the rollout under a manual stage policy.",
         "Report PK101 on newly created tables still missing keys at the end of the sheet under REQUIRE_PRIMARY_KEY. Follow ADD PRIMARY KEY on those tables, including explicit PostgreSQL constraint names. Filter missing PostgreSQL namespaces before fingerprinting. Defer other mixed ALTER sheets, conflicting relations and event triggers.",
         "Report DISALLOW_DROP_CONSTRAINT (DC101, P1) on explicit MySQL primary, foreign, check and named constraint drops. For a single MySQL named index or PostgreSQL public constraint, resolve synchronized metadata per target before grouping. Retain stable fingerprints after target reorder. Defer unsupported multi-command and ambiguous key or dependency analysis.",
+        "Reconcile PK102 separately from DC101 for a PostgreSQL primary key dropped by name and explicit MySQL primary key removals. Match later MySQL ADD PRIMARY KEY by table. Preserve the constraint warning when the key is replaced. Defer mixed catalog changes and ambiguous replacements.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [
@@ -2486,6 +2487,7 @@
         "benchmarks/results/review-restart-cases.json",
         "benchmarks/results/m2-review-dml-affected.json",
         "benchmarks/results/m2-review-constraint-affected.json",
+        "benchmarks/results/m2-review-key-loss-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/review-findings-cases.json",
         "benchmarks/verify_review_unsynced.py",

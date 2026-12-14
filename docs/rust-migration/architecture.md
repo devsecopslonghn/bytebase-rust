@@ -1921,3 +1921,13 @@ RESTRICT form for column, constraint and table drops. The managed PostgreSQL
 server enforces dependency checks. A successful change is reflected through
 the existing catalog scan, including the actual backing index name, column
 order and nullability. Task history stores the schema and SQL dump together.
+
+### Review of primary key removal
+
+DC101 describes a constraint drop. PK102 describes a primary key still
+missing at the end of the change. The two results use independent fingerprints
+and share the statement anchor. For a single PostgreSQL DROP CONSTRAINT,
+the schema resolver carries the affected table only when the constraint is a
+primary key. For explicit MySQL key removals, the reviewer pairs later key
+additions by table and records unsettled drops by original line. The
+completion transaction can retain one thread and supersede the other.

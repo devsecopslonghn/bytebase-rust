@@ -65,6 +65,57 @@ pub(super) fn mysql_constraint(body: &str, keywords: &HashSet<&str>) -> Option<V
     })
 }
 
+// MySQL's primary key rule looks ahead to the end of the change. Track
+// only explicit drops and matching additions. Defer renames, unrelated
+// statements and repeated drops whose table identity would need simulation.
+pub(in crate::auth::review_run::worker) struct KeyChanges<'a> {
+    pub lost: std::collections::HashMap<usize, &'a str>,
+    pub additions: HashSet<usize>,
+}
+
+pub(in crate::auth::review_run::worker) fn mysql_keys(sql: &str) -> Option<KeyChanges<'_>> {
+    let dialect = dialect("MYSQL")?;
+    let mut dropped = std::collections::HashMap::new();
+    let mut changes = KeyChanges {
+        lost: Default::default(),
+        additions: HashSet::new(),
+    };
+    for (line, text) in sql.lines().enumerate() {
+        if text.is_empty() {
+            continue;
+        }
+        if dropped.len() + changes.additions.len() >= 64 {
+            return None;
+        }
+        let body = text.strip_suffix(';')?;
+        if let Some(table) = body
+            .strip_prefix("ALTER TABLE ")
+            .and_then(|s| s.strip_suffix(" DROP PRIMARY KEY"))
+            .or_else(|| body.strip_prefix("DROP INDEX `PRIMARY` ON "))
+        {
+            mysql_constraint(body, &dialect.keywords)?;
+            if dropped.insert(table, line).is_some() {
+                return None;
+            }
+            changes.lost.insert(line, table);
+        } else {
+            let parts = dialect.add_key.captures(body)?;
+            let mut cols = HashSet::new();
+            if parts.get(2).is_some()
+                || parts[3]
+                    .split(", ")
+                    .any(|c| dialect.keywords.contains(c) || !cols.insert(c))
+            {
+                return None;
+            }
+            let original = dropped.get(&parts[1])?;
+            changes.lost.remove(original)?;
+            changes.additions.insert(line);
+        }
+    }
+    Some(changes)
+}
+
 fn pg_constraint(body: &str) -> Option<(&str, &str, usize)> {
     static DROP: LazyLock<Regex> = LazyLock::new(|| {
         let id = r"[a-z_][a-z_0-9]{0,62}";
@@ -167,7 +218,7 @@ fn pg_kind(db: &Value, table: &str, name: &str, cascade: bool) -> Option<Option<
 pub(in crate::auth::review_run::worker) enum Resolution {
     Unrelated,
     Clean,
-    Finding(Violation),
+    Finding(Violation, Option<String>),
 }
 
 // A single command has no preceding rename, replacement or USE. Bind
@@ -224,12 +275,16 @@ pub(in crate::auth::review_run::worker) fn resolve(
         return Some(Resolution::Clean);
     };
     *targets = eligible;
-    Some(Resolution::Finding(Violation {
-        rule: "DISALLOW_DROP_CONSTRAINT",
-        code: "DC101",
-        message: format!("Drops {kind} `{name}` of `{table}`."),
-        start,
-    }))
+    let lost_key = (kind == "primary key").then(|| table.to_owned());
+    Some(Resolution::Finding(
+        Violation {
+            rule: "DISALLOW_DROP_CONSTRAINT",
+            code: "DC101",
+            message: format!("Drops {kind} `{name}` of `{table}`."),
+            start,
+        },
+        lost_key,
+    ))
 }
 
 #[cfg(test)]

@@ -4253,3 +4253,19 @@ transaction restoring a dropped key, duplicate rows after a committed drop,
 rollback after a missing constraint and restart after committing DDL but
 before finalizing the changelog. Compared the catalog, SQL dump, metadata,
 audit and task history. Full CI for this revision is pending.
+
+### 2026-12-15 Primary key loss and constraint review
+
+On f06e066 the focused Rust selection passed 12 tests. The debug comparison
+ran for 44 seconds. The integration from descriptors through affected tests
+took 896 seconds. Both descriptor checks, fmt, strict Clippy, workspace tests
+(471 passed, 5 ignored) and one release build (664 seconds) passed.
+Eight affected suites took 157 seconds on the same release and pinned Go
+binaries, covering 241 paired cases, 40 browser calls and 52 Rust guards.
+
+The 91-case findings comparison includes 14 additional attempts. It checks
+simultaneous P1 threads, preserving one after a rule change, reversing
+target order, independent MySQL key replacement on two tables, the
+PostgreSQL primary versus unique distinction and the existing crash cases.
+See review-findings-cases.json and m2-review-key-loss-* in benchmarks/results.
+Full CI pending.

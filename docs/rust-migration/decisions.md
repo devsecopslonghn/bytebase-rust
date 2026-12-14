@@ -2193,3 +2193,13 @@ DROP CONSTRAINT may omit a missing name with IF EXISTS. The worker defers
 CASCADE, multiple actions in one ALTER and changes to other schemas because
 effects can extend beyond the supported catalog projection. A review finding
 for a statement does not imply the executor supports that statement.
+
+### Track both effects of a primary key drop
+
+Extend the earlier DC101 scope to include the PK102 rule when the key loss
+can be established from synchronized PostgreSQL metadata or the explicit
+MySQL commands. Keep the ordering from Omni for findings with equal
+positions. Process both rules regardless of policy list order. Defer mixed
+MySQL sheets with renames, unmatched key additions or repeated removals
+on the same table. PostgreSQL multi-statement replacements still need a
+catalog simulation.

@@ -288,6 +288,33 @@ def verify(root, urls, ports, source):
     run(prefix + 'ck_amount;', dict(attempt='66', postedCount=1, supersededCount=1), 1)
     run(prefix + 'fk_owner;', dict(attempt='67', postedCount=1, supersededCount=1), 1)
     run(prefix + 'IF EXISTS absent;', dict(attempt='68', supersededCount=1), 0)
+    def key_policy(rules):
+        for url in urls:
+            sql(url, f"""UPDATE policy SET payload='{json.dumps(dict(rules=rules))}'
+                         WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+
+    key_policy([1,11,9])
+    pg_primary = prefix + 'orders_pkey CASCADE;'
+    run(pg_primary, dict(attempt='69', postedCount=2), 2, both)
+    run(pg_primary, dict(attempt='70', keptCount=2), 2, both[::-1])
+    key_policy(['SYNTAX','REQUIRE_PRIMARY_KEY'])
+    run(pg_primary, dict(attempt='71', keptCount=1, supersededCount=1), 1, both)
+    run(prefix + 'uk_code CASCADE;', dict(attempt='72', supersededCount=1), 0)
+    run(drops[0], dict(attempt='73', postedCount=1), 1, mysql)
+    key_policy(['SYNTAX','DISALLOW_DROP_CONSTRAINT','REQUIRE_PRIMARY_KEY'])
+    run(drops[0], dict(attempt='74', keptCount=1, postedCount=1), 2, mysql)
+    run('DROP INDEX `PRIMARY` ON accounts;', dict(attempt='75', postedCount=2, supersededCount=2), 2, mysql)
+    run(drops[1], dict(attempt='76', postedCount=1, supersededCount=2), 1, mysql)
+    run('SELECT 42;', dict(attempt='77', supersededCount=1), 0, mysql)
+    replace = 'ALTER TABLE accounts ADD PRIMARY KEY (tenant, id);'
+    other = 'ALTER TABLE orders DROP PRIMARY KEY;'
+    run(drops[0], dict(attempt='78', postedCount=2), 2, mysql)
+    run('\n'.join([drops[0],replace]), dict(attempt='79', keptCount=1, supersededCount=1), 1, mysql)
+    run('\n'.join([drops[0],other,replace]), dict(attempt='80', keptCount=1, postedCount=2), 3, mysql)
+    key_policy([1,11])
+    run('\n'.join([drops[0],other,replace]), dict(attempt='81', keptCount=1, supersededCount=2), 1, mysql)
+    run('\n'.join([drops[0],other,replace,'ALTER TABLE orders ADD PRIMARY KEY (id);']),
+        dict(attempt='82', supersededCount=1), 0, mysql)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

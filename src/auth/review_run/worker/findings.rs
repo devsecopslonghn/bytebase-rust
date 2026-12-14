@@ -24,11 +24,11 @@ pub(super) fn evaluate(
     schemas: Option<&[String]>,
 ) -> Option<Vec<Value>> {
     let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
-    use super::rules::constraints::{Resolution, resolve};
-    let mut named_drop = match resolve(sql, engine, &mut targets, schemas)? {
-        Resolution::Unrelated => None,
+    use super::rules::constraints::{Resolution, mysql_keys, resolve};
+    let (mut named_drop, lost_key) = match resolve(sql, engine, &mut targets, schemas)? {
+        Resolution::Unrelated => (None, None),
         Resolution::Clean => return Some(Vec::new()),
-        Resolution::Finding(v) => Some(v),
+        Resolution::Finding(v, table) => (Some(v), table),
     };
     targets.sort_unstable();
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
@@ -45,6 +45,14 @@ pub(super) fn evaluate(
     if require_key && sql.contains(" DROP COLUMN ") {
         return None;
     }
+    let mysql = if require_key
+        && engine == "MYSQL"
+        && (sql.contains(" DROP PRIMARY KEY;") || sql.contains("DROP INDEX `PRIMARY` ON "))
+    {
+        Some(mysql_keys(sql)?)
+    } else {
+        None
+    };
     let created = if sql.contains("CREATE TABLE ") {
         Some(creations(sql, engine)?)
     } else {
@@ -58,6 +66,12 @@ pub(super) fn evaluate(
         statements += 1;
         if statements > 64 {
             return None;
+        }
+        if mysql
+            .as_ref()
+            .is_some_and(|changes| changes.additions.contains(&index))
+        {
+            continue;
         }
         let body = line.strip_suffix(';')?;
         // The validated sheet supplies final key state. Keep the finding
@@ -88,39 +102,64 @@ pub(super) fn evaluate(
                 classify(body, engine)?
             }
         };
-        let number = match v.rule {
-            "REQUIRE_IS_NULL" => 5,
-            "REQUIRE_WHERE" => 6,
-            "DISALLOW_DROP_OBJECT" => 7,
-            "DISALLOW_TRUNCATE" => 8,
-            // Do not publish a partial review when dropping a key could
-            // also require a target-specific primary key finding.
-            "DISALLOW_DROP_CONSTRAINT" if !require_key => 9,
-            "DISALLOW_RENAME" => 10,
-            "REQUIRE_PRIMARY_KEY" => 11,
-            _ => return None,
-        };
-        if !enabled
-            .iter()
-            .any(|r| r == v.rule || r.as_i64() == Some(number))
-        {
-            if matches!(v.rule, "REQUIRE_IS_NULL" | "REQUIRE_WHERE") {
-                continue;
+        // Omni sorts ties by rule. A single removal can produce two
+        // independent P1 threads, each with its own policy and fingerprint.
+        let mut removal = None;
+        if require_key && v.rule == "DISALLOW_DROP_CONSTRAINT" {
+            let table = if let Some(changes) = &mysql {
+                changes.lost.get(&index).copied()
+            } else {
+                if sql.lines().count() != 1 {
+                    return None;
+                }
+                lost_key.as_deref()
+            };
+            if let Some(table) = table {
+                removal = Some(Violation {
+                    rule: "REQUIRE_PRIMARY_KEY",
+                    code: "PK102",
+                    message: format!(
+                        "Removes the primary key of `{table}`, and the change doesn't add one back."
+                    ),
+                    start: v.start,
+                });
             }
-            return None;
         }
-        let range = format!("{}-{}", v.start, body.len());
-        let fields = [spec, engine, v.rule, v.code, body, &range];
-        let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
-        let count = counts.entry(key.clone()).or_insert(0usize);
-        *count += 1;
-        by_rule.entry(v.rule).or_default().push(entries.len());
-        entries.push(Entry {
-            line: index + 1,
-            end: body.len() + 1,
-            violation: v,
-            key: format!("{key}/{count}"),
-        });
+        for v in std::iter::once(v).chain(removal) {
+            let number = match v.rule {
+                "REQUIRE_IS_NULL" => 5,
+                "REQUIRE_WHERE" => 6,
+                "DISALLOW_DROP_OBJECT" => 7,
+                "DISALLOW_TRUNCATE" => 8,
+                "DISALLOW_DROP_CONSTRAINT" => 9,
+                "DISALLOW_RENAME" => 10,
+                "REQUIRE_PRIMARY_KEY" => 11,
+                _ => return None,
+            };
+            if !enabled
+                .iter()
+                .any(|r| r == v.rule || r.as_i64() == Some(number))
+            {
+                if matches!(v.rule, "REQUIRE_IS_NULL" | "REQUIRE_WHERE")
+                    || (require_key && v.rule == "DISALLOW_DROP_CONSTRAINT")
+                {
+                    continue;
+                }
+                return None;
+            }
+            let range = format!("{}-{}", v.start, body.len());
+            let fields = [spec, engine, v.rule, v.code, body, &range];
+            let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
+            let count = counts.entry(key.clone()).or_insert(0usize);
+            *count += 1;
+            by_rule.entry(v.rule).or_default().push(entries.len());
+            entries.push(Entry {
+                line: index + 1,
+                end: body.len() + 1,
+                violation: v,
+                key: format!("{key}/{count}"),
+            });
+        }
     }
     if statements == 0 {
         return None;
@@ -238,7 +277,7 @@ mod tests {
     }
 
     #[test]
-    fn constraint_drops_defer_unknown_index_semantics_and_combined_key_checks() {
+    fn constraint_drops_preserve_each_enabled_rule_and_defer_unknown_index_semantics() {
         let check = |sql: &str, policy: &str| {
             evaluate(sql, "s", "sha", vec!["a".into()], policy, "MYSQL", None)
         };
@@ -246,7 +285,31 @@ mod tests {
         let result = check(primary, "[1,9]").unwrap();
         assert_eq!(result[0]["reviewMetadata"]["codes"][0], "DC101");
         assert_eq!(result[0]["statementAnchor"]["startPosition"]["column"], 20);
-        assert!(check(primary, "[1,9,11]").is_none());
+        let pair = check(primary, "[1,11,9]").unwrap();
+        let pk = check(primary, "[1,11]").unwrap();
+        assert_eq!(pair.len(), 2);
+        assert_eq!(pair[0], result[0]);
+        assert_eq!(pair[1], pk[0]);
+        assert_eq!(pk[0]["reviewMetadata"]["codes"][0], "PK102");
+        assert_ne!(
+            pair[0]["reviewMetadata"]["fingerprint"],
+            pair[1]["reviewMetadata"]["fingerprint"]
+        );
+        assert!(
+            check("ALTER TABLE orders DROP CHECK ck;", "[1,11]")
+                .unwrap()
+                .is_empty()
+        );
+        let replacement = format!("{primary}\nALTER TABLE orders ADD PRIMARY KEY (id);");
+        assert_eq!(check(&replacement, "[1,9,11]").unwrap(), result);
+        assert!(check(&replacement, "[1,11]").unwrap().is_empty());
+        for invalid in [
+            "ALTER TABLE other ADD PRIMARY KEY (id);",
+            "ALTER TABLE orders ADD PRIMARY KEY (id, id);",
+            primary,
+        ] {
+            assert!(check(&format!("{primary}\n{invalid}"), "[1,9,11]").is_none());
+        }
         assert!(check(primary, "[1]").is_none());
         for sql in [
             "DROP INDEX ordinary ON orders;",
