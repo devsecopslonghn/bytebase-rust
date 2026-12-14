@@ -50,7 +50,6 @@ const CLAIM: &str = r#"WITH candidate AS (
  WHERE r.status='AVAILABLE' AND NOT p.deleted AND units.supported AND units.missing>0
  AND NOT EXISTS(SELECT FROM jsonb_array_elements(pl.config->'specs') spec
     WHERE NOT (spec ? 'changeDatabaseConfig' OR spec ? 'createDatabaseConfig'))
- AND COALESCE((r.payload->>'approvalInputVersion')::bigint,0)=COALESCE((pl.config->>'approvalInputVersion')::bigint,0)
  AND COALESCE((
    SELECT EXISTS(SELECT FROM jsonb_array_elements_text(pol.payload->'rules') rule WHERE rule IN ('SYNTAX','1'))
    FROM policy pol WHERE pol.workspace=p.workspace AND pol.type='REVIEW_RULE' AND pol.enforce

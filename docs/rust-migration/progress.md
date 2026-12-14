@@ -1903,3 +1903,12 @@ Local gates passed on top of 1f05c46 for post-commit rollout requests.
 CI 49175866202 is still running on 8bd3d1c. Next compare available
 review slots that carry an older approval version and contention
 on closed historical findings.
+
+### Submitted changes through approval retry and review completion
+
+CI 49175866202 passed for 8bd3d1c. The next integration includes
+submitted issue and plan edits, creator approval retry, automatic
+rollout checks, review completion, direct target errors and the
+previously queued PostgreSQL executor commits. Local checks passed.
+Full CI for this combined revision is pending. Next integrate the
+PostgreSQL literal, command boundary and crash recovery workflow.

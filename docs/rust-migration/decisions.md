@@ -1656,3 +1656,12 @@ without any change to the plan check. The worker delegates the
 decision to the same consumer as thread resolution and approval
 retry. This preserves the block for a current failure and allows a
 plan with no check or a failure for an older version to proceed.
+
+### Separate review ownership from input freshness
+
+Follow ClaimAvailableReviewRuns and CompleteReviewRun in
+backend/store/review_run.go. The attempt and owning replica fence the
+write. Approval input version describes what was queued. Successful
+completion replaces old error fields, retaining the version if present.
+Only lock findings that can be superseded or need to be resolved again.
+This avoids waiting for an unrelated edit to a closed superseded thread.

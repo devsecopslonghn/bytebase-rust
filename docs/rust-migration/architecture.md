@@ -1315,3 +1315,11 @@ link and enqueue the plan reference. A superseded completion rolls
 back without sending a request. The shared consumer loads the current
 generation and rechecks eligibility. Disabled or missing consumers
 and a crash between commit and enqueue still need recovery coverage.
+
+### Outdated review slots
+
+The direct target workers can claim supported AVAILABLE slots even
+when the linked plan version has advanced. The slot keeps its original
+approval input version through success or failure. GetReviewRun reports
+outdated by comparing that version to the plan. Replacement attempts
+and a change in replica ownership still invalidate the terminal write.

@@ -3084,3 +3084,25 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,536 cases and 344 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-review-handoff-*.
+
+### Queued review with an outdated approval version
+
+verify_review_start.py passed 28 paired cases and four Connect-Web
+calls with Go 746a8d401e9ecce10deec8e0069efe67660cef11 and Rust on
+separate PostgreSQL metadata stores. Both retained the queued version
+on success and target failure. The outdated flag remained set. An
+already resolved superseded finding held by another transaction
+did not delay completion. Prior error fields disappeared on success.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,536 cases and 344 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-review-stale-*.
+
+The original gate sequence took 38m38s wall time from descriptor
+verification to the final verifier. Release compilation took 11m37s,
+the focused release review suite 19s and all 58 local release suites
+24m25s in total. CI 49175866202 took 1h12m22s on the preceding
+published 8bd3d1c. These are separate revisions.

@@ -734,7 +734,7 @@
         "UpdateIssueComment handles text, state and allowMissing. Resolving a linked thread requests a fresh rollout check. Remaining open threads block creation.",
         "CreateIssueComment stores plain comments, threads and replies, validates SQL anchors and audits writes.",
         "RetryIssueApproval authenticates the creator, rejects drafts and reevaluates incomplete or stale database change approvals. Grant activation and notifications remain pending.",
-        "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response. Committed worker results wake the rollout queue even without a current plan check.",
+        "RunReview checks bb.reviewRuns.run, validates open and unfrozen issues and review targets, replaces the slot and audits the response. Committed worker results wake the rollout queue even without a current plan check. Supported outdated review slots retain the queued version on completion.",
         "GetReviewRun checks bb.reviewRuns.get, projects run states and errors and compares plan versions.",
         "ListIssueComments and GetIssueComment with bb.issueComments.list, project and issue scoping, thread filters, event conversion and stable page tokens. Other methods pending."
       ],

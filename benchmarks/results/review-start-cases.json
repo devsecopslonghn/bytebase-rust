@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 25,
+    "cases": 28,
     "status": "passed",
     "services_cleaned": true
   },
@@ -980,6 +980,114 @@
         {
           "approvalInputVersion": "8"
         }
+      ]
+    },
+    {
+      "name": "outdated slot 601",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/601/reviewRun",
+          "state": "SUCCEEDED",
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {
+          "approvalInputVersion": "9007199254740992"
+        },
+        3,
+        true,
+        "RESOLVED",
+        [
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          },
+          {
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "supersededCount": 1
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "outdated slot 602",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/602/reviewRun",
+          "state": "FAILED",
+          "error": {
+            "code": 2,
+            "message": "1 of 1 review units failed: instances/gone/databases/app: instance gone not found"
+          },
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {
+          "code": "UNKNOWN",
+          "error": "1 of 1 review units failed: instances/gone/databases/app: instance gone not found",
+          "approvalInputVersion": "9007199254740992"
+        },
+        3,
+        true,
+        "OPEN",
+        [
+          {
+            "reviewMetadata": {
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        0
+      ]
+    },
+    {
+      "name": "outdated slot 603",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/603/reviewRun",
+          "state": "SUCCEEDED",
+          "outdated": true
+        },
+        "cookies": []
+      },
+      "state": [
+        {},
+        3,
+        true,
+        "RESOLVED",
+        [
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          },
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "closed"
+            }
+          },
+          {
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "supersededCount": 1
+            }
+          }
+        ],
+        0
       ]
     },
     {

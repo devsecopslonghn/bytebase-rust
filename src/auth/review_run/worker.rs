@@ -14,8 +14,6 @@ const CLAIM: &str = r#"WITH candidate AS (
  WHERE r.status='AVAILABLE' AND NOT p.deleted
  AND NOT EXISTS(SELECT FROM setting WHERE workspace=p.workspace AND name='AI'
    AND value @> '{"enabled":true,"sqlReviewEnabled":true}')
- AND COALESCE((r.payload->>'approvalInputVersion')::bigint,0)
-     =COALESCE((pl.config->>'approvalInputVersion')::bigint,0)
  AND (COALESCE((
    SELECT NOT EXISTS(SELECT FROM jsonb_array_elements_text(pol.payload->'rules') rule
      WHERE rule IN ('SYNTAX','1'))

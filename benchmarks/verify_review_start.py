@@ -232,6 +232,61 @@ def rollout_after_review(urls,ports):
     return answers[0]
 
 
+def outdated_slots(urls,ports):
+    from verify_task_pg import wait_for
+    answers=[]
+    for url,port in zip(urls,ports):
+        sql(url,"""INSERT INTO plan(project,id,creator,name,description,config)
+            SELECT project,n,creator,name,description,config FROM plan CROSS JOIN generate_series(601,603) n
+            WHERE project='alpha' AND id=301;
+            UPDATE plan SET config=jsonb_set(config,'{specs,0,changeDatabaseConfig,targets}',
+                '["instances/gone/databases/app"]') WHERE project='alpha' AND id=602;
+            INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+            SELECT 'alpha',n,n,'a@example.com','Queued','DATABASE_CHANGE','OPEN','{"draft":true}'
+                FROM generate_series(601,603) n;
+            INSERT INTO issue_comment(project,issue_id,resource_id,thread_state,payload)
+            SELECT 'alpha',n,'prior-'||n,'OPEN','{"reviewMetadata":{"fingerprint":"prior"}}'
+                FROM generate_series(601,603) n;
+            INSERT INTO issue_comment(project,issue_id,resource_id,thread_state,payload)
+            VALUES ('alpha',603,'resolved-old','RESOLVED','{"reviewMetadata":{"fingerprint":"closed","superseded":true}}')""")
+        results=[]
+        # The completed historical finding must not block a new attempt.
+        with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as writer:
+            try:
+                writer.stdin.write("BEGIN; SELECT resource_id FROM issue_comment WHERE resource_id='resolved-old' FOR UPDATE;\n")
+                writer.stdin.flush()
+                assert writer.stdout.readline().strip()=='resolved-old'
+                sql(url,"""INSERT INTO review_run(project,issue_id,status,attempt,payload)
+                    SELECT 'alpha',n,'AVAILABLE',3,
+                       CASE WHEN n=603 THEN '{"error":"previous","code":"UNKNOWN"}'::jsonb
+                       ELSE '{"approvalInputVersion":"9007199254740992"}'::jsonb END
+                    FROM generate_series(601,603) n""")
+                for i in (601,602,603):
+                    status='FAILED' if i==602 else 'DONE'
+                    wait_for(url,f"SELECT status FROM review_run WHERE project='alpha' AND issue_id={i}",status)
+                    req=dict(name=f'projects/alpha/issues/{i}/reviewRun')
+                    reply=call(port,req,'','/bytebase.v1.IssueService/GetReviewRun',{'Authorization':'Bearer '+jwt(OWNER)})
+                    assert reply['status']==200 and reply['body']['outdated'],reply
+                    for key in ('createTime','endTime'):
+                        assert reply['body'].pop(key)
+                    row=json.loads(sql(url,f"""SELECT json_build_array(r.payload,r.attempt,r.replica_id IS NOT NULL,
+                        (SELECT thread_state FROM issue_comment WHERE resource_id='prior-{i}'),
+                        (SELECT json_agg(payload ORDER BY created_at,resource_id) FROM issue_comment WHERE issue_id={i}),
+                        (SELECT count(*) FROM task WHERE plan_id={i}))
+                        FROM review_run r WHERE project='alpha' AND issue_id={i}"""))
+                    assert row[0].get('approvalInputVersion')==(None if i==603 else '9007199254740992'),row
+                    assert row[1:4]==[3,True,'OPEN' if i==602 else 'RESOLVED'] and row[5]==0,row
+                    if i==603:assert row[0]=={},row
+                    results.append(dict(name=f'outdated slot {i}',reply=reply,state=row))
+            finally:
+                writer.stdin.close()
+                writer.wait(timeout=5)
+        answers.append(results)
+    assert answers[0]==answers[1],answers
+    return answers[0]
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -257,6 +312,7 @@ def main():
             records.extend(complete(urls,[port,rust]))
             records.extend(contention(urls,[port,rust]))
             records.extend(rollout_after_review(urls,[port,rust]))
+            records.extend(outdated_slots(urls,[port,rust]))
             records.extend(disabled_policy(urls,[port,rust]))
     summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/review-start-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
