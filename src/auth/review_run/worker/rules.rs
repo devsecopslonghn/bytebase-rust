@@ -259,8 +259,16 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Filtered> {
     }))
 }
 
+pub(super) mod constraints;
+
 pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
     let dialect = dialect(engine)?;
+    if engine == "MYSQL"
+        && (body.starts_with("DROP INDEX ") || body.starts_with("ALTER TABLE "))
+        && let Some(finding) = constraints::mysql_constraint(body, &dialect.keywords)
+    {
+        return Some(finding);
+    }
     if body.starts_with("ALTER TABLE ") {
         return dialect.alteration(body, engine);
     }

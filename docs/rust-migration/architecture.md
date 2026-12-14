@@ -1898,3 +1898,17 @@ retains a shared reference to the decoded transport bytes until the handler
 returns. It rewrites recognized decoder errors with INVALID_ARGUMENT and uses
 the pinned request descriptor for JSON token positions. Successful requests
 skip reparsing. The REST gateway continues to reject unknown fields.
+
+### Constraint review across database targets
+
+The ReviewRun worker reads synchronized schemas in plan target order while
+claiming a job. It limits this projection to 16 targets and 64 KiB of metadata
+per target. Named MySQL indexes and PostgreSQL constraints use the pinned
+Omni descriptor. An index may be unique on a subset of databases. The worker
+filters the target set before sorting it for fingerprinting. This preserves
+the link between each database and its schema when target order changes.
+
+Explicit MySQL constraint drops derive the kind from SQL. A single PostgreSQL
+DROP CONSTRAINT uses the public schema, matching foreign keys, checks, exclusions
+and constraint indexes in the order used by Omni. Exclusions produce no DC101.
+The existing completion transaction applies thread changes and review events.

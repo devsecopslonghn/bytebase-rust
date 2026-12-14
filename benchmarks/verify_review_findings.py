@@ -38,6 +38,23 @@ def enable_rule(urls):
                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
+def record_snapshot(state, history, lookup):
+    """Intern complete rows only after comparing both servers, preserving order and duplicates."""
+    saved = state.copy()
+    for field in history:
+        rows = history[field]
+        offsets = []
+        for row in saved.pop(field):
+            key = json.dumps(row, sort_keys=True, separators=(',', ':'))
+            if key not in lookup[field]:
+                lookup[field][key] = len(rows)
+                rows.append(row)
+            offsets.append(lookup[field][key])
+        assert [rows[i] for i in offsets] == state[field]
+        saved[field + '_row_ids'] = offsets
+    return saved
+
+
 def verify(root, urls, ports, source):
     prepare(urls)
     synced_targets(urls, 'syntax')
@@ -47,6 +64,8 @@ def verify(root, urls, ports, source):
     active = [(port, None) for port in ports]
     cases = []
     identities = [{}, {}]
+    history = {k: [] for k in ('comments', 'comments_api', 'audit')}
+    lookup = {k: {} for k in history}
 
     def run(statement, expected, open_count, targets=None):
         set_sheet(urls, statement, targets=targets)
@@ -100,7 +119,7 @@ def verify(root, urls, ports, source):
                 assert entry['response'].pop('createTime')
             states.append(data)
         assert states[0] == states[1], states
-        cases.append(dict(statement=statement, targets=targets, start=start, state=states[0], end=rpc(active, 302, 'GetReviewRun')))
+        cases.append(dict(statement=statement, targets=targets, start=start, state=record_snapshot(states[0], history, lookup), end=rpc(active, 302, 'GetReviewRun')))
 
     run(DELETE, dict(postedCount=1), 1)
     for url in urls:
@@ -230,6 +249,47 @@ def verify(root, urls, ports, source):
     run(pattern, dict(attempt='51', supersededCount=1), 0, both[::-1])
     run("DELETE FROM public.accounts WHERE note NOT LIKE 'keep%';", dict(attempt='52'), 0, both)
 
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":["SYNTAX","DISALLOW_DROP_CONSTRAINT"]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    drops = ['ALTER TABLE accounts DROP PRIMARY KEY;', 'ALTER TABLE orders DROP FOREIGN KEY fk_owner;',
+             'ALTER TABLE accounts DROP CHECK ck_amount;', 'ALTER TABLE orders DROP CONSTRAINT uk_code;']
+    run('\n'.join(drops[:2]), dict(attempt='53', postedCount=2), 2, mysql)
+    run('\n'.join(drops), dict(attempt='54', postedCount=1, supersededCount=2), 1, mysql)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,9]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    run('\n'.join(reversed(drops)), dict(attempt='55', keptCount=1), 1, mysql)
+    run('DROP INDEX `PRIMARY` ON accounts;', dict(attempt='56', postedCount=1, supersededCount=1), 1, mysql)
+    run('SELECT 42;', dict(attempt='57', supersededCount=1), 0, mysql)
+    for url in urls:
+        sql(url, """UPDATE db_schema SET metadata='{"schemas":[{"tables":[{"name":"orders","indexes":[
+                   {"name":"UK_CODE","unique":true},{"name":"ix_date"}]}]}]}' WHERE instance='mysql';
+                   INSERT INTO db(instance,project,name) VALUES ('mysql','alpha','other');
+                   INSERT INTO db_schema(instance,db_name,metadata) VALUES ('mysql','other',
+                   '{"schemas":[{"tables":[{"name":"orders","indexes":[{"name":"uk_code"}]}]}]}')""")
+    mysql_pair = ['instances/mysql/databases/other', *mysql]
+    run('DROP INDEX uk_code ON orders;', dict(attempt='58', postedCount=1), 1, mysql_pair)
+    run('DROP INDEX uk_code ON orders;', dict(attempt='59', keptCount=1), 1, mysql_pair[::-1])
+    run('ALTER TABLE orders DROP INDEX uk_code;', dict(attempt='60', postedCount=1, supersededCount=1), 1, mysql)
+    run('ALTER TABLE orders DROP KEY uk_code;', dict(attempt='61', postedCount=1, supersededCount=1), 1, mysql)
+    run('ALTER TABLE orders DROP INDEX ix_date;', dict(attempt='62', supersededCount=1), 0, mysql_pair)
+    for url in urls:
+        sql(url, """UPDATE db_schema SET metadata='{"schemas":[{"name":"public","tables":[{"name":"orders",
+                   "indexes":[{"name":"orders_pkey","primary":true,"unique":true,"isConstraint":true,"expressions":["id"]},
+                   {"name":"uk_code","unique":true,"isConstraint":true,"expressions":["code"]}],
+                   "checkConstraints":[{"name":"ck_amount","expression":"amount > 0"}],
+                   "foreignKeys":[{"name":"fk_owner","columns":["owner_id"],"referencedSchema":"public",
+                   "referencedTable":"accounts","referencedColumns":["id"]}]}]}]}' WHERE instance='pg' AND db_name='app'""")
+    prefix = 'ALTER TABLE public.orders DROP CONSTRAINT '
+    run(prefix + 'orders_pkey CASCADE;', dict(attempt='63', postedCount=1), 1, both)
+    run(prefix + 'orders_pkey CASCADE;', dict(attempt='64', keptCount=1), 1, both[::-1])
+    run(prefix + 'uk_code CASCADE;', dict(attempt='65', postedCount=1, supersededCount=1), 1)
+    run(prefix + 'ck_amount;', dict(attempt='66', postedCount=1, supersededCount=1), 1)
+    run(prefix + 'fk_owner;', dict(attempt='67', postedCount=1, supersededCount=1), 1)
+    run(prefix + 'IF EXISTS absent;', dict(attempt='68', supersededCount=1), 0)
+    enable_rule(urls)
+
     # An open review finding holds the automatic rollout on a submitted
     # issue. A second review after a plan edit retires the old thread.
     # Keep execution manual so the new task can be inspected before claim.
@@ -289,7 +349,7 @@ def verify(root, urls, ports, source):
             states.append(state)
         assert states[0] == states[1],states
         cases.append(dict(statement=statement, start=start, state=states[0], end=rpc(active,303,'GetReviewRun')))
-    return cases, web
+    return cases, web, history
 
 
 def main():
@@ -302,23 +362,41 @@ def main():
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web = verify(root, urls, [g, r], args.source.resolve())
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve())
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
-    with tempfile.TemporaryDirectory(prefix='bb-finding-ha-') as tmp:
-        root = Path(tmp)
 
-        def prepare_crash(urls):
-            enable_rule(urls)
-            set_sheet(urls, 'UPDATE public.accounts SET amount=amount + 1 WHERE id = 2;\n' + DELETE, 301)
+    def prepare_crash(urls):
+        enable_rule(urls)
+        set_sheet(urls, 'UPDATE public.accounts SET amount=amount + 1 WHERE id = 2;\n' + DELETE, 301)
 
-        def after_stop(urls):
-            cases.extend(exercise(root, urls, binaries, 'syntax', finding_setup=prepare_crash))
+    def prepare_constraint_crash(urls):
+        for url in urls:
+            sql(url, """UPDATE policy SET payload='{"rules":[1,9]}'
+                       WHERE type='REVIEW_RULE' AND resource='projects/alpha';
+                       UPDATE db_schema SET metadata='{"schemas":[{"name":"public","tables":[{"name":"orders",
+                       "indexes":[{"name":"uk_code","unique":true,"isConstraint":true,"expressions":["code"]}]}]}]}'
+                       WHERE instance='pg' AND db_name='app'""")
+        set_sheet(urls, 'ALTER TABLE public.orders DROP CONSTRAINT uk_code;', 301)
 
-        with servers(root, *binaries, prefix='finding-init', after_stop=after_stop):
-            pass
-    summary = dict(source=PIN, cases=len(cases), rust_guards=9, web_calls=len(web), status='passed', services_cleaned=True)
+    def crash_round(setup, code):
+        with tempfile.TemporaryDirectory(prefix='bb-finding-ha-') as tmp:
+            root = Path(tmp)
+
+            def after_stop(urls):
+                records = exercise(root, urls, binaries, 'syntax', finding_setup=setup)
+                finding, = records[-1]['state']['results']
+                assert finding[1]['reviewMetadata']['codes'] == [code], finding
+                cases.extend(records)
+
+            with servers(root, *binaries, prefix='finding-init', after_stop=after_stop):
+                pass
+
+    crash_round(prepare_crash, 'WH101')
+    crash_round(prepare_constraint_crash, 'DC101')
+    summary = dict(source=PIN, cases=len(cases), rust_guards=18, web_calls=len(web), status='passed', services_cleaned=True)
     Path('benchmarks/results/review-findings-cases.json').write_text(
-        json.dumps(dict(summary=summary, cases=cases, web=web), indent=2) + '\n')
+        json.dumps(dict(summary=summary, history=history, cases=cases, web=web),
+                   ensure_ascii=False, separators=(',', ':')) + '\n')
     print(summary)
 
 

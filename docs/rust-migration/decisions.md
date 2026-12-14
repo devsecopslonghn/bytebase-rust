@@ -2173,3 +2173,14 @@ first invalid known value. Preserve decoder errors for unrecognized syntax.
 Compare complete responses after normalizing the Go protobuf library's
 random space after its prefix. Keep TLS framing strict even when an OIDC
 issuer closes without a final TLS alert. Record that difference separately.
+
+### Defer uncertain constraint findings
+
+Follow bytebase/omni at 39506855859e, including mysql/review/schema.go and
+pg/review/schema_index.go. Keep named index and catalog-dependent constraint
+drops to one statement so a prior rename or USE cannot invalidate lookup.
+Defer conflicting constraint kinds across targets, unresolved case folding,
+potential check inheritance and non-cascading key drops with foreign keys.
+When a drop could need a second primary-key finding, leave the job available
+for fuller analysis. Running only part of the policy can release a rollout
+with an incomplete review.

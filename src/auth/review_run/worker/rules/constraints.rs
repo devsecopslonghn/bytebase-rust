@@ -1,0 +1,276 @@
+//! DC101 reports a constraint removed from a target. Named indexes in
+//! MySQL and named constraints in PostgreSQL need the synchronized schema.
+use super::{HashSet, LazyLock, Regex, Violation, dialect};
+use crate::store::metadata_json;
+use serde_json::Value;
+
+// Keep named index drops separate from SQL-only drops. The same index
+// can be unique on only part of the plan's target set.
+fn mysql_index(body: &str) -> Option<(&str, &str, usize)> {
+    static INDEX: LazyLock<Regex> = LazyLock::new(|| {
+        let id = r"[a-z_][a-z_0-9]{0,63}";
+        Regex::new(&format!(
+            r"\A(?:ALTER TABLE ({id}) (DROP (?:INDEX|KEY) ({id}))|DROP INDEX ({id}) ON ({id}))\z"
+        ))
+        .unwrap()
+    });
+    let parts = INDEX.captures(body)?;
+    let table = parts.get(1).or_else(|| parts.get(5))?.as_str();
+    let index = parts.get(3).or_else(|| parts.get(4))?.as_str();
+    let keywords = &dialect("MYSQL")?.keywords;
+    if keywords.contains(table) || keywords.contains(index) || index == "primary" {
+        return None;
+    }
+    Some((
+        table,
+        index,
+        parts.get(2).map_or(0, |action| action.start()),
+    ))
+}
+
+// MySQL identifies these drops from the command alone. Ordinary DROP
+// INDEX also needs the synchronized uniqueness and index history.
+pub(super) fn mysql_constraint(body: &str, keywords: &HashSet<&str>) -> Option<Violation> {
+    static DROP: LazyLock<Regex> = LazyLock::new(|| {
+        let id = r"[a-z_][a-z_0-9]{0,63}";
+        Regex::new(&format!(
+            r"\A(?:ALTER TABLE ({id}) (DROP (?:PRIMARY KEY|(FOREIGN KEY|CHECK|CONSTRAINT) ({id})))|DROP INDEX `PRIMARY` ON ({id}))\z"
+        )).unwrap()
+    });
+    let parts = DROP.captures(body)?;
+    let table = parts.get(1).or_else(|| parts.get(5))?.as_str();
+    if keywords.contains(table) {
+        return None;
+    }
+    let message = if let Some(name) = parts.get(4) {
+        let name = name.as_str();
+        if keywords.contains(name) {
+            return None;
+        }
+        let kind = match &parts[3] {
+            "FOREIGN KEY" => "foreign key",
+            "CHECK" => "check constraint",
+            "CONSTRAINT" => "constraint",
+            _ => return None,
+        };
+        format!("Drops {kind} `{name}` of `{table}`.")
+    } else {
+        format!("Drops the primary key of `{table}`.")
+    };
+    Some(Violation {
+        rule: "DISALLOW_DROP_CONSTRAINT",
+        code: "DC101",
+        message,
+        start: parts.get(2).map_or(0, |action| action.start()),
+    })
+}
+
+fn pg_constraint(body: &str) -> Option<(&str, &str, usize)> {
+    static DROP: LazyLock<Regex> = LazyLock::new(|| {
+        let id = r"[a-z_][a-z_0-9]{0,62}";
+        Regex::new(&format!(
+            r"\AALTER TABLE (public\.{id}) (DROP CONSTRAINT (?:IF EXISTS )?({id})(?: CASCADE)?)\z"
+        ))
+        .unwrap()
+    });
+    let parts = DROP.captures(body)?;
+    let table = parts.get(1)?.as_str();
+    let name = parts.get(3)?.as_str();
+    let keywords = &dialect("POSTGRES")?.keywords;
+    if keywords.contains(table.strip_prefix("public.")?) || keywords.contains(name) {
+        return None;
+    }
+    Some((table, name, parts.get(2)?.start()))
+}
+
+fn list<'a>(object: &'a Value, key: &str) -> &'a [Value] {
+    object[key].as_array().map_or(&[], Vec::as_slice)
+}
+
+// Compare index names without case. Defer table case differences until
+// lower_case_table_names is available for every target.
+fn mysql_kind(db: &Value, table: &str, name: &str) -> Option<Option<&'static str>> {
+    for relation in list(db, "schemas").iter().flat_map(|s| list(s, "tables")) {
+        let actual = relation["name"].as_str()?;
+        if !actual.is_ascii() || (actual != table && actual.eq_ignore_ascii_case(table)) {
+            return None;
+        }
+        if actual != table {
+            continue;
+        }
+        for key in list(relation, "indexes") {
+            let actual = key["name"].as_str()?;
+            if !actual.is_ascii() {
+                return None;
+            }
+            if actual.eq_ignore_ascii_case(name) {
+                return Some(
+                    (key["unique"] == true || key["primary"] == true)
+                        .then_some("unique constraint"),
+                );
+            }
+        }
+        break;
+    }
+    Some(None)
+}
+
+// Match omni's constraint lookup order. Withhold sheets requiring
+// inheritance or foreign key dependency analysis.
+fn pg_kind(db: &Value, table: &str, name: &str, cascade: bool) -> Option<Option<&'static str>> {
+    if !list(db, "eventTriggers").is_empty() {
+        return None;
+    }
+    let table = table.strip_prefix("public.")?;
+    let all = || list(db, "schemas").iter().flat_map(|s| list(s, "tables"));
+    let mut relations = list(db, "schemas")
+        .iter()
+        .filter(|s| s["name"] == "public")
+        .flat_map(|s| list(s, "tables"))
+        .filter(|t| t["name"] == table);
+    let Some(relation) = relations.next() else {
+        return Some(None);
+    };
+    if relations.next().is_some() {
+        return None;
+    }
+    let has = |key| list(relation, key).iter().any(|c| c["name"] == name);
+    if has("foreignKeys") {
+        return Some(Some("foreign key"));
+    }
+    if has("checkConstraints") {
+        if all().count() != 1 {
+            return None;
+        }
+        return Some(Some("check constraint"));
+    }
+    if has("excludeConstraints") {
+        return Some(None);
+    }
+    for index in list(relation, "indexes") {
+        if index["name"] == name && index["isConstraint"] == true {
+            if !cascade && all().any(|t| !list(t, "foreignKeys").is_empty()) {
+                return None;
+            }
+            if index["primary"] == true {
+                return Some(Some("primary key"));
+            }
+            if index["unique"] == true {
+                return Some(Some("unique constraint"));
+            }
+            break;
+        }
+    }
+    Some(None)
+}
+
+pub(in crate::auth::review_run::worker) enum Resolution {
+    Unrelated,
+    Clean,
+    Finding(Violation),
+}
+
+// A single command has no preceding rename, replacement or USE. Bind
+// schemas before sorting the targets for the finding fingerprint.
+pub(in crate::auth::review_run::worker) fn resolve(
+    sql: &str,
+    engine: &str,
+    targets: &mut Vec<String>,
+    schemas: Option<&[String]>,
+) -> Option<Resolution> {
+    let Some(schemas) = schemas else {
+        return Some(Resolution::Unrelated);
+    };
+    if sql.lines().count() != 1 {
+        return Some(Resolution::Unrelated);
+    }
+    let body = sql.lines().next()?.strip_suffix(';')?;
+    let parsed = match engine {
+        "MYSQL" => mysql_index(body),
+        "POSTGRES" => pg_constraint(body),
+        _ => None,
+    };
+    let Some((table, name, start)) = parsed else {
+        return Some(Resolution::Unrelated);
+    };
+    if targets.is_empty()
+        || targets.len() != schemas.len()
+        || targets.iter().collect::<HashSet<_>>().len() != targets.len()
+    {
+        return None;
+    }
+    let mut kind = None;
+    let mut eligible = Vec::new();
+    for (target, raw) in targets.iter().zip(schemas) {
+        if raw == "null" {
+            return None;
+        }
+        let decoded = metadata_json::decode("omni.metadata.DatabaseSchemaMetadata", raw).ok()?;
+        let db = serde_json::to_value(decoded).ok()?;
+        let found = if engine == "MYSQL" {
+            mysql_kind(&db, table, name)?
+        } else {
+            pg_kind(&db, table, name, body.ends_with(" CASCADE"))?
+        };
+        if let Some(label) = found {
+            if kind.is_some_and(|prior| prior != label) {
+                return None;
+            }
+            kind = Some(label);
+            eligible.push(target.clone());
+        }
+    }
+    let Some(kind) = kind else {
+        return Some(Resolution::Clean);
+    };
+    *targets = eligible;
+    Some(Resolution::Finding(Violation {
+        rule: "DISALLOW_DROP_CONSTRAINT",
+        code: "DC101",
+        message: format!("Drops {kind} `{name}` of `{table}`."),
+        start,
+    }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn pg_requires_a_constraint_and_defers_uncertain_dependencies() {
+        let mut db = json!({"schemas":[{"name":"public","tables":[{"name":"items",
+            "indexes":[{"name":"kind","unique":true}],
+            "checkConstraints":[{"name":"positive"}]
+        }]}]});
+        let lookup = |snapshot: &Value, cascade| pg_kind(snapshot, "public.items", "kind", cascade);
+        assert_eq!(lookup(&db, false), Some(None));
+        db["schemas"][0]["tables"][0]["indexes"][0]["isConstraint"] = json!(true);
+        assert_eq!(lookup(&db, false), Some(Some("unique constraint")));
+        db["schemas"][0]["tables"]
+            .as_array_mut()
+            .unwrap()
+            .push(json!({"name":"orders","foreignKeys":[{"name":"fk_item"}]}));
+        assert_eq!(lookup(&db, false), None);
+        assert_eq!(lookup(&db, true), Some(Some("unique constraint")));
+        assert_eq!(pg_kind(&db, "public.items", "positive", true), None);
+        db["eventTriggers"] = json!([{"name":"log"}]);
+        assert_eq!(lookup(&db, true), None);
+    }
+
+    #[test]
+    fn different_constraint_types_require_separate_target_groups() {
+        let key = r#"{"schemas":[{"name":"public","tables":[{"name":"items","indexes":[{"name":"item_key","unique":true,"isConstraint":true}]}]}]}"#;
+        let other = key.replace("\"unique\"", "\"primary\"");
+        let mut targets = vec!["a".into(), "b".into()];
+        assert!(
+            resolve(
+                "ALTER TABLE public.items DROP CONSTRAINT item_key;",
+                "POSTGRES",
+                &mut targets,
+                Some(&[key.into(), other])
+            )
+            .is_none()
+        );
+    }
+}

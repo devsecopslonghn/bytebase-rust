@@ -2432,3 +2432,11 @@ different, and the existing login REST audit user-agent distinction remains.
 The shared release build took 664 seconds wall time and affected checks took
 109 seconds. Full CI is pending. Continue with SQL Review V2 constraint
 drops, finding lifecycle and recovery during completion.
+
+### 2026-12-15 ReviewRun constraint drops
+
+Implemented bounded MySQL and PostgreSQL DC101 detection, target filtering
+and thread reconciliation. Tested reordered and corrected sheets, audit,
+approval gates and replica loss during completion on isolated PostgreSQL.
+Local release and affected comparisons passed. Full CI pending. Continue
+with PostgreSQL Task Executor constraint changes and crash recovery.

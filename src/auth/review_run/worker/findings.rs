@@ -21,8 +21,15 @@ pub(super) fn evaluate(
     mut targets: Vec<String>,
     policy: &str,
     engine: &str,
+    schemas: Option<&[String]>,
 ) -> Option<Vec<Value>> {
     let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
+    use super::rules::constraints::{Resolution, resolve};
+    let mut named_drop = match resolve(sql, engine, &mut targets, schemas)? {
+        Resolution::Unrelated => None,
+        Resolution::Clean => return Some(Vec::new()),
+        Resolution::Finding(v) => Some(v),
+    };
     targets.sort_unstable();
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
         return None;
@@ -32,11 +39,10 @@ pub(super) fn evaluate(
     let mut by_rule = HashMap::<_, Vec<usize>>::new();
     // DROP COLUMN can also remove a synchronized primary key. Keep that
     // analysis separate until the worker can follow ALTER across statements.
-    if enabled
+    let require_key = enabled
         .iter()
-        .any(|r| r == "REQUIRE_PRIMARY_KEY" || r.as_i64() == Some(11))
-        && sql.contains(" DROP COLUMN ")
-    {
+        .any(|r| r == "REQUIRE_PRIMARY_KEY" || r.as_i64() == Some(11));
+    if require_key && sql.contains(" DROP COLUMN ") {
         return None;
     }
     let created = if sql.contains("CREATE TABLE ") {
@@ -56,7 +62,9 @@ pub(super) fn evaluate(
         let body = line.strip_suffix(';')?;
         // The validated sheet supplies final key state. Keep the finding
         // anchored to the original CREATE, even when later keys intervene.
-        let v = if let Some(tables) = &created {
+        let v = if let Some(v) = named_drop.take() {
+            v
+        } else if let Some(tables) = &created {
             let Some(rest) = body.strip_prefix("CREATE TABLE ") else {
                 continue;
             };
@@ -85,6 +93,9 @@ pub(super) fn evaluate(
             "REQUIRE_WHERE" => 6,
             "DISALLOW_DROP_OBJECT" => 7,
             "DISALLOW_TRUNCATE" => 8,
+            // Do not publish a partial review when dropping a key could
+            // also require a target-specific primary key finding.
+            "DISALLOW_DROP_CONSTRAINT" if !require_key => 9,
             "DISALLOW_RENAME" => 10,
             "REQUIRE_PRIMARY_KEY" => 11,
             _ => return None,
@@ -206,8 +217,65 @@ mod tests {
     use super::*;
 
     #[test]
+    fn named_indexes_follow_schema_order_before_target_sorting() {
+        let db = r#"{"schemas":[{"tables":[{"name":"orders","indexes":[{"name":"UK_CODE","unique":true}]}]}]}"#;
+        let check = |schemas: &[String]| {
+            evaluate(
+                "ALTER TABLE orders DROP INDEX uk_code;",
+                "s",
+                "sha",
+                vec!["z".into(), "a".into()],
+                "[1,9]",
+                "MYSQL",
+                Some(schemas),
+            )
+        };
+        let result = check(&[db.into(), "{}".into()]).unwrap();
+        assert_eq!(result[0]["reviewMetadata"]["targets"], json!(["z"]));
+        assert!(check(&[db.into()]).is_none());
+        assert!(check(&[db.into(), "null".into()]).is_none());
+        assert!(check(&[db.into(), db.replace("orders", "Orders")]).is_none());
+    }
+
+    #[test]
+    fn constraint_drops_defer_unknown_index_semantics_and_combined_key_checks() {
+        let check = |sql: &str, policy: &str| {
+            evaluate(sql, "s", "sha", vec!["a".into()], policy, "MYSQL", None)
+        };
+        let primary = "ALTER TABLE orders DROP PRIMARY KEY;";
+        let result = check(primary, "[1,9]").unwrap();
+        assert_eq!(result[0]["reviewMetadata"]["codes"][0], "DC101");
+        assert_eq!(result[0]["statementAnchor"]["startPosition"]["column"], 20);
+        assert!(check(primary, "[1,9,11]").is_none());
+        assert!(check(primary, "[1]").is_none());
+        for sql in [
+            "DROP INDEX ordinary ON orders;",
+            "ALTER TABLE orders DROP INDEX ordinary;",
+            "ALTER TABLE orders DROP CHECK select;",
+            "ALTER TABLE orders DROP PRIMARY KEY, DROP CHECK ck;",
+            "ALTER TABLE select DROP FOREIGN KEY fk;",
+        ] {
+            assert!(
+                check(&format!("{primary}\n{sql}"), "[1,9]").is_none(),
+                "{sql}"
+            );
+        }
+        assert!(classify("ALTER TABLE public.orders DROP CONSTRAINT fk", "POSTGRES").is_none());
+    }
+
+    #[test]
     fn primary_key_review_requires_independent_tables() {
-        let check = |sql: &str| evaluate(sql, "s", "sha", vec!["a".into()], "[1,11]", "POSTGRES");
+        let check = |sql: &str| {
+            evaluate(
+                sql,
+                "s",
+                "sha",
+                vec!["a".into()],
+                "[1,11]",
+                "POSTGRES",
+                None,
+            )
+        };
         let missing = "CREATE TABLE public.events (id INT, payload TEXT);";
         let keyed = "CREATE TABLE public.logs (id BIGINT PRIMARY KEY);";
         assert!(check(keyed).unwrap().is_empty());
@@ -247,7 +315,15 @@ mod tests {
     }
 
     fn missing_where(sql: &str, spec: &str, sha: &str, target: &str) -> Option<Vec<Value>> {
-        evaluate(sql, spec, sha, vec![target.into()], "[1,6]", "POSTGRES")
+        evaluate(
+            sql,
+            spec,
+            sha,
+            vec![target.into()],
+            "[1,6]",
+            "POSTGRES",
+            None,
+        )
     }
 
     #[test]
@@ -255,7 +331,7 @@ mod tests {
         let sql =
             "DROP VIEW public.v;\nTRUNCATE public.t;\nDROP TABLE public.t;\nDROP VIEW public.w;";
         let evaluate_rules = |targets: Vec<String>, rules: &str| {
-            evaluate(sql, "s", "sha", targets, rules, "POSTGRES")
+            evaluate(sql, "s", "sha", targets, rules, "POSTGRES", None)
         };
         let first = evaluate_rules(vec!["a".into(), "b".into()], "[1,7,8]").unwrap();
         let second = evaluate_rules(vec!["b".into(), "a".into()], "[1,7,8]").unwrap();
@@ -293,7 +369,7 @@ mod tests {
     #[test]
     fn distinguish_clean_disabled_and_unsupported_conditions() {
         let run = |sql: &str, rules: &str| {
-            evaluate(sql, "s", "sha", vec!["db".into()], rules, "POSTGRES")
+            evaluate(sql, "s", "sha", vec!["db".into()], rules, "POSTGRES", None)
         };
         let clean = "UPDATE public.t SET x=x + 1 WHERE id BETWEEN 2 AND 4;";
         let bad = "UPDATE public.t SET x=NULL WHERE NULL <> id;";
@@ -324,7 +400,15 @@ mod tests {
     fn postgres_pattern_review_preserves_dialect_and_whole_statement_guards() {
         let sql = "UPDATE public.t SET x=x || '; O''Brien' WHERE x ILIKE 'a!_%' ESCAPE '!';";
         let run = |statement: &str, engine: &str| {
-            evaluate(statement, "s", "sha", vec!["db".into()], "[1,5,6]", engine)
+            evaluate(
+                statement,
+                "s",
+                "sha",
+                vec!["db".into()],
+                "[1,5,6]",
+                engine,
+                None,
+            )
         };
         assert!(run(sql, "POSTGRES").unwrap().is_empty());
         assert!(run(&sql.replace("public.", ""), "MYSQL").is_none());

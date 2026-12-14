@@ -4199,3 +4199,33 @@ unknown-field, array, object and two gzip error checks. The OIDC fixture
 with an abrupt TLS shutdown still differs. See auth-info-cases.json,
 auth-info-summary.json and m2-auth-diagnostics-* in benchmarks/results.
 Full CI for this revision remains pending.
+
+### 2026-12-15 PostgreSQL defaults CI and metadata publication
+
+[Run 49373628955](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49373628955)
+passed all seven jobs on 6fc72969fa905a88d814fd61f24bf1fd485a08ef in
+27 min 16 s. The build took 10 min 49 s and the real HA check ran alongside
+the other differential jobs. The four subsequent metadata commits were
+published together through 8740a913052f01eaa3a151ccc20523cd5ab9da61.
+[Run 49379239099](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49379239099)
+was pending at the start of the constraint review integration.
+
+### 2026-12-15 SQL Review V2 constraint drops
+
+Base 7b93e18 passed both descriptor checks, fmt, Clippy with warnings denied
+and 471 workspace tests with 5 ignored after adding constraint review.
+Incremental check took 3 s, 12 focused tests took 39 s and the debug
+comparison took 44 s. The integration took 893 s including 665 s for
+one release build and 154 s for eight affected suites. The pinned Go app
+and Rust release completed 227 paired cases, 40 Connect-Web calls and 52
+Rust guards across reviews and automatic rollout. Full CI remains pending.
+
+The findings suite covers 77 paired cases including two interrupted
+completion transactions. Both servers abandoned the old attempt and posted
+one finding on retry for each scenario. See m2-review-constraint-* and
+review-findings-cases.json under benchmarks/results. For issue 302,
+resolve each ordered array of *_row_ids against history using the field
+name without that suffix. The verifier compares complete responses and
+persisted state before interning rows, then checks reconstruction. The old
+58 cases round-tripped from 4,704,579 to 179,135 bytes in a local trial.
+The extended 77-case result occupies 230,327 bytes.

@@ -6,12 +6,12 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(spec.cfg->'targets')),
  (jsonb_array_length(spec.cfg->'targets') BETWEEN 1 AND 16
    AND COALESCE((p.setting->>'ciSamplingSize')::int,0)<=0
-   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,10,11]'
+   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,9,10,11]'
  ) IS TRUE, (pol.payload->'rules')::text,
  ARRAY(SELECT DISTINCT ins.metadata->>'engine' FROM instance ins JOIN db d ON d.instance=ins.resource_id
      WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted AND d.project=r.project
      AND (spec.cfg->'targets') ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)),
- CASE WHEN b.content LIKE '%CREATE TABLE %' AND jsonb_array_length(spec.cfg->'targets') <= 16
+ CASE WHEN (b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %') AND jsonb_array_length(spec.cfg->'targets') <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
      FROM jsonb_array_elements_text(spec.cfg->'targets') WITH ORDINALITY AS t(target,ord)
      JOIN db d ON d.project=r.project AND NOT d.deleted
@@ -88,12 +88,13 @@ impl Cursor {
                     let mut targets:Vec<String>=row.get(5);
                     let sql:&str=row.get(2);
                     let mut absent=false;
-                    if let Some(schemas)=row.get::<_,Option<Vec<String>>>(9) {
-                        let Some(eligible)=creation_targets(sql,engine,&targets,&schemas) else {continue};
+                    let schemas=row.get::<_,Option<Vec<String>>>(9);
+                    if let Some(schemas)=schemas.as_ref().filter(|_|sql.contains("CREATE TABLE ")) {
+                        let Some(eligible)=creation_targets(sql,engine,&targets,schemas) else {continue};
                         absent=eligible.is_empty();
                         if !absent {targets=eligible;}
                     }
-                    let Some(results)=super::findings::evaluate(sql,spec,row.get(4),targets,row.get(7),engine) else {continue};
+                    let Some(results)=super::findings::evaluate(sql,spec,row.get(4),targets,row.get(7),engine,schemas.as_deref()) else {continue};
                     if absent {Vec::new()} else {results}
                 } else {continue};
                 let changed=tx.query_opt("UPDATE review_run SET status='RUNNING',updated_at=now(),replica_id=$3
