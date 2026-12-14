@@ -3193,3 +3193,26 @@ workspace tests passed (427 passed, five ignored). One release build
 took 11m35s. Seven affected release suites took 87s for 360 paired
 cases and 84 Web calls. Integration took 14m35s locally. See
 benchmarks/results/m2-history-upgrade-*. Full CI remains pending.
+
+### Review completion, rollback and retry
+
+Against Go 746a8d401e9ecce10deec8e0069efe67660cef11 an interrupted
+completion left issue 301 RUNNING and its finding open while issue
+302 finished. After replica loss, synthetic heartbeat expiry and
+restart, GetReviewRun returned FAILED with code 2. RunReview advanced
+the attempt once, retained approval version 9007199254740993 and
+produced a single completion. Both servers matched on audit records,
+thread state and absence of draft rollout tasks.
+
+An injected automatic completion error now has a paired comparison.
+Both servers retained the new RUNNING claim at version 7 and rolled
+back the thread update. The previous Rust path restored a DONE slot
+at version 6. Seven Rust writer guards still check stale inputs. The
+inline fallback for groups and gh-ost is outside this comparison.
+
+Four debug suites took 61s. Both descriptors, fmt, clippy and locked
+workspace tests passed (427 passed, five ignored) via orca-build.
+One release build took 11m34s. Fifteen affected release suites took
+4m43s for 371 paired cases, 68 Web calls and seven Rust guards.
+Integration took 17m42s locally. See benchmarks/results/m2-review-restart-*.
+Full CI for the combined changes remains pending.

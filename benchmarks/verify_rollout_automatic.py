@@ -167,6 +167,44 @@ def verify(urls,ports):
     records.append(dict(name='reject recheck after rollout',reply=rejected[0]))
     return records
 
+def check_completion_rollback(urls):
+    observations=[]
+    for url in urls:
+        # nextval survives the injected exception, proving the trigger fired.
+        sql(url,"""CREATE SEQUENCE review_fault;
+            CREATE FUNCTION reject_completion() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN PERFORM nextval('review_fault'); RAISE EXCEPTION 'review write failure'; END $$;
+            CREATE TRIGGER reject_completion BEFORE INSERT ON issue_comment FOR EACH ROW
+                WHEN (NEW.project='alpha' AND NEW.issue_id=401 AND NEW.payload ? 'reviewRunCompletion')
+                EXECUTE FUNCTION reject_completion();
+            INSERT INTO plan(project,id,name,description,creator,config)
+                SELECT 'alpha',401,'failed completion','','a@example.com',config-'hasRollout'
+                FROM plan WHERE project='alpha' AND id=201;
+            INSERT INTO issue(project,id,plan_id,name,creator,status,type,payload)
+                SELECT 'alpha',401,401,'failed completion','b@example.com','OPEN','DATABASE_CHANGE',payload
+                FROM issue WHERE project='alpha' AND id=201;
+            INSERT INTO review_run(project,issue_id,status,payload)
+                VALUES ('alpha',401,'DONE','{"approvalInputVersion":"6"}');
+            INSERT INTO issue_comment(project,issue_id,thread_state,payload)
+                VALUES ('alpha',401,'OPEN','{"reviewMetadata":{"fingerprint":"previous"}}');
+            INSERT INTO plan_check_run(project,id,plan_id,status,result)
+                VALUES ('alpha',401,401,'AVAILABLE','{"approvalInputVersion":"7"}')""")
+        deadline=time.monotonic()+30
+        while sql(url,"SELECT is_called FROM review_fault")!='t':
+            assert time.monotonic()<deadline,snapshot(url,401)
+            time.sleep(.1)
+        # Wait for the transaction that fired the failing trigger to end.
+        sql(url,"SELECT 1 FROM review_run WHERE project='alpha' AND issue_id=401 FOR UPDATE")
+        state=snapshot(url,401)
+        assert state['check']=='DONE' and state['issue'][0]=='OPEN',state
+        assert not any(state[k] for k in ('plan','tasks','comments','attempts')),state
+        assert state['review']==['RUNNING',{'approvalInputVersion':'7'},1,True],state
+        assert state['threads']==[['OPEN',{'reviewMetadata':{'fingerprint':'previous'}}]],state
+        observations.append(state)
+    assert observations[0]==observations[1],observations
+    return dict(name='completion rollback after committed claim',**observations[0])
+
+
 def check_commit_guards(url):
     """Hold the Rust writer after target resolution, then invalidate its inputs."""
     changes = [
@@ -190,26 +228,17 @@ def check_commit_guards(url):
         pid=int(writer.stdout.readline())
         for _ in changes:
             assert writer.stdout.readline()=='\n'
-        # nextval survives the injected exception, proving the trigger fired.
-        sql(url,"""CREATE SEQUENCE review_fault;
-            CREATE FUNCTION reject_completion() RETURNS trigger LANGUAGE plpgsql AS $$
-            BEGIN PERFORM nextval('review_fault'); RAISE EXCEPTION 'review write failure'; END $$;
-            CREATE TRIGGER reject_completion BEFORE INSERT ON issue_comment FOR EACH ROW
-                WHEN (NEW.project='alpha' AND NEW.issue_id=308 AND NEW.payload ? 'reviewRunCompletion')
-                EXECUTE FUNCTION reject_completion();
-            INSERT INTO plan(project,id,name,description,creator,config)
+        sql(url,"""INSERT INTO plan(project,id,name,description,creator,config)
                 SELECT 'alpha',n,'race','','a@example.com',config-'hasRollout'
-                FROM plan CROSS JOIN generate_series(301,309) n WHERE project='alpha' AND id=201;
+                FROM plan CROSS JOIN generate_series(301,308) n WHERE project='alpha' AND id=201;
             INSERT INTO issue(project,id,plan_id,name,creator,status,type,payload)
                 SELECT 'alpha',n,n,'race','b@example.com','OPEN','DATABASE_CHANGE',payload
-                FROM issue CROSS JOIN generate_series(301,309) n WHERE project='alpha' AND id=201;
+                FROM issue CROSS JOIN generate_series(301,308) n WHERE project='alpha' AND id=201;
             INSERT INTO review_run(project,issue_id,status,payload)
-                SELECT 'alpha',n,'DONE',jsonb_build_object('approvalInputVersion',CASE WHEN n=308 THEN '6' ELSE '7' END)
-                FROM generate_series(301,309) n;
-            INSERT INTO issue_comment(project,issue_id,thread_state,payload)
-                VALUES ('alpha',308,'OPEN','{"reviewMetadata":{"fingerprint":"previous"}}');
+                SELECT 'alpha',n,'DONE',jsonb_build_object('approvalInputVersion','7'::text)
+                FROM generate_series(301,308) n;
             INSERT INTO plan_check_run(project,id,plan_id,status,result)
-                SELECT 'alpha',n,n,'AVAILABLE','{"approvalInputVersion":"7"}' FROM generate_series(301,309) n""")
+                SELECT 'alpha',n,n,'AVAILABLE','{"approvalInputVersion":"7"}' FROM generate_series(301,308) n""")
         deadline=time.monotonic()+30
         for i,(label,stmt) in enumerate(changes,301):
             while sql(url,f"""SELECT count(*) FROM pg_locks WHERE locktype='advisory'
@@ -224,18 +253,14 @@ def check_commit_guards(url):
         writer.communicate(timeout=5)
         assert writer.returncode==0
     # The next job on the same queue establishes that all earlier jobs returned.
-    while not snapshot(url,309)['comments']:
-        assert time.monotonic()<deadline,snapshot(url,309)
+    while not snapshot(url,308)['comments']:
+        assert time.monotonic()<deadline,snapshot(url,308)
         time.sleep(.1)
-    assert sql(url,"SELECT is_called FROM review_fault")=='t'
     records=[]
-    for i,label in enumerate([name for name,_ in changes]+['completion rollback'],301):
+    for i,label in enumerate([name for name,_ in changes],301):
         state=snapshot(url,i)
         assert state['check']=='DONE' and state['issue'][0]==('CANCELED' if i==303 else 'OPEN'),state
         assert not any(state[k] for k in ('plan','tasks','comments','attempts')),state
-        if i==308:
-            assert state['review']==['DONE',{'approvalInputVersion':'6'},0,False],state
-            assert state['threads']==[['OPEN',{'reviewMetadata':{'fingerprint':'previous'}}]],state
         records.append(dict(name=label,**state))
     return records
 
@@ -257,6 +282,7 @@ def main():
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
         with servers(root,go,args.binary.resolve(),prefix='rollout-automatic') as (urls,port,rust):
             records=verify(urls,[port,rust])
+            records.append(check_completion_rollback(urls))
             guards=check_commit_guards(urls[1])
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/rollout-automatic.mjs',

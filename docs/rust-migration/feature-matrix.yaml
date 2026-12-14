@@ -2345,11 +2345,12 @@
         "aggregateUnitErrors"
       ],
       "contracts": [
-        "On automatic creation, replace outdated review slots, share the heartbeat owner and atomically complete empty reviews for ClickHouse and Redis without AI.",
+        "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
         "Claim eligible queued runs with SKIP LOCKED and fence completion on attempt, replica and status. Complete empty reviews on supported targets or when SYNTAX is disabled.",
         "Fail missing PostgreSQL or MySQL schema metadata with FAILED_PRECONDITION and preserve previous threads and approval generation.",
         "Report missing or deleted direct targets and noncanonical project scope. Aggregate failures in plan order and retain the status code for unsynced units outside the displayed reasons.",
-        "Engine findings, AI execution, cancellation of active analysis and full restart recovery remain open."
+        "Allow a second empty review to complete while one transaction is blocked. Roll back interrupted changes, reap abandoned ownership, preserve the approval input version and retry once via RunReview.",
+        "Engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [
         "metadata"
@@ -2367,6 +2368,8 @@
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/verify_review_run.py",
         "benchmarks/verify_review_start.py",
+        "benchmarks/verify_review_restart.py",
+        "benchmarks/results/review-restart-cases.json",
         "benchmarks/verify_review_unsynced.py",
         "benchmarks/connect-web-client/review-start.mjs",
         "benchmarks/results/review-start-cases.json",

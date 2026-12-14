@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 8,
+    "rust_guards": 7,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 25,
+    "cases": 26,
     "status": "passed",
     "services_cleaned": true
   },
@@ -948,6 +948,42 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "completion rollback after committed claim",
+      "review": [
+        "RUNNING",
+        {
+          "approvalInputVersion": "7"
+        },
+        1,
+        true
+      ],
+      "threads": [
+        [
+          "OPEN",
+          {
+            "reviewMetadata": {
+              "fingerprint": "previous"
+            }
+          }
+        ]
+      ],
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": null,
+      "tasks": null,
+      "attempts": null
     }
   ],
   "rust_guards": [
@@ -1126,42 +1162,6 @@
         false
       ],
       "threads": null,
-      "plan": null,
-      "issue": [
-        "OPEN",
-        {
-          "approval": {
-            "approvalFindingDone": true,
-            "approvalInputVersion": "7"
-          },
-          "riskLevel": "LOW"
-        }
-      ],
-      "check": "DONE",
-      "comments": null,
-      "tasks": null,
-      "attempts": null
-    },
-    {
-      "name": "completion rollback",
-      "review": [
-        "DONE",
-        {
-          "approvalInputVersion": "6"
-        },
-        0,
-        false
-      ],
-      "threads": [
-        [
-          "OPEN",
-          {
-            "reviewMetadata": {
-              "fingerprint": "previous"
-            }
-          }
-        ]
-      ],
       "plan": null,
       "issue": [
         "OPEN",

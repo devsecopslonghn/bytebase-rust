@@ -1419,19 +1419,19 @@ An existing current run must be DONE. Open threads still block creation
 after a successful review. We recheck the slot under a row lock because
 a manual rerun can leave the plan version unchanged.
 
-Go schedules review execution separately. This first Rust path combines
-slot replacement, claim and empty completion for ClickHouse and Redis
-without a workspace AI setting. It locks previous findings in resource ID
-order, supersedes them and writes the completion event in the transaction.
-On a write error the prior slot and findings survive. Go can retain a
-RUNNING claim after a completion failure. Other evaluators stay queued.
-The in-memory handoff cannot recover a lost notification on restart.
+On direct targets and stale release slots, persist the AVAILABLE slot
+before the worker claims it. Go commits the claim independently. A failed
+completion leaves RUNNING visible and rolls back changes to old findings.
+The live owner can still require a manual retry after a write failure.
+Expanded groups and gh-ost sheets outside the worker's targeting logic
+retain the earlier inline path when eligible. The in-memory handoff
+cannot recover a lost notification on restart.
 
 ### Review execution without an evaluator
 
-The pinned scheduler claims the full queue. Rust processes up to 64
-eligible attempts per scan, one at a time, while engine analysis and AI
-execution are incomplete. The nearest enforced REVIEW_RULE policy wins.
+The pinned scheduler claims the full queue. Rust bounds empty review
+completions at two per replica and checks at most 64 eligible attempts
+in a scan while engine analysis and AI execution are incomplete. The nearest enforced REVIEW_RULE policy wins.
 Without SYNTAX, Go skips standard analysis, even for unsynced databases.
 With rules enabled the worker limits empty completion to direct targets
 without a reviewer or plans with no SQL to review. AI-enabled reviews and
@@ -1710,3 +1710,12 @@ history in that project. It cannot grant wildcard access or expand
 the caller's private Get and Search scope. Keep the documented extra
 workspace check on Get for both service names. Query, AdminExecute,
 Export and MCP integration require separate coverage.
+
+### Reclaim a review interrupted during completion
+
+Bound the number of simultaneous result transactions to two to limit
+metadata pool use. Go dispatches every claimed review independently.
+A dead owner's incomplete result must leave the old thread visible.
+The cleaner fails the run after heartbeat expiry and retains its
+original approval version. An explicit retry advances the attempt.
+This does not establish throughput or cancellation during AI analysis.

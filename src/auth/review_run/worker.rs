@@ -3,6 +3,7 @@ mod unsynced;
 use super::{AuthService, RequestDb, completion};
 use crate::store::request::Error;
 use std::time::{Duration, Instant};
+use tokio::task::JoinSet;
 
 // Scope the preview to direct targets. Unknown groups, engines, disabled
 // instances and missing databases must not silently produce clean reviews.
@@ -48,17 +49,32 @@ impl AuthService {
     pub async fn run_review_worker(self) {
         let mut poll = tokio::time::interval(Duration::from_secs(5));
         poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        // A locked finding must not block another issue's completion.
+        // Bound the number of result transactions borrowing pool clients.
+        const CAPACITY: usize = 2;
+        let mut running = JoinSet::new();
         loop {
             tokio::select! {
                 _=poll.tick()=>{},
-                _=self.review_runs.notified()=>{}
+                _=self.review_runs.notified()=>{},
+                Some(result) = running.join_next(), if !running.is_empty() => {
+                    if !matches!(result, Ok(Ok(()))) {
+                        eprintln!("failed to complete review run");
+                    }
+                }
+            }
+            if running.len() >= CAPACITY {
+                continue;
             }
             let db = self.review_db();
             if !self.review_v2 || !self.can_scan_runs(&db).await {
                 continue;
             }
             for _ in 0..64 {
-                match self.process_review().await {
+                if running.len() >= CAPACITY {
+                    break;
+                }
+                match self.process_review(&mut running).await {
                     Ok(true) => {}
                     Ok(false) => break,
                     Err(_) => {
@@ -77,7 +93,10 @@ impl AuthService {
         )
     }
 
-    async fn process_review(&self) -> Result<bool, Error> {
+    async fn process_review(
+        &self,
+        running: &mut JoinSet<Result<(), Error>>,
+    ) -> Result<bool, Error> {
         let db = self.review_db();
         let replica = self.replica_id.to_string();
         let rows = db
@@ -95,6 +114,23 @@ impl AuthService {
         let project: String = row.get(0);
         let issue: i64 = row.get(1);
         let attempt: i32 = row.get(2);
+        let worker = self.clone();
+        running.spawn(async move {
+            worker
+                .complete_review(project, issue, attempt, replica)
+                .await
+        });
+        Ok(true)
+    }
+
+    async fn complete_review(
+        &self,
+        project: String,
+        issue: i64,
+        attempt: i32,
+        replica: String,
+    ) -> Result<(), Error> {
+        let db = self.review_db();
         let key = project.clone();
         let completed = db
             .run(move |client| {
@@ -112,7 +148,7 @@ impl AuthService {
         if completed {
             self.check_review_rollout(&db, project, issue).await?;
         }
-        Ok(true)
+        Ok(())
     }
 
     async fn check_review_rollout(

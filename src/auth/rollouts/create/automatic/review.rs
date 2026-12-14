@@ -1,4 +1,4 @@
-//! Finish reviews only when no engine evaluator or AI provider is needed.
+//! Enqueue a review before the worker attempts to write its results.
 use super::{ConnectError, RequestDb};
 use crate::auth::review_run::completion;
 
@@ -12,6 +12,17 @@ pub(super) struct Review {
     pub replica: String,
 }
 
+// The worker can resolve direct targets. Retain the existing inline
+// path for already expanded groups and directive sheets it skips.
+const INLINE: &str = "SELECT EXISTS(
+ SELECT FROM plan pl CROSS JOIN LATERAL jsonb_array_elements(pl.config->'specs') spec
+ WHERE pl.project=$1 AND pl.id=$2 AND (
+ EXISTS(SELECT FROM jsonb_array_elements_text(spec#>'{changeDatabaseConfig,targets}') t(name)
+    WHERE name LIKE 'projects/%/databaseGroups/%')
+ OR EXISTS(SELECT FROM sheet_blob b WHERE b.sha256=CASE
+    WHEN spec#>>'{changeDatabaseConfig,sheetSha256}' ~ '^[0-9a-fA-F]{64}$'
+    THEN decode(spec#>>'{changeDatabaseConfig,sheetSha256}','hex') END
+    AND position('gh-ost' in lower(b.content))>0)))";
 const CURRENT: &str = "SELECT
  NOT EXISTS(SELECT FROM setting WHERE workspace=p.workspace AND name='AI')
  AND NOT EXISTS(SELECT FROM unnest($6::text[]) target(id)
@@ -54,7 +65,10 @@ impl Review {
                     &[&format!("{project}/{plan}")],
                 )
                 .await?;
-                completion::lock_results(&tx, &project, issue).await?;
+                let inline: bool = tx.query_one(INLINE, &[&project, &plan]).await?.get(0);
+                if inline {
+                    completion::lock_results(&tx, &project, issue).await?;
+                }
                 let Some(start) = tx
                     .query_opt(START, &[&project, &issue, &plan, &expected])
                     .await?
@@ -80,8 +94,9 @@ impl Review {
                 else {
                     return Ok(false);
                 };
-                if !current.get::<_, bool>(0) {
-                    // Leave work requiring a live evaluator unclaimed.
+                if !inline || !current.get::<_, bool>(0) {
+                    // Persist AVAILABLE separately. A failed completion must
+                    // not restore the previous generation's DONE result.
                     tx.commit().await?;
                     return Ok(false);
                 }

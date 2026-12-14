@@ -1357,3 +1357,12 @@ Both Connect service names route to the same Get, Search and List handlers.
 The requested List method travels with the handler into authorization.
 The existing REST gateway retains the QueryHistoryService paths. No new
 storage, queue or frontend build is required for these reads.
+
+### Independent review completion
+
+A JoinSet tracks up to two empty review completions per replica. Claims
+remain atomic and use SKIP LOCKED. A notification, poll or finished
+task wakes the dispatcher. Each completion has its own transaction
+for finding updates, the guarded run transition and the completion
+comment. Only committed transitions request a rollout check. Failure
+aggregation for unsupported or unsynced direct targets stays inline.

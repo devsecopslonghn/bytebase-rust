@@ -1944,3 +1944,13 @@ running on 8b28b56. Local checks passed for Get, Search and List
 on both service names with unchanged frontend sources. Full regression
 on this new revision is pending. Next exercise review transactions
 during contention, failure of the completion event and worker restart.
+
+### Review execution under contention and restart
+
+[Run 49194383280](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49194383280)
+on 8b28b56 was manually canceled during provider writes after
+19m24s. The last full success is cea0730. The next combined revision
+includes the three PostgreSQL commits, history upgrade e42c537 and
+the independent review worker changes. All passed affected local
+checks. Full regression remains pending. Next exercise PostgreSQL
+deferred constraints, commit errors and lock retries.
