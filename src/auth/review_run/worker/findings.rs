@@ -1,9 +1,9 @@
-//! Evaluate complete, bounded PostgreSQL sheets. Defer the entire review
+//! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
 //! if even one line falls outside this grammar.
-use regex::Regex;
+use super::rules::classify;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use std::{collections::HashMap, sync::LazyLock};
+use std::collections::HashMap;
 
 fn hash_fields<'a>(fields: impl IntoIterator<Item = &'a str>) -> String {
     let mut digest = Sha256::new();
@@ -14,94 +14,175 @@ fn hash_fields<'a>(fields: impl IntoIterator<Item = &'a str>) -> String {
     data_encoding::HEXLOWER.encode(&digest.finalize())
 }
 
-pub(super) fn missing_where(sql: &str, spec: &str, sha: &str, target: &str) -> Option<Vec<Value>> {
-    static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(
-        r#"\A(DELETE FROM|UPDATE) (public\.[a-z_][a-z_0-9]{0,62})( SET "[a-z_][a-z_0-9]{0,62}" *= *-?[0-9]{1,9})?\z"#
-    ).unwrap()
-    });
-    let mut findings = Vec::new();
+pub(super) fn evaluate(
+    sql: &str,
+    spec: &str,
+    sha: &str,
+    mut targets: Vec<String>,
+    policy: &str,
+    engine: &str,
+) -> Option<Vec<Value>> {
+    let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
+    targets.sort_unstable();
+    if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
+        return None;
+    }
+    let mut entries = Vec::new();
     let mut counts = HashMap::new();
+    let mut by_rule = HashMap::<_, Vec<usize>>::new();
     for (index, line) in sql.lines().enumerate() {
         if line.is_empty() {
             continue;
         }
         let body = line.strip_suffix(';')?;
-        let captures = WRITE.captures(body)?;
-        let operation = match (&captures[1], captures.get(3)) {
-            ("DELETE FROM", None) => "`DELETE` from",
-            ("UPDATE", Some(_)) => "`UPDATE` of",
+        let v = classify(body, engine)?;
+        let number = match v.rule {
+            "REQUIRE_IS_NULL" => 5,
+            "REQUIRE_WHERE" => 6,
+            "DISALLOW_DROP_OBJECT" => 7,
+            "DISALLOW_TRUNCATE" => 8,
+            "DISALLOW_RENAME" => 10,
             _ => return None,
         };
-        let table = &captures[2];
-        let key = hash_fields([
-            spec,
-            "POSTGRES",
-            "REQUIRE_WHERE",
-            "WH101",
-            body,
-            &format!("0-{}", body.len()),
-            target,
-        ]);
+        if !enabled
+            .iter()
+            .any(|r| r == v.rule || r.as_i64() == Some(number))
+        {
+            return None;
+        }
+        let range = format!("{}-{}", v.start, body.len());
+        let fields = [spec, engine, v.rule, v.code, body, &range];
+        let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
         let count = counts.entry(key.clone()).or_insert(0usize);
         *count += 1;
-        findings.push(json!({
-            "comment":format!("{operation} `{table}` has no `WHERE` clause."),
-            "statementAnchor":{"specId":spec,"sheetSha256":sha,
-                "startPosition":{"line":index+1,"column":1},
-                "endPosition":{"line":index+1,"column":body.len()+1}},
-            "reviewMetadata":{"priority":"P1","targets":[target],"ruleType":"REQUIRE_WHERE",
-                "codes":["WH101"],"fingerprint":format!("{key}/{count}")},
-        }));
-        if findings.len() > 64 {
+        by_rule.entry(v.rule).or_default().push(entries.len());
+        entries.push(Entry {
+            line: index + 1,
+            end: body.len() + 1,
+            violation: v,
+            key: format!("{key}/{count}"),
+        });
+        if entries.len() > 64 {
             return None;
         }
     }
-    match findings.len() {
-        0 => None,
-        1 | 2 => Some(findings),
-        _ => Some(vec![merge(findings)?]),
+    if entries.is_empty() {
+        return None;
     }
+    let mut results = Vec::new();
+    for (index, entry) in entries.iter().enumerate() {
+        let rule = entry.violation.rule;
+        let indices = by_rule.get(rule)?;
+        let (message, fingerprint, codes) = if indices.len() < 3 {
+            (
+                entry.violation.message.clone(),
+                entry.key.clone(),
+                vec![entry.violation.code],
+            )
+        } else {
+            if indices[0] != index {
+                continue;
+            }
+            merge(indices.iter().map(|&i| &entries[i]).collect())?
+        };
+        let priority = if rule == "REQUIRE_IS_NULL" {
+            "P0"
+        } else {
+            "P1"
+        };
+        results.push(json!({
+            "comment":message,
+            "statementAnchor":{"specId":spec,"sheetSha256":sha,
+                "startPosition":{"line":entry.line,"column":entry.violation.start+1},
+                "endPosition":{"line":entry.line,"column":entry.end}},
+            "reviewMetadata":{"priority":priority,"targets":targets,"ruleType":rule,
+                "codes":codes,"fingerprint":fingerprint},
+        }));
+    }
+    Some(results)
 }
 
-// Go groups three or more statements for the same rule. The comment
-// follows sheet order, but the fingerprint is independent of that order.
-fn merge(mut findings: Vec<Value>) -> Option<Value> {
+struct Entry {
+    line: usize,
+    end: usize,
+    violation: super::rules::Violation,
+    key: String,
+}
+
+// The first statement sets the anchor. A reordered group retains its
+// identity. Only identical advice is shared below the list.
+fn merge(entries: Vec<&Entry>) -> Option<(String, String, Vec<&'static str>)> {
     use std::fmt::Write;
-    let line = |item: &Value| item["statementAnchor"]["startPosition"]["line"].as_u64();
-    let count = findings.len();
+    let count = entries.len();
     let mut message = format!(
         "{count} statements, on lines {} to {}.\n",
-        line(findings.first()?)?,
-        line(findings.last()?)?
+        entries.first()?.line,
+        entries.last()?.line
     );
     let mut keys = Vec::with_capacity(count);
-    for (i, item) in findings.iter().enumerate() {
-        keys.push(item["reviewMetadata"]["fingerprint"].as_str()?);
+    let mut codes = Vec::new();
+    let parts: Vec<_> = entries
+        .iter()
+        .map(|entry| {
+            let text = entry.violation.message.as_str();
+            text.split_once("\n\n").unwrap_or((text, ""))
+        })
+        .collect();
+    let shared = parts.iter().all(|(_, detail)| *detail == parts[0].1);
+    for (i, entry) in entries.iter().enumerate() {
+        keys.push(entry.key.as_str());
+        if !codes.contains(&entry.violation.code) {
+            codes.push(entry.violation.code);
+        }
         if i < 50 {
-            write!(
-                message,
-                "\n- Line {}: {}",
-                line(item)?,
-                item["comment"].as_str()?
-            )
-            .ok()?;
+            let (text, detail) = parts[i];
+            write!(message, "\n- Line {}: {text}", entry.line).ok()?;
+            if !shared && !detail.is_empty() {
+                write!(message, "\n\n  {detail}").ok()?;
+            }
         }
     }
     if count > 50 {
         write!(message, "\n\nAnd {} more.", count - 50).ok()?;
     }
+    if shared && !parts[0].1.is_empty() {
+        write!(message, "\n\n{}", parts[0].1).ok()?;
+    }
     keys.sort_unstable();
-    let fingerprint = hash_fields(std::iter::once("merged").chain(keys));
-    let mut result = findings.swap_remove(0);
-    result["reviewMetadata"]["fingerprint"] = json!(fingerprint);
-    result["comment"] = json!(message);
-    Some(result)
+    Some((
+        message,
+        hash_fields(std::iter::once("merged").chain(keys)),
+        codes,
+    ))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn missing_where(sql: &str, spec: &str, sha: &str, target: &str) -> Option<Vec<Value>> {
+        evaluate(sql, spec, sha, vec![target.into()], "[1,6]", "POSTGRES")
+    }
+
+    #[test]
+    fn grouping_preserves_first_occurrence_and_all_codes() {
+        let sql =
+            "DROP VIEW public.v;\nTRUNCATE public.t;\nDROP TABLE public.t;\nDROP VIEW public.w;";
+        let evaluate_rules = |targets: Vec<String>, rules: &str| {
+            evaluate(sql, "s", "sha", targets, rules, "POSTGRES")
+        };
+        let first = evaluate_rules(vec!["a".into(), "b".into()], "[1,7,8]").unwrap();
+        let second = evaluate_rules(vec!["b".into(), "a".into()], "[1,7,8]").unwrap();
+        assert_eq!(first, second);
+        assert_eq!(first.len(), 2);
+        assert_eq!(
+            first[0]["reviewMetadata"]["codes"],
+            json!(["DO102", "DO101"])
+        );
+        assert_eq!(first[1]["statementAnchor"]["startPosition"]["line"], 2);
+        assert!(evaluate_rules(vec!["a".into()], "[1,7]").is_none());
+        assert!(evaluate_rules(vec!["a".into(), "a".into()], "[1,7,8]").is_none());
+    }
+
     #[test]
     fn repeated_statements_are_distinct_and_move_with_the_sheet() {
         let results = missing_where(

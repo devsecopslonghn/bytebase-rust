@@ -1813,3 +1813,15 @@ transport crate has no knowledge of credentials or session policy.
 A descriptor change must rebuild the generated types. A handler edit
 can reuse them. Evaluate the cost of the first compilation separately
 from later edits with the same protocol inputs.
+
+### Preserve rule-specific ranges and target identity
+
+The same rename anchors the whole PostgreSQL statement and only the
+MySQL subcommand. A dropped column anchors the subcommand on both.
+Use byte offsets on the accepted ASCII grammar and compare positions
+against the Go server. Keep engine-specific identifier handling local.
+Keyword lists under src/auth/review_run/worker/rules come from the pinned
+omni 39506855859e tables with the accompanying MIT license. PostgreSQL
+uses entries other than UnreservedKeyword in pg/parser/keywords.go.
+MySQL maps mysql/parser/lexer.go tokens to kwCatReserved in name.go.
+Recheck these lists when changing the dependency pin.

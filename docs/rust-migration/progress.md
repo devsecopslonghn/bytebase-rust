@@ -2035,3 +2035,11 @@ adds WH101 findings on a bounded PostgreSQL sheet and preserves the
 thread lifecycle on a retry after a crash. Generated types now live in
 a separate workspace crate. Full CI is pending for these changes.
 Other rule types, multi-target evaluation and engine coverage remain open.
+
+### SQL review across PostgreSQL and MySQL
+
+CI 49225522620 passed on d93d0e6 in 30m30s. Review findings on 6e33be4
+are in CI 49229644231. Local integration now covers bounded SQL-only
+rules across homogeneous target sets and the two dialects. The 17
+affected suites passed. Full CI for this revision is pending. The next
+task execution dependency is first-time schema synchronization.

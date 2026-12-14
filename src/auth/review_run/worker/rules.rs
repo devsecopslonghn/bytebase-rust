@@ -1,0 +1,195 @@
+//! SQL-only reviews. The keyword lists follow bytebase/omni 39506855859e
+//! pg/parser/keywords.go (all except UnreservedKeyword) and mysql/parser
+//! lexer.go plus name.go (kwCatReserved). See rules/omni.LICENSE.
+use regex::Regex;
+use std::{collections::HashSet, sync::LazyLock};
+
+pub(super) struct Violation {
+    pub rule: &'static str,
+    pub code: &'static str,
+    pub message: String,
+    pub start: usize,
+}
+
+struct Dialect {
+    write: Regex,
+    comparison: Regex,
+    alter: Regex,
+    keywords: HashSet<&'static str>,
+}
+
+impl Dialect {
+    fn new(table: &str, column: &str, keywords: &'static str) -> Self {
+        let write = format!(
+            r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *-?[0-9]{{1,9}})?\z"
+        );
+        let comparison = format!(
+            r"\A(?:SELECT \* FROM|DELETE FROM) ({table}) WHERE (({column}) (=|!=|<>) NULL)\z"
+        );
+        let id = r"[a-z_][a-z_0-9]{0,62}";
+        let alter = format!(
+            r"\AALTER TABLE ({table}) (DROP COLUMN ({id})|RENAME (?:COLUMN ({id}) )?TO ({id}))\z"
+        );
+        Self {
+            write: Regex::new(&write).unwrap(),
+            comparison: Regex::new(&comparison).unwrap(),
+            alter: Regex::new(&alter).unwrap(),
+            keywords: keywords.lines().collect(),
+        }
+    }
+
+    fn alteration(&self, body: &str, engine: &str) -> Option<Violation> {
+        let parts = self.alter.captures(body)?;
+        let name = &parts[1];
+        if [1, 3, 4, 5]
+            .into_iter()
+            .filter_map(|i| parts.get(i))
+            .any(|part| {
+                self.keywords
+                    .contains(part.as_str().trim_start_matches("public."))
+            })
+        {
+            return None;
+        }
+        let start = parts.get(2)?.start();
+        if let Some(column) = parts.get(3) {
+            return Some(Violation {
+                rule: "DISALLOW_DROP_OBJECT",
+                code: "DO101",
+                start,
+                message: format!("Drops column `{}` of `{name}`.", column.as_str()),
+            });
+        }
+        let new = &parts[5];
+        let message = if let Some(old) = parts.get(4) {
+            if old.as_str() == new {
+                return None;
+            }
+            format!("Renames column `{}` of `{name}` to `{new}`.", old.as_str())
+        } else {
+            if name.trim_start_matches("public.") == new {
+                return None;
+            }
+            format!("Renames table `{name}` to `{new}`.")
+        };
+        // PostgreSQL locates the full rename, MySQL the ALTER subcommand.
+        Some(Violation {
+            rule: "DISALLOW_RENAME",
+            code: "RN101",
+            message,
+            start: if engine == "POSTGRES" { 0 } else { start },
+        })
+    }
+}
+
+pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
+    static PG: LazyLock<Dialect> = LazyLock::new(|| {
+        Dialect::new(
+            r"public\.[a-z_][a-z_0-9]{0,62}",
+            r#""[a-z_][a-z_0-9]{0,62}""#,
+            include_str!("rules/postgres.txt"),
+        )
+    });
+    static MYSQL: LazyLock<Dialect> = LazyLock::new(|| {
+        Dialect::new(
+            r"[a-z_][a-z_0-9]{0,63}",
+            r"[a-z_][a-z_0-9]{0,63}",
+            include_str!("rules/mysql.txt"),
+        )
+    });
+    let dialect = match engine {
+        "POSTGRES" => &*PG,
+        "MYSQL" => &*MYSQL,
+        _ => return None,
+    };
+    if body.starts_with("ALTER TABLE ") {
+        return dialect.alteration(body, engine);
+    }
+    if let Some(captures) = dialect.comparison.captures(body) {
+        if dialect.keywords.contains(&captures[1]) || dialect.keywords.contains(&captures[3]) {
+            return None;
+        }
+        let expr = captures.get(2)?;
+        let fix = if &captures[4] == "=" {
+            "IS NULL"
+        } else {
+            "IS NOT NULL"
+        };
+        return Some(Violation {
+            rule: "REQUIRE_IS_NULL",
+            code: "NU101",
+            message: format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str()),
+            start: expr.start(),
+        });
+    }
+    let captures = dialect.write.captures(body)?;
+    let name = &captures[2];
+    if captures
+        .get(4)
+        .is_some_and(|column| dialect.keywords.contains(column.as_str()))
+    {
+        return None;
+    }
+    let quoted;
+    let name = if let Some(table) = name.strip_prefix("public.")
+        && dialect.keywords.contains(table)
+    {
+        quoted = format!("public.\"{table}\"");
+        quoted.as_str()
+    } else if dialect.keywords.contains(name) {
+        return None;
+    } else {
+        name
+    };
+    let (rule, code, message) = match (&captures[1], captures.get(3)) {
+        ("DELETE FROM", None) => (
+            "REQUIRE_WHERE",
+            "WH101",
+            format!("`DELETE` from `{name}` has no `WHERE` clause."),
+        ),
+        ("UPDATE", Some(_)) => (
+            "REQUIRE_WHERE",
+            "WH101",
+            format!("`UPDATE` of `{name}` has no `WHERE` clause."),
+        ),
+        ("DROP TABLE", None) => (
+            "DISALLOW_DROP_OBJECT",
+            "DO101",
+            format!("Drops table `{name}`."),
+        ),
+        ("DROP VIEW", None) => (
+            "DISALLOW_DROP_OBJECT",
+            "DO102",
+            format!("Drops view `{name}`."),
+        ),
+        ("TRUNCATE" | "TRUNCATE TABLE", None) => {
+            ("DISALLOW_TRUNCATE", "TR101", format!("Truncates `{name}`."))
+        }
+        _ => return None,
+    };
+    Some(Violation {
+        rule,
+        code,
+        message,
+        start: 0,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn keep_dialects_separate() {
+        assert!(classify("DELETE FROM select", "MYSQL").is_none());
+        assert!(classify("DELETE FROM public.accounts", "MYSQL").is_none());
+        assert!(classify("UPDATE accounts SET select=0", "MYSQL").is_none());
+        assert!(classify("UPDATE accounts SET amount=0", "MYSQL").is_some());
+        assert!(classify("DELETE FROM accounts", "POSTGRES").is_none());
+        assert!(
+            classify("DELETE FROM public.select", "POSTGRES")
+                .unwrap()
+                .message
+                .contains("public.\"select\"")
+        );
+    }
+}

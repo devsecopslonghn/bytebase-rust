@@ -1,6 +1,7 @@
 //! Claim review slots that need neither a live SQL evaluator nor a model.
 mod findings;
 mod projections;
+mod rules;
 mod unsynced;
 use super::{AuthService, RequestDb, completion};
 use crate::store::request::Error;

@@ -1485,3 +1485,19 @@ statements and shows up to 50 entries. The sorted member fingerprints
 identify that group even when statements move. Completion locks earlier
 roots in resource order. Thread edits, the ownership check, new roots
 and the completion event share a transaction.
+
+### SQL-only findings across databases
+
+One review unit can cover up to 16 distinct direct targets of the same
+engine without sampling. Sort their resource names before fingerprinting.
+The worker groups by rule in first occurrence order, preserving all codes
+and routing the result to the first matching anchor. Advice for NULL
+comparisons appears once when shared across a group and per item otherwise.
+
+This path requires an explicit policy with SYNTAX and only supported
+SQL-only rules. Every line must match an enabled rule. PostgreSQL uses
+public-qualified tables and quoted columns for integer assignments and
+NULL comparisons. MySQL uses simple unqualified identifiers. Both allow
+simple ALTER TABLE renames and column drops. Each sheet still has the
+64 KiB and 64 statement limits. Catalog-dependent rules, default-policy
+analysis of writes and mixed-engine sheets remain outside this path.

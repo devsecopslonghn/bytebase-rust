@@ -20,9 +20,9 @@ UPDATE = 'UPDATE public.accounts SET "amount"=0;'
 PARENT = 'projects/alpha/issues/302'
 
 
-def set_sheet(urls, statement, issue=302):
+def set_sheet(urls, statement, issue=302, targets=None):
     sha = hashlib.sha256(statement.encode()).hexdigest()
-    change = dict(targets=['instances/pg/databases/app'], sheetSha256=sha)
+    change = dict(targets=targets or ['instances/pg/databases/app'], sheetSha256=sha)
     for url in urls:
         sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),$stmt${statement}$stmt$)
                 ON CONFLICT DO NOTHING;
@@ -46,8 +46,8 @@ def verify(root, urls, ports, source):
     cases = []
     identities = [{}, {}]
 
-    def run(statement, expected, open_count):
-        set_sheet(urls, statement)
+    def run(statement, expected, open_count, targets=None):
+        set_sheet(urls, statement, targets=targets)
         attempt = len(cases)
         start = rpc(active, 302)
         states = []
@@ -87,7 +87,7 @@ def verify(root, urls, ports, source):
                 assert entry['response'].pop('createTime')
             states.append(data)
         assert states[0] == states[1], states
-        cases.append(dict(statement=statement, start=start, state=states[0], end=rpc(active, 302, 'GetReviewRun')))
+        cases.append(dict(statement=statement, targets=targets, start=start, state=states[0], end=rpc(active, 302, 'GetReviewRun')))
 
     run(DELETE, dict(postedCount=1), 1)
     for url in urls:
@@ -113,6 +113,40 @@ def verify(root, urls, ports, source):
     run(batch + '\n' + DELETE, dict(attempt='7', postedCount=1, supersededCount=2), 1)
     run('\r\n'.join([DELETE, DELETE, UPDATE]), dict(attempt='8', keptCount=1), 1)
     run((DELETE + '\n') * 51, dict(attempt='9', postedCount=1, supersededCount=1), 1)
+    for url in urls:
+        sql(url, """INSERT INTO db(instance,project,name) VALUES ('pg','alpha','extra');
+                    INSERT INTO db_schema(instance,db_name) VALUES ('pg','extra');
+                    UPDATE policy SET payload='{"rules":[1,5,6,7,8,10]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    both = ['instances/pg/databases/extra', 'instances/pg/databases/app']
+    drop = 'DROP TABLE public.accounts;'
+    truncate = 'TRUNCATE TABLE public.other;'
+    comparison = 'DELETE FROM public.accounts WHERE "amount" = NULL;'
+    changes = '\n'.join([drop, truncate, comparison, DELETE])
+    run(changes, dict(attempt='10', postedCount=4, supersededCount=1), 4, both)
+    run(changes, dict(attempt='11', keptCount=4), 4, both[::-1])
+    run(changes, dict(attempt='12', postedCount=4, supersededCount=4), 4)
+    mixed = '\n'.join(['DROP VIEW public.v;', truncate, drop, 'DROP VIEW public.w;', comparison])
+    run(mixed, dict(attempt='13', keptCount=2, postedCount=1, supersededCount=2), 3)
+    shared = '\n'.join([comparison] * 3)
+    run(shared, dict(attempt='14', postedCount=1, supersededCount=3), 1)
+    advice = shared.replace('= NULL', '!= NULL', 1)
+    run(advice, dict(attempt='15', postedCount=1, supersededCount=1), 1)
+    run('SELECT 42;', dict(attempt='16', supersededCount=1), 0)
+    run('DELETE FROM public.select;', dict(attempt='17', postedCount=1), 1)
+    mysql = ['instances/mysql/databases/app']
+    changes = '\n'.join(['DELETE FROM accounts;', 'UPDATE accounts SET amount=0;',
+                         'DROP TABLE accounts;', 'TRUNCATE TABLE other;',
+                         'DELETE FROM accounts WHERE amount = NULL;'])
+    run(changes, dict(attempt='18', postedCount=5, supersededCount=1), 5, mysql)
+    run(changes, dict(attempt='19', keptCount=5), 5, mysql)
+    run('SELECT 42;', dict(attempt='20', supersededCount=5), 0, mysql)
+    alter = '\n'.join(['ALTER TABLE accounts RENAME COLUMN amount TO total;',
+                       'ALTER TABLE accounts DROP COLUMN extra;',
+                       'ALTER TABLE accounts RENAME TO payments;'])
+    run(alter, dict(attempt='21', postedCount=3), 3, mysql)
+    run(alter.replace('TABLE accounts', 'TABLE public.accounts'),
+        dict(attempt='22', postedCount=3, supersededCount=3), 3)
     return cases, web
 
 

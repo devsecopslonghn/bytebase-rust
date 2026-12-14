@@ -1,16 +1,16 @@
-//! Claim synchronized constant projections and bounded PostgreSQL rule reviews.
+//! Claim synchronized constant projections and bounded PostgreSQL and MySQL rule reviews.
 use super::{Error, RequestDb};
 use crate::auth::plans::constant_projections;
 
 const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
- pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',spec.cfg#>>'{targets,0}',
- (jsonb_array_length(spec.cfg->'targets')=1
-   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_WHERE",1,6]'
-   AND (pol.payload->'rules' @> '["REQUIRE_WHERE"]' OR pol.payload->'rules' @> '[6]')
-   AND EXISTS (SELECT FROM instance ins JOIN db d ON d.instance=ins.resource_id
-     WHERE ins.workspace=p.workspace AND ins.metadata->>'engine'='POSTGRES'
-     AND spec.cfg#>>'{targets,0}'=COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)
- ) IS TRUE
+ pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(spec.cfg->'targets')),
+ (jsonb_array_length(spec.cfg->'targets') BETWEEN 1 AND 16
+   AND COALESCE((p.setting->>'ciSamplingSize')::int,0)<=0
+   AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_RENAME",1,5,6,7,8,10]'
+ ) IS TRUE, (pol.payload->'rules')::text,
+ ARRAY(SELECT DISTINCT ins.metadata->>'engine' FROM instance ins JOIN db d ON d.instance=ins.resource_id
+     WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted AND d.project=r.project
+     AND (spec.cfg->'targets') ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name))
  FROM review_run r
  JOIN issue i ON i.project=r.project AND i.id=r.issue_id
  JOIN project p ON p.resource_id=r.project
@@ -75,7 +75,9 @@ impl Cursor {
                 let findings=if constant_projections(row.get(2)) {Vec::new()}
                 else if row.get::<_,bool>(6) {
                     let Some(spec)=row.get::<_,Option<&str>>(3).filter(|s| !s.is_empty()) else {continue};
-                    let Some(results)=super::findings::missing_where(row.get(2),spec,row.get(4),row.get(5)) else {continue};
+                    let engines:Vec<String>=row.get(8);
+                    let [engine]=engines.as_slice() else {continue};
+                    let Some(results)=super::findings::evaluate(row.get(2),spec,row.get(4),row.get(5),row.get(7),engine) else {continue};
                     results
                 } else {continue};
                 let changed=tx.query_opt("UPDATE review_run SET status='RUNNING',updated_at=now(),replica_id=$3

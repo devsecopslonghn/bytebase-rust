@@ -3415,3 +3415,22 @@ The 12 generated files matched the original SHA-256 manifest in debug
 and release. Retiring 47 superseded local artifacts freed 9.81 GiB.
 The pinned Go server and both current Rust binaries retained their hashes.
 The first build includes the new crate. Measure reuse on later edits.
+
+## Engine-specific review findings (2026-12-14)
+
+With the generated crate reused on base 6e33be4, the first incremental
+check took 2.68s, focused tests 36s and debug build 36.87s. The second
+edit included ALTER TABLE and passed 26 paired cases in 25s. The frozen
+integration ran from 13:46:00 to 14:02:44 UTC+7. Both descriptors, fmt,
+strict Clippy (7.90s), workspace tests (438 passed, five ignored) and
+release build passed. Cargo reported 10m01s versus 11m45s before the
+split and 13m00s on the first split build. These are separate edits,
+so the difference is an observation, not a controlled benchmark.
+
+All 17 affected suites passed in 5m28s using the same binaries, with
+480 paired cases, 92 Web calls and 43 Rust guards. Full CI is pending.
+The expanded review fixture covers sorted targets, changed target
+membership, P0 advice, repeated operations, shared and differing NULL
+advice, grouping multiple drop codes, PostgreSQL keyword quoting and
+engine-specific ranges on ALTER TABLE. It also exercises the interrupted
+completion and retry. See m2-engine-reviews-* and review-findings-cases.json.

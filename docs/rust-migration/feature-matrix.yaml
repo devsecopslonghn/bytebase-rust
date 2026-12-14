@@ -2381,6 +2381,7 @@
         "Allow a second empty review to complete while one transaction is blocked. Roll back interrupted changes, reap abandoned ownership, preserve the approval input version and retry once via RunReview.",
         "Review a single synchronized constant-projection sheet up to 64 KiB on PostgreSQL and MySQL under the pinned standard rules or a supported effective policy including SYNTAX. Skip unsupported statements and stale generations.",
         "Report WH101 on bounded UPDATE or DELETE sheets for a single synchronized PostgreSQL target with SYNTAX and REQUIRE_WHERE. Reconcile retained and superseded threads in the owner transaction and group three or more statements.",
+        "Group SQL-only findings by rule and synchronized target set on PostgreSQL or MySQL. Cover missing WHERE, null comparisons, DROP, TRUNCATE and RENAME with explicit policies. Keep identities stable when the target order changes.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [
@@ -2395,6 +2396,8 @@
         "src/auth/review_run/worker/unsynced.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/review_run/worker/findings.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/review_run/worker/rules",
         "src/main.rs"
       ],
       "checks": [
