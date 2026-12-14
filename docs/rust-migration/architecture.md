@@ -1852,3 +1852,13 @@ known column type. It stores that expression in column metadata and
 prints it before NOT NULL in the restore SQL. If it cannot reproduce
 a default, it declines the snapshot. Generated and identity columns
 remain outside this reader.
+
+### Metadata startup before serving requests
+
+The server takes a transaction-scoped PostgreSQL advisory lock on key
+1002, shared with the Go migrator. A second pooled connection executes
+the pinned SQL. Fresh initialization inserts the latest version with
+the schema and generated global secret in one transaction. For upgrades
+each file commits with its own version row. Authentication, heartbeat
+and workers start after the guard commits. A replica that waited for
+another replica reads the committed version before choosing its steps.

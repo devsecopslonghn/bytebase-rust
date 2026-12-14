@@ -1,0 +1,117 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 3,
+    "web_calls": 0,
+    "rust_guards": 2,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "name": "first signup and login across restart",
+      "iam": {
+        "bindings": [
+          {
+            "role": "roles/workspaceAdmin",
+            "members": [
+              "users/signup@example.com"
+            ]
+          }
+        ]
+      },
+      "audit": [
+        "/bytebase.v1.AuthService/Signup",
+        "/bytebase.v1.AuthService/Login"
+      ],
+      "schema_sha256": "c94cd2de2f1380cb26eb90ca251d53a77011266aca963f107926befdf45b1461"
+    },
+    {
+      "name": "rollback version record and resume",
+      "history": "3.24.2,3.25.0,3.25.1,3.25.2,3.25.3",
+      "state": {
+        "bindings": [
+          [
+            "ws-a",
+            "IAM",
+            {
+              "bindings": [
+                {
+                  "role": "roles/sqlEditorUser",
+                  "members": [
+                    "users/test@example.com"
+                  ]
+                },
+                {
+                  "role": "roles/sqlEditorExporter",
+                  "members": [
+                    "users/test@example.com"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "ws-b",
+            "IAM",
+            {
+              "bindings": [
+                {
+                  "role": "roles/sqlEditorUser",
+                  "members": [
+                    "users/test@example.com"
+                  ]
+                }
+              ]
+            }
+          ],
+          [
+            "ws-b",
+            "QUERY_DATA",
+            {
+              "disableDownload": true
+            }
+          ]
+        ],
+        "runs": [
+          [
+            "alpha",
+            1,
+            3
+          ],
+          [
+            "beta",
+            1,
+            7
+          ]
+        ],
+        "comments": [
+          {
+            "comment": "Details",
+            "reviewMetadata": {
+              "title": "First",
+              "runType": "AI"
+            }
+          },
+          {
+            "comment": "Unchanged",
+            "reviewMetadata": {
+              "title": "Keep",
+              "runType": "AI"
+            }
+          }
+        ],
+        "stamps": [
+          true,
+          true,
+          true
+        ]
+      },
+      "schema_sha256": "c94cd2de2f1380cb26eb90ca251d53a77011266aca963f107926befdf45b1461"
+    },
+    {
+      "name": "Go and Rust cold start under shared lock",
+      "versions": "3.25.3"
+    }
+  ]
+}

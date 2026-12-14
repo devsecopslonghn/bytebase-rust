@@ -2387,3 +2387,11 @@ omitted fields on insert, values on existing rows, changes and removal,
 rollback, contention and an interrupted run after commit. Broader
 expressions, generated columns and identity columns remain open.
 Full CI for this revision is pending.
+
+### Rust metadata startup
+
+Added empty PostgreSQL initialization, concurrent startup coordination
+with Go, and the migration chain from 3.24.2 through 3.25.3. The test
+reconstructs the affected prior table shapes from pinned SQL. A full
+historical installation, earlier version chains and data migrations
+implemented in Go still need separate verification. Full CI is pending.

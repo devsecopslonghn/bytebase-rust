@@ -2049,17 +2049,20 @@
         "backend/migrator",
         "backend/store"
       ],
-      "source_symbols": [],
+      "source_symbols": ["MigrateSchema", "withMigrationGuard", "runSchemaMigration", "executeMigration", "AcquireAdvisoryXactLock"],
       "contracts": [
         "Fresh install, upgrades, transactions, camelCase JSONB, workspace/project key isolation"
       ],
       "dependencies": [
         "PostgreSQL"
       ],
-      "rust_paths": [],
+      "rust_paths": ["src/main.rs", "src/migrator.rs", "resources/migrations"],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures",
-        "Session store subset: benchmarks/results/session-differential.json; creation/upgrade and other tables pending"
+        "benchmarks/verify_metadata_startup.py",
+        "benchmarks/results/metadata-startup-cases.json",
+        "benchmarks/results/m2-metadata-startup-affected.json",
+        "benchmarks/results/session-differential.json",
+        "Fresh public schema, first signup, restart, cross-language contention and the four 3.25 migrations from a reconstructed 3.24.2 fixture. Earlier upgrade paths remain open."
       ],
       "status": "implementing"
     },

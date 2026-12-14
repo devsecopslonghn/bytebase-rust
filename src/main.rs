@@ -1,3 +1,5 @@
+mod migrator;
+
 use std::{env, error::Error, time::Duration};
 
 #[tokio::main]
@@ -34,6 +36,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         .wait_timeout(Some(Duration::from_secs(10)))
         .create_timeout(Some(Duration::from_secs(5)))
         .build()?;
+        migrator::migrate(&pool).await?;
         let auth = bytebase_rust::auth::service::AuthService::load(pool, saas, mode)
             .await?
             .with_rollout_checks()

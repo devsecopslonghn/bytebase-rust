@@ -2127,3 +2127,14 @@ parser accepts literal forms for declarations and SET DEFAULT, as well
 as DROP DEFAULT. The catalog check is separate because a database can
 already have defaults before the rollout. Both sides exclude arbitrary
 expressions, including sequence and function calls.
+
+### Share the migration lock and the pinned SQL
+
+Reuse LATEST.sql and the four 3.25 scripts verbatim. Record progress
+by the last committed history ID. A retry skips completed files, which
+matters when adding export roles to existing IAM bindings. The initial
+upgrade range starts at 3.24.2. Rust refuses other versions outside
+the known range, a non-public current schema, and a public schema
+containing relations but lacking the principal marker. These restrictions
+differ from the Go startup checks. Keep fixtures on disposable databases
+and preserve a snapshot before upgrades with multiple commits.

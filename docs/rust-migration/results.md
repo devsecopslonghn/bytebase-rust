@@ -4080,3 +4080,24 @@ Full CI on this revision is pending.
 Integer type changes at `7e918ea` passed all seven jobs of
 [run 49362474460](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49362474460)
 in 25m58s.
+
+### Fresh metadata and 3.25 upgrades
+
+An injected history write failure exposed a missing version in the
+Rust startup diagnostic. The revised error includes version and SQLSTATE.
+The debug retry selected the DDL verifier, which passed 15 cases. The
+release startup verifier then confirmed SQLSTATE P0001, rollback of the
+column addition and resumption without duplicating the export permission.
+Go and Rust schema-only dumps matched after fresh setup and after upgrade.
+The only omitted dump lines were random psql restriction keys. A first
+signup produced a workspace administrator who could log in after restart.
+A third database held both processes on lock 1002, then admitted both
+with a single version and secret row. Rust also rejected an unrelated
+public relation and a future version.
+
+Both descriptor checks, formatting, Clippy and 465 workspace tests passed
+with five ignored. Frozen integration took 5m55s. The release build took
+44s and 12 affected suites took 4m59s. Their 505 cases include six known
+auth-info diagnostic differences, with 136 Connect-Web calls and 16 Rust
+guards. See `benchmarks/results/m2-metadata-startup-{affected,timings}.json`.
+Full CI is pending.
