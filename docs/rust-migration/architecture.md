@@ -1420,8 +1420,8 @@ multiple sources and successful MySQL summaries remain outside this path.
 
 The review worker scans a page of up to eight candidate runs with
 SKIP LOCKED. It considers a single change spec with synchronized,
-project-owned PostgreSQL or MySQL targets, an explicit SYNTAX-only
-policy and a sheet up to 64 KiB. All statements must be recognized
+project-owned PostgreSQL or MySQL targets, a supported effective
+policy including SYNTAX and a sheet up to 64 KiB. All statements must be recognized
 constant projections. The 64 KiB limit bounds the extra memory held
 while inspecting a locked page. A cursor moves beyond ineligible
 sheets on the next scan and wraps at the end.
@@ -1430,3 +1430,17 @@ The claim transaction checks approval generation, stores replica
 ownership and returns the attempt. Separate completion transactions
 lock previous findings and check ownership again before committing
 thread resolution and the completion event.
+
+### PostgreSQL task dispatch
+
+A committed promotion sends separate notifications to the prerequisite
+scanner and PostgreSQL worker. Sharing one permit would let either
+consumer miss work. The driver also checks for eligible work when a
+running attempt exits. Every scan retains replica admission, row locking
+and the two-attempt bound. Polling still covers remote promotions.
+
+The driver and rollback preview share condition fragments. Captures of
+the table and SET clause stay separate from identifiers in predicates.
+Projection reviews and reports scan complete SELECT statements including
+ordinary SQL strings with doubled quotes. Backslash escapes, functions
+and table references remain outside that grammar.

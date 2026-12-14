@@ -89,19 +89,30 @@ def state(urls, expected, attempt, audits):
     return states[0]
 
 
-def synced_targets(urls):
+def synced_targets(urls, policy):
     statement = 'SELECT NULL, TRUE, -1.25; SELECT 42;'
+    if policy != 'syntax':
+        statement = "SELECT 'Đà Nẵng, x;y', 'it''s', ''; SELECT 42;"
     sha = hashlib.sha256(statement.encode()).hexdigest()
     targets = ['instances/pg/databases/app', 'instances/mysql/databases/app']
     change = dict(targets=targets, sheetSha256=sha)
     for url in urls:
-        sql(url, f"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
-              VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{{"rules":["SYNTAX"]}}');
-            INSERT INTO instance(workspace,resource_id,metadata)
+        if policy == 'syntax':
+            sql(url, """INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+              VALUES ('ws-a','PROJECT','projects/alpha','REVIEW_RULE',true,'{"rules":["SYNTAX"]}')""")
+        elif policy == 'workspace':
+            rules = ['SYNTAX', 'WALK_THROUGH', 'ONLINE_MIGRATION', 'PRIOR_BACKUP', 'REQUIRE_IS_NULL',
+                     'REQUIRE_WHERE', 'DISALLOW_DROP_OBJECT', 'DISALLOW_TRUNCATE',
+                     'DISALLOW_DROP_CONSTRAINT', 'DISALLOW_RENAME', 'REQUIRE_PRIMARY_KEY']
+            sql(url, f"""INSERT INTO policy(workspace,resource_type,resource,type,enforce,payload)
+              VALUES ('ws-a','WORKSPACE','workspaces/ws-a','REVIEW_RULE',true,'{json.dumps(dict(rules=rules))}')""")
+        else:
+            assert sql(url, "SELECT count(*) FROM policy WHERE workspace='ws-a' AND type='REVIEW_RULE'") == '0'
+        sql(url, f"""INSERT INTO instance(workspace,resource_id,metadata)
               VALUES ('ws-a','pg','{{"engine":"POSTGRES"}}'),('ws-a','mysql','{{"engine":"MYSQL"}}');
             INSERT INTO db(instance,project,name) VALUES ('pg','alpha','app'),('mysql','alpha','app');
             INSERT INTO db_schema(instance,db_name) VALUES ('pg','app'),('mysql','app');
-            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),'{statement}');
+            INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),$stmt${statement}$stmt$);
             INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'));
             UPDATE plan SET config=jsonb_set(config,'{{specs,0,changeDatabaseConfig}}','{json.dumps(change)}')
               WHERE project='alpha' AND id IN (301,302)""")
@@ -128,16 +139,16 @@ def queued_guards(url):
             FROM generate_series(281,289) n""")
 
 
-def exercise(root, urls, binaries, synced=False):
+def exercise(root, urls, binaries, policy):
     prepare(urls)
-    if synced:
-        synced_targets(urls)
+    if policy:
+        synced_targets(urls, policy)
         queued_guards(urls[1])
     cases = []
 
     def start(stack, suffix):
         return [stack.enter_context(app(binary, url, root, go=i == 0, go_args=['--ha'],
-                    prefix='review-synced' if synced else 'review-restart', logsuffix=suffix, with_process=True))
+                    prefix='review-synced' if policy else 'review-restart', logsuffix=suffix, with_process=True))
                 for i, (binary, url) in enumerate(zip(binaries, urls))]
 
     with ExitStack() as stack:
@@ -185,7 +196,7 @@ def exercise(root, urls, binaries, synced=False):
         for url in urls:
             wait_for(url, "SELECT status FROM review_run WHERE issue_id=301", 'DONE')
         cases.append(dict(api=rpc(restarted, method='GetReviewRun'), state=state(urls, 'DONE', 1, 3)))
-    if synced:
+    if policy:
         assert sql(urls[1], """SELECT count(*) FROM review_run WHERE project='alpha'
             AND issue_id BETWEEN 281 AND 289 AND status='AVAILABLE' AND replica_id IS NULL
             AND attempt=0""") == '9'
@@ -201,16 +212,16 @@ def main():
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
     cases = []
-    for synced in (False, True):
+    for policy in (None, 'syntax', 'default', 'workspace'):
         with tempfile.TemporaryDirectory(prefix='bb-review-') as tmp:
             root = Path(tmp)
             def after_stop(urls):
-                records = exercise(root, urls, binaries, synced)
-                cases.extend(dict(synced=synced, result=case) for case in records)
-            with servers(root, *binaries, prefix='review-init-synced' if synced else 'review-init',
+                records = exercise(root, urls, binaries, policy)
+                cases.extend(dict(synced=bool(policy), policy=policy, result=case) for case in records)
+            with servers(root, *binaries, prefix='review-init-synced' if policy else 'review-init',
                          after_stop=after_stop):
                 pass
-    summary = dict(source=PIN, cases=len(cases), rust_guards=9, web_calls=0, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), rust_guards=27, web_calls=0, status='passed', services_cleaned=True)
     Path('benchmarks/results/review-restart-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
     print(summary)

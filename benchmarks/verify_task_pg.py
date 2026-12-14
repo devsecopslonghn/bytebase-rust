@@ -22,16 +22,18 @@ def seed(url,port):
         INSERT INTO db(instance,project,name) VALUES ('local','alpha','alpha');
         INSERT INTO changelog(instance,db_name,status) VALUES ('local','alpha','DONE');""")
 
-def add(url,i,statement):
+def task_sql(i,statement):
     sha=hashlib.sha256(statement.encode()).hexdigest()
-    sql(url,f"""INSERT INTO plan(project,id,creator,name,description)
+    return f"""INSERT INTO plan(project,id,creator,name,description)
         VALUES ('alpha',{i},'a@example.com','migration','');
         INSERT INTO sheet_blob(sha256,content) VALUES (decode('{sha}','hex'),$s${statement}$s$);
         INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'));
         INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
             VALUES ('alpha',{i},{i},'local','prod','alpha','DATABASE_MIGRATE',
-                jsonb_build_object('sheetSha256','{sha}'::text));
-        INSERT INTO task_run(project,id,task_id,attempt,status)
+                jsonb_build_object('sheetSha256','{sha}'::text));"""
+
+def add(url,i,statement):
+    sql(url,task_sql(i,statement)+f"""INSERT INTO task_run(project,id,task_id,attempt,status)
             VALUES ('alpha',{i},{i},0,'AVAILABLE')""")
 
 def state(url,managed):

@@ -1763,3 +1763,18 @@ path. An explicit syntax-only policy allows the same grammar as the
 statement report worker. A mixed or unrecognized sheet must not
 resolve an old finding. Preserve the two-worker limit and existing
 abandoned-run cleanup on restart.
+
+### Wake PostgreSQL after promotion and bound constant reviews
+
+Go promoteTaskRun signals TaskRunRunningTickleChan. The Rust drift
+scanner and PostgreSQL executor operate independently, so both receive
+a local wakeup after the promotion commits. The retry verifier now uses
+BatchRunTasks to exercise that boundary and the API audit. Directly
+seeded AVAILABLE runs in other suites continue to exercise polling.
+
+Extend the synchronized review restriction only for complete table-free
+constant projections. The pinned default includes eleven rules. No
+enforced policy means all eleven apply. Unknown rules and AI-enabled
+analysis remain outside the projection path. Keep the independent
+execution grammar for writes. A successful projection review grants
+no execution permission.

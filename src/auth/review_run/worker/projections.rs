@@ -1,5 +1,6 @@
-//! Syntax-only reviews with synchronized direct targets. Reuse the plan
-//! worker's complete sheet grammar. Do not treat a default rule set as empty.
+//! Constant projection reviews with synchronized direct targets. Reuse the plan
+//! worker's complete sheet grammar. The pinned standard rules have
+//! no additional findings for these table-free selections.
 use super::{Error, RequestDb};
 use crate::auth::plans::constant_projections;
 
@@ -19,11 +20,18 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content FROM review_run r
  AND jsonb_array_length(spec.cfg->'targets')>0
  AND NOT EXISTS(SELECT FROM setting WHERE workspace=p.workspace AND name='AI'
     AND value @> '{"enabled":true,"sqlReviewEnabled":true}')
- AND (SELECT pol.payload->'rules' FROM policy pol
+ AND position('gh-ost' in lower(b.content))=0
+ AND COALESCE((
+    SELECT jsonb_typeof(pol.payload->'rules')='array'
+       AND (pol.payload->'rules' @> '["SYNTAX"]' OR pol.payload->'rules' @> '[1]')
+       AND pol.payload->'rules' <@ '["SYNTAX","WALK_THROUGH","ONLINE_MIGRATION","PRIOR_BACKUP",
+          "REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE",
+          "DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,2,3,4,5,6,7,8,9,10,11]'
+    FROM policy pol
     WHERE pol.workspace=p.workspace AND pol.type='REVIEW_RULE' AND pol.enforce
     AND ((pol.resource_type='PROJECT' AND pol.resource='projects/'||r.project)
       OR (pol.resource_type='WORKSPACE' AND pol.resource='workspaces/'||p.workspace))
-    ORDER BY pol.resource_type LIMIT 1) IN ('["SYNTAX"]'::jsonb,'[1]'::jsonb)
+    ORDER BY pol.resource_type LIMIT 1),true)
  AND NOT EXISTS (
     SELECT FROM jsonb_array_elements_text(spec.cfg->'targets') t(target)
     WHERE NOT EXISTS (

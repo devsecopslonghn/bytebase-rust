@@ -20,6 +20,8 @@ def verify(urls,ports,number):
     small=hashlib.sha256(b'SELECT 1').hexdigest()
     large=hashlib.sha256(b' '*(2*1024*1024)+b'SELECT 1').hexdigest()
     batch=hashlib.sha256(b'SELECT NULL, TRUE, -1.25; SELECT 42;').hexdigest()
+    text="SELECT 'Đà Nẵng, x;y', 'it''s', ''; SELECT 42;"
+    quoted=hashlib.sha256(text.encode()).hexdigest()
     cases=[
         ('missing instance','instances/absent/databases/db',small),
         ('deleted instance','instances/deleted/databases/db',small),
@@ -40,9 +42,12 @@ def verify(urls,ports,number):
         ('postgres constants','instances/ready/databases/alpha',small),
         ('postgres multi','instances/ready/databases/alpha',batch),
         ('mysql no admin','instances/mysql/databases/synced',small),
+        ('postgres quoted','instances/ready/databases/alpha',quoted),
+        ('mysql quoted unsynced','instances/mysql/databases/db',quoted),
     ]
     for url in urls:
         sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES
+            (decode('{quoted}','hex'),$stmt${text}$stmt$),
             (decode('{batch}','hex'),'SELECT NULL, TRUE, -1.25; SELECT 42;'),
             (decode('{small}','hex'),'SELECT 1'),
             (decode('{large}','hex'),repeat(' ',2097152)||'SELECT 1');
@@ -93,8 +98,8 @@ def verify(urls,ports,number):
         assert answers[0]['reply']['status']==200
         items=state[1]['results']
         assert all(item['sheetSha256']==sha for item in items)
-        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in ['Redis','ClickHouse','Snowflake','postgres constants','postgres multi'] else 'ERROR')
-        if label in ('postgres constants','postgres multi'):
+        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in ['Redis','ClickHouse','Snowflake','postgres constants','postgres multi','postgres quoted'] else 'ERROR')
+        if label in ('postgres constants','postgres multi','postgres quoted'):
             assert len(items)==1 and items[0]['sqlSummaryReport']=={'changedResources':{}},items
         if label.endswith(('unsynced','no admin')):
             assert len(items)==1 and items[0]['code']==1 and items[0]['title']=='Check failed',items

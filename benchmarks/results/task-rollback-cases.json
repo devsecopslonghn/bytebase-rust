@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 39,
+    "cases": 41,
     "status": "passed",
     "services_cleaned": true
   },
@@ -316,6 +316,26 @@
         "body": {
           "code": "internal",
           "message": "failed to generate restore sql: no original SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "predicate fields are not assignments",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=0 WHERE id IN (1,2) AND balance>=0 AND id IS NOT NULL\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "nullable delete condition",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM public.users WHERE id NOT IN (2,3) AND balance IS NULL\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\";"
         },
         "cookies": []
       }

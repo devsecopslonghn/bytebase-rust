@@ -145,6 +145,12 @@ def verify(urls,ports,managed):
     log([dict(item,endPosition=dict(line=1,column=len(first)-1))])
     assert check('partial first command')['status']==500
     log([wide])
+    condition = "id IN (1,2) AND balance>=0 AND id IS NOT NULL"
+    sheet(f'UPDATE public.users SET balance=0 WHERE {condition};')
+    comparison=check('predicate fields are not assignments')['body']['statement']
+    assert condition in comparison and 'EXCLUDED."balance"' in comparison and 'EXCLUDED."id"' not in comparison
+    sheet("DELETE FROM public.users WHERE id NOT IN (2,3) AND balance IS NULL;")
+    assert check('nullable delete condition')['status']==200
     sheet('UPDATE public.other SET id=3 WHERE id=2; '+second)
     assert check('only matching table contributes fields')['status']==200
     sheet(second+' UPDATE public.users SET id=9 WHERE id=2;')

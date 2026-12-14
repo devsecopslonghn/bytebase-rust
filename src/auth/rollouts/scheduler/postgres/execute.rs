@@ -9,7 +9,7 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     use crate::auth::rollouts::postgres_dml::{IDENTIFIER as id, LITERAL as literal};
     let table = format!(r"{id}\.{id}");
     let assignment = format!(r"{id}\s*=\s*{literal}");
-    let predicate = format!(r"{assignment}(?:\s+AND\s+{assignment})*");
+    let predicate = crate::auth::rollouts::postgres_dml::predicate();
     let update = format!(
         r"UPDATE\s+{table}\s+SET\s+{assignment}(?:\s*,\s*{assignment})*\s+WHERE\s+{predicate}"
     );
@@ -469,6 +469,29 @@ mod tests {
             )));
         }
         assert!(!supported("INSERT INTO public.t(a) VALUES (1),(now());"));
+    }
+
+    #[test]
+    fn predicates_do_not_expand_assignments_or_allow_partial_sheets() {
+        assert!(supported(
+            "UPDATE public.t SET a=NULL WHERE id IN (1, 3) AND b IS NOT NULL; \
+             DELETE FROM public.t WHERE id>=2 AND v NOT IN ('a;b','it''s') AND x IS NULL;"
+        ));
+        for condition in [
+            "id IN ()",
+            "id IN (1,)",
+            "id IN (SELECT id FROM t)",
+            "id NOT IN (1,abs(2))",
+            "a IS NOT",
+            "a IS NULL OR id=1",
+            "id<=2; COMMIT",
+            "id!=1 AND a > b",
+        ] {
+            assert!(!supported(&format!(
+                "DELETE FROM public.t WHERE {condition}"
+            )));
+        }
+        assert!(!supported("UPDATE public.t SET a>=1 WHERE id IS NULL"));
     }
 
     #[test]

@@ -110,17 +110,23 @@ fn advice(
 // constant projections, which cannot reference a table or require EXPLAIN.
 pub(in crate::auth) fn constant_projections(sql: &str) -> bool {
     static SELECT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        let atom = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,18})?|TRUE|FALSE|NULL)";
+        // Doubled quotes work in both dialects. Backslashes depend on
+        // session settings. Consume delimiters only outside literals.
+        let atom =
+            r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,18})?|(?i-u:TRUE|FALSE|NULL)|'(?:[^'\\\x00-\x1f]|'')*')";
         regex::Regex::new(&format!(
-            r"(?i-u)\A[ \t\r\n]*SELECT[ \t\r\n]+{atom}(?:[ \t\r\n]*,[ \t\r\n]*{atom})*[ \t\r\n]*\z"
+            r"\A[ \t\r\n]*(?i-u:SELECT)[ \t\r\n]+{atom}(?:[ \t\r\n]*,[ \t\r\n]*{atom})*[ \t\r\n]*(?:;|\z)"
         ))
         .unwrap()
     });
-    let sql = sql.trim_ascii_end();
-    sql.strip_suffix(';')
-        .unwrap_or(sql)
-        .split(';')
-        .all(|s| SELECT.is_match(s))
+    let mut rest = sql.trim_end_matches([' ', '\t', '\r', '\n']);
+    while let Some(statement) = SELECT.find(rest) {
+        rest = &rest[statement.end()..];
+        if rest.is_empty() {
+            return true;
+        }
+    }
+    false
 }
 
 fn projection_report(row: &tokio_postgres::Row, secret: &str, project: &str) -> Option<Value> {
@@ -262,7 +268,11 @@ mod tests {
     use super::*;
     #[test]
     fn constant_reports_require_complete_statements() {
-        for sql in ["SELECT 1", "select null, false, -12.50; SELECT 2;"] {
+        for sql in [
+            "SELECT 1",
+            "select null, false, -12.50; SELECT 2;",
+            "SELECT 'Đà Nẵng, x;y', 'it''s', ''; SELECT 42;",
+        ] {
             assert!(constant_projections(sql));
         }
         for sql in [
@@ -272,6 +282,13 @@ mod tests {
             "SELECT 1;;",
             "SELECT NULL FROM x",
             "SELECT 3,",
+            "SELECT 'open;",
+            "SELECT 'a' 'b'",
+            "SELECT 'x'; DELETE FROM t; SELECT 'y'",
+            "SELECT 'a\\b'",
+            "SELECT 'a'; -- comment",
+            "SELECT 'a' /* hidden */",
+            "SELECT 'x' FROM t",
             "SELECT 1;UPDATE t SET x=2",
         ] {
             assert!(!constant_projections(sql));

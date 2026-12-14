@@ -7,8 +7,10 @@ use super::{AuthService, RequestDb};
 use crate::store::request::Error;
 use std::{
     collections::{HashMap, HashSet},
+    sync::Arc,
     time::{Duration, Instant},
 };
+use tokio::sync::Notify;
 use tokio_postgres::Row;
 
 const QUEUE: &str = "SELECT r.project,r.id,t.plan_id,t.instance,t.db_name,
@@ -83,7 +85,7 @@ impl<'a> Capacity<'a> {
     }
 }
 
-async fn scan(db: &RequestDb, available: std::sync::Arc<tokio::sync::Notify>) -> Result<(), Error> {
+async fn scan(db: &RequestDb, available: Arc<Notify>, postgres: Arc<Notify>) -> Result<(), Error> {
     let work = db.clone();
     db.run(move |guard| {
         Box::pin(async move {
@@ -116,7 +118,12 @@ async fn scan(db: &RequestDb, available: std::sync::Arc<tokio::sync::Notify>) ->
                             }
                             if matches!(decision, Decision::Promote) {
                                 match client.execute(PROMOTE, &[&project, &id]).await {
-                                    Ok(1) => available.notify_one(),
+                                    Ok(1) => {
+                                        // Independent consumers must not compete for
+                                        // the same permit after a committed promotion.
+                                        available.notify_one();
+                                        postgres.notify_one();
+                                    }
                                     Ok(_) => capacity.undo(row),
                                     Err(_) => {
                                         capacity.undo(row);
@@ -158,7 +165,14 @@ impl AuthService {
             let action = grace.observe(Instant::now(), periodic, excess);
             let result = match action {
                 ha::Action::Wait => continue,
-                ha::Action::Scan => scan(&db, self.available_tasks.clone()).await,
+                ha::Action::Scan => {
+                    scan(
+                        &db,
+                        self.available_tasks.clone(),
+                        self.postgres_tasks.clone(),
+                    )
+                    .await
+                }
                 ha::Action::Fail(count) => ha::fail_waiting(&db, count).await,
             };
             if result.is_err() {

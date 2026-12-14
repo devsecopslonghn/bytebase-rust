@@ -168,10 +168,13 @@ impl AuthService {
         const CAPACITY: usize = 2;
         let mut running = JoinSet::new();
         loop {
-            poll.tick().await;
-            while let Some(completion) = running.try_join_next() {
-                if !matches!(completion, Ok(Ok(()))) {
-                    eprintln!("PostgreSQL worker failed to finish an attempt");
+            tokio::select! {
+                _ = poll.tick() => {},
+                _ = self.postgres_tasks.notified(), if running.len() < CAPACITY => {},
+                Some(result) = running.join_next(), if !running.is_empty() => {
+                    if !matches!(result, Ok(Ok(()))) {
+                        eprintln!("PostgreSQL worker failed to finish an attempt");
+                    }
                 }
             }
             if running.len() >= CAPACITY {

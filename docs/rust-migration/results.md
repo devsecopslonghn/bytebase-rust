@@ -3316,3 +3316,27 @@ of verifier time with 446 paired cases, 88 Web calls and 16 Rust guards.
 This covers direct synchronized constant projections under an explicit
 syntax-only policy. General SQL analysis and full CI remain pending.
 See benchmarks/results/m2-syntax-reviews-* and review-restart-cases.json.
+
+### PostgreSQL dispatch, predicates and review policies
+
+The first successful split run 49213845303 (e1c5ff1) took 35m08s.
+Sequential run 49198793868 (aff1a51) took 66m46s. These are different
+revisions and runners, not a controlled runtime benchmark. The probes
+job was added after the measured run. See m2-sql-dispatch-ci-base.json.
+
+With Go 746a8d401e9ecce10deec8e0069efe67660cef11, debug checks covered
+102 paired cases in 91s. The frozen integration took 22m via orca-build.
+Both descriptor checks, fmt, clippy and workspace tests passed (432
+passed, five ignored). One release build took 11m45s. The 25 affected
+suites took 8m27s of verifier time for 567 paired cases, 72 Web calls and
+38 Rust guards. OIDC and LDAP used the existing pinned Go binary.
+Full regression on the published revision is pending.
+
+The release retry fixture now goes through BatchRunTasks. Both servers
+agreed on 28 audits, 160 task log events, lock retries, cancellation,
+rollback and managed rows in 17s. The prior 24-case direct queue fixture
+took 127s in the grant integration. This measures the combined fixture
+and dispatch change. Polling remains exercised by other execution and
+crash suites. Review restart compared 12 snapshots across unsupported
+engines, project syntax-only, inherited workspace and default rules,
+with 27 deferred rows checked separately. See m2-sql-dispatch-*.

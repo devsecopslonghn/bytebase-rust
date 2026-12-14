@@ -2000,3 +2000,12 @@ Local synchronized syntax reviews passed restart, rollback, retry and
 the affected approval and rollout suites. Full regression on this batch
 is pending. Next exercise standard review rules for constant projections
 and PostgreSQL task dispatch from committed pending-run promotions.
+
+### PostgreSQL dispatch and standard review policies
+
+CI 49213845303 passed all four groups and the build on e1c5ff1.
+It took 35m08s. The next batch includes synchronized review recovery
+16ca79a, the CI probes job 2fea537, standard rule coverage for table-free
+projections, PostgreSQL task wakeups and shared rollback predicates.
+Twenty-five affected suites passed locally. Full CI for this batch is
+pending. Next cover prior-backup preparation and driver failures.

@@ -9,10 +9,11 @@ type Position = (u64, u64);
 static DML: LazyLock<Regex> = LazyLock::new(|| {
     let table = format!(r"(?:(?:{IDENTIFIER})\.)?{IDENTIFIER}");
     let pair = format!(r"{IDENTIFIER}\s*=\s*{LITERAL}");
+    let predicate = crate::auth::rollouts::postgres_dml::predicate();
     let update = format!(r"UPDATE\s+({table})\s+SET\s+({pair}(?:\s*,\s*{pair})*)");
     let delete = format!(r"DELETE\s+FROM\s+({table})");
     Regex::new(&format!(
-        r"(?i-u)^(?:{update}|{delete})(?:\s+WHERE\s+{pair}(?:\s+AND\s+{pair})*)?(?:\s*;|\s*\z)"
+        r"(?i-u)^(?:{update}|{delete})(?:\s+WHERE\s+{predicate})?(?:\s*;|\s*\z)"
     ))
     .unwrap()
 });

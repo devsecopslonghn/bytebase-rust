@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 19,
+    "cases": 21,
     "status": "passed",
     "services_cleaned": true
   },
@@ -896,6 +896,86 @@
               "target": "instances/mysql/databases/synced",
               "type": "STATEMENT_SUMMARY_REPORT",
               "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres quoted",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "OK",
+              "status": "SUCCESS",
+              "target": "instances/ready/databases/alpha",
+              "sheetSha256": "c75d34a00735a09a93e2ce439e70210cbd11b5e52c0f2ad0a933953b395ab9d9",
+              "sqlSummaryReport": {
+                "changedResources": {}
+              }
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/49/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "OK",
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "c75d34a00735a09a93e2ce439e70210cbd11b5e52c0f2ad0a933953b395ab9d9",
+              "sqlSummaryReport": {}
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql quoted unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mysql/databases/db",
+              "content": "database schema instances/mysql/databases/db not found",
+              "sheetSha256": "c75d34a00735a09a93e2ce439e70210cbd11b5e52c0f2ad0a933953b395ab9d9"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/50/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/mysql/databases/db not found",
+              "code": 1,
+              "target": "instances/mysql/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "c75d34a00735a09a93e2ce439e70210cbd11b5e52c0f2ad0a933953b395ab9d9"
             }
           ],
           "createTime": "2024-12-31T17:00:00Z"
