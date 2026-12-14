@@ -2148,3 +2148,10 @@ for the programmatic backfill and per file for version records. Use the
 existing Rust issue search convention of PostgreSQL simple tokenization.
 The fixture checks simple English text. The Go segmenter may produce
 different tokens for punctuation and multilingual text.
+
+### Upgrade audit identities in bounded transactions
+
+Use paired ID and reference arrays with unnest for each update. This
+retains the Go batch boundaries without generating 20,000 placeholders.
+Run the SQL that finishes 3.13.21 after the final batch. The version
+remains at 3.13.20 if an audit batch fails.

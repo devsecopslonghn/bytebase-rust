@@ -2405,3 +2405,10 @@ eligibility during a plan lock, a rejected second batch and recovery,
 colliding plan IDs, saved queries and stars, token hashing, instance
 sync settings and existing project approval defaults. Older schema
 versions and full text search segmentation remain open. CI is pending.
+
+### Audit history upgrades
+
+Extended startup to 3.13.20. Added a historical schema fixture from
+source ancestor `6f7c2c65fed465c59ee85668868f13c3b644c432`, 91 more
+pinned SQL files and a Rust port of the audit reference backfill.
+Earlier schemas remain open. CI for the combined upgrade path is pending.

@@ -1872,3 +1872,12 @@ batch acquire the same project/plan advisory locks as the issue and
 rollout writers. Recheck eligibility with row locks. Allocate issue
 IDs while holding a NO KEY UPDATE lock on the project. A subsequent
 startup skips the plans already linked by previous committed batches.
+
+### Audit references before the workspace migration
+
+At 3.13.21 the migrator snapshots numeric principal IDs and emails.
+It reads up to 10,000 matching audit records in ID order. A single
+parameterized update per batch replaces only the user key in each
+payload. The next batch starts after the highest scanned ID. On restart
+the predicate excludes already converted email references. Missing
+principals and non-numeric IDs retain their original values.

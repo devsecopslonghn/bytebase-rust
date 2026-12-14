@@ -2049,20 +2049,22 @@
         "backend/migrator",
         "backend/store"
       ],
-      "source_symbols": ["MigrateSchema", "withMigrationGuard", "runSchemaMigration", "executeMigration", "AcquireAdvisoryXactLock", "migrate3_21_1", "findMigration3_21_1Candidates"],
+      "source_symbols": ["MigrateSchema", "withMigrationGuard", "runSchemaMigration", "executeMigration", "AcquireAdvisoryXactLock", "migrate3_13_21", "convertUserIDToEmail", "migrate3_21_1", "findMigration3_21_1Candidates"],
       "contracts": [
         "Fresh install, upgrades, transactions, camelCase JSONB, workspace/project key isolation"
       ],
       "dependencies": [
         "PostgreSQL"
       ],
-      "rust_paths": ["src/main.rs", "src/migrator.rs", "src/migrator/drafts.rs", "resources/migrations"],
+      "rust_paths": ["src/main.rs", "src/migrator.rs", "src/migrator/drafts.rs", "src/migrator/audit.rs", "src/migrator/steps.rs", "resources/migrations"],
       "checks": [
         "benchmarks/verify_metadata_startup.py",
         "benchmarks/results/metadata-startup-cases.json",
         "benchmarks/results/m2-metadata-startup-affected.json",
         "benchmarks/results/session-differential.json",
         "benchmarks/results/m2-metadata-upgrades-affected.json",
+        "benchmarks/results/m2-metadata-audit-affected.json",
+        "Historical 3.13.20 through 3.25.3 with interruption and resume during the audit identity backfill.",
         "Fresh public schema, signup, restart, cross-language contention, reconstructed 3.24.2 and historical 3.21.0 upgrades. Draft backfill includes high-water capture, plan locks and batch recovery. Earlier versions and search tokenization parity remain open."
       ],
       "status": "implementing"

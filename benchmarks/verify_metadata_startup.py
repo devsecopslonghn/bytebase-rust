@@ -22,10 +22,11 @@ def source_check(source):
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     src=source/'backend/migrator/migration'
     local=Path(__file__).resolve().parents[1]/'resources/migrations'
-    paths=[Path('LATEST.sql'),*(p.relative_to(src) for p in sorted((src/'3.25').glob('*.sql')))]
-    paths.extend(p.relative_to(src) for p in sorted(src.glob('*/*.sql'))
-                 if p.parent.name in ('3.21','3.22','3.23','3.24') and not p.name.startswith('0000##add_query_history_project'))
-    assert len(paths)==33
+    def version(p):
+        return (*map(int,p.parent.name.split('.')),int(p.name.split('##')[0]))
+    files=sorted((p for p in src.glob('*/*.sql') if version(p)>(3,13,20)),key=version)
+    assert len(files)==123
+    paths=[Path('LATEST.sql'),*(p.relative_to(src) for p in files)]
     for path in paths:
         assert (local/path).read_bytes()==(src/path).read_bytes(),path
     versions=[(*map(int,p.parent.name.split('.')),int(p.name.split('##')[0]))
@@ -143,6 +144,42 @@ def upgrade(root,binary,url,is_go,latest):
     return dict(name='rollback version record and resume',history=history(url),state=state)
 
 
+def audit_upgrade(root,binary,url,is_go):
+    baseline=Path(__file__).resolve().parent/'fixtures/metadata-3.13.20.sql'
+    assert hashlib.sha256(baseline.read_bytes()).hexdigest()=='1f4aaa23555f7f8eaab0e9bc0074be46fe21349b571ce0dfb46f1a0b179d3ddc'
+    subprocess.run([pg_tool('psql'),'-X','-q','-v','ON_ERROR_STOP=1',url,'-f',baseline],check=True)
+    sql(url,"""INSERT INTO instance_change_history(version) VALUES ('3.13.20');
+        INSERT INTO principal(id,type,name,email,password_hash)
+            VALUES (91,'END_USER','Synthetic','old@example.com','synthetic');
+        INSERT INTO audit_log(payload)
+            SELECT jsonb_build_object('user',CASE i
+                WHEN 10001 THEN 'users/+91' WHEN 10002 THEN 'users/0091'
+                WHEN 10003 THEN 'users/9999' WHEN 10004 THEN 'users/deleted'
+                WHEN 10005 THEN 'users/existing@example.com' WHEN 10006 THEN 'serviceAccounts/91'
+                ELSE 'users/91' END,'sequence',i,'method','fixture')
+            FROM generate_series(1,10006) i ORDER BY i;
+        CREATE FUNCTION reject_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'synthetic audit batch failure'; END $$;
+        CREATE TRIGGER reject_audit BEFORE UPDATE ON audit_log FOR EACH ROW
+            WHEN (OLD.payload->>'sequence'='10002') EXECUTE FUNCTION reject_audit();""")
+    failure(root,binary,url,is_go,'audit-batch','P0001')
+    assert history(url)=='3.13.20'
+    assert sql(url,"SELECT count(*) FROM audit_log WHERE payload->>'user'='users/old@example.com'")=='10000'
+    assert sql(url,"SELECT payload->>'user' FROM audit_log WHERE payload->>'sequence'='10001'")=='users/+91'
+    sql(url,"DROP TRIGGER reject_audit ON audit_log; DROP FUNCTION reject_audit()")
+    with server(root,binary,url,is_go,'audit-resume'):
+        versions=history(url).split(',')
+        assert len(versions)==124 and versions[0]=='3.13.20' and versions[-1]=='3.25.3'
+        counts=json.loads(sql(url,"""SELECT json_object_agg(u,n) FROM
+            (SELECT payload->>'user' u,count(*) n FROM audit_log
+             WHERE payload->>'method'='fixture' GROUP BY 1) x"""))
+        assert counts=={'users/old@example.com':10002,'users/9999':1,'users/deleted':1,
+                        'users/existing@example.com':1,'serviceAccounts/91':1},counts
+        assert sql(url,"""SELECT count(DISTINCT payload->>'sequence'),count(DISTINCT workspace)
+            FROM audit_log WHERE payload->>'method'='fixture'""")=='10006|1'
+    return dict(name='3.13.20 audit identity upgrade with second batch rollback',counts=counts,versions=versions)
+
+
 def historical(root,binary,url,is_go):
     baseline=Path(__file__).resolve().parent/'fixtures/metadata-3.21.0.sql'
     assert hashlib.sha256(baseline.read_bytes()).hexdigest()=='071ec54f44e0462208c9bf908fbd387f176a9b536fc20361d88c31e66f4a7265'
@@ -249,7 +286,7 @@ def verify(root,latest,binaries):
         return f'postgresql:///{name}?host={root}&sslmode=disable'
     cases=[]
     try:
-        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,)),('historical',historical,())]:
+        for label,scenario,args in [('fresh',fresh,()),('upgrade',upgrade,(latest,)),('historical',historical,()),('audit',audit_upgrade,())]:
             states=[]
             dumps=[]
             for i,binary in enumerate(binaries):

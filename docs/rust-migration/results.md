@@ -4121,3 +4121,20 @@ cases include six known auth-info diagnostic differences. They covered
 220 Connect-Web calls and 18 Rust guards. See
 `benchmarks/results/m2-metadata-upgrades-{affected,timings}.json`.
 Full CI for the combined metadata change is pending.
+
+### Audit backfill and 123 metadata steps
+
+The 25s debug comparison included a 3.13.20 database with 10,006
+synthetic audit events. Both servers retained the committed first
+10,000 rows after a trigger rejected the second batch. Restart yielded
+10,002 email conversions and preserved an unknown ID, a non-numeric
+ID, an existing email and a service account reference. All sequence
+markers survived. Schema dumps and recorded version sequences matched.
+
+Both descriptor checks, formatting, Clippy and 466 workspace tests
+passed with five ignored. Frozen integration took 7m44s, including
+46s for the release build and 6m45s for 17 affected suites. Their 862
+cases include six known auth-info diagnostic differences. They covered
+252 Connect-Web calls and 18 Rust guards. See
+`benchmarks/results/m2-metadata-audit-{affected,timings}.json`.
+Full CI for the combined metadata upgrade is pending.
