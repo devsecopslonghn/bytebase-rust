@@ -10,8 +10,23 @@ use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
 use crate::auth::{instances::preview, rollouts::runs::skip};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use tokio::{sync::oneshot, task::JoinSet};
+use tokio::{
+    sync::{oneshot, watch},
+    task::JoinSet,
+};
 use tokio_postgres::{Client, Config, NoTls, Row};
+
+// Use the same transport as the managed session for both API cancellation
+// and process shutdown. PostgreSQL accepts the request on a new connection.
+async fn cancel_target(
+    token: tokio_postgres::CancelToken,
+    tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
+) -> Result<(), tokio_postgres::Error> {
+    match tls {
+        Some(secure) => token.cancel_query(secure).await,
+        None => token.cancel_query(NoTls).await,
+    }
+}
 
 // Lock only the attempt. Never hold a metadata transaction over target I/O.
 const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.environment,
@@ -62,6 +77,7 @@ enum Work {
 }
 
 struct Attempt {
+    stopping: watch::Receiver<bool>,
     schema_syncs: std::sync::Arc<crate::auth::database::SyncQueue>,
     workspace: String,
     scoped: bool,
@@ -84,6 +100,7 @@ impl Attempt {
     async fn parse(
         row: Row,
         service: &AuthService,
+        stopping: &watch::Receiver<bool>,
         tx: &tokio_postgres::Transaction<'_>,
     ) -> Option<Self> {
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
@@ -132,6 +149,7 @@ impl Attempt {
         }
         config.application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
+            stopping: stopping.clone(),
             schema_syncs: service.schema_syncs.clone(),
             workspace: row.get(18),
             scoped: row.get(13),
@@ -216,15 +234,20 @@ impl Attempt {
 }
 
 impl AuthService {
-    pub async fn run_postgres_tasks(self, config: Config) {
+    pub async fn run_postgres_tasks(self, config: Config, stopping: watch::Receiver<bool>) {
         let signals = self.signals.clone();
         tokio::select! {
             _ = signals.listen(&config) => {},
-            _ = self.dispatch_postgres(&config, &signals) => {},
+            _ = self.dispatch_postgres(&config, &signals, &stopping) => {},
         }
     }
 
-    async fn dispatch_postgres(&self, config: &Config, signals: &signals::Signals) {
+    async fn dispatch_postgres(
+        &self,
+        config: &Config,
+        signals: &signals::Signals,
+        stopping: &watch::Receiver<bool>,
+    ) {
         let mut poll = tokio::time::interval(Duration::from_secs(5));
         poll.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
         // Resume beyond an unsupported page so eligible work cannot starve.
@@ -264,7 +287,7 @@ impl AuthService {
             }
             while running.len() < CAPACITY {
                 match self
-                    .postgres_once(config, signals, &mut cursor, &mut running)
+                    .postgres_once(config, signals, stopping, &mut cursor, &mut running)
                     .await
                 {
                     Ok(true) => continue,
@@ -282,6 +305,7 @@ impl AuthService {
         &self,
         config: &Config,
         signals: &signals::Signals,
+        stopping: &watch::Receiver<bool>,
         cursor: &mut (String, i64),
         running: &mut JoinSet<Result<(), Error>>,
     ) -> Result<bool, Error> {
@@ -297,7 +321,7 @@ impl AuthService {
             *cursor = (row.get(0), row.get(1));
             let needs_baseline: bool = row.get(14);
             let versions: Vec<String> = row.get(15);
-            if let Some(job) = Attempt::parse(row, self, &tx).await {
+            if let Some(job) = Attempt::parse(row, self, stopping, &tx).await {
                 next = Some((
                     job,
                     index + 1 < page_len || full_page,

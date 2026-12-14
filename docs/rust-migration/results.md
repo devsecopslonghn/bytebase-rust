@@ -4314,3 +4314,26 @@ partial findings and the review could be retried. A Rust fixture trigger
 also checks the blocked waiter has gone before lease deletion. This test
 does not establish that every managed database session has drained.
 See benchmarks/results/review-restart-cases.json and m2-runner-shutdown-*.
+
+### 2026-12-15 PostgreSQL task cancellation at shutdown
+
+[CI 49395844884](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49395844884) passed all seven jobs on
+ed8f56de87462b5044edb2ceb30bb2e02b70e1eb in 27 min 52 s.
+
+On base 3a59222, incremental check took 4 s and 41 focused tests
+took 8 s. The debug build took 18 s and its comparison took
+58 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (472 passed, 5 ignored). One release build took 666 s.
+The 13 affected suites took 402 s on that release, with 171 paired
+cases, 8 Connect-Web calls and 57 Rust checks. Full CI pending.
+
+The recovery suite interrupts two transactions after each has updated
+one row and blocked on another. A sequence proves both first writes ran.
+With plain TCP and with verified client and server certificates, the Rust
+drivers released both sessions before the heartbeat DELETE completed.
+Go and Rust exited successfully and removed their leases. Restart without
+aging the lease classified both runs as abandoned. Neither partial writes
+nor extra trigger rows survived. The four crash scenarios remain covered
+in benchmarks/results/task-pg-recovery-cases.json. Unreachable targets and
+cancellation racing a commit remain outside the graceful shutdown cases.
+See benchmarks/results/m2-task-drain-* for timing and suite totals.

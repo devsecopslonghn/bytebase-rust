@@ -1952,3 +1952,13 @@ drain and top-level runner termination concurrently. Dropping a scheduler
 cancels tasks in its nested JoinSet. The heartbeat worker remains separate
 so its final DELETE follows its own last UPSERT. The final operation has a
 three-second deadline. A crashed process relies on expiry and the reaper.
+
+### PostgreSQL task sessions on shutdown
+
+Each managed connection opened by a task keeps a receiver for the server
+shutdown signal. This includes inspection before a claim. The connection
+driver polls PostgreSQL until completion, independently of the task future.
+After joining the schedulers, main broadcasts shutdown and waits up to three
+seconds for the receivers to disappear while HTTP drains. Active drivers
+request cancellation over a second connection with the same TLS settings.
+The heartbeat is released after this bounded wait and the HTTP drain.

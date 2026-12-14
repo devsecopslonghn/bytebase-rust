@@ -2308,7 +2308,9 @@
         "Register a UUID at startup, refresh every ten seconds and deregister it on graceful shutdown. Process crashes rely on expiry.",
         "Use the registered identity for review and task execution. Stop scheduling and join top-level runners before deregistration. Check blocked review completion during SIGINT and SIGTERM as well as crash recovery."
       ],
-      "dependencies": ["metadata"],
+      "dependencies": [
+        "metadata"
+      ],
       "rust_paths": [
         "src/main.rs",
         "src/auth/heartbeat.rs",
@@ -2322,7 +2324,8 @@
         "benchmarks/connect-web-client/plan-recovery.mjs",
         "benchmarks/results/plan-recovery-cases.json",
         "benchmarks/results/review-restart-cases.json",
-        "benchmarks/results/m2-runner-shutdown-affected.json"
+        "benchmarks/results/m2-runner-shutdown-affected.json",
+        "benchmarks/results/m2-task-drain-affected.json"
       ],
       "status": "implementing"
     },
@@ -2643,7 +2646,8 @@
         "Use the same PostgreSQL text concatenation and LIKE, ILIKE and negated pattern grammar for task execution, prior backups and rollback preview. Check interrupted appends, overlapping owners, row selection and restoration of assigned columns only.",
         "Execute named inline and composite primary keys and bounded public-schema DROP CONSTRAINT with IF EXISTS and RESTRICT. Compare rollback, catalog and changelog history, durable DDL after replica loss and failed attempts. Defer cascading and multi-action ALTER.",
         "Run a restricted PostgreSQL INSERT, UPDATE or DELETE sheet against a managed target with prior history. Wake the driver after a committed promotion and when an execution slot frees up. Accept multiple literal tuples, assignments, column arithmetic with one unsigned decimal operand, one level of AND/OR groups, comparisons, boolean and null tests, DISTINCT FROM, BETWEEN and literal IN conditions, quoted identifiers, text and fixed-point decimals. Preserve command boundaries across doubled quotes and embedded semicolons. Compare recovery before and after transaction commit and between autocommits. Support explicit autocommit for single commands or sheets with retries disabled. Apply explicit transactional isolation levels and preserve byte offsets after BOM or directives. Record byte ranges, results, transaction events and changelog. Allow two independent non-release attempts per replica. Listen for cancellation by project and run ID. Reap both blocked attempts after a replica crash. Retry lock timeouts after rollback within the project retry policy. Include READ UNCOMMITTED and deferred constraint errors at COMMIT. Retry confirmed commit lock timeouts and preserve both transaction events.",
-        "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads."
+        "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads.",
+        "On graceful shutdown, request cancellation of outstanding PostgreSQL target commands over the configured transport. Check rollback of staged writes, two blocked attempts, heartbeat removal and restart with plain and mutual TLS sessions."
       ],
       "dependencies": [
         "metadata",
@@ -2669,7 +2673,8 @@
         "src/auth/plans/worker/approval.rs",
         "src/auth/rollouts/create/automatic.rs",
         "src/auth/rollouts/create/write.rs",
-        "src/auth/pg_schema.rs"
+        "src/auth/pg_schema.rs",
+        "src/auth/rollouts/scheduler/postgres/create.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2712,7 +2717,8 @@
         "benchmarks/results/task-pending-cases.json",
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
-        "benchmarks/results/rollout-automatic-cases.json"
+        "benchmarks/results/rollout-automatic-cases.json",
+        "benchmarks/results/m2-task-drain-affected.json"
       ],
       "status": "implementing"
     },

@@ -138,11 +138,8 @@ impl Database {
                 tokio::select! {
                     biased;
                     _=&mut cancel=>{
-                        let token=client.cancel_token();
-                        let _=tokio::time::timeout(std::time::Duration::from_secs(5),async{
-                            if let Some(tls)=tls.clone(){token.cancel_query(tls).await}
-                            else{token.cancel_query(tokio_postgres::NoTls).await}
-                        }).await;
+                        let interrupt = super::cancel_target(client.cancel_token(), tls);
+                        let _ = tokio::time::timeout(std::time::Duration::from_secs(5), interrupt).await;
                         return Err(Error::Cancelled)
                     }
                     result=client.batch_execute(sql)=>result?,

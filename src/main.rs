@@ -20,6 +20,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
     let listener = tokio::net::TcpListener::bind(&address).await?;
     let mut workers = tokio::task::JoinSet::new();
     let mut heartbeat = None;
+    let (stop_targets, _) = tokio::sync::watch::channel(false);
     let app = if let Ok(url) = env::var("BYTEBASE_METADATA_URL") {
         let config: tokio_postgres::Config = url.parse()?;
         if !matches!(
@@ -52,7 +53,10 @@ async fn main() -> Result<(), Box<dyn Error>> {
         workers.spawn(auth.clone().run_instance_syncs(config.clone()));
         workers.spawn(auth.clone().run_pending_tasks());
         workers.spawn(auth.clone().run_available_tasks());
-        workers.spawn(auth.clone().run_postgres_tasks(config));
+        workers.spawn(
+            auth.clone()
+                .run_postgres_tasks(config, stop_targets.subscribe()),
+        );
         workers.spawn(auth.clone().run_plan_check_worker(mode));
         workers.spawn(auth.clone().run_review_worker());
         bytebase_rust::router_with_auth(bytebase_rust::Config { saas }, auth)
@@ -71,17 +75,28 @@ async fn main() -> Result<(), Box<dyn Error>> {
         }),
     );
     tokio::pin!(serving);
+    let stop_workers = async {
+        workers.shutdown().await;
+        // Dropping a request future does not cancel SQL already sent to PostgreSQL.
+        // The connection drivers stay alive to send out-of-band cancellation.
+        stop_targets.send_replace(true);
+        if tokio::time::timeout(std::time::Duration::from_secs(3), stop_targets.closed())
+            .await
+            .is_err()
+        {
+            eprintln!("PostgreSQL task sessions did not drain before shutdown deadline");
+        }
+    };
     let result = tokio::select! {
         result = &mut serving => {
-            workers.shutdown().await;
+            stop_workers.await;
             result
         },
         () = shutdown() => {
             // No new claims while HTTP requests drain. Join the schedulers
             // before removing the lease peers use to reap abandoned runs.
-            workers.abort_all();
             let _ = stop.send(());
-            let (result, ()) = tokio::join!(&mut serving, workers.shutdown());
+            let ((), result) = tokio::join!(stop_workers, &mut serving);
             result
         }
     };

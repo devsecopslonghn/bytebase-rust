@@ -108,11 +108,7 @@ impl Attempt {
         let outcome = tokio::select! {
             biased;
             _ = canceled => {
-                let token = client.cancel_token();
-                let interrupt = async {
-                    if let Some(secure) = tls {token.cancel_query(secure).await}
-                    else {token.cancel_query(super::NoTls).await}
-                };
+                let interrupt = super::cancel_target(client.cancel_token(), tls);
                 let _ = tokio::time::timeout(Duration::from_secs(3), interrupt).await;
                 Err(Error::Cancelled)
             },

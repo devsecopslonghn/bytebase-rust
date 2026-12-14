@@ -1,8 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 4,
+    "cases": 6,
     "web_calls": 0,
+    "rust_guards": 2,
     "status": "passed",
     "services_cleaned": true
   },
@@ -529,7 +530,825 @@
           55,
           "untouched"
         ]
-      ]
+      ],
+      "stop": "SIGKILL",
+      "mutual_tls": false
+    },
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          2,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          3,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          4,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          5,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          6,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          7,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        [
+          3,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 109,
+                "start": 16
+              }
+            }
+          }
+        ],
+        [
+          4,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          4,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 102
+              }
+            }
+          }
+        ],
+        [
+          5,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          5,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 102
+              }
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "23",
+      "rows": [
+        [
+          23,
+          "stage; 2; 3"
+        ],
+        [
+          55,
+          "untouched"
+        ],
+        [
+          71,
+          "left"
+        ],
+        [
+          72,
+          "right"
+        ]
+      ],
+      "stop": "SIGTERM",
+      "mutual_tls": false
+    },
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          2,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          3,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          4,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          5,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          6,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          7,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          8,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          9,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/9/rollout/stages/prod/tasks/9/taskRuns/9",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        [
+          3,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 109,
+                "start": 16
+              }
+            }
+          }
+        ],
+        [
+          4,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          4,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 102
+              }
+            }
+          }
+        ],
+        [
+          5,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          5,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 102
+              }
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          6,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          7,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ],
+        [
+          8,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          8,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          8,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          8,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ],
+        [
+          9,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          9,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 56
+              }
+            }
+          }
+        ],
+        [
+          9,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          9,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 159,
+                "start": 56
+              }
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "23",
+      "rows": [
+        [
+          23,
+          "stage; 2; 3"
+        ],
+        [
+          55,
+          "untouched"
+        ],
+        [
+          71,
+          "left"
+        ],
+        [
+          72,
+          "right"
+        ]
+      ],
+      "stop": "SIGTERM",
+      "mutual_tls": true
     }
   ]
 }

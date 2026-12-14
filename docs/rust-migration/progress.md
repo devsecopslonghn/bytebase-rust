@@ -2468,3 +2468,9 @@ Schedulers and queue consumers now stop before heartbeat deletion.
 Local release and 11 affected suites passed. Full CI pending.
 Next, cancel blocked PostgreSQL target statements and compare uncommitted
 writes and abandoned runs across graceful restart.
+
+### 2026-12-15 PostgreSQL task cancellation at shutdown
+
+Managed PostgreSQL task sessions now receive cancellation on shutdown.
+Local release and affected checks passed. Full CI pending. Next, compare
+named primary key replacements through review, execution and restart.

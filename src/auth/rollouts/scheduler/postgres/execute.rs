@@ -262,6 +262,35 @@ impl Script {
 }
 
 impl Attempt {
+    fn drive_target(
+        &self,
+        client: &Client,
+        connection: impl Future<Output = Result<(), tokio_postgres::Error>> + Send + 'static,
+        tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
+    ) {
+        let token = client.cancel_token();
+        let mut stopping = self.stopping.clone();
+        tokio::spawn(async move {
+            tokio::pin!(connection);
+            tokio::select! {
+                _ = &mut connection => return,
+                _ = stopping.wait_for(|stop| *stop) => {}
+            }
+            // A disconnected client can still be waiting for a row lock on
+            // the server. Keep polling the connection through its last reply.
+            let cancel = super::cancel_target(token, tls);
+            tokio::select! {
+                _ = &mut connection => return,
+                result = cancel => {
+                    if result.is_err() {
+                        eprintln!("Could not cancel PostgreSQL task session during shutdown");
+                    }
+                }
+            }
+            let _ = connection.await;
+        });
+    }
+
     pub(super) async fn connect_target(
         &self,
         secret: &str,
@@ -276,13 +305,13 @@ impl Attempt {
             None
         };
         let target = async {
-            if let Some(tls) = tls.clone() {
-                let (client, conn) = self.config.connect(tls).await?;
-                tokio::spawn(conn);
+            if let Some(tls) = &tls {
+                let (client, conn) = self.config.connect(tls.clone()).await?;
+                self.drive_target(&client, conn, Some(tls.clone()));
                 Ok::<_, tokio_postgres::Error>(client)
             } else {
                 let (client, conn) = self.config.connect(NoTls).await?;
-                tokio::spawn(conn);
+                self.drive_target(&client, conn, None);
                 Ok(client)
             }
         };
@@ -435,11 +464,8 @@ impl Execution<'_> {
             let response = tokio::select! {
                 biased;
                 _=&mut *canceled=>{
-                    let token=client.cancel_token();
-                    let interrupt=async{
-                        if let Some(secure)=tls{token.cancel_query(secure).await}else{token.cancel_query(NoTls).await}
-                    };
-                    let _=tokio::time::timeout(Duration::from_secs(3),interrupt).await;
+                    let interrupt = super::cancel_target(client.cancel_token(), tls);
+                    let _ = tokio::time::timeout(Duration::from_secs(3), interrupt).await;
                     self.log_command_error(db,"context canceled").await?;
                     return Err(Error::Cancelled)
                 },

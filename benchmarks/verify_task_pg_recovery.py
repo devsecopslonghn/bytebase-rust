@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Kill only the two fixture servers on either side of target commit, then restart."""
+"""Stop the two fixture servers on either side of target commit, then restart."""
 import argparse
+import base64
 from contextlib import ExitStack
 import json
 from pathlib import Path
+import signal
 import subprocess
 import tempfile
 
 from verify_login import PIN,pg_tool,servers,sql
-from verify_logout import app
+from verify_logout import SECRET,app
 from verify_org_read import seed as seed_org
 from verify_pg_preview import target
 from verify_task_pg import seed,add,state,wait_for
@@ -89,53 +91,119 @@ def run_phase(root,urls,targets,binaries,phase):
         return go
 
 
-def concurrent_crash(root,urls,targets,binaries):
+def enable_tls(pg,url,managed):
+    # Both directories and all credentials belong to this disposable test.
+    subprocess.run(['go','run',Path(__file__).parent/'fixtures/pg-tls/main.go',pg],check=True)
+    (pg/'pg_hba.conf').write_text("local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256 clientcert=verify-full\n")
+    with (pg/'postgresql.conf').open('a') as config:
+        config.write("\nssl=on\nssl_ca_file='ca.pem'\n")
+    assert sql(managed,'SELECT pg_reload_conf()')=='t'
+    wait_for(managed,'SHOW ssl','on')
+    fields=dict(useSsl=True,verifyTlsCertificate=True)
+    secret=SECRET.encode()
+    for field,name in [('Ca','ca.pem'),('Cert','client.crt'),('Key','client.key')]:
+        raw=(pg/name).read_bytes()
+        fields['obfuscatedSsl'+field]=base64.b64encode(bytes(b^secret[i%len(secret)] for i,b in enumerate(raw))).decode()
+    sql(url,f"""UPDATE instance SET metadata=jsonb_set(metadata,'{{dataSources,0}}',
+        (metadata#>'{{dataSources,0}}') || $m${json.dumps(fields)}$m$::jsonb)
+        WHERE resource_id='local'""")
+
+
+def concurrent_stop(root,urls,targets,binaries,first):
+    shutdown=first!=4
+    secure=first==8
+    ids=f"({first},{first+1})"
+    leases=f"""SELECT count(*) FROM task_run r JOIN replica_heartbeat h
+        ON r.replica_id=h.replica_id WHERE r.id IN {ids}"""
+
     def start(stack,stage):
         return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
-                    prefix='task-pg-recovery',logsuffix=f'-overlap-{stage}',with_process=True))[1]
+                    prefix='task-pg-recovery',logsuffix=f'-overlap-{first}-{stage}',with_process=True))[1]
                 for i,(binary,url) in enumerate(zip(binaries,urls))]
-    sessions="""SELECT count(*) FROM pg_stat_activity
-        WHERE application_name IN ('bytebase-taskrun-4','bytebase-taskrun-5')"""
+    sessions=f"""SELECT count(*) FROM pg_stat_activity
+        WHERE application_name IN ('bytebase-taskrun-{first}','bytebase-taskrun-{first+1}')"""
     with ExitStack() as stack:
         locks=[]
         for managed in targets:
-            sql(managed,"INSERT INTO accounts VALUES(2,55,'untouched')")
+            if first==6:
+                sql(managed,"INSERT INTO accounts VALUES(3,71,'left'),(4,72,'right')")
+            elif first==4:
+                sql(managed,"INSERT INTO accounts VALUES(2,55,'untouched')")
             lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',managed],
                 stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
-            lock.stdin.write("BEGIN; SELECT id FROM accounts ORDER BY id FOR UPDATE;\n")
+            lock.stdin.write("BEGIN; SELECT id FROM accounts WHERE id IN (1,2) ORDER BY id FOR UPDATE;\n")
             lock.stdin.flush()
             assert [lock.stdout.readline().strip() for _ in range(2)]==['1','2']
             locks.append(lock)
+        sequence='SELECT last_value FROM writes_id_seq'
+        before=[int(sql(managed,sequence)) for managed in targets]
         processes=start(stack,'running')
         for url in urls:
-            for i in (4,5):
-                add(url,i,f"UPDATE public.accounts SET balance={i},note=note || ' interrupted' WHERE id={i-3} AND note NOT LIKE 'skip%';")
+            for i in (first,first+1):
+                staged=f"UPDATE public.accounts SET balance=balance+1 WHERE id={i-first+3}; " if shutdown else ""
+                add(url,i,staged+f"UPDATE public.accounts SET balance={i},note=note || ' interrupted' WHERE id={i-first+1} AND note NOT LIKE 'skip%';")
         for url,managed in zip(urls,targets):
             wait_for(managed,sessions+" AND wait_event_type='Lock'",'2')
-            assert sql(url,"SELECT count(*) FROM task_run WHERE status='RUNNING' AND id IN (4,5)")=='2'
+            assert sql(url,f"SELECT count(*) FROM task_run WHERE status='RUNNING' AND id IN {ids}")=='2'
+            wait_for(url,leases,'2')
+            encrypted=sessions+" AND pid IN (SELECT pid FROM pg_stat_ssl WHERE ssl AND client_dn IS NOT NULL)"
+            assert sql(managed,encrypted)==('2' if secure else '0')
+        if shutdown:
+            # Sequences advance even if the transaction later rolls back.
+            for managed,base in zip(targets,before):
+                assert int(sql(managed,sequence))==base+2
+            # Pause the Rust replica just before deregistration. Both target
+            # sessions must disappear while the fixture still owns both locks.
+            sql(urls[1],"""CREATE FUNCTION pause_delete() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN PERFORM pg_advisory_xact_lock(707071); RETURN OLD; END $$;
+                CREATE TRIGGER pause_delete BEFORE DELETE ON replica_heartbeat
+                FOR EACH ROW EXECUTE FUNCTION pause_delete()""")
+            gate=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',urls[1]],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            gate.stdin.write('BEGIN; SELECT 1 FROM pg_advisory_xact_lock(707071);\n')
+            gate.stdin.flush()
+            assert gate.stdout.readline().strip()=='1'
         for process in processes:
             assert process.poll() is None
-            process.kill()
-            process.wait(timeout=10)
+            process.send_signal(signal.SIGTERM if shutdown else signal.SIGKILL)
+        if shutdown:
+            wait_for(urls[1],"""SELECT count(*) FROM pg_locks WHERE locktype='advisory'
+                AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
+                AND objid=707071 AND NOT granted""",'1')
+            assert sql(targets[1],sessions)=='0'
+            gate.communicate('ROLLBACK;\n',timeout=5)
+        for process in processes:
+            code=process.wait(timeout=15)
+            assert code==(0 if shutdown else -signal.SIGKILL),code
+        if shutdown:
+            for url in urls:
+                assert sql(url,leases)=='0'
+            sql(urls[1],"DROP TRIGGER pause_delete ON replica_heartbeat; DROP FUNCTION pause_delete()")
         for lock in locks:
             lock.communicate('ROLLBACK;\n',timeout=5)
     for url,managed in zip(urls,targets):
         wait_for(managed,sessions,'0')
-        sql(url,"UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'")
+        if not shutdown:
+            sql(url,"UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'")
     with ExitStack() as stack:
         start(stack,'restart')
         results=[]
         for url,managed in zip(urls,targets):
-            wait_for(url,"SELECT count(*) FROM task_run WHERE status='FAILED' AND id IN (4,5)",'2')
+            wait_for(url,f"SELECT count(*) FROM task_run WHERE status='FAILED' AND id IN {ids}",'2')
             data=state(url,managed)
             data['logs'].sort(key=lambda entry:entry[0])
             data['history'].sort(key=lambda entry:entry[1].get('taskRun',''))
             data['rows']=json.loads(sql(managed,"SELECT json_agg(json_build_array(balance,note) ORDER BY id) FROM accounts"))
-            assert data['rows']==[[23,'stage; 2; 3'],[55,'untouched']],data
+            expected=[[23,'stage; 2; 3'],[55,'untouched']]
+            if shutdown:
+                expected.extend([[71,'left'],[72,'right']])
+            assert data['rows']==expected,data
             assert sql(managed,'SELECT count(*) FROM writes')=='2'
-            assert [h[0] for h in data['history']]==['DONE']+['PENDING']*5
+            assert [h[0] for h in data['history']]==['DONE']+['PENDING']*(first+1)
             assert all(r[2]['detail']=='Task run abandoned: owning replica stopped responding' for r in data['runs'])
             assert data['delivery'] is None
+            data['stop']='SIGTERM' if shutdown else 'SIGKILL'
+            data['mutual_tls']=secure
             results.append(data)
         assert results[0]==results[1],results
         return results[0]
@@ -172,10 +240,14 @@ def main():
                 seed(url,port)
             for phase in [1,2,3]:
                 cases.append(run_phase(root,urls,targets,binaries,phase))
-            cases.append(concurrent_crash(root,urls,targets,binaries))
+            for first in (4,6,8):
+                if first==8:
+                    for key,url,managed in zip(('a','b'),urls,targets):
+                        enable_tls(root/key/'target',url,managed)
+                cases.append(concurrent_stop(root,urls,targets,binaries,first))
         with servers(root,*binaries,prefix='task-pg-init',after_stop=exercise):
             pass
-    summary=dict(source=PIN,cases=len(cases),web_calls=0,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=0,rust_guards=2,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-pg-recovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases),indent=2)+'\n')
     print(summary)
 

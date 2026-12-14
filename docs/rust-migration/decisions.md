@@ -2221,3 +2221,13 @@ covers channel consumers that previously outlived their owning schedulers.
 The existing ten-second process watchdog remains. A forced exit can skip
 deregistration. Nested driver and metadata cleanup can finish asynchronously,
 so verify interrupted transactions and persisted state on restart separately.
+
+### Keep shutdown separate from an operator cancellation
+
+An operator can cancel one run by project and ID. During process shutdown
+the worker stops writing attempt results and outstanding PostgreSQL drivers
+receive a common stop signal. Let the reaper classify an abandoned attempt
+on restart. A cancel request can race with a commit and cannot undo an
+already committed write. If a target is unreachable, log the drain timeout
+and keep the existing process deadline. This leaves uncertain outcomes for
+reconciliation after restart.
