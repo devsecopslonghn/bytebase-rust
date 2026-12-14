@@ -1665,3 +1665,17 @@ write. Approval input version describes what was queued. Successful
 completion replaces old error fields, retaining the version if present.
 Only lock findings that can be superseded or need to be resolved again.
 This avoids waiting for an unrelated edit to a closed superseded thread.
+
+### Share PostgreSQL command ranges across validation and execution
+
+The pinned Omni PostgreSQL driver uses pg.Split and logs ByteStart and
+ByteEnd. A semicolon in text or a quoted identifier belongs to the same
+command. Match the supported grammar from the current byte through the
+terminator or end of input. Reject the entire sheet when any suffix
+cannot be consumed. Keep the existing 8 KiB cap. Counting validated
+commands keeps the autocommit retry guard independent of literal content.
+
+Use a managed target trigger in crash fixtures to count committed writes.
+Repeated assignments of the same value would otherwise conceal replay.
+A stopped replica can leave a pending changelog even when the target has
+committed. Automatic replay remains unsafe in this window.

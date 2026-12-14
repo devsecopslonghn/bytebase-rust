@@ -16,7 +16,7 @@ from verify_task_pg import seed,add,state,wait_for
 
 def barrier(url,phase):
     table,event,condition=(
-        ('task_run_log','INSERT',"NEW.payload->>'type'='COMMAND_RESPONSE'") if phase==1
+        ('task_run_log','INSERT',"NEW.payload->>'type'='COMMAND_RESPONSE'") if phase in (1,3)
         else ('changelog','UPDATE',"NEW.status='DONE'"))
     # PostgreSQL can finish an in-flight query after the caller dies.
     # Force the blocked metadata write to abort even in that case.
@@ -46,11 +46,15 @@ def run_phase(root,urls,targets,binaries,phase):
             assert lock.stdout.readline().strip()=='1'
             locks.append(lock)
         processes=start(stack,'running')
+        statement=f"UPDATE public.accounts SET balance={20+phase},note='stage; {phase}' WHERE id=1;"
+        if phase==3:
+            statement="-- txn-mode=off\n"+statement+" UPDATE public.accounts SET note='unexpected replay' WHERE id=1;"
+        expected={1:'42',2:'22',3:'23'}[phase]
         for url in urls:
-            add(url,phase,f'UPDATE public.accounts SET balance={20+phase} WHERE id=1;')
+            add(url,phase,statement)
         for url,managed in zip(urls,targets):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
-            assert sql(managed,'SELECT balance FROM accounts WHERE id=1')==('42' if phase==1 else '22')
+            assert sql(managed,'SELECT balance FROM accounts WHERE id=1')==expected
         for process in processes:
             assert process.poll() is None
             process.kill()
@@ -70,7 +74,13 @@ def run_phase(root,urls,targets,binaries,phase):
             wait_for(url,f'SELECT status FROM task_run WHERE id={phase}','FAILED')
         go,rust=[state(url,managed) for url,managed in zip(urls,targets)]
         assert go==rust,(go,rust)
-        assert go['balance']==('42' if phase==1 else '22')
+        notes=[sql(managed,"SELECT coalesce(note,'initial') FROM accounts WHERE id=1") for managed in targets]
+        assert notes[0]==notes[1]==('initial' if phase==1 else f'stage; {phase}'),notes
+        writes=[json.loads(sql(managed,"SELECT coalesce(json_agg(note ORDER BY id),'[]') FROM writes")) for managed in targets]
+        assert writes[0]==writes[1]==[f'stage; {i}' for i in range(2,phase+1)],writes
+        go['note']=notes[0]
+        go['writes']=writes[0]
+        assert go['balance']==expected
         assert go['delivery'] is None
         assert all(r[1]=='FAILED' and r[2]['detail']=='Task run abandoned: owning replica stopped responding' for r in go['runs'])
         assert [h[0] for h in go['history']]==['DONE']+['PENDING']*phase
@@ -95,13 +105,18 @@ def main():
             port=stack.enter_context(target(root/key))
             numbers.append(port)
             managed=f'postgresql://preview@/alpha?host={root}/{key}&port={port}'
-            sql(managed,'CREATE TABLE accounts(id integer PRIMARY KEY,balance integer); INSERT INTO accounts VALUES(1,42)')
+            sql(managed,"""CREATE TABLE accounts(id integer PRIMARY KEY,balance integer,note text);
+                INSERT INTO accounts VALUES(1,42);
+                CREATE TABLE writes(id serial PRIMARY KEY,note text);
+                CREATE FUNCTION record_write() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN INSERT INTO writes(note) VALUES (NEW.note); RETURN NEW; END $$;
+                CREATE TRIGGER record_write AFTER UPDATE ON accounts FOR EACH ROW EXECUTE FUNCTION record_write()""")
             targets.append(managed)
         def exercise(urls):
             seed_org(urls)
             for url,port in zip(urls,numbers):
                 seed(url,port)
-            for phase in [1,2]:
+            for phase in [1,2,3]:
                 cases.append(run_phase(root,urls,targets,binaries,phase))
         with servers(root,*binaries,prefix='task-pg-init',after_stop=exercise):
             pass

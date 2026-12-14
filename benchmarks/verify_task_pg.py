@@ -50,7 +50,7 @@ def wait_for(url,query,expected):
 def verify(urls,ports,targets):
     seed_org(urls)
     for url,(number,managed) in zip(urls,targets):
-        sql(managed,'CREATE TABLE accounts(id integer PRIMARY KEY,balance integer CHECK (balance>=0)); INSERT INTO accounts VALUES(1,42)')
+        sql(managed,'CREATE TABLE accounts(id integer PRIMARY KEY,balance integer CHECK (balance>=0),note text); INSERT INTO accounts VALUES(1,42)')
         seed(url,number)
     for i,stmt in enumerate(['UPDATE public.accounts SET balance=25 WHERE id=1;',
                               'UPDATE public.accounts SET balance=10 WHERE id=1; UPDATE public.accounts SET balance=-1 WHERE id=1;'],1):
@@ -67,7 +67,7 @@ def verify(urls,ports,targets):
             lock.stdin.write('BEGIN;SELECT id FROM accounts WHERE id=1 FOR UPDATE;\n')
             lock.stdin.flush()
             assert lock.stdout.readline().strip()=='1'
-            add(url,3,'UPDATE public.accounts SET balance=15 WHERE id=1;')
+            add(url,3,"UPDATE public.accounts SET balance=15,note='canceled; O''Brien' WHERE id=1;")
         for _,managed in targets:
             wait_for(managed,"SELECT count(*) FROM pg_stat_activity WHERE application_name='bytebase-taskrun-3' AND wait_event_type='Lock'",'1')
         parent='projects/alpha/plans/3/rollout/stages/prod/tasks/-'
@@ -82,6 +82,7 @@ def verify(urls,ports,targets):
     snapshots=[]
     for url,(_,managed) in zip(urls,targets):
         data=state(url,managed)
+        assert sql(managed,"SELECT note IS NULL FROM accounts WHERE id=1")=='t'
         data['audit_count']=int(sql(url,'SELECT count(*) FROM audit_log'))
         snapshots.append(data)
     go,rust=snapshots
@@ -105,10 +106,14 @@ def verify(urls,ports,targets):
           EXECUTE FUNCTION revoke_owner();""")
     for i in range(4,37):
         add(url,i,f'UPDATE public.accounts SET balance={i} WHERE id=1; SELECT 1;')
-    add(url,37,'UPDATE public.accounts SET balance=37 WHERE id=1;')
+    add(url,38,"UPDATE public.accounts SET note='unclosed; WHERE id=1;")
+    add(url,39,"UPDATE public.accounts SET note='valid; value' WHERE id=1; SELECT 1;")
+    add(url,37,"UPDATE public.accounts SET balance=37,note='lost; owner' WHERE id=1;")
     wait_for(url,"SELECT count(*) FROM task_run_log WHERE task_run_id=37 AND payload#>>'{transactionControl,type}'='ROLLBACK'",'1')
     wait_for(url,"SELECT count(*) FROM changelog WHERE status='FAILED'",'3')
     assert sql(url,"SELECT count(*) FROM task_run WHERE id BETWEEN 4 AND 36 AND status='AVAILABLE' AND started_at IS NULL")=='33'
+    assert sql(url,"SELECT count(*) FROM task_run WHERE id IN (38,39) AND status='AVAILABLE' AND started_at IS NULL")=='2'
+    assert sql(managed,"SELECT note IS NULL FROM accounts WHERE id=1")=='t'
     assert sql(url,"SELECT status FROM task_run WHERE id=37")=='CANCELED'
     assert sql(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>3")=='0'
     assert sql(managed,'SELECT balance FROM accounts WHERE id=1')=='25'
@@ -131,7 +136,7 @@ def main():
             targets.append((number,f'postgresql://preview@/alpha?host={root}/{k}&port={number}'))
         urls,go,rust=stack.enter_context(servers(root,args.go_binary.resolve(),args.binary.resolve(),prefix='task-pg'))
         result=verify(urls,[go,rust],targets)
-    summary=dict(source=PIN,cases=3,rust_guards=2,web_calls=0,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=3,rust_guards=4,web_calls=0,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-pg-cases.json').write_text(json.dumps(dict(summary=summary,state=result),indent=2)+'\n')
     print(summary)
 

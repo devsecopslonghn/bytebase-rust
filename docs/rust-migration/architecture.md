@@ -1232,9 +1232,14 @@ requires a successful check without errors.
 The worker checks every command before claiming the task. The accepted
 subset includes multi-row VALUES with explicit columns, multiple SET
 assignments and equality predicates separated by AND. Values may be
-integers, booleans or NULL. Identifiers remain unquoted and tables
-schema-qualified. The original sheet bytes go to PostgreSQL and define
-the logged command offsets, including line breaks.
+integers, fixed-point decimals, booleans, NULL or ordinary quoted text.
+Tables remain schema-qualified. Double-quoted identifiers and text can
+contain Unicode, semicolons and doubled delimiters. The last command can
+end at the end of the sheet. The worker validates every command before
+claiming, then uses the same byte offsets to execute and log each command
+and count autocommits for the retry policy. It sends the original SQL
+slices without re-encoding values. Escape strings, backslashes in text,
+multiline literals and general expressions remain outside this subset.
 
 ### PostgreSQL transaction directives
 

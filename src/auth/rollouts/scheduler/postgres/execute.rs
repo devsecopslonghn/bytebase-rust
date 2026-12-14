@@ -6,9 +6,11 @@ use tokio_postgres::config::SslMode;
 // Match the entire sheet before claiming. An unsupported command must
 // never cause a supported prefix to run on its own.
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    let id = "[a-z_][a-z_0-9]*";
+    let id = r#"(?:[a-z_][a-z_0-9]*|"(?u:[^"\x00\r\n]|"")+")"#;
     let table = format!(r"{id}\.{id}");
-    let literal = "(?:-?[0-9]+|NULL|TRUE|FALSE)";
+    // Ordinary strings only. Backslash behavior depends on the server's
+    // standard_conforming_strings setting. Quotes escape by doubling.
+    let literal = r"(?:-?[0-9]+(?:\.[0-9]+)?|NULL|TRUE|FALSE|'(?u:[^'\\\x00\r\n]|'')*')";
     let assignment = format!(r"{id}\s*=\s*{literal}");
     let predicate = format!(r"{assignment}(?:\s+AND\s+{assignment})*");
     let update = format!(
@@ -19,7 +21,10 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
     let insert = format!(
         r"INSERT\s+INTO\s+{table}\s*\(\s*{id}(?:\s*,\s*{id})*\s*\)\s+VALUES\s*{tuple}(?:\s*,\s*{tuple})*"
     );
-    Regex::new(&format!(r"(?i-u)^\s*(?:{update}|{delete}|{insert})\s*;$")).unwrap()
+    Regex::new(&format!(
+        r"(?i-u)^\s*(?:{update}|{delete}|{insert})\s*(?:;|\z)"
+    ))
+    .unwrap()
 });
 
 // Retry a target lock timeout only after rollback or a single failed autocommit.
@@ -36,6 +41,7 @@ enum Commands {
 }
 pub(super) struct Script {
     body: String,
+    ends: Vec<usize>,
     offset: usize,
     autocommit: bool,
     isolation: Option<tokio_postgres::IsolationLevel>,
@@ -45,22 +51,22 @@ impl Script {
     // A lock timeout cannot undo earlier autocommits. Do not claim a
     // multi-command sheet when retrying would replay a committed prefix.
     pub(super) fn can_execute(&self, retries: u32) -> bool {
-        !self.autocommit || retries == 0 || self.body.split_inclusive(';').count() == 1
+        !self.autocommit || retries == 0 || self.ends.len() == 1
     }
 
     pub(super) fn parse(sheet: &str) -> Option<Self> {
         use tokio_postgres::IsolationLevel;
         let mut body = sheet.strip_prefix('\u{feff}').unwrap_or(sheet);
-        if !body.is_ascii() {
-            return None;
-        }
         let mut isolation = None;
         let mut explicit = false;
         let mut autocommit = false;
         // Only consume complete leading directives. Never turn txn-mode=off
         // into a transactional run or discard an unknown comment.
-        while let Some(header) = body.trim_start().strip_prefix("--") {
+        while let Some(header) = body.trim_ascii_start().strip_prefix("--") {
             let (line, rest) = header.split_once('\n')?;
+            if !line.is_ascii() {
+                return None;
+            }
             let (key, value) = line.split_once('=')?;
             let value = value.trim().to_ascii_uppercase();
             match key.trim().to_ascii_lowercase().as_str() {
@@ -79,15 +85,31 @@ impl Script {
             body = rest;
         }
         if explicit {
-            body = body.trim_start();
+            body = body.trim_ascii_start();
         }
         let offset = sheet.len() - body.len();
-        let body = body.trim_end();
-        if body.is_empty() || !body.split_inclusive(';').all(|s| WRITE.is_match(s)) {
+        // Omni includes trailing whitespace in an unterminated final
+        // command. Whitespace alone after a terminator is not a command.
+        let trimmed = body.trim_ascii_end();
+        if trimmed.is_empty() {
             return None;
+        }
+        let body = if trimmed.ends_with(';') {
+            trimmed
+        } else {
+            body
+        };
+        // Consume one anchored command at a time before claiming. Use
+        // these same byte boundaries for logs, retries and execution.
+        let mut ends = Vec::new();
+        let mut pos = 0;
+        while pos < body.len() {
+            pos += WRITE.find(&body[pos..])?.end();
+            ends.push(pos);
         }
         Some(Self {
             body: body.to_owned(),
+            ends,
             offset,
             autocommit,
             isolation,
@@ -193,8 +215,9 @@ impl Attempt {
         tls: Option<tokio_postgres_rustls::MakeRustlsConnect>,
     ) -> Result<Commands, Error> {
         let mut start = self.script.offset;
-        for command in self.script.body.split_inclusive(';') {
-            let end = start + command.len();
+        for &boundary in &self.script.ends {
+            let command = &self.script.body[start - self.script.offset..boundary];
+            let end = self.script.offset + boundary;
             let mut range = json!({"end":end});
             if start > 0 {
                 range["start"] = json!(start);
@@ -335,6 +358,45 @@ mod tests {
     fn supported(s: &str) -> bool {
         Script::parse(s).is_some()
     }
+    #[test]
+    fn text_commands_preserve_byte_ranges_and_retry_boundaries() {
+        let first = "UPDATE public.t SET note='Hà Nội; O''Brien' WHERE id=1;";
+        let second = "\nDELETE FROM public.t WHERE note='';";
+        let script = Script::parse(&format!("-- txn-mode=off\n{first}{second}")).unwrap();
+        assert_eq!(script.ends, [first.len(), first.len() + second.len()]);
+        assert!(!script.can_execute(1));
+        assert!(
+            Script::parse(&format!("-- txn-mode=off\n{first}"))
+                .unwrap()
+                .can_execute(1)
+        );
+        for value in [
+            "'x", "'a\\b'", "E'a'", "$$foo$$", "'a'\n'b'", "'a'||'b'", "'a\nb'",
+        ] {
+            assert!(!supported(&format!(
+                "{first} UPDATE public.t SET note={value} WHERE id=2;"
+            )));
+        }
+        assert!(!supported(&format!("{first} COMMIT;")));
+        let last = "UPDATE public.t SET note='last;' WHERE id=2 \n";
+        let sheet = Script::parse(&format!("{first}{last}")).unwrap();
+        assert_eq!(sheet.ends, [first.len(), first.len() + last.len()]);
+    }
+
+    #[test]
+    fn quoted_identifiers_and_fixed_point_values() {
+        let statement = r#"UPDATE "public"."Mixed;Case" SET "net""amount"=-0.30 WHERE "clé"=1;"#;
+        assert_eq!(Script::parse(statement).unwrap().ends, [statement.len()]);
+        for table in [r#""public.t""#, r#"public."""#, r#"public."unfinished"#] {
+            assert!(!supported(&format!("DELETE FROM {table} WHERE id=1;")));
+        }
+        for amount in ["1+2", "1.2.3", "1::numeric", "1e1", "1,extra=now()"] {
+            assert!(!supported(&format!(
+                "UPDATE public.t SET a={amount} WHERE id=1;"
+            )));
+        }
+    }
+
     #[test]
     fn already_committed_prefix_cannot_be_retried() {
         let sql = "DELETE FROM public.t WHERE id=1;";

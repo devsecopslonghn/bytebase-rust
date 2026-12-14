@@ -3106,3 +3106,31 @@ verification to the final verifier. Release compilation took 11m37s,
 the focused release review suite 19s and all 58 local release suites
 24m25s in total. CI 49175866202 took 1h12m22s on the preceding
 published 8bd3d1c. These are separate revisions.
+
+### PostgreSQL statement ranges, retries and interruption
+
+With Go 746a8d401e9ecce10deec8e0069efe67660cef11 and separate synthetic
+metadata and PostgreSQL targets, compare ordinary text including Unicode,
+doubled delimiters, quoted identifiers, decimals and a final command
+without a terminator. Compare original byte ranges, affected rows,
+commit and rollback logs, cancellation, retries and plan deliveries.
+After process termination before transaction commit the target retained
+42. After commit it retained 22. Between autocommits it retained 23.
+The target trigger observed only the two committed writes over all
+three phases. Each abandoned task failed and its changelog stayed
+pending. No recovery guarantee is inferred outside those windows.
+
+Using orca-build and one target tree, cargo check --locked --bin
+bytebase-rust took 42s. Six focused executor tests took 48s with
+compilation. The debug build took 51s. The three task_pg verifiers
+took 3m12s for 30 paired cases and four Rust guards.
+
+The frozen integration ran both descriptor checks, fmt, clippy with
+warnings denied, locked workspace tests (422 passed, five ignored)
+and one locked release build of binaries and examples (11m32s).
+The 12 affected release suites took 4m42s for 274 paired cases,
+36 Connect-Web calls and four Rust guards. Elapsed time from the
+first descriptor check to the final local verifier was 17m35s.
+The earlier 38m38s checkpoint included 58 suites and debug work,
+so these durations cover different scopes. Full CI for the new
+revision is pending. See benchmarks/results/m2-task-text-*.

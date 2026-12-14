@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 2,
+    "cases": 3,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -49,14 +49,16 @@
             "type": "COMMAND_EXECUTE",
             "commandExecute": {
               "range": {
-                "end": 49
+                "end": 65
               }
             }
           }
         ]
       ],
       "delivery": null,
-      "balance": "42"
+      "balance": "42",
+      "note": "initial",
+      "writes": []
     },
     {
       "runs": [
@@ -116,7 +118,7 @@
             "type": "COMMAND_EXECUTE",
             "commandExecute": {
               "range": {
-                "end": 49
+                "end": 65
               }
             }
           }
@@ -136,7 +138,7 @@
             "type": "COMMAND_EXECUTE",
             "commandExecute": {
               "range": {
-                "end": 49
+                "end": 65
               }
             }
           }
@@ -164,7 +166,152 @@
         ]
       ],
       "delivery": null,
-      "balance": "22"
+      "balance": "22",
+      "note": "stage; 2",
+      "writes": [
+        "stage; 2"
+      ]
+    },
+    {
+      "runs": [
+        [
+          1,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          2,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ],
+        [
+          3,
+          "FAILED",
+          {
+            "detail": "Task run abandoned: owning replica stopped responding"
+          },
+          true
+        ]
+      ],
+      "history": [
+        [
+          "DONE",
+          {},
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "PENDING",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        [
+          1,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          1,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 65
+              }
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          }
+        ],
+        [
+          2,
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ],
+        [
+          3,
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 81,
+                "start": 16
+              }
+            }
+          }
+        ]
+      ],
+      "delivery": null,
+      "balance": "23",
+      "note": "stage; 3",
+      "writes": [
+        "stage; 2",
+        "stage; 3"
+      ]
     }
   ]
 }

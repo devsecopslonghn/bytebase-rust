@@ -1912,3 +1912,11 @@ rollout checks, review completion, direct target errors and the
 previously queued PostgreSQL executor commits. Local checks passed.
 Full CI for this combined revision is pending. Next integrate the
 PostgreSQL literal, command boundary and crash recovery workflow.
+
+### PostgreSQL literal execution and restart boundaries
+
+The combined review checkpoint cea0730 is on PR 1 with CI 49186521568
+in progress. Local PostgreSQL changes on that base passed the affected
+checks. Full regression for the new revision is pending publication
+and CI. The next workflow expands PreviewTaskRunRollback to select
+multiple writes from a backed-up range. Frontend sources are unchanged.
