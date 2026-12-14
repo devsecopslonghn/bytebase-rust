@@ -440,17 +440,18 @@ impl AuthService {
             Changelog, GetChangelogRequest, ListChangelogsRequest, ListChangelogsResponse,
         };
         use super::wire::bytebase::v1::{
+            CheckReleaseRequest, CheckReleaseResponse, CreateReleaseRequest, DeleteReleaseRequest,
+            GetReleaseRequest, ListReleaseCategoriesRequest, ListReleaseCategoriesResponse,
+            ListReleasesRequest, ListReleasesResponse, Release, UndeleteReleaseRequest,
+            UpdateReleaseRequest,
+        };
+        use super::wire::bytebase::v1::{
             CreateDatabaseGroupRequest, DatabaseGroup, DeleteDatabaseGroupRequest,
             GetDatabaseGroupRequest, ListDatabaseGroupsRequest, ListDatabaseGroupsResponse,
             UpdateDatabaseGroupRequest,
         };
         use super::wire::bytebase::v1::{
             CreatePolicyRequest, DeletePolicyRequest, UpdatePolicyRequest,
-        };
-        use super::wire::bytebase::v1::{
-            CreateReleaseRequest, DeleteReleaseRequest, GetReleaseRequest,
-            ListReleaseCategoriesRequest, ListReleaseCategoriesResponse, ListReleasesRequest,
-            ListReleasesResponse, Release, UndeleteReleaseRequest, UpdateReleaseRequest,
         };
         use super::wire::bytebase::v1::{
             ExportVCSProviderUsersRequest, ExportVCSProviderUsersResponse, GetSubscriptionRequest,
@@ -531,6 +532,7 @@ impl AuthService {
         let get_revision = self.clone();
         let delete_revision = self.clone();
         let batch_create_revisions = self.clone();
+        let check_release = self.clone();
         let create_release = self.clone();
         let list_releases = self.clone();
         let list_release_categories = self.clone();
@@ -1708,6 +1710,14 @@ impl AuthService {
                     async move { service.batch_create_revisions(ctx, req).await }
                 }),
             )
+            .route::<_, CheckReleaseRequest, CheckReleaseResponse>(
+                "bytebase.v1.ReleaseService",
+                "CheckRelease",
+                handler_fn(move |ctx, req| {
+                    let service = check_release.clone();
+                    async move { service.check_release(ctx, req).await }
+                }),
+            )
             .route::<_, CreateReleaseRequest, Release>(
                 "bytebase.v1.ReleaseService",
                 "CreateRelease",
@@ -2374,6 +2384,7 @@ impl AuthService {
             .route_service(super::revisions::GET, service.clone())
             .route_service(super::revisions::DELETE, service.clone())
             .route_service(super::revisions::BATCH, service.clone())
+            .route_service(super::releases::CHECK, service.clone())
             .route_service(super::releases::CREATE, service.clone())
             .route_service(super::releases::LIST, service.clone())
             .route_service(super::releases::CATEGORIES, service.clone())

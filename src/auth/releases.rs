@@ -1,3 +1,4 @@
+mod check;
 use super::{
     project_create::ProjectAudit,
     projects::{ResolvedProjects, resource_ids},
@@ -11,6 +12,7 @@ use super::{
 };
 use crate::store::{pagination::Page, release_filter, request::RequestDb};
 use buffa_types::google::protobuf::Empty;
+pub(super) use check::CHECK;
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};

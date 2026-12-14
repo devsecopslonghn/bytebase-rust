@@ -1607,3 +1607,18 @@ relations, event triggers, duplicate table names and mixed operations.
 An inline key or trailing PRIMARY KEY clause must reference distinct
 declared integer columns in this subset. A valid keyed sheet produces
 zero findings and may resolve previous threads.
+
+### CheckRelease and VCS admission
+
+Connect and REST share project authorization and canonical target
+resolution. The check validates targets before applying the project
+sample. It uses the release file validator and reads sheet content through
+project references. Inline SQL stays in memory. The check writes neither
+sheet rows nor releases. CheckRelease has no audit annotation in the
+pinned service definition.
+
+Recent VCS identities refresh directly. New and expired identities
+take advisory transaction lock 1004 keyed by the workspace hash,
+recheck activity, count seats over 2160 hours and upsert when permitted.
+Admission commits before checking each database. Applied versions with
+a changed digest yield warnings. Unsupported analysis returns an error.

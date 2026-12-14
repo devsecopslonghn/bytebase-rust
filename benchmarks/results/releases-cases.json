@@ -1,8 +1,8 @@
 {
   "summary": {
-    "web_calls": 28,
+    "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 45,
+    "cases": 87,
     "status": "passed",
     "services_cleaned": true
   },
@@ -572,6 +572,613 @@
       ]
     },
     {
+      "name": "check anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check project owner",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check unauthorized project",
+      "status": 403,
+      "body": {
+        "code": "permission_denied",
+        "message": "permission denied for method \"/bytebase.v1.ReleaseService/CheckRelease\", user does not have permission \"bb.releases.check\", extra [projects/archived]",
+        "details": [
+          {
+            "type": "bytebase.v1.PermissionDeniedDetail",
+            "value": "CigvYnl0ZWJhc2UudjEuUmVsZWFzZVNlcnZpY2UvQ2hlY2tSZWxlYXNlEhFiYi5yZWxlYXNlcy5jaGVjaxoRcHJvamVjdHMvYXJjaGl2ZWQ",
+            "debug": {
+              "method": "/bytebase.v1.ReleaseService/CheckRelease",
+              "requiredPermissions": [
+                "bb.releases.check"
+              ],
+              "resources": [
+                "projects/archived"
+              ]
+            }
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check nil",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "release is required"
+      },
+      "audit": null
+    },
+    {
+      "name": "check archived",
+      "status": 400,
+      "body": {
+        "code": "failed_precondition",
+        "message": "project \"archived\" is archived"
+      },
+      "audit": null
+    },
+    {
+      "name": "check missing project",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "project \"missing\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unexpected release type \"TYPE_UNSPECIFIED\""
+      },
+      "audit": null
+    },
+    {
+      "name": "check vcs type",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "vcs_user.vcs_type is required"
+      },
+      "audit": null
+    },
+    {
+      "name": "check vcs id",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "vcs_user.user_id is required"
+      },
+      "audit": null
+    },
+    {
+      "name": "check vcs length",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "vcs_user.user_id exceeds maximum length 256"
+      },
+      "audit": null
+    },
+    {
+      "name": "check vcs control",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "vcs_user.display_name contains control characters"
+      },
+      "audit": null
+    },
+    {
+      "name": "check empty targets",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "targets cannot be empty"
+      },
+      "audit": null
+    },
+    {
+      "name": "check bad target",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "unsupported target \"bad\""
+      },
+      "audit": null
+    },
+    {
+      "name": "check project mismatch",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database target \"projects/other/instances/shared/databases/demo\" does not belong to project \"alpha\""
+      },
+      "audit": null
+    },
+    {
+      "name": "check group mismatch",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "database group target \"projects/other/databaseGroups/g\" does not belong to project \"alpha\""
+      },
+      "audit": null
+    },
+    {
+      "name": "check missing group",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database group \"g\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden instances/local/databases/demo",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/local/databases/demo not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden instances/shared/databases/denied",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/shared/databases/denied not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden instances/shared/databases/gone",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/shared/databases/gone not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden instances/retired/databases/demo",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/retired/databases/demo not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden projects/alpha/instances/shared/databases/demo",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database projects/alpha/instances/shared/databases/demo not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check hidden instances/foreign/databases/other",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/foreign/databases/other not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check no files",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: release files cannot be empty"
+      },
+      "audit": null
+    },
+    {
+      "name": "check duplicate",
+      "status": 400,
+      "body": {
+        "code": "invalid_argument",
+        "message": "invalid release files: found duplicate version \"10\""
+      },
+      "audit": null
+    },
+    {
+      "name": "check missing sheet",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "sheet \"projects/alpha/sheets/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check unsynced",
+      "status": 500,
+      "body": {
+        "code": "internal",
+        "message": "failed to check release versioned: not_found: database schema not found for empty"
+      },
+      "audit": null
+    },
+    {
+      "name": "check modified",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "WARNING",
+                "code": 1,
+                "title": "Applied file has been modified",
+                "content": "The file \"inline.sql\" with version \"1\" has already been applied to the database, but its content has been modified. Applied SHA256: legacy, Release SHA256: e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check constants",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "WARNING",
+                "code": 1,
+                "title": "Applied file has been modified",
+                "content": "The file \"inline.sql\" with version \"1\" has already been applied to the database, but its content has been modified. Applied SHA256: legacy, Release SHA256: e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ]
+          },
+          {
+            "file": "test.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          },
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check project database",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "projects/alpha/instances/local/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"local\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check configured postgres",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "test.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "NAMING_IDENTIFIER_CASE",
+                "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                "ruleType": "PARSER_BASED"
+              }
+            ],
+            "riskLevel": "LOW"
+          },
+          {
+            "file": "inline.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "NAMING_IDENTIFIER_CASE",
+                "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                "ruleType": "PARSER_BASED"
+              }
+            ],
+            "riskLevel": "LOW"
+          }
+        ],
+        "riskLevel": "LOW"
+      },
+      "audit": null
+    },
+    {
+      "name": "check rest",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "test.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          },
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          },
+          {
+            "file": "test.sql",
+            "target": "projects/alpha/instances/local/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"local\""
+              }
+            ]
+          },
+          {
+            "file": "inline.sql",
+            "target": "projects/alpha/instances/local/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"local\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check empty group",
+      "status": 200,
+      "body": {},
+      "audit": null
+    },
+    {
+      "name": "check scoped group",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "projects/alpha/instances/local/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"local\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check group ordering",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "projects/alpha/instances/local/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"local\""
+              }
+            ]
+          },
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check ordered sample",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: admin data source not found for instance \"shared\""
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check invalid unsampled",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "database instances/shared/databases/missing not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check inaccessible sheet",
+      "status": 404,
+      "body": {
+        "code": "not_found",
+        "message": "sheet \"projects/archived/sheets/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd\" not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "check unchanged",
+      "status": 200,
+      "body": {},
+      "audit": null
+    },
+    {
+      "name": "check active refresh",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "WARNING",
+                "code": 1,
+                "title": "Applied file has been modified",
+                "content": "The file \"inline.sql\" with version \"1\" has already been applied to the database, but its content has been modified. Applied SHA256: legacy, Release SHA256: e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "check full window",
+      "status": 429,
+      "body": {
+        "code": "resource_exhausted",
+        "message": "new VCS user would exceed the license user limit; increase the license user limit or wait for inactive VCS users to age out of the 90-day window"
+      },
+      "audit": null
+    },
+    {
+      "name": "check expired slot",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/shared/databases/demo",
+            "advices": [
+              {
+                "status": "WARNING",
+                "code": 1,
+                "title": "Applied file has been modified",
+                "content": "The file \"inline.sql\" with version \"1\" has already been applied to the database, but its content has been modified. Applied SHA256: legacy, Release SHA256: e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "concurrent VCS admission",
+      "statuses": [
+        200,
+        429
+      ],
+      "admitted": 1
+    },
+    {
       "name": "nil",
       "status": 400,
       "body": {
@@ -1029,7 +1636,7 @@
       "name": "mixed",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261212-RC00",
+        "name": "projects/alpha/releases/release_20261214-RC00",
         "category": "patch",
         "files": [
           {
@@ -1077,7 +1684,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261212-RC00",
+            "name": "projects/alpha/releases/release_20261214-RC00",
             "category": "patch",
             "files": [
               {
@@ -1106,7 +1713,7 @@
       "name": "iteration",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261212-RC01",
+        "name": "projects/alpha/releases/release_20261214-RC01",
         "category": "patch",
         "files": [
           {
@@ -1143,7 +1750,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261212-RC01",
+            "name": "projects/alpha/releases/release_20261214-RC01",
             "category": "patch",
             "files": [
               {
@@ -1166,7 +1773,7 @@
       "name": "declarative",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/new_20261212_00",
+        "name": "projects/alpha/releases/new_20261214_00",
         "category": "patch",
         "files": [
           {
@@ -1212,7 +1819,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/new_20261212_00",
+            "name": "projects/alpha/releases/new_20261214_00",
             "category": "patch",
             "files": [
               {
@@ -1240,7 +1847,7 @@
       "name": "rest create",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/web_20261213_00",
+        "name": "projects/alpha/releases/web_20261214_00",
         "category": "patch",
         "files": [
           {
@@ -1279,7 +1886,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/web_20261213_00",
+            "name": "projects/alpha/releases/web_20261214_00",
             "category": "patch",
             "files": [
               {
@@ -1302,7 +1909,7 @@
       "name": "vcs",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261212-RC02",
+        "name": "projects/alpha/releases/release_20261214-RC02",
         "files": [
           {
             "path": "test.sql",
@@ -1353,7 +1960,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261212-RC02",
+            "name": "projects/alpha/releases/release_20261214-RC02",
             "files": [
               {
                 "path": "test.sql",
@@ -1441,170 +2048,194 @@
     {
       "backend": "go",
       "binary": false,
+      "method": "CheckRelease",
+      "name": "projects/alpha/releases/web_20261214_00"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "CheckRelease",
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "CheckRelease",
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "CheckRelease",
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261213_00"
+      "name": "projects/alpha/releases/web_20261214_00"
     }
   ]
 }

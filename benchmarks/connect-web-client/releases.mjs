@@ -39,7 +39,9 @@ for(const binary of [false,true]){
     assert.equal(restored.name,name);
     const created=await client.createRelease({parent,releaseIdTemplate:"client_{date}_{iteration}",release:{category:"patch",type:1,files:[{version:"1",sheet:"projects/alpha/sheets/"+"ab".repeat(32)}]}},opts);
     assert.equal(created.files[0].version,"1");
-    for(const method of ["CreateRelease","ListReleases","GetRelease","ListReleaseCategories","UpdateRelease","DeleteRelease","UndeleteRelease"]){
+    const checked=await client.checkRelease({parent,targets:["instances/shared/databases/demo"],release:{type:1,files:[{path:"v.sql",version:"1",statement:new TextEncoder().encode("SELECT 1")}] }},opts);
+    assert.equal(checked.results[0].advices[0].title,"Applied file has been modified");
+    for(const method of ["CheckRelease","CreateRelease","ListReleases","GetRelease","ListReleaseCategories","UpdateRelease","DeleteRelease","UndeleteRelease"]){
       records.push({backend,binary,method,name});
     }
   }

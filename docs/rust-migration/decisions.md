@@ -1930,3 +1930,17 @@ target list in the verifier. Filter before hashing so removing a target
 that contributed no finding preserves the existing thread. Inspect the
 whole sheet before claiming it, since later statements can add a key
 or remove the table. Defer those changes until their effects are modeled.
+
+### Separate release checking from creation
+
+Reuse release validation and version sorting without persisting inline
+sheets. Check project references even for an applied revision. Keep
+already applied files out of analysis and report a changed hash explicitly.
+The comparison includes an isolated PostgreSQL target, a missing data
+source, a configured but unavailable parser advisor, an empty database
+group and a malformed target beyond the sampling limit.
+
+Treat a VCS refresh as a separate metadata operation. The verifier holds
+the same advisory key as the store while two requests compete for the
+last active slot. It checks that only one new identity survives, recent
+users can refresh at capacity and an expired row frees a slot.

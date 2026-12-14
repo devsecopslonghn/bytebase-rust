@@ -199,3 +199,7 @@ pinned metadata descriptors before refreshing a requested duration.
 The database sync slice includes both request and response messages for
 SyncDatabase and BatchSyncDatabases from the pinned database service.
 The export digest is recorded in m2-sync-scheduling-descriptors.log.
+
+Release checks use the pinned CheckReleaseRequest, CheckReleaseResponse,
+VCSUser and full Advice messages. Advice includes its status, code,
+text, positions and rule type for both binary and JSON clients.

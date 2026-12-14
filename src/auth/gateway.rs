@@ -51,6 +51,7 @@ pub(super) fn routes(service: AuthService) -> Router {
         .route("/v1/projects/{project}/accessGrants",any(access_grants))
         .route("/v1/projects/{project}/accessGrants/{entry}",any(access_grants))
         .route("/v1/projects/{project}/accessGrants:searchMy",any(access_grants))
+        .route("/v1/projects/{project}/releases:check",any(releases))
         .route("/v1/projects/{project}/releases",any(releases))
         .route("/v1/projects/{project}/releases/{entry}",any(releases))
         .route("/v1/projects/{project}/releases:listCategories",any(releases))
@@ -3290,6 +3291,21 @@ async fn releases(
             }
             _ => method_error(parts.method, parts.uri),
         };
+    }
+    if parts.uri.path().ends_with("/releases:check") {
+        if parts.method != Method::POST {
+            return method_error(parts.method, parts.uri);
+        }
+        let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+            return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+        };
+        let mut req: super::wire::bytebase::v1::CheckReleaseRequest =
+            match gateway_json::typed_body("bytebase.v1.CheckReleaseRequest", &bytes) {
+                Ok(req) => req,
+                Err(e) => return gateway_error(e),
+            };
+        req.parent = parent;
+        return gateway_response(service.check_release(ctx, req).await);
     }
     if parts.method == Method::POST && parts.uri.path().ends_with("/releases") {
         use super::wire::bytebase::v1::CreateReleaseRequest;

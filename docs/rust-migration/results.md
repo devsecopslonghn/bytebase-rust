@@ -3603,3 +3603,25 @@ all 11 affected suites passed in 2m41s with 293 paired cases, 56
 Web calls and 43 Rust guards. Timing records include the one-second
 bootstrap failure. See `benchmarks/results/m2-review-keys-affected.json`
 and `benchmarks/results/m2-review-keys-timings.json`.
+
+[Run 49262877724](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49262877724)
+passed all seven jobs for `d96242e` in 29m29s, including the release
+periodic synchronization comparison. The build took 13m03s. The HA lane
+shared the replica and periodic fixtures and took 16m12s.
+
+### CheckRelease for versioned files
+
+Two debug comparisons identified an extra audit write, missing source
+diagnostics and parser configuration errors on constant projections.
+The final debug comparison passed 87 ReleaseService cases and 32 Web
+calls in 14s. It includes simultaneous VCS requests for one remaining
+slot, project permission denial, scoped sheets, group ordering and
+validation beyond the sample.
+
+Local integration took 20m22s, including a 13m26s release build after
+regenerating wire types. Both descriptor checks, formatting and clippy
+passed. Workspace tests passed 443 with five ignored. Ten release
+verifiers took 2m51s across 351 cases and 104 Web calls. Six malformed
+authentication requests retained their recorded differences. Compare
+`benchmarks/results/m2-release-check-affected.json` with the checked-in
+auth-info summary. The timing file also includes earlier debug builds.

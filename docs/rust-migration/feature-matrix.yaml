@@ -1134,6 +1134,8 @@
       "source_paths": [
         "proto/v1/v1/release_service.proto",
         "backend/api/v1/release_service.go",
+        "backend/api/v1/release_service_check.go",
+        "backend/store/vcs_provider_user.go",
         "frontend/src/stores/app/release.ts"
       ],
       "source_symbols": [
@@ -1148,7 +1150,7 @@
         "ListReleaseCategories"
       ],
       "contracts": [
-        "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease remains open."
+        "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1157,6 +1159,7 @@
       ],
       "rust_paths": [
         "src/auth/releases.rs",
+        "src/auth/releases/check.rs",
         "src/store/release_filter.rs",
         "src/auth/sheets.rs",
         "src/auth/gateway.rs",

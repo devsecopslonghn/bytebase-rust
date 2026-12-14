@@ -2123,3 +2123,17 @@ defer mixed schema changes and arbitrary SQL.
 Local integration passed with 11 affected release suites, including
 review restart, thread updates and automatic rollout. The full CI
 matrix for this revision is pending.
+
+### Versioned release checks
+
+Implemented project authorization, database groups, ordered sampling,
+scoped sheet validation, revision comparison, bounded constant SELECT
+checks and VCS admission. The debug ReleaseService comparison passed
+87 cases and 32 Web calls. Analysis is limited to at most 16 files and
+16 expanded targets. Declarative checks, custom rules, arbitrary SQL
+and the full engine and advisor matrix remain open.
+
+The release checks passed local gates and 10 affected suites with six
+previously recorded auth-info differences. Full CI is pending for this
+revision. The preceding periodic release comparison passed in run
+49262877724 on d96242e.

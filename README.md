@@ -60,7 +60,7 @@ PostgreSQL metadata it serves these Connect and REST methods.
 - DatabaseCatalogService GetDatabaseCatalog and UpdateDatabaseCatalog.
 - InstanceRoleService ListInstanceRoles and ChangelogService GetChangelog and ListChangelogs.
 - RevisionService ListRevisions, GetRevision, BatchCreateRevisions and DeleteRevision.
-- ReleaseService GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the Go UpdateRelease rejection. CheckRelease remains open.
+- ReleaseService GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the Go UpdateRelease rejection. CheckRelease compares versioned file hashes and checks bounded constant SELECT statements on supported targets. Declarative analysis and AI linting remain open.
 - AccessGrantService GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant.
 - SubscriptionService GetSubscription, ExportVCSProviderUsers and self-hosted UploadLicense.
 - AIService Chat with OpenAI Chat Completions and Responses, Azure OpenAI, Claude and Gemini. Provider checks use loopback fixtures.
