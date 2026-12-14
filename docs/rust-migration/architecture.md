@@ -1663,3 +1663,17 @@ sets, switches review rules, and retries a mixed sheet after a crash.
 A separate submitted issue retains the open finding until its next
 review supersedes the thread. Check for one task for the corrected
 statement and no execution under a manual rollout policy.
+
+### SQL editor constant projections
+
+Resolve the database under the authenticated workspace and recheck
+ownership and active state when reading the instance configuration.
+The initial PostgreSQL path requires a single admin source, no enforced
+query data policy, and permission to get the database and select.
+Validate the complete batch before connecting. Restrict it to 64 KiB
+and 32 constant SELECT statements. Only the editor accepts AS aliases.
+
+Use a read-only transaction. Read column metadata from PostgreSQL and
+rows in text format so NUMERIC stays exact. Record the original SQL
+in query history and omit rows in audit responses. Keep the engine
+latency per result and the elapsed duration for the whole request.

@@ -3688,6 +3688,18 @@ async fn database_resource(
         );
     }
     if parts.method == Method::POST {
+        if let Some(id) = ids.get("database").and_then(|id| id.strip_suffix(":query")) {
+            let Ok(bytes) = axum::body::to_bytes(body, 4 * 1024 * 1024).await else {
+                return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+            };
+            let mut req: super::wire::bytebase::v1::QueryRequest =
+                match gateway_json::typed_body("bytebase.v1.QueryRequest", &bytes) {
+                    Ok(v) => v,
+                    Err(e) => return gateway_error(e),
+                };
+            req.name = format!("{parent}/databases/{id}");
+            return gateway_response(service.sql_query(ctx, req).await);
+        }
         use super::wire::bytebase::v1::{BatchSyncDatabasesRequest, SyncDatabaseRequest};
         let single = ids.get("database").and_then(|id| id.strip_suffix(":sync"));
         let batch =

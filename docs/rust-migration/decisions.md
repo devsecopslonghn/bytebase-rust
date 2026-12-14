@@ -1987,3 +1987,11 @@ every statement before claiming a mixed sheet. Counting all statements
 toward the 64-statement bound keeps a long sequence of clean writes
 from bypassing the limit. Compare retained fingerprints after moving
 a finding across a clean statement and changing the target order.
+
+### Preserve query history and response SQL independently
+
+SQL Editor requests may set a row limit. The PostgreSQL driver applies
+the cap per statement, so the response and its audit copy may contain
+rewritten SQL. History retains the entire input string. The comparison
+checks latency presence and agreement between each result and its
+audit copy, then removes measured durations before comparing servers.

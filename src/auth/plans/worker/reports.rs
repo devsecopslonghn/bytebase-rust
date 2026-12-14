@@ -106,28 +106,7 @@ fn advice(
     )
 }
 
-// Syntax errors precede schema lookup. Recognize only entire lists of
-// constant projections, which cannot reference a table or require EXPLAIN.
-pub(in crate::auth) fn constant_projections(sql: &str) -> bool {
-    static SELECT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
-        // Doubled quotes work in both dialects. Backslashes depend on
-        // session settings. Consume delimiters only outside literals.
-        let atom =
-            r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,18})?|(?i-u:TRUE|FALSE|NULL)|'(?:[^'\\\x00-\x1f]|'')*')";
-        regex::Regex::new(&format!(
-            r"\A[ \t\r\n]*(?i-u:SELECT)[ \t\r\n]+{atom}(?:[ \t\r\n]*,[ \t\r\n]*{atom})*[ \t\r\n]*(?:;|\z)"
-        ))
-        .unwrap()
-    });
-    let mut rest = sql.trim_end_matches([' ', '\t', '\r', '\n']);
-    while let Some(statement) = SELECT.find(rest) {
-        rest = &rest[statement.end()..];
-        if rest.is_empty() {
-            return true;
-        }
-    }
-    false
-}
+pub(in crate::auth) use crate::auth::projections::constant_projections;
 
 fn projection_report(row: &tokio_postgres::Row, secret: &str, project: &str) -> Option<Value> {
     let instance: &str = row.get(0);

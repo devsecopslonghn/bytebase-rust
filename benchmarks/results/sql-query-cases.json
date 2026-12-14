@@ -1,0 +1,1540 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 28,
+    "web_calls": 8,
+    "rust_guards": 3,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "label": "anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "invalid",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "failed to parse \"bad\": invalid request \"bad\""
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "workspaces/ws-a",
+          "status": {
+            "code": 3,
+            "message": "failed to parse \"bad\": invalid request \"bad\""
+          },
+          "request": {
+            "name": "bad",
+            "statement": "SELECT 42;"
+          },
+          "resource": "bad",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "missing instance",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"missing\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "missing database",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/unknown\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "foreign",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "deleted",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/gone\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "database \"instances/shared/databases/gone\" not found"
+          },
+          "request": {
+            "name": "instances/shared/databases/gone",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/gone",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "archived project",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "project \"archived\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "shared mismatch",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"projects/alpha/instances/shared\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "scoped mismatch",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"local\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "forbidden project",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.SQLService/Query\", user does not have permission \"bb.databases.get\", extra [projects/other]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "Ch0vYnl0ZWJhc2UudjEuU1FMU2VydmljZS9RdWVyeRIQYmIuZGF0YWJhc2VzLmdldBoOcHJvamVjdHMvb3RoZXI",
+              "debug": {
+                "method": "/bytebase.v1.SQLService/Query",
+                "requiredPermissions": [
+                  "bb.databases.get"
+                ],
+                "resources": [
+                  "projects/other"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "no admin",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance has no admin data source"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance has no admin data source"
+          },
+          "request": {
+            "name": "instances/unconfigured/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/unconfigured/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ambiguous readers",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "failed_precondition",
+          "message": "instance has multiple read-only data sources, please specify data_source_id explicitly"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 9,
+            "message": "instance has multiple read-only data sources, please specify data_source_id explicitly"
+          },
+          "request": {
+            "name": "instances/multiple/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/multiple/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "unknown source",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "data source \"absent\" not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 5,
+            "message": "data source \"absent\" not found"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "dataSourceId": "absent"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "shared",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "dataSourceId": "admin"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "editor",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 LIMIT 100;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 100,
+            "schema": "public",
+            "queryOption": {}
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 LIMIT 100;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "scoped REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "types",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?",
+                "?column?",
+                "?column?",
+                "?column?",
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4",
+                "INT4",
+                "BOOL",
+                "TEXT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "12"
+                    },
+                    {
+                      "int64Value": "-3"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 12, -3, TRUE, NULL, 'H\u00e0 N\u1ed9i';"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 12, -3, TRUE, NULL, 'H\u00e0 N\u1ed9i';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 12, -3, TRUE, NULL, 'H\u00e0 N\u1ed9i';"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?",
+                  "?column?",
+                  "?column?",
+                  "?column?",
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4",
+                  "INT4",
+                  "BOOL",
+                  "TEXT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 12, -3, TRUE, NULL, 'H\u00e0 N\u1ed9i';"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42;"
+            },
+            {
+              "columnNames": [
+                "?column?",
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "TEXT",
+                "BOOL"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "a;b"
+                    },
+                    {
+                      "boolValue": false
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 'a;b', FALSE;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42; SELECT 'a;b', FALSE;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42; SELECT 'a;b', FALSE;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42;"
+              },
+              {
+                "columnNames": [
+                  "?column?",
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "TEXT",
+                  "BOOL"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 'a;b', FALSE;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "aliases",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "Is live",
+                "n"
+              ],
+              "columnTypeNames": [
+                "INT4",
+                "BOOL",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 AS id, FALSE AS \"Is live\", NULL AS \"n\";"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, FALSE AS \"Is live\", NULL AS \"n\";",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, FALSE AS \"Is live\", NULL AS \"n\";"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "Is live",
+                  "n"
+                ],
+                "columnTypeNames": [
+                  "INT4",
+                  "BOOL",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 AS id, FALSE AS \"Is live\", NULL AS \"n\";"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "quoted alias",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "a;\"b"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "42"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 42 AS \"a;\"\"b\";"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 42 AS \"a;\"\"b\";",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 42 AS \"a;\"\"b\";"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "a;\"b"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 42 AS \"a;\"\"b\";"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "large integer",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT8"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9007199254740993;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 9007199254740993;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9007199254740993;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT8"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9007199254740993;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "decimal",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "-1.25"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT -1.25;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -1.25;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -1.25;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "NUMERIC"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT -1.25;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "limit without terminator",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 9 LIMIT 5"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 9",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 9",
+            "limit": 5
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 9 LIMIT 5"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "limit batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "99"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 99 LIMIT 2;"
+            },
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "10"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT 10 LIMIT 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 99; SELECT 10;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 99; SELECT 10;",
+            "limit": 2
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 99 LIMIT 2;"
+              },
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT 10 LIMIT 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "escaped string",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?",
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "TEXT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "it's Friday"
+                    },
+                    {
+                      "stringValue": "x;y"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 'it''s Friday', 'x;y';"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 'it''s Friday', 'x;y';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 'it''s Friday', 'x;y';"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?",
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "TEXT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 'it''s Friday', 'x;y';"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "instances/shared/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "instances/shared/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "instances/shared/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "instances/shared/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/alpha",
+      "columns": [
+        "?column?"
+      ],
+      "types": [
+        "INT4"
+      ],
+      "row": [
+        [
+          "int64Value",
+          "42"
+        ]
+      ]
+    }
+  ]
+}

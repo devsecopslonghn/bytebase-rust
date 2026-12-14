@@ -1669,6 +1669,9 @@
       "source_paths": [
         "proto/v1/v1/sql_service.proto",
         "backend/api/v1/sql_service.go",
+        "backend/component/query/query.go",
+        "backend/plugin/db/drivers/result.go",
+        "frontend/src/hooks/useExecuteSQL.ts",
         "backend/api/v1/query_history_service.go",
         "backend/store/query_history.go",
         "frontend/src/modules/sql-editor/store/queryHistory.ts"
@@ -1676,6 +1679,10 @@
       "source_symbols": [
         "SQLService",
         "Query",
+        "prepareRelatedMessage",
+        "routeDataSource",
+        "checkAndGetDataSourceQueriable",
+        "createQueryHistory",
         "AdminExecute",
         "SearchQueryHistories",
         "ListQueryHistories",
@@ -1684,7 +1691,8 @@
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
-        "Query, AdminExecute and Export remain open."
+        "Query supports bounded PostgreSQL constant projections on a single admin source. Check database and SQL permissions, shared and project-scoped paths, typed rows, audit omission of rows, and query history with original SQL.",
+        "Table access, masking and grants, additional routing and policies, EXPLAIN, general Query, AdminExecute and Export remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1693,10 +1701,16 @@
       ],
       "rust_paths": [
         "src/auth/service.rs",
+        "src/auth/sql_query.rs",
+        "src/auth/projections.rs",
+        "src/auth/gateway.rs",
         "src/auth/histories.rs",
         "src/store/query_filter.rs"
       ],
       "checks": [
+        "benchmarks/verify_sql_query.py",
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/results/sql-query-cases.json",
         "benchmarks/verify_history.py",
         "benchmarks/connect-web-client/history.mjs",
         "benchmarks/results/history-cases.json"

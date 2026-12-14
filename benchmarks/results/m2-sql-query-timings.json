@@ -1,0 +1,178 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-14T19:10:31+07:00",
+      "end": "2026-12-14T19:11:13+07:00",
+      "outcome": "pass",
+      "seconds": 42
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-14T19:11:13+07:00",
+      "end": "2026-12-14T19:11:14+07:00",
+      "outcome": "fail",
+      "seconds": 1
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-14T19:11:20+07:00",
+      "end": "2026-12-14T19:13:50+07:00",
+      "outcome": "pass",
+      "seconds": 150
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-14T19:13:50+07:00",
+      "end": "2026-12-14T19:15:22+07:00",
+      "outcome": "pass",
+      "seconds": 92
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-14T19:15:57+07:00",
+      "end": "2026-12-14T19:15:58+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-14T19:15:58+07:00",
+      "end": "2026-12-14T19:15:59+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-14T19:15:59+07:00",
+      "end": "2026-12-14T19:16:00+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-14T19:16:00+07:00",
+      "end": "2026-12-14T19:17:01+07:00",
+      "outcome": "pass",
+      "seconds": 61
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-14T19:17:01+07:00",
+      "end": "2026-12-14T19:18:36+07:00",
+      "outcome": "pass",
+      "seconds": 95
+    },
+    {
+      "name": "release",
+      "start": "2026-12-14T19:18:36+07:00",
+      "end": "2026-12-14T19:32:18+07:00",
+      "outcome": "pass",
+      "seconds": 822
+    }
+  ],
+  "debug": [
+    {
+      "name": "sql_query",
+      "start": "2026-12-14T19:15:24+07:00",
+      "end": "2026-12-14T19:15:41+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "sql_query",
+      "start": "2026-12-14T19:32:19+07:00",
+      "end": "2026-12-14T19:32:31+07:00",
+      "outcome": "pass",
+      "seconds": 12
+    },
+    {
+      "name": "history",
+      "start": "2026-12-14T19:32:31+07:00",
+      "end": "2026-12-14T19:32:36+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "database_catalog",
+      "start": "2026-12-14T19:32:36+07:00",
+      "end": "2026-12-14T19:32:43+07:00",
+      "outcome": "pass",
+      "seconds": 7
+    },
+    {
+      "name": "database_schema",
+      "start": "2026-12-14T19:32:43+07:00",
+      "end": "2026-12-14T19:32:48+07:00",
+      "outcome": "pass",
+      "seconds": 5
+    },
+    {
+      "name": "database_sync",
+      "start": "2026-12-14T19:32:48+07:00",
+      "end": "2026-12-14T19:34:41+07:00",
+      "outcome": "pass",
+      "seconds": 113
+    },
+    {
+      "name": "pg_preview",
+      "start": "2026-12-14T19:34:41+07:00",
+      "end": "2026-12-14T19:34:49+07:00",
+      "outcome": "pass",
+      "seconds": 8
+    },
+    {
+      "name": "plan_rules",
+      "start": "2026-12-14T19:34:49+07:00",
+      "end": "2026-12-14T19:35:34+07:00",
+      "outcome": "fail",
+      "seconds": 45
+    },
+    {
+      "name": "plan_rules",
+      "start": "2026-12-14T19:35:42+07:00",
+      "end": "2026-12-14T19:36:20+07:00",
+      "outcome": "pass",
+      "seconds": 38
+    },
+    {
+      "name": "review_findings",
+      "start": "2026-12-14T19:36:20+07:00",
+      "end": "2026-12-14T19:36:45+07:00",
+      "outcome": "pass",
+      "seconds": 25
+    },
+    {
+      "name": "releases",
+      "start": "2026-12-14T19:36:45+07:00",
+      "end": "2026-12-14T19:37:00+07:00",
+      "outcome": "pass",
+      "seconds": 15
+    },
+    {
+      "name": "auth_info",
+      "start": "2026-12-14T19:37:00+07:00",
+      "end": "2026-12-14T19:37:17+07:00",
+      "outcome": "pass",
+      "seconds": 17
+    },
+    {
+      "name": "logout",
+      "start": "2026-12-14T19:37:17+07:00",
+      "end": "2026-12-14T19:37:27+07:00",
+      "outcome": "pass",
+      "seconds": 10
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 1266,
+    "debug": 17,
+    "release_verifiers": 300
+  },
+  "binaries": {
+    "bytebase-rust": "0ca05bc98333123de79572c70eb9097b9c861ea978114275dd945812450edcb4",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  }
+}

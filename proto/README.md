@@ -203,3 +203,8 @@ The export digest is recorded in m2-sync-scheduling-descriptors.log.
 Release checks use the pinned CheckReleaseRequest, CheckReleaseResponse,
 VCSUser and full Advice messages. Advice includes its status, code,
 text, positions and rule type for both binary and JSON clients.
+
+The SQL editor uses QueryRequest, QueryOption, QueryResponse,
+QueryResult, QueryRow, RowValue and MaskingReason from the pinned SQL
+service. The direct dependency on google/protobuf/struct.proto resolves
+the NULL and structured value branches of RowValue.

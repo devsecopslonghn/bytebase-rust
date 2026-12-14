@@ -586,8 +586,17 @@ impl AuthService {
         let current_user = self.clone();
         let list_users = self.clone();
         let batch_users = self.clone();
+        use super::wire::bytebase::v1::{QueryRequest, QueryResponse};
+        let query = self.clone();
         // SQLService keeps the pre-upgrade RPCs. IAM errors identify the requested method.
-        let mut connect = Router::new();
+        let mut connect = Router::new().route::<_, QueryRequest, QueryResponse>(
+            "bytebase.v1.SQLService",
+            "Query",
+            handler_fn(move |ctx, req| {
+                let service = query.clone();
+                async move { service.sql_query(ctx, req).await }
+            }),
+        );
         for (name, method) in [
             ("bytebase.v1.QueryHistoryService", super::histories::LIST),
             ("bytebase.v1.SQLService", super::histories::SQL_LIST),
@@ -2288,6 +2297,7 @@ impl AuthService {
             .route_service(super::histories::GET, service.clone())
             .route_service(super::histories::LIST, service.clone())
             .route_service(super::histories::SEARCH, service.clone())
+            .route_service(super::sql_query::QUERY, service.clone())
             .route_service(super::histories::SQL_GET, service.clone())
             .route_service(super::histories::SQL_LIST, service.clone())
             .route_service(super::histories::SQL_SEARCH, service.clone())

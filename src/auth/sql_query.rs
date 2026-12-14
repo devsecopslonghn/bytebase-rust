@@ -1,0 +1,293 @@
+//! Read-only PostgreSQL constant projections from the SQL editor.
+use super::{
+    database_target::DatabaseTarget,
+    instances::preview,
+    project_create::ProjectAudit,
+    projections::projection_statements,
+    service::AuthService,
+    wire::bytebase::v1::{QueryRequest, QueryResponse},
+};
+use crate::store::{metadata_json, request::RequestDb};
+use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+use serde_json::{Value, json};
+use std::time::{Duration, Instant};
+
+pub(super) const QUERY: &str = "/bytebase.v1.SQLService/Query";
+
+fn duration(elapsed: Duration) -> String {
+    format!("{}.{:09}s", elapsed.as_secs(), elapsed.subsec_nanos())
+}
+
+fn unsupported() -> ConnectError {
+    ConnectError::unimplemented("unsupported SQL query or data source")
+}
+
+fn internal(_: impl std::fmt::Display) -> ConnectError {
+    ConnectError::internal("failed to run PostgreSQL query")
+}
+
+impl AuthService {
+    pub(super) async fn sql_query(
+        &self,
+        ctx: RequestContext,
+        req: QueryRequest,
+    ) -> ServiceResult<QueryResponse> {
+        let started = Instant::now();
+        use super::projects::resource_ids;
+        if resource_ids(&req.name, ["instances", "databases"]).is_err()
+            && let Err(e) = resource_ids(&req.name, ["projects", "instances", "databases"])
+        {
+            let access = self
+                .authorize_projects(&ctx, QUERY, "bb.databases.get", &[])
+                .await?;
+            let error = ConnectError::invalid_argument(format!(
+                "failed to parse {:?}: {}",
+                req.name,
+                e.message.unwrap_or_default()
+            ));
+            ProjectAudit {
+                started,
+                method: QUERY,
+                parent: format!("workspaces/{}", access.claims.workspace_id),
+                resource: req.name.clone(),
+                request: json!(req),
+            }
+            .write::<Value>(self, &ctx, &access.user, access.claims, &Err(error.clone()))
+            .await;
+            return Err(error);
+        }
+        let target = self
+            .database_target(&ctx, &req.name, QUERY, "bb.databases.get", "")
+            .await?;
+        let result = self.project_constants(&ctx, &target, &req).await;
+        let audit = result
+            .as_ref()
+            .map(|response| {
+                let mut value = json!(response);
+                if let Some(results) = value["results"].as_array_mut() {
+                    for result in results {
+                        if let Some(fields) = result.as_object_mut() {
+                            fields.remove("rows");
+                        }
+                    }
+                }
+                value
+            })
+            .map_err(Clone::clone);
+        ProjectAudit {
+            started,
+            method: QUERY,
+            parent: format!("projects/{}", target.project),
+            resource: req.name.clone(),
+            request: json!(req),
+        }
+        .write(
+            self,
+            &ctx,
+            &target.access.user,
+            target.access.claims,
+            &audit,
+        )
+        .await;
+        result.map(Response::new)
+    }
+
+    async fn project_constants(
+        &self,
+        ctx: &RequestContext,
+        target: &DatabaseTarget,
+        req: &QueryRequest,
+    ) -> Result<QueryResponse, ConnectError> {
+        if req.statement.len() > 65536
+            || req.explain
+            || req.container.as_deref().is_some_and(|s| !s.is_empty())
+            || !matches!(req.schema.as_deref(), None | Some("" | "public"))
+        {
+            return Err(unsupported());
+        }
+        let statements = projection_statements(&req.statement).ok_or_else(unsupported)?;
+        let access = &target.access;
+        let ws = &access.claims.workspace_id;
+        let rows=target.db.query_static(
+            "SELECT i.metadata::text, NOT EXISTS(SELECT FROM policy pol WHERE pol.workspace=i.workspace
+              AND pol.enforce AND pol.type='QUERY_DATA' AND pol.resource IN ('workspaces/'||i.workspace,'projects/'||p.resource_id))
+            FROM instance i JOIN db d ON d.instance=i.resource_id
+            JOIN project p ON p.resource_id=d.project AND p.workspace=i.workspace
+            WHERE i.workspace=$1 AND i.resource_id=$2 AND d.name=$3 AND d.project=$4
+              AND i.project IS NOT DISTINCT FROM $5::text AND NOT i.deleted AND NOT d.deleted AND NOT p.deleted",
+            vec![Box::new(ws.clone()),Box::new(target.instance.clone()),Box::new(target.database.clone()),
+                Box::new(target.project.clone()),Box::new(target.owner.clone())]).await.map_err(internal)?;
+        let row = rows
+            .first()
+            .ok_or_else(|| ConnectError::not_found(format!("database {:?} not found", req.name)))?;
+        let meta =
+            json!(metadata_json::decode("bytebase.store.Instance", row.get(0)).map_err(internal)?);
+        let sources = meta["dataSources"]
+            .as_array()
+            .map(Vec::as_slice)
+            .unwrap_or_default();
+        if !req.data_source_id.is_empty() && !sources.iter().any(|s| s["id"] == req.data_source_id)
+        {
+            return Err(ConnectError::not_found(format!(
+                "data source {:?} not found",
+                req.data_source_id
+            )));
+        }
+        if req.data_source_id.is_empty()
+            && sources.iter().filter(|s| s["type"] == "READ_ONLY").count() > 1
+        {
+            return Err(ConnectError::failed_precondition(
+                "instance has multiple read-only data sources, please specify data_source_id explicitly",
+            ));
+        }
+        if sources.is_empty() {
+            return Err(ConnectError::failed_precondition(
+                "instance has no admin data source",
+            ));
+        }
+        if !row.get::<_, bool>(1)
+            || meta["engine"] != "POSTGRES"
+            || sources.len() != 1
+            || sources[0]["type"] != "ADMIN"
+        {
+            return Err(unsupported());
+        }
+        self.authorize_project_principal(
+            ctx,
+            QUERY,
+            "bb.sql.select",
+            &[format!("projects/{}", target.project)],
+            &access.user,
+            &access.claims,
+        )
+        .await?;
+        let mut db = preview::sync_client(
+            &meta,
+            &self.secret,
+            &target.instance,
+            Some(&target.database),
+        )
+        .await?;
+        let started = Instant::now();
+        let outcome = tokio::time::timeout(
+            Duration::from_secs(10),
+            read(&mut db, statements, req.limit),
+        )
+        .await
+        .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
+        .and_then(|x| x);
+        drop(db);
+        let mut payload = json!({"duration":duration(started.elapsed())});
+        if let Err(error) = &outcome {
+            payload["error"] = json!(error.message.as_deref().unwrap_or_default());
+        }
+        let history = RequestDb::new(
+            self.pool.clone(),
+            Some(Instant::now() + Duration::from_secs(10)),
+        );
+        if history
+            .query_static(
+                "INSERT INTO query_history(creator,project,database,statement,type,payload)
+            VALUES ($1,$2,$3,$4,'QUERY',$5::text::jsonb)",
+                vec![
+                    Box::new(access.user.email.clone()),
+                    Box::new(target.project.clone()),
+                    Box::new(req.name.clone()),
+                    Box::new(req.statement.clone()),
+                    Box::new(payload.to_string()),
+                ],
+            )
+            .await
+            .is_err()
+        {
+            eprintln!("failed to record SQL query history");
+        }
+        outcome
+    }
+}
+
+// Use the PostgreSQL type description with text-format rows. NUMERIC must
+// preserve all digits, including trailing zeros, across the JSON boundary.
+async fn read(
+    db: &mut tokio_postgres::Client,
+    statements: Vec<&str>,
+    limit: i32,
+) -> Result<QueryResponse, ConnectError> {
+    use tokio_postgres::{SimpleQueryMessage, types::Type};
+    let tx = db
+        .build_transaction()
+        .read_only(true)
+        .start()
+        .await
+        .map_err(internal)?;
+    let mut results = Vec::with_capacity(statements.len());
+    for statement in statements {
+        let limited;
+        let statement = if limit > 0 {
+            let (sql, end) = statement
+                .strip_suffix(';')
+                .map_or((statement, ""), |sql| (sql, ";"));
+            limited = format!("{sql} LIMIT {limit}{end}");
+            limited.as_str()
+        } else {
+            statement
+        };
+        let start = Instant::now();
+        let prepared = tx.prepare(statement).await.map_err(internal)?;
+        let mut names = Vec::new();
+        let mut types = Vec::new();
+        for col in prepared.columns() {
+            names.push(col.name());
+            types.push(col.type_().name().to_ascii_uppercase());
+        }
+        let messages = tx.simple_query(statement).await.map_err(internal)?;
+        let mut rows = Vec::new();
+        for message in &messages {
+            let SimpleQueryMessage::Row(row) = message else {
+                continue;
+            };
+            let mut values = Vec::new();
+            for (i, column) in prepared.columns().iter().enumerate() {
+                let value = match (column.type_(), row.try_get(i).map_err(internal)?) {
+                    (_, None) => json!({"nullValue":null}),
+                    (&Type::INT4 | &Type::INT8, Some(n)) => json!({"int64Value":n}),
+                    (&Type::BOOL, Some(flag)) => json!({"boolValue":flag=="t"}),
+                    (&Type::TEXT | &Type::NUMERIC, Some(text)) => json!({"stringValue":text}),
+                    _ => return Err(unsupported()),
+                };
+                values.push(value);
+            }
+            rows.push(json!({"values":values}));
+        }
+        results.push(
+            json!({"statement":statement,"columnNames":names,"columnTypeNames":types,
+            "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())}),
+        );
+    }
+    tx.commit().await.map_err(internal)?;
+    serde_json::from_value(json!({"results":results})).map_err(internal)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::projection_statements;
+    #[test]
+    fn reject_the_entire_batch_before_opening_a_connection() {
+        assert_eq!(
+            projection_statements("SELECT 'x;''y'; SELECT 42;")
+                .unwrap()
+                .len(),
+            2
+        );
+        for bad in [
+            "SELECT 1; DELETE FROM t",
+            "SELECT f()",
+            "SELECT 1 FROM t",
+            "SELECT 1; -- skip",
+            "SELECT 1 + 1",
+        ] {
+            assert!(projection_statements(bad).is_none());
+        }
+        assert!(projection_statements(&"SELECT 1;".repeat(33)).is_none());
+    }
+}

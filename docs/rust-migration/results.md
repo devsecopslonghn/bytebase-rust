@@ -3694,3 +3694,30 @@ include approval, review, thread resolution, worker interruption, restart
 and automatic rollout.
 See `benchmarks/results/m2-review-dml-affected.json` and
 `benchmarks/results/m2-review-dml-timings.json` for inputs and timings.
+
+### SQLService.Query on PostgreSQL
+
+Compared the pinned Go server at 746a8d401e9ecce10deec8e0069efe67660cef11
+and Rust against disposable metadata and target databases. Twenty
+Go reference requests informed the history and audit assertions.
+The initial descriptor export required a direct struct.proto import.
+An invalid Cargo filter invocation was corrected before running the
+four focused tests. Incremental check took 42s, focused tests 150s
+and the debug build 92s. The debug differential took 17s for 28 paired
+cases, eight Connect-Web calls and three Rust guards. The same Query
+suite took 12s on release.
+
+The frozen integration passed both descriptor checks, formatting,
+clippy and 447 Rust tests with five ignored. The release step took
+13m42s including command overhead. The first plan_rules invocation
+rejected release CLI arguments before testing. This fixture uses
+its own licensed Go overlay and the workspace loopback test binary.
+
+From descriptor verification through release the batch took 16m21s.
+Eleven affected suites then took 5m09s wall time including diagnosis
+and retry. They covered 474 paired cases, 124 Connect-Web calls and
+12 Rust guards. The auth_info diagnostic still shows 54 of 60 matches
+with the same six known differences in malformed requests and abrupt
+connection closure. Other affected suites passed. Full CI for this
+revision is pending. See `benchmarks/results/sql-query-cases.json`,
+`m2-sql-query-timings.json` and `m2-sql-query-affected.json`.

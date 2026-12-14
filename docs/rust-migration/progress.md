@@ -2175,3 +2175,20 @@ predicates, broad SQL parsing, default-policy DML and AI remain open.
 
 The local integration passed 303 paired cases. Full CI for this
 revision remains pending.
+
+### PostgreSQL SQL Editor queries
+
+The first Query slice handles constant SELECT statements and aliases
+on a database with one admin source and no enforced query data policy.
+It covers database and query permissions, scoped names, read-only
+execution, typed results, full query history and audit row omission.
+Table reads, masking, access grants, general routing, other engines,
+EXPLAIN, AdminExecute and Export remain open.
+
+CI [49278560473](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49278560473)
+passed all seven jobs on 3c86e56 in 29m37s. The DML and SQL Editor
+integration checks are tracked separately.
+
+The SQL Editor release comparison passed 28 cases plus eight browser
+calls and three Rust guards. The broader local batch retained six
+known auth_info differences. Full regression on the new SHA is pending.

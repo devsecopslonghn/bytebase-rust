@@ -36,7 +36,7 @@ func main() {
     statusFile:=(&v1.AuditLog{}).ProtoReflect().Descriptor().Fields().ByName("status").Message().ParentFile()
     file := &d.FileDescriptorProto{
         Name:proto.String("auth.proto"), Package:proto.String("bytebase.v1"), Syntax:proto.String("proto3"),
-        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path(),statusFile.Path(),"google/protobuf/any.proto"},
+        Dependency:[]string{duration.GetName(),timestamp.GetName(),color.Path(),mask.GetName(),expr.Path(),syntax.Path(),statusFile.Path(),"google/protobuf/any.proto","google/protobuf/struct.proto"},
         MessageType:[]*d.DescriptorProto{
             message(&v1.TestWebhookRequest{}),message(&v1.TestWebhookResponse{}),
             message(&v1.AddWebhookRequest{}),message(&v1.UpdateWebhookRequest{}),message(&v1.RemoveWebhookRequest{}),
@@ -58,6 +58,8 @@ func main() {
             message(&v1.TestIdentityProviderRequest{}), message(&v1.TestIdentityProviderResponse{}), message(&v1.OAuth2IdentityProviderTestRequestContext{}), message(&v1.OIDCIdentityProviderTestRequestContext{}), message(&v1.LDAPIdentityProviderTestRequestContext{}),
             message(&v1.CreateIdentityProviderRequest{}), message(&v1.UpdateIdentityProviderRequest{}), message(&v1.DeleteIdentityProviderRequest{}),
             message(&v1.GetIdentityProviderRequest{}), message(&v1.ListIdentityProvidersRequest{}), message(&v1.ListIdentityProvidersResponse{}),
+            message(&v1.QueryRequest{}),message(&v1.QueryResponse{}),message(&v1.QueryOption{}),
+            message(&v1.QueryResult{}),message(&v1.QueryRow{}),message(&v1.RowValue{}),message(&v1.MaskingReason{}),
             message(&v1.QueryHistory{}), message(&v1.GetQueryHistoryRequest{}), message(&v1.SearchQueryHistoriesRequest{}), message(&v1.SearchQueryHistoriesResponse{}), message(&v1.ListQueryHistoriesRequest{}), message(&v1.ListQueryHistoriesResponse{}),
             message(&v1.ExportAuditLogsRequest{}),message(&v1.ExportAuditLogsResponse{}),
             message(&v1.SearchAuditLogsRequest{}), message(&v1.SearchAuditLogsResponse{}), message(&v1.AuditLog{}),
