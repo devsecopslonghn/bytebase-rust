@@ -62,7 +62,7 @@ def rpc(servers, issue=301, method='RunReview'):
     return results[0]
 
 
-def state(urls, expected, attempt, audits):
+def state(urls, expected, attempt, audits, *, finding=False):
     states = []
     for url in urls:
         record = json.loads(sql(url, """SELECT json_build_object(
@@ -79,6 +79,16 @@ def state(urls, expected, attempt, audits):
         assert record['prior'][0] == ('RESOLVED' if done else 'OPEN'), record
         assert record['prior'][1]['reviewMetadata'].get('superseded', False) == done
         assert [item[0] for item in record['events']] == ([301, 302] if done else [302]), record
+        if finding:
+            record['results'] = json.loads(sql(url, """SELECT coalesce(json_agg(json_build_array(thread_state,payload)), '[]')
+              FROM issue_comment WHERE issue_id=301 AND payload ? 'reviewMetadata' AND resource_id<>'prior'"""))
+            if done:
+                root, = record['results']
+                assert root[0] == 'OPEN' and root[1]['reviewMetadata']['attempt'] == '1'
+                assert record['events'][0][1]['reviewRunCompletion'] == dict(
+                    postedCount=1, attempt='1', supersededCount=1)
+            else:
+                assert not record['results'], record
         assert record['tasks'] == 0
         record['audit'] = snapshot(url)['audit']
         assert len(record['audit']) == audits, record
@@ -139,12 +149,17 @@ def queued_guards(url):
             FROM generate_series(281,289) n""")
 
 
-def exercise(root, urls, binaries, policy):
+def exercise(root, urls, binaries, policy, *, finding_setup=None):
     prepare(urls)
     if policy:
         synced_targets(urls, policy)
         queued_guards(urls[1])
+    if finding_setup:
+        finding_setup(urls)
     cases = []
+
+    def current(expected, attempt, audits):
+        return state(urls, expected, attempt, audits, finding=bool(finding_setup))
 
     def start(stack, suffix):
         return [stack.enter_context(app(binary, url, root, go=i == 0, go_args=['--ha'],
@@ -172,7 +187,7 @@ def exercise(root, urls, binaries, policy):
             wait_for(url, "SELECT status FROM review_run WHERE issue_id=302", 'DONE')
             assert sql(url, """SELECT count(*) FROM review_run r JOIN replica_heartbeat h
                 ON h.replica_id=r.replica_id WHERE r.issue_id=301 AND r.status='RUNNING'""") == '1'
-        cases.append(state(urls, 'RUNNING', 0, 2))
+        cases.append(current('RUNNING', 0, 2))
         for _, process in active:
             assert process.poll() is None
             process.kill()
@@ -184,18 +199,18 @@ def exercise(root, urls, binaries, policy):
         sql(url, """DROP TRIGGER hold_completion ON issue_comment;
             DROP FUNCTION hold_completion();
             UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes';""")
-    assert state(urls, 'RUNNING', 0, 2) == cases[0]
+    assert current('RUNNING', 0, 2) == cases[0]
     with ExitStack() as stack:
         restarted = start(stack, '-restart')
         for url in urls:
             wait_for(url, "SELECT status FROM review_run WHERE issue_id=301", 'FAILED')
         failed = rpc(restarted, method='GetReviewRun')
         assert failed['error'] == dict(code=2, message='Review run abandoned: owning replica stopped responding')
-        cases.append(dict(api=failed, state=state(urls, 'FAILED', 0, 2)))
+        cases.append(dict(api=failed, state=current('FAILED', 0, 2)))
         rpc(restarted)
         for url in urls:
             wait_for(url, "SELECT status FROM review_run WHERE issue_id=301", 'DONE')
-        cases.append(dict(api=rpc(restarted, method='GetReviewRun'), state=state(urls, 'DONE', 1, 3)))
+        cases.append(dict(api=rpc(restarted, method='GetReviewRun'), state=current('DONE', 1, 3)))
     if policy:
         assert sql(urls[1], """SELECT count(*) FROM review_run WHERE project='alpha'
             AND issue_id BETWEEN 281 AND 289 AND status='AVAILABLE' AND replica_id IS NULL

@@ -3388,3 +3388,30 @@ CANCELED and retained the prior copy. A missing second table produced
 preserved statement ranges and rollback restored both tables. Fixtures
 validate timestamped archive names before comparing normalized values.
 See benchmarks/results/m2-multi-archive-* and task-archive-batch-cases.json.
+
+## Review findings and wire types (2026-12-14)
+
+On base d93d0e6 the first check caught an unsupported LowerHex conversion.
+Using the existing hex encoder produced the same fingerprint as the Go
+server. The first debug verifier requested only the default ten comments.
+Requesting 100 and asserting the absence of a next page covered the entire
+history. The same debug binary then passed all 13 cases in 20 seconds.
+
+Both descriptor checks, fmt, strict Clippy, the workspace (436 passed,
+five ignored) and release build passed. The frozen integration took
+22m01s including a first release build of 13m00s reported by Cargo
+and 6m26s of affected checks. The 21 suites ran 687 paired cases,
+164 Connect-Web calls and 43 Rust guards. GetAuthenticationInfo retained
+the six documented differences in auth-info-summary.json. The remaining
+20 suites passed. Full CI remains pending.
+
+The new verifier compares duplicate and merged findings, movement and
+priority changes, stale roots, event order, private fingerprints, audit
+and comment APIs. It also interrupts posting before the completion event,
+checks rollback, verifies heartbeat expiry and retries on both servers.
+See benchmarks/results/review-findings-cases.json and m2-review-findings-*.
+
+The 12 generated files matched the original SHA-256 manifest in debug
+and release. Retiring 47 superseded local artifacts freed 9.81 GiB.
+The pinned Go server and both current Rust binaries retained their hashes.
+The first build includes the new crate. Measure reuse on later edits.

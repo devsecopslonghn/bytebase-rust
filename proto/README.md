@@ -40,7 +40,7 @@ still require interoperability tests before claiming general protobuf JSON parit
 response messages, IdentityProviderType, the complete WorkspaceProfileSetting with
 its nested PasswordRestriction and the imported protobuf Duration. The export groups
 the selected descriptors in auth.proto for code generation. It does not
-redeclare field numbers. build.rs generates Rust using buffa-build without
+redeclare field numbers. `crates/bytebase-wire/build.rs` generates Rust using buffa-build without
 invoking Go or protoc. The connect-web oracle independently reads the full
 source service descriptors.
 

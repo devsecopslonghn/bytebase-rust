@@ -1,0 +1,4807 @@
+{
+  "summary": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 13,
+    "rust_guards": 9,
+    "web_calls": 4,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "cases": [
+    {
+      "statement": "DELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          0,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "UPDATE public.accounts SET \"amount\"=0;\nDELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          1,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "OPEN",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "UPDATE public.accounts SET \"amount\"=0;\nDELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          2,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "OPEN",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "UPDATE public.accounts SET \"amount\"=0;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          3,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "OPEN",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "DELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          4,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "SELECT 42;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          5,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            8,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "5",
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 8,
+            "reviewRunCompletion": {
+              "attempt": "5",
+              "supersededCount": 1
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "DELETE FROM public.accounts;\nDELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          6,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            8,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "5",
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            9,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "6",
+                "postedCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            10,
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            11,
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/2"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 8,
+            "reviewRunCompletion": {
+              "attempt": "5",
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 9,
+            "reviewRunCompletion": {
+              "attempt": "6",
+              "postedCount": 2
+            }
+          },
+          {
+            "name": 10,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 11,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "UPDATE public.accounts SET \"amount\"=0;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          7,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            8,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "5",
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            9,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "6",
+                "postedCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            10,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            11,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/2"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            12,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "7",
+                "postedCount": 1,
+                "supersededCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            13,
+            "OPEN",
+            {
+              "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `UPDATE` of `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "7",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "84375087cefd8323d53573d40e49392574d1ab65651fd892941783f31871278c"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "5632e1ceb0582e4b7f6fa51a7f747a1af0682678791c3e191f234a9b5b3adb20",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 8,
+            "reviewRunCompletion": {
+              "attempt": "5",
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 9,
+            "reviewRunCompletion": {
+              "attempt": "6",
+              "postedCount": 2
+            }
+          },
+          {
+            "name": 10,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 11,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 12,
+            "reviewRunCompletion": {
+              "attempt": "7",
+              "postedCount": 1,
+              "supersededCount": 2
+            }
+          },
+          {
+            "name": 13,
+            "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `UPDATE` of `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "5632e1ceb0582e4b7f6fa51a7f747a1af0682678791c3e191f234a9b5b3adb20",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "7",
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "DELETE FROM public.accounts;\r\nDELETE FROM public.accounts;\r\nUPDATE public.accounts SET \"amount\"=0;",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          8,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            8,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "5",
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            9,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "6",
+                "postedCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            10,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            11,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/2"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            12,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "7",
+                "postedCount": 1,
+                "supersededCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            13,
+            "OPEN",
+            {
+              "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "7",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "84375087cefd8323d53573d40e49392574d1ab65651fd892941783f31871278c"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "f3200d94fe9d9c41b9d1475ed881f8b3a0b737d3852d5f9441489b252c42fb53",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            14,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "8",
+                "keptCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 8,
+            "reviewRunCompletion": {
+              "attempt": "5",
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 9,
+            "reviewRunCompletion": {
+              "attempt": "6",
+              "postedCount": 2
+            }
+          },
+          {
+            "name": 10,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 11,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 12,
+            "reviewRunCompletion": {
+              "attempt": "7",
+              "postedCount": 1,
+              "supersededCount": 2
+            }
+          },
+          {
+            "name": 13,
+            "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "f3200d94fe9d9c41b9d1475ed881f8b3a0b737d3852d5f9441489b252c42fb53",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "7",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 14,
+            "reviewRunCompletion": {
+              "attempt": "8",
+              "keptCount": 1
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "statement": "DELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\nDELETE FROM public.accounts;\n",
+      "start": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "RUNNING"
+      },
+      "state": {
+        "run": [
+          "DONE",
+          9,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        "comments": [
+          [
+            0,
+            null,
+            {
+              "reviewRunCompletion": {
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            1,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            2,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "keptCount": 1,
+                "postedCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            3,
+            "RESOLVED",
+            {
+              "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "8bd53419939a66bde485d6a216a156f872fbf4365c1269894ff9fd81602db072/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 38
+                },
+                "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            4,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "2",
+                "keptCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            5,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "3",
+                "keptCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            6,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "4",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            7,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "4",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            8,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "5",
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            9,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "6",
+                "postedCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            10,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            11,
+            "RESOLVED",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "6",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/2"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 2,
+                  "column": 28
+                },
+                "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+                "startPosition": {
+                  "line": 2,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            12,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "7",
+                "postedCount": 1,
+                "supersededCount": 2
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            13,
+            "RESOLVED",
+            {
+              "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `UPDATE` of `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "7",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "superseded": true,
+                "fingerprint": "84375087cefd8323d53573d40e49392574d1ab65651fd892941783f31871278c"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "f3200d94fe9d9c41b9d1475ed881f8b3a0b737d3852d5f9441489b252c42fb53",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            14,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "8",
+                "keptCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            15,
+            null,
+            {
+              "reviewRunCompletion": {
+                "attempt": "9",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            },
+            true,
+            true,
+            true
+          ],
+          [
+            16,
+            "OPEN",
+            {
+              "comment": "51 statements, on lines 1 to 51.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 4: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 5: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 6: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 7: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 8: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 9: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 10: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 11: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 12: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 13: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 14: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 15: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 16: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 17: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 18: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 19: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 20: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 21: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 22: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 23: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 24: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 25: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 26: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 27: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 28: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 29: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 30: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 31: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 32: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 33: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 34: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 35: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 36: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 37: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 38: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 39: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 40: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 41: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 42: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 43: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 44: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 45: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 46: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 47: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 48: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 49: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 50: `DELETE` from `public.accounts` has no `WHERE` clause.\n\nAnd 1 more.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "9",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "8a7b67efe75224c9d3a7ae6e97de0a1f0b4488879c70b21e556c4eee48e22926"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "4d28c1d95e161ad2c4e5f821bb4ee7face877d782473ca37c13b74ca3b4f2992",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            },
+            true,
+            true,
+            true
+          ]
+        ],
+        "tasks": 0,
+        "comments_api": [
+          {
+            "name": 0,
+            "reviewRunCompletion": {
+              "postedCount": 1
+            }
+          },
+          {
+            "name": 1,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "553188a8db423102695b26985234b3b62b26369cd09f30b8bfe1ff8d55f45054",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 2,
+            "reviewRunCompletion": {
+              "attempt": "1",
+              "postedCount": 1,
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 3,
+            "comment": "`UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "08d495e1f269cd63c66dee78d7bc85d75ca6387878a40fe38116ad794b2262ae",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 38
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "1",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 4,
+            "reviewRunCompletion": {
+              "attempt": "2",
+              "keptCount": 2
+            }
+          },
+          {
+            "name": 5,
+            "reviewRunCompletion": {
+              "attempt": "3",
+              "keptCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 6,
+            "reviewRunCompletion": {
+              "attempt": "4",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 7,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "4",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 8,
+            "reviewRunCompletion": {
+              "attempt": "5",
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 9,
+            "reviewRunCompletion": {
+              "attempt": "6",
+              "postedCount": 2
+            }
+          },
+          {
+            "name": 10,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 11,
+            "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "3703b4abd3954643e913beb554e388f13efa10e3ef2f5e32076c43560f15670e",
+              "startPosition": {
+                "line": 2,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 2,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "6",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 12,
+            "reviewRunCompletion": {
+              "attempt": "7",
+              "postedCount": 1,
+              "supersededCount": 2
+            }
+          },
+          {
+            "name": 13,
+            "comment": "3 statements, on lines 1 to 3.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `UPDATE` of `public.accounts` has no `WHERE` clause.",
+            "threadState": "RESOLVED",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "f3200d94fe9d9c41b9d1475ed881f8b3a0b737d3852d5f9441489b252c42fb53",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "superseded": true,
+              "attempt": "7",
+              "codes": [
+                "WH101"
+              ]
+            }
+          },
+          {
+            "name": 14,
+            "reviewRunCompletion": {
+              "attempt": "8",
+              "keptCount": 1
+            }
+          },
+          {
+            "name": 15,
+            "reviewRunCompletion": {
+              "attempt": "9",
+              "postedCount": 1,
+              "supersededCount": 1
+            }
+          },
+          {
+            "name": 16,
+            "comment": "51 statements, on lines 1 to 51.\n\n- Line 1: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 2: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 3: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 4: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 5: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 6: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 7: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 8: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 9: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 10: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 11: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 12: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 13: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 14: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 15: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 16: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 17: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 18: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 19: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 20: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 21: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 22: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 23: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 24: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 25: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 26: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 27: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 28: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 29: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 30: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 31: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 32: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 33: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 34: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 35: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 36: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 37: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 38: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 39: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 40: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 41: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 42: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 43: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 44: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 45: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 46: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 47: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 48: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 49: `DELETE` from `public.accounts` has no `WHERE` clause.\n- Line 50: `DELETE` from `public.accounts` has no `WHERE` clause.\n\nAnd 1 more.",
+            "threadState": "OPEN",
+            "statementAnchor": {
+              "spec": "s",
+              "sheetSha256": "4d28c1d95e161ad2c4e5f821bb4ee7face877d782473ca37c13b74ca3b4f2992",
+              "startPosition": {
+                "line": 1,
+                "column": 1
+              },
+              "endPosition": {
+                "line": 1,
+                "column": 28
+              }
+            },
+            "reviewMetadata": {
+              "ruleType": "REQUIRE_WHERE",
+              "priority": "P1",
+              "targets": [
+                "instances/pg/databases/app"
+              ],
+              "attempt": "9",
+              "codes": [
+                "WH101"
+              ]
+            }
+          }
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      },
+      "end": {
+        "name": "projects/alpha/issues/302/reviewRun",
+        "state": "SUCCEEDED"
+      }
+    },
+    {
+      "runs": [
+        [
+          301,
+          "RUNNING",
+          0,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ],
+        [
+          302,
+          "DONE",
+          0,
+          {
+            "approvalInputVersion": "9007199254740993"
+          }
+        ]
+      ],
+      "prior": [
+        "OPEN",
+        {
+          "reviewMetadata": {
+            "fingerprint": "prior"
+          }
+        }
+      ],
+      "events": [
+        [
+          302,
+          {
+            "reviewRunCompletion": {}
+          }
+        ]
+      ],
+      "tasks": 0,
+      "results": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/301/reviewRun"
+          },
+          "resource": "projects/alpha/issues/301/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/301/reviewRun",
+            "state": "RUNNING"
+          },
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RunReview",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/302/reviewRun"
+          },
+          "resource": "projects/alpha/issues/302/reviewRun",
+          "response": {
+            "name": "projects/alpha/issues/302/reviewRun",
+            "state": "RUNNING"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "api": {
+        "name": "projects/alpha/issues/301/reviewRun",
+        "state": "FAILED",
+        "error": {
+          "code": 2,
+          "message": "Review run abandoned: owning replica stopped responding"
+        }
+      },
+      "state": {
+        "runs": [
+          [
+            301,
+            "FAILED",
+            0,
+            {
+              "error": "Review run abandoned: owning replica stopped responding",
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            302,
+            "DONE",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ]
+        ],
+        "prior": [
+          "OPEN",
+          {
+            "reviewMetadata": {
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        "events": [
+          [
+            302,
+            {
+              "reviewRunCompletion": {}
+            }
+          ]
+        ],
+        "tasks": 0,
+        "results": [],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/301/reviewRun"
+            },
+            "resource": "projects/alpha/issues/301/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/301/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      }
+    },
+    {
+      "api": {
+        "name": "projects/alpha/issues/301/reviewRun",
+        "state": "SUCCEEDED"
+      },
+      "state": {
+        "runs": [
+          [
+            301,
+            "DONE",
+            1,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ],
+          [
+            302,
+            "DONE",
+            0,
+            {
+              "approvalInputVersion": "9007199254740993"
+            }
+          ]
+        ],
+        "prior": [
+          "RESOLVED",
+          {
+            "reviewMetadata": {
+              "superseded": true,
+              "fingerprint": "prior"
+            }
+          }
+        ],
+        "events": [
+          [
+            301,
+            {
+              "reviewRunCompletion": {
+                "attempt": "1",
+                "postedCount": 1,
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            302,
+            {
+              "reviewRunCompletion": {}
+            }
+          ]
+        ],
+        "tasks": 0,
+        "results": [
+          [
+            "OPEN",
+            {
+              "comment": "`DELETE` from `public.accounts` has no `WHERE` clause.",
+              "reviewMetadata": {
+                "codes": [
+                  "WH101"
+                ],
+                "attempt": "1",
+                "targets": [
+                  "instances/pg/databases/app"
+                ],
+                "priority": "P1",
+                "ruleType": "REQUIRE_WHERE",
+                "fingerprint": "2242ae2f739fe950b374577d1d9724f18bdb909f1aad19120be207872752466e/1"
+              },
+              "statementAnchor": {
+                "specId": "s",
+                "endPosition": {
+                  "line": 1,
+                  "column": 28
+                },
+                "sheetSha256": "90110ccd29822fe3ab13c31a17958b21b230ca0993fe626b17c10227085b4137",
+                "startPosition": {
+                  "line": 1,
+                  "column": 1
+                }
+              }
+            }
+          ]
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/301/reviewRun"
+            },
+            "resource": "projects/alpha/issues/301/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/301/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/302/reviewRun"
+            },
+            "resource": "projects/alpha/issues/302/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/302/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.IssueService/RunReview",
+            "parent": "projects/alpha",
+            "request": {
+              "name": "projects/alpha/issues/301/reviewRun"
+            },
+            "resource": "projects/alpha/issues/301/reviewRun",
+            "response": {
+              "name": "projects/alpha/issues/301/reviewRun",
+              "state": "RUNNING"
+            },
+            "severity": "INFO"
+          }
+        ]
+      }
+    }
+  ],
+  "web": [
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "ListIssueComments"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "ListIssueComments"
+    }
+  ]
+}

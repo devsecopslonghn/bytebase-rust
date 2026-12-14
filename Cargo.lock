@@ -325,9 +325,9 @@ dependencies = [
  "base64 0.22.1",
  "bcrypt",
  "buffa",
- "buffa-build",
  "buffa-types",
  "bytebase-cel",
+ "bytebase-wire",
  "cel-core",
  "chrono",
  "connectrpc",
@@ -357,6 +357,16 @@ dependencies = [
  "tokio-postgres",
  "tokio-postgres-rustls",
  "tokio-rustls",
+]
+
+[[package]]
+name = "bytebase-wire"
+version = "0.1.0"
+dependencies = [
+ "buffa",
+ "buffa-build",
+ "buffa-types",
+ "serde",
 ]
 
 [[package]]

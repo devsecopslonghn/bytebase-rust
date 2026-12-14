@@ -25,6 +25,18 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    if(process.argv[5]==="findings"){
+      const group=await client.listIssueComments({parent:"projects/alpha/issues/302"},opts);
+      const roots=group.issueComments.filter(c=>c.reviewMetadata);
+      assert.equal(roots.length,2);
+      for(const root of roots){
+        assert.equal(root.statementAnchor.spec,"s");
+        assert.deepEqual(root.reviewMetadata.codes,["WH101"]);
+        assert.ok(root.comment.includes("WHERE"));
+      }
+      records.push({backend,binary,method:"ListIssueComments"});
+      continue;
+    }
     const parent="projects/alpha/issues/1";
     const root=parent+"/issueComments/b";
     const single=await client.getIssueComment({name:root},opts);

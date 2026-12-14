@@ -1803,3 +1803,13 @@ as one newline. Defer duplicate target names and unsupported directive
 combinations. Do not drop a successfully committed archive when copying
 a later table fails. Compare the error context in the backup log separately
 from the terminal cancellation status.
+
+### Reuse generated protobuf types across handler builds
+
+Compile the existing Buffa output in the private bytebase-wire workspace
+crate. Its build script depends on the same descriptor and generator.
+Keep login audit redaction in the backend as a local function so the
+transport crate has no knowledge of credentials or session policy.
+A descriptor change must rebuild the generated types. A handler edit
+can reuse them. Evaluate the cost of the first compilation separately
+from later edits with the same protocol inputs.

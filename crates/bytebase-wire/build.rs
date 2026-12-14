@@ -1,7 +1,7 @@
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    println!("cargo:rerun-if-changed=proto/auth-descriptors.bin");
+    println!("cargo:rerun-if-changed=../../proto/auth-descriptors.bin");
     buffa_build::Config::new()
-        .descriptor_set("proto/auth-descriptors.bin")
+        .descriptor_set("../../proto/auth-descriptors.bin")
         .files(&[
             "auth.proto",
             "google/rpc/status.proto",

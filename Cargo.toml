@@ -5,6 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+bytebase-wire = { path = "crates/bytebase-wire" }
 chrono = { version = "=0.4.46", default-features = false, features = ["clock"] }
 regex = "1.13.2"
 axum = { version = "0.8.9", default-features = false, features = ["http1", "tokio", "json"] }
@@ -47,8 +48,5 @@ tokio-postgres-rustls = { version = "=0.13.0", default-features = false }
 cel-core = "=0.5.1"
 
 [workspace]
-members = [".", "crates/bytebase-cel"]
+members = [".", "crates/bytebase-cel", "crates/bytebase-wire"]
 resolver = "3"
-
-[build-dependencies]
-buffa-build = "=0.9.2"

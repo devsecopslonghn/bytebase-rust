@@ -108,7 +108,7 @@ impl Review {
                     tx.commit().await?;
                     return Ok(false);
                 }
-                if !completion::finish_empty(&tx, &project, issue, &replica, attempt).await? {
+                if !completion::finish(&tx, &project, issue, &replica, attempt, Vec::new()).await? {
                     return Ok(false);
                 }
                 tx.commit().await?;

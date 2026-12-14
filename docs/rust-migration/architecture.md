@@ -1468,3 +1468,20 @@ A rejected or canceled copy logs the failing operation. The attempt
 cannot enter migration until all copies and comments complete. Prior
 archives remain if a later table fails. A cancellation during the
 managed CREATE cancels the query and records CANCELED on the run.
+
+### Synchronized PostgreSQL rule reviews
+
+The worker reads the nearest enforced review policy with the plan and
+sheet. For a single synchronized PostgreSQL target with only SYNTAX and
+REQUIRE_WHERE enabled, it can recognize up to 64 one-line writes on
+public tables. This covers DELETE and integer UPDATE with a quoted
+column. A mixed or unrecognized sheet stays queued. No statement is
+executed against the managed database during review.
+
+Findings carry sheet coordinates, a rule code and a fingerprint derived
+from the spec, engine, rule, code, statement, relative range and target.
+Occurrence numbers distinguish duplicates. A group starts at three
+statements and shows up to 50 entries. The sorted member fingerprints
+identify that group even when statements move. Completion locks earlier
+roots in resource order. Thread edits, the ownership check, new roots
+and the completion event share a transaction.

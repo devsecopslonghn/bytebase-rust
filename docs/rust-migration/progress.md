@@ -2026,3 +2026,12 @@ The local integration on d8294b9 covers multiple row copies, repeated
 writes, rollback previews and cancellation while waiting for a table.
 All 20 affected suites passed. The new revision still needs full CI.
 Next implement PostgreSQL review findings, thread retention and recovery.
+
+### PostgreSQL rule findings and recovery
+
+CI 49222225078 passed on d8294b9 in 26m06s. The multi-table archive
+revision d93d0e6 is in CI 49225522620. The local review integration
+adds WH101 findings on a bounded PostgreSQL sheet and preserves the
+thread lifecycle on a retry after a crash. Generated types now live in
+a separate workspace crate. Full CI is pending for these changes.
+Other rule types, multi-target evaluation and engine coverage remain open.

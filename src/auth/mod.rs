@@ -73,10 +73,4 @@ pub mod wif_keys;
 mod workload_identities;
 mod workspace;
 
-#[allow(
-    clippy::upper_case_acronyms,
-    reason = "generated enum variants retain protobuf names"
-)]
-pub(crate) mod wire {
-    include!(concat!(env!("OUT_DIR"), "/wire_modules.rs"));
-}
+pub(crate) use bytebase_wire as wire;

@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Compare rule findings across retries, anchor movement and supersession."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+
+from verify_login import PIN, call, jwt, servers, sql
+from verify_logout import auth_descriptor
+from verify_org_read import OWNER
+from verify_project_create import snapshot
+from verify_review_restart import exercise, prepare, rpc, synced_targets
+from verify_task_pg import wait_for
+
+
+DELETE = 'DELETE FROM public.accounts;'
+UPDATE = 'UPDATE public.accounts SET "amount"=0;'
+PARENT = 'projects/alpha/issues/302'
+
+
+def set_sheet(urls, statement, issue=302):
+    sha = hashlib.sha256(statement.encode()).hexdigest()
+    change = dict(targets=['instances/pg/databases/app'], sheetSha256=sha)
+    for url in urls:
+        sql(url, f"""INSERT INTO sheet_blob(sha256,content) VALUES(decode('{sha}','hex'),$stmt${statement}$stmt$)
+                ON CONFLICT DO NOTHING;
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'))
+                ON CONFLICT DO NOTHING;
+            UPDATE plan SET config=jsonb_set(config,'{{specs,0,changeDatabaseConfig}}','{json.dumps(change)}')
+              WHERE project='alpha' AND id={issue}""")
+
+
+def enable_rule(urls):
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":["SYNTAX","REQUIRE_WHERE"]}'
+                   WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+
+
+def verify(root, urls, ports, source):
+    prepare(urls)
+    synced_targets(urls, 'syntax')
+    enable_rule(urls)
+    active = [(port, None) for port in ports]
+    cases = []
+    identities = [{}, {}]
+
+    def run(statement, expected, open_count):
+        set_sheet(urls, statement)
+        attempt = len(cases)
+        start = rpc(active, 302)
+        states = []
+        for url, port, ids in zip(urls, ports, identities):
+            wait_for(url, "SELECT status FROM review_run WHERE issue_id=302", 'DONE')
+            data = json.loads(sql(url, """SELECT json_build_object(
+              'run',(SELECT json_build_array(status,attempt,payload) FROM review_run WHERE issue_id=302),
+              'comments',(SELECT json_agg(json_build_array(resource_id,thread_state,payload,
+                  creator IS NULL,parent_id IS NULL,created_at=updated_at) ORDER BY created_at)
+                  FROM issue_comment WHERE issue_id=302),
+              'tasks',(SELECT count(*) FROM task))"""))
+            assert data['run'] == ['DONE', attempt, {'approvalInputVersion': '9007199254740993'}], data
+            assert data['tasks'] == 0
+            rows = data['comments']
+            events = []
+            for index, row in enumerate(rows):
+                assert row[3:] == [True, True, True], row
+                row[0] = ids.setdefault(row[0], index)
+                assert row[0] == index
+                if 'reviewRunCompletion' in row[2]:
+                    events.append(row[2]['reviewRunCompletion'])
+            assert len(events) == attempt + 1 and events[-1] == expected, events
+            assert sum(row[1] == 'OPEN' for row in rows) == open_count, rows
+            reply = call(port, dict(parent=PARENT, pageSize=100), '', '/bytebase.v1.IssueService/ListIssueComments',
+                         {'Authorization': 'Bearer ' + jwt(OWNER)})
+            assert reply['status'] == 200 and 'fingerprint' not in json.dumps(reply), reply
+            comments = reply['body']['issueComments']
+            assert len(comments) == len(rows) and not reply["body"].get("nextPageToken"), reply
+            for comment in comments:
+                assert comment['name'].startswith(PARENT + '/issueComments/')
+                comment['name'] = ids[comment['name'].split('/')[-1]]
+                assert comment.pop('createTime') == comment.pop('updateTime')
+            data['comments_api'] = comments
+            data['audit'] = snapshot(url)['audit']
+            assert len(data['audit']) == attempt + 1
+            for entry in data['audit']:
+                assert entry['response'].pop('createTime')
+            states.append(data)
+        assert states[0] == states[1], states
+        cases.append(dict(statement=statement, start=start, state=states[0], end=rpc(active, 302, 'GetReviewRun')))
+
+    run(DELETE, dict(postedCount=1), 1)
+    for url in urls:
+        sql(url, """UPDATE issue_comment SET thread_state='RESOLVED'
+                   WHERE issue_id=302 AND payload ? 'reviewMetadata'""")
+    batch = '\n'.join([UPDATE, DELETE])
+    run(batch, dict(attempt='1', keptCount=1, postedCount=1), 1)
+    web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-comments.mjs',
+        *(f'http://127.0.0.1:{port}' for port in ports), auth_descriptor(source, 'go', root), 'findings'],
+        input=jwt(OWNER), text=True))
+    assert len(web) == 4
+    for url in urls:
+        sql(url, """UPDATE issue_comment SET payload=jsonb_set(payload,'{reviewMetadata,priority}','"P2"')
+                   || '{"comment":"earlier wording"}' WHERE issue_id=302 AND thread_state='RESOLVED'""")
+    run(batch, dict(attempt='2', keptCount=2), 2)
+    run(UPDATE, dict(attempt='3', keptCount=1, supersededCount=1), 1)
+    for url in urls:
+        sql(url, """UPDATE issue_comment SET thread_state='OPEN'
+                   WHERE issue_id=302 AND payload#>>'{reviewMetadata,superseded}'='true'""")
+    run(DELETE, dict(attempt='4', postedCount=1, supersededCount=1), 1)
+    run('SELECT 42;', dict(attempt='5', supersededCount=1), 0)
+    run(DELETE + '\n' + DELETE, dict(attempt='6', postedCount=2), 2)
+    run(batch + '\n' + DELETE, dict(attempt='7', postedCount=1, supersededCount=2), 1)
+    run('\r\n'.join([DELETE, DELETE, UPDATE]), dict(attempt='8', keptCount=1), 1)
+    run((DELETE + '\n') * 51, dict(attempt='9', postedCount=1, supersededCount=1), 1)
+    return cases, web
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    for key in ('source', 'go-binary', 'binary'):
+        parser.add_argument('--' + key, required=True, type=Path)
+    args = parser.parse_args()
+    assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
+    subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
+    with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
+        root = Path(tmp)
+        with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
+            cases, web = verify(root, urls, [g, r], args.source.resolve())
+    binaries = [args.go_binary.resolve(), args.binary.resolve()]
+    with tempfile.TemporaryDirectory(prefix='bb-finding-ha-') as tmp:
+        root = Path(tmp)
+
+        def prepare_crash(urls):
+            enable_rule(urls)
+            set_sheet(urls, DELETE, 301)
+
+        def after_stop(urls):
+            cases.extend(exercise(root, urls, binaries, 'syntax', finding_setup=prepare_crash))
+
+        with servers(root, *binaries, prefix='finding-init', after_stop=after_stop):
+            pass
+    summary = dict(source=PIN, cases=len(cases), rust_guards=9, web_calls=len(web), status='passed', services_cleaned=True)
+    Path('benchmarks/results/review-findings-cases.json').write_text(
+        json.dumps(dict(summary=summary, cases=cases, web=web), indent=2) + '\n')
+    print(summary)
+
+
+if __name__ == '__main__':
+    main()

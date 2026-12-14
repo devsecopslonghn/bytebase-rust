@@ -1,4 +1,5 @@
 //! Claim review slots that need neither a live SQL evaluator nor a model.
+mod findings;
 mod projections;
 mod unsynced;
 use super::{AuthService, RequestDb, completion};
@@ -45,6 +46,13 @@ const CLAIM: &str = r#"WITH candidate AS (
 UPDATE review_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM candidate c WHERE r.project=c.project AND r.issue_id=c.issue_id AND r.status='AVAILABLE'
  RETURNING r.project,r.issue_id,r.attempt"#;
+
+struct Claim {
+    project: String,
+    issue: i64,
+    attempt: i32,
+    findings: Vec<serde_json::Value>,
+}
 
 impl AuthService {
     pub async fn run_review_worker(self) {
@@ -105,8 +113,13 @@ impl AuthService {
         let rows = db
             .query(CLAIM.into(), vec![Box::new(replica.clone())])
             .await?;
-        let (project, issue, attempt) = if let Some(row) = rows.first() {
-            (row.get(0), row.get(1), row.get(2))
+        let claim = if let Some(row) = rows.first() {
+            Claim {
+                project: row.get(0),
+                issue: row.get(1),
+                attempt: row.get(2),
+                findings: Vec::new(),
+            }
         } else if let Some((project, issue, completed)) =
             unsynced::process(&db, replica.clone()).await?
         {
@@ -120,29 +133,25 @@ impl AuthService {
             return Ok(false);
         };
         let worker = self.clone();
-        running.spawn(async move {
-            worker
-                .complete_review(project, issue, attempt, replica)
-                .await
-        });
+        running.spawn(async move { worker.complete_review(claim, replica).await });
         Ok(true)
     }
 
-    async fn complete_review(
-        &self,
-        project: String,
-        issue: i64,
-        attempt: i32,
-        replica: String,
-    ) -> Result<(), Error> {
+    async fn complete_review(&self, claim: Claim, replica: String) -> Result<(), Error> {
         let db = self.review_db();
+        let Claim {
+            project,
+            issue,
+            attempt,
+            findings,
+        } = claim;
         let key = project.clone();
         let completed = db
             .run(move |client| {
                 Box::pin(async move {
                     let tx = client.transaction().await?;
                     completion::lock_results(&tx, &key, issue).await?;
-                    if !completion::finish_empty(&tx, &key, issue, &replica, attempt).await? {
+                    if !completion::finish(&tx, &key, issue, &replica, attempt, findings).await? {
                         return Ok(false);
                     }
                     tx.commit().await?;

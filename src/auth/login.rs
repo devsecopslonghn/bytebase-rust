@@ -33,40 +33,38 @@ enum SessionRequest<'a> {
     Signup(&'a SignupRequest),
 }
 
-impl LoginRequest {
-    fn audit_request(&self) -> Value {
-        let mut request = json!({});
-        if !self.email.is_empty() {
-            request["email"] = json!(self.email);
-        }
-        if !self.idp_name.is_empty() {
-            request["idpName"] = json!(self.idp_name);
-        }
-        if let Some(context) = self.idp_context.as_option() {
-            request["idpContext"] = match &context.context {
-                Some(Context::Oauth2Context(_)) => json!({"oauth2Context":{}}),
-                Some(Context::OidcContext(_)) => json!({"oidcContext":{}}),
-                None => json!({}),
-            };
-        }
-        if self.web {
-            request["web"] = json!(true);
-        }
-        if let Some(name) = &self.workspace {
-            request["workspace"] = json!(name);
-        }
-        for (key, present) in [
-            ("emailCode", self.email_code.is_some()),
-            ("otpCode", self.otp_code.is_some()),
-            ("recoveryCode", self.recovery_code.is_some()),
-            ("mfaTempToken", self.mfa_temp_token.is_some()),
-        ] {
-            if present {
-                request[key] = json!("");
-            }
-        }
-        request
+fn audit_login(input: &LoginRequest) -> Value {
+    let mut request = json!({});
+    if !input.email.is_empty() {
+        request["email"] = json!(input.email);
     }
+    if !input.idp_name.is_empty() {
+        request["idpName"] = json!(input.idp_name);
+    }
+    if let Some(context) = input.idp_context.as_option() {
+        request["idpContext"] = match &context.context {
+            Some(Context::Oauth2Context(_)) => json!({"oauth2Context":{}}),
+            Some(Context::OidcContext(_)) => json!({"oidcContext":{}}),
+            None => json!({}),
+        };
+    }
+    if input.web {
+        request["web"] = json!(true);
+    }
+    if let Some(name) = &input.workspace {
+        request["workspace"] = json!(name);
+    }
+    for (key, present) in [
+        ("emailCode", input.email_code.is_some()),
+        ("otpCode", input.otp_code.is_some()),
+        ("recoveryCode", input.recovery_code.is_some()),
+        ("mfaTempToken", input.mfa_temp_token.is_some()),
+    ] {
+        if present {
+            request[key] = json!("");
+        }
+    }
+    request
 }
 
 pub(super) fn audit_response(response: &Value) -> Value {
@@ -213,7 +211,7 @@ impl AuthService {
             let (method, request, mut resource, mfa) = match input {
                 SessionRequest::Login(input) => (
                     LOGIN_PATH,
-                    input.audit_request(),
+                    audit_login(input),
                     normalize_email(&input.email),
                     input.mfa_temp_token.as_ref(),
                 ),
