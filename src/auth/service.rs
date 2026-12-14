@@ -21,6 +21,7 @@ pub const LOGOUT_PATH: &str = "/bytebase.v1.AuthService/Logout";
 pub struct AuthService {
     pub(super) pool: Pool,
     pub(super) schema_syncs: Arc<super::database::SyncQueue>,
+    pub(super) signals: Arc<super::signals::Signals>,
     pub(super) plan_checks: Arc<tokio::sync::Notify>,
     pub(super) approvals: Option<tokio::sync::mpsc::Sender<super::plans::Completion>>,
     pub(super) rollout_checks: Option<tokio::sync::mpsc::Sender<(String, i64)>>,
@@ -88,6 +89,7 @@ impl AuthService {
             pool,
             keys: Arc::default(),
             schema_syncs: Arc::default(),
+            signals: Arc::default(),
             plan_checks: Arc::default(),
             review_runs: Arc::default(),
             approvals: None,

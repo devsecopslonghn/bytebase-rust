@@ -62,6 +62,7 @@ mod service_accounts;
 pub mod session_policy;
 mod settings;
 mod sheets;
+mod signals;
 mod signup;
 mod smtp;
 mod subscription;

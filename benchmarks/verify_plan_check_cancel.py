@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Compare plan check cancellation, audit, stale updates and replica signals."""
 import argparse
+import hashlib
+import time
+from verify_plan_create import change
 import json
 import subprocess
 import tempfile
@@ -55,6 +58,58 @@ def attempt(url,port,name,subject,rest,stale,project):
         row=json.loads(sql(url,f"""SELECT json_build_array(status,result,updated_at>'2025-01-01T00:00:00Z') FROM plan_check_run WHERE project='{project}' AND id=1""")))
 
 
+def interrupt_check(url, port, remote):
+    # Hold an actual sheet read. The cancel path must free the database
+    # waiter without waiting for the blocker or the worker deadline.
+    uid = 93 if remote else 92
+    stmt = f'SELECT {uid};'
+    sha = hashlib.sha256(stmt.encode()).hexdigest()
+    config = json.dumps(dict(approvalInputVersion='7', specs=[
+        change(targets=['instances/local/databases/cancel'], sheetSha256=sha)]))
+    sql(url, f"""DELETE FROM audit_log;
+        INSERT INTO db(instance,name,project) VALUES ('local','cancel','alpha') ON CONFLICT DO NOTHING;
+        INSERT INTO sheet_blob(sha256,content) VALUES (decode('{sha}','hex'),'{stmt}');
+        INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{sha}','hex'));
+        INSERT INTO plan(project,id,name,description,creator,config)
+        VALUES ('alpha',{uid},'Interrupt','','a@example.com','{config}')""")
+    with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                          stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as lock:
+        lock.stdin.write('BEGIN; LOCK TABLE sheet_blob IN ACCESS EXCLUSIVE MODE; SELECT pg_backend_pid();\n')
+        lock.stdin.flush()
+        pid = int(lock.stdout.readline())
+        sql(url, f"""INSERT INTO plan_check_run(project,id,plan_id,status,result)
+                VALUES ('alpha',{uid},{uid},'AVAILABLE','{{"approvalInputVersion":"7"}}')""")
+        blocked_query = f"""SELECT count(*) FROM pg_stat_activity
+                WHERE {pid}=ANY(pg_blocking_pids(pid)) AND query ILIKE '%sheet_blob%'"""
+        deadline = time.monotonic()+15
+        while sql(url, blocked_query) == '0':
+            assert time.monotonic() < deadline, 'worker did not reach sheet lock'
+            time.sleep(.08)
+        event = dict(type='CANCEL_PLAN_CHECK_RUN', project='alpha', uid=str(uid), approvalInputVersion='6')
+        sql(url, f"SELECT pg_notify('bytebase_signal','{json.dumps(event)}')")
+        time.sleep(.25)
+        assert sql(url, blocked_query) != '0', 'wrong generation interrupted active work'
+        if remote:
+            event['approvalInputVersion'] = '7'
+            sql(url, f"""UPDATE plan_check_run SET status='CANCELED' WHERE project='alpha' AND id={uid};
+                    SELECT pg_notify('bytebase_signal','{json.dumps(event)}')""")
+            reply = None
+        else:
+            reply = call(port, dict(name=f'projects/alpha/plans/{uid}/planCheckRun'), '', METHOD,
+                         {'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status'] == 200, reply
+        deadline = time.monotonic()+4
+        while sql(url, blocked_query) != '0':
+            assert time.monotonic() < deadline, 'sheet read still blocked after cancellation'
+            time.sleep(.05)
+        lock.communicate('ROLLBACK;\n',timeout=5)
+        assert lock.returncode == 0
+    row = json.loads(sql(url, f"""SELECT json_build_array(status,result) FROM plan_check_run
+                                 WHERE project='alpha' AND id={uid}"""))
+    assert row[0] == 'CANCELED', row
+    return dict(row=row, reply=reply, audit=snapshot(url)['audit'])
+
+
 def verify(urls,ports):
     seed_plans(urls)
     # Keep AVAILABLE out of the scheduler's active-project queue.
@@ -102,6 +157,10 @@ def verify(urls,ports):
     assert check('concurrent change',stale=True)['body']['code']=='failed_precondition'
     for url in urls:
         sql(url,"UPDATE plan_check_run SET status='DONE' WHERE project='alpha' AND id=1")
+    for remote in (False, True):
+        answers=[interrupt_check(url,port,remote) for url,port in zip(urls,ports)]
+        assert answers[0]==answers[1],answers
+        records.append(dict(name='replica interruption' if remote else 'local interruption',**answers[0]))
     return records
 
 def main():

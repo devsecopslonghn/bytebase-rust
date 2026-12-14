@@ -84,7 +84,31 @@ def exercise(urls, ports, targets):
         sides.append(record)
     assert sides[0] == sides[1], sides
     archives = archive_and_restore(urls, ports, targets)
-    return dict(cases=records, state=sides[0], archives=archives)
+    projections = [backup_projection(url) for url in urls]
+    assert projections[0] == projections[1], projections
+    return dict(cases=records, state=sides[0], archives=archives, projection=projections[0])
+
+
+def backup_projection(url):
+    wait_for(url, """SELECT count(*) FROM db d JOIN db_schema s
+        ON (s.instance,s.db_name)=(d.instance,d.name)
+        WHERE d.instance='local' AND d.name='alpha' AND d.metadata->>'backupAvailable'='true'
+        AND d.metadata->>'syncStatus'='SYNC_STATUS_OK'
+        AND s.metadata::text LIKE '%_removed_public%'""", '1')
+    result = json.loads(sql(url, """SELECT json_build_object('metadata',metadata,'dump',raw_dump)
+        FROM db_schema WHERE instance='local' AND db_name='alpha'"""))
+    assert 'bbdataarchive' not in result['dump'] and 'CREATE TABLE "public"."saved"' in result['dump']
+    archive, public = result['metadata']['schemas']
+    assert archive['name'] == 'bbdataarchive' and public['name'] == 'public'
+    assert len(archive['tables']) == 2
+    for table in archive['tables']:
+        match = re.fullmatch(r'_([0-9]{14})_(saved|removed)_public',table['name'])
+        assert match and abs((datetime.now()-datetime.strptime(match[1],'%Y%m%d%H%M%S')).total_seconds())<120
+        assert table['comment'].endswith(f'source table (public, {match[2]})')
+        table['name'] = '_TIME_'+match[2]+'_public'
+    # Tables are ordered by physical name, including the wall-clock second.
+    archive['tables'].sort(key=lambda table:table['name'])
+    return result
 
 
 def archive_and_restore(urls, ports, targets):

@@ -3552,3 +3552,35 @@ release omitted the replica guard and is superseded by this run.
 See m2-sync-scheduling-*, database-sync-cases.json, instance-sync-cases.json
 and task-versioned-cases.json under benchmarks/results. The timing JSON
 includes earlier incremental builds. The full CI matrix is pending.
+
+### Periodic PostgreSQL scheduling and worker interruption
+
+All three debug comparisons used the pinned Go server at
+746a8d401e9ecce10deec8e0069efe67660cef11 with SHA-256
+`61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d`.
+The debug binaries were successive revisions before integration.
+
+| Debug verifier | Seconds | Result | Rust executable SHA-256 |
+| --- | ---: | --- | --- |
+| `task_ha --periodic` | 917 | 14 HA cases and one periodic scan | `37267c73edaf2ee80115cc67a3d2f9c7ea21db37e713df68305649e6b681a296` |
+| `task_pg_backup` | 18 | 8 cases and one Rust guard | `de1b705605fc8a5ffe62dcf96eab6b2d4e9fea088f23b4559f546b7c3c16a284` |
+| `plan_check_cancel` | 27 | 16 cases and four Web calls | `903a94da62ccb58ede203b3d7050381905db020633ea6b1940b86584225a413b` |
+
+The debug fixture in `benchmarks/results/periodic-sync-cases.json`
+records the catalog growing from 262 to 263 databases and the two
+due schema refreshes. The 257 future entries cross the page boundary.
+CI runs this timer on the release executable in the HA job.
+
+The preceding sync-scheduling revision `a8bfe7b` passed all seven jobs in
+[run 49255380706](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49255380706)
+in 26 minutes 43 seconds. Build took 13 minutes 16 seconds and the
+longest differential lane took 13 minutes 16 seconds.
+
+Local integration from descriptor checks to final verifier took 20m17s.
+Clippy took 31s, workspace tests 2m15s (442 passed, five ignored),
+release build 10m14s and 18 affected verifiers 7m13s (356 paired cases,
+76 Web calls, five Rust guards). The earlier focused log covers the
+periodic draft. The workspace log covers the combined revision.
+See `benchmarks/results/m2-periodic-sync-{affected,timings}.json` for
+suite counts, step times and executable hashes. The gate total in the
+timing file includes development builds before the freeze.

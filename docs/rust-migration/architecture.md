@@ -1578,3 +1578,20 @@ Explicit batches, instance discovery and failed migration snapshots share
 the same database refresh queue. Replica checks precede draining the queue.
 An expired heartbeat permits work to resume after the replica count cache
 expires. The guard applies to the worker. Direct RPCs retain their IAM checks.
+
+### Periodic discovery and background cancellation
+
+The first discovery tick comes fifteen minutes after startup. Each eligible
+replica attempts transaction advisory lock 1003 on a dedicated connection.
+The winner checks instance activation, project state and sync intervals.
+After discovery it reads database metadata in pages of 256 and queues
+identities for the ten-second dispatcher. Explicit refreshes remain independent
+of this lock. A successful prior backup queues a refresh after the last
+table comment. Supported archive tables appear in database metadata but
+stay out of restore SQL.
+
+Task runs and plan checks share one PostgreSQL notification listener.
+Task keys contain the project and run ID. Plan check keys also include the
+approval input version. The local RPC sends cancellation after the conditional
+write succeeds. Dropping a blocked evaluation releases its metadata request.
+The conditional claim still checks status and version before publishing.

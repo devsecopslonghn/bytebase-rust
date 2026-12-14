@@ -5,6 +5,7 @@ use std::time::SystemTime;
 use tokio_postgres::{Client, Transaction};
 
 pub(crate) struct Snapshot {
+    pub backup_available: bool,
     pub read_at: SystemTime,
     pub metadata: String,
     pub dump: String,
@@ -63,9 +64,10 @@ impl Database<'_> {
         if stored == 1 {
             let tx = self.lock(db, false).await?;
             tx.execute("UPDATE db SET metadata=(metadata-'syncError'-'backupAvailable'-'datashare') ||
+                CASE WHEN $3 THEN '{\"backupAvailable\":true}'::jsonb ELSE '{}'::jsonb END ||
                 jsonb_build_object('syncStatus','SYNC_STATUS_OK','lastSyncTime',
                     to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"'))
-                WHERE instance=$1 AND name=$2",&[&self.instance,&self.name]).await?;
+                WHERE instance=$1 AND name=$2",&[&self.instance,&self.name,&snapshot.backup_available]).await?;
             tx.commit().await?;
         }
         Ok(())

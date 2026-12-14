@@ -2092,7 +2092,23 @@ consumers including actuator, automatic rollout, review restart and
 plan recovery in the integration matrix.
 
 Local integration passed its gates and 26 affected verifier commands
-with six existing auth-info differences. CI for this revision is pending.
+with six existing auth-info differences. CI 49255380706 passed for a8bfe7b.
 Periodic scheduling is being developed separately. The active PostgreSQL
 catalog subset and loopback or verified TLS transport restrictions still
 apply. Live reads on retired targets with usable credentials remain open.
+
+### Periodic PostgreSQL discovery, archive projection and cancellation
+
+A paired run used the production fifteen-minute timer on Go and Rust,
+including the HA grace period, disabled schedules, an archived project,
+the transaction lock and database pagination. The next debug builds
+verified archive metadata after prior backup and plan check cancellation
+while a sheet read was blocked. The local and replica cases retain the
+waiter on an older input version and release it on a matching signal.
+
+The integration freeze passed descriptor checks, formatting, clippy and
+442 workspace tests with five ignored. General catalog introspection,
+durable refresh queues and broader SQL review coverage remain open.
+
+Local release verification passed 18 affected suites. The full matrix,
+including the release timer comparison, awaits CI for this push.

@@ -1,4 +1,5 @@
 mod catalog;
+mod periodic;
 mod sync;
 pub(super) const SYNC: &str = "/bytebase.v1.InstanceService/SyncInstance";
 pub(super) const BATCH_SYNC: &str = "/bytebase.v1.InstanceService/BatchSyncInstances";

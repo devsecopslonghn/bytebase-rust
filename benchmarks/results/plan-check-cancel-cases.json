@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 14,
+    "cases": 16,
     "status": "passed",
     "services_cleaned": true
   },
@@ -469,6 +469,44 @@
         },
         false
       ]
+    },
+    {
+      "name": "local interruption",
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        }
+      ],
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.PlanService/CancelPlanCheckRun",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/plans/92/planCheckRun"
+          },
+          "resource": "projects/alpha/plans/92/planCheckRun",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "replica interruption",
+      "row": [
+        "CANCELED",
+        {
+          "approvalInputVersion": "7"
+        }
+      ],
+      "reply": null,
+      "audit": null
     }
   ],
   "web": [

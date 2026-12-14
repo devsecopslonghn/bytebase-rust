@@ -1,0 +1,106 @@
+"""Observe the first real periodic sync tick using the HA fixture servers."""
+from contextlib import ExitStack
+from datetime import datetime, timezone
+import json
+import time
+
+from verify_login import sql
+from verify_pg_preview import target
+from verify_task_pg import admin_metadata, wait_for
+
+
+def observe(url):
+    state = json.loads(sql(url, """SELECT json_build_object(
+        'instances',(SELECT json_object_agg(resource_id,metadata-'dataSources') FROM instance
+            WHERE resource_id LIKE 'scheduled-%'),
+        'databases',(SELECT json_agg(json_build_array(instance,name,project,deleted,metadata)
+            ORDER BY instance,name) FROM db WHERE instance LIKE 'scheduled-%'),
+        'schemas',(SELECT json_agg(json_build_array(instance,db_name,metadata,raw_dump)
+            ORDER BY instance,db_name) FROM db_schema WHERE instance LIKE 'scheduled-%'),
+        'changes',(SELECT count(*) FROM changelog),
+        'history',(SELECT count(*) FROM sync_history),
+        'audit',(SELECT count(*) FROM audit_log))"""))
+    for meta in list(state['instances'].values()) + [r[-1] for r in state['databases']]:
+        if stamp := meta.get('lastSyncTime'):
+            if stamp == '2099-01-01T00:00:00Z':
+                continue
+            elapsed = datetime.now(timezone.utc) - datetime.fromisoformat(stamp[:19]+'+00:00')
+            assert stamp.endswith('Z') and abs(elapsed.total_seconds()) < 120
+            meta['lastSyncTime'] = 'recent'
+    return state
+
+
+def prepare(url, number):
+    config = json.loads(admin_metadata(number))
+    config.update(activation=True, syncInterval='60s', syncDatabases=dict(databases=['alpha','zulu']))
+    base = json.dumps(config)
+    disabled = json.dumps(dict(config, syncInterval='0s'))
+    future = json.dumps(dict(config, lastSyncTime='2099-01-01T00:00:00Z'))
+    sql(url, f"""UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'
+            WHERE replica_id='rolling-restart';
+        INSERT INTO project(workspace,resource_id,name,deleted) VALUES ('ws-a','archived','Archived',true);
+        INSERT INTO instance(workspace,resource_id,project,metadata) VALUES
+            ('ws-a','scheduled-live','alpha','{base}'),
+            ('ws-a','scheduled-disabled','alpha','{disabled}'),
+            ('ws-a','scheduled-archived','archived','{base}'),
+            ('ws-a','scheduled-future','alpha','{future}');
+        INSERT INTO db(instance,project,name,metadata) VALUES
+            ('scheduled-live','alpha','zulu','{{"lastSyncTime":"2099-01-01T00:00:00Z"}}'),
+            ('scheduled-live','alpha','missing','{{}}'),
+            ('scheduled-disabled','alpha','alpha','{{}}'),
+            ('scheduled-archived','archived','alpha','{{}}'),
+            ('scheduled-future','alpha','alpha','{{}}');
+        INSERT INTO db(instance,project,name,metadata)
+            SELECT 'scheduled-future','alpha','retained-'||n,
+                '{{"lastSyncTime":"2099-01-01T00:00:00Z"}}'::jsonb
+            FROM generate_series(1,257) n;
+        CREATE TABLE scheduled_events (at_time timestamptz, held boolean);
+        CREATE FUNCTION observe_schedule() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN
+          INSERT INTO scheduled_events SELECT clock_timestamp(),EXISTS(
+            SELECT FROM pg_locks WHERE locktype='advisory' AND classid=0 AND objid=1003
+            AND objsubid=1 AND granted AND database=(SELECT oid FROM pg_database WHERE datname=current_database()));
+          RETURN NEW;
+        END $$;
+        CREATE TRIGGER observe_schedule AFTER UPDATE ON instance FOR EACH ROW
+            WHEN (NEW.resource_id='scheduled-live') EXECUTE FUNCTION observe_schedule()""")
+
+
+def periodic(root, urls, started):
+    # Seed after the HA checks and observe the same servers at fifteen minutes.
+    with ExitStack() as stack:
+        for side, url in zip(('go','rust'),urls):
+            path = root / ('periodic-'+side)
+            path.mkdir()
+            number = stack.enter_context(target(path))
+            sql(f'postgresql://preview@/alpha?host={path}&port={number}',
+                'CREATE TABLE periodic(id integer PRIMARY KEY)')
+            prepare(url, number)
+        time.sleep(max(0, 890-(time.monotonic()-started)))
+        before = list(map(observe,urls))
+        assert before[0] == before[1] and before[0]['schemas'] is None, before
+        assert 'lastSyncTime' not in before[0]['instances']['scheduled-live']
+        deadline = started + 970
+        states = []
+        for url in urls:
+            while sql(url, 'SELECT count(*) FROM scheduled_events') == '0':
+                assert time.monotonic() < deadline, 'missing periodic tick'
+                time.sleep(1)
+            wait_for(url, "SELECT count(*) FROM db_schema WHERE instance LIKE 'scheduled-%'", '2')
+            assert sql(url, """SELECT count(*),bool_and(held AND at_time>=pg_postmaster_start_time()
+                         + interval '15 minutes') FROM scheduled_events""") == '1|t'
+            state = observe(url)
+            assert state['instances']['scheduled-live']['lastSyncTime'] == 'recent'
+            for key in ('scheduled-disabled','scheduled-future','scheduled-archived'):
+                assert state['instances'][key] == before[0]['instances'][key]
+            assert [r[:2] for r in state['schemas']] == [['scheduled-future','alpha'],['scheduled-live','alpha']]
+            assert all('periodic' in r[-1] for r in state['schemas'])
+            assert any(r[:4] == ['scheduled-live','missing','alpha',True] for r in state['databases'])
+            retained = [row for row in state['databases'] if row[1].startswith('retained-')]
+            assert len(retained) == 257 and all(not row[3] and row[4] == {
+                'lastSyncTime':'2099-01-01T00:00:00Z'} for row in retained)
+            for key in ('changes','history','audit'):
+                assert state[key] == before[0][key]
+            states.append(state)
+        assert states[0] == states[1], states
+        return dict(before=before[0], after=states[0])

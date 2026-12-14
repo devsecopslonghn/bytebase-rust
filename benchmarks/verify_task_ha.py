@@ -8,6 +8,7 @@ import tempfile
 import time
 from verify_login import PIN, servers, sql
 from verify_task_pending import HOLD
+from verify_periodic_sync import periodic
 
 SEED = """INSERT INTO project(workspace,resource_id,name)
     VALUES ('ws-a','alpha','Alpha'),('ws-a','beta','Beta');
@@ -89,6 +90,7 @@ def main():
     parser=argparse.ArgumentParser()
     for key in ('source','binary','go-binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--periodic',action='store_true')
     args=parser.parse_args()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
@@ -97,9 +99,14 @@ def main():
         with servers(Path(tmp),args.go_binary.resolve(),args.binary.resolve(),prefix='task-ha',
                      before_start=extra_replica) as (urls,_,_):
             state,timings=verify(urls,started)
+            if args.periodic:
+                snapshots = periodic(Path(tmp), urls, started)
     summary=dict(source=PIN,cases=len(state['attempts']),web_calls=0,status='passed',services_cleaned=True)
     data=dict(summary=summary,state=state,first_failure_seconds_since_pg_start=dict(zip(('go','rust'),timings)))
     Path('benchmarks/results/task-ha-cases.json').write_text(json.dumps(data,indent=2)+'\n')
+    if args.periodic:
+        Path('benchmarks/results/periodic-sync-cases.json').write_text(
+            json.dumps(dict(source=PIN, services_cleaned=True, **snapshots), indent=2)+'\n')
     print(summary)
 
 

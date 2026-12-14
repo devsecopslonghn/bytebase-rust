@@ -8,16 +8,18 @@ use std::time::SystemTime;
 use tokio_postgres::Client;
 use tokio_postgres::IsolationLevel;
 
-// Ordinary permanent tables in the standard public schema. Supporting
+// Ordinary permanent tables in public and generated backup tables. Supporting
 // additional objects requires both the catalog projection and restore DDL.
 const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
     pg_encoding_to_char(d.encoding),d.datcollate,current_setting('search_path'),
-    pg_get_userbyid(n.nspowner),obj_description(n.oid,'pg_namespace')
+    pg_get_userbyid(n.nspowner),obj_description(n.oid,'pg_namespace'),
+    n.nspname,n.oid,to_regnamespace('bbdataarchive') IS NOT NULL
  FROM pg_database d CROSS JOIN pg_namespace n
- WHERE d.datname=current_database() AND n.nspname='public'
+ WHERE d.datname=current_database() AND n.nspname IN ('public','bbdataarchive')
    AND pg_encoding_to_char(d.encoding)='UTF8' AND current_setting('standard_conforming_strings')='on'
-   AND obj_description(n.oid,'pg_namespace')='standard public schema'
-   AND NOT EXISTS (SELECT FROM pg_namespace WHERE nspname NOT IN ('information_schema','public')
+   AND ((n.nspname='public' AND obj_description(n.oid,'pg_namespace')='standard public schema')
+       OR (n.nspname='bbdataarchive' AND obj_description(n.oid,'pg_namespace') IS NULL))
+   AND NOT EXISTS (SELECT FROM pg_namespace WHERE nspname NOT IN ('information_schema','public','bbdataarchive')
        AND nspname !~ '^pg_')
    AND NOT EXISTS (SELECT FROM pg_extension WHERE extname<>'plpgsql')
    AND NOT EXISTS (SELECT FROM pg_proc WHERE pronamespace=n.oid)
@@ -26,7 +28,10 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
    AND NOT EXISTS (SELECT FROM pg_class c WHERE c.relnamespace=n.oid AND (
        c.relkind NOT IN ('r','i') OR c.relpersistence<>'p' OR c.relispartition OR c.relrowsecurity
        OR c.relforcerowsecurity OR c.relhasrules OR c.relhastriggers OR c.reloptions IS NOT NULL
-       OR c.reltablespace<>0 OR obj_description(c.oid,'pg_class') IS NOT NULL
+       OR c.reltablespace<>0 OR (n.nspname='public' AND obj_description(c.oid,'pg_class') IS NOT NULL)
+       OR (n.nspname='bbdataarchive' AND (c.relkind<>'r'
+         OR c.relname !~ '^_[0-9]{14}_[a-z_][a-z0-9_]*$'
+         OR COALESCE(obj_description(c.oid,'pg_class'),'') !~ '^task [0-9]+, source table [(][a-z_][a-z0-9_]*, [a-z_][a-z0-9_]*[)]$'))
        OR c.relname !~ '^[a-z_][a-z0-9_]*$'
        OR (c.relkind='i' AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_constraint k ON k.conindid=i.indexrelid
           WHERE i.indexrelid=c.oid AND i.indisprimary AND i.indisvalid AND i.indnatts=1
@@ -41,11 +46,11 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
           'bool'::regtype,'uuid'::regtype,'date'::regtype,'timestamp'::regtype,'timestamptz'::regtype,
           'varchar'::regtype,'numeric'::regtype)
        OR a.attcollation NOT IN (0,'"default"'::regcollation)
-       OR col_description(c.oid,a.attnum) IS NOT NULL))"#;
+       OR col_description(c.oid,a.attnum) IS NOT NULL)) ORDER BY n.nspname"#;
 
 const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.reltuples::bigint,0),
-    pg_table_size(c.oid),pg_indexes_size(c.oid),c.oid
- FROM pg_class c WHERE c.relnamespace='public'::regnamespace AND c.relkind='r'
+    pg_table_size(c.oid),pg_indexes_size(c.oid),c.oid,obj_description(c.oid,'pg_class')
+ FROM pg_class c WHERE c.relnamespace=$1 AND c.relkind='r'
  ORDER BY c.relname LIMIT 33";
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
     i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname),
@@ -84,17 +89,54 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
         .await?;
     tx.batch_execute("SET LOCAL statement_timeout='5s'; SET LOCAL lock_timeout='1s'")
         .await?;
-    let Some(db) = tx.query_opt(DATABASE, &[]).await? else {
+    let namespaces = tx.query(DATABASE, &[]).await?;
+    let Some(db) = namespaces.iter().find(|r| r.get::<_, &str>(7) == "public") else {
         return Ok(None);
     };
-    if db.get::<_, &str>(4) != "\"$user\", public" {
+    let backup_available: bool = db.get(9);
+    // Never publish a partial projection when an archive object fails preflight.
+    if namespaces.len() != 1 + usize::from(backup_available)
+        || db.get::<_, &str>(4) != "\"$user\", public"
+    {
         return Ok(None);
     }
-    let mut schema =
-        json!({"name":"public","owner":db.get::<_,&str>(5),"comment":db.get::<_,&str>(6)});
-    let mut tables = Vec::new();
+    let mut schemas = Vec::new();
     let mut dump = HEADER.to_owned();
-    let rows = tx.query(TABLES, &[]).await?;
+    for ns in &namespaces {
+        let name: &str = ns.get(7);
+        let mut schema = json!({"name":name,"owner":ns.get::<_,&str>(5)});
+        if let Some(comment) = ns.get::<_, Option<&str>>(6) {
+            schema["comment"] = json!(comment);
+        }
+        let Some(tables) = tables(&tx, ns.get(8), name == "bbdataarchive", &mut dump).await? else {
+            return Ok(None);
+        };
+        if !tables.is_empty() {
+            schema["tables"] = Value::Array(tables);
+        }
+        schemas.push(schema);
+    }
+    tx.commit().await?;
+    let metadata = json!({"name":db.get::<_,&str>(0),"owner":db.get::<_,&str>(1),
+        "characterSet":db.get::<_,&str>(2),"collation":db.get::<_,&str>(3),
+        "searchPath":db.get::<_,&str>(4),"schemas":schemas})
+    .to_string();
+    Ok(Some(Snapshot {
+        read_at,
+        backup_available,
+        metadata,
+        dump,
+    }))
+}
+
+async fn tables(
+    tx: &tokio_postgres::Transaction<'_>,
+    oid: u32,
+    archive: bool,
+    dump: &mut String,
+) -> Result<Option<Vec<Value>>, Error> {
+    let mut tables = Vec::new();
+    let rows = tx.query(TABLES, &[&oid]).await?;
     if rows.len() > 32 {
         return Ok(None);
     }
@@ -106,6 +148,9 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
             return Ok(None);
         }
         let mut table = json!({"name":name,"owner":owner});
+        if let Some(comment) = row.get::<_, Option<&str>>(6) {
+            table["comment"] = json!(comment);
+        }
         for (idx, key) in [(2, "rowCount"), (3, "dataSize"), (4, "indexSize")] {
             let Some(value) = row.get::<_, Option<i64>>(idx) else {
                 return Ok(None);
@@ -171,20 +216,11 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
         }
         table["columns"] = Value::Array(fields);
         tables.push(table);
+        if archive {
+            continue;
+        }
         dump.push_str(&format!("CREATE TABLE \"public\".\"{name}\" (\n{}\n);\n\nALTER TABLE \"public\".\"{name}\" OWNER TO \"{owner}\";\n\n",definitions.join(",\n")));
         dump.push_str(&constraints);
     }
-    tx.commit().await?;
-    if !tables.is_empty() {
-        schema["tables"] = Value::Array(tables);
-    }
-    let metadata = json!({"name":db.get::<_,&str>(0),"owner":db.get::<_,&str>(1),
-        "characterSet":db.get::<_,&str>(2),"collation":db.get::<_,&str>(3),
-        "searchPath":db.get::<_,&str>(4),"schemas":[schema]})
-    .to_string();
-    Ok(Some(Snapshot {
-        read_at,
-        metadata,
-        dump,
-    }))
+    Ok(Some(tables))
 }

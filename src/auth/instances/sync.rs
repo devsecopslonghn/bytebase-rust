@@ -28,6 +28,18 @@ fn allowlist(meta: &Value) -> Option<BTreeSet<&str>> {
     })
 }
 
+pub(super) enum Refresh {
+    All,
+    Discovered,
+    Periodic,
+}
+
+impl From<bool> for Refresh {
+    fn from(full: bool) -> Self {
+        if full { Self::All } else { Self::Discovered }
+    }
+}
+
 impl Target {
     // Creation commits before network I/O. A failed first inspection leaves
     // the newly registered instance usable for a later explicit refresh.
@@ -40,7 +52,7 @@ impl Target {
         original: Instance,
     ) -> Instance {
         let full = original.sync_databases.as_option().is_none();
-        if self.reconcile(service, db, ws, full).await.is_err() {
+        if self.reconcile(service, db, ws, full.into()).await.is_err() {
             return original;
         }
         let query = format!(
@@ -61,12 +73,12 @@ impl Target {
         .unwrap_or(original)
     }
 
-    async fn reconcile(
+    pub(super) async fn reconcile(
         &self,
         service: &AuthService,
         db: &RequestDb,
         ws: &str,
-        full: bool,
+        refresh_mode: Refresh,
     ) -> Result<Vec<String>, ConnectError> {
         let params = || -> crate::store::request::Parameters {
             vec![
@@ -132,7 +144,9 @@ impl Target {
                 continue;
             }
             if let Some(project) = existing.remove(name) {
-                if full && self.owner.as_ref().is_none_or(|p| *p == project) {
+                if matches!(refresh_mode, Refresh::All)
+                    && self.owner.as_ref().is_none_or(|p| *p == project)
+                {
                     refresh.push((name, project));
                 }
                 continue;
@@ -157,7 +171,9 @@ impl Target {
                 .map_err(internal)?
                 .pop()
                 .ok_or_else(changed)?;
-            refresh.push((name, row.get(0)));
+            if !matches!(refresh_mode, Refresh::Periodic) {
+                refresh.push((name, row.get(0)));
+            }
         }
         for (name, project) in existing {
             let mut args = params();
@@ -255,16 +271,19 @@ impl AuthService {
         }
         let mut databases = Vec::new();
         for (target, full) in ready {
-            databases = target.reconcile(self, &db, ws, full).await.map_err(|err| {
-                if batch.is_some() {
-                    ConnectError::internal(format!(
-                        "failed to sync instance: {}",
-                        err.message.unwrap_or_default()
-                    ))
-                } else {
-                    err
-                }
-            })?;
+            databases = target
+                .reconcile(self, &db, ws, full.into())
+                .await
+                .map_err(|err| {
+                    if batch.is_some() {
+                        ConnectError::internal(format!(
+                            "failed to sync instance: {}",
+                            err.message.unwrap_or_default()
+                        ))
+                    } else {
+                        err
+                    }
+                })?;
         }
         Ok(databases)
     }

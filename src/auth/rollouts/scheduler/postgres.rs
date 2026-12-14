@@ -3,7 +3,7 @@ mod backup;
 mod baseline;
 mod execute;
 mod release;
-mod signals;
+use crate::auth::signals;
 
 use super::{AuthService, Duration, Error, Instant, RequestDb, ha};
 use crate::auth::{instances::preview, rollouts::runs::skip};
@@ -204,7 +204,7 @@ impl Attempt {
 
 impl AuthService {
     pub async fn run_postgres_tasks(self, config: Config) {
-        let signals = signals::Signals::default();
+        let signals = self.signals.clone();
         tokio::select! {
             _ = signals.listen(&config) => {},
             _ = self.dispatch_postgres(&config, &signals) => {},

@@ -7,7 +7,11 @@ use std::{
 use tokio::sync::oneshot;
 use tokio_postgres::{AsyncMessage, Config, NoTls};
 
-type Key = (String, i64);
+#[derive(Hash, Eq, PartialEq)]
+enum Key {
+    Task(String, i64),
+    PlanCheck(String, i64, i64),
+}
 
 #[derive(Default)]
 struct State {
@@ -15,18 +19,35 @@ struct State {
     active: HashMap<Key, oneshot::Sender<()>>,
 }
 
+impl State {
+    fn register(&mut self, key: Key) -> oneshot::Receiver<()> {
+        self.active.retain(|_, sender| !sender.is_closed());
+        let (sender, receiver) = oneshot::channel();
+        self.active.insert(key, sender);
+        receiver
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Signals(Mutex<State>);
 
-fn task_key(payload: &str) -> Option<Key> {
-    let event = crate::auth::rollouts::stored("bytebase.store.Signal", payload).ok()?;
-    if event["type"] != "CANCEL_TASK_RUN" {
-        return None;
+fn signal_key(payload: &str) -> Option<Key> {
+    let event = crate::store::metadata_json::decode("bytebase.store.Signal", payload).ok()?;
+    let event = serde_json::to_value(event).ok()?;
+    let project = event["project"].as_str()?.to_owned();
+    let uid = event["uid"].as_str()?.parse().ok()?;
+    match event["type"].as_str()? {
+        "CANCEL_TASK_RUN" => Some(Key::Task(project, uid)),
+        "CANCEL_PLAN_CHECK_RUN" => {
+            let version = event["approvalInputVersion"]
+                .as_str()
+                .unwrap_or("0")
+                .parse()
+                .ok()?;
+            Some(Key::PlanCheck(project, uid, version))
+        }
+        _ => None,
     }
-    Some((
-        event["project"].as_str()?.to_owned(),
-        event["uid"].as_str()?.parse().ok()?,
-    ))
 }
 
 impl Signals {
@@ -41,17 +62,32 @@ impl Signals {
         if !state.ready {
             return None;
         }
-        state.active.retain(|_, sender| !sender.is_closed());
-        let (sender, receiver) = oneshot::channel();
-        state.active.insert((project.to_owned(), id), sender);
-        Some(receiver)
+        Some(state.register(Key::Task(project.to_owned(), id)))
+    }
+
+    pub(super) fn register_check(
+        &self,
+        project: &str,
+        id: i64,
+        version: i64,
+    ) -> oneshot::Receiver<()> {
+        self.state()
+            .register(Key::PlanCheck(project.to_owned(), id, version))
+    }
+
+    pub(super) fn cancel_check(&self, project: &str, id: i64, version: i64) {
+        self.cancel(Key::PlanCheck(project.to_owned(), id, version));
+    }
+
+    fn cancel(&self, key: Key) {
+        if let Some(sender) = self.state().active.remove(&key) {
+            let _ = sender.send(());
+        }
     }
 
     fn dispatch(&self, payload: &str) {
-        if let Some(key) = task_key(payload)
-            && let Some(sender) = self.state().active.remove(&key)
-        {
-            let _ = sender.send(());
+        if let Some(key) = signal_key(payload) {
+            self.cancel(key);
         }
     }
 
@@ -89,6 +125,23 @@ impl Signals {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn check_cancellation_matches_generation_and_preserves_task() {
+        let listener = Signals::default();
+        listener.state().ready = true;
+        let mut task = listener.register("a", 42).unwrap();
+        let mut check = listener.register_check("a", 42, 7);
+        listener.cancel_check("a", 42, 6);
+        listener.dispatch(r#"{"type":"CANCEL_PLAN_CHECK_RUN","project":"a","uid":"42"}"#);
+        assert_eq!(check.try_recv(), Err(oneshot::error::TryRecvError::Empty));
+        listener.dispatch(r#"{"type":"CANCEL_PLAN_CHECK_RUN","project":"a","uid":"42","approval_input_version":"7"}"#);
+        assert_eq!(check.try_recv(), Ok(()));
+        assert_eq!(task.try_recv(), Err(oneshot::error::TryRecvError::Empty));
+        let mut initial = listener.register_check("a", 42, 0);
+        listener.dispatch(r#"{"type":"CANCEL_PLAN_CHECK_RUN","project":"a","uid":"42"}"#);
+        assert_eq!(initial.try_recv(), Ok(()));
+    }
 
     #[test]
     fn task_signals_match_64_bit_ids_and_ignore_other_runs() {

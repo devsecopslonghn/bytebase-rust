@@ -398,7 +398,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/differential
-      - run: python3 benchmarks/verify_task_ha.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_ha.py --periodic --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

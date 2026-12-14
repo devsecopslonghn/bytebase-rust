@@ -167,12 +167,18 @@ impl AuthService {
                 let project: String = row.get(0);
                 let id: i64 = row.get(1);
                 cursor = (project.clone(), id);
-                let Some(Outcome(status, mut result)) =
-                    evaluate(review, &self.secret, &db, row).await
-                else {
+                let version: i64 = row.get(4);
+                // Drop the request future to interrupt blocked metadata reads.
+                // CLAIM still checks status and generation after evaluation.
+                let mut canceled = self.signals.register_check(&project, id, version);
+                let outcome = tokio::select! {
+                    biased;
+                    Ok(())=&mut canceled=>continue,
+                    outcome=evaluate(review,&self.secret,&db,row)=>outcome,
+                };
+                let Some(Outcome(status, mut result)) = outcome else {
                     continue;
                 };
-                let version: i64 = row.get(4);
                 if version != 0 {
                     result["approvalInputVersion"] = json!(version.to_string())
                 }

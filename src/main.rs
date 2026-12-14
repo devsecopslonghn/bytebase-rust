@@ -45,6 +45,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         ));
         tokio::spawn(auth.clone().run_cleaner());
         tokio::spawn(auth.clone().run_database_syncs());
+        tokio::spawn(auth.clone().run_instance_syncs(config.clone()));
         tokio::spawn(auth.clone().run_pending_tasks());
         tokio::spawn(auth.clone().run_available_tasks());
         tokio::spawn(auth.clone().run_postgres_tasks(config));

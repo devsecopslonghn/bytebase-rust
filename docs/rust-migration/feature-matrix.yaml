@@ -923,7 +923,7 @@
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
         "ListPlans applies project access, visibility, CEL filters, pagination and batched rollout summaries.",
         "GetPlanCheckRun projects advice, SQL review positions, summary reports, errors and timestamps without exposing approval input versions.",
-        "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Local worker interruption pending.",
+        "CancelPlanCheckRun guards the active run and approval input version, then notifies other replicas. Interrupt blocked sheet reads for the same project, run and input generation.",
         "CreatePlan and UpdatePlan allowMissing validate resource references and allocate IDs under a project lock.",
         "UpdatePlan synchronizes draft metadata under a plan lock. Spec writes recheck rollout state, version the inputs, replace a linked draft SQL Review V2 attempt on reviewable targets and record draft history. Submitted database spec changes reset approval in the plan transaction. Removing the last check target triggers approval evaluation.",
         "RunPlanChecks, CreatePlan and UpdatePlan enqueue SQL checks for individual databases and nonempty database groups by approval version. Active duplicates and stale writes preserve the existing row.",
@@ -2299,7 +2299,7 @@
         "metadata"
       ],
       "rust_paths": [
-        "src/auth/rollouts/scheduler/postgres/signals.rs",
+        "src/auth/signals.rs",
         "src/auth/rollouts/scheduler/postgres.rs"
       ],
       "checks": [
@@ -2467,19 +2467,25 @@
         "UpsertDBSchema"
       ],
       "contracts": [
-        "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Periodic discovery, broader engine coverage and restart behavior remain open."
+        "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open."
       ],
       "dependencies": [
         "metadata"
       ],
       "rust_paths": [
         "src/main.rs",
+        "src/auth/instances/periodic.rs",
+        "src/auth/instances/sync.rs",
         "src/auth/pg_schema.rs",
         "src/auth/database/sync.rs",
         "src/store/schema_history.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
+        "benchmarks/verify_task_ha.py",
+        "benchmarks/verify_periodic_sync.py",
+        "benchmarks/results/periodic-sync-cases.json",
+        "benchmarks/verify_task_pg_backup.py",
         "benchmarks/connect-web-client/database-sync.mjs",
         "benchmarks/results/database-sync-cases.json"
       ],

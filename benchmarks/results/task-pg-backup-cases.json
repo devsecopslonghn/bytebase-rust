@@ -814,5 +814,240 @@
       ],
       "comment": "task 8, source table (public, removed)"
     }
-  ]
+  ],
+  "projection": {
+    "metadata": {
+      "name": "alpha",
+      "schemas": [
+        {
+          "name": "bbdataarchive",
+          "tables": [
+            {
+              "name": "_TIME_removed_public",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "dataSize": "8192",
+              "comment": "task 8, source table (public, removed)",
+              "owner": "preview"
+            },
+            {
+              "name": "_TIME_saved_public",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "dataSize": "8192",
+              "comment": "task 7, source table (public, saved)",
+              "owner": "preview"
+            }
+          ],
+          "owner": "preview"
+        },
+        {
+          "name": "public",
+          "tables": [
+            {
+              "name": "absent",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "absent_pkey",
+                  "expressions": [
+                    "id"
+                  ],
+                  "descending": [
+                    false
+                  ],
+                  "type": "btree",
+                  "unique": true,
+                  "primary": true,
+                  "definition": "CREATE UNIQUE INDEX absent_pkey ON public.absent USING btree (id);",
+                  "isConstraint": true,
+                  "opclassNames": [
+                    "int4_ops"
+                  ],
+                  "opclassDefaults": [
+                    true
+                  ]
+                }
+              ],
+              "dataSize": "8192",
+              "indexSize": "16384",
+              "owner": "preview"
+            },
+            {
+              "name": "accounts",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                },
+                {
+                  "name": "note",
+                  "position": 3,
+                  "nullable": true,
+                  "type": "text"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "accounts_pkey",
+                  "expressions": [
+                    "id"
+                  ],
+                  "descending": [
+                    false
+                  ],
+                  "type": "btree",
+                  "unique": true,
+                  "primary": true,
+                  "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                  "isConstraint": true,
+                  "opclassNames": [
+                    "int4_ops"
+                  ],
+                  "opclassDefaults": [
+                    true
+                  ]
+                }
+              ],
+              "dataSize": "16384",
+              "indexSize": "16384",
+              "owner": "preview"
+            },
+            {
+              "name": "removed",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "removed_pkey",
+                  "expressions": [
+                    "id"
+                  ],
+                  "descending": [
+                    false
+                  ],
+                  "type": "btree",
+                  "unique": true,
+                  "primary": true,
+                  "definition": "CREATE UNIQUE INDEX removed_pkey ON public.removed USING btree (id);",
+                  "isConstraint": true,
+                  "opclassNames": [
+                    "int4_ops"
+                  ],
+                  "opclassDefaults": [
+                    true
+                  ]
+                }
+              ],
+              "dataSize": "8192",
+              "indexSize": "16384",
+              "owner": "preview"
+            },
+            {
+              "name": "saved",
+              "columns": [
+                {
+                  "name": "id",
+                  "position": 1,
+                  "type": "integer"
+                },
+                {
+                  "name": "balance",
+                  "position": 2,
+                  "nullable": true,
+                  "type": "integer"
+                }
+              ],
+              "indexes": [
+                {
+                  "name": "saved_pkey",
+                  "expressions": [
+                    "id"
+                  ],
+                  "descending": [
+                    false
+                  ],
+                  "type": "btree",
+                  "unique": true,
+                  "primary": true,
+                  "definition": "CREATE UNIQUE INDEX saved_pkey ON public.saved USING btree (id);",
+                  "isConstraint": true,
+                  "opclassNames": [
+                    "int4_ops"
+                  ],
+                  "opclassDefaults": [
+                    true
+                  ]
+                }
+              ],
+              "dataSize": "8192",
+              "indexSize": "16384",
+              "owner": "preview"
+            }
+          ],
+          "owner": "pg_database_owner",
+          "comment": "standard public schema"
+        }
+      ],
+      "characterSet": "UTF8",
+      "collation": "C",
+      "owner": "preview",
+      "searchPath": "\"$user\", public"
+    },
+    "dump": "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"absent\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"absent\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"absent\" ADD CONSTRAINT \"absent_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer,\n    \"note\" text\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"removed\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"removed\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"removed\" ADD CONSTRAINT \"removed_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"saved\" (\n    \"id\" integer NOT NULL,\n    \"balance\" integer\n);\n\nALTER TABLE \"public\".\"saved\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"saved\" ADD CONSTRAINT \"saved_pkey\" PRIMARY KEY (id);\n\n"
+  }
 }

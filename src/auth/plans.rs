@@ -463,6 +463,8 @@ impl AuthService {
                     "cannot cancel because plan check run is stale",
                 ));
             }
+            // A stale request must never interrupt a later input generation.
+            self.signals.cancel_check(project, uid, version);
             // Signal other replicas only after committing the conditional update.
             let mut signal =
                 json!({"type":"CANCEL_PLAN_CHECK_RUN","project":project,"uid":uid.to_string()});

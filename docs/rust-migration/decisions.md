@@ -1906,3 +1906,17 @@ The PostgreSQL driver renders a finite role expiry as a local RFC3339
 timestamp in the role attribute. Compare the exact text, including the
 offset. Preserve the source timezone for this display field while
 continuing to store synchronization timestamps in UTC.
+
+### Share the real timer fixture and isolate cancellation keys
+
+Run periodic schema discovery in the replica grace-period fixture. This
+shares the same two servers and part of the fifteen-minute wait. Expire
+the synthetic replicas before the discovery tick. Compare catalog state on
+both sides of the tick and observe the transaction lock. Keep the production
+timer unchanged.
+
+Separate task and plan check registrations even when both IDs match.
+Include the input generation so a delayed notification cannot interrupt
+a newer evaluation. Verify cancellation while a second connection still
+holds the sheet lock, since checking terminal status alone misses a
+worker left waiting for the database.

@@ -180,6 +180,17 @@ impl Attempt {
                     .await?,
             );
         }
+        if !items.is_empty() {
+            self.schema_syncs
+                .enqueue(
+                    &self.workspace,
+                    &self.project,
+                    self.scoped,
+                    &self.instance,
+                    &self.database,
+                )
+                .await;
+        }
         Ok(json!({"items":items}))
     }
 
