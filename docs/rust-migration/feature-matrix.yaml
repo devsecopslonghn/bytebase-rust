@@ -2380,7 +2380,7 @@
         "Store.SendSignal"
       ],
       "contracts": [
-        "Keep running migrations registered across listener reconnects. Route CANCEL_TASK_RUN only to its project and run. Ignore malformed messages. Active plan check interruption remains pending."
+        "Keep running migrations registered across listener reconnects. Route CANCEL_TASK_RUN only to its project and run. Ignore malformed messages. Interrupt a blocked plan check locally or by notification only for the matching project, run ID and approval input version."
       ],
       "dependencies": [
         "metadata"
@@ -2489,7 +2489,8 @@
         "Report DISALLOW_DROP_CONSTRAINT (DC101, P1) on explicit MySQL primary, foreign, check and named constraint drops. For a single MySQL named index or PostgreSQL public constraint, resolve synchronized metadata per target before grouping. Retain stable fingerprints after target reorder. Defer unsupported multi-command and ambiguous key or dependency analysis.",
         "Reconcile PK102 separately from DC101 for a PostgreSQL primary key dropped by name and explicit MySQL primary key removals. Match later MySQL ADD PRIMARY KEY by table. Preserve the constraint warning when the key is replaced. Defer mixed catalog changes and ambiguous replacements.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open.",
-        "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets."
+        "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets.",
+        "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion."
       ],
       "dependencies": [
         "metadata"
@@ -2526,7 +2527,8 @@
         "benchmarks/verify_rollout_automatic.py",
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json",
-        "benchmarks/results/m2-review-create-affected.json"
+        "benchmarks/results/m2-review-create-affected.json",
+        "benchmarks/results/m2-review-predicates-affected.json"
       ],
       "status": "implementing"
     },

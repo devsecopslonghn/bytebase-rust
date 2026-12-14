@@ -2261,3 +2261,14 @@ EXPLAIN authorization separate. A missing grant or failed lookup falls
 back to IAM. When SQL authorization fails after resolving the database,
 record a zero-duration failure in history and a warning in audit. Query
 returns the denial inside a result and Export returns permission_denied.
+
+### Preserve comparison ranges when a statement has several findings
+
+Use byte offsets within the statement body in each finding fingerprint.
+Convert those offsets to one-based Unicode character positions for the
+comment anchor. Two identical comparisons at different offsets therefore
+remain separate threads. Merge findings for a rule only after it appears
+in three distinct statements. In this bounded grammar each statement
+occupies one line, so the worker can count changes in line number as it
+collects findings. Keep the number of individual findings for truncation
+and the statement count for the summary.

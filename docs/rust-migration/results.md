@@ -4407,3 +4407,26 @@ denied query and HTTP 403 on a denied export. Both record failed history
 and a warning audit. See benchmarks/results/sql-query-cases.json.
 The separate discovery suite retains one known abrupt TLS close difference.
 See benchmarks/results/m2-editor-jit-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL compound review conditions
+
+[CI 49416929250](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49416929250) on d089f89a59ad0e3ea57f3f4922f9f3586cd21ac5 was pending at local freeze.
+
+JIT CI has not started at local freeze.
+
+On base 429bd36, incremental check took 2 s and 15 focused tests
+took 38 s. The debug build took 43 s and the comparison took
+60 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (477 passed, 5 ignored). One release build took 668 s.
+The 11 affected suites took 240 s on that release, with 319 paired
+cases, 52 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+The 119 review comparisons include multiple NU101 findings on a single
+statement, independent offsets for identical comparisons, a Unicode prefix,
+grouping across three statements, reordering, replay and supersession.
+Both servers retain findings across retries and recover when the process
+dies during completion. The suite also checks open threads blocking rollout
+and the corrected sheet becoming eligible for task creation. Plan check
+cancellation covers local and remote interruption and stale generations.
+See benchmarks/results/review-findings-cases.json.
+See benchmarks/results/m2-review-predicates-* for timing and suite totals.

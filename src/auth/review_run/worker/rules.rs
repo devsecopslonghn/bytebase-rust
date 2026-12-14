@@ -13,6 +13,7 @@ pub(super) struct Violation {
 
 struct Dialect {
     write: Regex,
+    filtered_prefix: Regex,
     comparison: Regex,
     alter: Regex,
     create: Regex,
@@ -38,8 +39,18 @@ impl Dialect {
         let write = format!(
             r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *({value}))?\z"
         );
+        let filtered_prefix = format!(
+            r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE "
+        );
+        let extra = if postgres {
+            format!(
+                r"|IS (?:NOT )?(?:TRUE|FALSE|UNKNOWN|DISTINCT FROM (?:{integer}|NULL|{text}))|(?:NOT )?IN \({integer}(?:, {integer})*\)|(?:=|!=|<>|<=|>=|<|>) {text}"
+            )
+        } else {
+            String::new()
+        };
         let comparison = format!(
-            r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE (?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer}{pattern})))\z"
+            r"\A(?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer}{pattern}{extra})))"
         );
         let id = r"[a-z_][a-z_0-9]{0,62}";
         let alter = format!(
@@ -65,6 +76,7 @@ impl Dialect {
         Self {
             add_key: Regex::new(&add_key).unwrap(),
             write: Regex::new(&write).unwrap(),
+            filtered_prefix: Regex::new(&filtered_prefix).unwrap(),
             comparison: Regex::new(&comparison).unwrap(),
             create: Regex::new(&create).unwrap(),
             alter: Regex::new(&alter).unwrap(),
@@ -269,11 +281,6 @@ pub(super) fn creations<'a>(
     Some(tables)
 }
 
-pub(super) enum Filtered {
-    Clean,
-    Finding(Violation),
-}
-
 impl Dialect {
     fn valid_assignment(&self, target: &str, value: &str) -> bool {
         !self.keywords.contains(target)
@@ -283,38 +290,78 @@ impl Dialect {
     }
 }
 
-// Only classify a whole, simple WHERE clause. A clean predicate is different
-// from an expression whose semantics require a full SQL parser.
-pub(super) fn filtered(body: &str, engine: &str) -> Option<Filtered> {
+// Parse a whole term before consuming its separator. BETWEEN, strings and
+// quoted identifiers can all contain text that looks like a connector.
+pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize)>> {
     let dialect = dialect(engine)?;
-    let captures = dialect.comparison.captures(body)?;
-    if dialect.keywords.contains(&captures[1])
-        || body.starts_with("UPDATE ") != captures.get(2).is_some()
-        || captures
+    let prefix = dialect.filtered_prefix.captures(body)?;
+    if dialect
+        .keywords
+        .contains(prefix[1].trim_start_matches("public."))
+        || body.starts_with("UPDATE ") != prefix.get(2).is_some()
+        || prefix
             .get(2)
-            .is_some_and(|target| !dialect.valid_assignment(target.as_str(), &captures[3]))
-        || ["left", "right", "tested"]
-            .into_iter()
-            .filter_map(|name| captures.name(name))
-            .any(|c| dialect.keywords.contains(c.as_str()))
+            .is_some_and(|target| !dialect.valid_assignment(target.as_str(), &prefix[3]))
     {
         return None;
     }
-    let Some(op) = captures.name("op").or_else(|| captures.name("rev")) else {
-        return Some(Filtered::Clean);
-    };
-    let expr = captures.name("expr")?;
-    let fix = if op.as_str() == "=" {
-        "IS NULL"
-    } else {
-        "IS NOT NULL"
-    };
-    Some(Filtered::Finding(Violation {
-        rule: "REQUIRE_IS_NULL",
-        code: "NU101",
-        message: format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str()),
-        start: expr.start(),
-    }))
+    let mut rest = &body[prefix.get(0)?.end()..];
+    let mut findings = Vec::new();
+    let mut group = None;
+    for i in 0..64 {
+        if engine == "POSTGRES"
+            && let Some(inner) = rest.strip_prefix('(')
+        {
+            if group.replace(i).is_some() {
+                return None;
+            }
+            rest = inner;
+        }
+        let start = body.len() - rest.len();
+        let captures = dialect.comparison.captures(rest)?;
+        if ["left", "right", "tested"]
+            .into_iter()
+            .filter_map(|name| captures.name(name))
+            .any(|c| dialect.keywords.contains(c.as_str()))
+        {
+            return None;
+        }
+        let expr = captures.name("expr")?;
+        if let Some(op) = captures.name("op").or_else(|| captures.name("rev")) {
+            let fix = if op.as_str() == "=" {
+                "IS NULL"
+            } else {
+                "IS NOT NULL"
+            };
+            let message = format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str());
+            findings.push((
+                Violation {
+                    rule: "REQUIRE_IS_NULL",
+                    code: "NU101",
+                    message,
+                    start,
+                },
+                start + expr.end(),
+            ));
+        }
+        rest = &rest[expr.end()..];
+        if let Some(after) = rest.strip_prefix(')') {
+            if group.take()? == i {
+                return None;
+            }
+            rest = after;
+        }
+        if rest.is_empty() {
+            return group.is_none().then_some(findings);
+        }
+        if engine != "POSTGRES" {
+            return None;
+        }
+        rest = rest
+            .strip_prefix(" AND ")
+            .or_else(|| rest.strip_prefix(" OR "))?;
+    }
+    None
 }
 
 pub(super) mod constraints;

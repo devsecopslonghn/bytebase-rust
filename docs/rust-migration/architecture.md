@@ -1992,3 +1992,12 @@ Each request reads the current grants so revocation takes effect on the
 next request and restart needs no in-memory grant cache. The selected
 resource name travels with the response and the audit record. Data source
 selection, row limits and database visibility still apply.
+
+### Compound PostgreSQL review conditions
+
+The review worker consumes one complete predicate at a time. It recognizes
+AND and OR between predicates, including a single level of grouped terms.
+This keeps the AND in BETWEEN and connectors inside strings with their
+operands. Each predicate contributes at most one NU101 finding. Unsupported
+syntax or more than 64 terms in a statement defers the entire sheet.
+The worker retains the existing single-condition MySQL grammar.

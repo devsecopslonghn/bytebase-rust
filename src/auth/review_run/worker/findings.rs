@@ -1,6 +1,6 @@
 //! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
 //! if even one line falls outside this grammar.
-use super::rules::{Filtered, Violation, classify, creations, filtered};
+use super::rules::{Violation, classify, creations, filtered};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -34,9 +34,9 @@ pub(super) fn evaluate(
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
         return None;
     }
-    let mut entries = Vec::new();
+    let mut entries = Vec::<Entry>::new();
     let mut counts = HashMap::new();
-    let mut by_rule = HashMap::<_, Vec<usize>>::new();
+    let mut by_rule = HashMap::<_, (usize, Vec<usize>)>::new();
     // DROP COLUMN can also remove a synchronized primary key. Keep that
     // analysis separate until the worker can follow ALTER across statements.
     let require_key = enabled
@@ -76,8 +76,8 @@ pub(super) fn evaluate(
         let body = line.strip_suffix(';')?;
         // The validated sheet supplies final key state. Keep the finding
         // anchored to the original CREATE, even when later keys intervene.
-        let v = if let Some(v) = named_drop.take() {
-            v
+        let mut violations = if let Some(v) = named_drop.take() {
+            vec![(v, body.len())]
         } else if let Some(tables) = &created {
             let Some(rest) = body.strip_prefix("CREATE TABLE ") else {
                 continue;
@@ -86,26 +86,26 @@ pub(super) fn evaluate(
             if !require_key || tables.get(table)?.primary {
                 continue;
             }
-            Violation {
-                rule: "REQUIRE_PRIMARY_KEY",
-                code: "PK101",
-                message: format!("Creates table `{table}` without a primary key."),
-                start: 0,
-            }
+            vec![(
+                Violation {
+                    rule: "REQUIRE_PRIMARY_KEY",
+                    code: "PK101",
+                    message: format!("Creates table `{table}` without a primary key."),
+                    start: 0,
+                },
+                body.len(),
+            )]
+        } else if body.contains(" WHERE ") {
+            filtered(body, engine)?
         } else {
-            if body.contains(" WHERE ") {
-                match filtered(body, engine)? {
-                    Filtered::Clean => continue,
-                    Filtered::Finding(v) => v,
-                }
-            } else {
-                classify(body, engine)?
-            }
+            vec![(classify(body, engine)?, body.len())]
         };
         // Omni sorts ties by rule. A single removal can produce two
         // independent P1 threads, each with its own policy and fingerprint.
-        let mut removal = None;
-        if require_key && v.rule == "DISALLOW_DROP_CONSTRAINT" {
+        if require_key
+            && let [(v, _)] = violations.as_slice()
+            && v.rule == "DISALLOW_DROP_CONSTRAINT"
+        {
             let table = if let Some(changes) = &mysql {
                 changes.lost.get(&index).copied()
             } else {
@@ -115,17 +115,17 @@ pub(super) fn evaluate(
                 lost_key.as_deref()
             };
             if let Some(table) = table {
-                removal = Some(Violation {
+                violations.push((Violation {
                     rule: "REQUIRE_PRIMARY_KEY",
                     code: "PK102",
                     message: format!(
                         "Removes the primary key of `{table}`, and the change doesn't add one back."
                     ),
                     start: v.start,
-                });
+                },body.len()));
             }
         }
-        for v in std::iter::once(v).chain(removal) {
+        for (v, end) in violations {
             let number = match v.rule {
                 "REQUIRE_IS_NULL" => 5,
                 "REQUIRE_WHERE" => 6,
@@ -147,15 +147,22 @@ pub(super) fn evaluate(
                 }
                 return None;
             }
-            let range = format!("{}-{}", v.start, body.len());
+            let range = format!("{}-{end}", v.start);
             let fields = [spec, engine, v.rule, v.code, body, &range];
             let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
             let count = counts.entry(key.clone()).or_insert(0usize);
             *count += 1;
-            by_rule.entry(v.rule).or_default().push(entries.len());
+            // The merge threshold counts statements, including when a
+            // single WHERE clause contains several NULL comparisons.
+            let (distinct, indices) = by_rule.entry(v.rule).or_default();
+            if indices.last().is_none_or(|&i| entries[i].line != index + 1) {
+                *distinct += 1;
+            }
+            indices.push(entries.len());
             entries.push(Entry {
                 line: index + 1,
-                end: body.len() + 1,
+                start: body[..v.start].chars().count() + 1,
+                end: body[..end].chars().count() + 1,
                 violation: v,
                 key: format!("{key}/{count}"),
             });
@@ -167,8 +174,8 @@ pub(super) fn evaluate(
     let mut results = Vec::new();
     for (index, entry) in entries.iter().enumerate() {
         let rule = entry.violation.rule;
-        let indices = by_rule.get(rule)?;
-        let (message, fingerprint, codes) = if indices.len() < 3 {
+        let (distinct, indices) = by_rule.get(rule)?;
+        let (message, fingerprint, codes) = if *distinct < 3 {
             (
                 entry.violation.message.clone(),
                 entry.key.clone(),
@@ -178,7 +185,7 @@ pub(super) fn evaluate(
             if indices[0] != index {
                 continue;
             }
-            merge(indices.iter().map(|&i| &entries[i]).collect())?
+            merge(indices.iter().map(|&i| &entries[i]).collect(), *distinct)?
         };
         let priority = if rule == "REQUIRE_IS_NULL" {
             "P0"
@@ -188,7 +195,7 @@ pub(super) fn evaluate(
         results.push(json!({
             "comment":message,
             "statementAnchor":{"specId":spec,"sheetSha256":sha,
-                "startPosition":{"line":entry.line,"column":entry.violation.start+1},
+                "startPosition":{"line":entry.line,"column":entry.start},
                 "endPosition":{"line":entry.line,"column":entry.end}},
             "reviewMetadata":{"priority":priority,"targets":targets,"ruleType":rule,
                 "codes":codes,"fingerprint":fingerprint},
@@ -198,6 +205,7 @@ pub(super) fn evaluate(
 }
 
 struct Entry {
+    start: usize,
     line: usize,
     end: usize,
     violation: super::rules::Violation,
@@ -206,11 +214,11 @@ struct Entry {
 
 // The first statement sets the anchor. A reordered group retains its
 // identity. Only identical advice is shared below the list.
-fn merge(entries: Vec<&Entry>) -> Option<(String, String, Vec<&'static str>)> {
+fn merge(entries: Vec<&Entry>, distinct: usize) -> Option<(String, String, Vec<&'static str>)> {
     use std::fmt::Write;
     let count = entries.len();
     let mut message = format!(
-        "{count} statements, on lines {} to {}.\n",
+        "{distinct} statements, on lines {} to {}.\n",
         entries.first()?.line,
         entries.last()?.line
     );
@@ -468,7 +476,7 @@ mod tests {
             "DELETE FROM public.t WHERE select = 1;",
             "UPDATE public.t WHERE id = 2;",
             "DELETE FROM public.t SET x=1 WHERE id = 2;",
-            "DELETE FROM public.t WHERE id = NULL OR x = 1;",
+            "DELETE FROM public.t WHERE id = NULL OR x IN (SELECT x FROM public.t);",
             "UPDATE public.t SET x=select + 1 WHERE x = 2;",
             "CREATE TABLE public.c (id INT);",
         ] {
@@ -506,6 +514,94 @@ mod tests {
         );
         let flagged = run("UPDATE public.t SET x=x || 'abc';", "POSTGRES").unwrap();
         assert_eq!(flagged[0]["reviewMetadata"]["codes"], json!(["WH101"]));
+    }
+
+    #[test]
+    fn compound_predicates_keep_ranges_and_merge_by_distinct_statement() {
+        let run = |sql: &str| {
+            evaluate(
+                sql,
+                "s",
+                "sha",
+                vec!["db".into()],
+                "[1,5,6]",
+                "POSTGRES",
+                None,
+            )
+        };
+        let first = "UPDATE public.t SET note='café AND x = NULL' WHERE (id = NULL OR note != NULL) AND NULL <> amount;";
+        let findings = run(first).unwrap();
+        assert_eq!(findings.len(), 3);
+        for (item, expr) in findings
+            .iter()
+            .zip(["id = NULL", "note != NULL", "NULL <> amount"])
+        {
+            let start = first[..first.find(expr).unwrap()].chars().count() + 1;
+            let anchor = &item["statementAnchor"];
+            assert_eq!(anchor["startPosition"]["column"], start);
+            assert_eq!(anchor["endPosition"]["column"], start + expr.len());
+            assert!(item["comment"].as_str().unwrap().contains(expr));
+        }
+        let second = "DELETE FROM public.t WHERE id IN (2, 3) AND amount = NULL;";
+        let third = "SELECT * FROM public.t WHERE note IS NOT DISTINCT FROM 'x OR y' OR a = NULL;";
+        assert_eq!(run(&format!("{first}\n{second}")).unwrap().len(), 4);
+        let merged = run(&format!("{first}\n{second}\n\n{third}")).unwrap();
+        assert_eq!(merged.len(), 1);
+        let text = merged[0]["comment"].as_str().unwrap();
+        assert!(text.starts_with("3 statements, on lines 1 to 4."));
+        assert_eq!(text.matches("- Line ").count(), 5);
+        let reordered = run(&format!("{third}\n{first}\n{second}")).unwrap();
+        assert_eq!(merged[0]["reviewMetadata"], reordered[0]["reviewMetadata"]);
+    }
+
+    #[test]
+    fn compound_conditions_require_complete_terms() {
+        let run = |expr: &str| {
+            evaluate(
+                &format!("DELETE FROM public.t WHERE {expr};"),
+                "s",
+                "sha",
+                vec!["db".into()],
+                "[5,6]",
+                "POSTGRES",
+                None,
+            )
+        };
+        assert!(
+            run(
+                "(a BETWEEN 2 AND 4 OR b NOT IN (1, -2)) AND c IS NOT UNKNOWN AND d LIKE 'a AND b'"
+            )
+            .unwrap()
+            .is_empty()
+        );
+        for expr in [
+            "id = NULL AND",
+            "(id = NULL OR x = 1",
+            "id = NULL OR x = 1)",
+            "((a = NULL OR b = 1) AND c = 2)",
+            "a = NULL AND b IN ()",
+            "id = NULL AND x = f()",
+            "x LIKE 'a' OR select = NULL",
+            "x = NULL; DELETE FROM public.t",
+            "x = 2 OR a = NULL --",
+            "x = 1 OR x = NULL AND x = 4 trailing",
+        ] {
+            assert!(run(expr).is_none(), "{expr}");
+        }
+        assert!(run(&["id = 1"; 65].join(" OR ")).is_none());
+        assert!(run(&["id = 1"; 64].join(" OR ")).unwrap().is_empty());
+        assert!(
+            evaluate(
+                "DELETE FROM t WHERE a = NULL OR b = 1;",
+                "s",
+                "sha",
+                vec!["db".into()],
+                "[5]",
+                "MYSQL",
+                None
+            )
+            .is_none()
+        );
     }
 
     #[test]

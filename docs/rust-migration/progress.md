@@ -2494,3 +2494,10 @@ Bounded PostgreSQL Query and Export now consume matching JIT grants.
 General table reads and column masking remain open. Local release checks
 completed with the existing authentication discovery exception. Full CI
 pending. Next, reconcile SQL Review V2 findings for compound predicates.
+
+### 2026-12-15 PostgreSQL compound review conditions
+
+SQL Review V2 handles bounded compound PostgreSQL filters. Fingerprints
+retain byte offsets and the UI receives character positions. Debug and
+release checks passed locally. Full CI pending. Next, extend PostgreSQL
+catalog synchronization and transactional DDL to standalone indexes.

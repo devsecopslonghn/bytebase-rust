@@ -343,6 +343,22 @@ def verify(root, urls, ports, source):
     run(dropped_pair, dict(attempt='97', supersededCount=1), 0, both)
     run(prefix + 'fk_owner RESTRICT;', dict(attempt='98', postedCount=1), 1)
     run(prefix + 'IF EXISTS absent RESTRICT;', dict(attempt='99', supersededCount=1), 0)
+    key_policy(['SYNTAX','REQUIRE_WHERE','REQUIRE_IS_NULL'])
+    compound = ("UPDATE public.accounts SET note='café AND id = NULL' WHERE "
+                "(id = NULL OR note != NULL) AND NULL <> amount;")
+    second = "DELETE FROM public.accounts WHERE id IN (2, 3) AND amount = NULL;"
+    third = "SELECT * FROM public.accounts WHERE note IS NOT DISTINCT FROM 'x OR y' OR id = NULL;"
+    run(compound, dict(attempt='100', postedCount=3), 3, both)
+    run(compound, dict(attempt='101', keptCount=3), 3, both[::-1])
+    run(compound+'\n'+second, dict(attempt='102', keptCount=3, postedCount=1), 4, both)
+    run(compound+'\n'+second+'\n\n'+third, dict(attempt='103', postedCount=1, supersededCount=4), 1, both)
+    run('\n'.join([third, compound, second]), dict(attempt='104', keptCount=1), 1, both)
+    corrected = ("DELETE FROM public.accounts WHERE (id BETWEEN 1 AND 3 OR id NOT IN (5, -2))"
+                 " AND note LIKE 'a AND b' AND active IS NOT UNKNOWN;")
+    run(corrected, dict(attempt='105', supersededCount=1), 0, both)
+    run("DELETE FROM public.accounts WHERE id = NULL OR id = NULL;", dict(attempt='106', postedCount=2), 2)
+    run("DELETE FROM public.accounts WHERE id IS NULL OR id IS DISTINCT FROM NULL;",
+        dict(attempt='107', supersededCount=2), 0)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted
@@ -446,6 +462,13 @@ def main():
             with servers(root, *binaries, prefix='finding-init', after_stop=after_stop):
                 pass
 
+    def prepare_predicate_crash(urls):
+        for url in urls:
+            sql(url, """UPDATE policy SET payload='{"rules":[1,5,6]}'
+                       WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        set_sheet(urls, 'DELETE FROM public.accounts WHERE id = NULL OR amount BETWEEN 1 AND 5;', 301)
+
+    crash_round(prepare_predicate_crash, 'NU101')
     crash_round(prepare_crash, 'WH101')
     crash_round(prepare_constraint_crash, 'DC101')
     summary = dict(source=PIN, cases=len(cases), rust_guards=18, web_calls=len(web), status='passed', services_cleaned=True)
