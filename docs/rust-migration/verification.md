@@ -7,7 +7,7 @@ ten-minute grace period. Keep that observation intact.
 ## Integration CI
 
 The build job runs fmt, clippy, workspace tests, one release build, descriptor
-checks and the standalone probes. It packages the Go and Rust servers, the
+checks and the CEL probes. It packages the Go and Rust servers, the
 project probe and a copy of the ignored loopback test executable without
 debug symbols. The test executable stays separate from the production
 server. Tests with specialized Go overlays still build their fixture variants.
@@ -90,3 +90,21 @@ Check filesystem usage and live paths before retiring an old build tree.
 Preserve active Rust and Go caches, the pinned Go server and source
 checkpoints. Keep a single Cargo target directory across revisions and
 stage new code without duplicating build artifacts.
+
+## Access and workspace probes
+
+Run the standalone workspace, login, credential and Connect probes on a
+dedicated runner after the build. The exchange and Graph fixtures still
+need the local Cargo test tree. Keep them and the descriptor checks on the
+build runner. OIDC and LDAP use the same pinned Go server as other login
+checks. Each overlay fixture keeps its specialized binary.
+
+The probes job alone downloads the eleven additional release examples.
+Compare both revision files with the verified server artifact and check
+the probe hashes before installation. Retain these examples for one day.
+The final job requires success from build, probes, identity, catalog,
+rollout and HA. The move preserves 171 commands when counting npm setup
+through the existing composite action and accounting for the two newly
+supplied server paths. Local packaging checks with stand-ins rejected
+corrupt bytes and a different checkout revision. Measure overall time
+using the next full workflow, including runner queue time.
