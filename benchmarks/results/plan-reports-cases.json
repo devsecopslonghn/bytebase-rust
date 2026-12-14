@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 12,
+    "cases": 19,
     "status": "passed",
     "services_cleaned": true
   },
@@ -616,6 +616,286 @@
               "target": "projects/alpha/instances/scoped/databases/db",
               "type": "STATEMENT_SUMMARY_REPORT",
               "sheetSha256": "f38a30c2f44a88bc96875a658af085c209bcd42d32604e8225b537ef5565a537"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/a",
+              "content": "database schema instances/local/databases/a not found",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/42/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/local/databases/a not found",
+              "code": 1,
+              "target": "instances/local/databases/a",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres scoped unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "projects/alpha/instances/scoped/databases/db",
+              "content": "database schema instances/scoped/databases/db not found",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/43/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/scoped/databases/db not found",
+              "code": 1,
+              "target": "projects/alpha/instances/scoped/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/local/databases/synced",
+              "content": "admin data source not found for instance \"local\"",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/44/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"local\"",
+              "code": 1,
+              "target": "instances/local/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql unsynced",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mysql/databases/db",
+              "content": "database schema instances/mysql/databases/db not found",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/45/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "database schema instances/mysql/databases/db not found",
+              "code": 1,
+              "target": "instances/mysql/databases/db",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres constants",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "OK",
+              "status": "SUCCESS",
+              "target": "instances/ready/databases/alpha",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+              "sqlSummaryReport": {
+                "changedResources": {}
+              }
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/46/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "OK",
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+              "sqlSummaryReport": {}
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "postgres multi",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "OK",
+              "status": "SUCCESS",
+              "target": "instances/ready/databases/alpha",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5",
+              "sqlSummaryReport": {
+                "changedResources": {}
+              }
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/47/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "OK",
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5",
+              "sqlSummaryReport": {}
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql no admin",
+      "state": [
+        "DONE",
+        {
+          "results": [
+            {
+              "code": 1,
+              "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+              "title": "Check failed",
+              "status": "ERROR",
+              "target": "instances/mysql/databases/synced",
+              "content": "admin data source not found for instance \"mysql\"",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ]
+        },
+        true
+      ],
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/48/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "admin data source not found for instance \"mysql\"",
+              "code": 1,
+              "target": "instances/mysql/databases/synced",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
             }
           ],
           "createTime": "2024-12-31T17:00:00Z"

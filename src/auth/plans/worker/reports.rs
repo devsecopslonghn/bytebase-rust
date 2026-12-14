@@ -10,10 +10,14 @@ const MAX_SHEET_BYTES: i32 = 2 * 1024 * 1024;
 // Load target metadata together. Preserve request order when projecting
 // the results and distinguish missing databases from invalid instance scope.
 const LOOKUP: &str =
-    "SELECT i.resource_id,i.project,i.deleted,i.metadata->>'engine',r.db_name,d.project
+    "SELECT i.resource_id,i.project,i.deleted,i.metadata->>'engine',r.db_name,d.project,
+ ds.instance IS NOT NULL,COALESCE(i.metadata->'dataSources',i.metadata->'data_sources','[]'::jsonb)::text,
+ COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
  FROM unnest($2::text[],$3::text[]) AS r(instance,db_name)
  JOIN instance i ON i.resource_id=r.instance AND i.workspace=$1
- LEFT JOIN db d ON d.instance=i.resource_id AND d.name=r.db_name AND NOT d.deleted";
+ LEFT JOIN db d ON d.instance=i.resource_id AND d.name=r.db_name AND NOT d.deleted
+ LEFT JOIN project p ON p.resource_id=d.project AND p.workspace=i.workspace
+ LEFT JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name";
 
 const RULES: &str = "SELECT EXISTS (
     SELECT 1 FROM jsonb_array_elements_text(pol.payload->'rules') rule WHERE rule IN ('SYNTAX','1'))
@@ -102,11 +106,60 @@ fn advice(
     )
 }
 
+// Syntax errors precede schema lookup. Recognize only entire lists of
+// constant projections, which cannot reference a table or require EXPLAIN.
+fn constant_projections(sql: &str) -> bool {
+    static SELECT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        let atom = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,18})?|TRUE|FALSE|NULL)";
+        regex::Regex::new(&format!(
+            r"(?i-u)\A[ \t\r\n]*SELECT[ \t\r\n]+{atom}(?:[ \t\r\n]*,[ \t\r\n]*{atom})*[ \t\r\n]*\z"
+        ))
+        .unwrap()
+    });
+    let sql = sql.trim_ascii_end();
+    sql.strip_suffix(';')
+        .unwrap_or(sql)
+        .split(';')
+        .all(|s| SELECT.is_match(s))
+}
+
+fn projection_report(row: &tokio_postgres::Row, secret: &str, project: &str) -> Option<Value> {
+    let instance: &str = row.get(0);
+    let database: &str = row.get(4);
+    let error =
+        |msg: String| json!({"status":"ERROR","title":"Check failed","content":msg,"code":1});
+    if !row.get::<_, bool>(6) {
+        return Some(error(format!(
+            "database schema instances/{instance}/databases/{database} not found"
+        )));
+    }
+    let sources: Vec<Value> = serde_json::from_str(row.get(7)).ok()?;
+    if sources.is_empty() {
+        return Some(error(format!(
+            "admin data source not found for instance {instance:?}"
+        )));
+    }
+    // Omni opens a lazy PostgreSQL handle. Tenant mode pings and switches
+    // role, and external credentials and TLS require additional validation.
+    let [source] = sources.as_slice() else {
+        return None;
+    };
+    if row.get::<_, Option<&str>>(3) != Some("POSTGRES")
+        || row.get::<_, Option<&str>>(5) != Some(project)
+        || !row.get::<_, bool>(8)
+        || source["type"] != "ADMIN"
+        || source["useSsl"] == true
+    {
+        return None;
+    }
+    crate::auth::instances::preview::connection(source, secret).ok()?;
+    Some(json!({"status":"SUCCESS","title":"OK","sqlSummaryReport":{"changedResources":{}}}))
+}
+
 pub(super) async fn evaluate(
     review: Review,
     db: &RequestDb,
-    ws: &str,
-    project: &str,
+    (ws, project, secret): (&str, &str, &str),
     sha: &str,
     sheet: Option<super::super::directive::Sheet>,
     targets: &[String],
@@ -152,6 +205,7 @@ pub(super) async fn evaluate(
         .iter()
         .map(|r| ((r.get::<_, &str>(0), r.get::<_, &str>(4)), r))
         .collect();
+    let mut projection = None;
     let mut results = Vec::new();
     for target in targets {
         let (owner, instance, name) = parts(target)?;
@@ -175,7 +229,23 @@ pub(super) async fn evaluate(
             if kind == ADVISE && covered {
                 continue;
             }
-            let mut result = advice(&engine, kind, size, sha)?;
+            let mut result = if let Some(result) = advice(&engine, kind, size, sha) {
+                result
+            } else if kind == REPORT && covered && matches!(engine, Ok("POSTGRES" | "MYSQL")) {
+                let row = index.get(&(instance, name))?;
+
+                if projection.is_none() {
+                    let sheets=db.query_static("SELECT content FROM sheet_blob WHERE sha256=decode($1,'hex') AND octet_length(content)<=$2",
+                        vec![Box::new(sha.to_owned()),Box::new(MAX_SHEET_BYTES)]).await.ok()?;
+                    projection = Some(constant_projections(sheets.first()?.get(0)));
+                }
+                if !projection? {
+                    return None;
+                }
+                projection_report(row, secret, project)?
+            } else {
+                return None;
+            };
             result["type"] = json!(kind);
             result["target"] = json!(target);
             if !sha.is_empty() {
@@ -190,6 +260,23 @@ pub(super) async fn evaluate(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn constant_reports_require_complete_statements() {
+        for sql in ["SELECT 1", "select null, false, -12.50; SELECT 2;"] {
+            assert!(constant_projections(sql));
+        }
+        for sql in [
+            "",
+            "SELECT (",
+            "SELECT 1; SELECT (",
+            "SELECT 1;;",
+            "SELECT NULL FROM x",
+            "SELECT 3,",
+            "SELECT 1;UPDATE t SET x=2",
+        ] {
+            assert!(!constant_projections(sql));
+        }
+    }
     #[test]
     fn report_size_precedes_resolution_but_never_skips_advice() {
         assert!(advice(&Ok("POSTGRES"), REPORT, Some(MAX_SHEET_BYTES), "").is_none());

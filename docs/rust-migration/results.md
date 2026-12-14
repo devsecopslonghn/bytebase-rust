@@ -3276,3 +3276,20 @@ the entire reply, audit and persisted state. The existing bounded polling
 deadline is unchanged. The affected issue edit and decision suites passed
 120 paired cases and 28 Web calls in 28 seconds with the unchanged 6dfd052
 release binary. The original CI failure remains recorded.
+
+### Statement report prerequisites and empty PostgreSQL summaries
+
+Compared against Go 746a8d401e9ecce10deec8e0069efe67660cef11.
+The 19 report cases and four Web calls cover the schema and source
+errors and two successful constant projection sheets. Go returns
+an empty changedResources object and no statement types. The worker
+defers unrecognized sheets. The reports do not estimate DML.
+
+Both descriptor checks, fmt, clippy and Rust tests passed via orca-build
+(431 passed, five ignored). Integration took 17m48s including 11m43s
+for release and 4m44s across 16 suites, 359 paired cases, 76 Web calls
+and 11 Rust guards. One debug task test timed out waiting for delivery
+for plan 1. A diagnostic-only change now captures the backend and state.
+The unchanged debug binary passed on retry and release passed. The
+original timeout remains unexplained. Full CI is pending.
+See benchmarks/results/m2-pg-reports-*.

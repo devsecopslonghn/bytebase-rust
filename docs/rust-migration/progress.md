@@ -1978,3 +1978,12 @@ CI 49198793868 passed on aff1a51 in 66m46s. The next push includes
 retry snapshot after DONE but before the Go status comment. Check both
 writes before taking the snapshot. Grant completion passed local checks
 for 16 affected suites. Full CI remains pending.
+
+### Statement summaries for constant projections
+
+Run 49206521146 on 970e13a passed build, identity, catalog and HA.
+The rollout group failed on an intermediate activity snapshot. The
+next push contains 6dfd052, c91eba3 and 2f19ddb. Run 49209859376 on
+2f19ddb is pending. The local report worker passed affected checks.
+Next connect synchronized targets to syntax-only review completion
+and exercise the owner fence through a process restart.

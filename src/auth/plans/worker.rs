@@ -44,7 +44,12 @@ enum Review {
     Cloud,
 }
 
-async fn evaluate(review: Review, db: &RequestDb, row: &tokio_postgres::Row) -> Option<Outcome> {
+async fn evaluate(
+    review: Review,
+    secret: &str,
+    db: &RequestDb,
+    row: &tokio_postgres::Row,
+) -> Option<Outcome> {
     if row.get::<_, i64>(4) != row.get::<_, i64>(5) {
         return Some(Outcome("CANCELED", json!({"error":"stale plan check run"})));
     }
@@ -103,7 +108,9 @@ async fn evaluate(review: Review, db: &RequestDb, row: &tokio_postgres::Row) -> 
         if targets.is_empty() {
             continue;
         }
-        results.extend(reports::evaluate(review, db, ws, project, sha, sheet, &targets).await?);
+        results.extend(
+            reports::evaluate(review, db, (ws, project, secret), sha, sheet, &targets).await?,
+        );
     }
     let mut report = json!({});
     if !results.is_empty() {
@@ -159,7 +166,9 @@ impl AuthService {
                 let project: String = row.get(0);
                 let id: i64 = row.get(1);
                 cursor = (project.clone(), id);
-                let Some(Outcome(status, mut result)) = evaluate(review, &db, row).await else {
+                let Some(Outcome(status, mut result)) =
+                    evaluate(review, &self.secret, &db, row).await
+                else {
                     continue;
                 };
                 let version: i64 = row.get(4);

@@ -8,10 +8,14 @@ from verify_login import PIN,call,jwt,pg_tool,servers,sql
 from verify_logout import SECRET
 from verify_pg_preview import target
 
-def seed(url,port):
+def admin_metadata(port):
     secret=base64.b64encode(bytes(b^SECRET.encode()[i%len(SECRET)] for i,b in enumerate(b'synthetic-pg-fixture'))).decode()
     admin=dict(id='admin',type='ADMIN',host='127.0.0.1',port=port,username='preview',obfuscatedPassword=secret)
-    meta=json.dumps(dict(engine='POSTGRES',dataSources=[admin]))
+    return json.dumps(dict(engine='POSTGRES',dataSources=[admin]))
+
+
+def seed(url,port):
+    meta=admin_metadata(port)
     sql(url,f"""DELETE FROM audit_log;
         INSERT INTO instance(workspace,resource_id,environment,metadata)
             VALUES ('ws-a','local','prod',$m${meta}$m$);
@@ -56,8 +60,11 @@ def verify(urls,ports,targets):
                               'UPDATE public.accounts SET balance=10 WHERE id=1; UPDATE public.accounts SET balance=-1 WHERE id=1;'],1):
         for url in urls:
             add(url,i,stmt)
-        for url,(_,managed) in zip(urls,targets):
-            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+        for backend,url,(_,managed) in zip(('go','rust'),urls,targets):
+            try:
+                wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+            except AssertionError as error:
+                raise AssertionError((backend, i, state(url,managed))) from error
             assert sql(managed,'SELECT balance FROM accounts WHERE id=1')=='25',state(url,managed)
     replies=[]
     with ExitStack() as stack:

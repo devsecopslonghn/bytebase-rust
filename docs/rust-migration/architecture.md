@@ -1401,3 +1401,17 @@ absolute expiry survives unchanged. Role assignment resolves the member
 and patches the current project policy under the IAM advisory lock.
 A matching role and condition expression share a binding. A new binding
 records the issue number in its condition description.
+
+### Constant projections in plan checks
+
+The statement report worker loads target scope and schema presence in
+the same query. Once per sheet it checks every statement against a
+restricted grammar of numeric, Boolean and NULL projections. Unknown
+expressions defer the entire run, including any recognized prefix.
+Version checks and the transactional claim still apply.
+
+For PostgreSQL the pinned driver opens a lazy handle outside tenant
+mode. A constant projection has no changed tables, statement types or
+row estimates. The worker validates the connection configuration and
+returns the empty change summary without sending SQL. TLS, tenant mode,
+multiple sources and successful MySQL summaries remain outside this path.

@@ -1746,3 +1746,12 @@ as in the Go review workflow. A failed grant leaves the approved issue
 open. Closure can fail after permission has taken effect. Replaying the
 vote could extend access or add a duplicate IAM member. The Rust path
 also rejects a change of grant target between observation and vote.
+
+### Limit statement summaries to proven inputs
+
+The pinned executor checks syntax before asking for schema metadata.
+A missing schema alone cannot establish the error to return. Restrict
+the precondition reports to complete statements in the supported grammar.
+Exclude table access, comments, functions and mixed writes. Leave
+unsupported reports unclaimed. Never use this recognition to authorize
+SQL execution or grant access.

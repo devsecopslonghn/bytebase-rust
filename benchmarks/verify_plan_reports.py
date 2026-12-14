@@ -14,10 +14,12 @@ from verify_org_read import OWNER
 from verify_plan_read import seed_plans
 
 
-def verify(urls,ports):
+def verify(urls,ports,number):
+    from verify_task_pg import admin_metadata
     seed_plans(urls)
     small=hashlib.sha256(b'SELECT 1').hexdigest()
     large=hashlib.sha256(b' '*(2*1024*1024)+b'SELECT 1').hexdigest()
+    batch=hashlib.sha256(b'SELECT NULL, TRUE, -1.25; SELECT 42;').hexdigest()
     cases=[
         ('missing instance','instances/absent/databases/db',small),
         ('deleted instance','instances/deleted/databases/db',small),
@@ -31,21 +33,34 @@ def verify(urls,ports):
         ('large report','instances/local/databases/a',large),
         ('large missing target','instances/local/databases/absent',large),
         ('large project target','projects/alpha/instances/scoped/databases/db',large),
+        ('postgres unsynced','instances/local/databases/a',small),
+        ('postgres scoped unsynced','projects/alpha/instances/scoped/databases/db',batch),
+        ('postgres no admin','instances/local/databases/synced',batch),
+        ('mysql unsynced','instances/mysql/databases/db',batch),
+        ('postgres constants','instances/ready/databases/alpha',small),
+        ('postgres multi','instances/ready/databases/alpha',batch),
+        ('mysql no admin','instances/mysql/databases/synced',small),
     ]
     for url in urls:
         sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES
+            (decode('{batch}','hex'),'SELECT NULL, TRUE, -1.25; SELECT 42;'),
             (decode('{small}','hex'),'SELECT 1'),
             (decode('{large}','hex'),repeat(' ',2097152)||'SELECT 1');
             INSERT INTO sheet_blob_ref(project,sha256) SELECT 'alpha',sha256 FROM sheet_blob;
             INSERT INTO instance(workspace,resource_id,project,deleted,metadata) VALUES
+            ('ws-a','ready',NULL,false,'{admin_metadata(number)}'),
+            ('ws-a','mysql',NULL,false,'{{"engine":"MYSQL"}}'),
             ('ws-a','deleted',NULL,true,'{{"engine":"POSTGRES"}}'),
             ('ws-a','scoped','alpha',false,'{{"engine":"POSTGRES"}}'),
             ('ws-a','columnar',NULL,false,'{{"engine":"CLICKHOUSE"}}'),
             ('ws-a','cache',NULL,false,'{{"engine":"REDIS"}}'),
             ('ws-a','warehouse',NULL,false,'{{"engine":"SNOWFLAKE"}}');
             INSERT INTO db(instance,project,name,deleted) VALUES
+            ('mysql','alpha','db',false),('mysql','alpha','synced',false),('local','alpha','synced',false),
             ('local','alpha','a',false),('local','alpha','retired',true),('scoped','alpha','db',false),
-            ('columnar','alpha','db',false),('cache','alpha','db',false),('warehouse','alpha','db',false)""")
+            ('columnar','alpha','db',false),('cache','alpha','db',false),('warehouse','alpha','db',false);
+            INSERT INTO db(instance,project,name) VALUES('ready','alpha','alpha');
+            INSERT INTO db_schema(instance,db_name) VALUES ('local','synced'),('mysql','synced'),('ready','alpha')""")
         seed=[]
         for i,(label,target,sha) in enumerate(cases,30):
             cfg=json.dumps(dict(specs=[change(targets=[target],sheetSha256=sha)]))
@@ -78,7 +93,12 @@ def verify(urls,ports):
         assert answers[0]['reply']['status']==200
         items=state[1]['results']
         assert all(item['sheetSha256']==sha for item in items)
-        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in ['Redis','ClickHouse','Snowflake'] else 'ERROR')
+        assert items[-1]['status']==('WARNING' if sha==large else 'SUCCESS' if label in ['Redis','ClickHouse','Snowflake','postgres constants','postgres multi'] else 'ERROR')
+        if label in ('postgres constants','postgres multi'):
+            assert len(items)==1 and items[0]['sqlSummaryReport']=={'changedResources':{}},items
+        if label.endswith(('unsynced','no admin')):
+            assert len(items)==1 and items[0]['code']==1 and items[0]['title']=='Check failed',items
+            assert items[0]['content'].startswith('database schema ' if label.endswith('unsynced') else 'admin data source not found'),items
         records.append(dict(name=label,**answers[0]))
     return records
 
@@ -98,7 +118,11 @@ def main():
         if not args.go_binary:
             subprocess.run([args.go,'build','-p=4','-ldflags=-w -s','-o',go,'./backend/bin/server/main.go'],cwd=source,check=True)
         with servers(root,go,args.binary.resolve(),prefix='plan-reports') as (urls,port,rust):
-            records=verify(urls,[port,rust])
+            from verify_pg_preview import target
+            managed=root/'managed'
+            managed.mkdir()
+            with target(managed) as number:
+                records=verify(urls,[port,rust],number)
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/plan-reports.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
