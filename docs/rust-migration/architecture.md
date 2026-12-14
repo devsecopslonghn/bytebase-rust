@@ -1830,3 +1830,16 @@ These statements enter the existing DDL transaction and schema snapshot
 path. PostgreSQL validates the conversion against the actual values.
 Expressions in USING, custom types, arrays and combined ALTER clauses
 remain outside the supported grammar.
+
+### PostgreSQL database creation
+
+The task dispatcher accepts a single PostgreSQL creation spec on a live
+instance. It checks the target, environment, project sheet reference and
+content digest, then regenerates the two commands from the plan. It uses
+the same quoted identifiers as rollout creation. Each command runs
+separately on the administrative database. The metadata transaction
+ends before managed I/O. Ownership is checked again before each command.
+
+The worker reconnects to the new database for schema projection. An
+unsuccessful projection schedules another sync. The run follows the
+existing replica heartbeat, cancellation and terminal update rules.

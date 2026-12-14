@@ -1,6 +1,7 @@
 //! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
 mod backup;
 mod baseline;
+mod create;
 mod execute;
 mod release;
 use crate::auth::signals;
@@ -19,21 +20,26 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  p.setting#>>'{executionRetryPolicy,maximum_retries}',p.setting#>>'{execution_retry_policy,maximumRetries}','0'),
  COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')::text,
  COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL,
- NOT EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name),
- ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,d.xmin::text,COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
- COALESCE(t.payload->>'release',''),v.payload::text,p.workspace
+ t.type='DATABASE_MIGRATE' AND NOT EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name),
+ ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,COALESCE(d.xmin::text,''),COALESCE(b.xmin::text,''),COALESCE(v.xmin::text,'')],
+ COALESCE(t.payload->>'release',''),v.payload::text,p.workspace,t.type,
+ CASE WHEN t.type='DATABASE_CREATE' THEN pl.config::text END, i.environment,
+ t.payload->>'specId'
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
  JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
- JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
+ LEFT JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
  LEFT JOIN sheet_blob_ref ref ON ref.project=t.project AND ref.sha256=CASE
  WHEN t.payload->>'sheetSha256' ~ '^[A-Fa-f0-9]{64}$' THEN decode(t.payload->>'sheetSha256','hex') END
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine'='POSTGRES'
- AND t.environment=COALESCE(d.environment,i.environment)
+ WHERE r.status='AVAILABLE' AND i.metadata->>'engine'='POSTGRES'
+ AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
+   OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
+       AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
+       AND octet_length(b.content) BETWEEN 1 AND 8192))
  AND (i.project IS NULL OR i.project=t.project)
  AND NOT (t.payload ? 'enablePriorBackup' AND t.payload ? 'enable_prior_backup')
  AND NOT (r.payload ? 'skipPriorBackup' AND r.payload ? 'skip_prior_backup')
@@ -50,6 +56,7 @@ const CLAIM: &str =
  WHERE project=$1 AND id=$2 AND status='AVAILABLE'";
 
 enum Work {
+    Create(create::Database),
     Single(execute::Script),
     Versioned(release::Release),
 }
@@ -80,7 +87,12 @@ impl Attempt {
         tx: &tokio_postgres::Transaction<'_>,
     ) -> Option<Self> {
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
-        let (work, prior_backup) = if row.get::<_, &str>(16).is_empty() {
+        let (work, prior_backup) = if row.get::<_, &str>(19) == "DATABASE_CREATE" {
+            (
+                Work::Create(create::Database::parse(&row)?),
+                backup::Plan::Disabled,
+            )
+        } else if row.get::<_, &str>(16).is_empty() {
             let script: String = row.get(7);
             if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
                 return None;
@@ -115,9 +127,10 @@ impl Attempt {
         let mut config = preview::connection(&source, &service.secret).ok()?;
         let database: String = row.get(5);
         let id: i64 = row.get(1);
-        config
-            .dbname(&database)
-            .application_name(format!("bytebase-taskrun-{id}"));
+        if !matches!(work, Work::Create(_)) {
+            config.dbname(&database);
+        }
+        config.application_name(format!("bytebase-taskrun-{id}"));
         Some(Self {
             schema_syncs: service.schema_syncs.clone(),
             workspace: row.get(18),
@@ -301,6 +314,7 @@ impl AuthService {
             return Ok(false);
         };
         let post_sync = match &job.work {
+            Work::Create(_) => false,
             Work::Single(script) => script.changes_schema,
             Work::Versioned(_) => true,
         };

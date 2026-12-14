@@ -293,6 +293,9 @@ impl Attempt {
         mut canceled: oneshot::Receiver<()>,
         snapshot: Option<crate::store::schema_history::Snapshot>,
     ) -> Result<(), Error> {
+        if let super::Work::Create(create) = &self.work {
+            return create.run(self, db, secret, canceled).await;
+        }
         if let Some(snapshot) = snapshot {
             if !self.owned(db).await? {
                 return Err(Error::Cancelled);
@@ -311,6 +314,7 @@ impl Attempt {
         }
         let history = self.history(db).await?;
         let script = match &self.work {
+            super::Work::Create(_) => unreachable!("handled before baseline"),
             super::Work::Single(script) => script,
             super::Work::Versioned(release) => {
                 return release

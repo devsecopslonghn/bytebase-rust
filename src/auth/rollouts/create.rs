@@ -9,7 +9,7 @@ use crate::auth::{
 use std::time::Instant;
 mod automatic;
 mod flags;
-mod pipeline;
+pub(super) mod pipeline;
 mod write;
 
 const DRAFT: &str = "cannot create rollout for a draft issue; submit it first";

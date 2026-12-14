@@ -138,6 +138,242 @@ def verify(urls,ports):
     both("DROP TRIGGER reject_write ON task")
     return records
 
+
+def seed_worker(url,number):
+    from verify_task_pg import admin_metadata
+    from verify_org_read import seed
+    seed([url])
+    sql(url,"""UPDATE setting SET value='{"environments":[{"id":"test"},{"id":"prod"}]}' WHERE name='ENVIRONMENT' AND workspace='ws-a'""")
+    sql(url,f"""INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','hidden','Hidden');
+        INSERT INTO instance(resource_id,workspace,project,environment,metadata) VALUES
+        ('managed','ws-a',NULL,'prod',$m${admin_metadata(number)}$m$),
+        ('project-db','ws-a','alpha','prod',$m${admin_metadata(number)}$m$);
+        INSERT INTO db(instance,project,name,deleted,metadata) VALUES
+        ('managed','hidden','other',false,'{{}}'),('managed','hidden','reserved',true,'{{}}'),
+        ('managed','alpha','waiting',false,'{{}}');
+        CREATE FUNCTION reject_reservation() RETURNS trigger LANGUAGE plpgsql AS $$
+        BEGIN RAISE EXCEPTION 'reservation rejected'; END $$;
+        CREATE TRIGGER reject_reservation AFTER INSERT ON db FOR EACH ROW
+        WHEN (NEW.name='rejected') EXECUTE FUNCTION reject_reservation()""")
+
+
+def request_database(url,port,plan,name,owner='preview',scoped=False,environment=None):
+    instance='project-db' if scoped else 'managed'
+    target='projects/alpha/instances/project-db' if scoped else 'instances/managed'
+    cfg=dict(target=target,owner=owner,database=name,characterSet='UTF8')
+    if environment:
+        cfg['environment']='environments/'+environment
+    config=dict(specs=[dict(id='new',createDatabaseConfig=cfg)])
+    sql(url,f"""DELETE FROM audit_log;
+        INSERT INTO plan(project,id,creator,name,description,config)
+        VALUES ('alpha',{plan},'a@example.com','Provision','','{json.dumps(config)}')""")
+    headers={'Authorization':'Bearer '+jwt(OWNER)}
+    reply=call(port,dict(parent=PARENT+str(plan)), '',METHOD,headers)
+    assert reply['status']==200,reply
+    row=sql(url,f"""SELECT id,environment,db_name FROM task
+        WHERE project='alpha' AND plan_id={plan} AND type='DATABASE_CREATE'""")
+    task,stage,stored=row.split('|')
+    assert stored==name and stage==(environment or 'prod'),row
+    if not sql(url,f"SELECT id FROM task_run WHERE task_id={task} AND project='alpha'"):
+        from verify_task_run_batch import METHOD as batch
+        parent=PARENT+str(plan)+'/rollout/stages/'+stage
+        reply=call(port,dict(parent=parent,tasks=[parent+'/tasks/'+task]),'',batch,headers)
+        assert reply['status']==200,reply
+    run=sql(url,f"SELECT id FROM task_run WHERE project='alpha' AND task_id={task}")
+    assert run.isdigit(),run
+    return instance,task,run
+
+
+def observe_worker(url,managed,instance,name,plan,run):
+    from verify_task_pg import wait_for
+    wait_for(url,f"SELECT count(*) FROM task_run WHERE project='alpha' AND id={run} AND status IN ('DONE','FAILED','CANCELED')",'1')
+    data=json.loads(sql(url,f"""SELECT json_build_object(
+        'run',(SELECT json_build_array(status,result,started_at IS NOT NULL,replica_id IS NOT NULL)
+              FROM task_run WHERE project='alpha' AND id={run}),
+        'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log
+              WHERE project='alpha' AND task_run_id={run}),
+        'db',(SELECT json_build_array(project,environment,deleted,metadata) FROM db
+              WHERE instance='{instance}' AND name='{name}'),
+        'schema',(SELECT json_build_array(metadata,raw_dump,synced_at IS NOT NULL) FROM db_schema
+              WHERE instance='{instance}' AND db_name='{name}'),
+        'history',(SELECT count(*) FROM sync_history WHERE instance='{instance}' AND db_name='{name}'),
+        'changelog',(SELECT count(*) FROM changelog WHERE instance='{instance}' AND db_name='{name}'))"""))
+    if data['db'] and 'lastSyncTime' in data['db'][3]:
+        from datetime import datetime
+        ts=data['db'][3]['lastSyncTime']
+        assert ts.endswith('Z') and datetime.fromisoformat(ts.replace('Z','+00:00')).year>=2025
+        data['db'][3]['lastSyncTime']='<timestamp>'
+    data['owner']=sql(managed,f"SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='{name}'")
+    data['audit']=[(a['method'],a['user'],a.get('status')) for a in snapshot(url)['audit'] or []]
+    return data
+
+
+def create_flow(url,port,number,managed):
+    seed_worker(url,number)
+    from verify_org_read import USER
+    cfg=dict(target='instances/managed',database='denied',owner='preview',characterSet='UTF8')
+    config=dict(specs=[dict(id='new',createDatabaseConfig=cfg)])
+    sql(url,f"""DELETE FROM policy WHERE type='IAM' AND resource='projects/alpha';
+        DELETE FROM audit_log;
+        INSERT INTO plan(project,id,creator,name,description,config)
+        VALUES ('alpha',300,'a@example.com','Provision','','{json.dumps(config)}')""")
+    reply=call(port,dict(parent=PARENT+'300'),'',METHOD,{'Authorization':'Bearer '+jwt(USER)})
+    assert reply['status']==403,reply
+    assert not sql(url,"SELECT id FROM task WHERE plan_id=300")
+    assert not sql(url,"SELECT name FROM db WHERE name='denied'")
+    assert not sql(managed,"SELECT datname FROM pg_database WHERE datname='denied'")
+    yield dict(name='no rollout grant',reply=reply,audit=snapshot(url)['audit'])
+    for i,(name,opts,status) in enumerate([
+            ('sales',{},'DONE'),
+            ('SalesOps',dict(scoped=True,environment='test'),'DONE'),
+            ('zulu',dict(owner='missing_role'),'DONE'),
+            ('other',{},'FAILED'),
+            ('rejected',{},'FAILED'),
+            ('reserved',{},'FAILED'),
+            ('partial',dict(owner='missing_role'),'FAILED'),
+            ('partial',dict(owner='missing_role'),'DONE')],301):
+        instance,task,run=request_database(url,port,i,name,**opts)
+        state=observe_worker(url,managed,instance,name,i,run)
+        yield dict(name=name,**state)
+        assert state['run'][0]==status,state
+        if status=='DONE':
+            assert state['db'][:3]==['alpha',opts.get('environment'),False] and state['owner']=='preview'
+            assert state['schema'] and state['schema'][-1],state
+        elif name=='rejected':
+            assert state['db'] is None and not state['owner'] and not state['schema']
+        elif name=='partial':
+            assert state['owner']=='preview' and not state['schema']
+        else:
+            assert state['db'][0]=='hidden' and not state['owner']
+
+
+
+def cancel_waiting(url,port,managed):
+    from verify_task_pg import wait_for
+    from verify_task_run_cancel import METHOD as cancel
+    from verify_sessions import pg_tool
+    with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as lock:
+        try:
+            lock.stdin.write("BEGIN; SELECT pg_backend_pid() FROM db WHERE instance='managed' AND name='waiting' FOR UPDATE;\n")
+            lock.stdin.flush()
+            pid=int(lock.stdout.readline())
+            instance,task,run=request_database(url,port,320,'waiting')
+            wait_for(url,f"SELECT count(*) FROM pg_stat_activity WHERE {pid}=ANY(pg_blocking_pids(pid))",'1')
+            assert sql(url,f"SELECT status FROM task_run WHERE id={run}")=='RUNNING'
+            root=PARENT+'320/rollout/stages/prod/tasks/'
+            reply=call(port,dict(parent=root+'-',taskRuns=[root+task+'/taskRuns/'+run]),'',cancel,
+                       {'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200,reply
+            assert not sql(managed,"SELECT datname FROM pg_database WHERE datname='waiting'")
+        finally:
+            lock.stdin.close()
+            lock.wait(timeout=5)
+    wait_for(url,f"SELECT status FROM task_run WHERE id={run}",'CANCELED')
+    state=observe_worker(url,managed,instance,'waiting',320,run)
+    assert not state['owner'] and not state['schema']
+    return dict(name='cancel during ownership lock',**state)
+
+
+def restart_creation(root,urls,managed,binaries):
+    from contextlib import ExitStack
+    from verify_logout import app
+    from verify_task_pg import wait_for
+    from verify_sessions import pg_tool
+    runs=[]
+    with ExitStack() as stack:
+        for i,(url,(_,db),binary) in enumerate(zip(urls,managed,binaries)):
+            sql(url,"""CREATE FUNCTION pause_create() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN PERFORM pg_advisory_xact_lock(717171); RETURN NEW; END $$;
+                CREATE TRIGGER pause_create BEFORE INSERT ON db_schema FOR EACH ROW
+                WHEN (NEW.db_name='durable') EXECUTE FUNCTION pause_create()""")
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write("BEGIN; SELECT 1 FROM pg_advisory_xact_lock(717171);\n")
+            lock.stdin.flush()
+            assert lock.stdout.readline().strip()=='1'
+            port,process=stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
+                prefix='create-recovery',logsuffix='-active',with_process=True))
+            _,_,run=request_database(url,port,321,'durable')
+            runs.append(run)
+            wait_for(url,"""SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=717171
+                AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted""",'1')
+            assert sql(url,f"SELECT status FROM task_run WHERE id={run}")=='RUNNING'
+            assert sql(db,"SELECT datname FROM pg_database WHERE datname='durable'")=='durable'
+            process.kill()
+            process.wait(timeout=10)
+            lock.communicate('ROLLBACK;\n',timeout=5)
+    states=[]
+    for i,(url,(_,db),binary,run) in enumerate(zip(urls,managed,binaries,runs)):
+        sql(url,"""DROP TRIGGER pause_create ON db_schema; DROP FUNCTION pause_create();
+            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'""")
+        with app(binary,url,root,go=i==0,go_args=['--ha'],prefix='create-recovery',logsuffix='-restart'):
+            wait_for(url,f"SELECT status FROM task_run WHERE id={run}",'FAILED')
+            state=observe_worker(url,db,'managed','durable',321,run)
+            assert state['owner']=='preview' and state['run'][1]['detail']=='Task run abandoned: owning replica stopped responding'
+            states.append(state)
+    assert states[0]==states[1],states
+    return dict(name='creation interrupted during sync',**states[0])
+
+
+def guard_sheets(url,managed):
+    # Inject invalid stored inputs on the Rust side only. A subsequent
+    # successful request demonstrates that the dispatcher scanned past them.
+    guards=[]
+    for i,name in enumerate(['wronghash','modified','wrongtarget','sentinel'],330):
+        cfg=dict(database=name,owner='preview',characterSet='UTF8',
+                 target='instances/'+('project-db' if name=='wrongtarget' else 'managed'))
+        config=dict(specs=[dict(id='new',createDatabaseConfig=cfg)])
+        script=f'CREATE DATABASE "{name}" ENCODING "UTF8";\nALTER DATABASE "{name}" OWNER TO "preview";'
+        if name=='modified':
+            script+=' SELECT 1;'
+        digest=hashlib.sha256((script+(' ' if name=='wronghash' else '')).encode()).hexdigest()
+        sql(url,f"""BEGIN;
+            INSERT INTO plan(project,id,creator,name,description,config)
+              VALUES ('alpha',{i},'a@example.com','Invalid','','{json.dumps(config)}');
+            INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),$s${script}$s$);
+            INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{digest}','hex'));
+            INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+              VALUES ('alpha',{i},{i},'managed','prod','{name}','DATABASE_CREATE',
+                      jsonb_build_object('sheetSha256','{digest}'::text,'specId','new'));
+            INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{i},{i},0,'AVAILABLE');
+            COMMIT;""")
+        if name!='sentinel':
+            guards.append(name)
+    state=observe_worker(url,managed,'managed','sentinel',333,333)
+    assert state['run'][0]=='DONE',state
+    assert sql(url,"SELECT count(*) FROM task_run WHERE id BETWEEN 330 AND 332 AND status='AVAILABLE' AND started_at IS NULL")=='3'
+    names="('wronghash','modified','wrongtarget')"
+    assert not sql(url,"SELECT name FROM db WHERE name IN "+names)
+    assert not sql(managed,"SELECT datname FROM pg_database WHERE datname IN "+names)
+    return guards
+
+
+def verify_creation(root,go,rust):
+    from contextlib import ExitStack
+    from verify_pg_preview import target
+    with ExitStack() as stack:
+        managed=[]
+        for side in ('go-worker','rust-worker'):
+            data=root/side
+            data.mkdir()
+            number=stack.enter_context(target(data))
+            managed.append((number,f'postgresql://preview@/alpha?host={data}&port={number}'))
+        data=root/'create-worker'
+        data.mkdir()
+        cases=[]
+        def after_stop(urls):
+            cases.append(restart_creation(root,urls,managed,[go,rust]))
+        urls,g,r=stack.enter_context(servers(data,go,rust,prefix='create-worker',after_stop=after_stop))
+        for left,right in zip(create_flow(urls[0],g,*managed[0]),create_flow(urls[1],r,*managed[1]),strict=True):
+            assert left==right,(left,right)
+            cases.append(left)
+        canceled=[cancel_waiting(url,port,db) for url,port,(_,db) in zip(urls,[g,r],managed)]
+        assert canceled[0]==canceled[1],canceled
+        cases.append(canceled[0])
+        return cases,guard_sheets(urls[1],managed[1][1])
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -160,8 +396,10 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
-    Path('benchmarks/results/rollout-database-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
+        workers,guards=verify_creation(root,go,args.binary.resolve())
+        records.extend(workers)
+    summary=dict(web_calls=len(web),rust_guards=len(guards),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    Path('benchmarks/results/rollout-database-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web,guards=guards),indent=2)+'\n')
     print(summary)
 
 

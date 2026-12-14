@@ -2370,3 +2370,11 @@ an integer-to-bigint preview into a scheduled task and checks a value
 above the original integer range. Other scenarios combine type changes
 with a later failing statement, lock contention and process interruption
 after commit. Full CI is pending.
+
+### PostgreSQL creation worker
+
+Connected CreateRollout and BatchRunTasks to managed database creation,
+including project-scoped targets and an environment override. This slice
+accepts generated UTF8 sheets without explicit collation. Additional
+encodings, collations, tenant mode and other engines remain open.
+Full CI for this revision is pending.

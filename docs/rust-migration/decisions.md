@@ -2108,3 +2108,13 @@ also accepts an explicit integer target type in a submitted sheet.
 Validate the entire sheet before claiming it and let PostgreSQL enforce
 conversion and transaction semantics. Compare a generated preview
 through task scheduling, execution, changelog and sync history.
+
+### Reserve the database name before PostgreSQL creation
+
+The Go executor records the database before running nontransactional
+DDL. Lock any matching row, including a soft-deleted one, revalidate
+the claimed inputs and restrict the upsert to the requested project.
+A failed reservation leaves managed PostgreSQL untouched. Once CREATE
+succeeds, an owner error leaves a real database and its reservation.
+Following the pinned PostgreSQL driver, a retry that finds the database
+skips both commands, so the operator must check ownership separately.

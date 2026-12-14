@@ -12,7 +12,7 @@ fn identifier(name: &str) -> String {
     format!("\"{}\"", name.replace('"', "\"\""))
 }
 
-fn statement(
+pub(in crate::auth::rollouts) fn statement(
     engine: &str,
     cfg: &Value,
     lower: bool,

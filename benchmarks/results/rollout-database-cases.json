@@ -1,8 +1,9 @@
 {
   "summary": {
     "web_calls": 4,
+    "rust_guards": 3,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 33,
+    "cases": 44,
     "status": "passed",
     "services_cleaned": true
   },
@@ -2217,6 +2218,398 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "name": "no rollout grant",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to create rollout"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.RolloutService/CreateRollout",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to create rollout"
+          },
+          "request": {
+            "parent": "projects/alpha/plans/300"
+          },
+          "resource": "projects/alpha/plans/300",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "sales",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "sales",
+          "schemas": [
+            {
+              "name": "public",
+              "owner": "pg_database_owner",
+              "comment": "standard public schema"
+            }
+          ],
+          "characterSet": "UTF8",
+          "collation": "C",
+          "owner": "preview",
+          "searchPath": "\"$user\", public"
+        },
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "SalesOps",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        "test",
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "SalesOps",
+          "schemas": [
+            {
+              "name": "public",
+              "owner": "pg_database_owner",
+              "comment": "standard public schema"
+            }
+          ],
+          "characterSet": "UTF8",
+          "collation": "C",
+          "owner": "preview",
+          "searchPath": "\"$user\", public"
+        },
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ],
+        [
+          "/bytebase.v1.RolloutService/BatchRunTasks",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "zulu",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "zulu",
+          "schemas": [
+            {
+              "name": "public",
+              "owner": "pg_database_owner",
+              "comment": "standard public schema"
+            }
+          ],
+          "characterSet": "UTF8",
+          "collation": "C",
+          "owner": "preview",
+          "searchPath": "\"$user\", public"
+        },
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "other",
+      "run": [
+        "FAILED",
+        {
+          "detail": "a database with this name already belongs to another project on this instance"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "hidden",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "rejected",
+      "run": [
+        "FAILED",
+        {
+          "detail": "ERROR: reservation rejected (SQLSTATE P0001)"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": null,
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "reserved",
+      "run": [
+        "FAILED",
+        {
+          "detail": "a database with this name already belongs to another project on this instance"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "hidden",
+        null,
+        true,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "partial",
+      "run": [
+        "FAILED",
+        {
+          "detail": "ERROR: role \"missing_role\" does not exist (SQLSTATE 42704)"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "partial",
+      "run": [
+        "DONE",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {
+          "syncStatus": "SYNC_STATUS_OK",
+          "lastSyncTime": "<timestamp>"
+        }
+      ],
+      "schema": [
+        {
+          "name": "partial",
+          "schemas": [
+            {
+              "name": "public",
+              "owner": "pg_database_owner",
+              "comment": "standard public schema"
+            }
+          ],
+          "characterSet": "UTF8",
+          "collation": "C",
+          "owner": "preview",
+          "searchPath": "\"$user\", public"
+        },
+        "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\n",
+        true
+      ],
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "cancel during ownership lock",
+      "run": [
+        "CANCELED",
+        {},
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ],
+        [
+          "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+          "users/a@example.com",
+          null
+        ]
+      ]
+    },
+    {
+      "name": "creation interrupted during sync",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        },
+        true,
+        true
+      ],
+      "logs": null,
+      "db": [
+        "alpha",
+        null,
+        false,
+        {}
+      ],
+      "schema": null,
+      "history": 0,
+      "changelog": 0,
+      "owner": "preview",
+      "audit": [
+        [
+          "/bytebase.v1.RolloutService/CreateRollout",
+          "users/a@example.com",
+          null
+        ]
+      ]
     }
   ],
   "web": [
@@ -2240,5 +2633,10 @@
       "binary": true,
       "method": "CreateRollout"
     }
+  ],
+  "guards": [
+    "wronghash",
+    "modified",
+    "wrongtarget"
   ]
 }

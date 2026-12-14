@@ -2,7 +2,7 @@
 use super::{ConnectError, RequestDb, Value, json, resource_ids};
 use crate::auth::{database_groups, plans::directive};
 
-mod database;
+pub(in crate::auth::rollouts) mod database;
 mod release;
 
 pub(super) struct Task {

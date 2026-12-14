@@ -4035,3 +4035,28 @@ passed with five ignored. Frozen integration took 18m19s, including
 The release checks covered 235 paired cases, 32 Connect-Web calls and
 14 Rust guards. See `benchmarks/results/m2-column-types-{affected,timings}.json`.
 Full CI on this revision is pending.
+
+### Managed PostgreSQL database creation
+
+The incremental check took 3s, 30 focused tests took 36s and the debug
+build took 36s. The paired debug suite took 33s for 44 cases, four
+Connect-Web calls and three additional Rust guards. The Web calls cover
+rollout creation. The worker comparison uses HTTP requests and checks
+the database owner, audit entries, task result, schema, dump and history.
+The fixture rejects a missing grant and conflicting project reservations,
+including a soft-deleted row. A failing metadata trigger rolls the
+reservation back. Cancellation during the ownership lock leaves no
+managed database. Killing each process after DDL and before schema
+projection leaves the database intact. Restart marks the abandoned run
+failed after the fixture ages its replica heartbeat.
+
+SQL and XLSX downloads at `a9ad516` passed all seven jobs of
+[run 49356979701](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49356979701)
+in 26m05s.
+
+Both descriptor checks, formatting, Clippy and 462 workspace tests
+passed with five ignored. Frozen integration took about 19 minutes,
+including 11m08s for the release build and 6m50s for 15 affected suites.
+The release checks covered 309 paired cases, 40 Connect-Web calls and
+17 Rust guards. See `benchmarks/results/m2-create-worker-{affected,timings}.json`.
+Full CI on this revision is pending.
