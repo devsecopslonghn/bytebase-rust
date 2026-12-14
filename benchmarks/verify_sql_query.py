@@ -184,11 +184,45 @@ def export_cases():
     yield 'unknown source', dict(dataSourceId='unknown')
     yield 'multiple readers', dict(name='instances/multiple/databases/alpha')
     yield 'unlicensed reader', dict(name='instances/reader/databases/alpha')
-    for fmt in ('CSV','JSON'):
+    for fmt in ('SQL','XLSX'):
+        yield fmt+' scalar',dict(format=fmt)
+        yield fmt+' quoted',dict(format=fmt,rest=True,name=SCOPED,
+            statement="""SELECT 'O''Reilly' AS "my""name", '=1+1' AS formula, ' a&<b> ' AS t;""")
+        yield fmt+' multirow',dict(format=fmt,statement='SELECT 8 UNION ALL SELECT 9;')
+        yield fmt+' wide',dict(format=fmt,statement='SELECT '+','.join(f'{i} AS a{i}' for i in range(30)))
+        yield fmt+' denied',dict(format=fmt,name='instances/shared/databases/zulu',subject=USER)
+    for fmt in ('CSV','JSON','SQL','XLSX'):
         yield fmt+' empty',dict(format=fmt,statement='SELECT 1 AS id LIMIT 0;')
         yield fmt+' batch',dict(format=fmt,statement="SELECT 42; SELECT 'x;y' AS txt;")
         yield fmt+' capped',dict(format=fmt,statement='SELECT 8 UNION ALL SELECT 9;',limit=1)
         yield fmt+' duplicate',dict(format=fmt,statement='SELECT 1 AS x, 2 AS x;')
+
+
+def read_workbook(data):
+    import xml.etree.ElementTree as xml
+    ns='{http://schemas.openxmlformats.org/spreadsheetml/2006/main}'
+    with ZipFile(BytesIO(data)) as book:
+        assert not book.testzip()
+        for part in ['[Content_Types].xml','_rels/.rels','xl/_rels/workbook.xml.rels']:
+            xml.fromstring(book.read(part))
+        workbook=xml.fromstring(book.read('xl/workbook.xml'))
+        assert [sheet.attrib['name'] for sheet in workbook.iter(ns+'sheet')]==['Sheet1']
+        strings=[]
+        if 'xl/sharedStrings.xml' in book.namelist():
+            table=xml.fromstring(book.read('xl/sharedStrings.xml'))
+            strings=[''.join(t.text or '' for t in e.iter(ns+'t')) for e in table.iter(ns+'si')]
+        sheet=xml.fromstring(book.read('xl/worksheets/sheet1.xml'))
+        assert sheet.find('.//'+ns+'f') is None
+        cells=[]
+        for cell in sheet.iter(ns+'c'):
+            kind=cell.get('t')
+            assert kind in ('s','inlineStr'),kind
+            if kind=='s':
+                text=strings[int(cell.findtext(ns+'v'))]
+            else:
+                text=''.join(t.text or '' for t in cell.iter(ns+'t'))
+            cells.append([cell.get('r'),text])
+        return cells
 
 
 def exported(url,port,**opts):
@@ -199,7 +233,9 @@ def exported(url,port,**opts):
         with ZipFile(BytesIO(b64decode(encoded,validate=True))) as archive:
             assert not archive.testzip()
             assert len(archive.namelist())==len(set(archive.namelist()))>=2
-            reply['body']['files']=[[path,archive.read(path).decode()] for path in archive.namelist()]
+            reply['body']['files']=[
+                [path,read_workbook(archive.read(path)) if path.endswith('.xlsx') else archive.read(path).decode()]
+                for path in archive.namelist()]
         assert len(value['audit'])==len(value['history'])==1
         assert 'content' not in value['audit'][0].get('response',{})
     for row in value['history']:
@@ -215,6 +251,35 @@ def compare_export(label,urls,ports,**opts):
     return dict(label='export '+label,**answers[0])
 
 
+
+def check_downloads(records,managed):
+    results={row['label']:row['reply'] for row in records}
+    for kind in ('SQL','XLSX'):
+        assert results['export '+kind+' denied']['status']==403
+        for label in ('scalar','quoted','multirow','wide','batch','capped','empty','duplicate'):
+            assert results['export '+kind+' '+label]['status']==200
+    def file(label):
+        return results['export '+label]['body']['files'][1][1]
+    inserts=file('SQL scalar')
+    output=sql(managed,f"""BEGIN;
+        CREATE TEMP TABLE "<table_name>"(id bigint,d text,b boolean,n text,s text);
+        {inserts}
+        SELECT json_build_array(id,d,b,n,s) FROM "<table_name>";
+        ROLLBACK;""")
+    assert json.loads(output)==[9007199254740993,'-2.50',True,None,'Hà Nội,"&<>']
+    quoted=file('SQL quoted')
+    output=sql(managed,f"""BEGIN;
+        CREATE TEMP TABLE "<table_name>"("my""name" text,formula text,t text);
+        {quoted}
+        SELECT json_build_array("my""name",formula,t) FROM "<table_name>";
+        ROLLBACK;""")
+    assert json.loads(output)==["O'Reilly",'=1+1',' a&<b> ']
+    cells=dict(file('XLSX scalar'))
+    assert cells['A2']=='9007199254740993' and cells['D2']==''
+    assert dict(file('XLSX wide'))['AD2']=='29'
+    assert dict(file('XLSX quoted'))['B2']=='=1+1'
+
+
 def exercise(root, go, rust, source):
     with ExitStack() as stack:
         numbers = []
@@ -227,6 +292,7 @@ def exercise(root, go, rust, source):
         for url in urls:
             seed_policy(url,'FREE')
         records = [compare_export(label,urls,[g,r],**opts) for label,opts in export_cases()]
+        check_downloads(records,f'postgresql://preview@/alpha?host={root}/candidate&port={numbers[1]}')
         for opts in [dict(password='synthetic-secret'),dict(admin=True),dict(destination='SHAREPOINT'),
                      dict(statement='SELECT 1; DELETE FROM demo;')]:
             blocked=invoke(urls[1],r,export=True,format='CSV',**opts)
@@ -262,7 +328,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==20
+        assert len(web)==28
         return records,web
 
 
@@ -298,6 +364,11 @@ def restart_with_policy(plan, path, go, rust, key, urls, records):
     with app(go,urls[0],path,go=True,go_args=['--ha'],**opts) as g, app(rust,urls[1],path,**opts) as r:
         records.extend(policy_cases(plan,urls,[g,r]))
         query=' UNION ALL '.join(f'SELECT {i}' for i in range(12))
+        for fmt in ('SQL','XLSX'):
+            record=compare_export(plan+' limited '+fmt,urls,[g,r],name='instances/reader/databases/alpha',
+                                  statement=query,format=fmt)
+            assert record['reply']['status']==200
+            records.append(record)
         for label,opts in [('reader',dict(name='instances/reader/databases/alpha',statement=query,format='JSON')),
                            ('admin',dict(name='instances/multiple/databases/alpha',dataSourceId='admin'))]:
             record=compare_export(plan+' '+label,urls,[g,r],**opts)

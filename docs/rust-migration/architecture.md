@@ -1813,3 +1813,11 @@ with up to 128 columns. It renders create, drop, trailing column changes,
 nullability and integer widening. The SDL input accepts a single simple
 CREATE TABLE in public. Indexes, references, defaults, quoted or reserved
 names, other engines and general multi-object diffs remain open.
+
+### SQL and spreadsheet output
+
+SQLService.Export uses the same bounded PostgreSQL reader, result limit
+and authorization for all four download formats. SQL output emits one
+INSERT per row with a quoted placeholder table for constant projections.
+XLSX output uses a single Sheet1 with inline text cells, including empty
+text for NULL. The workbook is a nested ZIP part in the download.

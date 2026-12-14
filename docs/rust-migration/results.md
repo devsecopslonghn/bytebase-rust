@@ -3992,3 +3992,25 @@ nine Rust guards. Wall time from descriptor checks to logout was
 22m48s, including the interruption. See
 `benchmarks/results/m2-database-diff-{affected,timings}.json`. Full CI
 on this revision is pending.
+
+### SQL and XLSX downloads
+
+The incremental check took 3s and seven focused tests took 42s. The
+debug comparison took 76s for 136 paired cases, 28 Connect-Web calls
+and seven Rust guards. Executed SQL downloads against temporary tables,
+including quoted identifiers, doubled apostrophes, a large integer,
+NULL and Unicode. Checked workbook contents by cell address and text
+through column AD. Formula-like text remained literal. The comparison
+covers workbook data and structure, with no desktop spreadsheet GUI test.
+
+Grant creation at `cd24303` passed all seven jobs of
+[run 49346031586](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49346031586)
+in 25m44s.
+
+Both descriptor checks, formatting, Clippy and 460 workspace tests
+passed with five ignored. Frozen integration took 15m35s, including
+11m04s for one release build and 155s for eleven affected suites. The
+646 cases include six known auth-info diagnostics. There were 156
+Connect-Web calls and seven Rust guards. See
+`benchmarks/results/m2-export-formats-{affected,timings}.json`. CI is
+pending for this change.

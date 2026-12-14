@@ -30,6 +30,12 @@ for(const binary of [false,true]){
     assert.deepEqual(Array.from(archive.content.slice(0,4)),[80,75,3,4]);
     assert.ok(Buffer.from(archive.content).includes("shared/alpha/statement-1.result.csv"));
     records.push({backend,binary,csv:true});
+    for(const [format,ext] of [[3,"sql"],[4,"xlsx"]]){
+      const result=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format},opts);
+      assert.equal(result.uri,"");
+      assert.ok(Buffer.from(result.content).includes("shared/alpha/statement-1.result."+ext));
+      records.push({backend,binary,ext});
+    }
     const capped=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 7 UNION ALL SELECT 8 LIMIT 9;",limit:1},opts);
     const [page]=capped.results;
     assert.equal(page.rows.length,1);

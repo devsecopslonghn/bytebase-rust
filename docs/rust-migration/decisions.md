@@ -2091,3 +2091,12 @@ An omitted table can mean a requested drop. Reject unsupported objects
 in either input before generating SQL. Parse only the accepted SDL
 grammar in memory. For changelogs outside the authorized project, use
 the same not-found response as for a missing target database.
+
+### Compare spreadsheet values and coordinates
+
+Go writes shared strings through Excelize. The Rust writer emits inline
+strings using the existing ZIP dependency. Compare cell addresses and
+decoded text, including headers, spaces and exact large integer values.
+Reject formula nodes. Validate SQL output by comparing the actual INSERT
+text and loading representative downloads into temporary PostgreSQL tables
+inside transactions that are rolled back.

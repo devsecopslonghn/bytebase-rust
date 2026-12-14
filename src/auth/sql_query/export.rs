@@ -1,4 +1,5 @@
-//! Download bounded SQL Editor results as one archive of SQL and CSV or JSON pairs.
+//! Download bounded SQL Editor results as one archive of statements and results.
+mod workbook;
 use super::*;
 use crate::auth::wire::bytebase::v1::{
     __buffa::oneof::row_value::Kind, ExportRequest, ExportResponse, RowValue,
@@ -25,7 +26,7 @@ impl AuthService {
         let result = if encrypted
             || req.admin
             || !matches!(req.destination.to_i32(), 0 | 1)
-            || !matches!(format, 1 | 2)
+            || !matches!(format, 1..=4)
             || !safe_name(&target.instance)
             || !safe_name(&target.database)
         {
@@ -87,7 +88,13 @@ fn archive(
             .map_err(internal)?;
         zip.write_all(result.statement.as_bytes())
             .map_err(internal)?;
-        let ext = if format == 1 { "csv" } else { "json" };
+        let ext = match format {
+            1 => "csv",
+            2 => "json",
+            3 => "sql",
+            4 => "xlsx",
+            _ => return Err(unsupported()),
+        };
         zip.start_file(format!("{prefix}.result.{ext}"), opts)
             .map_err(internal)?;
         let rows = result
@@ -95,8 +102,12 @@ fn archive(
             .iter()
             .map(|row| row.values.iter().map(cell).collect::<Result<Vec<_>, _>>())
             .collect::<Result<Vec<_>, _>>()?;
-        let data = format_rows(&result.column_names, &rows, format)?;
-        zip.write_all(data.as_bytes()).map_err(internal)?;
+        let data = match format {
+            3 => inserts(&result.column_names, &rows).into_bytes(),
+            4 => workbook::encode(&result.column_names, &rows)?,
+            _ => format_rows(&result.column_names, &rows, format)?.into_bytes(),
+        };
+        zip.write_all(&data).map_err(internal)?;
     }
     Ok(ExportResponse {
         content: zip.finish().map_err(internal)?.into_inner(),
@@ -113,6 +124,36 @@ fn cell(value: &RowValue) -> Result<Value, ConnectError> {
         Some(Kind::NullValue(_)) => Ok(Value::Null),
         _ => Err(unsupported()),
     }
+}
+
+fn inserts(names: &[String], rows: &[Vec<Value>]) -> String {
+    let columns = names
+        .iter()
+        .map(|name| format!("\"{}\"", name.replace('"', "\"\"")))
+        .collect::<Vec<_>>()
+        .join(",");
+    let prefix = format!("INSERT INTO \"<table_name>\" ({columns}) VALUES (");
+    rows.iter()
+        .map(|row| {
+            let cells = row
+                .iter()
+                .map(|v| match v {
+                    Value::Null => "NULL".to_owned(),
+                    Value::String(s) => {
+                        let text = s.replace('\'', "''");
+                        if text.contains('\\') {
+                            format!("E'{}'", text.replace('\\', "\\\\"))
+                        } else {
+                            format!("'{text}'")
+                        }
+                    }
+                    _ => v.to_string(),
+                })
+                .collect::<Vec<_>>();
+            format!("{prefix}{});", cells.join(","))
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<String, ConnectError> {

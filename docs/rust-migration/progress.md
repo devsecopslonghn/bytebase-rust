@@ -2355,3 +2355,10 @@ fixture compares raw DDL, stored metadata and changelog history through
 Connect and REST. It applies twelve matched previews in isolated
 transactions to check PostgreSQL column types, order and nullability.
 Full CI is pending.
+
+### SQL Editor download formats
+
+Extended the existing constant projection export to SQL and XLSX for
+single statements and batches. Compare permissions, reader limits,
+history, audits, REST and binary and JSON Connect-Web. Table queries,
+encrypted archives and remote delivery remain open. CI is pending.
