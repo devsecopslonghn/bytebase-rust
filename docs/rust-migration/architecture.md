@@ -1701,3 +1701,13 @@ and single-table drops with optional IF EXISTS. The same command
 boundaries drive execution and task logs. Read the live catalog after
 execution to project the actual relation and index names. A table
 rename alone can leave the primary key with its previous name.
+
+### Primary keys added after creation
+
+Validate up to 64 statements as a single change before emitting PK101.
+Collect each new table and its eligible integer columns in statement
+order. A later ADD PRIMARY KEY can reference that table exactly once.
+Repeated, unknown and unsupported key columns defer the entire review.
+Use the same interpretation when checking target schemas and emitting
+findings. Walk the original statement order for positions and stable
+thread fingerprints.

@@ -3773,3 +3773,21 @@ passed with five ignored. Integration gates took 12m18s through the
 retry, interruption, restart, backup, resync and SDL export.
 See `benchmarks/results/task-ddl-cases.json`, `m2-table-lifecycle-affected.json`
 and `m2-table-lifecycle-timings.json`. Full CI is pending.
+
+### ReviewRun for later key additions
+
+The first compile caught a key column borrowed from the local regex
+captures. Borrowing the matching slice of the original SQL fixed the
+lifetime. Incremental check took 2s, seven focused tests took 36s
+and the debug build took 40s. The paired comparison took 28s for 53
+cases, four Connect-Web calls and nine Rust guards using the pinned
+Go server and isolated PostgreSQL metadata.
+
+Both descriptors, fmt, clippy and 449 workspace tests passed with
+five ignored. Local gates through release took 12m11s including
+10m58s for the release build. Eleven affected suites passed 308 paired
+cases, 56 Connect-Web calls and 43 Rust guards in 2m41s. The suites
+cover the review worker, unsynchronized targets, restart, comments
+and automatic rollout. See `benchmarks/results/review-findings-cases.json`,
+`m2-review-added-keys-affected.json` and `m2-review-added-keys-timings.json`.
+Full CI for this change remains pending.

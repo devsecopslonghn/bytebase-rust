@@ -196,6 +196,20 @@ def verify(root, urls, ports, source):
     run(mixed, dict(attempt='41', postedCount=1, supersededCount=1), 1, both)
     run(fixed, dict(attempt='42', supersededCount=1), 0, both)
 
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,11]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+    unkeyed = 'CREATE TABLE public.items (id INT, tenant BIGINT);'
+    attach = 'ALTER TABLE public.items ADD PRIMARY KEY (tenant, id);'
+    pending = unkeyed + '\n' + 'CREATE TABLE public.notes (id INT);'
+    run(pending, dict(attempt='43', postedCount=2), 2, both)
+    run(pending + '\n' + attach, dict(attempt='44', keptCount=1, supersededCount=1), 1, both[::-1])
+    completed = pending + '\n' + attach + '\nALTER TABLE public.notes ADD PRIMARY KEY (id);'
+    run(completed, dict(attempt='45', supersededCount=1), 0, both)
+    run(unkeyed.replace('public.', ''), dict(attempt='46', postedCount=1), 1, mysql)
+    run((unkeyed + '\n' + attach).replace('public.', ''), dict(attempt='47', supersededCount=1), 0, mysql)
+    enable_rule(urls)
+
     # An open review finding holds the automatic rollout on a submitted
     # issue. A second review after a plan edit retires the old thread.
     # Keep execution manual so the new task can be inspected before claim.

@@ -2010,3 +2010,12 @@ A later statement can abort the transaction. The target catalog
 then still contains the original data and names. A stopped replica
 can also leave committed DDL and a pending changelog. Recovery must
 retain that distinction and avoid running the sheet again.
+
+### Check primary keys at the end of a sheet
+
+A CREATE without a key can be followed by a valid key addition.
+For this bounded form, decide whether to post a finding after scanning
+all statements. Keep the original CREATE location for remaining
+findings. Restrict key additions to tables created earlier in the sheet
+because existing tables require synchronized column and constraint
+information from each target.

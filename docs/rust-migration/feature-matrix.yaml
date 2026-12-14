@@ -2419,7 +2419,7 @@
         "Report WH101 on bounded UPDATE or DELETE sheets for a single synchronized PostgreSQL target with SYNTAX and REQUIRE_WHERE. Reconcile retained and superseded threads in the owner transaction and group three or more statements.",
         "Group SQL-only findings by rule and synchronized target set on PostgreSQL or MySQL. Cover missing WHERE, null comparisons, DROP, TRUNCATE and RENAME with explicit policies. Keep identities stable when the target order changes.",
         "Reconcile mixed clean and flagged DML under REQUIRE_WHERE and REQUIRE_IS_NULL. Respect policy switches, approval versions and thread state. A corrected review can release the rollout under a manual stage policy.",
-        "Report PK101 for independent CREATE TABLE statements under REQUIRE_PRIMARY_KEY. Filter missing PostgreSQL namespaces before fingerprinting. Defer mixed ALTER and CREATE sheets, conflicting relations and event triggers.",
+        "Report PK101 on newly created tables still missing keys at the end of the sheet under REQUIRE_PRIMARY_KEY. Follow ADD PRIMARY KEY on those tables. Filter missing PostgreSQL namespaces before fingerprinting. Defer other mixed ALTER sheets, conflicting relations and event triggers.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open."
       ],
       "dependencies": [

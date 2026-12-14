@@ -16,6 +16,7 @@ struct Dialect {
     comparison: Regex,
     alter: Regex,
     create: Regex,
+    add_key: Regex,
     keywords: HashSet<&'static str>,
 }
 
@@ -37,7 +38,10 @@ impl Dialect {
         let create = format!(
             r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, PRIMARY KEY \(({id}(?:, {id}){{0,15}})\))?\)\z"
         );
+        let add_key =
+            format!(r"\AALTER TABLE ({table}) ADD PRIMARY KEY \(({id}(?:, {id}){{0,15}})\)\z");
         Self {
+            add_key: Regex::new(&add_key).unwrap(),
             write: Regex::new(&write).unwrap(),
             comparison: Regex::new(&comparison).unwrap(),
             create: Regex::new(&create).unwrap(),
@@ -46,7 +50,7 @@ impl Dialect {
         }
     }
 
-    fn primary_key<'a>(&self, body: &'a str) -> Option<(&'a str, bool)> {
+    fn primary_key<'a>(&self, body: &'a str) -> Option<(&'a str, CreatedTable<'a>)> {
         let parts = self.create.captures(body)?;
         let table = parts.get(1)?.as_str();
         let mut columns = HashSet::new();
@@ -55,7 +59,7 @@ impl Dialect {
         if self.keywords.contains(table.trim_start_matches("public.")) {
             return None;
         }
-        for field in parts[2].split(", ") {
+        for field in parts.get(2)?.as_str().split(", ") {
             let (name, ty) = field.split_once(' ')?;
             if self.keywords.contains(name) || !columns.insert(name) {
                 return None;
@@ -76,7 +80,7 @@ impl Dialect {
             }
             primary = true;
         }
-        Some((table, primary))
+        Some((table, CreatedTable { primary, keyable }))
     }
 
     fn alteration(&self, body: &str, engine: &str) -> Option<Violation> {
@@ -145,8 +149,39 @@ fn dialect(engine: &str) -> Option<&'static Dialect> {
     }
 }
 
-pub(super) fn created_table<'a>(body: &'a str, engine: &str) -> Option<(&'a str, bool)> {
-    dialect(engine)?.primary_key(body)
+pub(super) struct CreatedTable<'a> {
+    pub primary: bool,
+    keyable: HashSet<&'a str>,
+}
+
+// Only follow keys attached to a table declared earlier in this same
+// sheet. An unknown target or invalid key defers the complete review.
+pub(super) fn creations<'a>(
+    sql: &'a str,
+    engine: &str,
+) -> Option<std::collections::HashMap<&'a str, CreatedTable<'a>>> {
+    let dialect = dialect(engine)?;
+    let mut tables = std::collections::HashMap::new();
+    for (index, line) in sql.lines().filter(|l| !l.is_empty()).enumerate() {
+        if index >= 64 {
+            return None;
+        }
+        let body = line.strip_suffix(';')?;
+        if body.starts_with("CREATE TABLE ") {
+            let (name, table) = dialect.primary_key(body)?;
+            if tables.insert(name, table).is_some() {
+                return None;
+            }
+        } else {
+            let parts = dialect.add_key.captures(body)?;
+            let table = tables.get_mut(&parts[1])?;
+            if table.primary || !parts[2].split(", ").all(|col| table.keyable.remove(col)) {
+                return None;
+            }
+            table.primary = true;
+        }
+    }
+    Some(tables)
 }
 
 pub(super) enum Filtered {

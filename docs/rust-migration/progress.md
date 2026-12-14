@@ -2226,3 +2226,19 @@ The schema export commit 9e5f0ae was published after that run.
 Local gates and 13 affected suites passed. The full matrix for this
 change is pending. The preceding schema export build is being checked
 in run 49294256035.
+
+### ReviewRun for primary keys added later in the sheet
+
+For PostgreSQL and MySQL policies, follow ADD PRIMARY KEY on an
+earlier CREATE TABLE. The paired fixture adds one composite key
+and leaves the other table unkeyed, reverses the targets, then
+adds the remaining key. Only the outstanding thread stays open.
+Existing tables, named constraints and arbitrary ALTER statements
+still require broader analysis.
+
+The schema export run [49294256035](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49294256035)
+passed all seven jobs on 9e5f0ae in 27m21s. Table lifecycle revision
+82644a9 was published afterward and has separate checks.
+
+Eleven affected suites passed locally. Full CI for ReviewRun remains
+pending. Table lifecycle checks run separately in 49299533672.

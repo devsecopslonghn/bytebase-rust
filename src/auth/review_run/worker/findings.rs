@@ -1,6 +1,6 @@
 //! Evaluate complete, bounded PostgreSQL and MySQL sheets. Defer the entire review
 //! if even one line falls outside this grammar.
-use super::rules::{Filtered, Violation, classify, created_table, filtered};
+use super::rules::{Filtered, Violation, classify, creations, filtered};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
@@ -39,7 +39,11 @@ pub(super) fn evaluate(
     {
         return None;
     }
-    let mut created = std::collections::HashSet::new();
+    let created = if sql.contains("CREATE TABLE ") {
+        Some(creations(sql, engine)?)
+    } else {
+        None
+    };
     let mut statements = 0;
     for (index, line) in sql.lines().enumerate() {
         if line.is_empty() {
@@ -50,14 +54,14 @@ pub(super) fn evaluate(
             return None;
         }
         let body = line.strip_suffix(';')?;
-        // A later DROP or ALTER may remove the table or supply its missing
-        // key. Evaluate only sheets of independent simple creates here.
-        let v = if body.starts_with("CREATE TABLE ") {
-            let (table, primary) = created_table(body, engine)?;
-            if created.is_empty() && statements != 1 || !created.insert(table) {
-                return None;
-            }
-            if primary {
+        // The validated sheet supplies final key state. Keep the finding
+        // anchored to the original CREATE, even when later keys intervene.
+        let v = if let Some(tables) = &created {
+            let Some(rest) = body.strip_prefix("CREATE TABLE ") else {
+                continue;
+            };
+            let (table, _) = rest.split_once(' ')?;
+            if tables.get(table)?.primary {
                 continue;
             }
             Violation {
@@ -67,9 +71,6 @@ pub(super) fn evaluate(
                 start: 0,
             }
         } else {
-            if !created.is_empty() {
-                return None;
-            }
             if body.contains(" WHERE ") {
                 match filtered(body, engine)? {
                     Filtered::Clean => continue,
@@ -210,6 +211,18 @@ mod tests {
         let missing = "CREATE TABLE public.events (id INT, payload TEXT);";
         let keyed = "CREATE TABLE public.logs (id BIGINT PRIMARY KEY);";
         assert!(check(keyed).unwrap().is_empty());
+        let add = "ALTER TABLE public.events ADD PRIMARY KEY (id);";
+        assert!(check(&format!("{missing}\n{add}")).unwrap().is_empty());
+        for sql in [
+            format!("{add}\n{missing}"),
+            format!("{missing}\n{add}\n{add}"),
+            format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (bad);"),
+            format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (id, id);"),
+            format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (payload);"),
+            format!("{keyed}\nALTER TABLE public.logs ADD PRIMARY KEY (id);"),
+        ] {
+            assert!(check(&sql).is_none(), "{sql}");
+        }
         assert!(
             check("CREATE TABLE public.events (id INT, seq INT, PRIMARY KEY (id, seq));")
                 .unwrap()

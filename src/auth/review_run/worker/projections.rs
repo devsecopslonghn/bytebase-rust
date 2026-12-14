@@ -131,14 +131,10 @@ fn creation_targets(
     {
         return None;
     }
-    let tables = sql
-        .lines()
-        .filter(|l| !l.is_empty())
-        .map(|line| {
-            let (name, _) = super::rules::created_table(line.strip_suffix(';')?, engine)?;
-            Some(name.trim_start_matches("public."))
-        })
-        .collect::<Option<Vec<_>>>()?;
+    let tables = super::rules::creations(sql, engine)?
+        .into_keys()
+        .map(|name| name.trim_start_matches("public."))
+        .collect::<Vec<_>>();
     let mut eligible = Vec::new();
     for (target, raw) in targets.iter().zip(schemas) {
         let db: Value = serde_json::from_str(raw).ok()?;
