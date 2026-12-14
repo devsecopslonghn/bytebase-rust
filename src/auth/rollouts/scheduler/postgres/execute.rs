@@ -148,12 +148,10 @@ impl Script {
 }
 
 impl Attempt {
-    pub(super) async fn execute(
+    pub(super) async fn connect_target(
         &self,
-        db: &Client,
         secret: &str,
-        mut canceled: oneshot::Receiver<()>,
-    ) -> Result<(), Error> {
+    ) -> Result<(Client, Option<tokio_postgres_rustls::MakeRustlsConnect>), Error> {
         let tls = if self.config.get_ssl_mode() == SslMode::Require {
             Some(
                 preview::connector(&self.source, secret)
@@ -174,10 +172,27 @@ impl Attempt {
                 Ok(client)
             }
         };
-        let mut client = tokio::time::timeout(Duration::from_secs(10), target)
+        let client = tokio::time::timeout(Duration::from_secs(10), target)
             .await
             .map_err(|_| Error::Deadline(false))?
             .map_err(|_| Error::Other("PostgreSQL connection failed".into()))?;
+        Ok((client, tls))
+    }
+
+    pub(super) async fn execute(
+        &self,
+        db: &mut Client,
+        secret: &str,
+        mut canceled: oneshot::Receiver<()>,
+        snapshot: Option<crate::store::schema_history::Snapshot>,
+    ) -> Result<(), Error> {
+        if let Some(snapshot) = snapshot {
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            self.baseline(db, &snapshot).await?;
+        }
+        let (mut client, tls) = self.connect_target(secret).await?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
         }

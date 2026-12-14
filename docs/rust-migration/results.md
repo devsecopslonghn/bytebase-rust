@@ -3434,3 +3434,20 @@ membership, P0 advice, repeated operations, shared and differing NULL
 advice, grouping multiple drop codes, PostgreSQL keyword quoting and
 engine-specific ranges on ALTER TABLE. It also exercises the interrupted
 completion and retry. See m2-engine-reviews-* and review-findings-cases.json.
+
+### First PostgreSQL history on simple public schemas
+
+The first two-table comparison exposed a dump ordering difference. The
+Go dump places each primary key immediately after its table. After the
+correction, all seven cases matched in 47s on debug and 45s on release.
+The fixture compares the stored schema, raw dump, catalog configuration
+and managed rows. It holds a competing schema write, injects history and
+changelog failures and interrupts the worker after a durable history write.
+Heartbeat expiry fails the abandoned run without applying its DML.
+
+Both descriptor checks, formatting, strict Clippy, workspace tests
+(438 passed, five ignored) and release compilation passed. Release
+compilation took 10m05s. The same binary passed 21 affected suites in
+6m07s with 426 paired cases, 52 Web calls and 12 Rust guards. Local
+integration took 17m20s including gates. Full CI is pending. See
+m2-baseline-* and task-baseline-cases.json under benchmarks/results.

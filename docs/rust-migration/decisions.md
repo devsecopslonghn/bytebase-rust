@@ -1825,3 +1825,14 @@ omni 39506855859e tables with the accompanying MIT license. PostgreSQL
 uses entries other than UnreservedKeyword in pg/parser/keywords.go.
 MySQL maps mysql/parser/lexer.go tokens to kwCatReserved in name.go.
 Recheck these lists when changing the dependency pin.
+
+### Keep the first schema snapshot separate from migration success
+
+The pinned Go syncer commits the projection, database status and sync
+history separately. A later baseline changelog failure leaves the history
+intact. Preserve those boundaries and the timestamp comparison in the
+upsert. Before claiming a first task, Rust checks whether it can express
+the target schema without losing unsupported objects. This introduces
+a read before the claim and defers unsupported targets. It leaves a gap
+in parity for connection errors and changes during that read. Never use
+a partial schema dump as evidence of a complete migration.

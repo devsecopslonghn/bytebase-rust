@@ -2043,3 +2043,11 @@ are in CI 49229644231. Local integration now covers bounded SQL-only
 rules across homogeneous target sets and the two dialects. The 17
 affected suites passed. Full CI for this revision is pending. The next
 task execution dependency is first-time schema synchronization.
+
+### First PostgreSQL schema history
+
+CI 49229644231 passed on 6e33be4 in 28m08s. CI 49233546825 is running
+on 87909ce. The local baseline integration passed all 21 affected suites.
+It covers initial history, stale projection writes, failures between
+commits and abandoned runs. Full CI for this revision is pending.
+Next, use the same snapshot path after versioned release execution.

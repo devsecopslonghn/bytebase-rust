@@ -1501,3 +1501,19 @@ NULL comparisons. MySQL uses simple unqualified identifiers. Both allow
 simple ALTER TABLE renames and column drops. Each sheet still has the
 64 KiB and 64 statement limits. Catalog-dependent rules, default-policy
 analysis of writes and mixed-engine sheets remain outside this path.
+
+### First PostgreSQL baseline
+
+The executor inspects a prospective first migration in a read-only
+repeatable-read transaction on the managed database. It releases metadata
+locks before contacting the target and checks the candidate row versions
+again before claiming. Only supported schemas proceed. The current reader
+covers the standard public schema, up to 32 ordinary permanent tables and
+128 integer or text columns per table, with optional single-column integer
+primary keys. It does not provide general introspection or periodic sync.
+
+The schema projection locks the existing schema row before the database
+row. Its upsert preserves catalog configuration and compares the time of
+the read with the current projection. Only a successful projection changes
+the database sync status. A stale read can still supply its own immutable
+history. The baseline and subsequent migration have separate changelogs.

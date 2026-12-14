@@ -21,6 +21,7 @@ pub(crate) mod release_filter;
 pub mod request;
 pub(crate) mod rollout_filter;
 pub(crate) mod saved_filter;
+pub(crate) mod schema_history;
 pub mod web_refresh_tokens;
 pub mod workspace_creation;
 mod workspace_membership;

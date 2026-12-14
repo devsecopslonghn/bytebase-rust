@@ -1,5 +1,6 @@
 //! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
 mod backup;
+mod baseline;
 mod execute;
 mod signals;
 
@@ -16,7 +17,9 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  p.setting#>>'{executionRetryPolicy,maximumRetries}',p.setting#>>'{execution_retry_policy,maximum_retries}',
  p.setting#>>'{executionRetryPolicy,maximum_retries}',p.setting#>>'{execution_retry_policy,maximumRetries}','0'),
  COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')::text,
- COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL
+ COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')::text, i.project IS NOT NULL,
+ NOT EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name),
+ ARRAY[r.xmin::text,t.xmin::text,p.xmin::text,pl.xmin::text,i.xmin::text,d.xmin::text,b.xmin::text]
  FROM task_run r JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN plan pl ON pl.project=t.project AND pl.id=t.plan_id AND NOT pl.deleted
@@ -32,7 +35,6 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  AND NOT (t.payload ? 'enablePriorBackup' AND t.payload ? 'enable_prior_backup')
  AND NOT (r.payload ? 'skipPriorBackup' AND r.payload ? 'skip_prior_backup')
  AND COALESCE(p.setting->>'postgresDatabaseTenantMode',p.setting->>'postgres_database_tenant_mode','false')='false'
- AND EXISTS(SELECT FROM changelog c WHERE c.instance=d.instance AND c.db_name=d.name)
  AND (r.project,r.id)>($1::text,$2::bigint)
  AND octet_length(b.content) BETWEEN 1 AND 8192
  ORDER BY r.project,r.id LIMIT 32 FOR UPDATE OF r SKIP LOCKED";
@@ -239,23 +241,62 @@ impl AuthService {
     ) -> Result<bool, Error> {
         let (mut db, conn) = config.connect(NoTls).await?;
         tokio::spawn(conn);
-        let tx = db.transaction().await?;
+        let mut tx = db.transaction().await?;
+        let previous = cursor.clone();
         let rows = tx.query(NEXT, &[&cursor.0, &cursor.1]).await?;
         let full_page = rows.len() == 32;
         let page_len = rows.len();
         let mut next = None;
         for (index, row) in rows.into_iter().enumerate() {
             *cursor = (row.get(0), row.get(1));
+            let needs_baseline: bool = row.get(14);
+            let versions: Vec<String> = row.get(15);
             if let Some(job) = Attempt::parse(row, self) {
-                next = Some((job, index + 1 < page_len || full_page));
+                next = Some((
+                    job,
+                    index + 1 < page_len || full_page,
+                    needs_baseline,
+                    versions,
+                ));
                 break;
             }
         }
-        let Some((job, more)) = next else {
+        let Some((job, more, needs_baseline, versions)) = next else {
             if !full_page {
                 *cursor = Default::default();
             }
             return Ok(false);
+        };
+        let snapshot = if needs_baseline {
+            // Do not claim an unknown schema or hold metadata locks over
+            // managed I/O. Revalidate the exact candidate before claiming.
+            tx.rollback().await?;
+            let inspect = async {
+                let (mut managed, _) = job.connect_target(&self.secret).await?;
+                baseline::read(&mut managed).await
+            };
+            let Ok(Ok(Some(snapshot))) =
+                tokio::time::timeout(Duration::from_secs(10), inspect).await
+            else {
+                if !more {
+                    *cursor = Default::default();
+                }
+                return Ok(more);
+            };
+            tx = db.transaction().await?;
+            let current = tx.query(NEXT, &[&previous.0, &previous.1]).await?;
+            if !current.iter().any(|r| {
+                r.get::<_, &str>(0) == job.project
+                    && r.get::<_, i64>(1) == job.id
+                    && r.get::<_, bool>(14)
+                    && r.get::<_, Vec<String>>(15) == versions
+            }) {
+                *cursor = Default::default();
+                return Ok(false);
+            }
+            Some(snapshot)
+        } else {
+            None
         };
         if tx
             .execute(CLAIM, &[&job.project, &job.id, &job.replica])
@@ -273,7 +314,7 @@ impl AuthService {
         // claim becomes visible. Each attempt owns its cancel channel.
         let secret = self.secret.clone();
         running.spawn(async move {
-            let outcome = job.execute(&db, &secret, canceled).await;
+            let outcome = job.execute(&mut db, &secret, canceled, snapshot).await;
             job.finish(&db, outcome).await
         });
         if !more {
