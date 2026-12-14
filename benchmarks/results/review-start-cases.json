@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 19,
+    "cases": 25,
     "status": "passed",
     "services_cleaned": true
   },
@@ -749,6 +749,237 @@
         null,
         "OPEN",
         1
+      ]
+    },
+    {
+      "name": "review completion absent check",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion stale failure",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion current failure",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion unresolved thread",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            "OPEN",
+            {
+              "comment": "still open"
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion pending approval",
+      "state": [
+        "OPEN",
+        null,
+        0,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
+      ]
+    },
+    {
+      "name": "review completion done check",
+      "state": [
+        "DONE",
+        true,
+        1,
+        [
+          [
+            "RESOLVED",
+            {
+              "reviewMetadata": {
+                "superseded": true,
+                "fingerprint": "previous"
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "reviewRunCompletion": {
+                "supersededCount": 1
+              }
+            }
+          ],
+          [
+            null,
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        "RESOLVED",
+        "DONE",
+        0,
+        {
+          "approvalInputVersion": "8"
+        }
       ]
     },
     {

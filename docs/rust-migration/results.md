@@ -3068,3 +3068,19 @@ five ignored) and cargo build --locked --release --bins --examples passed
 via orca-build. Another 54 suites passed 1,486 cases and 336 web calls.
 Actuator, Login and approval settings passed with the known REST audit
 user-agent difference. See benchmarks/results/m2-retry-approval-*.
+
+### Review worker rollout requests
+
+verify_review_start.py passed 25 paired cases and four Connect-Web calls
+on pinned Go 746a8d401e9ecce10deec8e0069efe67660cef11 and Rust with
+isolated PostgreSQL. Both produced one task and closed the issue after
+resolving the last finding with no check, a stale failure or a successful
+check. A current failure, open user thread or pending approval kept
+the issue open with zero tasks. CI runs this suite and archives its JSON.
+
+Both descriptor checks, cargo fmt --all --check, cargo clippy --locked
+--all-targets -- -D warnings, cargo test --locked --workspace (420 passed,
+five ignored) and cargo build --locked --release --bins --examples passed
+via orca-build. Another 54 suites passed 1,536 cases and 344 web calls.
+Actuator, Login and approval settings passed with the known REST audit
+user-agent difference. See benchmarks/results/m2-review-handoff-*.

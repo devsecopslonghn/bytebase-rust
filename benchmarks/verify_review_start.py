@@ -179,6 +179,59 @@ def disabled_policy(urls,ports):
     return [dict(name='disabled rule policy',events=results[0])]
 
 
+def rollout_after_review(urls,ports):
+    from verify_task_pg import wait_for
+    cases=['absent check','stale failure','current failure','unresolved thread','pending approval','done check']
+    answers=[]
+    for url,port in zip(urls,ports):
+        sql(url,"""UPDATE instance SET environment='test' WHERE resource_id='columnar';
+            UPDATE setting SET value='{"environments":[{"id":"test"}]}' WHERE workspace='ws-a' AND name='ENVIRONMENT';
+            UPDATE project SET setting='{"requireIssueApproval":true}' WHERE resource_id='alpha'""")
+        outcomes=[]
+        for i,label in enumerate(cases,501):
+            approval=dict(approvalInputVersion='8',approvalFindingDone=label!='pending approval')
+            config=dict(approvalInputVersion='8',specs=[dict(id='spec',changeDatabaseConfig=dict(targets=[TARGET],sheetSha256=SHA))])
+            sql(url,f"""INSERT INTO plan(project,id,creator,name,description,config)
+                VALUES ('alpha',{i},'a@example.com','Review','','{json.dumps(config)}');
+                INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+                VALUES ('alpha',{i},{i},'a@example.com','Review','DATABASE_CHANGE','OPEN',
+                    '{json.dumps(dict(approval=approval))}');
+                INSERT INTO issue_comment(project,issue_id,resource_id,thread_state,payload)
+                VALUES ('alpha',{i},'previous-{i}','OPEN','{{"reviewMetadata":{{"fingerprint":"previous"}}}}')""")
+            if i in (502,503,506):
+                sql(url,f"""INSERT INTO plan_check_run(project,id,plan_id,status,result) VALUES
+                    ('alpha',{i},{i},'{"DONE" if i==506 else "FAILED"}','{{"approvalInputVersion":"{7 if i==502 else 8}"}}')""")
+            if i==504:
+                sql(url,f"""INSERT INTO issue_comment(project,issue_id,creator,thread_state,payload)
+                    VALUES ('alpha',{i},'a@example.com','OPEN','{{"comment":"still open"}}')""")
+            reply=call(port,dict(name=f'projects/alpha/issues/{i}/reviewRun'),'',
+                       '/bytebase.v1.IssueService/RunReview',{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200,(label,reply)
+            wait_for(url,f"SELECT status FROM review_run WHERE project='alpha' AND issue_id={i}",'DONE')
+        # The last successful rollout follows the blocked requests on the same queue.
+        for i,label in enumerate(cases,501):
+            expected=i in (501,502,506)
+            if expected:
+                wait_for(url,f"SELECT status FROM issue WHERE project='alpha' AND id={i}",'DONE')
+        for i,label in enumerate(cases,501):
+            row=json.loads(sql(url,f"""SELECT json_build_array(i.status,pl.config->'hasRollout',
+                (SELECT count(*) FROM task WHERE project='alpha' AND plan_id={i}),
+                (SELECT json_agg(json_build_array(thread_state,payload) ORDER BY created_at,resource_id)
+                  FROM issue_comment WHERE project='alpha' AND issue_id={i}),
+                (SELECT thread_state FROM issue_comment WHERE project='alpha' AND resource_id='previous-{i}'),
+                r.status,r.attempt,r.payload)
+                FROM issue i JOIN plan pl ON pl.project=i.project AND i.plan_id=pl.id
+                JOIN review_run r ON r.project=i.project AND r.issue_id=i.id
+                WHERE i.project='alpha' AND i.id={i}"""))
+            expected=i in (501,502,506)
+            assert row[0]==('DONE' if expected else 'OPEN') and row[2]==int(expected), (label,row)
+            assert row[4:7]==['RESOLVED','DONE',0],(label,row)
+            outcomes.append(dict(name='review completion '+label,state=row))
+        answers.append(outcomes)
+    assert answers[0]==answers[1],answers
+    return answers[0]
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -203,6 +256,7 @@ def main():
 
             records.extend(complete(urls,[port,rust]))
             records.extend(contention(urls,[port,rust]))
+            records.extend(rollout_after_review(urls,[port,rust]))
             records.extend(disabled_policy(urls,[port,rust]))
     summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/review-start-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

@@ -46,12 +46,6 @@ UPDATE review_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM candidate c WHERE r.project=c.project AND r.issue_id=c.issue_id AND r.status='AVAILABLE'
  RETURNING r.project,r.issue_id,r.attempt"#;
 
-const CHECK:&str="SELECT pl.id,COALESCE((pl.config->>'approvalInputVersion')::bigint,0),c.xmin::text::bigint
- FROM issue i JOIN plan pl ON pl.project=i.project AND pl.id=i.plan_id
- JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
- WHERE i.project=$1 AND i.id=$2 AND c.status='DONE'
- AND COALESCE((c.result->>'approvalInputVersion')::bigint,0)=COALESCE((pl.config->>'approvalInputVersion')::bigint,0)";
-
 impl AuthService {
     pub async fn run_review_worker(self) {
         let mut poll = tokio::time::interval(Duration::from_secs(5));
@@ -129,16 +123,19 @@ impl AuthService {
         project: String,
         issue: i64,
     ) -> Result<(), Error> {
-        let checks = db
-            .query(
-                CHECK.into(),
+        // Completion may resolve the last open finding even when the
+        // plan has no check. Re-read the link after committing results.
+        let rows = db
+            .query_static(
+                "SELECT plan_id FROM issue WHERE project=$1 AND id=$2 AND plan_id IS NOT NULL",
                 vec![Box::new(project.clone()), Box::new(issue)],
             )
             .await?;
-        if let Some(check) = checks.first() {
-            self.rollout_after_check(project, check.get(0), check.get(1), check.get(2))
+        if let (Some(queue), Some(row)) = (&self.rollout_checks, rows.first()) {
+            queue
+                .send((project, row.get(0)))
                 .await
-                .map_err(|_| Error::Other("review rollout failed".into()))?;
+                .map_err(|_| Error::Other("review rollout queue closed".into()))?;
         }
         Ok(())
     }

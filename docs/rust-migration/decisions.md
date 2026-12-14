@@ -1647,3 +1647,12 @@ label edit or replacement check invalidates the observed input.
 Return the refreshed issue on conflict. A current completed finding
 does not create a new rollout request. Pending grant issues require
 the access workflow and remain unsupported.
+
+### Reconsider rollout after review results commit
+
+Follow requestRolloutCheck in backend/runner/reviewrun/scheduler.go.
+The last unresolved finding can disappear on review completion
+without any change to the plan check. The worker delegates the
+decision to the same consumer as thread resolution and approval
+retry. This preserves the block for a current failure and allows a
+plan with no check or a failure for an older version to proceed.

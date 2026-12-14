@@ -1307,3 +1307,11 @@ in a request transaction and confirm workspace, creator and issue
 identity before commit. Reload the issue and pass eligible plan
 references to the existing rollout queue. The consumer checks the
 current review, approval, threads and check state again.
+
+### Review completion and automatic rollout
+
+After a successful guarded completion, read the current issue to plan
+link and enqueue the plan reference. A superseded completion rolls
+back without sending a request. The shared consumer loads the current
+generation and rechecks eligibility. Disabled or missing consumers
+and a crash between commit and enqueue still need recovery coverage.
