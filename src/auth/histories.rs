@@ -16,6 +16,10 @@ pub(super) const GET: &str = "/bytebase.v1.QueryHistoryService/GetQueryHistory";
 pub(super) const LIST: &str = "/bytebase.v1.QueryHistoryService/ListQueryHistories";
 pub(super) const SEARCH: &str = "/bytebase.v1.QueryHistoryService/SearchQueryHistories";
 
+pub(super) const SQL_GET: &str = "/bytebase.v1.SQLService/GetQueryHistory";
+pub(super) const SQL_LIST: &str = "/bytebase.v1.SQLService/ListQueryHistories";
+pub(super) const SQL_SEARCH: &str = "/bytebase.v1.SQLService/SearchQueryHistories";
+
 const SELECT: &str = r#"SELECT h.project,h.resource_id,h.database,h.statement,h.type,h.creator,
  to_char(h.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
  h.payload::text,
@@ -137,10 +141,19 @@ impl AuthService {
         ctx: RequestContext,
         req: ListQueryHistoriesRequest,
     ) -> ServiceResult<ListQueryHistoriesResponse> {
+        self.list_histories_for(ctx, req, LIST).await
+    }
+
+    pub(super) async fn list_histories_for(
+        &self,
+        ctx: RequestContext,
+        req: ListQueryHistoriesRequest,
+        method: &'static str,
+    ) -> ServiceResult<ListQueryHistoriesResponse> {
         let access = self
             .authorize_projects(
                 &ctx,
-                LIST,
+                method,
                 "bb.queryHistories.list",
                 std::slice::from_ref(&req.parent),
             )

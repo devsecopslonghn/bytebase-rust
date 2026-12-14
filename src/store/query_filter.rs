@@ -154,3 +154,36 @@ impl HistoryFilter {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn list_and_self_search_have_distinct_filters() {
+        let creator = r#""users/a@example.com" == creator"#;
+        let by_type = r#""EXPORT" == type"#;
+        assert_eq!(
+            HistoryFilter::parse(creator, true).unwrap().predicate,
+            "h.creator=$1"
+        );
+        assert!(HistoryFilter::parse(creator, false).is_err());
+        assert_eq!(
+            HistoryFilter::parse(by_type, false).unwrap().predicate,
+            "h.type=$1"
+        );
+        assert!(HistoryFilter::parse(by_type, true).is_err());
+    }
+
+    #[test]
+    fn instance_and_statement_are_bound_inside_the_disjunction() {
+        let f = HistoryFilter::parse(
+            r#"instance == "instances/my_db" || statement.contains("select 10%")"#,
+            false,
+        )
+        .unwrap();
+        assert_eq!(f.args.len(), 2);
+        assert!(f.predicate.starts_with("(starts_with(h.database,$1) OR "));
+        assert!(!f.predicate.contains("10%"));
+    }
+}

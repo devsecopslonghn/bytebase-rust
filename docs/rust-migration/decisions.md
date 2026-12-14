@@ -1701,3 +1701,12 @@ can coexist with another attempt. The initial limit of two bounds
 dedicated metadata and target connections while testing independent
 cancellation and restart. This is a Rust capacity choice. Higher
 concurrency and throughput parity remain unverified.
+
+### SQLService history delegates
+
+Use the current message types for the three deprecated RPCs in
+sql_service.proto. A project grant permits listing creator-filtered
+history in that project. It cannot grant wildcard access or expand
+the caller's private Get and Search scope. Keep the documented extra
+workspace check on Get for both service names. Query, AdminExecute,
+Export and MCP integration require separate coverage.

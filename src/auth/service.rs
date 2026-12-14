@@ -339,9 +339,6 @@ impl AuthService {
             GetQueryHistoryRequest, ListQueryHistoriesRequest, ListQueryHistoriesResponse,
             QueryHistory, SearchQueryHistoriesRequest, SearchQueryHistoriesResponse,
         };
-        let get_history = self.clone();
-        let list_histories = self.clone();
-        let search_histories = self.clone();
         use super::wire::bytebase::v1::{SearchAuditLogsRequest, SearchAuditLogsResponse};
         let search_audits = self.clone();
         use super::wire::bytebase::v1::{ExportAuditLogsRequest, ExportAuditLogsResponse};
@@ -568,7 +565,42 @@ impl AuthService {
         let current_user = self.clone();
         let list_users = self.clone();
         let batch_users = self.clone();
-        let connect = Router::new()
+        // SQLService keeps the pre-upgrade RPCs. IAM errors identify the requested method.
+        let mut connect = Router::new();
+        for (name, method) in [
+            ("bytebase.v1.QueryHistoryService", super::histories::LIST),
+            ("bytebase.v1.SQLService", super::histories::SQL_LIST),
+        ] {
+            let get_history = self.clone();
+            let list_histories = self.clone();
+            let search_histories = self.clone();
+            connect = connect
+                .route::<_, GetQueryHistoryRequest, QueryHistory>(
+                    name,
+                    "GetQueryHistory",
+                    handler_fn(move |ctx, req| {
+                        let service = get_history.clone();
+                        async move { service.get_history(ctx, req).await }
+                    }),
+                )
+                .route::<_, ListQueryHistoriesRequest, ListQueryHistoriesResponse>(
+                    name,
+                    "ListQueryHistories",
+                    handler_fn(move |ctx, req| {
+                        let service = list_histories.clone();
+                        async move { service.list_histories_for(ctx, req, method).await }
+                    }),
+                )
+                .route::<_, SearchQueryHistoriesRequest, SearchQueryHistoriesResponse>(
+                    name,
+                    "SearchQueryHistories",
+                    handler_fn(move |ctx, req| {
+                        let service = search_histories.clone();
+                        async move { service.search_histories(ctx, req).await }
+                    }),
+                );
+        }
+        let connect = connect
             .route::<_, GetUserRequest, User>(
                 "bytebase.v1.UserService",
                 "GetUser",
@@ -911,30 +943,6 @@ impl AuthService {
                 handler_fn(move |ctx, req| {
                     let service = batch_create_sheets.clone();
                     async move { service.batch_create_sheets(ctx, req).await }
-                }),
-            )
-            .route::<_, GetQueryHistoryRequest, QueryHistory>(
-                "bytebase.v1.QueryHistoryService",
-                "GetQueryHistory",
-                handler_fn(move |ctx, req| {
-                    let service = get_history.clone();
-                    async move { service.get_history(ctx, req).await }
-                }),
-            )
-            .route::<_, ListQueryHistoriesRequest, ListQueryHistoriesResponse>(
-                "bytebase.v1.QueryHistoryService",
-                "ListQueryHistories",
-                handler_fn(move |ctx, req| {
-                    let service = list_histories.clone();
-                    async move { service.list_histories(ctx, req).await }
-                }),
-            )
-            .route::<_, SearchQueryHistoriesRequest, SearchQueryHistoriesResponse>(
-                "bytebase.v1.QueryHistoryService",
-                "SearchQueryHistories",
-                handler_fn(move |ctx, req| {
-                    let service = search_histories.clone();
-                    async move { service.search_histories(ctx, req).await }
                 }),
             )
             .route::<_, SearchAuditLogsRequest, SearchAuditLogsResponse>(
@@ -2187,6 +2195,9 @@ impl AuthService {
             .route_service(super::histories::GET, service.clone())
             .route_service(super::histories::LIST, service.clone())
             .route_service(super::histories::SEARCH, service.clone())
+            .route_service(super::histories::SQL_GET, service.clone())
+            .route_service(super::histories::SQL_LIST, service.clone())
+            .route_service(super::histories::SQL_SEARCH, service.clone())
             .route_service(super::audits::SEARCH, service.clone())
             .route_service(super::audits::EXPORT, service.clone())
             .route_service(super::saved_queries::GET, service.clone())

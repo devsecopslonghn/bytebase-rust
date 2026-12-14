@@ -3175,3 +3175,21 @@ took 6m38s for 285 paired cases, 36 Connect-Web calls and four Rust
 guards. Local integration took 19m28s. See benchmarks/results/m2-task-concurrent-*.
 Full regression on the new SHA is pending. The preceding run 49186521568
 passed for cea0730 from 00:40:06 to 01:44:46 UTC on December 14.
+
+### SQL editor upgrade path
+
+The history harness against Go 746a8d401e9ecce10deec8e0069efe67660cef11
+passed 107 paired cases and 24 JSON and binary Connect-Web calls in
+both debug and release. It checks project and wildcard permissions,
+private reads after a list grant, next-page tokens, filters, unchanged
+history rows and zero audit entries. Two extra Rust checks require
+workspace membership of the requested project when reading by ID.
+These checks cover the documented divergence on both RPC services.
+
+The incremental check took 17s, two focused Rust tests including
+compilation took 65s, the debug build took 64s and the affected debug
+suite took 7s. With orca-build, both descriptors, fmt, clippy and the
+workspace tests passed (427 passed, five ignored). One release build
+took 11m35s. Seven affected release suites took 87s for 360 paired
+cases and 84 Web calls. Integration took 14m35s locally. See
+benchmarks/results/m2-history-upgrade-*. Full CI remains pending.

@@ -1350,3 +1350,10 @@ commit. Move the connection and cancellation receiver into a separate
 Tokio task after commit. The next poll reaps finished tasks, checks
 the replica gate and uses available slots. Only a current RUNNING
 owner may publish terminal results.
+
+### SQL editor history during an upgrade
+
+Both Connect service names route to the same Get, Search and List handlers.
+The requested List method travels with the handler into authorization.
+The existing REST gateway retains the QueryHistoryService paths. No new
+storage, queue or frontend build is required for these reads.

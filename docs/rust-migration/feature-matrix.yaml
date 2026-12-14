@@ -1638,7 +1638,10 @@
       "id": "api-sql",
       "source_paths": [
         "proto/v1/v1/sql_service.proto",
-        "backend/api/v1/sql_service.go"
+        "backend/api/v1/sql_service.go",
+        "backend/api/v1/query_history_service.go",
+        "backend/store/query_history.go",
+        "frontend/src/modules/sql-editor/store/queryHistory.ts"
       ],
       "source_symbols": [
         "SQLService",
@@ -1650,18 +1653,25 @@
         "Export"
       ],
       "contracts": [
-        "Preserve all listed RPC request/response/error, auth and side effects; not yet specified"
+        "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
+        "Query, AdminExecute and Export remain open."
       ],
       "dependencies": [
         "transport-connect-gateway",
         "metadata",
         "authorization"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/service.rs",
+        "src/auth/histories.rs",
+        "src/store/query_filter.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_history.py",
+        "benchmarks/connect-web-client/history.mjs",
+        "benchmarks/results/history-cases.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "api-subscription",

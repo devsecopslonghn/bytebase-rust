@@ -19,23 +19,25 @@ function visit(name) {
 for(const file of descriptors.file)visit(file.name);
 descriptors.file=ordered;
 const registry=createFileRegistry(descriptors);
-const service=registry.getService("bytebase.v1.QueryHistoryService");
 const records=[];
 const parent="projects/alpha";
 for(const binary of [false,true]){
   let expected;
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
-    const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
-    const opts={headers:{Authorization:"Bearer "+token}};
-    const own=await client.searchQueryHistories({parent},opts);
-    const all=await client.listQueryHistories({parent},opts);
-    const read=await client.getQueryHistory({name:own.queryHistories[0].name},opts);
-    assert.equal(own.queryHistories.length,3);
-    assert.equal(all.queryHistories.length,5);
-    assert.deepEqual(read,own.queryHistories[0]);
-    if(expected)assert.deepEqual(expected,[own,all,read]);
-    expected=[own,all,read];
-    records.push({backend,binary});
+    for(const name of ["QueryHistoryService","SQLService"]){
+      const service=registry.getService("bytebase.v1."+name);
+      const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
+      const opts={headers:{Authorization:"Bearer "+token}};
+      const own=await client.searchQueryHistories({parent},opts);
+      const all=await client.listQueryHistories({parent},opts);
+      const read=await client.getQueryHistory({name:own.queryHistories[0].name},opts);
+      assert.equal(own.queryHistories.length,3);
+      assert.equal(all.queryHistories.length,5);
+      assert.deepEqual(read,own.queryHistories[0]);
+      if(expected)assert.deepEqual(expected,[own,all,read]);
+      expected=[own,all,read];
+      records.push({backend,binary,service:name});
+    }
   }
 }
 console.log(JSON.stringify(records));

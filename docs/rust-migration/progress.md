@@ -1936,3 +1936,11 @@ PostgreSQL worker now handles two independent attempts per replica.
 The affected release suites passed. Full CI for these three changes
 is pending. Next compare SQL editor history across both RPC service
 names and independent review completion during a replica restart.
+
+### Query history during SQL editor upgrades
+
+Pushed 65ce397, 2b11c06 and 8b28b56 together. CI 49194383280 is
+running on 8b28b56. Local checks passed for Get, Search and List
+on both service names with unchanged frontend sources. Full regression
+on this new revision is pending. Next exercise review transactions
+during contention, failure of the completion event and worker restart.
