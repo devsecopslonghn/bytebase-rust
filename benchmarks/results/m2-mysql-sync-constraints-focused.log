@@ -1,0 +1,39 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 58.07s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 32 tests
+test auth::database::definition::mysql::tests::flat_archive_uses_case_insensitive_unique_names ... ok
+test auth::database::definition::mysql::tests::keep_check_grouping_and_reject_partial_keys ... ok
+test auth::database::definition::mysql::tests::never_drop_unknown_constraints_or_objects ... ok
+test auth::database::definition::mysql::tests::secondary_index_comments_are_escaped_before_visibility ... ok
+test auth::database::definition::tests::incomplete_exports_fail_closed ... ok
+test auth::database::definition::tests::primary_key_uses_index_order ... ok
+test auth::database::definition::tests::reject_partial_or_inconsistent_catalog_exports ... ok
+test auth::database::definition::tests::restore_constraint_order_and_explicit_null_placement ... ok
+test auth::database::diff::tests::changelog_segment_is_not_an_instance_or_project_id ... ok
+test auth::database::diff::tests::diff_literal_defaults_without_accepting_expressions ... ok
+test auth::database::diff::tests::diff_typed_columns_keeps_modifiers_and_rejects_partial_types ... ok
+test auth::database::diff::tests::pg18_generated_not_null_name_round_trips_through_editor ... ok
+test auth::database::diff::tests::synchronized_context_must_match_the_editor_draft ... ok
+test auth::database::diff::tests::unsupported_input_cannot_remove_objects ... ok
+test auth::instances::mysql::tables::tests::rejects_missing_key_columns_and_ordinal_gaps ... ok
+test auth::instances::mysql::tests::account_quoting_rejects_ambiguous_sql_modes ... ok
+test auth::instances::mysql::tests::plain_mysql_preview_is_loopback_only ... ok
+test auth::review_run::worker::rules::constraints::tests::different_constraint_types_require_separate_target_groups ... ok
+test auth::review_run::worker::rules::constraints::tests::pg_requires_a_constraint_and_defers_uncertain_dependencies ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::additive_ddl_must_be_the_only_statement ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::all_insert_columns_must_be_writable_at_their_release_version ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::archive_segments_include_leading_transaction_directives ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::bulk_rows_form_one_command ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::constraints_do_not_enable_unverified_task_writes ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::entire_sheet_must_be_integer_dml ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::generated_columns_are_read_only_for_data_sheets ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::inserts_advance_positions_without_adding_archive_keys ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::key_lists_are_bounded_and_preserve_archive_keys ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::keyed_updates_validate_every_destination_before_claim ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::release_schema_evolves_only_in_file_order ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::sheet_isolation_and_byte_range ... ok
+test auth::rollouts::scheduler::postgres::mysql::tests::validate_each_table_before_a_transfer ... ok
+
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 132 filtered out; finished in 0.14s

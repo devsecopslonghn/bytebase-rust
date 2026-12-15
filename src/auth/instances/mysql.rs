@@ -215,21 +215,23 @@ pub(in crate::auth) async fn read_schema(
     let opts = options(source, secret)?.db_name(Some(name));
     let mut client = Conn::new(opts).await.map_err(sync_error)?;
     let read_at = std::time::SystemTime::now();
-    let row: Option<(String, String)> = client
+    let row: Option<(String, String,u64)> = client
         .query_first(
-            "SELECT DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME
+            "SELECT DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME,
+            (SELECT count(*) FROM information_schema.TABLE_CONSTRAINTS
+             WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE IN ('CHECK','FOREIGN KEY'))
         FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE()
         AND NOT EXISTS (SELECT 1 FROM information_schema.TABLE_CONSTRAINTS
-            WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE NOT IN ('PRIMARY KEY','UNIQUE'))
+            WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE NOT IN ('PRIMARY KEY','UNIQUE','FOREIGN KEY','CHECK'))
         AND NOT EXISTS (SELECT 1 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE())
         AND NOT EXISTS (SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE())
         AND NOT EXISTS (SELECT 1 FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE())",
         )
         .await
         .map_err(sync_error)?;
-    let (charset, collation) =
+    let (charset, collation, constraints) =
         row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
-    let (schema, body) = tables::read(&mut client).await?;
+    let (schema, body) = tables::read(&mut client, constraints).await?;
     let _ = client.disconnect().await;
     let metadata = serde_json::json!({"name":name,"schemas":[schema],"characterSet":charset,"collation":collation});
     Ok(crate::store::schema_history::Snapshot {

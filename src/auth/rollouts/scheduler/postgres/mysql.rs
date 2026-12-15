@@ -195,9 +195,29 @@ impl Script {
         };
         let catalog = &meta["schemas"][0]["tables"];
         let tables = catalog.as_array().map(Vec::as_slice).unwrap_or_default();
+        // Schema sync can describe cascading relationships. The bounded
+        // task and prior-backup paths cannot yet archive their effects.
+        let mut constrained = std::collections::HashSet::new();
+        for t in tables {
+            if let Some(keys) = t["foreignKeys"].as_array() {
+                for fk in keys {
+                    constrained.extend(t["name"].as_str());
+                    constrained.extend(fk["referencedTable"].as_str());
+                }
+            }
+            if t["checkConstraints"]
+                .as_array()
+                .is_some_and(|a| !a.is_empty())
+            {
+                constrained.extend(t["name"].as_str());
+            }
+        }
         let mut additions = BTreeMap::<&str, Vec<&str>>::new();
         for script in scripts {
             for (name, written) in &script.tables {
+                if constrained.contains(name.as_str()) {
+                    return false;
+                }
                 let extra = additions.entry(name.as_str()).or_default();
                 let existing = tables.iter().find(|t| t["name"] == name.as_str());
                 if script.kind == Kind::Create {
@@ -610,6 +630,15 @@ mod tests {
             meta["schemas"][0]["tables"][1] = replacement;
             assert!(!script.supports(&meta.to_string()));
         }
+    }
+
+    #[test]
+    fn constraints_do_not_enable_unverified_task_writes() {
+        let script = Script::parse("DELETE FROM ledger WHERE id=1;").unwrap();
+        let mut meta = json!({"schemas":[{"tables":[{"name":"ledger","engine":"InnoDB","indexes":[{"primary":true,"expressions":["id"]}],"columns":[{"name":"id","type":"int"}]}]}]});
+        assert!(script.supports(&meta.to_string()));
+        meta["schemas"][0]["tables"].as_array_mut().unwrap().push(json!({"name":"child","foreignKeys":[{"referencedTable":"ledger","onDelete":"CASCADE"}]}));
+        assert!(!script.supports(&meta.to_string()));
     }
 
     #[test]

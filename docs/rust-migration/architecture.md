@@ -2459,3 +2459,10 @@ writer. ZIP entries use flat, case-insensitively unique file names.
 The MySQL driver assembles column and index metadata in ordinal order.
 It uses the same table writer as schema export for the raw dump. Index
 visibility and comments survive refresh and subsequent definition reads.
+
+### MySQL synchronized constraints
+
+MySQL synchronization reads referencing and referenced columns together
+in ordinal order and records CHECK enforcement. A constraint count from
+the initial catalog query guards against partial projections. Databases
+without constraints skip the extra catalog queries.

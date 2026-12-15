@@ -2860,3 +2860,9 @@ Views, routines, partitions and foreign keys remain open. Full CI pending.
 MySQL sync supports unkeyed InnoDB tables and invisible or commented
 secondary indexes. Functional indexes, foreign keys and views remain open.
 Full CI pending.
+
+### 2026-12-16 MySQL synchronized constraints
+
+MySQL sync covers same-database foreign keys and CHECK clauses. Task
+execution across cascading relationships, external references, views
+and functional indexes remain open. Full CI pending.

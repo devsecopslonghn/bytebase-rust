@@ -5799,3 +5799,27 @@ and SDL files before and after index visibility changes. Restored the dump
 into a separate database and compared SHOW CREATE TABLE for four tables.
 The full MySQL suite covers task execution, cancellation and restart.
 See benchmarks/results/m2-mysql-sync-definition-* for timing and suite totals.
+
+### 2026-12-16 MySQL synchronized constraints
+
+[CI 49664734460](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49664734460) passed all seven jobs on
+3a236824df2538c2e2bf3c3373185e7392a98277 in 29 min 47 s.
+
+The schema export and sync commits were published as one integration on
+e8f7c38. The parent 9d4485f has local evidence only.
+
+[CI 49670311654](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49670311654) on e8f7c380e2a7323b690f357c1f6305f771c322c5 was pending at local freeze.
+
+On base e8f7c38, incremental check took 10 s and 32 focused tests
+took 58 s. The debug build took 60 s. The debug comparison took
+35 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (534 passed, 5 ignored). One release build took 700 s.
+The 10 affected suites took 680 s on that release, with 631 paired
+cases, 112 Connect-Web calls and 47 Rust checks. Full CI pending.
+
+The debug comparison passed 96 paired cases and 32 web calls in 35 s.
+Compared composite keys and check enforcement across persisted metadata,
+schema reads, SDL and a restored dump on disposable MySQL. Verified a
+second sync after dropping a key and check, and compared SHOW CREATE TABLE
+for five tables. The full driver suite includes cancellation and restart.
+See benchmarks/results/m2-mysql-sync-constraints-* for timing and suite totals.

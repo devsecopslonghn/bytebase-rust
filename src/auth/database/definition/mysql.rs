@@ -163,6 +163,110 @@ fn index(i: &Value) -> Result<String, ConnectError> {
     ))
 }
 
+fn foreign_key(fk: &Value) -> Result<String, ConnectError> {
+    only(
+        fk,
+        &[
+            "name",
+            "columns",
+            "referencedColumns",
+            "referencedTable",
+            "matchType",
+            "onDelete",
+            "onUpdate",
+        ],
+    )?;
+    let local = list(fk, "columns");
+    let target = list(fk, "referencedColumns");
+    if local.is_empty()
+        || local.len() != target.len()
+        || !matches!(attr(fk, "matchType"), "" | "NONE")
+    {
+        return Err(unsupported());
+    }
+    let names = |parts: &[Value]| -> Result<String, ConnectError> {
+        Ok(parts
+            .iter()
+            .map(|s| {
+                s.as_str()
+                    .filter(|v| !v.is_empty())
+                    .map(quote)
+                    .ok_or_else(unsupported)
+            })
+            .collect::<Result<Vec<_>, _>>()?
+            .join(", "))
+    };
+    let parent = attr(fk, "referencedTable");
+    if parent.is_empty() {
+        return Err(unsupported());
+    }
+    let mut ddl = format!(
+        "  CONSTRAINT {} FOREIGN KEY ({}) REFERENCES {} ({})",
+        quote(name(fk)?),
+        names(local)?,
+        quote(parent),
+        names(target)?
+    );
+    for (field, action) in [("onDelete", "DELETE"), ("onUpdate", "UPDATE")] {
+        let rule = attr(fk, field);
+        match rule {
+            "" | "NO ACTION" => {}
+            "CASCADE" | "SET NULL" | "RESTRICT" => ddl.push_str(&format!(" ON {action} {rule}")),
+            _ => return Err(unsupported()),
+        }
+    }
+    Ok(ddl)
+}
+
+fn check_clause(check: &Value) -> Result<String, ConnectError> {
+    only(check, &["name", "expression", "notEnforced"])?;
+    let expr = attr(check, "expression");
+    if expr.is_empty() {
+        return Err(unsupported());
+    }
+    let mut chars = expr.char_indices();
+    let mut depth = 0usize;
+    let mut wrapped = expr.starts_with('(');
+    while let Some((i, c)) = chars.next() {
+        match c {
+            '\'' | '"' | '`' => loop {
+                let (_, inner) = chars.next().ok_or_else(unsupported)?;
+                if inner == c {
+                    break;
+                }
+                if inner == '\\' {
+                    chars.next().ok_or_else(unsupported)?;
+                }
+            },
+            '(' => depth += 1,
+            ')' => {
+                depth = depth.checked_sub(1).ok_or_else(unsupported)?;
+                if depth == 0 && i + 1 != expr.len() {
+                    wrapped = false
+                }
+            }
+            _ => {}
+        }
+    }
+    if depth != 0 {
+        return Err(unsupported());
+    }
+    let expr = if wrapped {
+        expr.to_owned()
+    } else {
+        format!("({expr})")
+    };
+    let enforcement = if check["notEnforced"] == true {
+        " NOT ENFORCED"
+    } else {
+        ""
+    };
+    Ok(format!(
+        "  CONSTRAINT {} CHECK {expr}{enforcement}",
+        quote(name(check)?)
+    ))
+}
+
 pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectError> {
     only(
         t,
@@ -173,6 +277,8 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
             "collation",
             "columns",
             "indexes",
+            "foreignKeys",
+            "checkConstraints",
             "rowCount",
             "dataSize",
             "indexSize",
@@ -200,6 +306,19 @@ pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectErro
             .any(|c| attr(c, "name").eq_ignore_ascii_case("my_row_id"));
     for key in keys {
         clauses.push(index(key)?);
+    }
+    for key in ["foreignKeys", "checkConstraints"] {
+        let mut items = list(t, key).iter().collect::<Vec<_>>();
+        if sdl {
+            items.sort_by_key(|item| attr(item, "name"));
+        }
+        for item in items {
+            clauses.push(if key == "foreignKeys" {
+                foreign_key(item)?
+            } else {
+                check_clause(item)?
+            });
+        }
     }
     let mut sql = String::new();
     if !sdl {
@@ -308,6 +427,25 @@ mod tests {
         ] {
             assert_eq!(names.allocate(raw), path)
         }
+    }
+    #[test]
+    fn keep_check_grouping_and_reject_partial_keys() {
+        for (expr, expected) in [
+            ("(x > 2)", "(x > 2)"),
+            ("(x > 2) OR (y < 1)", "((x > 2) OR (y < 1))"),
+            ("length(')')", "(length(')'))"),
+        ] {
+            assert_eq!(
+                check_clause(&json!({"name":"a","expression":expr,"notEnforced":true})).unwrap(),
+                format!("  CONSTRAINT `a` CHECK {expected} NOT ENFORCED")
+            );
+        }
+        assert!(
+            foreign_key(
+                &json!({"name":"fk","columns":["id"],"referencedTable":"t","referencedColumns":[]})
+            )
+            .is_err()
+        );
     }
     #[test]
     fn never_drop_unknown_constraints_or_objects() {

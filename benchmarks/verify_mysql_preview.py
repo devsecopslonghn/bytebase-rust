@@ -49,14 +49,14 @@ GRANT SELECT, CREATE ON sales.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON teamops.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON durable.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON waiting.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         if restore_password:
             # Only the dump importer may set sql_generate_invisible_primary_key.
             assert len(restore_password)==48 and restore_password.isalnum()
             with init.open('a') as fp:
                 fp.write(f"""CREATE USER 'importer'@'127.0.0.1' IDENTIFIED BY '{restore_password}';
-GRANT CREATE ON zulu.* TO 'importer'@'127.0.0.1';
+GRANT CREATE, REFERENCES ON zulu.* TO 'importer'@'127.0.0.1';
 GRANT SESSION_VARIABLES_ADMIN ON *.* TO 'importer'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
@@ -193,8 +193,20 @@ def sync_catalog(urls, ports, number, prefix, restore_password):
     execute("""CREATE TABLE staging (id INT, memo VARCHAR(48), units INT NOT NULL,
         KEY by_units (units DESC, memo(8)) COMMENT 'team''s key' INVISIBLE) ENGINE=InnoDB;
         CREATE TABLE unindexed (code INT NOT NULL, title VARCHAR(30)) ENGINE=InnoDB;""")
+    execute("""CREATE TABLE order_items (id INT PRIMARY KEY, account_id BIGINT UNSIGNED NOT NULL,
+        seq INT NOT NULL, quantity INT NOT NULL, memo VARCHAR(40),
+        CONSTRAINT fk_order FOREIGN KEY (account_id,seq) REFERENCES orders(account_id,seq)
+          ON DELETE CASCADE ON UPDATE RESTRICT,
+        CONSTRAINT a_positive CHECK (quantity > 0),
+        CONSTRAINT b_limit CHECK (quantity <= 100) NOT ENFORCED) ENGINE=InnoDB""")
     expanded=refresh('invisible index and no primary key')
     assert refresh('unchanged unkeyed tables')==expanded
+    child=next(t for t in expanded[0]['schemas'][0]['tables'] if t['name']=='order_items')
+    fk,=child['foreignKeys']
+    assert fk['columns']==fk['referencedColumns']==['account_id','seq'] and fk['onDelete']=='CASCADE',fk
+    assert [c['name'] for c in child['checkConstraints']]==['a_positive','b_limit']
+    assert child['checkConstraints'][1]['notEnforced']
+
     assert "COMMENT 'team''s key' /*!80000 INVISIBLE */" in expanded[1],expanded[1]
     assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF' in expanded[1]
     invoke('schema definition','DatabaseService/GetSchemaString',dict(name=db+'/schemaString',type='DATABASE'))
@@ -207,10 +219,12 @@ def sync_catalog(urls, ports, number, prefix, restore_password):
     assert archives[0]==archives[1] and archives[0]['status']==200,archives
     files=archives[0]['body']['files']
     assert 'INVISIBLE' in files['tables/staging.sql'] and 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in str(files)
+    child_sql=files['tables/order_items.sql']
+    assert 'ON DELETE CASCADE' in child_sql and 'NOT ENFORCED' in child_sql
     assert 'tables/team_list.sql' in files and 'tables/unindexed.sql' in files
     records.append(dict(name='synced MySQL archive',reply=archives[0]))
     execute(expanded[1], 'zulu', restore=True)
-    restored=['orders','team list','staging','unindexed']
+    restored=['orders','team list','staging','unindexed','order_items']
     for table in restored:
         show = f'SHOW CREATE TABLE `{table}`'
         assert execute(show,'zulu')==execute(show),table
@@ -218,6 +232,12 @@ def sync_catalog(urls, ports, number, prefix, restore_password):
     execute("ALTER TABLE staging ALTER INDEX by_units VISIBLE")
     visible=refresh('visible after alter')
     assert "COMMENT 'team''s key'" in visible[1] and '/*!80000 INVISIBLE */' not in visible[1]
+
+    execute('ALTER TABLE order_items DROP FOREIGN KEY fk_order, DROP CHECK b_limit')
+    reduced=refresh('drop foreign key and check')
+    child=next(t for t in reduced[0]['schemas'][0]['tables'] if t['name']=='order_items')
+    assert not child.get('foreignKeys') and len(child['checkConstraints'])==1
+    assert 'ON DELETE CASCADE' not in reduced[1] and 'NOT ENFORCED' not in reduced[1]
 
     sql(urls[1], """INSERT INTO db(instance,name,project) VALUES ('local','zulu','alpha');
         INSERT INTO db_schema(instance,db_name,metadata,raw_dump) VALUES

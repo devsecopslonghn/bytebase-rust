@@ -2737,3 +2737,10 @@ Allow synchronization of InnoDB tables without primary keys. Keep
 key checks for task execution. Guard the dump of unkeyed tables against
 implicit key creation and omit session statements from SDL. Escape
 secondary index comments once when rendering SQL.
+
+### MySQL synchronized constraints
+
+Support foreign keys within one database. Reject incomplete or external
+references before persisting the snapshot. Exclude constrained tables
+and the parents of foreign keys from the bounded task executor until
+prior backup can account for cascading changes.

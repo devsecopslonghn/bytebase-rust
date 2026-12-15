@@ -487,7 +487,8 @@
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
-        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -517,7 +518,8 @@
         "src/auth/instances/catalog.rs",
         "src/auth/instances/mysql/tables.rs",
         "src/auth/instances/periodic.rs",
-        "src/auth/database/definition/mysql.rs"
+        "src/auth/database/definition/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -557,7 +559,8 @@
         "benchmarks/results/m2-mysql-tables-affected.json",
         "benchmarks/results/m2-pg18-preview-affected.json",
         "benchmarks/results/m2-mysql-schema-export-affected.json",
-        "benchmarks/results/m2-mysql-sync-definition-affected.json"
+        "benchmarks/results/m2-mysql-sync-definition-affected.json",
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -745,7 +748,8 @@
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
-        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -774,7 +778,8 @@
         "src/auth/instances/mysql/tables.rs",
         "src/auth/instances/periodic.rs",
         "src/auth/database/definition.rs",
-        "src/auth/database/definition/mysql.rs"
+        "src/auth/database/definition/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -805,7 +810,8 @@
         "benchmarks/results/m2-mysql-tables-affected.json",
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
-        "benchmarks/results/m2-mysql-sync-definition-affected.json"
+        "benchmarks/results/m2-mysql-sync-definition-affected.json",
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -3017,7 +3023,8 @@
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
-        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
       ],
       "dependencies": [
         "metadata"
@@ -3037,7 +3044,8 @@
         "src/auth/instances/catalog.rs",
         "src/auth/instances/mysql/tables.rs",
         "src/auth/database/definition.rs",
-        "src/auth/database/definition/mysql.rs"
+        "src/auth/database/definition/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -3059,7 +3067,8 @@
         "benchmarks/results/m2-mysql-tables-affected.json",
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
-        "benchmarks/results/m2-mysql-sync-definition-affected.json"
+        "benchmarks/results/m2-mysql-sync-definition-affected.json",
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -3144,7 +3153,13 @@
         "groupReviewUnits",
         "REQUIRE_PRIMARY_KEY",
         "REQUIRE_WHERE",
-        "REQUIRE_IS_NULL"
+        "REQUIRE_IS_NULL",
+        "SyncDatabase",
+        "SyncInstance",
+        "GetSchemaString",
+        "GetDatabaseSDLSchema",
+        "getSingleFileSDL",
+        "getMultiFileSDL"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3199,7 +3214,8 @@
         "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
-        "Check independent multi-column updates in MySQL review, execution, backup and restore."
+        "Check independent multi-column updates in MySQL review, execution, backup and restore.",
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
       ],
       "dependencies": [
         "metadata",
@@ -3242,7 +3258,10 @@
         "src/auth/rollouts/runs/rollback/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/rollouts.rs",
-        "src/auth/rollouts/sheet.rs"
+        "src/auth/rollouts/sheet.rs",
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/database/definition.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3335,7 +3354,10 @@
         "benchmarks/results/m2-release-reconcile-affected.json",
         "benchmarks/results/m2-mysql-archive-directives-affected.json",
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
-        "benchmarks/results/m2-mysql-update-columns-affected.json"
+        "benchmarks/results/m2-mysql-update-columns-affected.json",
+        "benchmarks/verify_schema_export.py",
+        "benchmarks/connect-web-client/schema-export.mjs",
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
       ],
       "status": "implementing"
     },
@@ -3744,7 +3766,8 @@
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
-        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3831,7 +3854,8 @@
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
         "benchmarks/results/m2-mysql-schema-export-affected.json",
-        "benchmarks/results/m2-mysql-sync-definition-affected.json"
+        "benchmarks/results/m2-mysql-sync-definition-affected.json",
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
       ],
       "status": "implementing"
     },

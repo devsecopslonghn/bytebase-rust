@@ -53,6 +53,8 @@ type Table = (
 struct Fields {
     columns: Vec<Value>,
     keys: BTreeMap<String, Index>,
+    foreign: BTreeMap<String, Value>,
+    checks: Vec<Value>,
 }
 
 #[derive(Default)]
@@ -167,6 +169,12 @@ impl Fields {
         if !indexes.is_empty() {
             table["indexes"] = Value::Array(indexes);
         }
+        if !self.foreign.is_empty() {
+            table["foreignKeys"] = Value::Array(self.foreign.into_values().collect());
+        }
+        if !self.checks.is_empty() {
+            table["checkConstraints"] = Value::Array(self.checks);
+        }
         for (key, n) in [
             ("rowCount", count),
             ("dataSize", data),
@@ -205,7 +213,104 @@ async fn rows<T: mysql_async::prelude::FromRow + Send + 'static>(
         .collect()
 }
 
-pub(super) async fn read(client: &mut Conn) -> Result<(Value, String), ConnectError> {
+// A single ordered join preserves the two sides of each composite key.
+// Reject a partial catalog rather than persisting an incomplete constraint.
+async fn constraints(
+    client: &mut Conn,
+    fields: &mut HashMap<String, Fields>,
+    expected: u64,
+) -> Result<(), ConnectError> {
+    if expected == 0 {
+        return Ok(());
+    }
+    if expected > 16384 {
+        return Err(unsupported());
+    }
+    type ForeignPart = (
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        u32,
+        bool,
+    );
+    let keys:Vec<ForeignPart>=rows(client,"SELECT r.TABLE_NAME,r.CONSTRAINT_NAME,k.COLUMN_NAME,
+        k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,r.DELETE_RULE,r.UPDATE_RULE,r.MATCH_OPTION,
+        k.ORDINAL_POSITION,k.REFERENCED_TABLE_SCHEMA=k.TABLE_SCHEMA
+        FROM information_schema.REFERENTIAL_CONSTRAINTS r JOIN information_schema.KEY_COLUMN_USAGE k
+          ON k.TABLE_SCHEMA=r.CONSTRAINT_SCHEMA AND k.TABLE_NAME=r.TABLE_NAME AND k.CONSTRAINT_NAME=r.CONSTRAINT_NAME
+        WHERE r.CONSTRAINT_SCHEMA=DATABASE() ORDER BY r.TABLE_NAME,r.CONSTRAINT_NAME,k.ORDINAL_POSITION LIMIT 16385").await?;
+    if keys.len() > 16384 {
+        return Err(unsupported());
+    }
+    for (table, name, column, parent, target, delete, update, mode, pos, local) in keys {
+        if !local {
+            return Err(unsupported());
+        }
+        let fields = fields.get_mut(&table).ok_or_else(unsupported)?;
+        let entry=fields.foreign.entry(name.clone()).or_insert_with(||json!({"name":name,"referencedTable":parent,
+            "columns":[],"referencedColumns":[],"onDelete":delete,"onUpdate":update,"matchType":mode}));
+        for (side, value) in [("columns", column), ("referencedColumns", target)] {
+            let columns = entry[side].as_array_mut().ok_or_else(unsupported)?;
+            if columns.len() + 1 != pos as usize {
+                return Err(unsupported());
+            }
+            columns.push(value.into());
+        }
+    }
+    let checks: Vec<(String, String, String, String)> = rows(
+        client,
+        "SELECT tc.TABLE_NAME,cc.CONSTRAINT_NAME,cc.CHECK_CLAUSE,tc.ENFORCED
+        FROM information_schema.TABLE_CONSTRAINTS tc JOIN information_schema.CHECK_CONSTRAINTS cc
+          ON cc.CONSTRAINT_SCHEMA=tc.CONSTRAINT_SCHEMA AND cc.CONSTRAINT_NAME=tc.CONSTRAINT_NAME
+        WHERE tc.TABLE_SCHEMA=DATABASE() AND tc.CONSTRAINT_TYPE='CHECK'
+        ORDER BY tc.TABLE_NAME,cc.CONSTRAINT_NAME LIMIT 16385",
+    )
+    .await?;
+    if checks.len() > 16384 {
+        return Err(unsupported());
+    }
+    for (table, name, clause, enforced) in checks {
+        let mut expression = String::new();
+        let mut chars = clause.chars();
+        while let Some(c) = chars.next() {
+            expression.push(if c == '\\' {
+                chars.next().unwrap_or(c)
+            } else {
+                c
+            });
+        }
+        let mut meta = json!({"name":name,"expression":expression});
+        match enforced.as_str() {
+            "NO" => meta["notEnforced"] = true.into(),
+            "YES" => {}
+            _ => return Err(unsupported()),
+        }
+        fields
+            .get_mut(&table)
+            .ok_or_else(unsupported)?
+            .checks
+            .push(meta);
+    }
+    if fields
+        .values()
+        .map(|t| t.foreign.len() + t.checks.len())
+        .sum::<usize>() as u64
+        != expected
+    {
+        return Err(unsupported());
+    }
+    Ok(())
+}
+
+pub(super) async fn read(
+    client: &mut Conn,
+    expected: u64,
+) -> Result<(Value, String), ConnectError> {
     let tables:Vec<Table>=rows(client,"SELECT t.TABLE_NAME,t.TABLE_TYPE,IFNULL(t.ENGINE,''),
         IFNULL(c.CHARACTER_SET_NAME,''),IFNULL(t.TABLE_COLLATION,''),IFNULL(t.CREATE_OPTIONS,''),
         SUBSTRING(QUOTE(t.TABLE_COMMENT),2,CHAR_LENGTH(QUOTE(t.TABLE_COMMENT))-2),
@@ -213,7 +318,7 @@ pub(super) async fn read(client: &mut Conn) -> Result<(Value, String), ConnectEr
         FROM information_schema.TABLES t LEFT JOIN information_schema.COLLATION_CHARACTER_SET_APPLICABILITY c
         ON t.TABLE_COLLATION=c.COLLATION_NAME WHERE t.TABLE_SCHEMA=DATABASE() ORDER BY t.TABLE_NAME LIMIT 1025")
         .await?;
-    if tables.is_empty() {
+    if tables.is_empty() && expected == 0 {
         return Ok((json!({}), String::new()));
     }
     if tables.len() > 1024 {
@@ -246,6 +351,7 @@ pub(super) async fn read(client: &mut Conn) -> Result<(Value, String), ConnectEr
     for row in keys {
         fields.get_mut(&row.0).ok_or_else(unsupported)?.key(row)?;
     }
+    constraints(client, &mut fields, expected).await?;
     let mut dump = String::new();
     let mut metadata = Vec::new();
     for row in tables {
