@@ -2669,3 +2669,9 @@ MySQL database sync supports a subset of InnoDB tables with primary keys.
 Foreign keys, checks, programmable objects and execution
 remain open. Affected release checks passed. The shared 15-minute MySQL
 schedule and full regression matrix are pending exact-revision CI.
+
+### 2026-12-15 MySQL editor and downloads
+
+MySQL supports SQL editor projections of constants and four download formats
+on loopback. Table reads, general expressions and explain plans remain open.
+Affected release checks passed. Full CI pending.

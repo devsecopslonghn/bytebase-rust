@@ -44,8 +44,8 @@ impl AuthService {
             };
             let instance = target.instance.clone();
             let database = target.database.clone();
-            self.project_constants(&ctx, &target, &query, EXPORT, move |response| {
-                archive(&instance, &database, format, &response, &password)
+            self.project_constants(&ctx, &target, &query, EXPORT, move |response, is_mysql| {
+                archive(&instance, &database, format, &response, &password, is_mysql)
             })
             .await
         };
@@ -99,6 +99,7 @@ fn archive(
     format: i32,
     response: &QueryResponse,
     password: &str,
+    is_mysql: bool,
 ) -> Result<ExportResponse, ConnectError> {
     if let Some(result) = response.results.iter().find(|r| !r.error.is_empty()) {
         return Err(ConnectError::internal(format!(
@@ -137,7 +138,7 @@ fn archive(
             .map(|row| row.values.iter().map(cell).collect::<Result<Vec<_>, _>>())
             .collect::<Result<Vec<_>, _>>()?;
         let data = match format {
-            3 => inserts(&result.column_names, &rows).into_bytes(),
+            3 => inserts(&result.column_names, &rows, is_mysql).into_bytes(),
             4 => workbook::encode(&result.column_names, &rows)?,
             _ => format_rows(&result.column_names, &rows, format)?.into_bytes(),
         };
@@ -205,13 +206,23 @@ impl serde::Serialize for JsonCell<'_> {
     }
 }
 
-fn inserts(names: &[String], rows: &[Vec<Value>]) -> String {
+fn inserts(names: &[String], rows: &[Vec<Value>], is_mysql: bool) -> String {
+    let quote = if is_mysql { '`' } else { '"' };
+    let identifier = |name: &str| {
+        format!(
+            "{quote}{}{quote}",
+            name.replace(quote, &format!("{quote}{quote}"))
+        )
+    };
     let columns = names
         .iter()
-        .map(|name| format!("\"{}\"", name.replace('"', "\"\"")))
+        .map(|name| identifier(name))
         .collect::<Vec<_>>()
         .join(",");
-    let prefix = format!("INSERT INTO \"<table_name>\" ({columns}) VALUES (");
+    let prefix = format!(
+        "INSERT INTO {} ({columns}) VALUES (",
+        identifier("<table_name>")
+    );
     rows.iter()
         .map(|row| {
             let cells = row
@@ -309,7 +320,7 @@ mod tests {
         }))
         .unwrap();
         let download = || {
-            archive("local", "sample", 1, &response, "fixture")
+            archive("local", "sample", 1, &response, "fixture", false)
                 .unwrap()
                 .content
         };

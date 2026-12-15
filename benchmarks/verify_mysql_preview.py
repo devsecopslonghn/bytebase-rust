@@ -190,6 +190,40 @@ def sync_catalog(urls, ports, number, prefix):
     return records
 
 
+def editor(urls, ports):
+    from verify_login import sql
+    from verify_org_read import USER
+    from verify_sql_query import checked, compare_export, invoke, SCOPED
+    for url in urls:
+        sql(url, """INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','other','Other');
+            INSERT INTO db(instance,project,name) VALUES ('shared','other','zulu')""")
+    records=[]
+    typed="SELECT 9007199254740993 AS id, -2.50 AS amount, TRUE AS active, NULL AS n, 'Hà Nội' AS city;"
+    for label,params in [
+        ('typed literals',dict(statement=typed)),
+        ('batch',dict(statement="SELECT 42; SELECT 'semi;''quote', FALSE;")),
+        ('REST limit',dict(rest=True,statement='SELECT 1 AS id',limit=3)),
+        ('member',dict(subject=USER)),
+        ('anonymous',dict(subject=None)),
+        ('source',dict(dataSourceId='absent')),
+        ('other project',dict(subject=USER,name='instances/shared/databases/zulu')),
+    ]:
+        params.setdefault('name',SCOPED)
+        pair=[checked(invoke(url,port,**params)) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1],(label,pair)
+        status=pair[0]['reply']['status']
+        assert (status==200)==(label in ('typed literals','batch','REST limit','member')),(label,pair)
+        records.append(dict(name=label,**pair[0]))
+    for fmt in ('CSV','JSON','SQL','XLSX'):
+        row=compare_export(fmt,urls,ports,name=SCOPED,statement=typed,format=fmt,rest=fmt=='JSON')
+        assert row['reply']['status']==200,row
+        records.append(row)
+    for stmt in ("SELECT 42; DELETE FROM orders", "SELECT * FROM orders", "SELECT 3::integer"):
+        guard=invoke(urls[1],ports[1],name=SCOPED,statement=stmt)
+        assert guard['reply']['body']['code']=='unimplemented' and not guard['history'],guard
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
@@ -208,7 +242,10 @@ def main():
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True))
             records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve()))
-    summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+            records.extend(editor(urls,[go,rust]))
+            web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
+                f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
+    summary=dict(rust_guards=6,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

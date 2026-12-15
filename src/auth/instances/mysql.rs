@@ -10,7 +10,7 @@ const DATABASES: &str = "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA
  'information_schema','mysql','oceanbase','performance_schema','sys')
  ORDER BY SCHEMA_NAME";
 
-fn options(source: &Value, secret: &str) -> Result<OptsBuilder, ConnectError> {
+pub(in crate::auth) fn options(source: &Value, secret: &str) -> Result<OptsBuilder, ConnectError> {
     let unsupported = || {
         ConnectError::unimplemented("expected a MySQL password data source on loopback without TLS")
     };

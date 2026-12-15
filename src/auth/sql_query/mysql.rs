@@ -1,0 +1,110 @@
+//! Only literal SELECTs that passed both complete-batch validators arrive
+//! here. Use text protocol so DECIMAL never crosses a floating-point type.
+use super::{
+    ConnectError, Instant, QueryResponse, Value, duration, internal, json, limit_projection,
+    unsupported,
+};
+use crate::auth::instances::mysql::options;
+use mysql_async::{Conn, Value as Cell, consts::ColumnType, prelude::Queryable};
+
+fn kind(ty: ColumnType) -> Result<&'static str, ConnectError> {
+    use ColumnType::*;
+    Ok(match ty {
+        MYSQL_TYPE_LONG => "INT",
+        MYSQL_TYPE_LONGLONG => "BIGINT",
+        MYSQL_TYPE_TINY => "TINYINT",
+        MYSQL_TYPE_NULL => "NULL",
+        MYSQL_TYPE_NEWDECIMAL | MYSQL_TYPE_DECIMAL => "DECIMAL",
+        MYSQL_TYPE_VAR_STRING | MYSQL_TYPE_VARCHAR => "VARCHAR",
+        _ => return Err(unsupported()),
+    })
+}
+
+fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
+    match cell {
+        Cell::NULL => Ok(json!({"nullValue":null})),
+        Cell::Bytes(bytes) => {
+            let text = std::str::from_utf8(bytes).map_err(internal)?;
+            if matches!(ty, "INT" | "BIGINT" | "TINYINT") {
+                Ok(json!({"int64Value":text.parse::<i64>().map_err(internal)?.to_string()}))
+            } else {
+                Ok(json!({"stringValue":text}))
+            }
+        }
+        _ => Err(unsupported()),
+    }
+}
+
+pub(super) async fn read(
+    source: &Value,
+    secret: &str,
+    database: &str,
+    statements: Vec<&str>,
+    limit: i32,
+    masking: bool,
+) -> Result<QueryResponse, ConnectError> {
+    let mut client = Conn::new(options(source, secret)?.db_name(Some(database)))
+        .await
+        .map_err(internal)?;
+    client
+        .query_drop("START TRANSACTION READ ONLY")
+        .await
+        .map_err(internal)?;
+    let mut results = Vec::with_capacity(statements.len());
+    for statement in statements {
+        let sql = limit_projection(statement, limit);
+        let start = Instant::now();
+        let mut query = client.query_iter(sql.as_ref()).await.map_err(internal)?;
+        let mut names = Vec::new();
+        let mut types = Vec::new();
+        for col in query.columns_ref() {
+            names.push(col.name_str().into_owned());
+            types.push(kind(col.column_type())?);
+        }
+        let row = query
+            .next()
+            .await
+            .map_err(internal)?
+            .ok_or_else(unsupported)?;
+        let values = types
+            .iter()
+            .enumerate()
+            .map(|(i, t)| value(t, row.as_ref(i).ok_or_else(unsupported)?))
+            .collect::<Result<Vec<_>, _>>()?;
+        if query.next().await.map_err(internal)?.is_some() {
+            return Err(unsupported());
+        }
+        query.drop_result().await.map_err(internal)?;
+        let mut result = json!({"statement":sql,"columnNames":names,"columnTypeNames":types,
+            "rowsCount":"1","rows":[{"values":values}],"latency":duration(start.elapsed())});
+        if masking {
+            result["masked"] = Value::Array(vec![json!({}); names.len()]);
+        }
+        results.push(result);
+    }
+    client.query_drop("COMMIT").await.map_err(internal)?;
+    let _ = client.disconnect().await;
+    serde_json::from_value(json!({"results":results})).map_err(internal)
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::auth::projections::mysql_literals;
+    #[test]
+    fn restrict_mysql_batches_before_dialing() {
+        assert!(mysql_literals(
+            "SELECT 42 AS id, 'semi;''quote' AS s; SELECT NULL"
+        ));
+        for sql in [
+            "SELECT 1; UPDATE t SET x=2",
+            "SELECT 1::int",
+            "SELECT 'foo\\bar'",
+            "SELECT f()",
+            "SELECT * FROM t",
+            "SELECT 1 INTO @x",
+            "SELECT 1 AS \"id\"",
+        ] {
+            assert!(!mysql_literals(sql), "{sql}");
+        }
+    }
+}

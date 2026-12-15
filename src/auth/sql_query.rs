@@ -1,4 +1,4 @@
-//! Read-only PostgreSQL constant projections from the SQL editor.
+//! Read-only PostgreSQL and MySQL constant projections from the SQL editor.
 use super::{
     database_target::DatabaseTarget,
     instances::{permit_reader, preview},
@@ -14,6 +14,7 @@ use serde_json::{Value, json};
 use std::time::{Duration, Instant};
 
 mod export;
+mod mysql;
 
 struct Grant {
     name: String,
@@ -181,7 +182,9 @@ impl AuthService {
         let target = self
             .editor_target(&ctx, started, QUERY, &req.name, &request)
             .await?;
-        let result = self.project_constants(&ctx, &target, &req, QUERY, Ok).await;
+        let result = self
+            .project_constants(&ctx, &target, &req, QUERY, |r, _| Ok(r))
+            .await;
         let audit = result
             .as_ref()
             .map(|response| {
@@ -266,7 +269,7 @@ impl AuthService {
         target: &DatabaseTarget,
         req: &QueryRequest,
         method: &'static str,
-        finish: impl FnOnce(QueryResponse) -> Result<T, ConnectError> + Send + 'static,
+        finish: impl FnOnce(QueryResponse, bool) -> Result<T, ConnectError> + Send + 'static,
     ) -> Result<T, ConnectError> {
         if req.statement.len() > 65536
             || req.container.as_deref().is_some_and(|s| !s.is_empty())
@@ -319,7 +322,15 @@ impl AuthService {
             None
         };
         let source = resolve_source(sources, &req.data_source_id)?;
-        if meta["engine"] != "POSTGRES" {
+        let is_mysql = meta["engine"] == "MYSQL";
+        if is_mysql {
+            if req.explain
+                || req.schema.as_deref().is_some_and(|s| !s.is_empty())
+                || !super::projections::mysql_literals(&req.statement)
+            {
+                return Err(unsupported());
+            }
+        } else if meta["engine"] != "POSTGRES" {
             return Err(unsupported());
         }
         let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
@@ -399,25 +410,42 @@ impl AuthService {
                 if let Some(grant) = grant {
                     response.applied_access_grant = grant.name;
                 }
-                return finish(response);
+                return finish(response, is_mysql);
             }
         }
-        let mut db = preview::source_client(
-            source,
-            &self.secret,
-            Some(&target.database),
-            "bytebase-sql-editor",
-        )
-        .await?;
+        let mut postgres = if is_mysql {
+            None
+        } else {
+            Some(
+                preview::source_client(
+                    source,
+                    &self.secret,
+                    Some(&target.database),
+                    "bytebase-sql-editor",
+                )
+                .await?,
+            )
+        };
         let started = Instant::now();
-        let outcome = tokio::time::timeout(
-            Duration::from_secs(10),
-            read(&mut db, statements, policy.limit, masking, explain),
-        )
+        let outcome = tokio::time::timeout(Duration::from_secs(10), async {
+            if let Some(db) = &mut postgres {
+                read(db, statements, policy.limit, masking, explain).await
+            } else {
+                mysql::read(
+                    source,
+                    &self.secret,
+                    &target.database,
+                    statements,
+                    policy.limit,
+                    masking,
+                )
+                .await
+            }
+        })
         .await
         .map_err(|_| ConnectError::deadline_exceeded("query timed out"))
         .and_then(|x| x);
-        drop(db);
+        drop(postgres);
         let outcome = outcome.map(|mut response| {
             if let Some(grant) = grant {
                 response.applied_access_grant = grant.name;
@@ -432,13 +460,13 @@ impl AuthService {
                 let permit = ARCHIVES.acquire().await.map_err(internal)?;
                 tokio::task::spawn_blocking(move || {
                     let _permit = permit;
-                    finish(response)
+                    finish(response, is_mysql)
                 })
                 .await
                 .map_err(internal)
                 .and_then(|r| r)
             }
-            other => other.and_then(finish),
+            other => other.and_then(|response| finish(response, is_mysql)),
         };
         let mut payload = json!({"duration":duration(started.elapsed())});
         if let Err(error) = &outcome {

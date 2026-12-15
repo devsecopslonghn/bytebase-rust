@@ -5087,3 +5087,25 @@ refresh. Replayed the matched dump on MySQL and compared SHOW CREATE TABLE.
 Unsupported JSON columns retain the previous snapshot.
 See mysql-preview-cases.json.
 See benchmarks/results/m2-mysql-tables-* for timing and suite totals.
+
+### 2026-12-15 MySQL editor and downloads
+
+[CI 49496997900](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49496997900) passed all seven jobs on
+c1c4955070dff75b135080b39f4acacc476ba93f in 24 min 14 s.
+
+[CI 49501116259](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49501116259) passed all seven jobs on
+939d754abb9ebe42005898071f2cb69d9d959a90 in 26 min 4 s.
+
+MySQL tables CI had not started at local freeze.
+
+On base c57adcd, incremental check took 9 s and 23 focused tests
+took 57 s. The debug build took 64 s. The debug comparison took
+30 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (507 passed, 5 ignored). One release build took 692 s.
+The 11 affected suites took 261 s on that release, with 813 paired
+cases, 212 Connect-Web calls and 33 Rust checks. Full CI pending.
+
+Compared literal batches, aliases, REST and Connect calls, source errors,
+history, audit and four archive formats. Checked whole-batch rejection of
+unsupported reads and writes. See mysql-preview-cases.json.
+See benchmarks/results/m2-mysql-editor-* for timing and suite totals.

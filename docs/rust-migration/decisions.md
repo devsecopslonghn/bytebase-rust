@@ -2509,3 +2509,11 @@ table options, constraints or mixed column collations before saving.
 The managed account must see all objects. Catalog queries have no shared
 DDL lock, so structural inconsistencies reject the refresh but a concurrent
 DDL change can require another sync. General schema export remains open.
+
+### MySQL SQL editor projections
+
+Keep the MySQL projection grammar narrower than the PostgreSQL parser.
+Reject the whole batch before opening a connection when a statement uses
+unsupported aliases, casts, functions or table reads. Only constant
+expressions have no originating column that needs masking. General MySQL
+queries require independent resource analysis and masking checks.

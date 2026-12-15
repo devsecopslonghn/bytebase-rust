@@ -17,6 +17,17 @@ pub(super) fn constant_projections(sql: &str) -> bool {
     visit(sql, &SELECT, |_| true)
 }
 
+// Apply only after projection_statements has bounded the batch. MySQL
+// string syntax, alias quoting and cast semantics differ from PostgreSQL.
+pub(super) fn mysql_literals(sql: &str) -> bool {
+    static SELECT: LazyLock<Regex> = LazyLock::new(|| {
+        statement(&format!(
+            r"{LITERAL}(?:[ \t]+(?i-u:AS)[ \t]+(?i-u:[a-z_][a-z_0-9]{{0,62}}))?"
+        ))
+    });
+    visit(sql, &SELECT, |_| true)
+}
+
 // A typed NULL participates in UNION type resolution. Keep the accepted
 // input formats independent of DateStyle and reject unsupported casts
 // before sending any part of a batch to the target.

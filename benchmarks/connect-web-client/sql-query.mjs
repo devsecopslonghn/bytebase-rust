@@ -5,7 +5,7 @@ import { FileDescriptorSetSchema } from "@bufbuild/protobuf/wkt";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const token=readFileSync(0,"utf8");
-const [goUrl,rustUrl,descriptor]=process.argv.slice(2);
+const [goUrl,rustUrl,descriptor,engine]=process.argv.slice(2);
 const descriptors=fromBinary(FileDescriptorSetSchema,readFileSync(descriptor));
 const files=new Map(descriptors.file.map(f=>[f.name,f]));
 // FileDescriptorSet registry construction requires dependencies before importing files.
@@ -25,6 +25,20 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    if(engine==="MYSQL"){
+      const name="projects/alpha/instances/local/databases/alpha";
+      const statement="SELECT 9007199254740993 AS id, 2.50 AS amount, 'Hà Nội' AS city;";
+      const reply=await client.query({name,statement},opts);
+      const [result]=reply.results;
+      assert.equal(result.rowsCount,1n);
+      const row=result.rows[0].values.map(v=>[v.kind.case,String(v.kind.value)]);
+      assert.deepEqual(row,[["int64Value","9007199254740993"],["stringValue","2.50"],["stringValue","Hà Nội"]]);
+      records.push({backend,binary,name,columns:result.columnNames,types:result.columnTypeNames,row});
+      const file=await client.export({name,statement,format:1},opts);
+      assert.ok(Buffer.from(file.content).includes("local/alpha/statement-1.result.csv"));
+      records.push({backend,binary,csv:true});
+      continue;
+    }
     const archive=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format:1},opts);
     assert.equal(archive.uri,"");
     assert.deepEqual(Array.from(archive.content.slice(0,4)),[80,75,3,4]);

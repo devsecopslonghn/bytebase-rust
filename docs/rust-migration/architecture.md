@@ -2230,3 +2230,11 @@ catalog queries. The projection preserves ordinal columns and orders indexes
 by name. The metadata and restore text share one schema history write.
 MySQL shares the PostgreSQL discovery tick, advisory lock, activation rules
 and per-database due times. The React store continues to use SyncDatabase.
+
+### MySQL SQL editor projections
+
+SQLService routes validated MySQL literal batches to one read-only
+transaction after resolving database access, the data source and query
+policy. Text protocol preserves decimal scale. History, audit and export
+use the same response path as PostgreSQL. The SQL download quotes
+identifiers according to the target dialect.
