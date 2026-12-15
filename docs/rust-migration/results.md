@@ -5227,3 +5227,23 @@ interrupted the first response and rolled back the debit. The other
 followed the managed commit and preserved the transfer once. Both
 abandoned runs failed after heartbeat expiry and retained pending history.
 See benchmarks/results/m2-mysql-recovery-* for timing and suite totals.
+
+### 2026-12-15 MySQL independent statement commits
+
+[CI 49529900530](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49529900530) passed all seven jobs on
+59e5a0448daf6d8319680543ff6bb64b6bff05b6 in 27 min 59 s.
+
+[CI 49534783944](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49534783944) on e77da45f8a2a55d3fd9fcf0eb2cf60d038fd2733 was pending at local freeze.
+
+On base e77da45, incremental check took 4 s and 55 focused tests
+took 39 s. The debug build took 26 s. The debug comparison took
+98 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (512 passed, 5 ignored). One release build took 693 s.
+The 9 affected suites took 369 s on that release, with 164 paired
+cases, 20 Connect-Web calls and 12 Rust checks. Full CI pending.
+
+Compared successful independent writes, duplicate-key failure, cancellation
+under contention and restart at the first response. The debit survived the
+interruption once. The credit was never applied. Compared statement ranges,
+response logs, persisted rows, task status, history, audit and delivery.
+See benchmarks/results/m2-mysql-autocommit-* for timing and suite totals.

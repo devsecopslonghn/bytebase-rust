@@ -12,6 +12,7 @@ pub(super) struct Script {
     commands: Vec<String>,
     offset: usize,
     has_bom: bool,
+    autocommit: bool,
     isolation: Option<mysql_async::IsolationLevel>,
 }
 
@@ -29,6 +30,11 @@ fn driver_error(e: mysql_async::Error) -> Error {
     }
 }
 
+struct Batch<'a> {
+    commands: &'a [String],
+    offset: usize,
+}
+
 impl Script {
     pub(super) fn parse(sql: &str) -> Option<Self> {
         static COMMAND: LazyLock<Regex> = LazyLock::new(|| {
@@ -39,9 +45,6 @@ impl Script {
         use mysql_async::IsolationLevel as My;
         use tokio_postgres::IsolationLevel as Pg;
         let sheet = super::execute::Sheet::parse(sql)?;
-        if sheet.autocommit {
-            return None;
-        }
         let isolation = match sheet.isolation {
             None => None,
             Some(Pg::ReadUncommitted) => Some(My::ReadUncommitted),
@@ -78,6 +81,7 @@ impl Script {
             table: table?.to_owned(),
             commands,
             offset: sheet.offset,
+            autocommit: sheet.autocommit,
             has_bom: sql.starts_with('\u{feff}'),
             isolation,
         })
@@ -126,7 +130,34 @@ impl Script {
             return Err(Error::Cancelled);
         }
         let history = job.history(db).await?;
-        let result = self.transact(job, db, &mut conn, opts, cancel).await;
+        let mut cancel = cancel;
+        let mut offset = self.offset;
+        // Keep the metadata lock through each independent write. With
+        // txn-mode=off the response must follow the durable commit.
+        let width = if self.autocommit {
+            1
+        } else {
+            self.commands.len()
+        };
+        let result = async {
+            for commands in self.commands.chunks(width) {
+                if !job.owned(db).await? {
+                    return Err(Error::Cancelled);
+                }
+                self.transact(
+                    job,
+                    db,
+                    &mut conn,
+                    opts.clone(),
+                    &mut cancel,
+                    Batch { commands, offset },
+                )
+                .await?;
+                offset += commands.iter().map(String::len).sum::<usize>();
+            }
+            Ok(())
+        }
+        .await;
         drop(conn);
         // Go classifies the original sheet for schema history, before
         // stripping the BOM for execution. It snapshots unclassified SQL.
@@ -165,20 +196,26 @@ impl Script {
         db: &Client,
         conn: &mut Conn,
         opts: mysql_async::OptsBuilder,
-        mut cancel: oneshot::Receiver<()>,
+        cancel: &mut oneshot::Receiver<()>,
+        batch: Batch<'_>,
     ) -> Result<(), Error> {
         let connection_id = conn.id();
         let mut tx_opts = mysql_async::TxOpts::new();
-        tx_opts.with_isolation_level(self.isolation);
+        if !self.autocommit {
+            tx_opts.with_isolation_level(self.isolation);
+        }
         let mut tx = conn
             .start_transaction(tx_opts)
             .await
             .map_err(driver_error)?;
-        job.log(
-            db,
-            json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"BEGIN"}}),
-        )
-        .await?;
+        if !self.autocommit {
+            job.log(
+                db,
+                json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"BEGIN"}}),
+            )
+            .await?;
+        }
+        let mut deferred_response = None;
         let mut executing = false;
         let body = async {
             tx.query_drop(format!("SELECT id FROM `{}` LIMIT 0", self.table))
@@ -192,8 +229,8 @@ impl Script {
             if eligible != Some(1) {
                 return Err(Error::Other("unsupported MySQL migration table".into()));
             }
-            let mut offset = self.offset;
-            for sql in &self.commands {
+            let mut offset = batch.offset;
+            for sql in batch.commands {
                 let mut range = json!({"end":offset+sql.len()});
                 if offset != 0 {
                     range["start"] = offset.into();
@@ -217,11 +254,12 @@ impl Script {
                 if count != 0 {
                     response["affectedRows"] = count.to_string().into();
                 }
-                job.log(
-                    db,
-                    json!({"type":"COMMAND_RESPONSE","commandResponse":response}),
-                )
-                .await?;
+                let log = json!({"type":"COMMAND_RESPONSE","commandResponse":response});
+                if self.autocommit {
+                    deferred_response = Some(log);
+                } else {
+                    job.log(db, log).await?;
+                }
             }
             if !job.owned(db).await? {
                 return Err(Error::Cancelled);
@@ -230,7 +268,7 @@ impl Script {
         };
         let result = tokio::select! {
             biased;
-            _ = &mut cancel => Err(Error::Cancelled),
+            _ = cancel => Err(Error::Cancelled),
             r = tokio::time::timeout(Duration::from_secs(60), body) =>
                 r.unwrap_or_else(|_| Err(Error::Other("MySQL transaction timed out".into()))),
         };
@@ -258,9 +296,14 @@ impl Script {
                     json!({"type":"COMMAND_RESPONSE","commandResponse":{"error":message}}),
                 )
                 .await?;
-                job.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK","error":message}})).await?;
+                if !self.autocommit {
+                    job.log(db,json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK","error":message}})).await?;
+                }
             } else {
                 tx.rollback().await.map_err(driver_error)?;
+                if self.autocommit {
+                    return Err(e);
+                }
                 job.log(
                     db,
                     json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"ROLLBACK"}}),
@@ -270,6 +313,9 @@ impl Script {
             return Err(e);
         }
         tx.commit().await.map_err(driver_error)?;
+        if let Some(log) = deferred_response {
+            return job.log(db, log).await;
+        }
         job.log(
             db,
             json!({"type":"TRANSACTION_CONTROL","transactionControl":{"type":"COMMIT"}}),
@@ -292,7 +338,15 @@ mod tests {
             script.isolation,
             Some(mysql_async::IsolationLevel::ReadCommitted)
         );
-        for header in ["-- txn-mode=off", "-- txn-isolation=unsafe", "-- arbitrary"] {
+        let off = Script::parse(&format!("-- txn-mode=off\n{statement}")).unwrap();
+        assert!(off.autocommit);
+        assert!(
+            Script::parse(&format!(
+                "-- txn-mode=off\n{statement} DROP TABLE accounts;"
+            ))
+            .is_none()
+        );
+        for header in ["-- txn-isolation=unsafe", "-- arbitrary"] {
             assert!(Script::parse(&format!("{header}\n{statement}")).is_none());
         }
     }

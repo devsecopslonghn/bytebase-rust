@@ -2556,3 +2556,11 @@ requested retries. A pending changelog alone cannot tell whether InnoDB committe
 transfer. Do not replay the sheet during stale replica cleanup. Verify
 both crash points with a non-idempotent transfer and compare both rows
 after restart, along with the abandoned run, delivery and command log.
+
+### MySQL independent statement commits
+
+The pinned driver uses native autocommit. For the accepted integer
+DML subset, use one transaction per statement to hold metadata locks
+through validation and execution. Suppress transaction control log entries
+in this mode. On a failed or interrupted command, never replay an earlier
+debit or continue through the rest of the sheet.

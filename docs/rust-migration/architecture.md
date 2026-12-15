@@ -2280,3 +2280,10 @@ column. A canceled command uses a separate connection to interrupt the
 blocked query on its owning session. A transfer can use several statements in one transaction. On
 restart, stale task cleanup marks the abandoned run failed. The separate
 metadata changelog can remain pending even after a managed commit.
+
+### MySQL independent statement commits
+
+The MySQL executor groups a transactional sheet into one batch. For
+txn-mode=off, each statement holds a separate InnoDB transaction while
+the engine and primary key are checked. The executor confirms ownership
+before committing and logs the command response only after commit.

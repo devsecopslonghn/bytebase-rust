@@ -1538,7 +1538,8 @@
         "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys.",
         "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema.",
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
-        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay."
+        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
+        "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1628,7 +1629,8 @@
         "benchmarks/verify_task_pg.py",
         "benchmarks/results/m2-mysql-dml-affected.json",
         "benchmarks/verify_task_pg_recovery.py",
-        "benchmarks/results/m2-mysql-recovery-affected.json"
+        "benchmarks/results/m2-mysql-recovery-affected.json",
+        "benchmarks/results/m2-mysql-autocommit-affected.json"
       ],
       "status": "implementing"
     },
@@ -3014,7 +3016,8 @@
         "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications.",
         "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema.",
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
-        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay."
+        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
+        "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart."
       ],
       "dependencies": [
         "metadata",
@@ -3128,7 +3131,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-create-affected.json",
         "benchmarks/results/m2-mysql-dml-affected.json",
-        "benchmarks/results/m2-mysql-recovery-affected.json"
+        "benchmarks/results/m2-mysql-recovery-affected.json",
+        "benchmarks/results/m2-mysql-autocommit-affected.json"
       ],
       "status": "implementing"
     },
@@ -3489,7 +3493,8 @@
         "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications.",
         "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema.",
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
-        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay."
+        "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
+        "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3539,7 +3544,8 @@
         "benchmarks/verify_task_pg.py",
         "benchmarks/results/m2-mysql-dml-affected.json",
         "benchmarks/verify_task_pg_recovery.py",
-        "benchmarks/results/m2-mysql-recovery-affected.json"
+        "benchmarks/results/m2-mysql-recovery-affected.json",
+        "benchmarks/results/m2-mysql-autocommit-affected.json"
       ],
       "status": "implementing"
     },

@@ -303,8 +303,8 @@ def crash_transfer(root,urls,managed,binaries,phase):
     from verify_task_pg import add,wait_for
     from verify_task_pg_recovery import barrier
 
-    task=7+phase
-    expected='1\t20\n2\t5' if phase==1 else '1\t17\n2\t8'
+    task=10+phase
+    expected={1:'1\t20\n2\t5',2:'1\t17\n2\t8',3:'1\t14\n2\t8'}[phase]
     def start(stack,label):
         return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
                 prefix='mysql-dml',logsuffix=f'-{phase}-{label}',with_process=True))[1]
@@ -320,9 +320,9 @@ def crash_transfer(root,urls,managed,binaries,phase):
             assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
             locks.append(lock)
         processes=start(stack,'live')
-        isolation='REPEATABLE READ' if phase==1 else 'SERIALIZABLE'
+        directive={1:'txn-isolation=REPEATABLE READ',2:'txn-isolation=SERIALIZABLE',3:'txn-mode=off'}[phase]
         for url in urls:
-            add(url,task,f'-- txn-isolation={isolation}\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
+            add(url,task,f'-- {directive}\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
             assert execute('SELECT id,balance FROM accounts ORDER BY id')==expected
@@ -343,10 +343,10 @@ def crash_transfer(root,urls,managed,binaries,phase):
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,f'SELECT status FROM task_run WHERE id={task}','FAILED')
             state=json.loads(sql(url,f"""SELECT json_build_object(
-                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>7),
+                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>10),
                 'history',(SELECT json_agg(json_build_array(status,payload) ORDER BY created_at) FROM changelog WHERE status='PENDING'),
                 'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={task}),
-                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>7),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>10),
                 'audit',(SELECT count(*) FROM audit_log))"""))
             state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
             assert state['rows']==expected and not state['delivery'],state
@@ -355,7 +355,7 @@ def crash_transfer(root,urls,managed,binaries,phase):
                        for _,status,result in state['runs']),state
             states.append(state)
     assert states[0]==states[1],states
-    return dict(name='crash before commit' if phase==1 else 'crash after commit',**states[0])
+    return dict(name={1:'crash before commit',2:'crash after commit',3:'crash after autocommit debit'}[phase],**states[0])
 
 
 def transactions(root,prefix,go,rust,ports):
@@ -378,7 +378,7 @@ def transactions(root,prefix,go,rust,ports):
         meta=root/'dml'
         meta.mkdir()
         def restart(urls):
-            for phase in (1,2):
+            for phase in (1,2,3):
                 records.append(crash_transfer(meta,urls,managed,[go,rust],phase))
         urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml',after_stop=restart))
         seed(urls)
@@ -423,24 +423,30 @@ def transactions(root,prefix,go,rust,ports):
                 lock.stdin.flush()
                 assert select.select([lock.stdout],[],[],10)[0], 'row lock timeout'
                 assert lock.stdout.readline().strip()=='1'
-                add(url,5,'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
-            parent='projects/alpha/plans/5/rollout/stages/prod/tasks/-'
-            for url,port,(_,execute,*_) in zip(urls,[g,r],managed):
-                deadline=time.monotonic()+15
-                while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='1':
-                    assert time.monotonic()<deadline, 'missing InnoDB row lock wait'
-                    time.sleep(.1)
-                wait_for(url,"SELECT count(*) FROM task_run_log WHERE task_run_id=5 AND payload->>'type'='COMMAND_EXECUTE'",'2')
-                reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+'5/taskRuns/5']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
-                assert reply['status']==200,reply
-                wait_for(url,"SELECT status FROM task_run WHERE id=5",'CANCELED')
-                deadline=time.monotonic()+5
-                while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='0':
-                    assert time.monotonic()<deadline, 'canceled transaction still waiting on row lock'
-                    time.sleep(.1)
-                # The canceled transaction already inserted id 3. Check its lock is gone too.
-                execute("SET innodb_lock_wait_timeout=2; SELECT id FROM accounts WHERE id=3 FOR UPDATE")
-            compare(5,'CANCELED','1\t25')
+            for number,prefix_sql,expected in [(5,'','1\t25'),(8,'-- txn-mode=off\n','1\t25\n3\t7')]:
+                for url in urls:
+                    add(url,number,prefix_sql+'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
+                parent=f'projects/alpha/plans/{number}/rollout/stages/prod/tasks/-'
+                for url,port,(_,execute,*_) in zip(urls,[g,r],managed):
+                    deadline=time.monotonic()+15
+                    while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='1':
+                        assert time.monotonic()<deadline, 'missing InnoDB row lock wait'
+                        time.sleep(.1)
+                    wait_for(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={number} AND payload->>'type'='COMMAND_EXECUTE'",'2')
+                    reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+f'{number}/taskRuns/{number}']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+                    assert reply['status']==200,reply
+                    wait_for(url,f"SELECT status FROM task_run WHERE id={number}",'CANCELED')
+                    deadline=time.monotonic()+5
+                    while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='0':
+                        assert time.monotonic()<deadline, 'canceled transaction still waiting on row lock'
+                        time.sleep(.1)
+                    # The canceled transaction already inserted id 3. Check its lock is gone too.
+                    execute("SET innodb_lock_wait_timeout=2; SELECT id FROM accounts WHERE id=3 FOR UPDATE")
+                compare(number,'CANCELED',expected)
+                if number==8:
+                    assert not any('transactionControl' in row for row in records[-1]['logs'])
+            for _,execute,*_ in managed:
+                execute('DELETE FROM accounts WHERE id=3')
             for url in urls:
                 sql(url,"""UPDATE project SET setting='{"executionRetryPolicy":{"maximumRetries":2}}' WHERE resource_id='alpha'""")
                 add(url,6,'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=balance - 3 WHERE id=1;')
@@ -451,6 +457,13 @@ def transactions(root,prefix,go,rust,ports):
         for url in urls:
             add(url,7,'\ufeff-- txn-mode=on\r\n-- txn-isolation=READ COMMITTED\r\n  INSERT INTO accounts (id, balance) VALUES (2, 0); UPDATE accounts SET balance=balance - 5 WHERE id=1; UPDATE accounts SET balance=balance + 5 WHERE id=2;')
         compare(7,'DONE','1\t20\n2\t5')
+        for number,statement,status,expected in [
+                (9,'UPDATE accounts SET balance=balance + 2 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 8); DELETE FROM accounts WHERE id=1;','FAILED','1\t22\n2\t5'),
+                (10,'UPDATE accounts SET balance=balance - 2 WHERE id=1; DELETE FROM accounts WHERE id=8;','DONE','1\t20\n2\t5')]:
+            for url in urls:
+                add(url,number,'-- txn-mode=OFF\r\n'+statement)
+            compare(number,status,expected)
+            assert [row['type'] for row in records[-1]['logs']]==['COMMAND_EXECUTE','COMMAND_RESPONSE']*2,records[-1]
     return records
 
 

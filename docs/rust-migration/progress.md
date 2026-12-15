@@ -2706,3 +2706,9 @@ Affected release checks passed. Full CI pending.
 MySQL integer transfers and stale worker cleanup passed affected tests
 before and after managed commit. Autocommit, arbitrary expressions and
 automated history reconciliation remain open. Full CI pending.
+
+### 2026-12-15 MySQL independent statement commits
+
+MySQL txn-mode=off supports the existing bounded integer DML grammar.
+DDL, release sheets and backup execution remain open. Affected checks
+passed. Full CI pending.
