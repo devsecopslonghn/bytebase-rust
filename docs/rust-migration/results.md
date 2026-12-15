@@ -4648,3 +4648,29 @@ original statement in history. Check JIT query and export grants against
 modified sort and page text. See sql-query-cases.json. The separate
 discovery fixture retains the known abrupt TLS close discrepancy.
 See benchmarks/results/m2-editor-pages-* for timing and suite totals.
+
+### 2026-12-15 Issuer discovery field order and TLS framing
+
+[CI 49449962929](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49449962929) on 4b6de0566b3346ca2ad3a00d49908808127e8f2c was pending at local freeze.
+
+PostgreSQL comment CI had not started at local freeze.
+
+Editor pagination CI had not started at local freeze.
+
+On base c5cd39f, incremental check took 3 s and 4 focused tests
+took 47 s. The debug build took 48 s and the comparison took
+19 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (486 passed, 5 ignored). One release build took 680 s.
+The 8 affected suites took 102 s on that release, with 441 paired
+cases, 68 Connect-Web calls and 0 Rust checks. Reviewed differences below. Full CI pending.
+
+The fixture initially sent chunked framing under HTTP 1.0. Both
+servers rejected the document. Send that case over HTTP 1.1.
+The discovery comparison matched 79 of 80 cases including repeated keys,
+case variants, ignored metadata, invalid values and cached responses.
+Both clients accepted a complete chunked body and withheld the endpoint
+for a body shorter than Content-Length. The existing unframed TLS close
+still omits the endpoint only in Rust. The refresh suite retains its four
+reviewed parser diagnostics and REST login retains the internal audit
+agent difference. See auth-info-cases.json and the affected summaries.
+See benchmarks/results/m2-issuer-discovery-* for timing and suite totals.

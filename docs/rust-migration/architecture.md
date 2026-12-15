@@ -2076,3 +2076,11 @@ connection. Each sort key is an ordinal in the projection, with optional
 direction and NULL placement. The PostgreSQL server orders rows and
 applies the offset. Preserve the original SQL in query history when the
 execution limit changes.
+
+### Issuer document parsing
+
+The login page obtains public provider settings through GetAuthenticationInfo.
+A discovery miss reads the response body to completion and visits JSON
+members in wire order. Skip unrelated values without constructing a JSON
+tree. Keep only the public authorization endpoint in the existing cache,
+partitioned by issuer and certificate verification mode.

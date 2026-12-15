@@ -102,22 +102,68 @@ async fn fetch(key: &Key) -> Option<String> {
     if response.status() != reqwest::StatusCode::OK {
         return None;
     }
-    let doc: serde_json::Value = serde_json::from_slice(&response.bytes().await.ok()?).ok()?;
-    if doc.is_null() {
-        return Some(String::new());
-    }
-    let mut endpoint = String::new();
-    for (field, value) in doc.as_object()? {
-        if field.eq_ignore_ascii_case("authorization_endpoint") && !value.is_null() {
-            endpoint = value.as_str()?.to_owned();
+    parse_endpoint(&response.bytes().await.ok()?)
+}
+
+// Go decodes into a struct in wire order. A JSON map would sort case
+// variants and discard earlier values (including type errors).
+fn parse_endpoint(bytes: &[u8]) -> Option<String> {
+    use serde::de::{Deserializer, IgnoredAny, MapAccess, Visitor};
+    struct Endpoint;
+    impl<'de> Visitor<'de> for Endpoint {
+        type Value = String;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("an OpenID configuration object or null")
+        }
+
+        fn visit_unit<E>(self) -> Result<String, E> {
+            Ok(String::new())
+        }
+
+        fn visit_map<A: MapAccess<'de>>(self, mut map: A) -> Result<String, A::Error> {
+            let mut endpoint = String::new();
+            while let Some(key) = map.next_key::<String>()? {
+                if key.eq_ignore_ascii_case("authorization_endpoint") {
+                    if let Some(value) = map.next_value::<Option<String>>()? {
+                        endpoint = value;
+                    }
+                } else {
+                    map.next_value::<IgnoredAny>()?;
+                }
+            }
+            Ok(endpoint)
         }
     }
+    let mut input = serde_json::Deserializer::from_slice(bytes);
+    let endpoint = input.deserialize_any(Endpoint).ok()?;
+    input.end().ok()?;
     Some(endpoint)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn issuer_fields_follow_wire_order_without_discarding_errors() {
+        let body=br#"{"authorization_endpoint":"first","AUTHORIZATION_ENDPOINT":"second","authorization_endpoint":null}"#;
+        assert_eq!(parse_endpoint(body).as_deref(), Some("second"));
+        assert_eq!(
+            parse_endpoint(br#"{"extra":[1,{"url":true}]}"#).as_deref(),
+            Some("")
+        );
+        assert_eq!(parse_endpoint(b"null").as_deref(), Some(""));
+        for invalid in [
+            r#"{"authorization_endpoint":false,"authorization_endpoint":"later"}"#,
+            "{}{}",
+            "[]",
+            "42",
+            "{",
+        ] {
+            assert!(parse_endpoint(invalid.as_bytes()).is_none());
+        }
+    }
 
     #[test]
     fn separate_ttls_and_lru_limits() {

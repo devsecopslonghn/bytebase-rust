@@ -2352,3 +2352,11 @@ reads outside the literal grammar. Match only a numeric LIMIT followed
 by an optional numeric OFFSET at the end of a validated statement.
 A smaller policy limit replaces the LIMIT digits and preserves OFFSET.
 The separate plan and review recognizer keeps its existing grammar.
+
+### Preserve Go string field semantics in issuer discovery
+
+The pinned Go configuration has one string field. A later string for the
+same field replaces the previous value, including case variants. A null
+leaves it unchanged. An incompatible value invalidates the document even
+when a later duplicate is a string. Check for trailing data and retain
+strict TLS completion checks independently of certificate verification.

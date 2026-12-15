@@ -32,10 +32,23 @@ class Discovery(BaseHTTPRequestHandler):
         elif name == 'burst':
             time.sleep(.3)
         doc = {'authorization_endpoint': 'https://public.example/authorize', 'token_endpoint': 'hidden'}
-        body = {'bad': b'{', 'missing': b'{}', 'wrong': b'{"authorization_endpoint":42}'}.get(name, json.dumps(doc).encode())
+        body = {
+            'bad': b'{', 'missing': b'{}', 'wrong': b'{"authorization_endpoint":42}',
+            'case-order': b'{"authorization_endpoint":"https://first.example","AUTHORIZATION_ENDPOINT":"https://last.example"}',
+            'null-last': b'{"authorization_endpoint":"https://first.example","authorization_endpoint":null}',
+            'wrong-first': b'{"authorization_endpoint":42,"authorization_endpoint":"https://last.example"}',
+            'extra': b'{"metadata":[{"hidden":true}],"authorization_endpoint":"https://last.example"}',
+            'trailing': b'{"authorization_endpoint":"https://last.example"}{}',
+        }.get(name, json.dumps(doc).encode())
+        if name == "chunked":
+            self.protocol_version = "HTTP/1.1"
         self.send_response(503 if name == "down" else 200)
-        if name != "abrupt":
-            self.send_header("Content-Length", str(len(body)))
+        if name == "chunked":
+            self.send_header("Connection","close")
+            self.send_header("Transfer-Encoding", "chunked")
+            body = b''.join(b'%x\r\n'%len(part)+part+b'\r\n' for part in (body[:17], body[17:]))+b'0\r\n\r\n'
+        elif name != "abrupt":
+            self.send_header("Content-Length", str(len(body)+(1 if name=='truncated' else 0)))
         self.end_headers()
         try:
             self.wfile.write(body)
@@ -193,7 +206,7 @@ def verify(urls, port, rust_port, server, tls, node, descriptor):
     web=json.loads(subprocess.check_output([node,script,f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust_port}',descriptor]))
     assert len(web)==16 and 'hidden' not in json.dumps(web)
     Path('benchmarks/results/auth-info-web.json').write_text(json.dumps(web,indent=2)+'\n')
-    for name in ['ok','bad','wrong','missing','down','burst','slow']:
+    for name in ['ok','bad','wrong','missing','down','burst','slow','case-order','null-last','wrong-first','extra','trailing']:
         issuer = f'http://127.0.0.1:{server.server_port}/{name}/'
         config = dict(issuer=issuer,clientId='public',clientSecret='hidden',scopes=['openid'])
         mutate(f"""DELETE FROM idp WHERE resource_id='m';
@@ -212,6 +225,13 @@ def verify(urls, port, rust_port, server, tls, node, descriptor):
     compare('untrusted-opt-in', explicit, hits={'self-signed':1})
     mutate("""UPDATE idp SET config=config || '{"skipTlsVerify":false}'::jsonb WHERE resource_id='m'""")
     compare('untrusted-again', explicit)
+    for name in ('chunked','truncated'):
+        config.update(issuer=f'https://127.0.0.1:{tls.server_port}/{name}',skipTlsVerify=True)
+        mutate(f"UPDATE idp SET config='{json.dumps(config)}' WHERE resource_id='m'")
+        compare(name, explicit, hits={name:1})
+        compare(name+'-cached', explicit)
+        auth=records[-1]['go']['body']['identityProviders'][1]['authorizationRequest']
+        assert auth.get('endpoint')==('https://public.example/authorize' if name=='chunked' else None), (name,auth)
     config.update(issuer=f'https://127.0.0.1:{tls.server_port}/abrupt',skipTlsVerify=True)
     mutate(f"UPDATE idp SET config='{json.dumps(config)}' WHERE resource_id='m'")
     compare('abrupt-close', explicit, hits={'abrupt':1})

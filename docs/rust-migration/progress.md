@@ -2556,3 +2556,10 @@ The query policy still caps each result and a grant still matches only
 the original statement. General table reads and column masking remain
 open. Affected release checks passed with the known authentication
 discovery exception. Full CI pending.
+
+### 2026-12-15 Issuer discovery field order and TLS framing
+
+GetAuthenticationInfo parses the public issuer endpoint in wire order.
+Keep strict TLS framing. The unframed abrupt close, four refresh parser
+diagnostics and the REST login audit agent remain known differences.
+Local affected checks completed. Full CI pending.
