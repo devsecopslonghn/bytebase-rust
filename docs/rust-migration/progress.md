@@ -2578,3 +2578,10 @@ Review and migration execution now accept plain text, boolean and date
 columns beside integer or UUID primary key members. Type coverage for keys
 and general SQL syntax remains limited. Local affected checks passed.
 Full CI pending.
+
+### 2026-12-15 Retention and stale-run recovery under contention
+
+The cleaner follows the lifetime of the worker while waiting for metadata
+locks. Checked cancellation during shutdown, restart under contention and
+recovery after release. Long waits can delay that replica's maintenance.
+Local affected checks passed. Full CI pending.

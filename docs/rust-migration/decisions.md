@@ -2379,3 +2379,13 @@ extra types as primary keys. Reject unresolved or repeated key members
 before claiming a sheet. A declaration guarded by IF NOT EXISTS cannot
 prove the shape of a table for a later key change. Keep MySQL rules
 separate.
+
+### Retention and stale-run scans share the worker lifetime
+
+Go passes the runner context through the startup and periodic work.
+A shared 25-second cutoff in Rust could expire every subsequent query
+while an expired token was locked. Use worker cancellation and PostgreSQL
+errors as the boundaries for a wait. A lock held indefinitely can delay
+later maintenance on that replica. Independent query failures still allow
+the next cleanup operation. Keep the periodic HA check and the unguarded
+startup scan in their original order.

@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 14,
+    "cases": 31,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -59,6 +59,184 @@
       "web_delete_failure": false,
       "survivors": [
         "recent"
+      ]
+    },
+    {
+      "phase": "shutdown while waiting",
+      "pending": true,
+      "waiters": 0
+    },
+    {
+      "phase": "retention resumed",
+      "blocked_seconds": 26,
+      "waiters_per_server": 1
+    },
+    {
+      "phase": "restart after contention",
+      "table": "plan_check_run",
+      "row": [
+        1,
+        "FAILED",
+        {
+          "results": [
+            {
+              "title": "Plan check run timed out",
+              "status": "ERROR",
+              "content": "The plan check run was abandoned because it exceeded the maximum execution time."
+            }
+          ],
+          "approvalInputVersion": 17
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "plan_check_run",
+      "row": [
+        2,
+        "FAILED",
+        {
+          "results": [
+            {
+              "title": "Plan check run timed out",
+              "status": "ERROR",
+              "content": "The plan check run was abandoned because it exceeded the maximum execution time."
+            }
+          ],
+          "approvalInputVersion": 0
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "plan_check_run",
+      "row": [
+        3,
+        "RUNNING",
+        {}
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "plan_check_run",
+      "row": [
+        4,
+        "RUNNING",
+        {}
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "plan_check_run",
+      "row": [
+        5,
+        "DONE",
+        {}
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "task_run",
+      "row": [
+        1,
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "task_run",
+      "row": [
+        2,
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "task_run",
+      "row": [
+        3,
+        "RUNNING",
+        {
+          "detail": "old"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "task_run",
+      "row": [
+        4,
+        "RUNNING",
+        {
+          "detail": "old"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "task_run",
+      "row": [
+        5,
+        "DONE",
+        {
+          "detail": "old"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "review_run",
+      "row": [
+        1,
+        "FAILED",
+        {
+          "error": "Review run abandoned: owning replica stopped responding",
+          "approvalInputVersion": "23"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "review_run",
+      "row": [
+        2,
+        "FAILED",
+        {
+          "error": "Review run abandoned: owning replica stopped responding"
+        }
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "review_run",
+      "row": [
+        3,
+        "RUNNING",
+        {}
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "review_run",
+      "row": [
+        4,
+        "RUNNING",
+        {}
+      ]
+    },
+    {
+      "phase": "restart after contention",
+      "table": "review_run",
+      "row": [
+        5,
+        "DONE",
+        {}
       ]
     },
     {

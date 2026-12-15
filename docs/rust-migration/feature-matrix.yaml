@@ -2219,22 +2219,43 @@
       "source_paths": [
         "backend/api/v1/rollout_service.go",
         "backend/runner/taskrun",
-        "backend/component/recovery"
+        "backend/component/recovery",
+        "backend/runner/cleaner/data_cleaner.go",
+        "backend/store/task_run.go",
+        "backend/store/plan_check_run.go",
+        "backend/store/review_run.go"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "DataCleaner.Run",
+        "FailStaleTaskRuns",
+        "FailStalePlanCheckRuns",
+        "FailStaleReviewRuns"
+      ],
       "contracts": [
-        "Distinct Plan/Issue/Rollout/Stage/Task/Task Run; approval, retries, crash windows and restart recovery"
+        "Distinct Plan/Issue/Rollout/Stage/Task/Task Run; approval, retries, crash windows and restart recovery",
+        "Cancel a blocked web token purge at shutdown. Across restart and a longer row lock, finish retention before stale task, plan check and review scans while preserving live owners and approval versions."
       ],
       "dependencies": [
         "metadata",
         "authorization",
         "target-engines"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/main.rs",
+        "src/auth/cleaner.rs",
+        "src/store/request.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_retention.py",
+        "benchmarks/verify_plan_recovery.py",
+        "benchmarks/verify_task_pg_recovery.py",
+        "benchmarks/verify_review_restart.py",
+        "benchmarks/results/retention-cases.json",
+        "benchmarks/results/m2-cleaner-contention-baseline.json",
+        "benchmarks/results/m2-cleaner-contention-affected.json",
+        "benchmarks/results/m2-cleaner-contention-timings.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "packaging",
@@ -2311,21 +2332,26 @@
       "contracts": [
         "Detect abandoned runs on startup and every 30 seconds. Guard periodic scans by replica count and effective HA entitlement.",
         "Fail running checks after ten minutes. Fail running tasks and reviews with a named owner missing its one-minute heartbeat. Preserve approval input versions.",
-        "Purge expired OAuth codes, refresh tokens and email codes on startup and hourly. Remove idle OAuth clients after 30 days, login attempts and heartbeats after one hour and inactive VCS provider users after 90 days."
+        "Purge expired OAuth codes, refresh tokens and email codes on startup and hourly. Remove idle OAuth clients after 30 days, login attempts and heartbeats after one hour and inactive VCS provider users after 90 days.",
+        "Cancel a blocked web token purge at shutdown. Across restart and a longer row lock, finish retention before stale task, plan check and review scans while preserving live owners and approval versions."
       ],
       "dependencies": [
         "metadata"
       ],
       "rust_paths": [
         "src/main.rs",
-        "src/auth/cleaner.rs"
+        "src/auth/cleaner.rs",
+        "src/store/request.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
         "benchmarks/connect-web-client/plan-recovery.mjs",
         "benchmarks/results/plan-recovery-cases.json",
         "benchmarks/verify_retention.py",
-        "benchmarks/results/retention-cases.json"
+        "benchmarks/results/retention-cases.json",
+        "benchmarks/results/m2-cleaner-contention-baseline.json",
+        "benchmarks/results/m2-cleaner-contention-affected.json",
+        "benchmarks/results/m2-cleaner-contention-timings.json"
       ],
       "status": "implementing"
     },

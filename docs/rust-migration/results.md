@@ -4728,3 +4728,30 @@ boolean and date fields. After a target commit and worker loss the stale
 replica path fails the run and keeps the projected columns and key order.
 See review-findings-cases.json and task-ddl-cases.json.
 See benchmarks/results/m2-mixed-key-tables-* for timing and suite totals.
+
+### 2026-12-15 Retention and stale-run recovery under contention
+
+[CI 49457352933](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49457352933) passed all seven jobs on
+c5cd39f6d1a53e013e3e7e5ef328e8cc253f286c in 25 min 59 s.
+
+[CI 49460927633](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49460927633) on 2a92c0d1960f0228d839a63852a083b2221c41c2 was pending at local freeze.
+
+Refresh diagnostics CI had not started at local freeze.
+
+Mixed table CI pending.
+
+On base 8bbcdac, incremental check took 2 s and 39 focused tests
+took 7 s. The debug build took 35 s and the comparison took
+40 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (490 passed, 5 ignored). One release build took 679 s.
+The 12 affected suites took 423 s on that release, with 244 paired
+cases, 28 Connect-Web calls and 56 Rust checks. Full CI pending.
+
+The previous debug binary left the token lock wait by 26 seconds while
+Go remained blocked. After the change, both stopped during an initial lock
+wait without deleting the session. Both waited through 26 seconds on restart.
+Releasing the row allowed retention and all three stale-run scans to finish.
+The fixture compared fifteen run rows, including approval versions, healthy
+owners and completed runs. Ordinary expiration and an independent deletion
+failure remain covered. See retention-cases.json.
+See benchmarks/results/m2-cleaner-contention-* for timing and suite totals.

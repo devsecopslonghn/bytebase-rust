@@ -4,7 +4,7 @@ use super::{
     session_policy::{SessionPolicy, now_seconds},
 };
 use crate::store::request::RequestDb;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 const TASK: &str = r#"UPDATE task_run SET status='FAILED', updated_at=now(),
     result='{"detail":"Task run abandoned: owning replica stopped responding"}'
@@ -70,15 +70,17 @@ impl AuthService {
         // replica guard and performs retention before checking ownership.
         hourly.tick().await;
         scans.tick().await;
-        let startup = maintenance_db(&self);
-        purge_expired(&startup).await;
-        fail_abandoned(&startup).await;
+        // The Go cleaner runs under the worker context. A lock wait in
+        // retention must not expire the subsequent recovery queries.
+        // Shutdown drops the worker and RequestDb cancels outstanding SQL.
+        let db = RequestDb::new(self.pool.clone(), None);
+        purge_expired(&db).await;
+        fail_abandoned(&db).await;
         loop {
             let purge = tokio::select! {
                 _=hourly.tick()=>true,
                 _=scans.tick()=>false,
             };
-            let db = maintenance_db(&self);
             if !self.can_scan_runs(&db).await {
                 continue;
             }
@@ -91,16 +93,9 @@ impl AuthService {
     }
 }
 
-fn maintenance_db(service: &AuthService) -> RequestDb {
-    RequestDb::new(
-        service.pool.clone(),
-        Some(Instant::now() + Duration::from_secs(25)),
-    )
-}
-
 async fn fail_abandoned(db: &RequestDb) {
     for (kind, sql) in [("task", TASK), ("plan check", PLAN), ("review", REVIEW)] {
-        if db.query(sql.into(), vec![]).await.is_err() {
+        if db.query_static(sql, vec![]).await.is_err() {
             eprintln!("failed to detect stale {kind} runs");
         }
     }
@@ -148,7 +143,7 @@ async fn purge_expired(db: &RequestDb) {
             // The Go client retention cutoff uses the server clock.
             params.push(Box::new(now_seconds() - 30.0 * 86400.0));
         }
-        if db.query(sql.into(), params).await.is_err() {
+        if db.query_static(sql, params).await.is_err() {
             eprintln!("failed to purge expired {kind}");
         }
     }

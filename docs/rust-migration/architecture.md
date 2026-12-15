@@ -2100,3 +2100,11 @@ ReviewRun tracks keyable fields separately from other plain columns.
 The executor checks key members against the field declarations on CREATE
 and on a later ADD after an explicit DROP. PostgreSQL supplies the actual
 column nullability, key order and stored index definitions during sync.
+
+### Cleaner lifetime and metadata contention
+
+The cleaner uses one RequestDb without an HTTP deadline. Each fixed query
+borrows a pooled connection and runs in its own transaction. A blocked
+delete holds one connection. Dropping the worker signals cancellation
+through the request channel. The heartbeat runs independently. The cleaner
+starts with retention followed by task, plan check and review recovery.

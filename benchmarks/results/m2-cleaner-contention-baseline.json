@@ -1,0 +1,26 @@
+{
+  "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+  "revision": "8bbcdac5a3a2b051060112c41bf247545f3903e7",
+  "profile": "debug",
+  "elapsed_seconds": 34,
+  "sha256": {
+    "bytebase-rust": "dbf9232b554aaaaf7403183c78947b0ebfb6a70f503528252b318484c61ae021",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  },
+  "fixture": "0c7ed557b6f51335cee1779d1fd97122020f3c31b54d5734c2c519458c21c608",
+  "backend_order": [
+    "go",
+    "rust"
+  ],
+  "observation": "AssertionError: ('cleanup lock wait after 26s', ['1', '0'])",
+  "diagnostics": [
+    "failed to purge expired web refresh tokens",
+    "failed to purge expired email verification codes",
+    "failed to purge expired login attempts",
+    "failed to purge expired replica heartbeats",
+    "failed to purge expired VCS provider users",
+    "failed to detect stale task runs",
+    "failed to detect stale plan check runs",
+    "failed to detect stale review runs"
+  ]
+}
