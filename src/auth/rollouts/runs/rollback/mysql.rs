@@ -53,12 +53,25 @@ fn changes<'a>(
         if pieces.len() >= 64 {
             return Err(unsupported());
         }
-        let parts = DML.captures(rest).ok_or_else(unsupported)?;
-        let segment = parts.get(0).unwrap().as_str();
-        let path = parts.get(1).or_else(|| parts.get(3)).unwrap().as_str();
-        let (db, table) = path.split_once('.').unwrap_or((database, path));
-        let matched = same(db.trim_matches('`'), database) && same(table.trim_matches('`'), name);
-        pieces.push((at, segment, matched, parts.get(2).map(|s| s.as_str())));
+        let segment = if rest.trim_ascii_start().starts_with("INSERT INTO ") {
+            // Keep the segment boundary for range selection. Omni only
+            // includes matching UPDATE and DELETE statements in the restore.
+            let segment = rest.split_inclusive(';').next().ok_or_else(unsupported)?;
+            let body = segment.trim_ascii_start();
+            crate::auth::rollouts::mysql_insert(body.strip_suffix(';').unwrap_or(body))
+                .ok_or_else(unsupported)?;
+            pieces.push((at, segment, false, None));
+            segment
+        } else {
+            let parts = DML.captures(rest).ok_or_else(unsupported)?;
+            let segment = parts.get(0).unwrap().as_str();
+            let path = parts.get(1).or_else(|| parts.get(3)).unwrap().as_str();
+            let (db, table) = path.split_once('.').unwrap_or((database, path));
+            let matched =
+                same(db.trim_matches('`'), database) && same(table.trim_matches('`'), name);
+            pieces.push((at, segment, matched, parts.get(2).map(|s| s.as_str())));
+            segment
+        };
         // Omni positions are one based even immediately after a newline.
         let (line, col) = advance((at.0, at.1 - 1), segment);
         at = (line, col + 1);
@@ -238,6 +251,23 @@ pub(super) async fn preview(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn restore_excludes_plain_inserts_but_validates_the_whole_sheet() {
+        let item = serde_json::json!({"sourceTable":{"table":"t"},"startPosition":{"line":1,"column":1},"endPosition":{"line":3}});
+        let insert = "INSERT INTO t (id, amount) VALUES (4, 7), (5, 8);";
+        let update = "UPDATE t SET amount=1 WHERE id=2;";
+        let script = format!("{insert}\n{update} {insert} {update}");
+        let result = changes(&script, &item, "db", false).unwrap();
+        assert_eq!(result.sql, format!("\n{update} {update}"));
+        assert_eq!(result.fields, ["amount"]);
+        assert!(changes(insert, &item, "db", false).is_err());
+        for extra in [
+            "INSERT INTO t SELECT * FROM other;",
+            "INSERT INTO t (id, amount) VALUES (1, 2) ON DUPLICATE KEY UPDATE amount=3;",
+        ] {
+            assert!(changes(&format!("{update}{extra}"), &item, "db", false).is_err());
+        }
+    }
     #[test]
     fn backup_interval_uses_statement_starts_and_matches_names() {
         let item = serde_json::json!({"sourceTable":{"table":"t"},"startPosition":{"line":1,"column":1},"endPosition":{"line":2}});

@@ -3,7 +3,7 @@
     "rust_guards": 6,
     "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 98,
+    "cases": 100,
     "status": "passed",
     "services_cleaned": true
   },
@@ -4979,8 +4979,26 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 107,
+              "end": 115,
               "start": 65
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 157,
+              "start": 115
             }
           }
         },
@@ -5099,7 +5117,7 @@
         ]
       ],
       "rows": "1\t25\n3\t7",
-      "transfers": ""
+      "transfers": "3\t7"
     },
     {
       "name": "transaction 6",
@@ -5632,7 +5650,7 @@
       "run": [
         "FAILED",
         {
-          "detail": "Error 1062 (23000): Duplicate entry '2' for key 'accounts.PRIMARY'"
+          "detail": "Error 1062 (23000): Duplicate entry '1' for key 'transfers.PRIMARY'"
         },
         true
       ],
@@ -5748,7 +5766,7 @@
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
-            "error": "Error 1062 (23000): Duplicate entry '2' for key 'accounts.PRIMARY'"
+            "error": "Error 1062 (23000): Duplicate entry '1' for key 'transfers.PRIMARY'"
           }
         }
       ],
@@ -5993,7 +6011,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 101,
+              "end": 102,
               "start": 68
             }
           }
@@ -14282,6 +14300,896 @@
       "restored": "1\t5\n2\t-4\n3\t6\n1\t43\t86\t42",
       "savings": "1\t5\n2\t-4",
       "computed": "1\t43\t86\t42",
+      "audit": "0"
+    },
+    {
+      "name": "multi-table backup 21",
+      "run": [
+        "DONE",
+        {
+          "hasPriorBackup": true
+        }
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 2,
+                    "column": 161
+                  },
+                  "sourceTable": {
+                    "table": "savings",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_savings_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 1,
+                    "column": 56
+                  }
+                },
+                {
+                  "endPosition": {
+                    "line": 2,
+                    "column": 73
+                  },
+                  "sourceTable": {
+                    "table": "deposits",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_deposits_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 2,
+                    "column": 40
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 55
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 95,
+              "start": 55
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 128,
+              "start": 95
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 176,
+              "start": 128
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 216,
+              "start": 176
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 266,
+              "start": 216
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/21/rollout/stages/prod/tasks/21/taskRuns/21",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "view": {
+        "name": "projects/alpha/plans/21/rollout/stages/prod/tasks/21/taskRuns/21/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {
+                "items": [
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "savings"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_savings_alpha"
+                    },
+                    "startPosition": {
+                      "line": 1,
+                      "column": 56
+                    },
+                    "endPosition": {
+                      "line": 2,
+                      "column": 161
+                    }
+                  },
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "deposits"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_deposits_alpha"
+                    },
+                    "startPosition": {
+                      "line": 2,
+                      "column": 40
+                    },
+                    "endPosition": {
+                      "line": 2,
+                      "column": 73
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 55
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "2",
+                "allAffectedRows": [
+                  "2"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 55,
+                "end": 95
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 95,
+                "end": 128
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 128,
+                "end": 176
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 176,
+                "end": 216
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 216,
+                "end": 266
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ]
+      },
+      "rows": "1\t5\n2\t8\n3\t6\n4\t7\n5\t9\n6\t3\n2\t11",
+      "restore": "/*\nOriginal SQL:\n\nUPDATE savings SET amount=5 WHERE id=1; UPDATE savings SET amount=8 WHERE id=2;\n*/\nINSERT INTO `alpha`.`savings` (`id`, `amount`) SELECT `id`, `amount` FROM `bbdataarchive`.`_TIMESTAMP_savings_alpha` ON DUPLICATE KEY UPDATE `amount` = VALUES(`amount`);\n/*\nOriginal SQL:\n DELETE FROM deposits WHERE id=1;\n*/\nINSERT INTO `alpha`.`deposits` (`id`, `amount`) SELECT `id`, `amount` FROM `bbdataarchive`.`_TIMESTAMP_deposits_alpha`;",
+      "restored": "1\t0\n2\t0\n3\t6\n4\t7\n5\t9\n6\t3\n1\t42\n2\t11",
+      "savings": "1\t0\n2\t0",
+      "deposits": "1\t42",
+      "audit": "0"
+    },
+    {
+      "name": "multi-table backup 22",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Error 1062 (23000): Duplicate entry '4' for key 'savings.PRIMARY'"
+        }
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 1,
+                    "column": 40
+                  },
+                  "sourceTable": {
+                    "table": "savings",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_savings_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 1,
+                    "column": 1
+                  }
+                },
+                {
+                  "endPosition": {
+                    "line": 1,
+                    "column": 73
+                  },
+                  "sourceTable": {
+                    "table": "deposits",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_deposits_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 1,
+                    "column": 40
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 39
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 72,
+              "start": 39
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 128,
+              "start": 72
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "Error 1062 (23000): Duplicate entry '4' for key 'savings.PRIMARY'"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/21/rollout/stages/prod/tasks/21/taskRuns/21",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/22/rollout/stages/prod/tasks/22/taskRuns/22",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "view": {
+        "name": "projects/alpha/plans/22/rollout/stages/prod/tasks/22/taskRuns/22/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {
+                "items": [
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "savings"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_savings_alpha"
+                    },
+                    "startPosition": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "endPosition": {
+                      "line": 1,
+                      "column": 40
+                    }
+                  },
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "deposits"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_deposits_alpha"
+                    },
+                    "startPosition": {
+                      "line": 1,
+                      "column": 40
+                    },
+                    "endPosition": {
+                      "line": 1,
+                      "column": 73
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 39
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 39,
+                "end": 72
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 72,
+                "end": 128
+              },
+              "response": {
+                "logTime": "recorded",
+                "error": "Error 1062 (23000): Duplicate entry '4' for key 'savings.PRIMARY'"
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "ROLLBACK"
+            }
+          }
+        ]
+      },
+      "rows": "1\t5\n2\t8\n3\t6\n4\t7\n5\t9\n6\t3\n2\t11",
+      "savings": "1\t5",
+      "deposits": "2\t11",
       "audit": "0"
     },
     {

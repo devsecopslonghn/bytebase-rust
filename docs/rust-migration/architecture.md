@@ -2367,3 +2367,10 @@ in their original order inside one InnoDB transaction.
 MySQL prior backup groups statements by source table in order of first
 use. Each item records the span from its first to last split segment.
 A single archive timestamp covers every table in the sheet.
+
+### MySQL mixed writes and durable prefixes
+
+Each MySQL command carries its validated target through execution and
+backup planning. Atomic transactions lock all targets in sorted order.
+With txn-mode off each transaction locks its own table and checks the
+live InnoDB key before writing. The worker logs success after commit.

@@ -2645,3 +2645,10 @@ outside this path until each has its own recovery coverage.
 Reject a mixed UPDATE and DELETE on one source before creating any
 archive. Keep separate tables independent and preserve the first-seen
 order of backup details for rollback preview.
+
+### MySQL mixed writes and durable prefixes
+
+Count plain inserts when calculating archive positions and exclude them
+from the restore SQL. A restore recovers old rows, leaving inserts in place.
+The preview accepts the same bounded integer insert syntax as execution.
+Upserts and REPLACE are outside this scope.

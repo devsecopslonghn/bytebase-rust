@@ -2782,3 +2782,10 @@ remain open. Full CI pending.
 MySQL keyed updates and deletes can back up several tables in a sheet.
 Mixed insert and update sheets and arbitrary joins remain open.
 Full CI pending.
+
+### 2026-12-16 MySQL mixed writes and durable prefixes
+
+Multi-table independent commits and mixed integer inserts with keyed
+backup now have Go/Rust fixtures. Backup with transaction directives,
+arbitrary joins and production MySQL workloads remain open.
+Full CI pending.

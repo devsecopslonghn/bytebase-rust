@@ -21,9 +21,14 @@ async fn interrupt(connection_id: u32, opts: mysql_async::OptsBuilder) {
     }
 }
 
+struct Command {
+    sql: String,
+    table: String,
+}
+
 pub(super) struct Script {
     tables: BTreeMap<String, Vec<String>>,
-    commands: Vec<String>,
+    commands: Vec<Command>,
     offset: usize,
     has_bom: bool,
     kind: Kind,
@@ -89,7 +94,7 @@ fn schema_change(sql: &str) -> Option<(Kind, &str)> {
 }
 
 struct Batch<'a> {
-    commands: &'a [String],
+    commands: &'a [Command],
     offset: usize,
 }
 
@@ -120,7 +125,10 @@ impl Script {
             return Some(Self {
                 kind,
                 tables: BTreeMap::from([(name.to_owned(), Vec::new())]),
-                commands: vec![sql_body.to_owned()],
+                commands: vec![Command {
+                    sql: sql_body.to_owned(),
+                    table: name.to_owned(),
+                }],
                 offset: sheet.offset,
                 autocommit: sheet.autocommit,
                 has_bom: sql.starts_with('\u{feff}'),
@@ -152,10 +160,12 @@ impl Script {
             if let Some(field) = field {
                 written.push(field.to_owned());
             }
-            commands.push(cmd.to_owned());
+            commands.push(Command {
+                sql: cmd.to_owned(),
+                table: name.to_owned(),
+            });
         }
-        // Independent commits need per-command table validation.
-        if tables.is_empty() || (sheet.autocommit && tables.len() > 1) {
+        if tables.is_empty() {
             return None;
         }
         Some(Self {
@@ -291,7 +301,7 @@ impl Script {
                 Batch { commands, offset },
             )
             .await?;
-            offset += commands.iter().map(String::len).sum::<usize>();
+            offset += commands.iter().map(|cmd| cmd.sql.len()).sum::<usize>();
         }
         Ok(())
     }
@@ -352,7 +362,13 @@ impl Script {
             if self.kind != Kind::Create {
                 // Acquire metadata locks in a deterministic order while
                 // executing the original commands in sheet order.
-                for table in self.tables.keys() {
+                // Independent commits only lock the current target. A
+                // later command must validate its table again after commit.
+                for table in self
+                    .tables
+                    .keys()
+                    .filter(|table| !self.autocommit || **table == batch.commands[0].table)
+                {
                     tx.query_drop(format!("SELECT id FROM `{table}` LIMIT 0"))
                         .await
                         .map_err(driver_error)?;
@@ -367,7 +383,8 @@ impl Script {
                 }
             }
             let mut offset = batch.offset;
-            for sql in batch.commands {
+            for command in batch.commands {
+                let sql = &command.sql;
                 let mut range = json!({"end":offset+sql.len()});
                 if offset != 0 {
                     range["start"] = offset.into();
@@ -459,6 +476,25 @@ impl Script {
 mod tests {
     use super::*;
     #[test]
+    fn inserts_advance_positions_without_adding_archive_keys() {
+        let insert = "INSERT INTO savings (id, amount) VALUES (3, 8);";
+        let update = "UPDATE savings SET amount=1 WHERE id=2;";
+        let sql = format!("{insert}\n{update} {insert} {update} {insert}");
+        let script = Script::parse(&sql).unwrap();
+        let Some(super::super::backup::Plan::MysqlRows { groups }) = script.backup_plan("alpha")
+        else {
+            panic!("missing archive group")
+        };
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].start, (1, insert.len() as u64 + 1));
+        assert_eq!(
+            groups[0].end,
+            (2, (2 * update.len() + insert.len() + 3) as u64)
+        );
+        assert_eq!(groups[0].statements, [1, 3]);
+        assert_eq!(groups[0].keys, [2, 2]);
+    }
+    #[test]
     fn validate_each_table_before_a_transfer() {
         let sql = "UPDATE savings SET amount=amount - 1 WHERE id=2; UPDATE accounts SET balance=balance + 1 WHERE id=1;";
         let script = Script::parse(sql).unwrap();
@@ -476,7 +512,10 @@ mod tests {
         assert_eq!(groups[0].start, (1, 1));
         assert_eq!(groups[0].end, groups[1].start);
         assert_eq!(groups[1].end, (1, sql.len() as u64 + 1));
-        assert!(Script::parse(&format!("-- txn-mode=off\n{sql}")).is_none());
+        let independent = Script::parse(&format!("-- txn-mode=off\n{sql}")).unwrap();
+        assert!(independent.autocommit);
+        assert_eq!(independent.commands[0].table, "savings");
+        assert_eq!(independent.commands[1].table, "accounts");
         let table = |name: &str, field: &str| {
             json!({"name":name,"engine":"InnoDB",
             "indexes":[{"primary":true,"expressions":["id"]}],
@@ -590,7 +629,8 @@ mod tests {
         let statement = "UPDATE accounts SET balance=balance - 5 WHERE id=1;";
         let script = Script::parse(&format!("{prefix}{statement}\n")).unwrap();
         assert_eq!(script.offset, prefix.len());
-        assert_eq!(script.commands, [statement]);
+        assert_eq!(script.commands.len(), 1);
+        assert_eq!(script.commands[0].sql, statement);
         assert_eq!(
             script.isolation,
             Some(mysql_async::IsolationLevel::ReadCommitted)

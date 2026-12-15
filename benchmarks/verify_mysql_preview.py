@@ -268,7 +268,11 @@ def interrupted_archive(root,urls,binaries,managed):
         assert name.startswith('_') and name[1:15].isdigit() and name[15:]=='_durable_alpha'
         assert execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')=='1\t42\n2\t7'
         assert execute('SELECT * FROM durable ORDER BY id')=='1\t42\n2\t7'
-        return name
+        other,=[n for n in execute('SHOW TABLES FROM bbdataarchive').splitlines() if n.endswith('_retained_alpha')]
+        assert other==name.replace('_durable_alpha','_retained_alpha')
+        assert execute(f'SELECT * FROM bbdataarchive.`{other}`')=='1\t42'
+        assert execute('SELECT * FROM retained')=='1\t42'
+        return name,other
 
     with ExitStack() as stack:
         locks=[]
@@ -289,7 +293,7 @@ def interrupted_archive(root,urls,binaries,managed):
             locks.append(lock)
         processes=start(stack,'-live')
         for url in urls:
-            sql(url,task_sql(11,'DELETE FROM durable WHERE id IN (1,2,2); DELETE FROM durable WHERE id=2;')+"""
+            sql(url,task_sql(11,'DELETE FROM durable WHERE id IN (1,2,2); INSERT INTO retained (id, amount) VALUES (2, 7); UPDATE retained SET amount=3 WHERE id=1; DELETE FROM durable WHERE id=2;')+"""
                 UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=11;
                 INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',11,11,0,'AVAILABLE')""")
         names=[]
@@ -353,6 +357,8 @@ def backups(root,prefix,go,rust,ports,cancel_only):
             execute('CREATE DATABASE bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
             execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
             execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
+            for table in ('reservefund','retained','deposits'):
+                execute(f'CREATE TABLE {table} LIKE held; INSERT INTO {table} VALUES (1,42)')
             managed.append(execute)
             execute("""CREATE TABLE computed(id INT PRIMARY KEY, amount BIGINT NOT NULL,
                 doubled BIGINT GENERATED ALWAYS AS (amount * 2) STORED,
@@ -444,15 +450,19 @@ def backups(root,prefix,go,rust,ports,cancel_only):
             # change on another table, which must have its own restore SQL.
             for task,statement,status in [
                     (19,'UPDATE savings SET amount=0 WHERE id=1; DELETE FROM computed WHERE id=1; UPDATE computed SET amount=0 WHERE id=1;', 'FAILED'),
-                    (20,'UPDATE savings SET amount=amount + 1 WHERE id=1;\nDELETE FROM computed WHERE id=1; UPDATE savings SET amount=0 WHERE id IN (1,2);','DONE')]:
-                states=[]
-                for url,port,execute in zip(urls,[g,r],managed):
-                    query='SELECT * FROM savings ORDER BY id; SELECT * FROM computed ORDER BY id'
-                    before=execute(query)
-                    prior=set(execute('SHOW TABLES FROM bbdataarchive').splitlines())
+                    (20,'UPDATE savings SET amount=amount + 1 WHERE id=1;\nDELETE FROM computed WHERE id=1; UPDATE savings SET amount=0 WHERE id IN (1,2);','DONE'),
+                    (21,'INSERT INTO savings (id, amount) VALUES (4, 7), (5, 9);\nUPDATE savings SET amount=5 WHERE id=1; DELETE FROM deposits WHERE id=1; INSERT INTO savings (id, amount) VALUES (6, 3); UPDATE savings SET amount=8 WHERE id=2; INSERT INTO deposits (id, amount) VALUES (2, 11);','DONE'),
+                    (22,'UPDATE savings SET amount=1 WHERE id=1; DELETE FROM deposits WHERE id=2; INSERT INTO savings (id, amount) VALUES (7, 1), (4, 4);','FAILED')]:
+                second='computed' if task<=20 else 'deposits'
+                query=f'SELECT * FROM savings ORDER BY id; SELECT * FROM {second} ORDER BY id'
+                originals_by_target=[(execute(query),set(execute('SHOW TABLES FROM bbdataarchive').splitlines())) for execute in managed]
+                assert originals_by_target[0][0]==originals_by_target[1][0]
+                for url in urls:
                     sql(url,task_sql(task,statement)+f"""
                         UPDATE task SET payload=payload||'{{"enablePriorBackup":true}}' WHERE id={task};
                         INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{task},{task},0,'AVAILABLE')""")
+                states=[]
+                for url,port,execute,(before,prior) in zip(urls,[g,r],managed,originals_by_target):
                     wait_for(url,f"SELECT status FROM task_run WHERE id={task}",status)
                     wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={task}",'1')
                     state=json.loads(sql(url,f"""SELECT json_build_object(
@@ -463,25 +473,41 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                     state['view']=log_view(url,port,task,task)
                     state['rows']=execute(query)
                     added=set(execute('SHOW TABLES FROM bbdataarchive').splitlines())-prior
-                    if status=='FAILED':
+                    if task==19:
                         assert not added and state['rows']==before,state
                         assert 'mixed DML' in state['run'][1]['detail'] and 'alpha.computed' in state['run'][1]['detail'],state
                     else:
-                        assert state['rows']=='1\t0\n2\t0\n3\t6' and len(added)==2,state
+                        assert len(added)==2,state
+                        originals=['1\t0\n2\t0','1\t42']
+                        restored=before
+                        if task==20:
+                            originals=['1\t5\n2\t-4','1\t43\t86\t42']
+                            assert state['rows']=='1\t0\n2\t0\n3\t6',state
+                        elif task==21:
+                            # Prior backup restores old values, leaving inserted rows intact.
+                            tail='3\t6\n4\t7\n5\t9\n6\t3'
+                            assert state['rows']==f'1\t5\n2\t8\n{tail}\n2\t11',state
+                            restored=f'1\t0\n2\t0\n{tail}\n1\t42\n2\t11'
+                        else:
+                            originals=['1\t5','2\t11']
+                            assert state['rows']==before and '1062' in state['run'][1]['detail'],state
                         event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                         items=event['priorBackupEnd']['priorBackupDetail']['items']
-                        assert [item['sourceTable']['table'] for item in items]==['savings','computed'],items
-                        resource=f'projects/alpha/plans/{task}/rollout/stages/prod/tasks/{task}/taskRuns/{task}'
-                        assert call(port,dict(name=resource),'',PREVIEW,{})['status']==401
-                        reply=call(port,dict(name=resource),'',PREVIEW,{'Authorization':'Bearer '+jwt(OWNER)})
-                        assert reply['status']==200,reply
-                        restore=state['restore']=reply['body']['statement']
-                        state['restored']=execute('BEGIN; '+restore+'\n'+query+'; ROLLBACK;')
-                        assert state['restored']==before and execute(query)==state['rows'],state
-                        for item,expected in zip(items,['1\t5\n2\t-4','1\t43\t86\t42']):
+                        assert [item['sourceTable']['table'] for item in items]==['savings',second],items
+                        restore=None
+                        if status=='DONE':
+                            resource=f'projects/alpha/plans/{task}/rollout/stages/prod/tasks/{task}/taskRuns/{task}'
+                            assert call(port,dict(name=resource),'',PREVIEW,{})['status']==401
+                            reply=call(port,dict(name=resource),'',PREVIEW,{'Authorization':'Bearer '+jwt(OWNER)})
+                            assert reply['status']==200,reply
+                            restore=state['restore']=reply['body']['statement']
+                            state['restored']=execute('BEGIN; '+restore+'\n'+query+'; ROLLBACK;')
+                            assert state['restored']==restored and execute(query)==state['rows'],state
+                        for item,expected in zip(items,originals):
                             name=item['targetTable']['table']
                             source=item['sourceTable']['table']
-                            assert re.fullmatch(rf'_\d{{14}}_{source}_alpha',name) and name in added and name in restore,name
+                            assert re.fullmatch(rf'_\d{{14}}_{source}_alpha',name) and name in added,name
+                            assert restore is None or name in restore,restore
                             state[source]=execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')
                             assert state[source]==expected,state
                             state=json.loads(json.dumps(state).replace(name,f'_TIMESTAMP_{source}_alpha'))
@@ -498,7 +524,7 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 lock.stdin.write("BEGIN; SELECT id FROM held WHERE id=1 FOR UPDATE;\n")
                 lock.stdin.flush()
                 assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
-                sql(url,task_sql(10,'UPDATE held SET amount=40 WHERE id IN (1, 2);')+"""
+                sql(url,task_sql(10,'UPDATE reservefund SET amount=30 WHERE id=1; INSERT INTO held (id, amount) VALUES (2, 7); UPDATE held SET amount=40 WHERE id IN (1, 2);')+"""
                     UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=10;
                     INSERT INTO task_run(project,id,task_id,attempt,status)
                     VALUES ('alpha',10,10,0,'AVAILABLE')""")
@@ -528,6 +554,9 @@ def backups(root,prefix,go,rust,ports,cancel_only):
             name,=[n for n in execute('SHOW TABLES FROM bbdataarchive').splitlines() if n.endswith('_held_alpha')]
             assert re.fullmatch(r'_\d{14}_held_alpha',name),name
             assert execute(f'SELECT count(*) FROM bbdataarchive.`{name}`')=='0'
+            first=name.replace('_held_alpha','_reservefund_alpha')
+            assert execute(f'SELECT * FROM bbdataarchive.`{first}`')=='1\t42'
+            assert execute('SELECT * FROM reservefund')=='1\t42'
             assert execute('SELECT * FROM held')=='1\t42'
             assert sql(url,"SELECT count(*) FROM changelog")==history
             assert sql(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=10")=='0'
@@ -619,12 +648,15 @@ def crash_transfer(root,urls,managed,binaries,phase):
             assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
             locks.append(lock)
         processes=start(stack,'live')
-        directive={1:'txn-isolation=REPEATABLE READ',2:'txn-isolation=SERIALIZABLE',3:'txn-mode=off'}.get(phase)
+        directive={1:'txn-isolation=REPEATABLE READ',2:'txn-isolation=SERIALIZABLE'}.get(phase)
         for url in urls:
             if phase==4:
                 add(url,task,'ALTER TABLE ledger ADD COLUMN settled INT NOT NULL DEFAULT 0;')
                 continue
-            journal='UPDATE transfers SET amount=amount + 3 WHERE id=1; ' if phase in (1,2) else ''
+            if phase==3:
+                add(url,task,'-- txn-mode=off\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE transfers SET amount=amount + 3 WHERE id=1;')
+                continue
+            journal='UPDATE transfers SET amount=amount + 3 WHERE id=1; '
             add(url,task,f'-- {directive}\n{journal}UPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
@@ -717,7 +749,7 @@ def transactions(root,prefix,go,rust,ports):
                     'delivery',(SELECT json_agg(json_build_array(plan_id,event_type) ORDER BY plan_id) FROM plan_webhook_delivery))"""))
                 data['rows']=execute("SELECT id,balance FROM accounts ORDER BY id")
                 data['transfers']=execute("SELECT id,amount FROM transfers ORDER BY id")
-                assert data['transfers']==('1\t5' if i==7 or 9<=i<=20 else ''),data
+                assert data['transfers']==('3\t7' if i==8 else '1\t5' if i==7 or 9<=i<=20 else ''),data
                 assert data['rows']==expected,data
                 states.append(data)
             assert states[0]==states[1],(i,states)
@@ -738,8 +770,7 @@ def transactions(root,prefix,go,rust,ports):
                 assert select.select([lock.stdout],[],[],10)[0], 'row lock timeout'
                 assert lock.stdout.readline().strip()=='1'
             for number,prefix_sql,expected in [(5,'','1\t25'),(8,'-- txn-mode=off\n','1\t25\n3\t7')]:
-                if number==5:
-                    prefix_sql='INSERT INTO transfers (id, amount) VALUES (3, 7); '
+                prefix_sql+='INSERT INTO transfers (id, amount) VALUES (3, 7); '
                 for url in urls:
                     add(url,number,prefix_sql+'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
                 parent=f'projects/alpha/plans/{number}/rollout/stages/prod/tasks/-'
@@ -748,7 +779,7 @@ def transactions(root,prefix,go,rust,ports):
                     while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='1':
                         assert time.monotonic()<deadline, 'missing InnoDB row lock wait'
                         time.sleep(.1)
-                    wait_for(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={number} AND payload->>'type'='COMMAND_EXECUTE'",'3' if number==5 else '2')
+                    wait_for(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={number} AND payload->>'type'='COMMAND_EXECUTE'",'3')
                     reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+f'{number}/taskRuns/{number}']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
                     assert reply['status']==200,reply
                     wait_for(url,f"SELECT status FROM task_run WHERE id={number}",'CANCELED')
@@ -763,7 +794,7 @@ def transactions(root,prefix,go,rust,ports):
                 if number==8:
                     assert not any('transactionControl' in row for row in records[-1]['logs'])
             for _,execute,*_ in managed:
-                execute('DELETE FROM accounts WHERE id=3')
+                execute('DELETE FROM accounts WHERE id=3; DELETE FROM transfers WHERE id=3')
             for url in urls:
                 sql(url,"""UPDATE project SET setting='{"executionRetryPolicy":{"maximumRetries":2}}' WHERE resource_id='alpha'""")
                 add(url,6,'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=balance - 3 WHERE id=1;')
@@ -775,8 +806,8 @@ def transactions(root,prefix,go,rust,ports):
             add(url,7,'\ufeff-- txn-mode=on\r\n-- txn-isolation=READ COMMITTED\r\n  INSERT INTO accounts (id, balance) VALUES (2, 0); UPDATE accounts SET balance=balance - 5 WHERE id=1; UPDATE accounts SET balance=balance + 5 WHERE id=2; INSERT INTO transfers (id, amount) VALUES (1, 5);')
         compare(7,'DONE','1\t20\n2\t5')
         for number,statement,status,expected in [
-                (9,'UPDATE accounts SET balance=balance + 2 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 8); DELETE FROM accounts WHERE id=1;','FAILED','1\t22\n2\t5'),
-                (10,'UPDATE accounts SET balance=balance - 2 WHERE id=1; DELETE FROM accounts WHERE id=8;','DONE','1\t20\n2\t5')]:
+                (9,'UPDATE accounts SET balance=balance + 2 WHERE id=1; INSERT INTO transfers (id, amount) VALUES (1, 8); DELETE FROM accounts WHERE id=1;','FAILED','1\t22\n2\t5'),
+                (10,'UPDATE accounts SET balance=balance - 2 WHERE id=1; DELETE FROM transfers WHERE id=8;','DONE','1\t20\n2\t5')]:
             for url in urls:
                 add(url,number,'-- txn-mode=OFF\r\n'+statement)
             compare(number,status,expected)

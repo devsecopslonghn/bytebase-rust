@@ -5525,3 +5525,25 @@ Compared interleaved writes on two tables, archive order and values,
 API authorization and generated restore SQL. Verified all rows after
 restore and rejection before DDL for a mixed second group.
 See benchmarks/results/m2-mysql-archive-groups-* for timing and suite totals.
+
+### 2026-12-16 MySQL mixed writes and durable prefixes
+
+[CI 49598403670](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49598403670) passed all seven jobs on
+bd52dd9e9b9df60a056f19cd1c49963a7e71e4d8 in 30 min 28 s.
+
+[CI 49605056017](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49605056017) on dd9f7d720e892f0dee56620165c2e799960678a5 was pending at local freeze.
+
+On base dd9f7d7, incremental check took 4 s and 63 focused tests
+took 47 s. The debug build took 52 s. The debug comparison took
+141 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (520 passed, 5 ignored). One release build took 694 s.
+The 5 affected suites took 400 s on that release, with 185 paired
+cases, 28 Connect-Web calls and 11 Rust checks. Full CI pending.
+
+Compared interleaved inserts, updates and deletes across two InnoDB
+tables. Verified the generated restore against actual rows. A duplicate key
+rolled back both writes and left prior copies intact. Cancellation during
+the second copy preserved the first copy. Restart after both copies left
+the source unchanged. With txn-mode off, cancellation, duplicate keys
+and process loss preserved earlier committed commands.
+See benchmarks/results/m2-mysql-mixed-archive-* for timing and suite totals.

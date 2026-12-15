@@ -55,7 +55,7 @@ impl BackupStep {
         let arms = group
             .statements
             .iter()
-            .map(|&i| &script.commands[i])
+            .map(|&i| &script.commands[i].sql)
             .filter_map(|command| command.strip_suffix(';')?.rsplit_once(" WHERE "))
             .map(|(_, predicate)| {
                 let select = format!("SELECT {projection} FROM {table} WHERE {predicate}");
@@ -95,27 +95,18 @@ impl Script {
         // Positions refer to complete split segments including leading space.
         let mut groups = Vec::<MysqlGroup>::new();
         let mut pos = (1, 1);
-        let mut inserts = false;
-        for (index, raw) in self.commands.iter().enumerate() {
-            let cmd = raw.trim_ascii_start();
-            if cmd.starts_with("INSERT INTO ") {
-                if !groups.is_empty() {
-                    return None;
-                }
-                inserts = true;
-                continue;
-            }
-            if inserts {
-                return None;
-            }
-            let delete = cmd.starts_with("DELETE FROM ");
-            let (table, _) = cmd
-                .strip_prefix("DELETE FROM ")
-                .or_else(|| cmd.strip_prefix("UPDATE "))?
-                .split_once(' ')?;
+        for (index, command) in self.commands.iter().enumerate() {
+            let raw = &command.sql;
             let start = pos;
             let (line, column) = advance((pos.0, pos.1 - 1), raw);
             pos = (line, column + 1);
+            // Plain inserts occupy a segment but have no prior rows.
+            let cmd = raw.trim_ascii_start();
+            if cmd.starts_with("INSERT INTO ") {
+                continue;
+            }
+            let delete = cmd.starts_with("DELETE FROM ");
+            let table = command.table.as_str();
             let idx = groups
                 .iter()
                 .position(|g| g.table == table)
