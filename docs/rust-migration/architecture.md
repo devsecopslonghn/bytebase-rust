@@ -2050,3 +2050,12 @@ against each target's own synchronized schema before sorting target names.
 The removal stays anchored to the first statement. The replacement settles
 the missing primary key rule for that sheet. The usual completion
 transaction reconciles both threads and updates rollout eligibility.
+
+### PostgreSQL column catalog batches
+
+Both schema sync and the migration worker read columns within the same
+read-only repeatable-read transaction as the relation and index scans.
+Collect up to eight relation OIDs from the ordered table list. Query
+pg_attribute once per group and group the rows by relation OID, retaining
+attribute order. Drain the group in table name order before loading more.
+This preserves key associations even when OID order differs from name order.

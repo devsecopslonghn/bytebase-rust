@@ -39,7 +39,7 @@ def state(url):
     return records
 
 
-def verify(urls, ports, targets):
+def verify(urls, ports, targets, rust_log):
     seed_org(urls)
     for url, (port, managed) in zip(urls, targets):
         sql(managed, 'CREATE TABLE ledger(id bigint PRIMARY KEY, amount numeric(10,2))')
@@ -135,6 +135,37 @@ def verify(urls, ports, targets):
         sql(managed, """ALTER TABLE ledger DROP CONSTRAINT aa_amount, DROP CONSTRAINT z_id;
             DROP INDEX z_amount, a_identifier""")
     assert check('removed indexes', rest=True, expected=200)['state'][1] == local
+    # Reverse creation order so that OID order differs from the exported
+    # table order. Use only the isolated synthetic PostgreSQL server log.
+    names = [f'sync_{i:02d}' for i in range(16)]
+    for _, managed in targets:
+        sql(managed, ';'.join(f'CREATE TABLE {name}(id integer PRIMARY KEY, value_{i} integer DEFAULT {i})'
+                              for i, name in reversed(list(enumerate(names)))))
+    managed = targets[1][1]
+    offset = rust_log.stat().st_size
+    many = check('17 tables in reverse creation order', expected=200)
+    with rust_log.open('rb') as stream:
+        stream.seek(offset)
+        reads = sum(b'execute ' in line and b'SELECT a.attname,a.attnum,' in line for line in stream)
+    assert reads == 3, reads
+    cases[-1]['rust_column_queries'] = reads
+    tables = many['state'][1][3]['schemas'][0]['tables']
+    assert [t['name'] for t in tables] == ['ledger'] + names
+    for i, table in enumerate(tables[1:]):
+        key, value = table['columns']
+        assert key['name'] == 'id' and value['name'] == f'value_{i}' and value['default'] == str(i)
+        assert table['indexes'][0]['name'] == table['name']+'_pkey'
+    # Overflow in the last batch must leave the previous projection intact.
+    extra = ', '.join(f'ADD COLUMN more_{i} integer' for i in range(127))
+    sql(managed, 'ALTER TABLE sync_15 '+extra)
+    before = state(urls[1])
+    reply = call(ports[1], dict(name=NAME), '', '/bytebase.v1.DatabaseService/SyncDatabase',
+                 {'Authorization':'Bearer '+jwt(OWNER)})
+    assert reply['status']==501 and reply['body']['code']=='unimplemented', reply
+    assert state(urls[1]) == before
+    for _, managed in targets:
+        sql(managed, 'DROP TABLE '+','.join(names))
+    assert check('restore single table after column overflow', expected=200)['state'][1] == local
     # A user trigger cannot be represented by the current Rust dump.
     managed = targets[1][1]
     sql(managed, """CREATE TRIGGER reject_projection BEFORE UPDATE ON ledger
@@ -314,7 +345,7 @@ def main():
         targets = []
         for side in ('a', 'b'):
             (root / side).mkdir()
-            port = stack.enter_context(target(root / side))
+            port = stack.enter_context(target(root / side, log_statements=side=='b'))
             targets.append((port, f'postgresql://preview@/alpha?host={root}/{side}&port={port}'))
         binaries = [args.go_binary.resolve(), args.binary.resolve()]
 
@@ -322,12 +353,12 @@ def main():
             cases.extend(interrupted(root, binaries, urls, targets))
 
         with servers(root, *binaries, prefix='database-sync', after_stop=None if args.catalog_only else after_stop) as (urls, go, rust):
-            cases = verify(urls, (go, rust), targets)
+            cases = verify(urls, (go, rust), targets, root/'b'/'target.log')
             desc = auth_descriptor(source, 'go', root)
             web = json.loads(subprocess.check_output([
                 'node', Path(__file__).parent/'connect-web-client/database-sync.mjs',
                 f'http://127.0.0.1:{go}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
-    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=1, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=2, status='passed', services_cleaned=True)
     report = Path('benchmarks/results/database-sync-cases.json')
     if args.catalog_only:
         summary['scope'] = 'catalog-only'

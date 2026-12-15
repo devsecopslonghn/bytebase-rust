@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 29,
+    "cases": 31,
     "web_calls": 8,
-    "rust_guards": 1,
+    "rust_guards": 2,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1274,6 +1274,981 @@
     },
     {
       "label": "removed indexes",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "17 tables in reverse creation order",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_00",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_0",
+                        "position": 2,
+                        "default": "0",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_00_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_00_pkey ON public.sync_00 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_01",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_1",
+                        "position": 2,
+                        "default": "1",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_01_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_01_pkey ON public.sync_01 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_02",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_2",
+                        "position": 2,
+                        "default": "2",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_02_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_02_pkey ON public.sync_02 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_03",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_3",
+                        "position": 2,
+                        "default": "3",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_03_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_03_pkey ON public.sync_03 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_04",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_4",
+                        "position": 2,
+                        "default": "4",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_04_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_04_pkey ON public.sync_04 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_05",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_5",
+                        "position": 2,
+                        "default": "5",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_05_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_05_pkey ON public.sync_05 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_06",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_6",
+                        "position": 2,
+                        "default": "6",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_06_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_06_pkey ON public.sync_06 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_07",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_7",
+                        "position": 2,
+                        "default": "7",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_07_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_07_pkey ON public.sync_07 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_08",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_8",
+                        "position": 2,
+                        "default": "8",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_08_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_08_pkey ON public.sync_08 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_09",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_9",
+                        "position": 2,
+                        "default": "9",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_09_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_09_pkey ON public.sync_09 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_10",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_10",
+                        "position": 2,
+                        "default": "10",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_10_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_10_pkey ON public.sync_10 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_11",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_11",
+                        "position": 2,
+                        "default": "11",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_11_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_11_pkey ON public.sync_11 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_12",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_12",
+                        "position": 2,
+                        "default": "12",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_12_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_12_pkey ON public.sync_12 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_13",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_13",
+                        "position": 2,
+                        "default": "13",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_13_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_13_pkey ON public.sync_13 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_14",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_14",
+                        "position": 2,
+                        "default": "14",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_14_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_14_pkey ON public.sync_14 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "sync_15",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "value_15",
+                        "position": 2,
+                        "default": "15",
+                        "nullable": true,
+                        "type": "integer"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "sync_15_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX sync_15_pkey ON public.sync_15 USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int4_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_00\" (\n    \"id\" integer NOT NULL,\n    \"value_0\" integer DEFAULT 0\n);\n\nALTER TABLE \"public\".\"sync_00\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_00\" ADD CONSTRAINT \"sync_00_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_01\" (\n    \"id\" integer NOT NULL,\n    \"value_1\" integer DEFAULT 1\n);\n\nALTER TABLE \"public\".\"sync_01\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_01\" ADD CONSTRAINT \"sync_01_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_02\" (\n    \"id\" integer NOT NULL,\n    \"value_2\" integer DEFAULT 2\n);\n\nALTER TABLE \"public\".\"sync_02\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_02\" ADD CONSTRAINT \"sync_02_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_03\" (\n    \"id\" integer NOT NULL,\n    \"value_3\" integer DEFAULT 3\n);\n\nALTER TABLE \"public\".\"sync_03\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_03\" ADD CONSTRAINT \"sync_03_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_04\" (\n    \"id\" integer NOT NULL,\n    \"value_4\" integer DEFAULT 4\n);\n\nALTER TABLE \"public\".\"sync_04\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_04\" ADD CONSTRAINT \"sync_04_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_05\" (\n    \"id\" integer NOT NULL,\n    \"value_5\" integer DEFAULT 5\n);\n\nALTER TABLE \"public\".\"sync_05\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_05\" ADD CONSTRAINT \"sync_05_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_06\" (\n    \"id\" integer NOT NULL,\n    \"value_6\" integer DEFAULT 6\n);\n\nALTER TABLE \"public\".\"sync_06\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_06\" ADD CONSTRAINT \"sync_06_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_07\" (\n    \"id\" integer NOT NULL,\n    \"value_7\" integer DEFAULT 7\n);\n\nALTER TABLE \"public\".\"sync_07\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_07\" ADD CONSTRAINT \"sync_07_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_08\" (\n    \"id\" integer NOT NULL,\n    \"value_8\" integer DEFAULT 8\n);\n\nALTER TABLE \"public\".\"sync_08\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_08\" ADD CONSTRAINT \"sync_08_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_09\" (\n    \"id\" integer NOT NULL,\n    \"value_9\" integer DEFAULT 9\n);\n\nALTER TABLE \"public\".\"sync_09\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_09\" ADD CONSTRAINT \"sync_09_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_10\" (\n    \"id\" integer NOT NULL,\n    \"value_10\" integer DEFAULT 10\n);\n\nALTER TABLE \"public\".\"sync_10\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_10\" ADD CONSTRAINT \"sync_10_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_11\" (\n    \"id\" integer NOT NULL,\n    \"value_11\" integer DEFAULT 11\n);\n\nALTER TABLE \"public\".\"sync_11\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_11\" ADD CONSTRAINT \"sync_11_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_12\" (\n    \"id\" integer NOT NULL,\n    \"value_12\" integer DEFAULT 12\n);\n\nALTER TABLE \"public\".\"sync_12\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_12\" ADD CONSTRAINT \"sync_12_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_13\" (\n    \"id\" integer NOT NULL,\n    \"value_13\" integer DEFAULT 13\n);\n\nALTER TABLE \"public\".\"sync_13\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_13\" ADD CONSTRAINT \"sync_13_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_14\" (\n    \"id\" integer NOT NULL,\n    \"value_14\" integer DEFAULT 14\n);\n\nALTER TABLE \"public\".\"sync_14\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_14\" ADD CONSTRAINT \"sync_14_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"sync_15\" (\n    \"id\" integer NOT NULL,\n    \"value_15\" integer DEFAULT 15\n);\n\nALTER TABLE \"public\".\"sync_15\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"sync_15\" ADD CONSTRAINT \"sync_15_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ],
+      "rust_column_queries": 3
+    },
+    {
+      "label": "restore single table after column overflow",
       "reply": {
         "status": 200,
         "body": {},

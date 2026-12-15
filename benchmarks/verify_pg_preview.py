@@ -17,7 +17,7 @@ from verify_login import pg_tool
 from contextlib import contextmanager
 import socket
 @contextmanager
-def target(root,tls=False,client_cert=False):
+def target(root,tls=False,client_cert=False,*,log_statements=False):
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))
         number=str(sock.getsockname()[1])
@@ -34,6 +34,10 @@ def target(root,tls=False,client_cert=False):
             config.write("\nssl=on\n")
             if client_cert:
                 config.write("ssl_ca_file='ca.pem'\n")
+    if log_statements:
+        # Capture only the disposable target, consistently across distributions.
+        with (pg/'postgresql.conf').open('a') as config:
+            config.write("\nlogging_collector=off\nlog_destination='stderr'\nlog_statement='all'\n")
     subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-l',root/'target.log','-o',f'-h 127.0.0.1 -k {root} -p {number}','-w','start'],check=True,stdout=subprocess.DEVNULL)
     try:
         for db in ['zulu','alpha','team db','rdsadmin','cloudsqladmin','alloydbmetadata']:

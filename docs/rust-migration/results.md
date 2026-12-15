@@ -4563,3 +4563,35 @@ PK102 threads through ListIssueComments, audit and persisted state.
 Interrupt completion and retry the replacement sheet after recovery.
 See benchmarks/results/review-findings-cases.json.
 See benchmarks/results/m2-review-replacement-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL column catalog batching
+
+[CI 49438805728](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49438805728) passed all seven jobs on
+86deb17b65743456224429661834a9056f31f4f8 in 25 min 36 s.
+
+[CI 49442620703](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49442620703) on a48a0ab7e8d39df749a4ea593253e5fcfc96f2b7 was pending at local freeze.
+
+Review replacement CI had not started at local freeze.
+
+On base f586a8a, incremental check took 9 s and 1 focused tests
+took 50 s. The debug build took 57 s and the comparison took
+22 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (483 passed, 5 ignored). One release build took 677 s.
+The 17 affected suites took 463 s on that release, with 412 paired
+cases, 60 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+One SyncDatabase request for 17 synthetic tables issued 17 column queries
+on f586a8a and three on the candidate. The baseline release SHA256 was
+284fa72c0517e33524bb29f14765699e54eb8cf17ef02693c5baf7d76c9d7ff4.
+For the baseline, run the database_sync catalog-only fixture against that
+release with the expected count set to 17. The initial log count was zero
+because PostgreSQL redirected stderr. Use the fixture's direct stderr log
+on the disposable target. The baseline assertion passed before the count
+was attached to the saved case. See database-sync-cases.json for the new
+count and paired catalog. These counts measure statements only. Runtime
+memory and latency still need independent benchmarks.
+
+The fixture checks defaults and keys across reversed creation order,
+rejects a 129-column final table without replacing the previous snapshot,
+and restores the original one-table state before testing contention.
+See benchmarks/results/m2-catalog-batches-* for timing and suite totals.

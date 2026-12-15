@@ -2535,3 +2535,10 @@ ReviewRun recognizes an adjacent PostgreSQL DROP CONSTRAINT and ADD
 PRIMARY KEY on a synchronized table with direct integer or UUID columns.
 Require proof on every target. More complex key changes remain open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 PostgreSQL column catalog batching
+
+PostgreSQL catalog sync and migration snapshots read columns for eight
+tables per batch. Local release comparisons passed, including stale writes,
+restart and task execution. Full CI pending. Broader engine coverage,
+runtime benchmarks and comprehensive schema support remain open.

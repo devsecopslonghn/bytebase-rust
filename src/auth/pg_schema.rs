@@ -67,11 +67,13 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
  ORDER BY c.relname LIMIT 33";
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
     nn.conname,
-    a.atthasdef,CASE WHEN octet_length(ad.adbin::text)<=4096 THEN pg_get_expr(ad.adbin,a.attrelid) END
+    a.atthasdef,CASE WHEN octet_length(ad.adbin::text)<=4096 THEN pg_get_expr(ad.adbin,a.attrelid) END,
+    a.attrelid
  FROM pg_attribute a
  LEFT JOIN pg_attrdef ad ON ad.adrelid=a.attrelid AND ad.adnum=a.attnum
  LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
- WHERE a.attrelid=$1 AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum LIMIT 129";
+ WHERE a.attrelid=ANY($1::oid[]) AND a.attnum>0 AND NOT a.attisdropped
+ ORDER BY a.attrelid,a.attnum LIMIT 1025";
 
 // Read index keys in index order. A join against the column query would
 // duplicate columns shared by several indexes and lose their key order.
@@ -205,7 +207,20 @@ async fn tables(
             keys.push(index);
         }
     }
-    for row in rows {
+    // Keep one batch live at a time. The extra result beyond 8 * 128
+    // makes overflow observable even when the last table is too wide.
+    let mut columns_by_table = std::collections::HashMap::<u32, Vec<tokio_postgres::Row>>::new();
+    for (position, row) in rows.iter().enumerate() {
+        if position % 8 == 0 {
+            let ids: Vec<u32> = rows[position..].iter().take(8).map(|r| r.get(5)).collect();
+            for column in tx.query(COLUMNS, &[&ids]).await? {
+                let fields = columns_by_table.entry(column.get(7)).or_default();
+                if fields.len() == 128 {
+                    return Ok(None);
+                }
+                fields.push(column);
+            }
+        }
         let mut constraints = String::new();
         let name: &str = row.get(0);
         let owner: &str = row.get(1);
@@ -225,10 +240,9 @@ async fn tables(
             }
         }
         let oid: u32 = row.get(5);
-        let columns = tx.query(COLUMNS, &[&oid]).await?;
-        if columns.is_empty() || columns.len() > 128 {
+        let Some(columns) = columns_by_table.remove(&oid) else {
             return Ok(None);
-        }
+        };
         let mut definitions = Vec::new();
         let mut fields = Vec::new();
 

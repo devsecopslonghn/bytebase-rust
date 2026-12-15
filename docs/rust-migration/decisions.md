@@ -2325,3 +2325,12 @@ independently actionable. Defer the review if a target lacks the expected
 primary constraint or the replacement columns cannot be verified.
 Limit this path to a two-statement sheet with direct nonnullable integer
 or UUID columns. This keeps other ALTER sequences outside the inference.
+
+### Bound column reads per catalog batch
+
+Use eight tables per query and keep the limit of 128 columns per table.
+Return at most 1,025 rows from PostgreSQL so the first row beyond a full
+batch is visible. Reject an oversized table or a missing set of columns
+before publishing the snapshot. This trades a larger transient buffer for
+fewer round trips. The isolated verifier captures executed SQL only on
+the disposable managed PostgreSQL target to check statement counts.
