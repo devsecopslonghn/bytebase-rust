@@ -3,6 +3,7 @@ mod backup;
 mod baseline;
 mod create;
 mod execute;
+mod mysql;
 mod release;
 use crate::auth::signals;
 
@@ -50,8 +51,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND (i.metadata->>'engine'='POSTGRES'
-   OR (t.type='DATABASE_CREATE' AND i.metadata->>'engine'='MYSQL'))
+ WHERE r.status='AVAILABLE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL')
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -73,6 +73,7 @@ const CLAIM: &str =
 
 enum Work {
     Create(create::Database),
+    Mysql(mysql::Script),
     Single(execute::Script),
     Versioned(release::Release),
 }
@@ -111,6 +112,22 @@ impl Attempt {
                 Work::Create(create::Database::parse(&row, &meta)?),
                 backup::Plan::Disabled,
             )
+        } else if meta["engine"] == "MYSQL" {
+            if !row.get::<_, &str>(16).is_empty()
+                || retries != 0
+                || (row.get::<_, &str>(11).parse::<bool>().ok()?
+                    && !row.get::<_, &str>(12).parse::<bool>().ok()?)
+            {
+                return None;
+            }
+            let sql: &str = row.get(7);
+            if Sha256::digest(sql.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
+                return None;
+            }
+            (
+                Work::Mysql(mysql::Script::parse(sql)?),
+                backup::Plan::Disabled,
+            )
         } else if row.get::<_, &str>(16).is_empty() {
             let script: String = row.get(7);
             if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
@@ -145,7 +162,7 @@ impl Attempt {
         let database: String = row.get(5);
         let id: i64 = row.get(1);
         let config = if meta["engine"] == "MYSQL" {
-            if !matches!(work, Work::Create(_)) {
+            if !matches!(work, Work::Create(_) | Work::Mysql(_)) {
                 return None;
             }
             crate::auth::instances::mysql::options(&source, &service.secret).ok()?;
@@ -355,6 +372,7 @@ impl AuthService {
         };
         let post_sync = match &job.work {
             Work::Create(_) => false,
+            Work::Mysql(_) => true,
             Work::Single(script) => script.changes_schema,
             Work::Versioned(_) => true,
         };
@@ -363,6 +381,20 @@ impl AuthService {
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;
             let inspect = async {
+                if let Work::Mysql(script) = &job.work {
+                    let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
+                    let Ok(snapshot) = crate::auth::instances::mysql::read_schema(
+                        &job.source,
+                        &self.secret,
+                        &job.database,
+                        backup,
+                    )
+                    .await
+                    else {
+                        return Ok(None);
+                    };
+                    return Ok(script.supports(&snapshot.metadata).then_some(snapshot));
+                }
                 let (mut managed, _) = job.connect_target(&self.secret).await?;
                 baseline::read(&mut managed).await
             };

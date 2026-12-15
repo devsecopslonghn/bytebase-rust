@@ -2694,3 +2694,9 @@ Full CI pending.
 MySQL creation tasks accept checked utf8mb4 sheets on loopback.
 General migration execution, broader transports and collation support
 remain open. Affected release checks passed. Full CI pending.
+
+### 2026-12-15 MySQL transactional migrations
+
+MySQL migration tasks handle a subset of integer DML on InnoDB.
+General SQL, DDL, backup execution and retry policies remain open.
+Affected release checks passed. Full CI pending.

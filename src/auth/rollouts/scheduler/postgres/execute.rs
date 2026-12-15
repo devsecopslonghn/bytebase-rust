@@ -435,6 +435,9 @@ impl Attempt {
             }
             self.baseline(db, &snapshot).await?;
         }
+        if let super::Work::Mysql(script) = &self.work {
+            return script.run(self, db, secret, canceled).await;
+        }
         let (mut client, tls) = self.connect_target(secret).await?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
@@ -447,7 +450,9 @@ impl Attempt {
         }
         let history = self.history(db).await?;
         let script = match &self.work {
-            super::Work::Create(_) => unreachable!("handled before baseline"),
+            super::Work::Create(_) | super::Work::Mysql(_) => {
+                unreachable!("handled before baseline")
+            }
             super::Work::Single(script) => script,
             super::Work::Versioned(release) => {
                 return release

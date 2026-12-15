@@ -2539,3 +2539,11 @@ utf8mb4 collations. Recheck ownership before sending DDL. Cancellation
 and replica loss can leave a committed database without a completed
 projection. The interrupted run remains visible for recovery. General
 MySQL migration execution is still pending.
+
+### InnoDB migration transactions
+
+Restrict MySQL execution to short integer statements on one InnoDB
+table with an id primary key. Exclude release sheets, retry policies and
+required prior backups. Do not mix DDL with these transactions because
+MySQL implicitly commits schema changes. Managed commits and metadata
+history remain separate writes.

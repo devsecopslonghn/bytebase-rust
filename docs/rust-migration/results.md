@@ -5177,3 +5177,26 @@ Checked actual collation, ownership conflicts, rollback of failed reservations,
 duplicate creation, cancellation while blocked and process loss after
 the managed commit. See mysql-preview-cases.json.
 See benchmarks/results/m2-mysql-create-* for timing and suite totals.
+
+### 2026-12-15 MySQL transactional migrations
+
+[CI 49519975366](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49519975366) passed all seven jobs on
+8ff46f3d8160d085d636f4870583c69d7f46386d in 28 min 33 s.
+
+[CI 49525142191](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49525142191) on 7f6255e79bd0f822a67f8927de920480ceee67dc was pending at local freeze.
+
+On base 7f6255e, incremental check took 5 s and 54 focused tests
+took 8 s. The debug build took 13 s. The debug comparison took
+40 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (511 passed, 5 ignored). One release build took 692 s.
+The 17 affected suites took 604 s on that release, with 382 paired
+cases, 48 Connect-Web calls and 19 Rust checks. Full CI pending.
+
+The initial debug run matched persisted rows but reported invalid connection
+in the rollback log where Go recorded context canceled. Corrected the log
+and waited for InnoDB LOCK WAIT before canceling. Matching the start of the
+query in the process list proved unreliable in a second debug attempt.
+Compared first-run baseline, insert, update, delete, duplicate-key
+rollback and cancellation under a row lock on isolated targets. Checked
+rows, command ranges, history, delivery and audit. See mysql-preview-cases.json.
+See benchmarks/results/m2-mysql-dml-* for timing and suite totals.

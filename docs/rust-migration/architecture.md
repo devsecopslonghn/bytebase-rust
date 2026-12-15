@@ -2260,3 +2260,11 @@ The existing task dispatcher admits MySQL database creation using the
 same sheet hash, ownership, environment and metadata reservation checks
 as PostgreSQL. A short-lived MySQL connection executes the generated DDL.
 After commit, the runner projects the database schema or queues a refresh.
+
+### InnoDB migration transactions
+
+The migration dispatcher checks the entire sheet and the current MySQL
+schema before claiming the task. It revalidates the candidate after
+managed I/O. The executor records an initial schema when needed and
+writes command ranges and affected rows in the run log. The managed
+connection holds the table metadata lock through commit or rollback.

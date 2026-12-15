@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import secrets
+import select
 import subprocess
 import tempfile
 import time
@@ -45,7 +46,7 @@ GRANT SELECT, CREATE ON sales.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON teamops.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON durable.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON waiting.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, ALTER, INDEX, INSERT ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
@@ -278,10 +279,91 @@ def create_databases(root,prefix,go,rust):
     return records
 
 
+def transactions(root,prefix,go,rust):
+    from contextlib import ExitStack
+    from verify_org_read import seed
+    from verify_login import sql,call
+    from verify_task_pg import admin_metadata,add,wait_for
+    from verify_task_run_cancel import METHOD
+    records=[]
+    with ExitStack() as stack:
+        managed=[]
+        for side in ('dml-go','dml-rust'):
+            path=root/side
+            path.mkdir()
+            number=stack.enter_context(target(path,prefix))
+            command=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
+                     '-upreview','--batch','--unbuffered','-N','alpha']
+            env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')
+            def execute(statement,cmd=command,environ=env):
+                return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
+            execute('CREATE TABLE accounts(id INT PRIMARY KEY,balance BIGINT NOT NULL) ENGINE=InnoDB')
+            managed.append((number,execute,command,env))
+        meta=root/'dml'
+        meta.mkdir()
+        urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml'))
+        seed(urls)
+        for url,(number,*_) in zip(urls,managed):
+            config=json.loads(admin_metadata(number))
+            config['engine']='MYSQL'
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO instance(workspace,resource_id,environment,metadata)
+                    VALUES ('ws-a','local','prod',$m${json.dumps(config)}$m$);
+                INSERT INTO db(instance,project,name) VALUES ('local','alpha','alpha')""")
+        def compare(i,status,expected):
+            states=[]
+            for url,(_,execute,*_) in zip(urls,managed):
+                wait_for(url,f"SELECT status FROM task_run WHERE id={i}",status)
+                if status!='CANCELED':
+                    wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+                wait_for(url,"SELECT count(*) FROM changelog WHERE status='PENDING'",'0')
+                data=json.loads(sql(url,f"""SELECT json_build_object(
+                    'run',(SELECT json_build_array(status,result,started_at IS NOT NULL) FROM task_run WHERE id={i}),
+                    'history',(SELECT json_agg(json_build_array(status,payload,sync_history IS NULL) ORDER BY created_at) FROM changelog),
+                    'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={i}),
+                    'schema',(SELECT json_build_array(metadata,raw_dump) FROM db_schema WHERE db_name='alpha'),
+                    'audit',(SELECT count(*) FROM audit_log),
+                    'delivery',(SELECT json_agg(json_build_array(plan_id,event_type) ORDER BY plan_id) FROM plan_webhook_delivery))"""))
+                data['rows']=execute("SELECT id,balance FROM accounts ORDER BY id")
+                assert data['rows']==expected,data
+                states.append(data)
+            assert states[0]==states[1],(i,states)
+            records.append(dict(name='transaction '+str(i),**states[0]))
+        for i,stmt,status,expected in [
+                (1,'INSERT INTO accounts (id, balance) VALUES (1, 42);','DONE','1\t42'),
+                (2,'UPDATE accounts SET balance=25 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),
+                (3,'DELETE FROM accounts WHERE id=2; INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
+                (4,'DELETE FROM accounts WHERE id=2; DELETE FROM accounts WHERE id=9;','DONE','1\t25')]:
+            for url in urls:
+                add(url,i,stmt)
+            compare(i,status,expected)
+        with ExitStack() as locks:
+            for url,(_,_,command,env) in zip(urls,managed):
+                lock=locks.enter_context(subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env=env))
+                lock.stdin.write('BEGIN; SELECT id FROM accounts WHERE id=1 FOR UPDATE;\n')
+                lock.stdin.flush()
+                assert select.select([lock.stdout],[],[],10)[0], 'row lock timeout'
+                assert lock.stdout.readline().strip()=='1'
+                add(url,5,'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
+            parent='projects/alpha/plans/5/rollout/stages/prod/tasks/-'
+            for url,port,(_,execute,*_) in zip(urls,[g,r],managed):
+                deadline=time.monotonic()+15
+                while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='1':
+                    assert time.monotonic()<deadline, 'missing InnoDB row lock wait'
+                    time.sleep(.1)
+                wait_for(url,"SELECT count(*) FROM task_run_log WHERE task_run_id=5 AND payload->>'type'='COMMAND_EXECUTE'",'2')
+                reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+'5/taskRuns/5']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+                assert reply['status']==200,reply
+                wait_for(url,"SELECT status FROM task_run WHERE id=5",'CANCELED')
+        compare(5,'CANCELED','1\t25')
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
     args=parser.parse_args()
@@ -290,6 +372,10 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
+        if args.dml_only:
+            cases=transactions(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
+            print(dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+            return
         if args.create_only:
             cases=create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
             print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
@@ -305,6 +391,7 @@ def main():
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
         records.extend(create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
+        records.extend(transactions(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
     summary=dict(rust_guards=6,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
