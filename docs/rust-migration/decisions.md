@@ -2744,3 +2744,10 @@ Support foreign keys within one database. Reject incomplete or external
 references before persisting the snapshot. Exclude constrained tables
 and the parents of foreign keys from the bounded task executor until
 prior backup can account for cascading changes.
+
+### MariaDB preview and catalog sync
+
+Reject nonempty MariaDB schemas before replacing stored snapshots.
+Keep creation, persistent connection edits, scheduled discovery and task
+execution outside the MariaDB pilot. The full MySQL verifier now runs
+in the probes job to balance CI time across existing workers.

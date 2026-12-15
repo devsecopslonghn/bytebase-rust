@@ -240,6 +240,12 @@ jobs:
           name: differential-plans
           path: benchmarks/results/plan-*-cases.json
           if-no-files-found: error
+      - run: python3 benchmarks/verify_mysql_preview.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: differential-mysql
+          path: benchmarks/results/mysql-preview-cases.json
+          if-no-files-found: error
 
   identity:
     needs: build
@@ -280,7 +286,6 @@ jobs:
       - run: python3 benchmarks/verify_saved_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_pg_tls.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_pg_preview.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_mysql_preview.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_instance_sync.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_instance_sources.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_instance_create.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
@@ -353,10 +358,22 @@ jobs:
 
   catalog:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/differential
+      - name: Compare MariaDB previews and catalog sync
+        run: |
+          sudo apt-get update
+          mkdir -p "$RUNNER_TEMP/maria/packages"
+          (
+            cd "$RUNNER_TEMP/maria/packages"
+            apt-get download mariadb-server-core mariadb-client-core mariadb-server mariadb-client libmariadb3 liburing2 libaio1t64
+            for pkg in *.deb; do dpkg-deb -x "$pkg" ..; done
+          )
+          prefix="$RUNNER_TEMP/maria/usr"
+          ln -s lib/x86_64-linux-gnu "$prefix/lib64"
+          python3 benchmarks/verify_mariadb_preview.py --prefix "$prefix" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_im_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"

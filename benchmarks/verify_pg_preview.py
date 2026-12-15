@@ -46,7 +46,7 @@ def target(root,tls=False,client_cert=False,*,log_statements=False):
     finally:
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
 def verify(urls,ports,number,engine='POSTGRES'):
-    assert engine in ('POSTGRES','MYSQL')
+    assert engine in ('POSTGRES','MYSQL','MARIADB')
     expected=['alpha','team db','zulu']
     if engine=='POSTGRES':
         expected.insert(1,'postgres')

@@ -323,7 +323,7 @@ pub(super) async fn validate(
     secret: &str,
 ) -> Result<(), ConnectError> {
     match engine.as_str() {
-        Some("MYSQL") => super::mysql::inspect(source, secret, true).await?,
+        Some("MYSQL" | "MARIADB") => super::mysql::inspect(source, secret, true).await?,
         Some("POSTGRES") => inspect(source, secret, true).await?,
         _ => {
             return Err(ConnectError::unimplemented(
@@ -442,7 +442,7 @@ impl AuthService {
             })?;
         let databases = match data["engine"].as_str() {
             Some("POSTGRES") => inspect(admin, &self.secret, false).await?,
-            Some("MYSQL") => super::mysql::inspect(admin, &self.secret, false).await?,
+            Some("MYSQL" | "MARIADB") => super::mysql::inspect(admin, &self.secret, false).await?,
             _ => {
                 return Err(ConnectError::unimplemented(
                     "database preview for this engine is pending",

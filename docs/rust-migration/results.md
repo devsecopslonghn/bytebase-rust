@@ -5823,3 +5823,28 @@ schema reads, SDL and a restored dump on disposable MySQL. Verified a
 second sync after dropping a key and check, and compared SHOW CREATE TABLE
 for five tables. The full driver suite includes cancellation and restart.
 See benchmarks/results/m2-mysql-sync-constraints-* for timing and suite totals.
+
+### 2026-12-16 MariaDB preview and catalog sync
+
+[CI 49670311654](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49670311654) passed all seven jobs on
+e8f7c380e2a7323b690f357c1f6305f771c322c5 in 26 min 47 s.
+
+[CI 49675057110](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49675057110) on d196408fde40e88394a0c10da01b3587e06bf81e was pending at local freeze.
+
+On base d196408, incremental check took 10 s and 23 focused tests
+took 53 s. The debug build took 59 s. The debug comparison took
+16 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (535 passed, 5 ignored). One release build took 700 s.
+The 7 affected suites took 262 s on that release, with 278 paired
+cases, 84 Connect-Web calls and 24 Rust checks. Full CI pending.
+
+Compared disposable MariaDB 10.11 with the pinned Go backend through
+Connect, REST and Connect-Web. Checked masked validation, authorization,
+audit, concurrent instance edits, database selection, empty schema
+metadata and dump bytes. The local MySQL check uses --editor-only.
+CI runs the complete MySQL verifier in the probes job. A first PostgreSQL
+web check exposed a missing default engine in the shared client. Restored
+the PostgreSQL default for omitted arguments and resumed from that suite
+using the same verified binaries. The suite totals include successful runs
+only. The retry began 26 seconds after the first attempt started.
+See benchmarks/results/m2-mariadb-preview-* for timing and suite totals.

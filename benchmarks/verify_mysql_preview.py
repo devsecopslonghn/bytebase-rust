@@ -87,7 +87,7 @@ GRANT SESSION_VARIABLES_ADMIN ON *.* TO 'importer'@'127.0.0.1';
         assert process.returncode == 0
 
 
-def sync_catalog(urls, ports, number, prefix, restore_password):
+def sync_catalog(urls, ports, number, prefix, restore_password, *, empty_only=False):
     from concurrent.futures import ThreadPoolExecutor
     from verify_login import call, sql, pg_tool
     from verify_org_read import USER
@@ -153,6 +153,8 @@ def sync_catalog(urls, ports, number, prefix, restore_password):
         changes.append(saved)
     assert changes[0]==changes[1],changes
     records.append(dict(name='concurrent metadata edit',state=changes[0]))
+    if empty_only:
+        return records
     def execute(statement, database='alpha', *, restore=False):
         user,password=('importer',restore_password) if restore else ('preview','synthetic-pg-fixture')
         return subprocess.run([prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1',

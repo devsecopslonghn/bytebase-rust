@@ -93,7 +93,12 @@ impl Creation<'_> {
         if let Err(e) = vendor(&data) {
             return Ok(Err(e));
         }
-        if self.validate_only && matches!(data["engine"].as_str(), Some("POSTGRES" | "MYSQL")) {
+        if self.validate_only
+            && matches!(
+                data["engine"].as_str(),
+                Some("POSTGRES" | "MYSQL" | "MARIADB")
+            )
+        {
             let name = if let Some(p) = self.owner {
                 format!("projects/{p}/instances/{id}")
             } else {

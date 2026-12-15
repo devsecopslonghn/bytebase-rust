@@ -2866,3 +2866,9 @@ Full CI pending.
 MySQL sync covers same-database foreign keys and CHECK clauses. Task
 execution across cascading relationships, external references, views
 and functional indexes remain open. Full CI pending.
+
+### 2026-12-16 MariaDB preview and catalog sync
+
+MariaDB supports loopback password previews, validation and explicit
+catalog sync with empty databases. Nonempty schemas, other transports,
+persistent connection changes and execution remain open. Full CI pending.

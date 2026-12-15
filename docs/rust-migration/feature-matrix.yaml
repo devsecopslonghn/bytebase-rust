@@ -464,7 +464,10 @@
         "GetInstanceMeta",
         "instanceMetadata",
         "getSingleFileSDL",
-        "getMultiFileSDL"
+        "getMultiFileSDL",
+        "ListInstanceDatabase",
+        "BatchSyncInstances",
+        "UpdateDataSource"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -488,7 +491,8 @@
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
-        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -519,7 +523,8 @@
         "src/auth/instances/mysql/tables.rs",
         "src/auth/instances/periodic.rs",
         "src/auth/database/definition/mysql.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/instances/preview.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -560,7 +565,10 @@
         "benchmarks/results/m2-pg18-preview-affected.json",
         "benchmarks/results/m2-mysql-schema-export-affected.json",
         "benchmarks/results/m2-mysql-sync-definition-affected.json",
-        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/m2-mariadb-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -749,7 +757,8 @@
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
-        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -811,7 +820,9 @@
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
         "benchmarks/results/m2-mysql-sync-definition-affected.json",
-        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-mariadb-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -2996,7 +3007,8 @@
         "frontend/src/stores/app/database.ts",
         "backend/api/v1/instance_service.go",
         "backend/plugin/db/drivers/result.go",
-        "proto/v1/v1/database_service.proto"
+        "proto/v1/v1/database_service.proto",
+        "proto/v1/v1/instance_service.proto"
       ],
       "source_symbols": [
         "SyncDatabaseSchema",
@@ -3011,7 +3023,10 @@
         "GetSchemaString",
         "GetDatabaseSDLSchema",
         "getSingleFileSDL",
-        "getMultiFileSDL"
+        "getMultiFileSDL",
+        "ListInstanceDatabase",
+        "BatchSyncInstances",
+        "UpdateDataSource"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -3024,7 +3039,8 @@
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
-        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
       ],
       "dependencies": [
         "metadata"
@@ -3045,7 +3061,8 @@
         "src/auth/instances/mysql/tables.rs",
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/instances/preview.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -3068,7 +3085,10 @@
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
         "benchmarks/results/m2-mysql-sync-definition-affected.json",
-        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/m2-mariadb-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -3596,23 +3616,39 @@
       "source_paths": [
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/drivers/execute.go",
-        "backend/plugin/parser/engines.go"
+        "backend/plugin/parser/engines.go",
+        "backend/api/v1/instance_service.go",
+        "proto/v1/v1/instance_service.proto",
+        "backend/runner/schemasync/syncer.go"
       ],
       "source_symbols": [
-        "storepb.Engine_MARIADB"
+        "storepb.Engine_MARIADB",
+        "ListInstanceDatabase",
+        "SyncDatabase",
+        "SyncInstance",
+        "BatchSyncInstances",
+        "UpdateDataSource"
       ],
       "contracts": [
-        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
+        "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
         "target database"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instances/mysql.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/instances/catalog.rs",
+        "src/auth/database/sync.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/m2-mariadb-preview-affected.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "engine-mongodb",

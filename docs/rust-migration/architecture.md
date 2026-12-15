@@ -2466,3 +2466,10 @@ MySQL synchronization reads referencing and referenced columns together
 in ordinal order and records CHECK enforcement. A constraint count from
 the initial catalog query guards against partial projections. Databases
 without constraints skip the extra catalog queries.
+
+### MariaDB preview and catalog sync
+
+MariaDB 10.11 uses the existing loopback password transport for database
+discovery and validate-only requests. Explicit catalog sync shares the
+instance reconciliation transaction. An empty schema dump preserves the
+MariaDB session setting for explicit timestamp defaults.

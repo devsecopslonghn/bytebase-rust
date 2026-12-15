@@ -159,7 +159,24 @@ async fn roles(client: &mut Conn) -> Result<Vec<Value>, ConnectError> {
     Ok(roles)
 }
 
+fn catalog_version(raw: &str, maria: bool) -> Result<&str, ConnectError> {
+    let version = raw.split('-').next().unwrap_or_default();
+    if (maria && !raw.contains("-MariaDB"))
+        || !version.starts_with(if maria { "10.11." } else { "8." })
+        || version.split('.').count() != 3
+        || version.split('.').any(|v| v.parse::<u32>().is_err())
+    {
+        return Err(ConnectError::unimplemented(if maria {
+            "unsupported MariaDB server version"
+        } else {
+            "unsupported MySQL server version"
+        }));
+    }
+    Ok(version)
+}
+
 pub(super) async fn discover(
+    maria: bool,
     source: &Value,
     secret: &str,
 ) -> Result<super::catalog::Catalog, ConnectError> {
@@ -171,15 +188,7 @@ pub(super) async fn discover(
         .await
         .map_err(sync_error)?
         .ok_or_else(|| ConnectError::unknown("missing MySQL version"))?;
-    let version = version.split('-').next().unwrap_or_default();
-    if !version.starts_with("8.")
-        || version.split('.').count() != 3
-        || version.split('.').any(|v| v.parse::<u32>().is_err())
-    {
-        return Err(ConnectError::unimplemented(
-            "unsupported MySQL server version",
-        ));
-    }
+    let version = catalog_version(&version, maria)?;
     let mut metadata = serde_json::json!({"version":version,"mysqlForeignKeyChecks":checks!=0});
     if lower != 0 {
         metadata["mysqlLowerCaseTableNames"] = lower.into();
@@ -212,6 +221,16 @@ pub(in crate::auth) async fn read_schema(
     name: &str,
     backup_available: bool,
 ) -> Result<crate::store::schema_history::Snapshot, ConnectError> {
+    read_schema_for_engine(false, source, secret, name, backup_available).await
+}
+
+pub(in crate::auth) async fn read_schema_for_engine(
+    maria: bool,
+    source: &Value,
+    secret: &str,
+    name: &str,
+    backup_available: bool,
+) -> Result<crate::store::schema_history::Snapshot, ConnectError> {
     let opts = options(source, secret)?.db_name(Some(name));
     let mut client = Conn::new(opts).await.map_err(sync_error)?;
     let read_at = std::time::SystemTime::now();
@@ -231,7 +250,24 @@ pub(in crate::auth) async fn read_schema(
         .map_err(sync_error)?;
     let (charset, collation, constraints) =
         row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
-    let (schema, body) = tables::read(&mut client, constraints).await?;
+    let (schema, body) = if maria {
+        // Never project an unsupported MariaDB table or view as an empty schema.
+        let (raw, empty): (String,u8) = client.query_first(
+            "SELECT VERSION(), NOT EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE())")
+            .await.map_err(sync_error)?.ok_or_else(||ConnectError::unknown("missing MariaDB version"))?;
+        catalog_version(&raw, true)?;
+        if empty != 1 || constraints != 0 {
+            return Err(ConnectError::unimplemented("unsupported MariaDB schema"));
+        }
+        (
+            serde_json::json!({}),
+            String::from(
+                "SET @OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@@EXPLICIT_DEFAULTS_FOR_TIMESTAMP, EXPLICIT_DEFAULTS_FOR_TIMESTAMP=1;\nSET EXPLICIT_DEFAULTS_FOR_TIMESTAMP=@OLD_EXPLICIT_DEFAULTS_FOR_TIMESTAMP;\n",
+            ),
+        )
+    } else {
+        tables::read(&mut client, constraints).await?
+    };
     let _ = client.disconnect().await;
     let metadata = serde_json::json!({"name":name,"schemas":[schema],"characterSet":charset,"collation":collation});
     Ok(crate::store::schema_history::Snapshot {
@@ -246,6 +282,19 @@ pub(in crate::auth) async fn read_schema(
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn catalog_versions_are_engine_specific() {
+        let maria = "10.11.19-MariaDB-1";
+        assert_eq!(catalog_version(maria, true).unwrap(), "10.11.19");
+        assert!(catalog_version(maria, false).is_err());
+        assert!(catalog_version("10.11.19", true).is_err());
+        assert!(catalog_version("10.11.x-MariaDB", true).is_err());
+        assert!(catalog_version("11.4.3-MariaDB", true).is_err());
+        assert_eq!(
+            catalog_version("8.4.13-commercial", false).unwrap(),
+            "8.4.13"
+        );
+    }
     #[test]
     fn account_quoting_rejects_ambiguous_sql_modes() {
         assert_eq!(account("reader", "%").as_deref(), Some("'reader'@'%'"));
