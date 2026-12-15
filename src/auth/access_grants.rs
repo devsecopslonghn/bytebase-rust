@@ -17,7 +17,7 @@ use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 
 mod create;
-pub(super) use create::grant_finding;
+pub(super) use create::GrantFactors;
 
 pub(super) fn query_hash(statement: &str) -> String {
     use sha2::{Digest, Sha256};

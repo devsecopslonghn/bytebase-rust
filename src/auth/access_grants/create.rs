@@ -1,5 +1,6 @@
 //! Create a JIT request and persist the approval finding before starting the issue.
 use super::*;
+use crate::auth::settings::update::approval_environment;
 use crate::{
     auth::{
         issues::{LOCK_ISSUE_PROJECT, NEXT_ISSUE_ID, complete_access_request},
@@ -10,48 +11,104 @@ use crate::{
     },
     store::{metadata_json, request::Error},
 };
+use bytebase_cel::{MapActivation, Value as Cel};
 
 fn unsupported() -> ConnectError {
     ConnectError::unimplemented("unsupported access grant query or approval rule")
 }
 
-// Evaluate the supported conditions in source order. Unknown expressions must
-// never become a missing template and silently approve an access request.
-fn finding(workflow: &Value, grant: &AccessGrant) -> Result<Value, ConnectError> {
-    grant_finding(workflow, Some((grant.unmask, grant.export)))
+// One activation per resolved target. The caller must verify membership
+// and canonical scope before adding any database. A project-only fallback
+// never inherits request or database variables.
+pub(in crate::auth) struct GrantFactors {
+    source: &'static str,
+    project: MapActivation,
+    base: MapActivation,
+    targets: Vec<MapActivation>,
 }
 
-// Access requests have two Boolean factors. For role requests only
-// constant rules are supported here, including workspace fallbacks.
-pub(in crate::auth) fn grant_finding(
-    workflow: &Value,
-    access: Option<(bool, bool)>,
-) -> Result<Value, ConnectError> {
-    let mut result = json!({"approvalFindingDone":true});
-    let Some(rules) = workflow["rules"].as_array() else {
-        return Ok(result);
-    };
-    let primary = if access.is_some() {
-        "REQUEST_ACCESS"
-    } else {
-        "REQUEST_ROLE"
-    };
-    for source in [primary, "SOURCE_UNSPECIFIED"] {
-        for rule in rules {
-            if rule["source"].as_str().unwrap_or("SOURCE_UNSPECIFIED") != source {
-                continue;
-            }
-            let condition = rule["condition"]["expression"].as_str().unwrap_or("");
-            let applies = match condition {
-                "" | "false" => false,
-                "true" => true,
-                "request.unmask" if source == "REQUEST_ACCESS" => access.ok_or_else(unsupported)?.0,
-                "request.data_export" if source == "REQUEST_ACCESS" => {
-                    access.ok_or_else(unsupported)?.1
-                }
-                _ => return Err(unsupported()),
+impl GrantFactors {
+    fn new(project: &str, source: &'static str) -> Self {
+        let mut vars = MapActivation::new();
+        vars.insert("resource.project_id", project);
+        Self {
+            source,
+            project: vars.clone(),
+            base: vars,
+            targets: Vec::new(),
+        }
+    }
+
+    pub(in crate::auth) fn access(project: &str, unmask: bool, export: bool) -> Self {
+        let mut factors = Self::new(project, "REQUEST_ACCESS");
+        factors.base.insert("request.unmask", unmask);
+        factors.base.insert("request.data_export", export);
+        factors
+    }
+
+    pub(in crate::auth) fn role(project: &str, role: &str, days: i64) -> Self {
+        let mut factors = Self::new(project, "REQUEST_ROLE");
+        factors.base.insert("request.role", role);
+        factors.base.insert("request.expiration_days", days);
+        factors
+    }
+
+    pub(in crate::auth) fn target(
+        &mut self,
+        environment: &str,
+        database: Option<(&str, &str, &str)>,
+    ) {
+        let mut vars = self.base.clone();
+        vars.insert("resource.environment_id", environment);
+        if let Some((instance, name, engine)) = database {
+            vars.insert("resource.instance_id", instance);
+            vars.insert("resource.database_name", name);
+            vars.insert("resource.db_engine", engine);
+        }
+        self.targets.push(vars);
+    }
+
+    pub(in crate::auth) fn finding(&self, workflow: &Value) -> Result<Value, ConnectError> {
+        let mut result = json!({"approvalFindingDone":true});
+        let Some(rules) = workflow["rules"].as_array() else {
+            return Ok(result);
+        };
+        const FALLBACK: &str = "SOURCE_UNSPECIFIED";
+        for source in [self.source, FALLBACK] {
+            let targets = if source == FALLBACK {
+                std::slice::from_ref(&self.project)
+            } else if self.targets.is_empty() {
+                std::slice::from_ref(&self.base)
+            } else {
+                self.targets.as_slice()
             };
-            if applies {
+            let env = approval_environment(source == FALLBACK);
+            for rule in rules {
+                if rule["source"].as_str().unwrap_or(FALLBACK) != source {
+                    continue;
+                }
+                let condition = rule["condition"]["expression"].as_str().unwrap_or("");
+                if condition.is_empty() {
+                    continue;
+                }
+                let ast = env.compile(condition).map_err(|_| unsupported())?;
+                let program = env.program(&ast).map_err(|_| unsupported())?;
+                let mut matched = false;
+                for target in targets {
+                    match program.eval(target) {
+                        Cel::Bool(true) => {
+                            matched = true;
+                            break;
+                        }
+                        Cel::Bool(false) => {}
+                        // Missing resource extraction or evaluation support
+                        // must never turn an approval into immediate access.
+                        _ => return Err(unsupported()),
+                    }
+                }
+                if !matched {
+                    continue;
+                }
                 let template = &rule["template"];
                 if !template["flow"]["roles"]
                     .as_array()
@@ -63,8 +120,8 @@ pub(in crate::auth) fn grant_finding(
                 return Ok(result);
             }
         }
+        Ok(result)
     }
-    Ok(result)
 }
 
 fn cap(profile: &str, payload: &Value, expiry: Option<&str>) -> Result<(), ConnectError> {
@@ -107,8 +164,8 @@ async fn validate_targets(
     db: &RequestDb,
     ws: &str,
     project: &str,
-    targets: &[String],
-) -> Result<(), ConnectError> {
+    grant: &AccessGrant,
+) -> Result<GrantFactors, ConnectError> {
     let rows=db.query_static(
         "SELECT setting::text FROM project WHERE workspace=$1 AND resource_id=$2 AND NOT deleted",
         vec![Box::new(ws.to_owned()),Box::new(project.to_owned())]).await.map_err(internal)?;
@@ -117,7 +174,8 @@ async fn validate_targets(
         .ok_or_else(|| ConnectError::not_found(format!("project {project:?} not found")))?;
     let setting: Value = serde_json::from_str(row.get(0)).map_err(internal)?;
     let mut supported = true;
-    for name in targets {
+    let mut factors = GrantFactors::access(project, grant.unmask, grant.export);
+    for name in &grant.targets {
         let (owner, instance, database) =
             if let Ok([i, d]) = resource_ids(name, ["instances", "databases"]) {
                 (None, i, d)
@@ -139,7 +197,7 @@ async fn validate_targets(
         if owner.is_some_and(|p| p != project) {
             return Err(missing());
         }
-        let targets=db.query_static("SELECT i.project,i.deleted,i.metadata->>'engine'
+        let targets=db.query_static("SELECT i.project,i.deleted,i.metadata->>'engine',COALESCE(d.environment,i.environment,'')
             FROM db d JOIN instance i ON i.resource_id=d.instance
             WHERE i.workspace=$1 AND d.project=$2 AND d.instance=$3 AND d.name=$4 AND NOT d.deleted",
             vec![Box::new(ws.to_owned()),Box::new(project.to_owned()),Box::new(instance.to_owned()),Box::new(database.to_owned())]).await.map_err(internal)?;
@@ -154,7 +212,9 @@ async fn validate_targets(
                 "target {name:?} is not canonical for its instance"
             )));
         }
-        supported &= target.get::<_, Option<&str>>(2) == Some("POSTGRES");
+        let engine = target.get::<_, Option<&str>>(2).unwrap_or_default();
+        supported &= engine == "POSTGRES";
+        factors.target(target.get(3), Some((instance, database, engine)));
     }
     if setting["allowJustInTimeAccess"] != true {
         return Err(ConnectError::failed_precondition(format!(
@@ -164,7 +224,7 @@ async fn validate_targets(
     if !supported {
         return Err(unsupported());
     }
-    Ok(())
+    Ok(factors)
 }
 
 impl AuthService {
@@ -213,11 +273,11 @@ impl AuthService {
                 return Err(unsupported());
             }
             let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-            validate_targets(&db, ws, project, &grant.targets).await?;
+            let factors = validate_targets(&db, ws, project, grant).await?;
             if projection_statements(&grant.query).is_none() {
                 return Err(unsupported());
             }
-            persist(&db, ws, project, &access.user.email, grant).await
+            persist(&db, ws, project, &access.user.email, grant, factors).await
         }
         .await;
         ProjectAudit {
@@ -239,6 +299,7 @@ async fn persist(
     project: &str,
     creator: &str,
     grant: &AccessGrant,
+    factors: GrantFactors,
 ) -> Result<AccessGrant, ConnectError> {
     let input = json!(grant);
     let expire = input["expireTime"].as_str().map(str::to_owned);
@@ -280,7 +341,7 @@ async fn persist(
     let raw=settings[0].get::<_,Option<&str>>(1).ok_or_else(||ConnectError::internal("failed to evaluate the approval rules for this access grant: failed to get workspace approval setting: cannot find setting WORKSPACE_APPROVAL"))?;
     let workflow =
         metadata_json::decode("bytebase.store.WorkspaceApprovalSetting", raw).map_err(internal)?;
-    let approval = finding(&json!(workflow), grant)?;
+    let approval = factors.finding(&json!(workflow))?;
     let immediate = approval.get("approvalTemplate").is_none();
 
     // The pinned store commits the grant, issue and backlink separately.
@@ -360,6 +421,9 @@ mod tests {
             json!({"source":source,"condition":{"expression":expr},
             "template":{"flow":{"roles":[role]}}})
         };
+        let finding = |workflow: &Value, grant: &AccessGrant| {
+            GrantFactors::access("alpha", grant.unmask, grant.export).finding(workflow)
+        };
         let mut grant = AccessGrant::default();
         let settings = json!({"rules":[rule("SOURCE_UNSPECIFIED","true","fallback"),rule("REQUEST_ACCESS","request.data_export","export")]});
         assert_eq!(
@@ -381,6 +445,27 @@ mod tests {
         assert_eq!(
             finding(&json!({}), &grant).unwrap(),
             json!({"approvalFindingDone":true})
+        );
+    }
+
+    #[test]
+    fn match_the_first_rule_across_all_databases_before_fallback() {
+        let mut f = GrantFactors::access("alpha", true, false);
+        f.target("test", Some(("a", "demo", "POSTGRES")));
+        f.target("prod", Some(("b", "other", "POSTGRES")));
+        let policy = json!({"rules":[
+            {"condition":{"expression":"resource.project_id == 'alpha'"},"template":{"flow":{"roles":["fallback"]}}},
+            {"source":"REQUEST_ACCESS","condition":{"expression":"request.unmask && resource.environment_id == 'prod' && resource.database_name == 'other'"},"template":{"flow":{"roles":["prod"]}}},
+            {"source":"REQUEST_ACCESS","condition":{"expression":"resource.instance_id == 'a'"},"template":{"flow":{"roles":["first"]}}}
+        ]});
+        assert_eq!(
+            f.finding(&policy).unwrap()["approvalTemplate"]["flow"]["roles"][0],
+            "prod"
+        );
+        assert!(f.finding(&json!({"rules":[{"source":"REQUEST_ACCESS","condition":{"expression":"resource.table_name == 'x'"}}]})).is_err());
+        assert!(
+            f.finding(&json!({"rules":[{"condition":{"expression":"request.unmask"}}]}))
+                .is_err()
         );
     }
 }

@@ -2446,3 +2446,13 @@ Integer overflow returns the server diagnostic on Query and fails Export.
 The constant SELECT recognizer for plan checks and ReviewRun stays
 dialect-neutral. General expressions,
 zoned times and masking of table columns remain open.
+
+### Grant approval conditions
+
+Evaluate one rule across all targets before considering the next rule.
+A matched template retains the review step. Unknown factors, missing
+resource extraction and non-Boolean evaluations stop the request. This
+is stricter than the Go evaluator when a runtime error would let it
+continue. Database-specific role conditions and schema or table extraction
+remain open. Role retry supports constant binding conditions only.
+The existing issue comparison and post-commit activation remain in place.

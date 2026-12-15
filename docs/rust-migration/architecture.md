@@ -2170,3 +2170,12 @@ PostgreSQL text representation. Query history, grants and audit retain the
 original SQL. TIME pads nonzero fractions to microseconds and TIMESTAMP passes
 wall-clock fields through the protobuf timestamp at precision six.
 The editor still rejects relation access and general expressions.
+
+### Grant approval conditions
+
+Access creation and creator-only retries share the approval CEL environment.
+Each validated target contributes its database, instance, engine and
+effective environment. The database environment takes precedence. A
+role retry supplies the role and requested lifetime in whole days and
+checks each workspace environment. With no targets the evaluator uses
+the request variables alone. The project fallback sees only the project ID.

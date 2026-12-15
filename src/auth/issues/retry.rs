@@ -238,7 +238,8 @@ async fn grant_approval(
 ) -> Result<Value, Error> {
     let invalid = || Error::Other("unsupported approval inputs for grant".into());
     let payload: Value = serde_json::from_str(observed).map_err(|_| invalid())?;
-    let access = if kind == "ACCESS_GRANT" {
+    use crate::auth::access_grants::GrantFactors;
+    let factors = if kind == "ACCESS_GRANT" {
         let id = payload["accessGrantId"].as_str().ok_or_else(invalid)?;
         let row = tx
             .query_opt(
@@ -251,6 +252,8 @@ async fn grant_approval(
             crate::store::metadata_json::decode("bytebase.store.AccessGrantPayload", row.get(0))
                 .map_err(|_| invalid())?;
         let grant = serde_json::to_value(grant).map_err(|_| invalid())?;
+        let mut factors =
+            GrantFactors::access(project, grant["unmask"] == true, grant["export"] == true);
         for target in grant["targets"].as_array().into_iter().flatten() {
             let name = target.as_str().ok_or_else(invalid)?;
             let (owner, instance, database) =
@@ -264,16 +267,20 @@ async fn grant_approval(
                     }
                     (Some(p), i, d)
                 };
-            tx.query_opt(
-                "SELECT 1 FROM db d JOIN instance i ON i.resource_id=d.instance
+            let target = tx
+                .query_opt(
+                    "SELECT COALESCE(d.environment,i.environment,''),i.metadata->>'engine'
+                 FROM db d JOIN instance i ON i.resource_id=d.instance
                 WHERE i.workspace=$1 AND d.project=$2 AND i.resource_id=$3 AND d.name=$4
                 AND i.project IS NOT DISTINCT FROM $5 AND NOT i.deleted AND NOT d.deleted",
-                &[&workspace, &project, &instance, &database, &owner],
-            )
-            .await?
-            .ok_or_else(invalid)?;
+                    &[&workspace, &project, &instance, &database, &owner],
+                )
+                .await?
+                .ok_or_else(invalid)?;
+            let engine = target.get::<_, Option<&str>>(1).ok_or_else(invalid)?;
+            factors.target(target.get(0), Some((instance, database, engine)));
         }
-        Some((grant["unmask"] == true, grant["export"] == true))
+        factors
     } else {
         if !payload["roleGrant"].is_object()
             || !matches!(
@@ -283,7 +290,31 @@ async fn grant_approval(
         {
             return Err(invalid());
         }
-        None
+        let grant = &payload["roleGrant"];
+        let role = grant["role"]
+            .as_str()
+            .filter(|role| !role.is_empty())
+            .ok_or_else(invalid)?;
+        // The pinned evaluator truncates the requested duration to days.
+        // Missing expiration means an indefinite request.
+        let days = match grant.get("expiration") {
+            None => i64::from(i32::MAX),
+            Some(value) => {
+                let duration: buffa_types::Duration =
+                    serde_json::from_value(value.clone()).map_err(|_| invalid())?;
+                let nanos =
+                    i128::from(duration.seconds) * 1_000_000_000 + i128::from(duration.nanos);
+                let nanos = nanos.clamp(i128::from(i64::MIN), i128::from(i64::MAX)) as i64;
+                nanos / 86_400_000_000_000
+            }
+        };
+        let mut factors = GrantFactors::role(project, role, days);
+        for row in tx.query(
+            "SELECT env->>'id' FROM setting s, jsonb_array_elements(s.value->'environments') env
+             WHERE s.workspace=$1 AND s.name='ENVIRONMENT'", &[&workspace]).await? {
+            factors.target(row.get::<_,Option<&str>>(0).ok_or_else(invalid)?,None);
+        }
+        factors
     };
-    crate::auth::access_grants::grant_finding(workflow, access).map_err(|_| invalid())
+    factors.finding(workflow).map_err(|_| invalid())
 }

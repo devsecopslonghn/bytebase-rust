@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 3,
+    "rust_guards": 4,
     "web_calls": 24,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 93,
+    "cases": 102,
     "status": "passed",
     "services_cleaned": true
   },
@@ -3102,6 +3102,1302 @@
             }
           }
         ]
+      ]
+    },
+    {
+      "name": "grant rule second target wins",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-1",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/101",
+          "targets": [
+            "instances/primary/databases/demo",
+            "projects/alpha/instances/scoped/databases/demo"
+          ],
+          "query": "SELECT 17.5::numeric(12, 2);",
+          "unmask": true,
+          "reason": "second target wins"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "unmask": true,
+              "reason": "second target wins"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-1",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/101",
+            "targets": [
+              "instances/primary/databases/demo",
+              "projects/alpha/instances/scoped/databases/demo"
+            ],
+            "query": "SELECT 17.5::numeric(12, 2);",
+            "unmask": true,
+            "reason": "second target wins"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "second target wins",
+              "unmask": true,
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "second target wins",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'second':8 'target':9 'wins':10"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "grant rule reversed targets",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-2",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/102",
+          "targets": [
+            "projects/alpha/instances/scoped/databases/demo",
+            "instances/primary/databases/demo"
+          ],
+          "query": "SELECT 17.5::numeric(12, 2);",
+          "unmask": true,
+          "reason": "reversed targets"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo",
+                "instances/primary/databases/demo"
+              ],
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "unmask": true,
+              "reason": "reversed targets"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-2",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/102",
+            "targets": [
+              "projects/alpha/instances/scoped/databases/demo",
+              "instances/primary/databases/demo"
+            ],
+            "query": "SELECT 17.5::numeric(12, 2);",
+            "unmask": true,
+            "reason": "reversed targets"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "second target wins",
+              "unmask": true,
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "reversed targets",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo",
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "second target wins",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'second':8 'target':9 'wins':10"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "reversed targets",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'reversed':8 'targets':9"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "grant rule instance environment",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-3",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/103",
+          "targets": [
+            "instances/primary/databases/demo"
+          ],
+          "query": "SELECT 17.5::numeric(12, 2);",
+          "unmask": true,
+          "reason": "instance environment"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "unmask": true,
+              "reason": "instance environment"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-3",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/103",
+            "targets": [
+              "instances/primary/databases/demo"
+            ],
+            "query": "SELECT 17.5::numeric(12, 2);",
+            "unmask": true,
+            "reason": "instance environment"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "second target wins",
+              "unmask": true,
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "reversed targets",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo",
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-3",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "instance environment",
+              "unmask": true,
+              "issueId": "103",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "second target wins",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'second':8 'target':9 'wins':10"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "reversed targets",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'reversed':8 'targets':9"
+          ],
+          [
+            103,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "instance environment",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-3"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'environment':9 'example':6 'grant':2 'instance':8 'request':3"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "grant rule project fallback",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-4",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/104",
+          "targets": [
+            "instances/primary/databases/demo"
+          ],
+          "query": "SELECT 17.5::numeric(12, 2);",
+          "unmask": true,
+          "reason": "project fallback",
+          "export": true
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "unmask": true,
+              "reason": "project fallback",
+              "export": true
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-4",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/104",
+            "targets": [
+              "instances/primary/databases/demo"
+            ],
+            "query": "SELECT 17.5::numeric(12, 2);",
+            "unmask": true,
+            "reason": "project fallback",
+            "export": true
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "second target wins",
+              "unmask": true,
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "reversed targets",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo",
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-3",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "instance environment",
+              "unmask": true,
+              "issueId": "103",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-4",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "export": true,
+              "reason": "project fallback",
+              "unmask": true,
+              "issueId": "104",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "second target wins",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'second':8 'target':9 'wins':10"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "reversed targets",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'reversed':8 'targets':9"
+          ],
+          [
+            103,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "instance environment",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-3"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'environment':9 'example':6 'grant':2 'instance':8 'request':3"
+          ],
+          [
+            104,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "project fallback",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-4"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'fallback':9 'grant':2 'project':8 'request':3"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "grant rule database override",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/accessGrants/GRANT-5",
+          "creator": "users/a@example.com",
+          "status": "PENDING",
+          "ttl": "600s",
+          "issue": "projects/alpha/issues/105",
+          "targets": [
+            "projects/alpha/instances/scoped/databases/demo"
+          ],
+          "query": "SELECT 17.5::numeric(12, 2);",
+          "reason": "database override"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.AccessGrantService/CreateAccessGrant",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha",
+            "accessGrant": {
+              "ttl": "600s",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "database override"
+            }
+          },
+          "resource": "projects/alpha",
+          "response": {
+            "name": "projects/alpha/accessGrants/GRANT-5",
+            "creator": "users/a@example.com",
+            "status": "PENDING",
+            "ttl": "600s",
+            "issue": "projects/alpha/issues/105",
+            "targets": [
+              "projects/alpha/instances/scoped/databases/demo"
+            ],
+            "query": "SELECT 17.5::numeric(12, 2);",
+            "reason": "database override"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": {
+        "grants": [
+          [
+            "GRANT-1",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "second target wins",
+              "unmask": true,
+              "issueId": "101",
+              "targets": [
+                "instances/primary/databases/demo",
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-2",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "reversed targets",
+              "unmask": true,
+              "issueId": "102",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo",
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-3",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "instance environment",
+              "unmask": true,
+              "issueId": "103",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-4",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "export": true,
+              "reason": "project fallback",
+              "unmask": true,
+              "issueId": "104",
+              "targets": [
+                "instances/primary/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ],
+          [
+            "GRANT-5",
+            "a@example.com",
+            "alpha",
+            "PENDING",
+            {
+              "query": "SELECT 17.5::numeric(12, 2);",
+              "reason": "database override",
+              "issueId": "105",
+              "targets": [
+                "projects/alpha/instances/scoped/databases/demo"
+              ],
+              "queryHash": "2252944fb82fbf4b8a7a5e97999a4b82d96def87fa304a2176b4374602c92cbb",
+              "requestedDuration": "600s"
+            },
+            false
+          ]
+        ],
+        "issues": [
+          [
+            101,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "second target wins",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-1"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'second':8 'target':9 'wins':10"
+          ],
+          [
+            102,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "reversed targets",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/workspaceAdmin"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-2"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'grant':2 'request':3 'reversed':8 'targets':9"
+          ],
+          [
+            103,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "instance environment",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectOwner"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-3"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'environment':9 'example':6 'grant':2 'instance':8 'request':3"
+          ],
+          [
+            104,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "project fallback",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-4"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'example':6 'fallback':9 'grant':2 'project':8 'request':3"
+          ],
+          [
+            105,
+            "a@example.com",
+            "Access grant request by a@example.com",
+            "OPEN",
+            "ACCESS_GRANT",
+            "database override",
+            {
+              "approval": {
+                "approvalTemplate": {
+                  "flow": {
+                    "roles": [
+                      "roles/projectViewer"
+                    ]
+                  }
+                },
+                "approvalFindingDone": true
+              },
+              "riskLevel": "LOW",
+              "accessGrantId": "GRANT-5"
+            },
+            "'a':5 'access':1 'by':4 'com':7 'database':8 'example':6 'grant':2 'override':9 'request':3"
+          ]
+        ],
+        "comments": null
+      }
+    },
+    {
+      "name": "retry grant rule 801",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/801",
+          "title": "Retry policy",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "PENDING",
+          "accessGrant": "projects/alpha/accessGrants/typed-retry"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/801"
+          },
+          "resource": "projects/alpha/issues/801",
+          "response": {
+            "name": "projects/alpha/issues/801",
+            "title": "Retry policy",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "PENDING",
+            "accessGrant": "projects/alpha/accessGrants/typed-retry"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "accessGrantId": "typed-retry"
+        },
+        0
+      ]
+    },
+    {
+      "name": "retry grant rule 802",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/802",
+          "title": "Retry policy",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "172799s"
+          },
+          "riskLevel": "LOW",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/802"
+          },
+          "resource": "projects/alpha/issues/802",
+          "response": {
+            "name": "projects/alpha/issues/802",
+            "title": "Retry policy",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              },
+              "expiration": "172799s"
+            },
+            "riskLevel": "LOW",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "172799s"
+          }
+        },
+        0
+      ]
+    },
+    {
+      "name": "retry grant rule 803",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/803",
+          "title": "Retry policy",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "riskLevel": "LOW",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/803"
+          },
+          "resource": "projects/alpha/issues/803",
+          "response": {
+            "name": "projects/alpha/issues/803",
+            "title": "Retry policy",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "riskLevel": "LOW",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          }
+        },
+        0
+      ]
+    },
+    {
+      "name": "retry grant rule 804",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/804",
+          "title": "Retry policy",
+          "type": "ROLE_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectViewer"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "172800s"
+          },
+          "riskLevel": "LOW",
+          "approvalStatus": "PENDING"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/804"
+          },
+          "resource": "projects/alpha/issues/804",
+          "response": {
+            "name": "projects/alpha/issues/804",
+            "title": "Retry policy",
+            "type": "ROLE_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectViewer"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              },
+              "expiration": "172800s"
+            },
+            "riskLevel": "LOW",
+            "approvalStatus": "PENDING"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectViewer"
+                ]
+              }
+            },
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            },
+            "expiration": "172800s"
+          }
+        },
+        0
       ]
     }
   ],

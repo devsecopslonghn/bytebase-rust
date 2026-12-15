@@ -268,7 +268,8 @@ def approval(url,port):
 
 def guards(url,port):
     count=0
-    for query,condition in [('UPDATE t SET a=1','true'),('SELECT 1','resource.project_id == "alpha"')]:
+    for query,condition in [('UPDATE t SET a=1','true'),('SELECT 1','resource.table_name == "secret"'),
+                            ('SELECT 1','resource.unknown == "alpha"')]:
         workflow=dict(rules=[dict(source='REQUEST_ACCESS',condition=dict(expression=condition),
                                 template=dict(flow=dict(roles=['roles/workspaceAdmin'])))])
         sql(url,"UPDATE setting SET value='"+json.dumps(workflow)+"' WHERE workspace='ws-a' AND name='WORKSPACE_APPROVAL'")
@@ -404,6 +405,88 @@ def retry_access(urls,ports):
     return records
 
 
+def grant_rules(urls,ports):
+    def rule(source,expr,role):
+        return dict(source=source,condition=dict(expression=expr),template=dict(flow=dict(roles=[role])))
+
+    admin,owner,viewer='roles/workspaceAdmin','roles/projectOwner','roles/projectViewer'
+    workflow=dict(rules=[
+        rule('SOURCE_UNSPECIFIED','resource.project_id == "alpha"',viewer),
+        rule('REQUEST_ACCESS','',viewer),
+        rule('REQUEST_ACCESS','resource.project_id == "alpha" && request.unmask && '
+             'resource.db_engine == "POSTGRES" && resource.database_name == "demo" && '
+             'resource.instance_id == "scoped" && resource.environment_id == "prod"',admin),
+        rule('REQUEST_ACCESS','!request.data_export && resource.environment_id == "test"',owner),
+        rule('REQUEST_ROLE','request.role == "roles/projectViewer" && '
+             'request.expiration_days == 1 && resource.environment_id == "prod"',admin),
+        rule('REQUEST_ROLE','request.expiration_days == 2147483647',owner),
+    ])
+    for url in urls:
+        sql(url,f"""UPDATE setting SET value='{json.dumps(workflow)}'
+              WHERE name='WORKSPACE_APPROVAL' AND workspace='ws-a';
+            INSERT INTO setting(workspace,name,value) VALUES ('ws-a','ENVIRONMENT',
+              '{{"environments":[{{"id":"test"}},{{"id":"prod"}}]}}')
+              ON CONFLICT (workspace,name) DO UPDATE SET value=excluded.value;
+            UPDATE instance SET environment='test' WHERE resource_id IN ('primary','scoped');
+            UPDATE db SET environment='prod' WHERE instance='scoped' AND name='demo'""")
+    records=[]
+    for label,targets,unmask,export,expected in [
+        ('second target wins',[TARGET,SCOPED],True,False,admin),
+        ('reversed targets',[SCOPED,TARGET],True,False,admin),
+        ('instance environment',[TARGET],True,False,owner),
+        ('project fallback',[TARGET],True,True,viewer),
+        ('database override',[SCOPED],False,False,viewer),
+    ]:
+        grant=dict(targets=targets,unmask=unmask,export=export,query='SELECT 17.5::numeric(12, 2);',
+                   reason=label,ttl='600s')
+        answers=[create(url,port,grant=grant,rest=export) for url,port in zip(urls,ports)]
+        assert answers[0]==answers[1],(label,answers)
+        record=answers[0]
+        assert record['reply']['status']==200 and record['reply']['body']['status']=='PENDING',record
+        issue=record['state']['issues'][-1]
+        assert issue[3]=='OPEN' and issue[6]['approval']['approvalTemplate']['flow']['roles']==[expected],issue
+        records.append(dict(name='grant rule '+label,**record))
+
+    for i,expected,expiration in [(801,admin,None),(802,admin,'172799s'),(803,owner,None),(804,viewer,'172800s')]:
+        answers=[]
+        for url,port in zip(urls,ports):
+            kind='ACCESS_GRANT' if i==801 else 'ROLE_GRANT'
+            if i==801:
+                payload=dict(accessGrantId='typed-retry')
+                grant=dict(issueId=str(i),targets=[TARGET,SCOPED],query='SELECT 1;',unmask=True)
+                sql(url,f"""INSERT INTO access_grant(project,id,creator,payload)
+                    VALUES ('alpha','typed-retry','a@example.com','{json.dumps(grant)}')""")
+            else:
+                role=dict(user='users/b@example.com',role=viewer,condition=dict(expression='true'))
+                if expiration:
+                    role['expiration']=expiration
+                payload=dict(roleGrant=role)
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO issue(project,id,creator,name,type,status,payload,created_at,updated_at)
+                VALUES ('alpha',{i},'a@example.com','Retry policy','{kind}','OPEN','{json.dumps(payload)}','2025-01-01','2025-01-01')""")
+            def effects():
+                return sql(url,"""SELECT payload FROM policy WHERE type='IAM' AND resource='projects/alpha';
+                    SELECT status FROM access_grant WHERE id='typed-retry' AND project='alpha'""")
+            before=effects()
+            reply=call(port,dict(name=f'projects/alpha/issues/{i}'),'',
+                      '/bytebase.v1.IssueService/RetryIssueApproval',{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200 and reply['body']['approvalStatus']=='PENDING',reply
+            assert effects()==before
+            state=json.loads(sql(url,f"""SELECT json_build_array(status,payload,
+                (SELECT count(*) FROM issue_comment WHERE issue_id={i} AND project='alpha'))
+                FROM issue WHERE project='alpha' AND id={i}"""))
+            assert state[0]=='OPEN' and state[1]['approval']['approvalTemplate']['flow']['roles']==[expected],state
+            audit=snapshot(url)['audit'] or []
+            for item in audit:
+                assert item['response']==reply['body']
+                item['response']['updateTime']='<updated>'
+            reply['body']['updateTime']='<updated>'
+            answers.append(dict(reply=reply,audit=audit,state=state))
+        assert answers[0]==answers[1],answers
+        records.append(dict(name='retry grant rule '+str(i),**answers[0]))
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -442,6 +525,11 @@ def main():
             records.extend(creations(urls,[p,q]))
             records.extend(retry_access(urls,[p,q]))
             guard_count=guards(urls[1],q)
+        data=root/'rules'
+        data.mkdir()
+        with servers(data,paid_go,paid_rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},prefix='access-rules') as (urls,p,q):
+            seed_requests(urls,plans['ENTERPRISE'])
+            records.extend(grant_rules(urls,[p,q]))
     summary=dict(rust_guards=guard_count,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/access-grants-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

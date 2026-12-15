@@ -2621,3 +2621,10 @@ finite floats, Booleans, character strings, dates, local times, timestamps and U
 and download. General relation queries and column masking remain open.
 Affected release checks passed.
 Full CI pending.
+
+### 2026-12-15 Grant approval conditions
+
+Access requests and grant retries can select approval templates by target,
+role, requested lifetime and project. Unknown CEL inputs still fail closed.
+General role binding expressions and query resource extraction remain open.
+Affected release checks passed. Full CI pending.

@@ -49,7 +49,8 @@
         "backend/api/v1/issue_hook.go",
         "backend/component/review/approval.go",
         "backend/component/review/finding.go",
-        "frontend/src/routes/project/issue-detail/components/IssueDetailApprovalFlow.tsx"
+        "frontend/src/routes/project/issue-detail/components/IssueDetailApprovalFlow.tsx",
+        "backend/component/review/evaluator.go"
       ],
       "source_symbols": [
         "AccessGrantService",
@@ -61,14 +62,19 @@
         "SearchMyAccessGrants",
         "RetryIssueApproval",
         "ApplyApprovalTemplate",
-        "completeAccessRequestIssue"
+        "completeAccessRequestIssue",
+        "getApprovalTemplate",
+        "matchRulesForSource",
+        "buildCELVariablesForAccessGrantPayload",
+        "buildCELVariablesForRoleGrant"
       ],
       "contracts": [
         "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. CreateAccessGrant covers PostgreSQL constant projections with direct flag rules, human or immediate approval, TTL and absolute expiry. General query analysis, CEL, multilingual segmentation and notifications remain open.",
         "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
         "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
         "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending.",
-        "Changing a literal cast changes the statement matched by query and export grants."
+        "Changing a literal cast changes the statement matched by query and export grants.",
+        "Evaluate approval conditions across resolved grant targets in rule order and match the project fallback last. A pending retry must preserve the grant state and IAM bindings."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -100,7 +106,8 @@
         "benchmarks/connect-web-client/issue-edit.mjs",
         "benchmarks/results/issue-edit-cases.json",
         "benchmarks/results/m2-issue-webhooks-affected.json",
-        "benchmarks/results/m2-editor-types-affected.json"
+        "benchmarks/results/m2-editor-types-affected.json",
+        "benchmarks/results/m2-grant-rules-affected.json"
       ],
       "status": "implementing"
     },
@@ -804,7 +811,11 @@
         "CreateEvent",
         "Retry",
         "ApplyApprovalTemplate",
-        "completeAccessRequestIssue"
+        "completeAccessRequestIssue",
+        "getApprovalTemplate",
+        "matchRulesForSource",
+        "buildCELVariablesForAccessGrantPayload",
+        "buildCELVariablesForRoleGrant"
       ],
       "contracts": [
         "CreateIssue and allowMissing support drafts and direct database changes. Apply label requirements, snapshot plan defaults, enforce one issue per plan, record review submission and schedule approval after review admission. Grant creation and general text segmentation remain incomplete.",
@@ -820,7 +831,8 @@
         "Approve or reject the pending role of a submitted database change. Recheck the approval and plan version under lock. Only the creator can request a new decision after rejection. Final approval requests automatic rollout. A final vote on an existing access or role grant attempts activation or an IAM patch before closing the issue. Grant creation and retry finding remain open.",
         "BatchUpdateIssuesStatus authorizes named issues, deduplicates IDs, rejects drafts and reopening DONE, and records a comment for each submitted issue.",
         "Notify ISSUE_CREATED project subscribers after direct database change creation or draft submission. Skip rejected writes and duplicate submissions. Retry failed provider posts up to three total attempts.",
-        "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending."
+        "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending.",
+        "Evaluate approval conditions across resolved grant targets in rule order and match the project fallback last. A pending retry must preserve the grant state and IAM bindings."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -896,7 +908,8 @@
         "benchmarks/results/m2-issue-webhooks-affected.json",
         "benchmarks/results/m2-issue-webhooks-timings.json",
         "benchmarks/verify_access_grants.py",
-        "benchmarks/results/access-grants-cases.json"
+        "benchmarks/results/access-grants-cases.json",
+        "benchmarks/results/m2-grant-rules-affected.json"
       ],
       "status": "implementing"
     },

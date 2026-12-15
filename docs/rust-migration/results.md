@@ -4905,3 +4905,26 @@ clients, grant mismatch, query history and audit. Rust guards reject unsafe
 casts before target access. See sql-query-cases.json. The local
 database sync check covers the catalog. CI also exercises background sync.
 See benchmarks/results/m2-editor-types-* for timing and suite totals.
+
+### 2026-12-15 Grant approval conditions
+
+[CI 49475623399](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49475623399) passed all seven jobs on
+80b4c992f007fd0fe7b291e3556ed5acbe298011 in 26 min 56 s.
+
+[CI 49479525253](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49479525253) on b1f334cc665923850086b62c43694230206a81d2 was pending at local freeze.
+
+PostgreSQL types CI had not started at local freeze.
+
+On base 11a38f4, incremental check took 11 s and 8 focused tests
+took 52 s. The focused loopback comparison took
+63 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (495 passed, 5 ignored). One release build took 675 s.
+The 15 affected suites took 229 s on that release, with 921 paired
+cases, 196 Connect-Web calls and 29 Rust checks. Full CI pending.
+
+Compared project fallback, first-match order over reversed targets,
+database environment override, role expiration and role retry against
+licensed Go. Checked pending grants, issue payloads, audit and IAM effects.
+The Go and Rust fixture servers use synthetic license material. See
+access-grants-cases.json.
+See benchmarks/results/m2-grant-rules-* for timing and suite totals.
