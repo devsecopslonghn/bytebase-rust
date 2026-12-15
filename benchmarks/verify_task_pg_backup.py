@@ -126,6 +126,8 @@ def archive_and_restore(urls, ports, targets):
     archives = []
     for i, table in enumerate(tables, 6):
         statement = f'UPDATE public.{table} SET balance=29 WHERE id=1;' if i != 8 else 'DELETE FROM public.removed WHERE id=1;'
+        if i==7:
+            statement='UPDATE public.saved SET balance=29 WHERE NOT (id=2 OR NOT balance BETWEEN 40 AND 43);'
         parent = f'projects/alpha/plans/{i}/rollout/stages/prod'
         task = parent+f'/tasks/{i}'
         headers = {'Authorization':'Bearer '+jwt(OWNER)}

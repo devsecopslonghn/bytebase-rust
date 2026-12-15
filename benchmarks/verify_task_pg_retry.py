@@ -72,6 +72,9 @@ def exercise(urls,ports,targets):
         "UPDATE public.accounts SET note=note || '; O''Brien' WHERE note ILIKE 'a!_b' ESCAPE '!';",
         "UPDATE public.accounts SET note=note || '!' WHERE note LIKE 'a_b'; INSERT INTO public.accounts(id) VALUES (1);",
         "UPDATE public.accounts SET note=NULL WHERE note NOT ILIKE 'no%' AND note NOT LIKE 'ignore';",
+        "UPDATE public.accounts SET note='eligible' WHERE NOT (enabled=TRUE OR id=3);",
+        "UPDATE public.accounts SET note='rollback' WHERE NOT id BETWEEN 3 AND 4; INSERT INTO public.accounts(id) VALUES (1);",
+        "UPDATE public.accounts SET note=NULL WHERE NOT (note IS NULL OR NOT enabled IS FALSE);",
     ]
     amounts=[]
     notes=[]
@@ -127,7 +130,7 @@ def exercise(urls,ports,targets):
             amounts.append(actual[0])
         if i>=29:
             observed=[json.loads(sql(managed,"SELECT json_agg(note ORDER BY id) FROM accounts")) for _,managed in targets]
-            want={29:['A_B','axb',None],32:[None]*3}.get(i,["A_B; O'Brien",'axb',None])
+            want={29:['A_B','axb',None],32:[None]*3,33:[None,'eligible',None],34:[None,'eligible',None],35:[None]*3}.get(i,["A_B; O'Brien",'axb',None])
             assert observed[0]==observed[1]==want,(i,observed)
             notes.append(want)
         if 18<=i<=21:
@@ -144,7 +147,7 @@ def exercise(urls,ports,targets):
     assert levels[0]==levels[1]==['read committed']*5+['repeatable read','serializable','serializable'],levels
     go,rust=[state(url,managed) for url,(_,managed) in zip(urls,targets)]
     assert go==rust,(go,rust)
-    expected_status=['CANCELED' if i==5 else 'FAILED' if i in (2,3,8,13,15,17,20,24,27,31) else 'DONE'
+    expected_status=['CANCELED' if i==5 else 'FAILED' if i in (2,3,8,13,15,17,20,24,27,31,34) else 'DONE'
                      for i in range(1,len(scripts)+1)]
     assert [r[1] for r in go['runs']]==expected_status
     assert [h[0] for h in go['history']]==['DONE']+['FAILED' if status=='CANCELED' else status for status in expected_status]

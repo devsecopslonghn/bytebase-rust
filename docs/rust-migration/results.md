@@ -4822,3 +4822,27 @@ approval template and grant status. See issue-edit-cases.json and
 access-grants-cases.json. Licensed fixtures use the synthetic verification
 key and a separate test server.
 See benchmarks/results/m2-issue-webhooks-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL negation and prior backup
+
+
+Cleaner contention CI pending.
+
+Direct issue CI had not started at local freeze.
+
+Issue webhooks CI pending.
+
+On base b1f334c, incremental check took 3 s and 47 focused tests
+took 35 s. The debug build took 35 s and the comparison took
+122 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (492 passed, 5 ignored). One release build took 676 s.
+The 23 affected suites took 582 s on that release, with 496 paired
+cases, 60 Connect-Web calls and 79 Rust checks. Full CI pending.
+
+Review retained and retired a null comparison under a negated group.
+Task execution compared nullable booleans and reversed a write followed
+by a duplicate insert. Prior backup selected one of two rows for a negated
+range, and executing the rollback preview restored both original rows.
+See review-findings-cases.json, task-pg-retry-cases.json,
+task-pg-backup-cases.json and task-rollback-cases.json.
+See benchmarks/results/m2-postgres-negation-* for timing and suite totals.

@@ -29,7 +29,7 @@ impl Dialect {
         let text = crate::auth::rollouts::POSTGRES_TEXT;
         let (suffix, pattern) = if postgres {
             (
-                format!(r"|{text}|{column} \|\| {text}"),
+                format!(r"|TRUE|FALSE|{text}|{column} \|\| {text}"),
                 format!(r"|(?:NOT )?I?LIKE {text}(?: ESCAPE '[!#@~]')?"),
             )
         } else {
@@ -44,7 +44,7 @@ impl Dialect {
         );
         let extra = if postgres {
             format!(
-                r"|IS (?:NOT )?(?:TRUE|FALSE|UNKNOWN|DISTINCT FROM (?:{integer}|NULL|{text}))|(?:NOT )?IN \({integer}(?:, {integer})*\)|(?:=|!=|<>|<=|>=|<|>) {text}"
+                r"|IS (?:NOT )?(?:TRUE|FALSE|UNKNOWN|DISTINCT FROM (?:{integer}|NULL|TRUE|FALSE|{text}))|(?:NOT )?IN \({integer}(?:, {integer})*\)|(?:=|!=|<>|<=|>=|<|>) (?:TRUE|FALSE|{text})"
             )
         } else {
             String::new()
@@ -314,12 +314,19 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize
     let mut group = None;
     for i in 0..64 {
         if engine == "POSTGRES"
-            && let Some(inner) = rest.strip_prefix('(')
+            && let Some(inner) = rest
+                .strip_prefix('(')
+                .or_else(|| rest.strip_prefix("NOT ("))
         {
             if group.replace(i).is_some() {
                 return None;
             }
             rest = inner;
+        }
+        // Findings point to the comparison itself even when the WHERE
+        // clause negates that comparison or its enclosing group.
+        if engine == "POSTGRES" {
+            rest = rest.strip_prefix("NOT ").unwrap_or(rest);
         }
         let start = body.len() - rest.len();
         let captures = dialect.comparison.captures(rest)?;

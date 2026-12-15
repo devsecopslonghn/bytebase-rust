@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 4,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 43,
+    "cases": 44,
     "status": "passed",
     "services_cleaned": true
   },
@@ -346,6 +346,16 @@
         "status": 200,
         "body": {
           "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=id + 11 WHERE (id BETWEEN 1 AND 3 OR balance IS NOT DISTINCT FROM NULL) AND id NOT IN (7,8)\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "negated grouping retains original SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE public.users SET balance=11 WHERE NOT (id BETWEEN 2 AND 4 OR NOT balance IS NOT NULL)\n*/\nINSERT INTO \"public\".\"users\" (\"id\", \"balance\", \"Display;Name\", \"untouched\") SELECT \"id\", \"balance\", \"Display;Name\", \"untouched\" FROM \"backup\".\"copied\" ON CONFLICT ON CONSTRAINT \"users_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
         },
         "cookies": []
       }

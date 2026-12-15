@@ -156,6 +156,10 @@ def verify(urls,ports,managed):
     restored=check('grouped conditions retain original SQL')['body']['statement']
     assert grouped in restored and 'EXCLUDED."balance"' in restored and 'EXCLUDED."id"' not in restored
     pattern = """UPDATE public.users SET "Display;Name"="Display;Name" || ';a,b' WHERE "Display;Name" NOT ILIKE 'X!_%' ESCAPE '!' AND balance>0;"""
+    negated = "NOT (id BETWEEN 2 AND 4 OR NOT balance IS NOT NULL)"
+    sheet(f'UPDATE public.users SET balance=11 WHERE {negated};')
+    restored=check('negated grouping retains original SQL')['body']['statement']
+    assert negated in restored and 'EXCLUDED."balance"' in restored
     sheet(pattern)
     restored=check('concatenation and escaped pattern')['body']['statement']
     assert 'EXCLUDED."Display;Name"' in restored and 'EXCLUDED."balance"' not in restored

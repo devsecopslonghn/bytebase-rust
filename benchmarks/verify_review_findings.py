@@ -391,6 +391,11 @@ def verify(root, urls, ports, source):
     run(mixed_drop, dict(attempt='117', keptCount=1), 1, both[::-1])
     run(mixed_drop + '\nALTER TABLE public.metrics ADD PRIMARY KEY (id, tenant);',
         dict(attempt='118', supersededCount=1), 0, both)
+    key_policy(['SYNTAX','REQUIRE_WHERE','REQUIRE_IS_NULL'])
+    negated = "UPDATE public.accounts SET active=FALSE WHERE NOT (active = TRUE OR NOT id = NULL);"
+    run(negated, dict(attempt='119', postedCount=1), 1, both)
+    run(negated, dict(attempt='120', keptCount=1), 1, both[::-1])
+    run(negated.replace('id = NULL','id IS NULL'), dict(attempt='121', supersededCount=1), 0, both)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

@@ -2416,3 +2416,11 @@ observed partial writes when activation or closure fails. A retry after
 finding completed returns the persisted issue. Unsupported grant rules
 fail before writing a finding. Only the request flags for export and
 unmasking, constant rules and constant fallbacks are supported here.
+
+### Preserve SQL three-valued logic
+
+Allow NOT on individual predicates and on a single level of grouping.
+Keep BETWEEN and its AND together. Passing the original WHERE condition
+to PostgreSQL preserves null semantics for backup and mutation. Reject
+incomplete groups and trailing unsupported commands before execution.
+The review changes are specific to PostgreSQL.

@@ -31,7 +31,10 @@ pub(super) fn predicate() -> String {
     // One explicit grouping level. Keep the original text and PostgreSQL
     // precedence when copying rows and when logging rollback ranges.
     let join = r"\s+(?:AND|OR)\s+";
-    let group = format!(r"\(\s*{term}(?:{join}{term})*\s*\)");
+    // NOT binds to a predicate (including BETWEEN) or the entire group.
+    // Keep it in the captured SQL so backup and execution agree on NULL.
+    let term = format!(r"(?:NOT\s+)?{term}");
+    let group = format!(r"(?:NOT\s+)?\(\s*{term}(?:{join}{term})*\s*\)");
     let condition = format!(r"(?:{term}|{group})");
     format!(r"{condition}(?:{join}{condition})*")
 }

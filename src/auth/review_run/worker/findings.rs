@@ -526,6 +526,27 @@ mod tests {
     }
 
     #[test]
+    fn negated_postgres_predicates_keep_null_comparison_offsets() {
+        let prefix = "DELETE FROM public.t WHERE NOT (active = TRUE OR NOT ";
+        let sql = format!("{prefix}id = NULL)");
+        let found = super::filtered(&sql, "POSTGRES").unwrap();
+        assert_eq!(found.len(), 1);
+        assert_eq!(&sql[found[0].0.start..found[0].1], "id = NULL");
+        assert!(super::filtered("DELETE FROM t WHERE NOT id = NULL", "MYSQL").is_none());
+        for tail in [
+            "NOT",
+            "NOT NOT x = 1",
+            "NOT (x = 1 OR )",
+            "NOT (x = 1 OR y = NULL",
+        ] {
+            assert!(
+                super::filtered(&format!("DELETE FROM public.t WHERE {tail}"), "POSTGRES")
+                    .is_none()
+            );
+        }
+    }
+
+    #[test]
     fn postgres_pattern_review_preserves_dialect_and_whole_statement_guards() {
         let sql = "UPDATE public.t SET x=x || '; O''Brien' WHERE x ILIKE 'a!_%' ESCAPE '!';";
         let run = |statement: &str, engine: &str| {

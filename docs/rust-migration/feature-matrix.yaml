@@ -2593,7 +2593,8 @@
         "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion.",
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
-        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion."
+        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
       ],
       "dependencies": [
         "metadata"
@@ -2610,7 +2611,10 @@
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/review_run/worker/rules.rs",
         "src/auth/review_run/worker/rules",
-        "src/main.rs"
+        "src/main.rs",
+        "src/auth/rollouts/postgres_dml.rs",
+        "src/auth/rollouts/scheduler/postgres/backup.rs",
+        "src/auth/rollouts/runs/rollback/statements.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -2636,7 +2640,12 @@
         "benchmarks/results/m2-mixed-key-tables-affected.json",
         "benchmarks/results/m2-mixed-key-tables-timings.json",
         "benchmarks/results/m2-direct-issue-affected.json",
-        "benchmarks/results/m2-direct-issue-timings.json"
+        "benchmarks/results/m2-direct-issue-timings.json",
+        "benchmarks/verify_task_pg_backup.py",
+        "benchmarks/verify_task_pg_retry.py",
+        "benchmarks/verify_task_rollback.py",
+        "benchmarks/results/m2-postgres-negation-affected.json",
+        "benchmarks/results/m2-postgres-negation-timings.json"
       ],
       "status": "implementing"
     },
@@ -2794,7 +2803,8 @@
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
-        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion."
+        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
       ],
       "dependencies": [
         "metadata",
@@ -2821,7 +2831,9 @@
         "src/auth/rollouts/create/automatic.rs",
         "src/auth/rollouts/create/write.rs",
         "src/auth/pg_schema.rs",
-        "src/auth/rollouts/scheduler/postgres/create.rs"
+        "src/auth/rollouts/scheduler/postgres/create.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/rollouts/runs/rollback/statements.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2875,7 +2887,11 @@
         "benchmarks/results/m2-mixed-key-tables-affected.json",
         "benchmarks/results/m2-mixed-key-tables-timings.json",
         "benchmarks/results/m2-direct-issue-affected.json",
-        "benchmarks/results/m2-direct-issue-timings.json"
+        "benchmarks/results/m2-direct-issue-timings.json",
+        "benchmarks/verify_task_rollback.py",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-postgres-negation-affected.json",
+        "benchmarks/results/m2-postgres-negation-timings.json"
       ],
       "status": "implementing"
     },
@@ -3278,7 +3294,8 @@
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
-        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3292,7 +3309,11 @@
         "src/auth/instances/create.rs",
         "src/auth/instances/sources.rs",
         "src/auth/pg_schema.rs",
-        "src/auth/database/definition.rs"
+        "src/auth/database/definition.rs",
+        "src/auth/rollouts/postgres_dml.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/rollouts/scheduler/postgres/backup.rs",
+        "src/auth/rollouts/runs/rollback/statements.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3311,7 +3332,13 @@
         "benchmarks/results/m2-catalog-batches-affected.json",
         "benchmarks/results/m2-postgres-comments-affected.json",
         "benchmarks/results/m2-mixed-key-tables-affected.json",
-        "benchmarks/results/m2-mixed-key-tables-timings.json"
+        "benchmarks/results/m2-mixed-key-tables-timings.json",
+        "benchmarks/verify_task_pg_backup.py",
+        "benchmarks/verify_task_pg_retry.py",
+        "benchmarks/verify_task_rollback.py",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-postgres-negation-affected.json",
+        "benchmarks/results/m2-postgres-negation-timings.json"
       ],
       "status": "implementing"
     },

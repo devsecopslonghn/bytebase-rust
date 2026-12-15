@@ -2136,3 +2136,11 @@ as plan approvals. It checks the project, creator, type, status and original
 payload at write time. A replaced finding is returned without activating
 the grant. A matching template keeps the request pending. A skipped
 finding can activate the grant or bind the role before closing the issue.
+
+### PostgreSQL negation across review and backup
+
+Review consumes a prefix NOT before locating a comparison or group. The
+finding points to the comparison inside the expression. The executor,
+prior backup and rollback preview use the same predicate grammar and
+retain the submitted text. PostgreSQL evaluates the condition against the
+target rows, including comparisons that yield an unknown result.

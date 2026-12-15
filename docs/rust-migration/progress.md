@@ -2599,3 +2599,9 @@ Submitted database changes now notify matching project webhooks after
 activity recording. Local release comparisons and separate loopback checks
 passed. CI pending. Grant retries cover access and project roles.
 General grant CEL, direct messaging and other event types remain incomplete.
+
+### 2026-12-15 PostgreSQL negation and prior backup
+
+PostgreSQL review and execution now handle negation on bounded predicates
+and single-level groups. Checked managed rows, rollback, archive metadata,
+review findings and recovery. Full CI pending.

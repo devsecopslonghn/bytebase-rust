@@ -872,6 +872,25 @@ mod tests {
     }
 
     #[test]
+    fn negation_preserves_complete_postgres_terms() {
+        assert!(supported(
+            "UPDATE public.t SET enabled=TRUE WHERE NOT (id BETWEEN 1 AND 3 OR NOT enabled IS NULL) AND NOT v LIKE 'NOT %';"
+        ));
+        for condition in [
+            "NOT",
+            "NOT TRUE",
+            "NOT (x=1 OR)",
+            "NOT (x=1) OR TRUE",
+            "NOT NOT id=2",
+            "NOT (x=1); COMMIT",
+        ] {
+            assert!(!supported(&format!(
+                "DELETE FROM public.t WHERE {condition}"
+            )));
+        }
+    }
+
+    #[test]
     fn text_changes_require_literal_patterns_and_an_entire_sheet() {
         assert!(supported(
             "UPDATE public.t SET v=v || 'x;''y' WHERE (v ILIKE 'O''B%' OR v LIKE '%!_%' ESCAPE '!') AND id=1; DELETE FROM public.t WHERE v NOT LIKE 'a%';"

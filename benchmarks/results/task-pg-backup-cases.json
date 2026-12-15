@@ -516,7 +516,7 @@
                 {
                   "endPosition": {
                     "line": 1,
-                    "column": 46
+                    "column": 85
                   },
                   "sourceTable": {
                     "table": "saved",
@@ -546,7 +546,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 46
+              "end": 85
             }
           }
         },
@@ -634,7 +634,7 @@
       "preview": {
         "status": 200,
         "body": {
-          "statement": "/*\nOriginal SQL:\nUPDATE public.saved SET balance=29 WHERE id=1\n*/\nINSERT INTO \"public\".\"saved\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"bbdataarchive\".\"_TIME_saved_public\" ON CONFLICT ON CONSTRAINT \"saved_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
+          "statement": "/*\nOriginal SQL:\nUPDATE public.saved SET balance=29 WHERE NOT (id=2 OR NOT balance BETWEEN 40 AND 43)\n*/\nINSERT INTO \"public\".\"saved\" (\"id\", \"balance\") SELECT \"id\", \"balance\" FROM \"bbdataarchive\".\"_TIME_saved_public\" ON CONFLICT ON CONSTRAINT \"saved_pkey\" DO UPDATE SET \"balance\" = EXCLUDED.\"balance\";"
         },
         "cookies": []
       },
