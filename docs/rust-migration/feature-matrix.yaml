@@ -1556,7 +1556,8 @@
         "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes.",
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
-        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files."
+        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1666,7 +1667,8 @@
         "benchmarks/results/m2-mysql-archive-groups-affected.json",
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
-        "benchmarks/results/m2-versioned-resume-affected.json"
+        "benchmarks/results/m2-versioned-resume-affected.json",
+        "benchmarks/results/m2-release-reconcile-affected.json"
       ],
       "status": "implementing"
     },
@@ -3102,7 +3104,8 @@
         "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes.",
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
-        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files."
+        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
       ],
       "dependencies": [
         "metadata",
@@ -3233,7 +3236,8 @@
         "benchmarks/results/m2-mysql-archive-groups-affected.json",
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
-        "benchmarks/results/m2-versioned-resume-affected.json"
+        "benchmarks/results/m2-versioned-resume-affected.json",
+        "benchmarks/results/m2-release-reconcile-affected.json"
       ],
       "status": "implementing"
     },
@@ -3621,7 +3625,8 @@
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
-        "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections."
+        "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3694,7 +3699,8 @@
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
         "benchmarks/results/m2-versioned-resume-affected.json",
-        "benchmarks/results/m2-mysql-review-additions-affected.json"
+        "benchmarks/results/m2-mysql-review-additions-affected.json",
+        "benchmarks/results/m2-release-reconcile-affected.json"
       ],
       "status": "implementing"
     },

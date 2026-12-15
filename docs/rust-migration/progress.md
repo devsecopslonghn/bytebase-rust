@@ -2809,3 +2809,9 @@ Full CI pending.
 ReviewRun handles a bounded sequence of MySQL table creation, additive
 DDL and integer inserts. Arbitrary mixed DDL, joins and more complex
 constraints remain open. Full CI pending.
+
+### 2026-12-16 Release revision changes during claim
+
+The worker reconciles both new and retired revisions during claim.
+Concurrent changes after the execution snapshot and declarative
+releases remain open. Full CI pending.

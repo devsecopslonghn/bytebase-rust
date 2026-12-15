@@ -692,6 +692,37 @@ def crash_transfer(root,urls,managed,binaries,phase):
                 assert '`settled`' in state['ddl'] and state['ledger']=='1\t40\t0\n2\t2\t0\n3\t8\t0',state
                 state['dump']=sql(url,"SELECT raw_dump FROM db_schema WHERE db_name='alpha'")
                 assert '`settled`' in state['dump'],state
+                # Restore the reference retired by the retry test. Retire its
+                # revision during claim and verify exactly one further debit.
+                sql(url,"""INSERT INTO sheet_blob_ref(project,sha256)
+                        SELECT 'alpha',decode(payload->>'sheetSha256','hex') FROM revision
+                        WHERE instance='local' AND db_name='alpha' AND version='001' AND deleted_at IS NULL;
+                    CREATE FUNCTION retire_debit() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN
+                        UPDATE revision SET deleted_at=now(),deleter='a@example.com'
+                        WHERE instance='local' AND db_name='alpha' AND version='001' AND deleted_at IS NULL;
+                        RETURN NEW;
+                    END $$;
+                    CREATE TRIGGER retire_debit AFTER UPDATE OF status ON task_run
+                        FOR EACH ROW WHEN (NEW.id=25 AND NEW.status='RUNNING' AND OLD.status='AVAILABLE')
+                        EXECUTE FUNCTION retire_debit();
+                    INSERT INTO plan(project,id,creator,name,description)
+                        VALUES ('alpha',25,'a@example.com','Release','');
+                    INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+                        SELECT project,25,25,instance,environment,db_name,type,payload FROM task WHERE id=20 AND project='alpha';
+                    INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',25,25,0,'AVAILABLE')""")
+                wait_for(url,"SELECT status FROM task_run WHERE id=25",'DONE')
+                wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=25",'1')
+                again=state['reactivated']=json.loads(sql(url,"""SELECT json_build_object(
+                    'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id=25),
+                    'result',(SELECT result FROM task_run WHERE id=25),
+                    'revision',(SELECT payload FROM revision WHERE instance='local' AND db_name='alpha' AND version='001' AND deleted_at IS NULL),
+                    'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id=25),
+                    'audit',(SELECT count(*) FROM audit_log))"""))
+                again['amount']=execute('SELECT amount FROM ledger WHERE id=1')
+                assert again['amount']=='38' and again['revision']['taskRun'].endswith('/25/taskRuns/25'),again
+                assert [e['releaseFileExecute']['version'] for e in again['logs']
+                        if e['type']=='RELEASE_FILE_EXECUTE']==['001'],again
             assert state['rows']==expected and not state['delivery'],state
             assert len(state['history'])==len(state['runs'])==phase,state
             assert all(status=='FAILED' and result['detail']=='Task run abandoned: owning replica stopped responding'

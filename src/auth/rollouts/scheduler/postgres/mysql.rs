@@ -331,22 +331,27 @@ impl Script {
         history: &str,
         success: bool,
     ) -> Result<(), Error> {
-        let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
-        let snapshot = async {
-            tokio::time::timeout(
-                Duration::from_secs(10),
-                crate::auth::instances::mysql::read_schema(
-                    &job.source,
-                    secret,
-                    &job.database,
-                    backup,
-                ),
-            )
-            .await
-            .map_err(|_| Error::Deadline(false))?
-            .map_err(|_| Error::Other("failed to sync MySQL schema".into()))
-        };
+        let snapshot = Self::snapshot(job, secret, Self::backup_available(db, job).await?);
         job.finish_snapshot(db, history, success, snapshot).await
+    }
+
+    pub(super) async fn backup_available(db: &Client, job: &Attempt) -> Result<bool, Error> {
+        let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
+        Ok(backup)
+    }
+
+    pub(super) async fn snapshot(
+        job: &Attempt,
+        secret: &str,
+        backup: bool,
+    ) -> Result<crate::store::schema_history::Snapshot, Error> {
+        tokio::time::timeout(
+            Duration::from_secs(10),
+            crate::auth::instances::mysql::read_schema(&job.source, secret, &job.database, backup),
+        )
+        .await
+        .map_err(|_| Error::Deadline(false))?
+        .map_err(|_| Error::Other("failed to sync MySQL schema".into()))
     }
 
     async fn transact(

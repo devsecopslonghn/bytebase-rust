@@ -312,7 +312,37 @@ def interrupted(root, urls, targets, binaries):
             assert [h[0] for h in data['history'][-2:]]==['PENDING','DONE'],data
             resumed.append(data)
         assert resumed[0]==resumed[1],resumed
-        return [crashed,dict(reconciled='second revision at claim',state=resumed[0])]
+        # Retiring the last revision at claim must reactivate its sheet.
+        for url,(_,managed) in zip(urls,targets):
+            sql(managed,'UPDATE accounts SET amount=35 WHERE id=1')
+            sql(url,"""CREATE FUNCTION retire_revision() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    UPDATE revision SET deleted_at=now(),deleter='a@example.com'
+                    WHERE instance='local' AND db_name='alpha' AND version='003' AND deleted_at IS NULL;
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER retire_revision AFTER UPDATE OF status ON task_run
+                    FOR EACH ROW WHEN (NEW.id=8 AND NEW.status='RUNNING' AND OLD.status='AVAILABLE')
+                    EXECUTE FUNCTION retire_revision();
+                INSERT INTO plan(project,id,creator,name,description)
+                    VALUES ('alpha',8,'a@example.com','Release','');
+                INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+                    SELECT project,8,8,instance,environment,db_name,type,payload FROM task WHERE id=2 AND project='alpha';
+                INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',8,8,0,'AVAILABLE')""")
+        retired=[]
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,"SELECT status FROM task_run WHERE id=8",'DONE')
+            wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=8",'1')
+            data=snapshot(url,managed,8,8)
+            assert data['rows']=='1|30\n2|20' and data['db']['release']==RELEASE,data
+            assert [v[0] for v in data['versions']]==['001','002','003'],data
+            assert data['versions'][-1][1]['taskRun'].endswith('/8/taskRuns/8'),data
+            assert [e['releaseFileExecute']['version'] for e in data['logs']
+                    if e['type']=='RELEASE_FILE_EXECUTE']==['003'],data
+            retired.append(data)
+        assert retired[0]==retired[1],retired
+        return [crashed,dict(reconciled='second revision at claim',state=resumed[0]),
+                dict(retired='last revision at claim',state=retired[0])]
 
 
 def main():

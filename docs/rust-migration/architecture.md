@@ -2397,3 +2397,10 @@ ReviewRun and the task executor share the grammar for MySQL integer
 column additions and single-column indexes. Review tracks declared
 columns and indexes in statement order for tables created in a sheet.
 Primary key findings stay anchored to the original CREATE.
+
+### Reconcile version changes at claim
+
+Versioned attempts retain the bounded release manifest through claim.
+When active versions change, the worker reconstructs the pending list
+in release order. It checks project references and content digests again
+and rechecks MySQL schema dependencies before executing the new list.

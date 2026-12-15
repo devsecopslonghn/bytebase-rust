@@ -2674,3 +2674,10 @@ An index does not satisfy the primary key rule. Only a valid key on
 declared columns clears the finding. Reject duplicate declarations and
 unknown columns during local projection. Keep unfiltered mutations
 visible after standalone ALTER statements.
+
+### Reconcile version changes at claim
+
+A revision retired at claim makes the corresponding file eligible
+again. A new revision prevents replay. Follow the same checks for
+reinstated files as for the initial attempt. If a required sheet is
+unavailable, stop before issuing writes from the refreshed list.

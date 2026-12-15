@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 9,
+    "cases": 10,
     "status": "passed",
     "web_calls": 0,
     "services_cleaned": true
@@ -3116,6 +3116,611 @@
             "DONE",
             {
               "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ]
+        ],
+        "audit": [
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+            "parent": "projects/alpha",
+            "request": {
+              "parent": "projects/alpha/plans/7/rollout/stages/prod",
+              "tasks": [
+                "projects/alpha/plans/7/rollout/stages/prod/tasks/7"
+              ]
+            },
+            "resource": "projects/alpha/plans/7/rollout/stages/prod",
+            "response": {},
+            "severity": "INFO"
+          },
+          {
+            "user": "users/a@example.com",
+            "method": "/bytebase.v1.RolloutService/BatchCancelTaskRuns",
+            "parent": "projects/alpha",
+            "request": {
+              "parent": "projects/alpha/plans/7/rollout/stages/prod/tasks/-",
+              "taskRuns": [
+                "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/106"
+              ]
+            },
+            "resource": "projects/alpha/plans/7/rollout/stages/prod/tasks/-",
+            "response": {},
+            "severity": "INFO"
+          }
+        ],
+        "rows": "1|30\n2|20"
+      }
+    },
+    {
+      "retired": "last revision at claim",
+      "state": {
+        "run": [
+          "DONE",
+          {}
+        ],
+        "logs": [
+          {
+            "type": "RELEASE_FILE_EXECUTE",
+            "releaseFileExecute": {
+              "version": "003",
+              "filePath": "v3.sql"
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "commandExecute": {
+              "range": {
+                "end": 48
+              }
+            }
+          },
+          {
+            "type": "COMMAND_RESPONSE",
+            "commandResponse": {
+              "affectedRows": "1",
+              "allAffectedRows": [
+                "1"
+              ]
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          },
+          {
+            "type": "DATABASE_SYNC_START",
+            "databaseSyncStart": {}
+          },
+          {
+            "type": "DATABASE_SYNC_END",
+            "databaseSyncEnd": {}
+          }
+        ],
+        "delivery": [
+          "PIPELINE_COMPLETED"
+        ],
+        "versions": [
+          [
+            "001",
+            {
+              "file": "v1.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+              "sheetSha256": "2317e0b30c9b95b585a2751140228c4f295407abf1c626ca17640d0b29c6ae30"
+            }
+          ],
+          [
+            "002",
+            {
+              "type": "VERSIONED"
+            }
+          ],
+          [
+            "003",
+            {
+              "file": "v3.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+              "sheetSha256": "eedc209be5da87215af58d6496278f36ad298f1807d9e1593279bd9964ff75e0"
+            }
+          ]
+        ],
+        "db": {
+          "release": "projects/alpha/releases/train",
+          "syncStatus": "SYNC_STATUS_OK"
+        },
+        "history": [
+          [
+            "FAILED",
+            {
+              "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/101",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/102",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/103",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "FAILED",
+            {
+              "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/104",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/105",
+              "gitCommit": "unknown"
+            },
+            null,
+            null
+          ],
+          [
+            "FAILED",
+            {
+              "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/106",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "PENDING",
+            {
+              "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+              "gitCommit": "unknown"
+            },
+            null,
+            null
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+              "gitCommit": "unknown"
+            },
+            {
+              "name": "alpha",
+              "schemas": [
+                {
+                  "name": "public",
+                  "tables": [
+                    {
+                      "name": "accounts",
+                      "columns": [
+                        {
+                          "name": "id",
+                          "position": 1,
+                          "type": "integer",
+                          "notNullConstraintName": "accounts_id_not_null"
+                        },
+                        {
+                          "name": "amount",
+                          "position": 2,
+                          "nullable": true,
+                          "type": "integer"
+                        }
+                      ],
+                      "indexes": [
+                        {
+                          "name": "accounts_pkey",
+                          "expressions": [
+                            "id"
+                          ],
+                          "descending": [
+                            false
+                          ],
+                          "type": "btree",
+                          "unique": true,
+                          "primary": true,
+                          "definition": "CREATE UNIQUE INDEX accounts_pkey ON public.accounts USING btree (id);",
+                          "isConstraint": true,
+                          "opclassNames": [
+                            "int4_ops"
+                          ],
+                          "opclassDefaults": [
+                            true
+                          ]
+                        }
+                      ],
+                      "dataSize": "8192",
+                      "indexSize": "16384",
+                      "owner": "preview"
+                    }
+                  ],
+                  "owner": "pg_database_owner",
+                  "comment": "standard public schema"
+                }
+              ],
+              "characterSet": "UTF8",
+              "collation": "C",
+              "owner": "preview",
+              "searchPath": "\"$user\", public"
+            },
+            "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"accounts\" (\n    \"id\" integer NOT NULL,\n    \"amount\" integer\n);\n\nALTER TABLE \"public\".\"accounts\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"accounts\" ADD CONSTRAINT \"accounts_pkey\" PRIMARY KEY (id);\n\n"
+          ],
+          [
+            "DONE",
+            {
+              "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
               "gitCommit": "unknown"
             },
             {

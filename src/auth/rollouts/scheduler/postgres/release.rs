@@ -12,6 +12,7 @@ use tokio_postgres_rustls::MakeRustlsConnect;
 
 pub(super) struct Release {
     name: String,
+    entries: Vec<Value>,
     files: Vec<File>,
     skipped: HashSet<String>,
 }
@@ -40,8 +41,8 @@ impl Release {
         retries: u32,
         mysql: bool,
     ) -> Option<Self> {
-        let payload: Value = serde_json::from_str(row.get(17)).ok()?;
-        let entries = payload["files"].as_array()?;
+        let mut payload: Value = serde_json::from_str(row.get(17)).ok()?;
+        let entries = std::mem::take(payload.get_mut("files")?.as_array_mut()?);
         if !(1..=16).contains(&entries.len()) {
             return None;
         }
@@ -49,7 +50,7 @@ impl Release {
         // A durable revision wins before any sheet lookup. A retry can
         // outlive archived sheet references from earlier release files.
         let mut versions = Vec::with_capacity(entries.len());
-        for file in entries {
+        for file in &entries {
             let version = file["version"].as_str().filter(|v| !v.is_empty())?;
             if versions.contains(&version) {
                 return None;
@@ -59,9 +60,27 @@ impl Release {
         let skipped = Self::applied(tx, row.get(4), row.get(5), &versions)
             .await
             .ok()?;
+        let files = Self::pending(tx, project, &entries, &skipped, retries, mysql).await?;
+        Some(Self {
+            name: row.get(16),
+            entries,
+            files,
+            skipped,
+        })
+    }
+
+    async fn pending(
+        db: &impl tokio_postgres::GenericClient,
+        project: &str,
+        entries: &[Value],
+        skipped: &HashSet<String>,
+        retries: u32,
+        mysql: bool,
+    ) -> Option<Vec<File>> {
         let mut pending = Vec::new();
         let mut hashes = Vec::new();
-        for (entry, version) in entries.iter().zip(versions) {
+        for entry in entries {
+            let version = entry["version"].as_str()?;
             if skipped.contains(version) {
                 continue;
             }
@@ -73,15 +92,11 @@ impl Release {
             hashes.push(sha);
         }
         if pending.is_empty() {
-            return Some(Self {
-                name: row.get(16),
-                files: Vec::new(),
-                skipped,
-            });
+            return Some(Vec::new());
         }
         // Fetch each blob once, even when several versions use the same sheet.
         let mut sheets = HashMap::new();
-        for sheet in tx
+        for sheet in db
             .query(
                 "SELECT encode(b.sha256,'hex'),b.content FROM sheet_blob b
             JOIN sheet_blob_ref ref USING(sha256) WHERE ref.project=$1 AND b.sha256 IN
@@ -118,16 +133,15 @@ impl Release {
                 script,
             });
         }
-        Some(Self {
-            name: row.get(16),
-            files,
-            skipped,
-        })
+        Some(files)
     }
 
     pub(super) fn supports_mysql(&self, metadata: &str) -> bool {
-        let scripts = self
-            .files
+        Self::supports_files(&self.files, metadata)
+    }
+
+    fn supports_files(files: &[File], metadata: &str) -> bool {
+        let scripts = files
             .iter()
             .map(|file| match &file.script {
                 FileScript::Mysql(script) => Some(script),
@@ -228,14 +242,32 @@ impl Release {
     ) -> Result<(), Error> {
         let applied = self.current_versions(db, job).await?;
         let result = async {
-            // Never report success for a skipped file invalidated after claim.
-            if !self.skipped.is_subset(&applied) {
-                return Err(Error::Other("release revision changed after claim".into()));
-            }
-            for file in &self.files {
-                if applied.contains(&file.version) {
-                    continue;
+            // Reconcile both directions. A revision may have been retired
+            // or committed while the worker was claiming this attempt.
+            let refreshed;
+            let files = if applied == self.skipped {
+                &self.files
+            } else {
+                refreshed = Self::pending(
+                    db,
+                    &job.project,
+                    &self.entries,
+                    &applied,
+                    job.retries,
+                    matches!(target, Target::Mysql(_)),
+                )
+                .await
+                .ok_or_else(|| Error::Other("release sheets unavailable after claim".into()))?;
+                if let Target::Mysql(secret) = &target {
+                    let backup = mysql::Script::backup_available(db, job).await?;
+                    let schema = mysql::Script::snapshot(job, secret, backup).await?;
+                    if !Self::supports_files(&refreshed, &schema.metadata) {
+                        return Err(Error::Other("release schema changed after claim".into()));
+                    }
                 }
+                &refreshed
+            };
+            for file in files {
                 if !job.owned(db).await? {
                     return Err(Error::Cancelled);
                 }

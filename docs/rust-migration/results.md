@@ -5610,3 +5610,24 @@ bulk insert. Repeating the review retained the finding. Adding a primary
 key cleared it. Also checked that an unfiltered delete after additive DDL
 still produces a finding and that a WHERE clause clears it.
 See benchmarks/results/m2-mysql-review-additions-* for timing and suite totals.
+
+### 2026-12-16 Release revision changes during claim
+
+[CI 49623279605](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49623279605) passed all seven jobs on
+9171c9b9d91109c2923842d4c3fdbbf5cb2f2cbf in 29 min 21 s.
+
+Review additions CI had not started at local freeze.
+
+On base 7dae337, incremental check took 4 s and 65 focused tests
+took 10 s. The debug build took 34 s. The debug comparison took
+39 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (522 passed, 5 ignored). One release build took 698 s.
+The 6 affected suites took 489 s on that release, with 164 paired
+cases, 20 Connect-Web calls and 8 Rust checks. Full CI pending.
+
+The PostgreSQL fixture registered a committed insert at claim after
+a crash and later retired the last revision at another claim. Only the
+last file ran on each attempt. The MySQL fixture retired a debit at
+claim after restart and checked the resulting amount and replacement
+revision. Compared logs, database effects, audit and delivery.
+See benchmarks/results/m2-release-reconcile-* for timing and suite totals.
