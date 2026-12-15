@@ -38089,7 +38089,87 @@
       ]
     },
     {
-      "preview": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\nALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\nALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text",
+      "create": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2)\n)",
+      "created": {
+        "run": [
+          "DONE",
+          {}
+        ],
+        "projection": [
+          {
+            "name": "zulu",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "reports",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "price",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(12,2)"
+                      }
+                    ],
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2)\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+        ],
+        "history": [
+          "DONE",
+          {
+            "name": "zulu",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "reports",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "integer"
+                      },
+                      {
+                        "name": "price",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(12,2)"
+                      }
+                    ],
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2)\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+        ]
+      },
+      "preview": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\nALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\nALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text;\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone",
       "state": {
         "run": [
           "DONE",
@@ -38111,17 +38191,41 @@
                         "type": "bigint"
                       },
                       {
-                        "name": "active",
+                        "name": "price",
                         "position": 2,
+                        "nullable": true,
+                        "type": "numeric(12,2)"
+                      },
+                      {
+                        "name": "active",
+                        "position": 3,
                         "default": "true",
                         "type": "boolean"
                       },
                       {
                         "name": "note",
-                        "position": 3,
+                        "position": 4,
                         "default": "'O''Brien'::text",
                         "nullable": true,
                         "type": "text"
+                      },
+                      {
+                        "name": "sku",
+                        "position": 5,
+                        "nullable": true,
+                        "type": "character varying(24)"
+                      },
+                      {
+                        "name": "sold",
+                        "position": 6,
+                        "nullable": true,
+                        "type": "timestamp(3) with time zone"
+                      },
+                      {
+                        "name": "updated",
+                        "position": 7,
+                        "nullable": true,
+                        "type": "timestamp without time zone"
                       }
                     ],
                     "dataSize": "16384",
@@ -38137,7 +38241,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"price\" numeric(12,2),\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text,\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
         ],
         "history": [
           "DONE",
@@ -38156,17 +38260,41 @@
                         "type": "bigint"
                       },
                       {
-                        "name": "active",
+                        "name": "price",
                         "position": 2,
+                        "nullable": true,
+                        "type": "numeric(12,2)"
+                      },
+                      {
+                        "name": "active",
+                        "position": 3,
                         "default": "true",
                         "type": "boolean"
                       },
                       {
                         "name": "note",
-                        "position": 3,
+                        "position": 4,
                         "default": "'O''Brien'::text",
                         "nullable": true,
                         "type": "text"
+                      },
+                      {
+                        "name": "sku",
+                        "position": 5,
+                        "nullable": true,
+                        "type": "character varying(24)"
+                      },
+                      {
+                        "name": "sold",
+                        "position": 6,
+                        "nullable": true,
+                        "type": "timestamp(3) with time zone"
+                      },
+                      {
+                        "name": "updated",
+                        "position": 7,
+                        "nullable": true,
+                        "type": "timestamp without time zone"
                       }
                     ],
                     "dataSize": "16384",
@@ -38182,7 +38310,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"price\" numeric(12,2),\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text,\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
         ]
       },
       "audit": [
@@ -38197,6 +38325,20 @@
             ]
           },
           "resource": "projects/alpha/plans/1/rollout/stages/prod",
+          "response": {},
+          "severity": "INFO"
+        },
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.RolloutService/BatchRunTasks",
+          "parent": "projects/alpha",
+          "request": {
+            "parent": "projects/alpha/plans/2/rollout/stages/prod",
+            "tasks": [
+              "projects/alpha/plans/2/rollout/stages/prod/tasks/2"
+            ]
+          },
+          "resource": "projects/alpha/plans/2/rollout/stages/prod",
           "response": {},
           "severity": "INFO"
         }

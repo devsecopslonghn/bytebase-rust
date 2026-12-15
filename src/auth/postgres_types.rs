@@ -26,7 +26,7 @@ pub(super) fn columns(fields: &str) -> impl Iterator<Item = &str> {
 // Synchronized column types use format_type spellings rather than
 // aliases from the original CREATE. Do not infer a key for domains,
 // arrays or expressions from a matching type prefix.
-pub(super) fn catalog_key(ty: &str) -> bool {
+pub(super) fn catalog_scalar(ty: &str) -> bool {
     use regex::Regex;
     use std::sync::LazyLock;
     static SCALAR: LazyLock<Regex> = LazyLock::new(|| {
@@ -35,6 +35,84 @@ pub(super) fn catalog_key(ty: &str) -> bool {
     ).unwrap()
     });
     SCALAR.is_match(ty)
+}
+
+pub(super) fn preview_identifier(name: &str) -> bool {
+    use std::sync::LazyLock;
+    static NAME: LazyLock<regex::Regex> =
+        LazyLock::new(|| regex::Regex::new(r"\A[a-z_][a-z_0-9]{0,62}\z").unwrap());
+    NAME.is_match(name)
+        && !include_str!("review_run/worker/rules/postgres.txt")
+            .lines()
+            .any(|kw| kw == name)
+}
+
+// A whole migration containing only ADD COLUMN and integer type changes
+// cannot remove a key or rename an object under the supported review rules.
+pub(super) fn preview_edits(sql: &str) -> bool {
+    fn edit(line: &str) -> Option<(&str, &str)> {
+        let (table, op) = line.strip_prefix("ALTER TABLE public.")?.split_once(' ')?;
+        let column = if let Some(rest) = op.strip_prefix("ADD COLUMN ") {
+            let (column, definition) = rest.split_once(' ')?;
+            let (kind, default) = definition
+                .split_once(" DEFAULT ")
+                .map_or((definition, None), |(k, d)| (k, Some(d)));
+            let kind = kind.strip_suffix(" NOT NULL").unwrap_or(kind);
+            if !catalog_scalar(kind)
+                || default.is_some_and(|expr| !super::pg_schema::column_default(kind, expr))
+            {
+                return None;
+            }
+            column
+        } else {
+            let (column, ty) = op.strip_prefix("ALTER COLUMN ")?.split_once(" TYPE ")?;
+            if !matches!(ty, "integer" | "bigint") {
+                return None;
+            }
+            column
+        };
+        (preview_identifier(table) && preview_identifier(column)).then_some((table, column))
+    }
+    let mut table = None;
+    let mut columns = std::collections::HashSet::new();
+    for line in sql.strip_suffix(';').unwrap_or(sql).split(";\n") {
+        let Some((name, column)) = edit(line) else {
+            return false;
+        };
+        if table.replace(name).is_some_and(|old| old != name)
+            || columns.len() >= 64
+            || !columns.insert(column)
+        {
+            return false;
+        }
+    }
+    true
+}
+
+// A single CREATE emitted by DiffMetadata, with no defaults or keys.
+// Both ReviewRun and the executor consume the complete sheet. Keep the
+// quoted spelling and original newlines for statement anchors and logs.
+pub(super) fn preview_table(sql: &str) -> Option<&str> {
+    let body = sql.strip_suffix(';').unwrap_or(sql);
+    let (table, fields) = body
+        .strip_prefix("CREATE TABLE \"public\".\"")?
+        .strip_suffix("\n)")?
+        .split_once("\" (\n")?;
+    if !preview_identifier(table) {
+        return None;
+    }
+    let mut names = std::collections::HashSet::new();
+    for field in fields.split(",\n") {
+        let (name, kind) = field.strip_prefix("    \"")?.split_once("\" ")?;
+        if names.len() >= 128
+            || !preview_identifier(name)
+            || !names.insert(name)
+            || !catalog_scalar(kind.strip_suffix(" NOT NULL").unwrap_or(kind))
+        {
+            return None;
+        }
+    }
+    Some(table)
 }
 
 #[cfg(test)]
@@ -52,7 +130,7 @@ mod tests {
             "date",
             "boolean",
         ] {
-            assert!(catalog_key(ty), "{ty}");
+            assert!(catalog_scalar(ty), "{ty}");
         }
         for ty in [
             "integer[]",
@@ -62,7 +140,7 @@ mod tests {
             "timestamp(7) with time zone",
             "jsonb",
         ] {
-            assert!(!catalog_key(ty), "{ty}");
+            assert!(!catalog_scalar(ty), "{ty}");
         }
     }
 }

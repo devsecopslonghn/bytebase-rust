@@ -303,7 +303,11 @@ impl Script {
         let mut fresh = FreshTables::default();
         while pos < body.len() {
             let rest = &body[pos..];
-            if let Some(command) = WRITE.find(rest) {
+            if pos == 0 && !autocommit && crate::auth::postgres_types::preview_table(rest).is_some()
+            {
+                pos = body.len();
+                changes_schema = true;
+            } else if let Some(command) = WRITE.find(rest) {
                 pos += command.end();
             } else if let Some(parts) = SCHEMA_CHANGE.captures(rest) {
                 let command = parts.get(0)?;
@@ -968,6 +972,24 @@ mod tests {
             assert!(!supported(&format!(
                 "ALTER TABLE public.events ALTER COLUMN seq TYPE {tail};"
             )));
+        }
+    }
+
+    #[test]
+    fn quoted_preview_create_preserves_public_schema_boundaries() {
+        let create = r#"CREATE TABLE "public"."reports" (
+    "id" integer NOT NULL,
+    "price" numeric(12,2)
+)"#;
+        assert!(supported(create));
+        for invalid in [
+            create.replace("public", "Public"),
+            create.replace("reports", "sales.reports"),
+            create.replace("price", "Price"),
+            create.replace("numeric(12,2)", "numeric(12,2) DEFAULT random()"),
+            format!("{create}; SELECT 1"),
+        ] {
+            assert!(!supported(&invalid), "{invalid}");
         }
     }
 

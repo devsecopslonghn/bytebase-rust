@@ -132,16 +132,22 @@ fn creation_targets(
     {
         return None;
     }
-    let created = super::rules::creations(sql, engine)?;
-    // PostgreSQL named primary keys also create relations in the table's
-    // namespace. Check for collisions on every synchronized target.
-    let names = created
-        .iter()
-        .flat_map(|(name, table)| {
-            std::iter::once(name.trim_start_matches("public."))
-                .chain(table.named_keys.iter().copied())
-        })
-        .collect::<std::collections::HashSet<_>>();
+    let names = if engine == "POSTGRES"
+        && let Some(name) = crate::auth::postgres_types::preview_table(sql)
+    {
+        std::collections::HashSet::from([name])
+    } else {
+        let created = super::rules::creations(sql, engine)?;
+        // PostgreSQL named primary keys also create relations in the table's
+        // namespace. Check for collisions on every synchronized target.
+        created
+            .iter()
+            .flat_map(|(name, table)| {
+                std::iter::once(name.trim_start_matches("public."))
+                    .chain(table.named_keys.iter().copied())
+            })
+            .collect::<std::collections::HashSet<_>>()
+    };
     let mut eligible = Vec::new();
     for (target, raw) in targets.iter().zip(schemas) {
         let db: Value = serde_json::from_str(raw).ok()?;

@@ -201,23 +201,39 @@ fn only(v: &Value, keys: &[&str]) -> Option<()> {
         .then_some(())
 }
 fn identifier(value: &Value) -> Option<&str> {
-    static NAME: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"^[a-z_][a-z_0-9]{0,62}$").unwrap());
     let name = value["name"].as_str()?;
-    (NAME.is_match(name)
-        && !include_str!("../review_run/worker/rules/postgres.txt")
-            .lines()
-            .any(|kw| kw == name))
-    .then_some(name)
+    crate::auth::postgres_types::preview_identifier(name).then_some(name)
 }
 
 // A partial view must not turn an unrecognized object into DROP SQL.
-fn table(meta: &Value) -> Option<Option<Table<'_>>> {
-    only(meta, &["name", "schemas"])?;
+fn table<'a>(meta: &'a Value, peer: &Value) -> Option<Option<Table<'a>>> {
+    // Preserve context from a synchronized editor draft only when both
+    // sides agree. An omitted owner must not imply an ownership change.
+    let context = |a: &Value, b: &Value, keys: &[&str]| {
+        keys.iter().all(|k| a.get(*k) == b.get(*k)).then_some(())
+    };
+    only(
+        meta,
+        &[
+            "name",
+            "schemas",
+            "characterSet",
+            "collation",
+            "owner",
+            "searchPath",
+        ],
+    )?;
+    context(
+        meta,
+        peer,
+        &["characterSet", "collation", "owner", "searchPath"],
+    )?;
     let [schema] = meta["schemas"].as_array()?.as_slice() else {
         return None;
     };
-    only(schema, &["name", "tables"])?;
+    only(schema, &["name", "tables", "owner", "comment"])?;
+    let other = &peer["schemas"][0];
+    context(schema, other, &["owner", "comment"])?;
     if schema["name"] != "public" {
         return None;
     }
@@ -229,7 +245,18 @@ fn table(meta: &Value) -> Option<Option<Table<'_>>> {
         return Some(None);
     }
     let [t] = tables.as_slice() else { return None };
-    only(t, &["name", "columns", "rowCount", "dataSize", "indexSize"])?;
+    only(
+        t,
+        &[
+            "name",
+            "columns",
+            "rowCount",
+            "dataSize",
+            "indexSize",
+            "owner",
+        ],
+    )?;
+    context(t, &other["tables"][0], &["owner"])?;
     let name = identifier(t)?;
     let input = t["columns"].as_array()?;
     if input.is_empty() || input.len() > 128 {
@@ -244,10 +271,7 @@ fn table(meta: &Value) -> Option<Option<Table<'_>>> {
             return None;
         }
         let kind = c["type"].as_str()?;
-        if !matches!(
-            kind,
-            "smallint" | "integer" | "bigint" | "text" | "boolean" | "date" | "uuid"
-        ) {
+        if !crate::auth::postgres_types::catalog_scalar(kind) {
             return None;
         }
         let default = c.get("default").and_then(Value::as_str);
@@ -264,27 +288,53 @@ fn table(meta: &Value) -> Option<Option<Table<'_>>> {
     Some(Some(Table { name, columns }))
 }
 
+// SDL declarations and stored metadata meet at PostgreSQL format_type names.
+// Only normalize aliases after matching the entire declaration.
+fn sdl_type(raw: &str) -> Option<String> {
+    let mut kind = raw
+        .split_ascii_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .to_ascii_lowercase()
+        .replace(", ", ",");
+    let base = kind.split(['(', ' ']).next()?;
+    match base {
+        "varchar" => kind.replace_range(..base.len(), "character varying"),
+        "decimal" => kind.replace_range(..base.len(), "numeric"),
+        "timestamptz" if !kind.contains(' ') => {
+            kind.replace_range(..base.len(), "timestamp");
+            kind.push_str(" with time zone");
+        }
+        "timestamp" if !kind.contains(' ') => kind.push_str(" without time zone"),
+        _ => {}
+    }
+    crate::auth::postgres_types::catalog_scalar(&kind).then_some(kind)
+}
+
 fn parse_sdl(sql: &str) -> Result<Value, ConnectError> {
     static CREATE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
-            r"(?i-u)^\s*create\s+table\s+public\.([a-z_][a-z_0-9]{0,62})\s*\(([a-z_0-9,\s]+)\)\s*;?\s*$",
+            r"(?i-u)^\s*create\s+table\s+public\.([a-z_][a-z_0-9]{0,62})\s*\(([a-z_0-9,()\s]+)\)\s*;?\s*$",
         )
         .unwrap()
     });
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i-u)^\s*([a-z_][a-z_0-9]{0,62})\s+([a-z]+)(\s+not\s+null)?\s*$").unwrap()
+        Regex::new(r"(?i-u)^\s*([a-z_][a-z_0-9]{0,62})\s+([a-z]+(?:\s+varying)?(?:\([0-9]+(?:,\s*[0-9]+)?\))?(?:\s+with(?:out)?\s+time\s+zone)?)(\s+not\s+null)?\s*$").unwrap()
     });
     if sql.len() > 65536 {
         return Err(unsupported());
     }
     let captures = CREATE.captures(sql).ok_or_else(unsupported)?;
     let mut columns = Vec::new();
-    for raw in captures[2].split(',') {
+    for raw in crate::auth::postgres_types::columns(&captures[2]) {
         if columns.len() >= 128 {
             return Err(unsupported());
         }
         let c = COLUMN.captures(raw).ok_or_else(unsupported)?;
-        columns.push(json!({"name":c[1].to_ascii_lowercase(),"type":c[2].to_ascii_lowercase(),"nullable":c.get(3).is_none()}));
+        let kind = sdl_type(&c[2]).ok_or_else(unsupported)?;
+        columns.push(
+            json!({"name":c[1].to_ascii_lowercase(),"type":kind,"nullable":c.get(3).is_none()}),
+        );
     }
     Ok(
         json!({"schemas":[{"name":"public","tables":[{"name":captures[1].to_ascii_lowercase(),"columns":columns}]}]}),
@@ -292,8 +342,8 @@ fn parse_sdl(sql: &str) -> Result<Value, ConnectError> {
 }
 
 fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
-    let before = table(old).ok_or_else(unsupported)?;
-    let after = table(new).ok_or_else(unsupported)?;
+    let before = table(old, new).ok_or_else(unsupported)?;
+    let after = table(new, old).ok_or_else(unsupported)?;
     let suffix = |c: &Column<'_>| {
         let mut out = if c.nullable {
             String::new()
@@ -401,6 +451,56 @@ mod tests {
         let duplicate = parse_sdl("CREATE TABLE public.t (x text, x integer)").unwrap();
         assert!(preview(&old, &duplicate).is_err());
     }
+    #[test]
+    fn diff_typed_columns_keeps_modifiers_and_rejects_partial_types() {
+        let old = parse_sdl("CREATE TABLE public.t (id integer)").unwrap();
+        let typed = parse_sdl("CREATE TABLE public.t (id integer, val DECIMAL(12, 2), label varchar(8), seen timestamptz(3) NOT NULL, stamp timestamp)").unwrap();
+        assert_eq!(
+            preview(&old, &typed).unwrap(),
+            concat!(
+                "ALTER TABLE public.t ADD COLUMN val numeric(12,2);\n",
+                "ALTER TABLE public.t ADD COLUMN label character varying(8);\n",
+                "ALTER TABLE public.t ADD COLUMN seen timestamp(3) with time zone NOT NULL;\n",
+                "ALTER TABLE public.t ADD COLUMN stamp timestamp without time zone"
+            )
+        );
+        let canonical = parse_sdl("CREATE TABLE public.t (id integer, val numeric(12,2), label character varying(8), seen timestamp(3) with time zone NOT NULL, stamp timestamp without time zone)").unwrap();
+        assert_eq!(preview(&canonical, &typed).unwrap(), "");
+        for bad in [
+            "numeric(2,)",
+            "numeric((4))",
+            "varchar(0)",
+            "timestamp(7)",
+            "text unique",
+            "varchar(1)[]",
+            "mytype",
+            "timestamptz without time zone",
+        ] {
+            assert!(
+                parse_sdl(&format!("CREATE TABLE public.t (val {bad})")).is_err(),
+                "{bad}"
+            );
+        }
+        let mut narrowed = typed.clone();
+        narrowed["schemas"][0]["tables"][0]["columns"][2]["type"] = json!("character varying(2)");
+        assert!(preview(&typed, &narrowed).is_err());
+    }
+
+    #[test]
+    fn synchronized_context_must_match_the_editor_draft() {
+        let mut original = parse_sdl("CREATE TABLE public.t (id integer)").unwrap();
+        original["owner"] = json!("db_owner");
+        original["schemas"][0]["comment"] = json!("standard public schema");
+        original["schemas"][0]["tables"][0]["owner"] = json!("editor");
+        assert_eq!(preview(&original, &original).unwrap(), "");
+        for path in ["/owner", "/schemas/0/comment", "/schemas/0/tables/0/owner"] {
+            let mut draft = original.clone();
+            *draft.pointer_mut(path).unwrap() = json!("changed");
+            assert!(preview(&original, &draft).is_err());
+            assert!(preview(&draft, &original).is_err());
+        }
+    }
+
     #[test]
     fn diff_literal_defaults_without_accepting_expressions() {
         let old = parse_sdl("CREATE TABLE public.t (x integer NOT NULL)").unwrap();

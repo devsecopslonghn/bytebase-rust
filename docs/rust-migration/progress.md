@@ -2635,3 +2635,11 @@ PostgreSQL primary keys can reference supported scalar columns in review,
 execution and synchronization. Nondefault collations, expression indexes
 and general schema changes remain open. Affected release gates passed.
 Full CI pending.
+
+### 2026-12-15 PostgreSQL typed schema previews
+
+PostgreSQL typed column previews now cover metadata, raw SDL and changelog
+targets. Compared table creation and a second migration from synchronized
+metadata. Quoted defaults in CREATE, unrelated edits to database context,
+arbitrary type changes and multiple tables remain open. Affected checks
+passed. Full CI pending.

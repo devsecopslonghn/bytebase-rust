@@ -35,6 +35,9 @@ pub(super) fn evaluate(
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
         return None;
     }
+    if engine == "POSTGRES" && crate::auth::postgres_types::preview_edits(sql) {
+        return Some(Vec::new());
+    }
     let mut entries = Vec::<Entry>::new();
     let mut counts = HashMap::new();
     let mut by_rule = HashMap::<_, (usize, Vec<usize>)>::new();
@@ -54,13 +57,23 @@ pub(super) fn evaluate(
     } else {
         None
     };
-    let created = if sql.contains("CREATE TABLE ") {
+    let preview = if engine == "POSTGRES" {
+        crate::auth::postgres_types::preview_table(sql)
+    } else {
+        None
+    };
+    let created = if preview.is_none() && sql.contains("CREATE TABLE ") {
         Some(creations(sql, engine)?)
     } else {
         None
     };
     let mut statements = 0;
-    for (index, line) in sql.lines().enumerate() {
+    // A quoted preview is one validated statement spanning several lines.
+    let lines = preview
+        .map(|_| sql)
+        .into_iter()
+        .chain(sql.lines().take_while(|_| preview.is_none()));
+    for (index, line) in lines.enumerate() {
         if line.is_empty() {
             continue;
         }
@@ -77,19 +90,31 @@ pub(super) fn evaluate(
         {
             continue;
         }
-        let body = line.strip_suffix(';')?;
+        let body = if preview.is_some() {
+            line.strip_suffix(';').unwrap_or(line)
+        } else {
+            line.strip_suffix(';')?
+        };
         // The validated sheet supplies final key state. Keep the finding
         // anchored to the original CREATE, even when later keys intervene.
         let mut violations = if let Some(v) = named_drop.take() {
             vec![(v, body.len())]
-        } else if let Some(tables) = &created {
-            let Some(rest) = body.strip_prefix("CREATE TABLE ") else {
-                continue;
-            };
-            let (table, _) = rest.split_once(' ')?;
-            if !require_key || tables.get(table)?.primary {
+        } else if preview.is_some() || created.is_some() {
+            if !require_key {
                 continue;
             }
+            let table = if let Some(name) = preview {
+                format!("public.{name}")
+            } else {
+                let Some(rest) = body.strip_prefix("CREATE TABLE ") else {
+                    continue;
+                };
+                let (name, _) = rest.split_once(' ')?;
+                if created.as_ref()?.get(name)?.primary {
+                    continue;
+                }
+                name.to_owned()
+            };
             vec![(
                 Violation {
                     rule: "REQUIRE_PRIMARY_KEY",
@@ -166,7 +191,8 @@ pub(super) fn evaluate(
             entries.push(Entry {
                 line: index + 1,
                 start: body[..v.start].chars().count() + 1,
-                end: body[..end].chars().count() + 1,
+                end_line: index + body[..end].lines().count(),
+                end: body[..end].rsplit('\n').next()?.chars().count() + 1,
                 violation: v,
                 key: format!("{key}/{count}"),
             });
@@ -200,7 +226,7 @@ pub(super) fn evaluate(
             "comment":message,
             "statementAnchor":{"specId":spec,"sheetSha256":sha,
                 "startPosition":{"line":entry.line,"column":entry.start},
-                "endPosition":{"line":entry.line,"column":entry.end}},
+                "endPosition":{"line":entry.end_line,"column":entry.end}},
             "reviewMetadata":{"priority":priority,"targets":targets,"ruleType":rule,
                 "codes":codes,"fingerprint":fingerprint},
         }));
@@ -211,6 +237,7 @@ pub(super) fn evaluate(
 struct Entry {
     start: usize,
     line: usize,
+    end_line: usize,
     end: usize,
     violation: super::rules::Violation,
     key: String,
@@ -370,6 +397,39 @@ mod tests {
             );
         }
         assert!(classify("ALTER TABLE public.orders DROP CONSTRAINT fk", "POSTGRES").is_none());
+    }
+
+    #[test]
+    fn review_typed_additions_requires_the_whole_sheet() {
+        let sql = "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\nALTER TABLE public.reports ADD COLUMN rate numeric(12,2)";
+        let review =
+            |s: &str| evaluate(s, "s", "sha", vec!["db".into()], "[1,11]", "POSTGRES", None);
+        assert_eq!(review(sql), Some(Vec::new()));
+        for bad in [
+            format!("{sql};\nDELETE FROM public.reports;"),
+            format!("{sql} DEFAULT random()"),
+            sql.replace("rate", "id"),
+            sql.replace("rate", "select"),
+            sql.replace("numeric(12,2)", "numeric(12,2) PRIMARY KEY"),
+        ] {
+            assert!(review(&bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn typed_preview_anchors_the_whole_statement() {
+        let sql = "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2)\n)";
+        let review =
+            |s: &str| evaluate(s, "s", "sha", vec!["db".into()], "[1,11]", "POSTGRES", None);
+        let findings = review(sql).unwrap();
+        assert_eq!(findings.len(), 1);
+        assert_eq!(
+            findings[0]["statementAnchor"]["endPosition"],
+            json!({"line":4,"column":2})
+        );
+        assert_eq!(review(&format!("{sql};")).unwrap(), findings);
+        assert!(review(&format!("{sql};\nSELECT 1;")).is_none());
+        assert!(review(&sql.replace("price", "id")).is_none());
     }
 
     #[test]

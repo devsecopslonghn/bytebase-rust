@@ -84,6 +84,19 @@ ID=('id','integer',False)
 NOTE=('note','text',True)
 BASE=model(ID)
 NEXT=model(ID,NOTE)
+TYPED_COLUMNS=(('price','numeric(12,2)',True),('sku','character varying(24)',True),
+               ('sold','timestamp(3) with time zone',True),('updated','timestamp without time zone',True))
+TYPED=model(ID,*TYPED_COLUMNS)
+PREVIEW_CREATE=('CREATE TABLE "public"."reports" (\n'
+                        '    "id" integer NOT NULL,\n    "price" numeric(12,2)\n)')
+PREVIEW_EDIT=("ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\n"
+                           "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\n"
+                           "ALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text;\n"
+                           "ALTER TABLE public.reports ADD COLUMN sku character varying(24);\n"
+                           "ALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\n"
+                           "ALTER TABLE public.reports ADD COLUMN updated timestamp without time zone")
+TYPED_SDL='id integer NOT NULL, price decimal(12, 2), sku varchar(24), sold timestamptz(3), updated timestamp'
+TYPED_LOG=DIFF+'/changelogs/typed'
 
 
 def defaults(meta,**values):
@@ -118,8 +131,10 @@ def seed_diff(urls):
                 ('shared','preset',$doc${json.dumps(PRESET)}$doc$);
             INSERT INTO sync_history(resource_id,instance,db_name,metadata) VALUES
                 ('past','shared','current','{json.dumps(model())}'),
-                ('future','shared','current','{json.dumps(NEXT)}');
+                ('future','shared','current','{json.dumps(NEXT)}'),
+                ('amounts','shared','current','{json.dumps(TYPED)}');
             INSERT INTO changelog(resource_id,instance,db_name,status,sync_history) VALUES
+                ('typed','shared','current','DONE','amounts'),
                 ('before','shared','current','DONE','past'),
                 ('after','shared','current','DONE','future'),
                 ('fallback','shared','current','DONE',NULL),
@@ -140,6 +155,8 @@ def diff_cases():
         yield label,'DiffMetadata',name,dict(targetMetadata=target),OWNER,name==SCOPED
     yield 'unchanged defaults','DiffMetadata',DIFF.replace('current','preset'),dict(targetMetadata=PRESET),OWNER,False
     for label,name,target,rest in [
+        ('typed add',SCOPED,TYPED,True),
+        ('typed create',DIFF.replace('current','blank'),TYPED,False),
         ('equal',DIFF,BASE,False),('add nullable',DIFF,NEXT,False),
         ('add required',SCOPED,model(ID,('active','boolean',False)),True),
         ('relax',DIFF,model(('id','integer',True)),True),
@@ -149,6 +166,7 @@ def diff_cases():
         ('scoped',SCOPED,NEXT,False)]:
         yield label,'DiffMetadata',name,dict(targetMetadata=target),OWNER,rest
     for label,name,target,rest in [
+        ('typed history',DIFF,TYPED_LOG,False),('typed reverse',TYPED_LOG,DIFF+'/changelogs/fallback',True),
         ('same project',DIFF,AFTER,False),('same history',AFTER,AFTER,True),
         ('history to history',BEFORE,AFTER,False),('reverse',AFTER,DIFF+'/changelogs/fallback',False),
         ('fallback',DIFF,DIFF+'/changelogs/fallback',True),
@@ -158,6 +176,8 @@ def diff_cases():
         ('other workspace',DIFF,'instances/foreign/databases/other/changelogs/private',False)]:
         yield label,'DiffSchema',name,dict(changelog=target),OWNER,rest
     for label,name,columns,rest in [
+        ('typed raw',DIFF,TYPED_SDL,False),('typed raw create',BEFORE,TYPED_SDL,True),
+        ('typed raw unchanged',TYPED_LOG,TYPED_SDL,False),
         ('raw equal',DIFF,'id integer NOT NULL',False),
         ('raw add',SCOPED,'id integer NOT NULL, note text',True),
         ('raw history',BEFORE,'id integer NOT NULL, note text',True),
@@ -185,6 +205,9 @@ def apply_diffs(records):
     # Only execute statements from paired, explicitly successful synthetic
     # previews. Roll each one back before trying the next source snapshot.
     examples={
+        'typed add':(BASE,TYPED),'typed create':(model(),TYPED),
+        'typed raw':(BASE,TYPED),'typed raw create':(model(),TYPED),
+        'typed history':(BASE,TYPED),'typed reverse':(TYPED,BASE),
         'add nullable':(BASE,NEXT),
         'add required':(BASE,model(ID,('active','boolean',False))),
         'relax':(BASE,model(('id','integer',True))),
@@ -217,8 +240,10 @@ def apply_diffs(records):
             assert record['reply']['status']==200,record
             preview=record['reply']['body']['diff']
             result=sql(managed,f"""BEGIN; {setup} {preview};
-                SELECT COALESCE(json_agg(json_build_array(column_name,data_type,is_nullable='YES',column_default)
+                SELECT COALESCE(json_agg(json_build_array(column_name,format_type(a.atttypid,a.atttypmod),
+                    is_nullable='YES',column_default)
                     ORDER BY ordinal_position),'[]') FROM information_schema.columns
+                    JOIN pg_attribute a ON a.attrelid=to_regclass('public.reports') AND a.attname=column_name
                     WHERE table_schema='public' AND table_name='reports'; ROLLBACK;""")
             expected=[[c['name'],c['type'],c['nullable'],c.get('default')] for c in columns(new)]
             assert json.loads(result)==expected,(label,preview,result,expected)
@@ -234,8 +259,12 @@ def verify_diff(urls,ports):
     for label,*args in diff_cases():
         a,b=[diff_call(port,*args) for port in ports]
         assert a==b,(label,a,b)
+        if label=='typed raw unchanged':
+            assert a['status']==200 and not a['body'].get('diff'),a
         records.append(dict(name=label,reply=a))
     for op,body in [
+            ('DiffMetadata',dict(targetMetadata=model(ID,('val','numeric(8,3) UNIQUE',True)))),
+            ('DiffSchema',dict(schema='CREATE TABLE public.reports (id integer, amount numeric(12,2) CHECK (amount))')),
             ('DiffMetadata',dict(targetMetadata=defaults(BASE,id='now()'))),
             ('DiffMetadata',dict(targetMetadata=dict(schemas=[dict(name="public",views=[dict(name="summary",definition="SELECT 1")])]))),
             ('DiffSchema',dict(schema='CREATE TABLE public.reports (id integer); SELECT 1'))]:
@@ -269,7 +298,7 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=5,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/database-metadata-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

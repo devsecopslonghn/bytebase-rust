@@ -2464,3 +2464,14 @@ character, Boolean, date, timestamp and numeric columns. Preserve the
 guards on partial indexes, custom collations and nondefault operator classes.
 Check key order and operator classes in stored metadata, restore SQL and
 schema exports. MySQL keeps its separate rules for primary key types.
+
+### PostgreSQL typed schema previews
+
+Require matching ownership, schema comment, encoding, search path and
+collation when the draft includes synchronized context. Defer unknown
+objects and conversions outside existing integer widening. Only recognize
+a complete quoted public table preview with plain lowercase identifiers,
+supported scalar types and optional NOT NULL during review and execution.
+Quoted defaults, extra commands and general schema planning remain open.
+Use PostgreSQL format_type when checking applied previews so size, scale
+and time zone differences are visible.

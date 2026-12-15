@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 3,
-    "web_calls": 16,
+    "rust_guards": 5,
+    "web_calls": 24,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 77,
+    "cases": 84,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1333,6 +1333,90 @@
       }
     },
     {
+      "name": "typed add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2),\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
       "name": "equal",
       "reply": {
         "status": 200,
@@ -1500,6 +1584,66 @@
       }
     },
     {
+      "name": "typed history",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed reverse",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN price;\nALTER TABLE public.reports DROP COLUMN sku;\nALTER TABLE public.reports DROP COLUMN sold;\nALTER TABLE public.reports DROP COLUMN updated"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
       "name": "same project",
       "reply": {
         "status": 200,
@@ -1626,6 +1770,98 @@
       }
     },
     {
+      "name": "typed raw",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2);\nALTER TABLE public.reports ADD COLUMN sku character varying(24);\nALTER TABLE public.reports ADD COLUMN sold timestamp(3) with time zone;\nALTER TABLE public.reports ADD COLUMN updated timestamp without time zone"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed raw create",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL,\n    \"price\" numeric(12,2),\n    \"sku\" character varying(24),\n    \"sold\" timestamp(3) with time zone,\n    \"updated\" timestamp without time zone\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "price",
+          "numeric(12,2)",
+          true,
+          null
+        ],
+        [
+          "sku",
+          "character varying(24)",
+          true,
+          null
+        ],
+        [
+          "sold",
+          "timestamp(3) with time zone",
+          true,
+          null
+        ],
+        [
+          "updated",
+          "timestamp without time zone",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "typed raw unchanged",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
       "name": "raw equal",
       "reply": {
         "status": 200,
@@ -1709,6 +1945,18 @@
       "backend": "go",
       "binary": false,
       "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
@@ -1732,6 +1980,18 @@
       "backend": "rust",
       "binary": false,
       "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
@@ -1755,6 +2015,18 @@
       "backend": "go",
       "binary": true,
       "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
@@ -1773,6 +2045,18 @@
       "binary": true,
       "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffSchema",
+      "diff": "ALTER TABLE public.reports ADD COLUMN price numeric(12,2)"
     },
     {
       "backend": "rust",

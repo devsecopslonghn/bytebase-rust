@@ -2188,3 +2188,13 @@ and collations. Within a fresh table the executor resolves key members
 against the complete declaration list. ReviewRun can follow a key change
 on a synchronized table only when the replacement resolves to distinct,
 nonnullable columns of recognized scalar types on each target.
+
+### PostgreSQL typed schema previews
+
+PostgreSQL schema previews share the catalog scalar type check with
+ReviewRun. The SDL reader keeps numeric modifier commas inside a single
+column and expands aliases before comparison. A synchronized editor draft
+can carry database, schema and table ownership through a second migration.
+Review and execution recognize a complete quoted CREATE emitted by the
+preview. The review fingerprint uses the original multiline statement.
+The executor submits the original SQL under the existing task transaction.

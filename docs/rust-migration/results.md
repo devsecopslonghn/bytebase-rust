@@ -4953,3 +4953,28 @@ rollback and recovery after target commit. Reviewed new and synchronized
 tables with mixed primary keys. See database-sync-cases.json,
 task-ddl-cases.json and review-findings-cases.json.
 See benchmarks/results/m2-postgres-keys-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL typed schema previews
+
+[CI 49483326537](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49483326537) passed all seven jobs on
+6eb7bad647e07ce3aec51c35eebc2ead883e237d in 28 min 37 s.
+
+[CI 49487758978](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49487758978) passed all seven jobs on
+398cd84f571bc0c0319d36f871ba64baffceeeb2 in 30 min 24 s.
+
+PostgreSQL primary key CI had not started at local freeze.
+
+On base 939d754, incremental check took 3 s and 61 focused tests
+took 39 s. The debug build took 41 s. The three successful comparisons took
+28 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (501 passed, 5 ignored). One release build took 678 s.
+The 19 affected suites took 612 s on that release, with 551 paired
+cases, 76 Connect-Web calls and 87 Rust checks. Full CI pending.
+
+The debug task and review checks used --preview-only. Release checks
+included rollback, concurrent claims, restart during finding completion,
+retention of an existing comment on retry and recovery after target commit.
+Compared schema SQL, managed data, sync history, role checks, audit and web
+responses with pinned Go. See database-metadata-cases.json,
+task-ddl-cases.json and review-findings-cases.json.
+See benchmarks/results/m2-postgres-type-diff-* for timing and suite totals.

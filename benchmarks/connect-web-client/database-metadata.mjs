@@ -44,6 +44,14 @@ for(const binary of [false,true]){
     const changed=await client.diffMetadata({name:source,targetMetadata:draft},opts);
     assert.equal(changed.diff,"ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\n"+meta.diff);
     records.push({backend,binary,method:"DiffMetadata",diff:changed.diff});
+    const typed=structuredClone(targetMetadata);
+    typed.schemas[0].tables[0].columns[1]={name:"price",position:2,type:"numeric(12,2)",nullable:true};
+    const typedMeta=await client.diffMetadata({name:source,targetMetadata:typed},opts);
+    const typedSql=await client.diffSchema({name:source,target:{case:"schema",
+      value:"CREATE TABLE public.reports (id integer NOT NULL, price decimal(12, 2));"}},opts);
+    assert.equal(typedMeta.diff,"ALTER TABLE public.reports ADD COLUMN price numeric(12,2)");
+    assert.equal(typedSql.diff,typedMeta.diff);
+    for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:typedMeta.diff});
     const history=await client.diffSchema({name:source,target:{case:"changelog",value:source+"/changelogs/after"}},opts);
     assert.equal(history.diff,meta.diff);
     for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:meta.diff});

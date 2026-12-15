@@ -370,10 +370,12 @@ def interrupted(root, urls, targets, binaries):
 
 
 def execute_preview(urls,ports,targets):
-    from verify_database_metadata import ID, NOTE, model, diff_call, defaults
+    from verify_database_metadata import PREVIEW_CREATE, PREVIEW_EDIT
+    from copy import deepcopy
+    from verify_database_metadata import ID, NOTE, TYPED_COLUMNS, model, diff_call, defaults
     seed_org(urls)
-    desired=defaults(model(('id','bigint',False),('active','boolean',False),NOTE),
-                     active='true',note="'O''Brien'::text")
+    initial=model(ID,TYPED_COLUMNS[0])
+    fields=model(('id','bigint',False),TYPED_COLUMNS[0],('active','boolean',False),NOTE,*TYPED_COLUMNS[1:])
     name='instances/local/databases/zulu'
     records=[]
     for url,(number,managed),port in zip(urls,targets,ports):
@@ -382,32 +384,47 @@ def execute_preview(urls,ports,targets):
             VALUES ('ws-a','local','prod',$m${admin_metadata(number)}$m$);
             INSERT INTO db(instance,project,name) VALUES ('local','alpha','zulu');
             INSERT INTO changelog(instance,db_name,status) VALUES ('local','zulu','DONE')""")
-        sql(managed,"""CREATE TABLE public.reports(id integer NOT NULL);
-            INSERT INTO public.reports VALUES (2147483647)""")
         sql(url,f"""INSERT INTO db_schema(instance,db_name,metadata)
-            VALUES ('local','zulu','{json.dumps(model(ID))}')""")
+            VALUES ('local','zulu','{json.dumps(model())}')""")
+
+        def apply_preview(plan,statement):
+            sql(url,task_sql(plan,statement)+
+                f"UPDATE task SET db_name='zulu' WHERE project='alpha' AND id={plan}")
+            assert schedule(port,plan,OWNER)['status']==200
+            wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={plan}",'1')
+            state=json.loads(sql(url,f"""SELECT json_build_object(
+                'run',(SELECT json_build_array(status,result) FROM task_run WHERE task_id={plan}),
+                'projection',(SELECT json_build_array(metadata,raw_dump) FROM db_schema WHERE db_name='zulu'),
+                'history',(SELECT json_build_array(c.status,h.metadata,h.raw_dump) FROM changelog c
+                    JOIN sync_history h ON h.resource_id=c.sync_history ORDER BY c.created_at DESC LIMIT 1))"""))
+            assert state['run'][0]==state['history'][0]=='DONE',state
+            assert state['projection']==state['history'][1:]
+            return state
+
+        reply=diff_call(port,'DiffMetadata',name,dict(targetMetadata=initial),OWNER,False)
+        assert reply['status']==200,reply
+        create=reply['body']['diff']
+        assert create==PREVIEW_CREATE,create
+        sql(url,'DELETE FROM audit_log')
+        created=apply_preview(1,create)
+        assert '"price" numeric(12,2)' in created['projection'][1]
+        sql(managed,"INSERT INTO public.reports VALUES (2147483647, 1234.50)")
+        desired=deepcopy(created['projection'][0])
+        desired['schemas'][0]['tables'][0]['columns']=fields['schemas'][0]['tables'][0]['columns']
+        desired=defaults(desired,active='true',note="'O''Brien'::text")
         reply=diff_call(port,'DiffMetadata',name,dict(targetMetadata=desired),OWNER,False)
         assert reply['status']==200,reply
         statement=reply['body']['diff']
-        assert statement==("ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\n"
-                           "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\n"
-                           "ALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text"),statement
-        sql(url,'DELETE FROM audit_log;'+task_sql(1,statement)+
-            "UPDATE task SET db_name='zulu' WHERE project='alpha' AND id=1")
-        assert schedule(port,1,OWNER)['status']==200
-        wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=1",'1')
-        state=json.loads(sql(url,"""SELECT json_build_object(
-            'run',(SELECT json_build_array(status,result) FROM task_run WHERE task_id=1),
-            'projection',(SELECT json_build_array(metadata,raw_dump) FROM db_schema WHERE db_name='zulu'),
-            'history',(SELECT json_build_array(c.status,h.metadata,h.raw_dump) FROM changelog c
-                JOIN sync_history h ON h.resource_id=c.sync_history))"""))
-        assert state['run'][0]==state['history'][0]=='DONE',state
-        assert state['projection']==state['history'][1:]
+        assert statement==PREVIEW_EDIT,statement
+        state=apply_preview(2,statement)
         assert '"id" bigint NOT NULL' in state['projection'][1]
+        columns=state['projection'][0]['schemas'][0]['tables'][0]['columns']
+        assert [(c['name'],c['type'],c['nullable']) for c in [columns[1],*columns[4:]]]==list(TYPED_COLUMNS),columns
+        assert sql(managed,"SELECT price,num_nonnulls(sku,sold,updated) FROM reports")=='1234.50|0'
         assert sql(managed,"SELECT active,note FROM reports")=="t|O'Brien"
         assert sql(managed,"SELECT pg_typeof(id),id FROM reports")=='bigint|2147483647'
         assert sql(managed,"BEGIN; INSERT INTO reports VALUES (2147483648) RETURNING id; ROLLBACK;")=='2147483648'
-        records.append(dict(preview=statement,state=state,audit=project_state(url)['audit']))
+        records.append(dict(create=create,created=created,preview=statement,state=state,audit=project_state(url)['audit']))
     assert records[0]==records[1],records
     return records[0]
 
@@ -416,6 +433,7 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
+    parser.add_argument('--preview-only', action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
@@ -432,13 +450,17 @@ def main():
         def after_stop(urls):
             cases.append(interrupted(root, urls, targets, binaries))
 
-        with servers(root, *binaries, prefix='task-ddl', after_stop=after_stop) as (urls, go, rust):
-            cases.extend(exercise(urls, [go, rust], targets))
+        if not args.preview_only:
+            with servers(root, *binaries, prefix='task-ddl', after_stop=after_stop) as (urls, go, rust):
+                cases.extend(exercise(urls, [go, rust], targets))
         preview=root/'preview'
         preview.mkdir()
         with servers(preview,*binaries,prefix='task-type-preview') as (urls,go,rust):
             cases.append(execute_preview(urls,[go,rust],targets))
     summary = dict(source=PIN, cases=len(cases), status='passed', web_calls=0, services_cleaned=True)
+    if args.preview_only:
+        print(dict(summary,scope='preview-only'))
+        return
     Path('benchmarks/results/task-ddl-cases.json').write_text(
         json.dumps(dict(summary=summary, cases=cases), indent=2) + '\n')
     print(summary)

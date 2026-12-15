@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
+from verify_database_metadata import PREVIEW_CREATE, PREVIEW_EDIT
 from verify_login import PIN, call, jwt, servers, sql
 from verify_logout import auth_descriptor
 from verify_org_read import OWNER
@@ -70,7 +71,14 @@ PG_REMOVE = 'ALTER TABLE public.orders DROP CONSTRAINT orders_pkey;'
 PG_RESTORE = PG_REMOVE+'\nALTER TABLE public.orders ADD CONSTRAINT next_pk PRIMARY KEY (tenant, id);'
 
 
-def verify(root, urls, ports, source):
+def preview_policy(urls):
+    primary_targets(urls)
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,11]}'
+                     WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+
+
+def verify(root, urls, ports, source, preview_only=False):
     prepare(urls)
     synced_targets(urls, 'syntax')
     enable_rule(urls)
@@ -135,6 +143,20 @@ def verify(root, urls, ports, source):
             states.append(data)
         assert states[0] == states[1], states
         cases.append(dict(statement=statement, targets=targets, start=start, state=record_snapshot(states[0], history, lookup), end=rpc(active, 302, 'GetReviewRun')))
+
+    def preview_cases(targets):
+        first=len(cases)
+        expected=dict(postedCount=1)
+        if first:
+            expected['attempt']=str(first)
+        run(PREVIEW_CREATE,expected,1,targets)
+        run(PREVIEW_CREATE+';',dict(attempt=str(first+1),keptCount=1),1,targets)
+        run(PREVIEW_EDIT,dict(attempt=str(first+2),supersededCount=1),0,targets)
+
+    if preview_only:
+        preview_policy(urls)
+        preview_cases(['instances/pg/databases/app'])
+        return cases,[],history
 
     run(DELETE, dict(postedCount=1), 1)
     for url in urls:
@@ -413,6 +435,7 @@ def verify(root, urls, ports, source):
     run('CREATE TABLE public.catalog (sku TEXT PRIMARY KEY);',dict(attempt='129'),0,both)
     run(PG_REMOVE,dict(attempt='130',postedCount=1),1,both)
     run(PG_RESTORE.replace('tenant, id','code, price'),dict(attempt='131',supersededCount=1),0,both)
+    preview_cases(both)
 
     enable_rule(urls)
 
@@ -482,13 +505,17 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
+    parser.add_argument('--preview-only', action='store_true')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN
     subprocess.run(['git', 'diff', '--exit-code', PIN], cwd=args.source, check=True)
     with tempfile.TemporaryDirectory(prefix='bb-finding-') as tmp:
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
-            cases, web, history = verify(root, urls, [g, r], args.source.resolve())
+            cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only)
+    if args.preview_only:
+        print(dict(scope='preview-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
+        return
     binaries = [args.go_binary.resolve(), args.binary.resolve()]
 
     def prepare_crash(urls):
@@ -530,6 +557,11 @@ def main():
                        WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
         set_sheet(urls, PG_RESTORE, 301)
 
+    def prepare_preview_crash(urls):
+        preview_policy(urls)
+        set_sheet(urls,PREVIEW_CREATE,301)
+
+    crash_round(prepare_preview_crash, 'PK101')
     crash_round(prepare_replacement_crash, 'DC101')
     crash_round(prepare_predicate_crash, 'NU101')
     crash_round(prepare_crash, 'WH101')
