@@ -19,12 +19,14 @@ from verify_pg_preview import verify
 
 
 @contextmanager
-def target(root, prefix):
+def target(root, prefix, *, dml=False):
     daemon = next(path for path in (prefix/'libexec/mysqld', prefix/'sbin/mysqld') if path.is_file())
     config = [daemon, '--no-defaults', f'--basedir={prefix}', f'--datadir={root}/data',
               f'--tmpdir={root}', f'--pid-file={root}/target.pid', f'--socket={root}/m.sock',
               '--secure-file-priv=NULL', '--mysqlx=OFF', '--skip-log-bin', '--skip-name-resolve',
               '--performance-schema=OFF', '--innodb-buffer-pool-size=32M', '--max-connections=16']
+    if dml:
+        config.append('--innodb-lock-wait-timeout=8')
     env = dict(PATH=os.environ['PATH'], HOME=str(root), LD_LIBRARY_PATH=str(prefix/'lib64'))
     with (root/'target.log').open('w') as log:
         subprocess.run(config + ['--initialize-insecure', '--skip-networking'], check=True,
@@ -229,16 +231,30 @@ def editor(urls, ports):
     return records
 
 
-def create_databases(root,prefix,go,rust):
+def workers(root,prefix,go,rust,*,create=True,dml=True):
+    """Use one disposable MySQL per implementation, with separate metadata per workflow."""
+    from contextlib import ExitStack
+    records=[]
+    with ExitStack() as stack:
+        ports=[]
+        for side in ('mysql-go','mysql-rust'):
+            path=root/side
+            path.mkdir()
+            ports.append(stack.enter_context(target(path,prefix,dml=dml)))
+        if create:
+            records.extend(create_databases(root,prefix,go,rust,ports))
+        if dml:
+            records.extend(transactions(root,prefix,go,rust,ports))
+    return records
+
+
+def create_databases(root,prefix,go,rust,ports):
     from contextlib import ExitStack
     from verify_rollout_database import seed_worker,request_database,observe_worker,cancel_waiting,restart_creation
     records=[]
     with ExitStack() as stack:
         managed=[]
-        for side in ('mysql-go','mysql-rust'):
-            path=root/side
-            path.mkdir()
-            number=stack.enter_context(target(path,prefix))
+        for number in ports:
             def lookup(name,number=number):
                 assert name.isalnum()
                 return subprocess.check_output([prefix/'bin/mysql','--no-defaults','--protocol=TCP',
@@ -279,7 +295,70 @@ def create_databases(root,prefix,go,rust):
     return records
 
 
-def transactions(root,prefix,go,rust):
+def crash_transfer(root,urls,managed,binaries,phase):
+    """Lose a worker while writing the first response or final history."""
+    from contextlib import ExitStack
+    from verify_login import pg_tool,sql
+    from verify_logout import app
+    from verify_task_pg import add,wait_for
+    from verify_task_pg_recovery import barrier
+
+    task=7+phase
+    expected='1\t20\n2\t5' if phase==1 else '1\t17\n2\t8'
+    def start(stack,label):
+        return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
+                prefix='mysql-dml',logsuffix=f'-{phase}-{label}',with_process=True))[1]
+                for i,(binary,url) in enumerate(zip(binaries,urls))]
+    with ExitStack() as stack:
+        locks=[]
+        for url in urls:
+            table=barrier(url,phase)
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write('BEGIN;SELECT 1 FROM pg_advisory_xact_lock(707070);\n')
+            lock.stdin.flush()
+            assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
+            locks.append(lock)
+        processes=start(stack,'live')
+        isolation='REPEATABLE READ' if phase==1 else 'SERIALIZABLE'
+        for url in urls:
+            add(url,task,f'-- txn-isolation={isolation}\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
+        for url,(_,execute,*_) in zip(urls,managed):
+            wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
+            assert execute('SELECT id,balance FROM accounts ORDER BY id')==expected
+        for process in processes:
+            assert process.poll() is None
+            process.kill()
+            process.wait(timeout=10)
+        for lock in locks:
+            lock.communicate('ROLLBACK;\n',timeout=5)
+    for url in urls:
+        sql(url,f"""DROP TRIGGER pause_worker ON {table};
+            DROP FUNCTION pause_worker();
+            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes';""")
+        assert sql(url,f'SELECT status FROM task_run WHERE id={task}')=='RUNNING'
+    states=[]
+    with ExitStack() as stack:
+        start(stack,'restart')
+        for url,(_,execute,*_) in zip(urls,managed):
+            wait_for(url,f'SELECT status FROM task_run WHERE id={task}','FAILED')
+            state=json.loads(sql(url,f"""SELECT json_build_object(
+                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>7),
+                'history',(SELECT json_agg(json_build_array(status,payload) ORDER BY created_at) FROM changelog WHERE status='PENDING'),
+                'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={task}),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>7),
+                'audit',(SELECT count(*) FROM audit_log))"""))
+            state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
+            assert state['rows']==expected and not state['delivery'],state
+            assert len(state['history'])==len(state['runs'])==phase,state
+            assert all(status=='FAILED' and result['detail']=='Task run abandoned: owning replica stopped responding'
+                       for _,status,result in state['runs']),state
+            states.append(state)
+    assert states[0]==states[1],states
+    return dict(name='crash before commit' if phase==1 else 'crash after commit',**states[0])
+
+
+def transactions(root,prefix,go,rust,ports):
     from contextlib import ExitStack
     from verify_org_read import seed
     from verify_login import sql,call
@@ -288,10 +367,7 @@ def transactions(root,prefix,go,rust):
     records=[]
     with ExitStack() as stack:
         managed=[]
-        for side in ('dml-go','dml-rust'):
-            path=root/side
-            path.mkdir()
-            number=stack.enter_context(target(path,prefix))
+        for number in ports:
             command=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
                      '-upreview','--batch','--unbuffered','-N','alpha']
             env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')
@@ -301,7 +377,10 @@ def transactions(root,prefix,go,rust):
             managed.append((number,execute,command,env))
         meta=root/'dml'
         meta.mkdir()
-        urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml'))
+        def restart(urls):
+            for phase in (1,2):
+                records.append(crash_transfer(meta,urls,managed,[go,rust],phase))
+        urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml',after_stop=restart))
         seed(urls)
         for url,(number,*_) in zip(urls,managed):
             config=json.loads(admin_metadata(number))
@@ -355,7 +434,23 @@ def transactions(root,prefix,go,rust):
                 reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+'5/taskRuns/5']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
                 assert reply['status']==200,reply
                 wait_for(url,"SELECT status FROM task_run WHERE id=5",'CANCELED')
-        compare(5,'CANCELED','1\t25')
+                deadline=time.monotonic()+5
+                while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='0':
+                    assert time.monotonic()<deadline, 'canceled transaction still waiting on row lock'
+                    time.sleep(.1)
+                # The canceled transaction already inserted id 3. Check its lock is gone too.
+                execute("SET innodb_lock_wait_timeout=2; SELECT id FROM accounts WHERE id=3 FOR UPDATE")
+            compare(5,'CANCELED','1\t25')
+            for url in urls:
+                sql(url,"""UPDATE project SET setting='{"executionRetryPolicy":{"maximumRetries":2}}' WHERE resource_id='alpha'""")
+                add(url,6,'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=balance - 3 WHERE id=1;')
+            compare(6,'FAILED','1\t25')
+            logs=records[-1]['logs']
+            assert sum(row.get('transactionControl',{}).get('type')=='BEGIN' for row in logs)==1,logs
+            assert any('1205' in row.get('commandResponse',{}).get('error','') for row in logs),logs
+        for url in urls:
+            add(url,7,'\ufeff-- txn-mode=on\r\n-- txn-isolation=READ COMMITTED\r\n  INSERT INTO accounts (id, balance) VALUES (2, 0); UPDATE accounts SET balance=balance - 5 WHERE id=1; UPDATE accounts SET balance=balance + 5 WHERE id=2;')
+        compare(7,'DONE','1\t20\n2\t5')
     return records
 
 
@@ -373,11 +468,11 @@ def main():
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
         if args.dml_only:
-            cases=transactions(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False)
             print(dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         if args.create_only:
-            cases=create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False)
             print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         with target(root,args.prefix.resolve()) as number, servers(
@@ -390,8 +485,7 @@ def main():
             records.extend(editor(urls,[go,rust]))
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
-        records.extend(create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
-        records.extend(transactions(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
+        records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
     summary=dict(rust_guards=6,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

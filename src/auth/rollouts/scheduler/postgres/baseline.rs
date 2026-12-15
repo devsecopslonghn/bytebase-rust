@@ -11,6 +11,21 @@ impl Attempt {
         history: &str,
         success: bool,
     ) -> Result<(), Error> {
+        self.finish_snapshot(db, history, success, async {
+            read(client)
+                .await?
+                .ok_or_else(|| Error::Other("unsupported migration schema".into()))
+        })
+        .await
+    }
+
+    pub(super) async fn finish_snapshot(
+        &self,
+        db: &mut Client,
+        history: &str,
+        success: bool,
+        read_snapshot: impl Future<Output = Result<Snapshot, Error>>,
+    ) -> Result<(), Error> {
         let target = Database {
             instance: &self.instance,
             name: &self.database,
@@ -36,9 +51,7 @@ impl Attempt {
         )
         .await?;
         let sync = async {
-            let snapshot = read(client)
-                .await?
-                .ok_or_else(|| Error::Other("unsupported migration schema".into()))?;
+            let snapshot = read_snapshot.await?;
             target.record(db, &snapshot).await
         }
         .await;

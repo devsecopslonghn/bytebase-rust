@@ -2547,3 +2547,12 @@ table with an id primary key. Exclude release sheets, retry policies and
 required prior backups. Do not mix DDL with these transactions because
 MySQL implicitly commits schema changes. Managed commits and metadata
 history remain separate writes.
+
+### MySQL transfers and interrupted commits
+
+The pinned Omni MySQL driver ignores MaxRetries. Preserve a single
+transaction attempt even on lock timeout, including when a project has
+requested retries. A pending changelog alone cannot tell whether InnoDB committed a
+transfer. Do not replay the sheet during stale replica cleanup. Verify
+both crash points with a non-idempotent transfer and compare both rows
+after restart, along with the abandoned run, delivery and command log.

@@ -1,4 +1,4 @@
-//! Bounded PostgreSQL execution and MySQL database creation for backed, project-scoped migration sheets.
+//! Bounded PostgreSQL and MySQL execution for backed, project-scoped migration sheets.
 mod backup;
 mod baseline;
 mod create;
@@ -113,8 +113,8 @@ impl Attempt {
                 backup::Plan::Disabled,
             )
         } else if meta["engine"] == "MYSQL" {
+            // Omni MySQL runs a transaction once even with a project retry policy.
             if !row.get::<_, &str>(16).is_empty()
-                || retries != 0
                 || (row.get::<_, &str>(11).parse::<bool>().ok()?
                     && !row.get::<_, &str>(12).parse::<bool>().ok()?)
             {

@@ -2700,3 +2700,9 @@ remain open. Affected release checks passed. Full CI pending.
 MySQL migration tasks handle a subset of integer DML on InnoDB.
 General SQL, DDL, backup execution and retry policies remain open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 MySQL transfer recovery
+
+MySQL integer transfers and stale worker cleanup passed affected tests
+before and after managed commit. Autocommit, arbitrary expressions and
+automated history reconciliation remain open. Full CI pending.

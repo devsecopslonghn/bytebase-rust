@@ -2268,3 +2268,15 @@ schema before claiming the task. It revalidates the candidate after
 managed I/O. The executor records an initial schema when needed and
 writes command ranges and affected rows in the run log. The managed
 connection holds the table metadata lock through commit or rollback.
+
+### MySQL transfers and interrupted commits
+
+MySQL and PostgreSQL share a parser for leading transaction directives
+and original sheet offsets. MySQL rejects autocommit in this path.
+Sheets with a leading byte order mark also record post-execution schema
+history. The Go classifier inspects the original sheet before the driver
+removes that mark. MySQL UPDATE accepts an integer increment or decrement of the same
+column. A canceled command uses a separate connection to interrupt the
+blocked query on its owning session. A transfer can use several statements in one transaction. On
+restart, stale task cleanup marks the abandoned run failed. The separate
+metadata changelog can remain pending even after a managed commit.

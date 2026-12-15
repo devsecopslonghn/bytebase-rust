@@ -5200,3 +5200,30 @@ Compared first-run baseline, insert, update, delete, duplicate-key
 rollback and cancellation under a row lock on isolated targets. Checked
 rows, command ranges, history, delivery and audit. See mysql-preview-cases.json.
 See benchmarks/results/m2-mysql-dml-* for timing and suite totals.
+
+### 2026-12-15 MySQL transfer recovery
+
+[CI 49525142191](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49525142191) passed all seven jobs on
+7f6255e79bd0f822a67f8927de920480ceee67dc in 25 min 54 s.
+
+[CI 49529900530](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49529900530) on 59e5a0448daf6d8319680543ff6bb64b6bff05b6 was pending at local freeze.
+
+On base 59e5a04, incremental check took 3 s and 55 focused tests
+took 32 s. The debug build took 29 s. The debug comparison took
+75 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (512 passed, 5 ignored). One release build took 694 s.
+The 13 affected suites took 441 s on that release, with 233 paired
+cases, 24 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+The first debug comparison found missing sync history and schema log events
+for a sheet with a byte order mark. The corrected path records the snapshot.
+The two crash fixtures initially reused a sheet hash and violated the fixture
+primary key. Distinct isolation directives now exercise both phases.
+Checked cancellation releases the earlier write lock and a lock timeout
+rolls back once even with two project retries. Reused the isolated target
+pair across creation and DML with fresh metadata for each.
+Compared a READ COMMITTED transfer and its original byte ranges with two forced worker exits. One exit
+interrupted the first response and rolled back the debit. The other
+followed the managed commit and preserved the transfer once. Both
+abandoned runs failed after heartbeat expiry and retained pending history.
+See benchmarks/results/m2-mysql-recovery-* for timing and suite totals.
