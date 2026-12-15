@@ -4455,3 +4455,32 @@ blocked update in the same transaction. Recovery checks an index committed
 on the target before the metadata worker stopped. See database-sync,
 task-ddl and task-pg-concurrent cases under benchmarks/results.
 See benchmarks/results/m2-postgres-index-* for timing and suite totals.
+
+### 2026-12-15 Deferred PostgreSQL constraints
+
+[CI 49426240153](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49426240153) on 8870749d8490be5c69d077e75fb643963a2e16cd was pending at local freeze.
+
+[CI 49421752825](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49421752825) passed all seven jobs on
+429bd369f02a463a126ef1a93f9b79ea92dd143e in 27 min 10 s.
+
+Index CI had not started at local freeze.
+
+On base 0b3c184, incremental check took 2 s and 21 focused tests
+took 22 s. The debug build took 30 s and the comparison took
+52 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (479 passed, 5 ignored). One release build took 674 s.
+The 18 affected suites took 590 s on that release, with 459 paired
+cases, 44 Connect-Web calls and 78 Rust checks. Full CI pending.
+
+The first catalog comparison found HTTP 501 instead of 200 after 12 s.
+An isolated PostgreSQL probe showed the deferred key recheck trigger and
+the stale relation flag after DROP. The revised reader checks live triggers,
+preserves a user trigger rejection and retains the previous stored schema.
+The gate timings cover the corrected revision. Its catalog-only development
+check took 22 s for 22 cases and eight Web calls. The prior full debug run
+took 113 s. The full release database sync check took 110 s with
+replica cache, interruption and restart coverage. Twenty DDL comparisons
+cover a deferred duplicate rejected at commit, a duplicate corrected within
+the transaction, history and post-commit recovery. See database-sync and
+task-ddl cases under benchmarks/results.
+See benchmarks/results/m2-unique-keys-* for timing and suite totals.

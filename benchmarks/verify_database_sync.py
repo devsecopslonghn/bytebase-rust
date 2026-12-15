@@ -109,8 +109,29 @@ def verify(urls, ports, targets):
     assert indexes[2]['descending'] == [True,False] and 'unique' not in indexes[2]
     assert 'CREATE INDEX "z_amount" ON "public"."ledger" (amount DESC NULLS LAST, id NULLS FIRST);' in indexed[4]
     for _, managed in targets:
-        sql(managed, 'DROP INDEX z_amount, a_identifier')
+        sql(managed, """ALTER TABLE ledger ADD CONSTRAINT aa_amount UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;
+            ALTER TABLE ledger ADD CONSTRAINT z_id UNIQUE (id) DEFERRABLE INITIALLY IMMEDIATE""")
+    keyed = check('unique and standalone keys', expected=200)['state'][1]
+    indexes = keyed[3]['schemas'][0]['tables'][0]['indexes']
+    assert [i['name'] for i in indexes]==['a_identifier','aa_amount','ledger_pkey','z_amount','z_id']
+    assert indexes[1]['deferrable'] and indexes[1]['initiallyDeferred'] and indexes[1]['isConstraint']
+    assert indexes[-1]['deferrable'] and 'initiallyDeferred' not in indexes[-1]
+    dump=keyed[4]
+    assert dump.index('PRIMARY KEY') < dump.index('UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;') < dump.index('UNIQUE (id) DEFERRABLE;') < dump.index('CREATE UNIQUE INDEX')
+    for _, managed in targets:
+        sql(managed, """ALTER TABLE ledger DROP CONSTRAINT aa_amount, DROP CONSTRAINT z_id;
+            DROP INDEX z_amount, a_identifier""")
     assert check('removed indexes', rest=True, expected=200)['state'][1] == local
+    # A user trigger cannot be represented by the current Rust dump.
+    managed = targets[1][1]
+    sql(managed, """CREATE TRIGGER reject_projection BEFORE UPDATE ON ledger
+        FOR EACH ROW EXECUTE FUNCTION pg_catalog.suppress_redundant_updates_trigger()""")
+    before = state(urls[1])
+    reply = call(ports[1], dict(name=NAME), '', '/bytebase.v1.DatabaseService/SyncDatabase',
+                 {'Authorization':'Bearer '+jwt(OWNER)})
+    assert reply['status']==501 and reply['body']['code']=='unimplemented',reply
+    assert state(urls[1])==before
+    sql(managed, 'DROP TRIGGER reject_projection ON ledger')
     # Block the upsert only after the worker has read the managed catalog.
     # A concurrent writer commits a fresher projection before releasing it.
     with ExitStack() as stack:
@@ -269,6 +290,8 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
+    parser.add_argument('--catalog-only', action='store_true',
+        help='Run the catalog and queue comparisons during development. Omit the timed replica and restart fixture.')
     args = parser.parse_args()
     source = args.source.resolve()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=source, text=True).strip() == PIN
@@ -285,14 +308,18 @@ def main():
         def after_stop(urls):
             cases.extend(interrupted(root, binaries, urls, targets))
 
-        with servers(root, *binaries, prefix='database-sync', after_stop=after_stop) as (urls, go, rust):
+        with servers(root, *binaries, prefix='database-sync', after_stop=None if args.catalog_only else after_stop) as (urls, go, rust):
             cases = verify(urls, (go, rust), targets)
             desc = auth_descriptor(source, 'go', root)
             web = json.loads(subprocess.check_output([
                 'node', Path(__file__).parent/'connect-web-client/database-sync.mjs',
                 f'http://127.0.0.1:{go}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
-    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), status='passed', services_cleaned=True)
-    Path('benchmarks/results/database-sync-cases.json').write_text(
+    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=1, status='passed', services_cleaned=True)
+    report = Path('benchmarks/results/database-sync-cases.json')
+    if args.catalog_only:
+        summary['scope'] = 'catalog-only'
+        report = report.with_name('database-sync-catalog-only.json')
+    report.write_text(
         json.dumps(dict(summary=summary, cases=cases, web=web), indent=2) + '\n')
     print(summary)
 

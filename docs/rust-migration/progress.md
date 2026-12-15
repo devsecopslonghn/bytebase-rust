@@ -2507,3 +2507,10 @@ catalog synchronization and transactional DDL to standalone indexes.
 SyncDatabase and the task executor handle standalone PostgreSQL B-tree
 indexes with direct column keys. Local release comparisons passed. Full
 CI pending. Partial indexes, expression keys and concurrent builds remain open.
+
+### 2026-12-15 Deferred PostgreSQL constraints
+
+The PostgreSQL catalog and task runner preserve named unique keys and
+deferral timing. The focused development mode leaves the full release
+and CI checks unchanged. Full CI pending. Next, export these synchronized
+keys through GetSchemaString and GetDatabaseSDLSchema.

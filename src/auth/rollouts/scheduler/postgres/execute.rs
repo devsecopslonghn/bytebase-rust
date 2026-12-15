@@ -64,8 +64,12 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let default = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:DROP\s+DEFAULT|SET\s+DEFAULT\s+{constant})");
     let change_type = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET\s+DATA\s+)?TYPE\s+{integer}");
     let nullable = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET|DROP)\s+NOT\s+NULL");
+    let timing = r"(?:\s+DEFERRABLE(?:\s+INITIALLY\s+(?:DEFERRED|IMMEDIATE))?)?";
+    let unique = format!(
+        r"ADD\s+CONSTRAINT\s+{id}\s+UNIQUE\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\){timing}"
+    );
     let alter = format!(
-        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove}|{change_type}|{default})"
+        r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|(?P<unique_key>{unique})|{rename}|{rename_table}|{nullable}|{remove}|{change_type}|{default})"
     );
     Regex::new(&format!(
         r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table}|{create_index}|(?P<drop_index>{drop_index}))\s*(?:;|\z)"
@@ -288,7 +292,9 @@ impl Script {
                 {
                     return None;
                 }
-                if autocommit && parts.name("drop_index").is_some() {
+                if autocommit
+                    && (parts.name("drop_index").is_some() || parts.name("unique_key").is_some())
+                {
                     return None;
                 }
                 if command.as_str().matches(',').count() >= 128 {
@@ -646,6 +652,35 @@ impl Execution<'_> {
 #[cfg(test)]
 mod tests {
     use super::Script;
+
+    #[test]
+    fn unique_constraints_require_direct_column_lists() {
+        let prefix = "ALTER TABLE public.orders ADD CONSTRAINT order_key UNIQUE";
+        for suffix in [
+            "(id)",
+            "(tenant,id) DEFERRABLE",
+            "(tenant,id) DEFERRABLE INITIALLY DEFERRED",
+            "(k) DEFERRABLE INITIALLY IMMEDIATE",
+        ] {
+            assert!(
+                Script::parse(&format!("{prefix} {suffix};"))
+                    .unwrap()
+                    .changes_schema
+            );
+        }
+        for suffix in [
+            "()",
+            "(id DESC)",
+            "(lower(name))",
+            "(id) NOT VALID",
+            "(id) INCLUDE (v)",
+            "USING INDEX order_idx",
+            "(id) INITIALLY DEFERRED",
+            "(id); DROP SCHEMA public",
+        ] {
+            assert!(Script::parse(&format!("{prefix} {suffix};")).is_none());
+        }
+    }
 
     #[test]
     fn transactional_btree_indexes_require_complete_sheets() {

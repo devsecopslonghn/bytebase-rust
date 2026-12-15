@@ -109,6 +109,12 @@ def exercise(urls, ports, targets):
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2);',
         'ALTER TABLE public.recent DROP COLUMN note RESTRICT;'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_by_tenant;',
+        'ALTER TABLE public.accounts ADD CONSTRAINT uq_amount UNIQUE (amount) DEFERRABLE INITIALLY DEFERRED;'
+        ' INSERT INTO public.accounts(id,amount) VALUES (2,10);',
+        'ALTER TABLE public.accounts ADD CONSTRAINT uq_amount UNIQUE (amount) DEFERRABLE INITIALLY DEFERRED;'
+        ' INSERT INTO public.accounts(id,amount) VALUES (2,10);'
+        ' UPDATE public.accounts SET amount=20 WHERE id=2;'
+        ' DELETE FROM public.accounts WHERE id=2;',
     ]
     cases = []
     for plan, statement in enumerate(statements, 1):
@@ -229,7 +235,15 @@ def exercise(urls, ports, targets):
         go, rust = states
         assert go == rust, (plan, go, rust)
         assert len(go['audit']) == 1
-        status = 'FAILED' if plan in (3, 4, 10, 12, 14, 16) else 'DONE'
+        if plan == 17:
+            assert any(log.get('transactionControl',{}).get('type')=='COMMIT'
+                       and 'uq_amount' in log['transactionControl'].get('error','') for log in go['logs']), go['logs']
+            assert 'uq_amount' not in go['projection'][1]
+            assert go['rows']==cases[-1]['rows']
+        if plan == 18:
+            assert 'CONSTRAINT "uq_amount" UNIQUE (amount) DEFERRABLE INITIALLY DEFERRED;' in go['projection'][1]
+            assert go['rows']==cases[-1]['rows']
+        status = 'FAILED' if plan in (3, 4, 10, 12, 14, 16, 17) else 'DONE'
         assert go['run'][0] == go['history'][-1][0] == status
         assert go['sync'] == 1 + plan - int(plan >= 5)
         assert len(go['history']) == 1 + plan
@@ -262,7 +276,7 @@ def interrupted(root, urls, targets, binaries):
             locks.append(lock)
         processes = start(stack, '-active')
         for url in urls:
-            add(url, 17, 'ALTER TABLE public.accounts ADD COLUMN durable integer DEFAULT 6;'
+            add(url, 19, 'ALTER TABLE public.accounts ADD COLUMN durable integer DEFAULT 6;'
                 ' ALTER TABLE public.accounts ALTER COLUMN balance SET DATA TYPE bigint;'
                 ' ALTER TABLE public.customers DROP CONSTRAINT customers_pkey RESTRICT;'
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
@@ -274,7 +288,7 @@ def interrupted(root, urls, targets, binaries):
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
                 AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
                 AND objid=707070 AND NOT granted""", '1')
-            assert sql(url, "SELECT status FROM task_run WHERE id=17") == 'RUNNING'
+            assert sql(url, "SELECT status FROM task_run WHERE id=19") == 'RUNNING'
         for process in processes:
             assert process.poll() is None
             process.kill()
@@ -290,14 +304,15 @@ def interrupted(root, urls, targets, binaries):
         start(stack, '-restart')
         states = []
         for url, (_, managed) in zip(urls, targets):
-            wait_for(url, 'SELECT status FROM task_run WHERE id=17', 'FAILED')
-            data = snapshot(url, managed, 17)
+            wait_for(url, 'SELECT status FROM task_run WHERE id=19', 'FAILED')
+            data = snapshot(url, managed, 19)
             assert data['run'][1] == dict(detail='Task run abandoned: owning replica stopped responding')
             assert data['columns'][-1] == 'durable'
             assert sql(managed,'SELECT pg_typeof(balance),balance FROM accounts')=='bigint|40'
             assert '"balance" bigint' in data['projection'][1]
             assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
             assert 'CREATE INDEX "ix_revision" ON "public"."durable_keys" (id DESC, revision);' in data['projection'][1]
+            assert 'uq_amount' in data['projection'][1]
             assert 'original_key' not in data['projection'][1]
             assert sql(managed, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='durable_keys'::regclass AND contype='p'")=='PRIMARY KEY (revision, id)'
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
@@ -306,7 +321,7 @@ def interrupted(root, urls, targets, binaries):
             assert 'customers_pkey' not in data['projection'][1]
             assert sql(managed, "SELECT count(*) FROM pg_constraint WHERE conrelid='durable_clients'::regclass AND contype='p'")=='0'
             assert sql(managed, 'SELECT durable FROM accounts')=='6'
-            assert data['sync'] == 17 and '"durable" integer DEFAULT 6' in data['projection'][1]
+            assert data['sync'] == 19 and '"durable" integer DEFAULT 6' in data['projection'][1]
             assert data['history'][-1][0] == 'PENDING' and data['history'][-1][2:] == [None, None]
             states.append(data)
         assert states[0] == states[1], states

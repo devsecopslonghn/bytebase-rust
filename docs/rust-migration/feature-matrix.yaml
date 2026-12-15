@@ -439,7 +439,8 @@
         "DiffMetadata and DiffSchema for one public PostgreSQL table. Compare database and changelog sources against metadata, changelogs or a simple CREATE TABLE. Test project isolation and apply matched previews in rolled-back transactions.",
         "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit.",
         "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh.",
-        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution."
+        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
+        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -483,7 +484,8 @@
         "benchmarks/verify_database_sync.py",
         "benchmarks/connect-web-client/database-sync.mjs",
         "benchmarks/results/database-sync-cases.json",
-        "benchmarks/results/m2-postgres-index-affected.json"
+        "benchmarks/results/m2-postgres-index-affected.json",
+        "benchmarks/results/m2-unique-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -2570,7 +2572,8 @@
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
-        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution."
+        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
+        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order."
       ],
       "dependencies": [
         "metadata"
@@ -2591,7 +2594,8 @@
         "benchmarks/verify_task_pg_backup.py",
         "benchmarks/connect-web-client/database-sync.mjs",
         "benchmarks/results/database-sync-cases.json",
-        "benchmarks/results/m2-postgres-index-affected.json"
+        "benchmarks/results/m2-postgres-index-affected.json",
+        "benchmarks/results/m2-unique-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -2676,7 +2680,8 @@
         "A current check must succeed. On approval reevaluation with no current check, compare the exact observed generation or absence and create an approved change rollout once. Reject replaced checks, draft or canceled issues, changed approvals, unfinished reviews and open threads.",
         "On graceful shutdown, request cancellation of outstanding PostgreSQL target commands over the configured transport. Check rollback of staged writes, two blocked attempts, heartbeat removal and restart with plain and mutual TLS sessions.",
         "For transactional PostgreSQL sheets, allow replacement of an explicit primary key on a table created in the same transaction. Revalidate projected column types and names before ADD and check rollback and recovery after target commit.",
-        "Run transactional PostgreSQL CREATE INDEX and DROP INDEX on public tables. Check rollback, cancellation and recovery after target commit."
+        "Run transactional PostgreSQL CREATE INDEX and DROP INDEX on public tables. Check rollback, cancellation and recovery after target commit.",
+        "Execute named PostgreSQL UNIQUE constraints on direct column keys. Distinguish a duplicate at commit from a conflict fixed before commit and retain recovery history."
       ],
       "dependencies": [
         "metadata",
@@ -2749,7 +2754,8 @@
         "benchmarks/results/rollout-automatic-cases.json",
         "benchmarks/results/m2-task-drain-affected.json",
         "benchmarks/results/m2-review-create-affected.json",
-        "benchmarks/results/m2-postgres-index-affected.json"
+        "benchmarks/results/m2-postgres-index-affected.json",
+        "benchmarks/results/m2-unique-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -3146,7 +3152,8 @@
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
         "PostgreSQL loopback password connection tests and ordered database previews. The migration worker executes limited DDL and DML and reads simple public tables. General execution, introspection, diff and review remain open.",
         "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots and optional inline client certificate pairs. Tested against a disposable loopback server with mandatory TLS and SCRAM.",
-        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution."
+        "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
+        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3171,7 +3178,8 @@
         "benchmarks/connect-web-client/pg-tls.mjs",
         "benchmarks/results/pg-tls-cases.json",
         "benchmarks/fixtures/pg-tls/main.go",
-        "benchmarks/results/m2-postgres-index-affected.json"
+        "benchmarks/results/m2-postgres-index-affected.json",
+        "benchmarks/results/m2-unique-keys-affected.json"
       ],
       "status": "implementing"
     },

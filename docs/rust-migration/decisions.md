@@ -2281,3 +2281,19 @@ Retain uniqueness, operator class names and direction per key. PostgreSQL
 records nondefault NULL ordering in the definition and the restored DDL.
 Allow only direct B-tree keys with the default operator class and matching
 column collation. Defer partial, expression, covering and concurrent builds.
+
+### Distinguish deferred constraints from unique indexes
+
+A unique index can exist independently of a constraint. Only a catalog
+constraint gives the restore script a constraint name and deferral mode.
+Keep standalone unique indexes in CREATE UNIQUE INDEX form. Require a
+named constraint and direct keys for ALTER TABLE ADD CONSTRAINT UNIQUE.
+The database sync verifier accepts --catalog-only for local iteration.
+It writes separate results and skips the timed replica and restart phase.
+The release and CI commands retain the full verification by default.
+
+PostgreSQL implements deferred uniqueness with an internal trigger.
+The relation flag relhastriggers can remain set even after the constraint
+is dropped. Inspect current triggers and require the built-in recheck
+function on the same constraint, relation and backing index. Defer the
+snapshot if a user trigger or any other trigger is present.

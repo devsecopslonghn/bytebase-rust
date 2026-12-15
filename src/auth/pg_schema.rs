@@ -27,7 +27,14 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
    AND NOT EXISTS (SELECT FROM pg_collation WHERE collnamespace=n.oid)
    AND NOT EXISTS (SELECT FROM pg_class c WHERE c.relnamespace=n.oid AND (
        c.relkind NOT IN ('r','i') OR c.relpersistence<>'p' OR c.relispartition OR c.relrowsecurity
-       OR c.relforcerowsecurity OR c.relhasrules OR c.relhastriggers OR c.reloptions IS NOT NULL
+       OR c.relforcerowsecurity OR c.relhasrules OR c.reloptions IS NOT NULL
+       -- relhastriggers can stay set after the last trigger is dropped.
+       -- Only the built-in recheck of a represented deferred key is safe.
+       OR (c.relhastriggers AND EXISTS (SELECT FROM pg_trigger t WHERE t.tgrelid=c.oid
+          AND NOT EXISTS (SELECT FROM pg_constraint k WHERE k.oid=t.tgconstraint
+              AND k.conrelid=c.oid AND k.conindid=t.tgconstrindid AND k.contype IN ('p','u')
+              AND k.condeferrable AND t.tgisinternal AND t.tgenabled='O'
+              AND t.tgfoid='pg_catalog.unique_key_recheck'::regproc)))
        OR c.reltablespace<>0 OR (n.nspname='public' AND obj_description(c.oid,'pg_class') IS NOT NULL)
        OR (n.nspname='bbdataarchive' AND (c.relkind<>'r'
          OR c.relname !~ '^_[0-9]{14}_[a-z_][a-z0-9_]*$'
@@ -39,9 +46,10 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
           AND i.indnatts=i.indnkeyatts AND i.indnatts BETWEEN 1 AND 16
           AND am.amname='btree' AND i.indexprs IS NULL AND i.indpred IS NULL
           AND NOT i.indisreplident AND NOT i.indisclustered
-          AND ((i.indisprimary AND k.contype='p' AND NOT k.condeferrable)
+          AND ((k.contype IN ('p','u') AND k.conrelid=i.indrelid AND k.convalidated
+              AND obj_description(k.oid,'pg_constraint') IS NULL)
             OR (NOT i.indisprimary AND k.oid IS NULL))))))
-   AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND (contype NOT IN ('p','n')
+   AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND (contype NOT IN ('p','n','u')
        OR (contype='n' AND (connoinherit OR NOT convalidated OR NOT conislocal))))
    AND NOT EXISTS (SELECT FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid WHERE c.relnamespace=n.oid)
    AND NOT EXISTS (SELECT FROM pg_attribute a JOIN pg_class c ON c.oid=a.attrelid
@@ -73,13 +81,16 @@ const INDEXES: &str = "SELECT c.relname, i.indisprimary, i.indisunique, pg_get_i
     array_agg(i.indoption[k] ORDER BY k),
     count(*) = i.indnkeyatts AND bool_and(op.opcdefault AND a.attcollation=i.indcollation[k]
         AND quote_ident(a.attname)=a.attname AND (NOT i.indisprimary OR
-          a.atttypid IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'uuid'::regtype))),i.indrelid
+          a.atttypid IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'uuid'::regtype))),i.indrelid,
+    con.oid IS NOT NULL, COALESCE(con.condeferrable,false), COALESCE(con.condeferred,false)
  FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+ LEFT JOIN pg_constraint con ON con.conindid=i.indexrelid AND con.conrelid=i.indrelid
+     AND con.contype IN ('p','u')
  CROSS JOIN LATERAL generate_subscripts(i.indkey,1) k
  JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=i.indkey[k]
  JOIN pg_opclass op ON op.oid=i.indclass[k]
  WHERE c.relnamespace=$1
- GROUP BY c.oid,i.indrelid,i.indisprimary,i.indisunique,i.indnkeyatts
+ GROUP BY c.oid,con.oid,con.condeferrable,con.condeferred,i.indrelid,i.indisprimary,i.indisunique,i.indnkeyatts
  ORDER BY i.indrelid,c.relname LIMIT 1025";
 
 const HEADER: &str = r#"
@@ -272,6 +283,7 @@ async fn tables(
             fields.push(value);
         }
         let mut indexes = Vec::new();
+        let mut unique_keys = String::new();
         let mut standalone = String::new();
         for row in by_table.remove(&oid).unwrap_or_default() {
             let index: &str = row.get(0);
@@ -303,10 +315,29 @@ async fn tables(
                 metadata["unique"] = json!(true);
             }
             let list = keys.join(", ");
-            if primary {
-                metadata["primary"] = json!(true);
+            if row.get::<_, bool>(9) {
+                if options.iter().any(|option| *option != 0) {
+                    return Ok(None);
+                }
                 metadata["isConstraint"] = json!(true);
-                constraints.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" PRIMARY KEY ({list});\n\n"));
+                let (ddl, kind) = if primary {
+                    metadata["primary"] = json!(true);
+                    (&mut constraints, "PRIMARY KEY")
+                } else {
+                    (&mut unique_keys, "UNIQUE")
+                };
+                let timing = if row.get::<_, bool>(10) {
+                    metadata["deferrable"] = json!(true);
+                    if row.get::<_, bool>(11) {
+                        metadata["initiallyDeferred"] = json!(true);
+                        " DEFERRABLE INITIALLY DEFERRED"
+                    } else {
+                        " DEFERRABLE"
+                    }
+                } else {
+                    ""
+                };
+                ddl.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" {kind} ({list}){timing};\n\n"));
             } else {
                 let qualifier = if unique { "UNIQUE " } else { "" };
                 standalone.push_str(&format!(
@@ -325,6 +356,7 @@ async fn tables(
         }
         dump.push_str(&format!("CREATE TABLE \"public\".\"{name}\" (\n{}\n);\n\nALTER TABLE \"public\".\"{name}\" OWNER TO \"{owner}\";\n\n",definitions.join(",\n")));
         dump.push_str(&constraints);
+        dump.push_str(&unique_keys);
         dump.push_str(&standalone);
     }
     Ok(by_table.is_empty().then_some(tables))

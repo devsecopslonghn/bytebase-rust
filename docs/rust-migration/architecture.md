@@ -2012,3 +2012,12 @@ catalogs before publishing a snapshot. The archive schema still accepts
 plain generated tables only. The executor recognizes transactional CREATE
 INDEX and DROP INDEX in validated scripts and uses the same catalog reader
 for the resulting schema history.
+
+### Constraint timing in PostgreSQL catalogs
+
+The index query joins pg_constraint by backing index and table. Primary
+and unique constraints carry their deferral flags in the stored metadata.
+Restore SQL emits primary keys before unique constraints, then standalone
+indexes. Within a transaction PostgreSQL checks an initially deferred
+constraint at commit. The executor records the resulting commit error and
+captures the rolled-back schema on failure.
