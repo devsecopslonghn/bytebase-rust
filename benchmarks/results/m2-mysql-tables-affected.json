@@ -1,0 +1,132 @@
+{
+  "mysql_preview": {
+    "rust_guards": 3,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 35,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "pg_preview": {
+    "rust_transport_guards": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_sync": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 21,
+    "web_calls": 8,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_sources": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 50,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_create": {
+    "quota_races": [
+      [
+        200,
+        429
+      ],
+      [
+        200,
+        429
+      ]
+    ],
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 29,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_update": {
+    "rollback": [
+      "title, environment and labels preserved",
+      "title, environment and labels preserved"
+    ],
+    "rust_contention": "stale write rejected",
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 64,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_lifecycle": {
+    "quota_races": [
+      [
+        200,
+        429
+      ],
+      [
+        200,
+        429
+      ]
+    ],
+    "purge_rollbacks": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 30,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "instance_read": {
+    "reviewed_sql_differences": 2,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 67,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_catalog": {
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 32,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_metadata": {
+    "rust_guards": 5,
+    "web_calls": 24,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 84,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_sync": {
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 35,
+    "web_calls": 8,
+    "rust_guards": 4,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "database_schema": {
+    "web_calls": 4,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 15,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "schema_export": {
+    "web_calls": 12,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 43,
+    "status": "passed",
+    "services_cleaned": true
+  },
+  "task_rollback": {
+    "rust_guards": 3,
+    "web_calls": 8,
+    "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
+    "cases": 57,
+    "status": "passed",
+    "services_cleaned": true
+  }
+}

@@ -36,12 +36,12 @@ CREATE DATABASE zulu;
 CREATE DATABASE alpha;
 CREATE DATABASE `team db`;
 CREATE DATABASE oceanbase;
-CREATE TABLE zulu.entries (id INT PRIMARY KEY);
-GRANT SELECT ON zulu.* TO 'preview'@'127.0.0.1';
+CREATE TABLE zulu.entries (id INT PRIMARY KEY, payload JSON);
+GRANT SELECT, CREATE ON zulu.* TO 'preview'@'127.0.0.1';
 CREATE DATABASE __public;
 GRANT SHOW DATABASES, PROCESS ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
-GRANT SELECT ON alpha.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, ALTER, INDEX, INSERT ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
@@ -71,7 +71,7 @@ GRANT SELECT ON alpha.* TO 'preview'@'127.0.0.1';
         assert process.returncode == 0
 
 
-def sync_catalog(urls, ports):
+def sync_catalog(urls, ports, number, prefix):
     from concurrent.futures import ThreadPoolExecutor
     from verify_login import call, sql, pg_tool
     from verify_org_read import USER
@@ -137,6 +137,48 @@ def sync_catalog(urls, ports):
         changes.append(saved)
     assert changes[0]==changes[1],changes
     records.append(dict(name='concurrent metadata edit',state=changes[0]))
+    def execute(statement, database='alpha'):
+        return subprocess.run([prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1',
+                        '-P'+number,'-upreview','--batch',database], input=statement, text=True, check=True,
+                       stdout=subprocess.PIPE,
+                       timeout=10, env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),
+                                            MYSQL_PWD='synthetic-pg-fixture')).stdout
+
+    def refresh(label):
+        invoke(label,'DatabaseService/SyncDatabase',dict(name=db))
+        rows=[json.loads(sql(url,"""SELECT json_build_array(metadata,raw_dump,config)
+            FROM db_schema WHERE instance='local' AND db_name='alpha'""")) for url in urls]
+        assert rows[0]==rows[1],(label,rows)
+        records[-1]['projection']=rows[0]
+        invoke(label+' metadata','DatabaseService/GetDatabaseMetadata',dict(name=db+'/metadata'))
+        assert records[-1]['reply']['body']['schemas'][0]['tables']
+        invoke(label+' dump','DatabaseService/GetDatabaseSchema',dict(name=db+'/schema'))
+        assert records[-1]['reply']['body']['schema']==rows[0][1]
+        return rows[0]
+
+    execute("""CREATE TABLE orders (
+        account_id BIGINT UNSIGNED NOT NULL, seq INT NOT NULL,
+        units INT NOT NULL DEFAULT 1, doubled INT GENERATED ALWAYS AS (units * 2) STORED,
+        title VARCHAR(64) DEFAULT 'trial' COMMENT 'label',
+        PRIMARY KEY(account_id,seq), UNIQUE KEY a_title (title), KEY b_units (units DESC,seq)
+    ) ENGINE=InnoDB COMMENT='orders';
+    CREATE TABLE `team list` (id INT AUTO_INCREMENT PRIMARY KEY, note VARCHAR(30),
+        balance DECIMAL(10,2) NOT NULL DEFAULT 0.00) ENGINE=InnoDB;
+    INSERT INTO orders(account_id,seq) VALUES (7,1);""")
+    first=refresh('tables and keys')
+    assert [t['name'] for t in first[0]['schemas'][0]['tables']]==['orders','team list']
+    execute("""ALTER TABLE orders ADD COLUMN next_seq INT AS (seq + 1) VIRTUAL,
+        ADD INDEX c_title (title(8));""")
+    second=refresh('altered projection')
+    assert 'next_seq' not in first[1] and 'next_seq' in second[1]
+    assert refresh('repeated projection')==second
+
+    execute(second[1], 'zulu')
+    for table in ('orders','team list'):
+        show = f'SHOW CREATE TABLE `{table}`'
+        assert execute(show,'zulu')==execute(show),table
+    records[-1]['restored_tables']=['orders','team list']
+
     sql(urls[1], """INSERT INTO db(instance,name,project) VALUES ('local','zulu','alpha');
         INSERT INTO db_schema(instance,db_name,metadata,raw_dump) VALUES
           ('local','zulu','{"schemas":[{"tables":[{"name":"entries"}]}]}','keep')""")
@@ -165,7 +207,7 @@ def main():
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True))
-            records.extend(sync_catalog(urls,[go,rust]))
+            records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve()))
     summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

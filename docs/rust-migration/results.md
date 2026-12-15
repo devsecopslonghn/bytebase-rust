@@ -5063,3 +5063,27 @@ the original queue path before explicit sync. Compared catalog state, grants, pe
 dumps and a concurrent edit with pinned Go. Checked preservation of a stored
 snapshot for unsupported table metadata. See mysql-preview-cases.json.
 See benchmarks/results/m2-mysql-catalog-* for timing and suite totals.
+
+### 2026-12-15 MySQL InnoDB schema projections
+
+[CI 49496997900](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49496997900) passed all seven jobs on
+c1c4955070dff75b135080b39f4acacc476ba93f in 24 min 14 s.
+
+[CI 49501116259](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49501116259) passed all seven jobs on
+939d754abb9ebe42005898071f2cb69d9d959a90 in 26 min 4 s.
+
+MySQL catalog CI had not started at local freeze.
+
+On base 25cb05d, incremental check took 11 s and 18 focused tests
+took 65 s. The debug build took 75 s. The debug comparison took
+28 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (506 passed, 5 ignored). One release build took 693 s.
+The 14 affected suites took 305 s on that release, with 583 paired
+cases, 132 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared MySQL composite keys, generated columns, defaults, secondary
+indexes, metadata and schema text after creation, alteration and repeated
+refresh. Replayed the matched dump on MySQL and compared SHOW CREATE TABLE.
+Unsupported JSON columns retain the previous snapshot.
+See mysql-preview-cases.json.
+See benchmarks/results/m2-mysql-tables-* for timing and suite totals.

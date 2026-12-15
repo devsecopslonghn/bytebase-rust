@@ -1,4 +1,4 @@
-//! One short-lived connection per preview. Never use an implicit Unix
+//! One short-lived connection per operation. Never use an implicit Unix
 //! socket, connection URL, connection pool or system-wide defaults.
 use connectrpc::ConnectError;
 use mysql_async::{Conn, OptsBuilder, prelude::Queryable};
@@ -193,17 +193,20 @@ pub(super) async fn discover(
     Ok(super::catalog::Catalog { metadata, names })
 }
 
-const EMPTY_DUMP: &str = "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
+mod tables;
+
+const HEADER: &str = "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
 SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
-SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+";
+const FOOTER: &str = "SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
 SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
 SET SQL_MODE=@OLD_SQL_MODE;
 ";
 
 // A missing or unsupported object must not replace a stored projection
 // with an empty one. Take the timestamp before reading the managed catalog.
-pub(in crate::auth) async fn empty_schema(
+pub(in crate::auth) async fn read_schema(
     source: &Value,
     secret: &str,
     name: &str,
@@ -216,21 +219,24 @@ pub(in crate::auth) async fn empty_schema(
         .query_first(
             "SELECT DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME
         FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE()
-        AND NOT EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE())
+        AND NOT EXISTS (SELECT 1 FROM information_schema.TABLE_CONSTRAINTS
+            WHERE TABLE_SCHEMA=DATABASE() AND CONSTRAINT_TYPE NOT IN ('PRIMARY KEY','UNIQUE'))
+        AND NOT EXISTS (SELECT 1 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA=DATABASE())
         AND NOT EXISTS (SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE())
         AND NOT EXISTS (SELECT 1 FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE())",
         )
         .await
         .map_err(sync_error)?;
-    let _ = client.disconnect().await;
     let (charset, collation) =
         row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
-    let metadata = serde_json::json!({"name":name,"schemas":[{}],"characterSet":charset,"collation":collation});
+    let (schema, body) = tables::read(&mut client).await?;
+    let _ = client.disconnect().await;
+    let metadata = serde_json::json!({"name":name,"schemas":[schema],"characterSet":charset,"collation":collation});
     Ok(crate::store::schema_history::Snapshot {
         read_at,
         backup_available,
         metadata: metadata.to_string(),
-        dump: EMPTY_DUMP.to_owned(),
+        dump: format!("{HEADER}{body}{FOOTER}"),
     })
 }
 

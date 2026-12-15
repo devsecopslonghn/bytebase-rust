@@ -108,7 +108,7 @@ impl Job {
             return Err(ConnectError::not_found("database target changed"));
         }
         let snapshot = if meta["engine"] == "MYSQL" {
-            crate::auth::instances::mysql::empty_schema(
+            crate::auth::instances::mysql::read_schema(
                 preview::admin_source(&meta, &self.instance)?,
                 &service.secret,
                 &self.name,

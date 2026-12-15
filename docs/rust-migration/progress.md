@@ -2662,3 +2662,10 @@ Affected release checks passed. Full CI pending.
 Explicit MySQL instance synchronization can discover databases and refresh
 empty schemas. Scheduled MySQL scans, nonempty projections and target
 execution remain open. Affected release checks passed. Full CI pending.
+
+### 2026-12-15 MySQL InnoDB schema projections
+
+MySQL database sync supports a subset of InnoDB tables with primary keys.
+Foreign keys, checks, programmable objects and execution
+remain open. Affected release checks passed. The shared 15-minute MySQL
+schedule and full regression matrix are pending exact-revision CI.

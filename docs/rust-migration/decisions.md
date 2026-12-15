@@ -2501,3 +2501,11 @@ Read visible accounts from mysql.user with a user_attributes fallback.
 Reject ambiguous account quoting and unsupported schema objects. A nonempty
 database must retain its earlier snapshot until the driver can represent
 all its objects. Scheduled MySQL scans and general schema dumps remain open.
+
+### MySQL InnoDB schema projections
+
+Require a visible primary key and reject unsupported column types,
+table options, constraints or mixed column collations before saving.
+The managed account must see all objects. Catalog queries have no shared
+DDL lock, so structural inconsistencies reject the refresh but a concurrent
+DDL change can require another sync. General schema export remains open.

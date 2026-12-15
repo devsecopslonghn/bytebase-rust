@@ -2222,3 +2222,11 @@ catalog names before patching observed metadata. It reuses reconciliation
 for database selection, soft deletion, ownership and queued refreshes. An
 empty database projects the unnamed schema, character set, collation and
 restore text under the existing schema timestamp and database locks.
+
+### MySQL InnoDB schema projections
+
+MySQL refresh reads InnoDB tables, columns and indexes in three bounded
+catalog queries. The projection preserves ordinal columns and orders indexes
+by name. The metadata and restore text share one schema history write.
+MySQL shares the PostgreSQL discovery tick, advisory lock, activation rules
+and per-database due times. The React store continues to use SyncDatabase.

@@ -12,6 +12,13 @@ use tokio_postgres::{Config, NoTls};
 
 const PERIOD: Duration = Duration::from_secs(15 * 60);
 
+fn supported_engine(meta: &DynamicMessage) -> bool {
+    matches!(
+        serde_json::json!(meta)["engine"].as_str(),
+        Some("POSTGRES" | "MYSQL")
+    )
+}
+
 fn due(meta: &DynamicMessage, interval: i64, now: i128) -> bool {
     if interval == 0 {
         return false;
@@ -78,7 +85,7 @@ impl AuthService {
                 continue;
             };
             let interval = duration(&meta, "sync_interval").1;
-            if interval == 0 || serde_json::json!(&meta)["engine"] != "POSTGRES" {
+            if interval == 0 || !supported_engine(&meta) {
                 continue;
             }
             let active = match unified.get(&ws) {
@@ -172,6 +179,23 @@ impl AuthService {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_schedule_engines_with_catalog_and_schema_readers() {
+        for (engine, expected) in [
+            ("MYSQL", true),
+            ("POSTGRES", true),
+            ("TIDB", false),
+            ("MARIADB", false),
+        ] {
+            let meta = metadata_json::decode(
+                "bytebase.store.Instance",
+                &serde_json::json!({"engine":engine}).to_string(),
+            )
+            .unwrap();
+            assert_eq!(supported_engine(&meta), expected, "{engine}");
+        }
+    }
 
     #[test]
     fn database_due_at_exact_boundary() {

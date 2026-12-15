@@ -480,7 +480,9 @@
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
-        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
+        "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
+        "Schedule MySQL with the existing instance lock and per-database due times."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -507,7 +509,9 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/instances/mysql.rs",
-        "src/auth/instances/catalog.rs"
+        "src/auth/instances/catalog.rs",
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/instances/periodic.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -542,7 +546,9 @@
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/results/m2-postgres-type-diff-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-catalog-affected.json"
+        "benchmarks/results/m2-mysql-catalog-affected.json",
+        "benchmarks/verify_periodic_sync.py",
+        "benchmarks/results/m2-mysql-tables-affected.json"
       ],
       "status": "implementing"
     },
@@ -721,7 +727,9 @@
         "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates.",
         "SyncInstance and BatchSyncInstances for supported PostgreSQL targets. Preserve roles, allowlist semantics and existing database ownership. Check every target before writing, then commit each instance separately.",
         "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged.",
-        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
+        "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
+        "Schedule MySQL with the existing instance lock and per-database due times."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -746,7 +754,9 @@
         "src/auth/instances/catalog.rs",
         "src/auth/instances/sync.rs",
         "src/auth/database/sync.rs",
-        "src/auth/instances/mysql.rs"
+        "src/auth/instances/mysql.rs",
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/instances/periodic.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -772,7 +782,9 @@
         "benchmarks/results/pg-preview-cases.json",
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-preview-affected.json",
-        "benchmarks/results/m2-mysql-catalog-affected.json"
+        "benchmarks/results/m2-mysql-catalog-affected.json",
+        "benchmarks/verify_periodic_sync.py",
+        "benchmarks/results/m2-mysql-tables-affected.json"
       ],
       "status": "implementing"
     },
@@ -2799,7 +2811,9 @@
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
-        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
+        "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
+        "Schedule MySQL with the existing instance lock and per-database due times."
       ],
       "dependencies": [
         "metadata"
@@ -2816,7 +2830,8 @@
         "src/auth/review_run/worker/rules.rs",
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/instances/mysql.rs",
-        "src/auth/instances/catalog.rs"
+        "src/auth/instances/catalog.rs",
+        "src/auth/instances/mysql/tables.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -2834,7 +2849,8 @@
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-catalog-affected.json"
+        "benchmarks/results/m2-mysql-catalog-affected.json",
+        "benchmarks/results/m2-mysql-tables-affected.json"
       ],
       "status": "implementing"
     },
@@ -3369,7 +3385,9 @@
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys.",
         "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged.",
-        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
+        "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
+        "Schedule MySQL with the existing instance lock and per-database due times."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3383,7 +3401,9 @@
         "src/auth/instances/create.rs",
         "src/auth/instances/data_source.rs",
         "src/auth/instances/catalog.rs",
-        "src/auth/database/sync.rs"
+        "src/auth/database/sync.rs",
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/instances/periodic.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3392,7 +3412,9 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mysql-preview-affected.json",
-        "benchmarks/results/m2-mysql-catalog-affected.json"
+        "benchmarks/results/m2-mysql-catalog-affected.json",
+        "benchmarks/verify_periodic_sync.py",
+        "benchmarks/results/m2-mysql-tables-affected.json"
       ],
       "status": "implementing"
     },
