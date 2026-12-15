@@ -2742,3 +2742,10 @@ remain open. Full CI pending.
 ReviewRun accepts explicit InnoDB tables with bounded integer defaults
 and compact compound filters. General MySQL parsing and nested MySQL
 predicates remain open. Full CI pending.
+
+### 2026-12-15 Nested review conditions and automatic rollout
+
+ReviewRun handles bounded nested MySQL and PostgreSQL filters.
+Verified MySQL correction through automatic rollout creation with
+manual task execution. General expressions and subqueries remain open.
+Full CI pending.

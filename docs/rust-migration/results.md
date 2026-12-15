@@ -5350,3 +5350,22 @@ Compared MySQL table reviews and compound predicates through posting,
 retaining and superseding issue comments. Verified audit history, source
 positions and the issue API alongside existing recovery cases.
 See benchmarks/results/m2-mysql-review-sheets-* for timing and suite totals.
+
+### 2026-12-15 Nested review conditions and automatic rollout
+
+Previous integration CI pending.
+
+MySQL migration sheet review CI had not started at local freeze.
+
+On base 375f9d8, incremental check took 2 s and 57 focused tests
+took 38 s. The debug build took 41 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (514 passed, 5 ignored). One release build took 693 s.
+The 8 affected suites took 232 s on that release, with 351 paired
+cases, 28 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+Compared the review and issue APIs across nested predicates, literal
+lists, negation, MySQL XOR and null-safe equality. Checked open threads
+blocking rollout, retirement on edit, task sheet hash and heartbeat.
+Interrupted MySQL review completion and compared restart with Go.
+See benchmarks/results/m2-mysql-review-conditions-* for timing and suite totals.

@@ -19,6 +19,9 @@ from verify_task_pg import wait_for
 DELETE = 'DELETE FROM public.accounts;'
 UPDATE = 'UPDATE public.accounts SET "amount"=0;'
 PARENT = 'projects/alpha/issues/302'
+MYSQL_FILTER = ('UPDATE accounts SET amount=0 WHERE NOT ((id IN (1,-2) XOR NOT amount  =  NULL)'
+                ' OR (NULL<=>id AND id NOT IN (4, 5)));')
+MYSQL_FIX = MYSQL_FILTER.replace('amount  =  NULL', 'amount<=>NULL')
 
 
 def set_sheet(urls, statement, issue=302, targets=None):
@@ -69,6 +72,12 @@ def primary_targets(urls):
 
 PG_REMOVE = 'ALTER TABLE public.orders DROP CONSTRAINT orders_pkey;'
 PG_RESTORE = PG_REMOVE+'\nALTER TABLE public.orders ADD CONSTRAINT next_pk PRIMARY KEY (tenant, id);'
+
+
+def mysql_policy(urls):
+    for url in urls:
+        sql(url, """UPDATE policy SET payload='{"rules":[1,5,6]}'
+                   WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
 
 
 def preview_policy(urls):
@@ -168,8 +177,7 @@ def verify(root, urls, ports, source, preview_only=False):
         run(missing,dict(attempt=str(first+4),postedCount=1),1,targets)
         run(missing,dict(attempt=str(first+5),keptCount=1),1,targets)
         run(missing.replace('id INT','id INT PRIMARY KEY'),dict(attempt=str(first+6),supersededCount=1),0,targets)
-        for url in urls:
-            sql(url,"""UPDATE policy SET payload='{"rules":[1,5,6]}' WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        mysql_policy(urls)
         expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
         run(expression,dict(attempt=str(first+7),postedCount=2),2,targets)
         run(expression,dict(attempt=str(first+8),keptCount=2),2,targets)
@@ -177,10 +185,95 @@ def verify(root, urls, ports, source, preview_only=False):
         run(fixed,dict(attempt=str(first+9),supersededCount=2),0,targets)
         run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(first+10)),0,targets)
 
+    def nested_conditions():
+        for targets, statement, corrected in [
+            (['instances/mysql/databases/app'], MYSQL_FILTER, MYSQL_FIX),
+            (['instances/mysql/databases/app'],
+             'DELETE FROM accounts WHERE (NULL<>amount) XOR (NOT id=NULL);',
+             'DELETE FROM accounts WHERE (NULL<=>amount) XOR (NOT id IS NULL);'),
+            (['instances/mysql/databases/app'],
+             "UPDATE accounts SET note='café OR x=NULL' WHERE (note NOT LIKE 'Đà AND %' AND active IS TRUE) OR id=NULL;",
+             "UPDATE accounts SET note='it''s ok' WHERE note IN ('a,b','b OR c') AND active=TRUE AND id IS NULL;"),
+            (['instances/pg/databases/app'],
+             'DELETE FROM public.accounts WHERE NOT ((id = NULL OR amount = 1) AND id IN (2, 3));',
+             'DELETE FROM public.accounts WHERE NOT ((id IS NULL OR amount = 1) AND id IN (2, 3));'),
+        ]:
+            count = 2 if 'NULL<>amount' in statement else 1
+            run(statement, dict(attempt=str(len(cases)), postedCount=count), count, targets)
+            run(statement, dict(attempt=str(len(cases)), keptCount=count), count, targets)
+            run(corrected, dict(attempt=str(len(cases)), supersededCount=count), 0, targets)
+
+    def correction(issue, instance, mixed, fixed):
+        # An open review finding holds the automatic rollout on a submitted
+        # issue. A second review after a plan edit retires the old thread.
+        # Keep execution manual so the new task can be inspected before claim.
+        for url in urls:
+            sql(url, f"""UPDATE instance SET environment='prod' WHERE resource_id IN ('pg','mysql');
+                UPDATE policy SET payload='{{"automatic":false}}'
+                  WHERE resource='environments/prod' AND type='ROLLOUT';
+                INSERT INTO plan(project,id,creator,name,description,config)
+                  SELECT 'alpha',{issue},creator,'Correction','',config FROM plan
+                  WHERE project='alpha' AND id=302;
+                INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
+                  VALUES ('alpha',{issue},{issue},'a@example.com','Correction','DATABASE_CHANGE','OPEN',
+                         '{{"approval":{{"approvalFindingDone":true,"approvalInputVersion":"9007199254740993"}}}}')""")
+
+        initial_audits = len(cases)
+        for attempt, statement in enumerate([mixed, fixed]):
+            set_sheet(urls, statement, issue, [f'instances/{instance}/databases/app'])
+            if attempt:
+                for url in urls:
+                    sql(url, f"""UPDATE plan SET config=jsonb_set(config,'{{approvalInputVersion}}','"9007199254740994"')
+                        WHERE project='alpha' AND id={issue};
+                        UPDATE issue SET payload=jsonb_set(payload,'{{approval,approvalInputVersion}}','"9007199254740994"')
+                        WHERE project='alpha' AND id={issue}""")
+            start = rpc(active, issue)
+            states = []
+            for url in urls:
+                wait_for(url, f"SELECT status FROM review_run WHERE project='alpha' AND issue_id={issue}", 'DONE')
+                if attempt:
+                    wait_for(url, f"SELECT status FROM issue WHERE project='alpha' AND id={issue}", 'DONE')
+                state = json.loads(sql(url, f"""SELECT json_build_object(
+                    'issue',i.status,'rollout',p.config->'hasRollout',
+                    'review',json_build_array(r.status,r.attempt,r.payload,
+                        EXISTS(SELECT FROM replica_heartbeat h WHERE h.replica_id=r.replica_id)),
+                    'comments',(SELECT json_agg(json_build_array(thread_state,payload) ORDER BY created_at)
+                        FROM issue_comment WHERE project='alpha' AND issue_id={issue}),
+                    'tasks',(SELECT json_agg(json_build_array(instance,db_name,environment,type,payload) ORDER BY id)
+                        FROM task WHERE project='alpha' AND plan_id={issue}),
+                    'runs',(SELECT count(*) FROM task_run WHERE project='alpha'))
+                    FROM plan p JOIN issue i ON p.project=i.project AND p.id=i.plan_id
+                    JOIN review_run r ON i.project=r.project AND i.id=r.issue_id
+                    WHERE p.project='alpha' AND p.id={issue}"""))
+                assert state['review'] == ['DONE', attempt, {'approvalInputVersion':str(9007199254740993 + attempt)}, True],state
+                thread, = [c for c in state['comments'] if 'reviewMetadata' in c[1]]
+                assert thread[0] == ('RESOLVED' if attempt else 'OPEN'),state
+                assert state['runs'] == 0,state
+                if attempt:
+                    assert thread[1]['reviewMetadata']['superseded'] and state['rollout'],state
+                    task, = state['tasks']
+                    assert task[:3] == [instance,'app','prod'],task
+                    assert task[4]['sheetSha256'] == hashlib.sha256(fixed.encode()).hexdigest(),task
+                else:
+                    assert state['issue']=='OPEN' and not state['rollout'] and not state['tasks'],state
+                audit = snapshot(url)['audit']
+                assert len(audit) == initial_audits + attempt + 1, audit[-1]
+                state['audit'] = audit[-1]
+                assert state['audit']['response'].pop('createTime')
+                states.append(state)
+            assert states[0] == states[1],states
+            cases.append(dict(instance=instance, statement=statement, start=start, state=states[0], end=rpc(active,issue,'GetReviewRun')))
+
+    def mysql_correction():
+        mysql_policy(urls)
+        correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
+
     if preview_only:
         preview_policy(urls)
         preview_cases(['instances/pg/databases/app'])
         mysql_keys()
+        nested_conditions()
+        mysql_correction()
         return cases,[],history
 
     run(DELETE, dict(postedCount=1), 1)
@@ -462,68 +555,12 @@ def verify(root, urls, ports, source, preview_only=False):
     run(PG_RESTORE.replace('tenant, id','code, price'),dict(attempt='131',supersededCount=1),0,both)
     preview_cases(both)
     mysql_keys()
+    nested_conditions()
 
     enable_rule(urls)
 
-    # An open review finding holds the automatic rollout on a submitted
-    # issue. A second review after a plan edit retires the old thread.
-    # Keep execution manual so the new task can be inspected before claim.
-    for url in urls:
-        sql(url, """UPDATE instance SET environment='prod' WHERE resource_id='pg';
-            UPDATE policy SET payload='{"automatic":false}'
-              WHERE resource='environments/prod' AND type='ROLLOUT';
-            INSERT INTO plan(project,id,creator,name,description,config)
-              SELECT 'alpha',303,creator,'Correction','',config FROM plan
-              WHERE project='alpha' AND id=302;
-            INSERT INTO issue(project,id,plan_id,creator,name,type,status,payload)
-              VALUES ('alpha',303,303,'a@example.com','Correction','DATABASE_CHANGE','OPEN',
-                     '{"approval":{"approvalFindingDone":true,"approvalInputVersion":"9007199254740993"}}')""")
-
-    initial_audits = len(cases)
-    for attempt, statement in enumerate([mixed, fixed]):
-        set_sheet(urls, statement, 303)
-        if attempt:
-            for url in urls:
-                sql(url, """UPDATE plan SET config=jsonb_set(config,'{approvalInputVersion}','"9007199254740994"')
-                    WHERE project='alpha' AND id=303;
-                    UPDATE issue SET payload=jsonb_set(payload,'{approval,approvalInputVersion}','"9007199254740994"')
-                    WHERE project='alpha' AND id=303""")
-        start = rpc(active, 303)
-        states = []
-        for url in urls:
-            wait_for(url, "SELECT status FROM review_run WHERE project='alpha' AND issue_id=303", 'DONE')
-            if attempt:
-                wait_for(url, "SELECT status FROM issue WHERE project='alpha' AND id=303", 'DONE')
-            state = json.loads(sql(url, """SELECT json_build_object(
-                'issue',i.status,'rollout',p.config->'hasRollout',
-                'review',json_build_array(r.status,r.attempt,r.payload,
-                    EXISTS(SELECT FROM replica_heartbeat h WHERE h.replica_id=r.replica_id)),
-                'comments',(SELECT json_agg(json_build_array(thread_state,payload) ORDER BY created_at)
-                    FROM issue_comment WHERE project='alpha' AND issue_id=303),
-                'tasks',(SELECT json_agg(json_build_array(instance,db_name,environment,type,payload) ORDER BY id)
-                    FROM task WHERE project='alpha' AND plan_id=303),
-                'runs',(SELECT count(*) FROM task_run WHERE project='alpha'))
-                FROM plan p JOIN issue i ON p.project=i.project AND p.id=i.plan_id
-                JOIN review_run r ON i.project=r.project AND i.id=r.issue_id
-                WHERE p.project='alpha' AND p.id=303"""))
-            assert state['review'] == ['DONE', attempt, {'approvalInputVersion':str(9007199254740993 + attempt)}, True],state
-            thread, = [c for c in state['comments'] if 'reviewMetadata' in c[1]]
-            assert thread[0] == ('RESOLVED' if attempt else 'OPEN'),state
-            assert state['runs'] == 0,state
-            if attempt:
-                assert thread[1]['reviewMetadata']['superseded'] and state['rollout'],state
-                task, = state['tasks']
-                assert task[:3] == ['pg','app','prod'],task
-                assert task[4]['sheetSha256'] == hashlib.sha256(fixed.encode()).hexdigest(),task
-            else:
-                assert state['issue']=='OPEN' and not state['rollout'] and not state['tasks'],state
-            audit = snapshot(url)['audit']
-            assert len(audit) == initial_audits + attempt + 1, audit[-1]
-            state['audit'] = audit[-1]
-            assert state['audit']['response'].pop('createTime')
-            states.append(state)
-        assert states[0] == states[1],states
-        cases.append(dict(statement=statement, start=start, state=states[0], end=rpc(active,303,'GetReviewRun')))
+    correction(303, 'pg', mixed, fixed)
+    mysql_correction()
     return cases, web, history
 
 
@@ -587,6 +624,11 @@ def main():
         preview_policy(urls)
         set_sheet(urls,PREVIEW_CREATE,301)
 
+    def prepare_mysql_crash(urls):
+        mysql_policy(urls)
+        set_sheet(urls, MYSQL_FILTER, 301, ['instances/mysql/databases/app'])
+
+    crash_round(prepare_mysql_crash, 'NU101')
     crash_round(prepare_preview_crash, 'PK101')
     crash_round(prepare_replacement_crash, 'DC101')
     crash_round(prepare_predicate_crash, 'NU101')

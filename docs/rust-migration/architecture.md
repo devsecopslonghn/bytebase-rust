@@ -2321,3 +2321,10 @@ original rows before any migration command executes.
 The rule worker accepts explicit InnoDB creation with integer zero
 defaults. MySQL filters may combine comparisons with AND or OR. A NULL
 comparison retains its exact spelling and source range in the finding.
+
+### Nested review conditions and automatic rollout
+
+The review worker scans at most 64 terms with up to 16 nested groups.
+MySQL XOR and NOT still expose ordinary NULL comparisons. Null-safe
+equality does not raise NU101. A corrected sheet can retire the thread
+and unblock rollout for its matching approval generation.

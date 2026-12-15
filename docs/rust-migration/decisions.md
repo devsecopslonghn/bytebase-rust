@@ -2598,3 +2598,10 @@ same table must fail before any archive or managed data mutation.
 Use the original expression offsets so compact SQL remains addressable
 in the issue thread. Keep PostgreSQL pattern and grouping extensions
 separate. Defer the entire sheet when a term is unsupported.
+
+### Nested review conditions and automatic rollout
+
+Track balanced groups without evaluating operator precedence. The
+rule visits both operands regardless of truth values. Collapse whitespace
+only in the diagnostic text and retain original ranges for fingerprints.
+Reject unknown terms, subqueries and session-dependent escapes.

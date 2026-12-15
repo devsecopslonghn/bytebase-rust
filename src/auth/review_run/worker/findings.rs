@@ -600,7 +600,6 @@ mod tests {
         let found = super::filtered(&sql, "POSTGRES").unwrap();
         assert_eq!(found.len(), 1);
         assert_eq!(&sql[found[0].0.start..found[0].1], "id = NULL");
-        assert!(super::filtered("DELETE FROM t WHERE NOT id = NULL", "MYSQL").is_none());
         for tail in [
             "NOT",
             "NOT NOT x = 1",
@@ -705,7 +704,7 @@ mod tests {
             "id = NULL AND",
             "(id = NULL OR x = 1",
             "id = NULL OR x = 1)",
-            "((a = NULL OR b = 1) AND c = 2)",
+            "((a = NULL OR b = 1) AND c = 2))",
             "a = NULL AND b IN ()",
             "id = NULL AND x = f()",
             "x LIKE 'a' OR select = NULL",
@@ -732,6 +731,46 @@ mod tests {
             "a=1 OR x IN (SELECT x FROM t)",
         ] {
             assert!(super::filtered(&format!("DELETE FROM t WHERE {invalid}"), "MYSQL").is_none());
+        }
+    }
+
+    #[test]
+    fn nested_conditions_keep_offsets_and_validate_the_whole_filter() {
+        let sql =
+            "DELETE FROM t WHERE NOT ((id IN (1,-2) XOR NOT x=NULL) OR (NULL!=y AND z<=>NULL))";
+        let found = super::filtered(sql, "MYSQL").unwrap();
+        assert_eq!(found.len(), 2);
+        assert_eq!(&sql[found[0].0.start..found[0].1], "x=NULL");
+        assert_eq!(&sql[found[1].0.start..found[1].1], "NULL!=y");
+        let check = |expr: &str, engine: &str| {
+            let table = if engine == "MYSQL" { "t" } else { "public.t" };
+            super::filtered(&format!("DELETE FROM {table} WHERE {expr}"), engine)
+        };
+        for expr in ["x <=> NULL", "NULL <=> x", "x = 1 XOR y = 2"] {
+            assert!(check(expr, "MYSQL").unwrap().is_empty());
+            assert!(check(expr, "POSTGRES").is_none());
+        }
+        for expr in [
+            "id=NULL AND ()",
+            "id=NULL OR (b=1",
+            "id=NULL)",
+            "id=NULL OR x IN (1,)",
+            "NOT NOT id=1",
+            "select<=>NULL",
+            "NULL<=>select",
+            "x<=>NULL OR id ILIKE 'x'",
+        ] {
+            assert!(check(expr, "MYSQL").is_none(), "{expr}");
+        }
+        for depth in [16, 17] {
+            let expr = format!(
+                "{}id = NULL OR x = 1{}",
+                "(".repeat(depth),
+                ")".repeat(depth)
+            );
+            for engine in ["MYSQL", "POSTGRES"] {
+                assert_eq!(check(&expr, engine).is_some(), depth == 16);
+            }
         }
     }
 

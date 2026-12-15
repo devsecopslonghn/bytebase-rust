@@ -24,35 +24,51 @@ struct Dialect {
 impl Dialect {
     fn new(table: &str, column: &str, keywords: &'static str, postgres: bool) -> Self {
         let integer = r"-?[0-9]{1,9}";
-        // MySQL may interpret || as logical OR. Keep the literal pattern
-        // and concatenation extension confined to the PostgreSQL dialect.
+        // Both dialects support doubled quotes. Exclude backslash escapes
+        // because their meaning depends on session settings.
         let text = crate::auth::rollouts::POSTGRES_TEXT;
-        let (suffix, pattern) = if postgres {
+        let scalar = format!(r"(?:{integer}|TRUE|FALSE|{text})");
+        let (concat, pattern, distinct, comma, gap) = if postgres {
             (
-                format!(r"|TRUE|FALSE|{text}|{column} \|\| {text}"),
-                format!(r"|(?:NOT )?I?LIKE {text}(?: ESCAPE '[!#@~]')?"),
+                format!(r"|{column} \|\| {text}"),
+                format!(r"I?LIKE {text}(?: ESCAPE '[!#@~]')?"),
+                format!(r"|DISTINCT FROM (?:{scalar}|NULL)"),
+                ", ",
+                " ",
             )
         } else {
-            (String::new(), String::new())
+            (
+                String::new(),
+                format!(r"LIKE {text}"),
+                String::new(),
+                ", *",
+                " *",
+            )
         };
-        let value = format!(r"(?:{integer}|NULL|{column} [*/+-] [0-9]{{1,9}}{suffix})");
+        let value = format!(r"(?:{scalar}|NULL|{column} [*/+-] [0-9]{{1,9}}{concat})");
         let write = format!(
             r"\A(DELETE FROM|UPDATE|DROP TABLE|DROP VIEW|TRUNCATE(?: TABLE)?) ({table})( SET ({column}) *= *({value}))?\z"
         );
         let filtered_prefix = format!(
             r"\A(?:SELECT \* FROM|DELETE FROM|UPDATE) ({table})(?: SET ({column}) *= *({value}))? WHERE "
         );
-        let extra = if postgres {
-            format!(
-                r"|IS (?:NOT )?(?:TRUE|FALSE|UNKNOWN|DISTINCT FROM (?:{integer}|NULL|TRUE|FALSE|{text}))|(?:NOT )?IN \({integer}(?:, {integer})*\)|(?:=|!=|<>|<=|>=|<|>) (?:TRUE|FALSE|{text})"
-            )
-        } else {
+        let list = format!(r"IN \({scalar}(?:{comma}{scalar})*\)");
+        let test = format!(
+            r"IS (?:NOT )?(?:NULL|TRUE|FALSE|UNKNOWN{distinct})|(?:NOT )?(?:BETWEEN {integer} AND {integer}|{list}|{pattern})"
+        );
+        // Only ordinary equality and inequality against NULL emit NU101.
+        let null_comparison = format!(
+            r"(?P<left>{column}){gap}(?P<op>=|!=|<>){gap}NULL|NULL{gap}(?P<rev>=|!=|<>){gap}(?P<right>{column})"
+        );
+        let null_safe = if postgres {
             String::new()
+        } else {
+            format!(
+                r"|(?P<safe>{column}) *<=> *(?:NULL|{scalar})|NULL *<=> *(?P<safe_rev>{column})"
+            )
         };
-        // MySQL task sheets commonly omit spaces on both sides of '='.
-        let gap = if postgres { " " } else { " *" };
         let comparison = format!(
-            r"\A(?P<expr>(?:(?P<left>{column}){gap}(?P<op>=|!=|<>){gap}NULL|NULL{gap}(?P<rev>=|!=|<>){gap}(?P<right>{column})|(?P<tested>{column})(?:{gap}(?:=|!=|<>|<=|>=|<|>){gap}{integer}| (?:IS (?:NOT )?NULL|(?:NOT )?BETWEEN {integer} AND {integer}{pattern}{extra}))))"
+            r"\A(?P<expr>{null_comparison}|(?P<tested>{column})(?:{gap}(?:=|!=|<>|<=|>=|<|>){gap}{scalar}| (?:{test})){null_safe})"
         );
         let id = r"[a-z_][a-z_0-9]{0,62}";
         let alter = format!(
@@ -337,26 +353,25 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize
     }
     let mut rest = &body[prefix.get(0)?.end()..];
     let mut findings = Vec::new();
-    let mut group = None;
+    // Logical operators do not affect the set of comparisons visited by
+    // REQUIRE_IS_NULL. Track opening terms to validate balanced groups
+    // without recursion or evaluating SQL precedence.
+    let mut groups = Vec::new();
     for i in 0..64 {
-        if engine == "POSTGRES"
-            && let Some(inner) = rest
-                .strip_prefix('(')
-                .or_else(|| rest.strip_prefix("NOT ("))
-        {
-            if group.replace(i).is_some() {
+        loop {
+            rest = rest.strip_prefix("NOT ").unwrap_or(rest);
+            let Some(inner) = rest.strip_prefix('(') else {
+                break;
+            };
+            if groups.len() == 16 {
                 return None;
             }
+            groups.push(i);
             rest = inner;
-        }
-        // Findings point to the comparison itself even when the WHERE
-        // clause negates that comparison or its enclosing group.
-        if engine == "POSTGRES" {
-            rest = rest.strip_prefix("NOT ").unwrap_or(rest);
         }
         let start = body.len() - rest.len();
         let captures = dialect.comparison.captures(rest)?;
-        if ["left", "right", "tested"]
+        if ["left", "right", "tested", "safe", "safe_rev"]
             .into_iter()
             .filter_map(|name| captures.name(name))
             .any(|c| dialect.keywords.contains(c.as_str()))
@@ -370,7 +385,14 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize
             } else {
                 "IS NOT NULL"
             };
-            let message = format!("`{}` is never true.\n\nUse `{fix}` instead.", expr.as_str());
+            // Omni collapses whitespace in diagnostic text only. Keep
+            // the original byte range for inline comments.
+            let quoted = expr
+                .as_str()
+                .split_ascii_whitespace()
+                .collect::<Vec<_>>()
+                .join(" ");
+            let message = format!("`{quoted}` is never true.\n\nUse `{fix}` instead.");
             findings.push((
                 Violation {
                     rule: "REQUIRE_IS_NULL",
@@ -382,18 +404,19 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize
             ));
         }
         rest = &rest[expr.end()..];
-        if let Some(after) = rest.strip_prefix(')') {
-            if group.take()? == i {
+        while let Some(after) = rest.strip_prefix(')') {
+            if groups.pop()? == i && engine == "POSTGRES" {
                 return None;
             }
             rest = after;
         }
         if rest.is_empty() {
-            return group.is_none().then_some(findings);
+            return groups.is_empty().then_some(findings);
         }
         rest = rest
             .strip_prefix(" AND ")
-            .or_else(|| rest.strip_prefix(" OR "))?;
+            .or_else(|| rest.strip_prefix(" OR "))
+            .or_else(|| rest.strip_prefix(" XOR ").filter(|_| engine == "MYSQL"))?;
     }
     None
 }

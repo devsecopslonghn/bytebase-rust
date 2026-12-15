@@ -2371,13 +2371,15 @@
       "source_symbols": [
         "groupReviewUnits",
         "REQUIRE_IS_NULL",
-        "REQUIRE_PRIMARY_KEY"
+        "REQUIRE_PRIMARY_KEY",
+        "REQUIRE_WHERE"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
-        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2391,7 +2393,8 @@
         "benchmarks/results/m2-review-replacement-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-mysql-review-affected.json",
-        "benchmarks/results/m2-mysql-review-sheets-affected.json"
+        "benchmarks/results/m2-mysql-review-sheets-affected.json",
+        "benchmarks/results/m2-mysql-review-conditions-affected.json"
       ],
       "status": "discovered"
     },
@@ -2750,7 +2753,8 @@
         "aggregateUnitErrors",
         "groupReviewUnits",
         "REQUIRE_IS_NULL",
-        "REQUIRE_PRIMARY_KEY"
+        "REQUIRE_PRIMARY_KEY",
+        "REQUIRE_WHERE"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -2777,7 +2781,8 @@
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
-        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
       ],
       "dependencies": [
         "metadata"
@@ -2841,7 +2846,8 @@
         "benchmarks/connect-web-client/database-metadata.mjs",
         "benchmarks/results/m2-postgres-type-diff-affected.json",
         "benchmarks/results/m2-mysql-review-affected.json",
-        "benchmarks/results/m2-mysql-review-sheets-affected.json"
+        "benchmarks/results/m2-mysql-review-sheets-affected.json",
+        "benchmarks/results/m2-mysql-review-conditions-affected.json"
       ],
       "status": "implementing"
     },
@@ -3527,7 +3533,8 @@
         "backupPosition",
         "groupReviewUnits",
         "REQUIRE_IS_NULL",
-        "REQUIRE_PRIMARY_KEY"
+        "REQUIRE_PRIMARY_KEY",
+        "REQUIRE_WHERE"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3547,7 +3554,8 @@
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
-        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3607,7 +3615,8 @@
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
-        "benchmarks/results/m2-mysql-review-sheets-affected.json"
+        "benchmarks/results/m2-mysql-review-sheets-affected.json",
+        "benchmarks/results/m2-mysql-review-conditions-affected.json"
       ],
       "status": "implementing"
     },
