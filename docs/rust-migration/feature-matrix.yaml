@@ -439,7 +439,10 @@
         "frontend/src/stores/app/database.ts",
         "frontend/src/stores/app/dbSchema.ts",
         "frontend/src/modules/schema-editor/Panels/PreviewPane.tsx",
-        "frontend/src/modules/schema-editor/core/generateDiffDDL.ts"
+        "frontend/src/modules/schema-editor/core/generateDiffDDL.ts",
+        "backend/api/v1/instance_service.go",
+        "backend/runner/schemasync/syncer.go",
+        "backend/plugin/db/drivers/result.go"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -456,7 +459,10 @@
         "GetDatabaseSDLSchema",
         "DiffSchema",
         "DiffMetadata",
-        "GetSchemaString"
+        "GetSchemaString",
+        "SyncInstance",
+        "GetInstanceMeta",
+        "instanceMetadata"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -473,7 +479,8 @@
         "Render authorized GetSchemaString editor drafts independently of stored objects and concurrent requests. DiffMetadata supports literal defaults on a single public table.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
-        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection."
+        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -498,7 +505,9 @@
         "src/auth/review_run/worker/rules.rs",
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/review_run/worker/projections.rs"
+        "src/auth/review_run/worker/projections.rs",
+        "src/auth/instances/mysql.rs",
+        "src/auth/instances/catalog.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -531,7 +540,9 @@
         "benchmarks/verify_task_ddl.py",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-postgres-keys-affected.json",
-        "benchmarks/results/m2-postgres-type-diff-affected.json"
+        "benchmarks/results/m2-postgres-type-diff-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mysql-catalog-affected.json"
       ],
       "status": "implementing"
     },
@@ -676,7 +687,8 @@
         "backend/store/advisory_lock.go",
         "backend/component/sample/selfhost/manager.go",
         "frontend/src/stores/app/instance.ts",
-        "backend/runner/schemasync/syncer.go"
+        "backend/runner/schemasync/syncer.go",
+        "backend/plugin/db/drivers/result.go"
       ],
       "source_symbols": [
         "InstanceService",
@@ -696,7 +708,9 @@
         "AddDataSource",
         "RemoveDataSource",
         "UpdateDataSource",
-        "GetInstanceMeta"
+        "GetInstanceMeta",
+        "SyncDatabase",
+        "instanceMetadata"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -706,7 +720,8 @@
         "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources.",
         "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates.",
         "SyncInstance and BatchSyncInstances for supported PostgreSQL targets. Preserve roles, allowlist semantics and existing database ownership. Check every target before writing, then commit each instance separately.",
-        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged."
+        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged.",
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -756,7 +771,8 @@
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/pg-preview-cases.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-preview-affected.json"
+        "benchmarks/results/m2-mysql-preview-affected.json",
+        "benchmarks/results/m2-mysql-catalog-affected.json"
       ],
       "status": "implementing"
     },
@@ -2761,14 +2777,20 @@
         "backend/runner/schemasync/syncer_test.go",
         "backend/store/db_schema.go",
         "backend/api/v1/database_service.go",
-        "frontend/src/stores/app/database.ts"
+        "frontend/src/stores/app/database.ts",
+        "backend/api/v1/instance_service.go",
+        "backend/plugin/db/drivers/result.go"
       ],
       "source_symbols": [
         "SyncDatabaseSchema",
         "doSyncDatabaseSchema",
         "SyncDatabaseAsync",
         "canScheduleDatabaseSync",
-        "UpsertDBSchema"
+        "UpsertDBSchema",
+        "SyncInstance",
+        "SyncDatabase",
+        "GetInstanceMeta",
+        "instanceMetadata"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -2776,7 +2798,8 @@
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
-        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
       ],
       "dependencies": [
         "metadata"
@@ -2791,7 +2814,9 @@
         "src/auth/postgres_types.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/review_run/worker/rules.rs",
-        "src/auth/review_run/worker/rules/constraints.rs"
+        "src/auth/review_run/worker/rules/constraints.rs",
+        "src/auth/instances/mysql.rs",
+        "src/auth/instances/catalog.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -2807,7 +2832,9 @@
         "benchmarks/results/m2-postgres-comments-affected.json",
         "benchmarks/verify_task_ddl.py",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-postgres-keys-affected.json"
+        "benchmarks/results/m2-postgres-keys-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mysql-catalog-affected.json"
       ],
       "status": "implementing"
     },
@@ -3323,7 +3350,8 @@
         "backend/plugin/parser/engines.go",
         "backend/api/v1/rollout_service.go",
         "backend/api/v1/instance_service.go",
-        "backend/runner/schemasync/syncer.go"
+        "backend/runner/schemasync/syncer.go",
+        "backend/plugin/db/drivers/result.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3332,12 +3360,16 @@
         "ListInstanceDatabase",
         "GetInstanceMeta",
         "CreateInstance",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "SyncInstance",
+        "SyncDatabase",
+        "instanceMetadata"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys.",
-        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged."
+        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged.",
+        "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3349,7 +3381,9 @@
         "src/auth/instances/mysql.rs",
         "src/auth/instances/preview.rs",
         "src/auth/instances/create.rs",
-        "src/auth/instances/data_source.rs"
+        "src/auth/instances/data_source.rs",
+        "src/auth/instances/catalog.rs",
+        "src/auth/database/sync.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3357,7 +3391,8 @@
         "benchmarks/results/m2-mysql-restore-affected.json",
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/m2-mysql-preview-affected.json"
+        "benchmarks/results/m2-mysql-preview-affected.json",
+        "benchmarks/results/m2-mysql-catalog-affected.json"
       ],
       "status": "implementing"
     },

@@ -2214,3 +2214,11 @@ loopback preview. Only the catalog names required by ListInstanceDatabase
 are fetched. Validation pings a connection after releasing metadata locks.
 The preview and validation code shares the stored password decoder with
 PostgreSQL. It does not write instance or schema metadata.
+
+### MySQL catalog synchronization
+
+MySQL instance discovery reads the server version and flags, roles and
+catalog names before patching observed metadata. It reuses reconciliation
+for database selection, soft deletion, ownership and queued refreshes. An
+empty database projects the unnamed schema, character set, collation and
+restore text under the existing schema timestamp and database locks.

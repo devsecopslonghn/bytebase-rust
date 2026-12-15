@@ -5040,3 +5040,26 @@ After the dependency change, 26 superseded debug outputs totaling
 10,976,059,392 bytes were retired after checking replacements, link
 counts and open handles. The shared target and incremental cache remain.
 See benchmarks/results/m2-mysql-preview-* for timing and suite totals.
+
+### 2026-12-15 MySQL catalog synchronization
+
+[CI 49496997900](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49496997900) passed all seven jobs on
+c1c4955070dff75b135080b39f4acacc476ba93f in 24 min 14 s.
+
+[CI 49501116259](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49501116259) on 939d754abb9ebe42005898071f2cb69d9d959a90 was pending at local freeze.
+
+MySQL instance preview CI had not started at local freeze.
+
+On base d5ac31c, incremental check took 10 s and 16 focused tests
+took 54 s. The debug build took 57 s. The debug comparison took
+23 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (504 passed, 5 ignored). One release build took 687 s.
+The 14 affected suites took 307 s on that release, with 574 paired
+cases, 132 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+The first queue check timed out. A direct Go sync reported missing PROCESS
+for InnoDB discovery. Granted it only on the isolated server and rechecked
+the original queue path before explicit sync. Compared catalog state, grants, permission denial, batch sync, empty database
+dumps and a concurrent edit with pinned Go. Checked preservation of a stored
+snapshot for unsupported table metadata. See mysql-preview-cases.json.
+See benchmarks/results/m2-mysql-catalog-* for timing and suite totals.

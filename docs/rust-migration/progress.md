@@ -2656,3 +2656,9 @@ Affected release checks passed. Full CI pending.
 MySQL instance previews and validation now support password authentication
 over loopback. Remote TLS connections and general MySQL execution remain open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 MySQL catalog synchronization
+
+Explicit MySQL instance synchronization can discover databases and refresh
+empty schemas. Scheduled MySQL scans, nonempty projections and target
+execution remain open. Affected release checks passed. Full CI pending.

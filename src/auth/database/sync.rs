@@ -75,7 +75,9 @@ impl Job {
     ) -> Result<(), ConnectError> {
         let row = db
             .query(
-                "SELECT i.metadata::text,i.deleted FROM instance i
+                "SELECT i.metadata::text,i.deleted,
+          EXISTS(SELECT FROM db backup WHERE backup.instance=i.resource_id AND backup.name='bbdataarchive' AND NOT backup.deleted)
+          FROM instance i
           JOIN db d ON d.instance=i.resource_id AND NOT d.deleted
           JOIN project p ON p.resource_id=d.project AND p.workspace=i.workspace
           WHERE i.workspace=$1 AND i.resource_id=$2 AND d.name=$3 AND d.project=$4
@@ -105,13 +107,25 @@ impl Job {
             preview::admin_source(&meta, &self.instance)?;
             return Err(ConnectError::not_found("database target changed"));
         }
-        let mut client =
-            preview::sync_client(&meta, &service.secret, &self.instance, Some(&self.name)).await?;
-        let snapshot = pg_schema::read(&mut client)
-            .await
-            .map_err(internal)?
-            .ok_or_else(|| ConnectError::unimplemented("unsupported PostgreSQL schema"))?;
-        drop(client);
+        let snapshot = if meta["engine"] == "MYSQL" {
+            crate::auth::instances::mysql::empty_schema(
+                preview::admin_source(&meta, &self.instance)?,
+                &service.secret,
+                &self.name,
+                row.get(2),
+            )
+            .await?
+        } else {
+            let mut client =
+                preview::sync_client(&meta, &service.secret, &self.instance, Some(&self.name))
+                    .await?;
+            let snapshot = pg_schema::read(&mut client)
+                .await
+                .map_err(internal)?
+                .ok_or_else(|| ConnectError::unimplemented("unsupported PostgreSQL schema"))?;
+            drop(client);
+            snapshot
+        };
         let instance = self.instance.clone();
         let name = self.name.clone();
         let project = self.project.clone();

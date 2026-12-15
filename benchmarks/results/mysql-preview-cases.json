@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 2,
+    "rust_guards": 3,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 21,
+    "cases": 26,
     "status": "passed",
     "services_cleaned": true
   },
@@ -317,6 +317,592 @@
           "severity": "INFO"
         }
       ]
+    },
+    {
+      "name": "denied sync",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.InstanceService/SyncInstance\", user does not have permission \"bb.instances.sync\", extra []",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CikvYnl0ZWJhc2UudjEuSW5zdGFuY2VTZXJ2aWNlL1N5bmNJbnN0YW5jZRIRYmIuaW5zdGFuY2VzLnN5bmM",
+              "debug": {
+                "method": "/bytebase.v1.InstanceService/SyncInstance",
+                "requiredPermissions": [
+                  "bb.instances.sync"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "state": {
+        "instances": {
+          "owned-archive": {},
+          "retired": {
+            "engine": "MYSQL"
+          },
+          "shared": {
+            "engine": "MYSQL"
+          },
+          "local": {
+            "roles": [
+              {
+                "name": "old"
+              }
+            ],
+            "engine": "MYSQL",
+            "version": "old",
+            "syncDatabases": {
+              "databases": [
+                "alpha",
+                "team db"
+              ]
+            },
+            "mysqlLowerCaseTableNames": 1
+          }
+        },
+        "rows": [
+          [
+            "foreign",
+            "other",
+            "outside",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "alpha",
+            "alpha",
+            true,
+            {}
+          ],
+          [
+            "local",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "owned-archive",
+            "demo",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "retired",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "denied",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "empty",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "gone",
+            "alpha",
+            true,
+            {}
+          ]
+        ],
+        "audit": null
+      }
+    },
+    {
+      "name": "project catalog",
+      "reply": {
+        "status": 200,
+        "body": {
+          "databases": [
+            "alpha",
+            "team db",
+            "zulu"
+          ]
+        },
+        "cookies": []
+      },
+      "state": {
+        "instances": {
+          "owned-archive": {},
+          "retired": {
+            "engine": "MYSQL"
+          },
+          "shared": {
+            "engine": "MYSQL"
+          },
+          "local": {
+            "roles": [
+              {
+                "name": "'preview'@'127.0.0.1'",
+                "attribute": "GRANT PROCESS, SHOW DATABASES ON *.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `alpha`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `team db`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `zulu`.* TO `preview`@`127.0.0.1`"
+              }
+            ],
+            "engine": "MYSQL",
+            "version": "8.4.13",
+            "lastSyncTime": "recent",
+            "syncDatabases": {
+              "databases": [
+                "alpha",
+                "team db"
+              ]
+            },
+            "mysqlForeignKeyChecks": true
+          }
+        },
+        "rows": [
+          [
+            "foreign",
+            "other",
+            "outside",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "alpha",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "demo",
+            "alpha",
+            true,
+            {}
+          ],
+          [
+            "local",
+            "team db",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "owned-archive",
+            "demo",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "retired",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "denied",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "empty",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "gone",
+            "alpha",
+            true,
+            {}
+          ]
+        ],
+        "audit": null
+      }
+    },
+    {
+      "name": "project batch",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "state": {
+        "instances": {
+          "owned-archive": {},
+          "retired": {
+            "engine": "MYSQL"
+          },
+          "shared": {
+            "engine": "MYSQL"
+          },
+          "local": {
+            "roles": [
+              {
+                "name": "'preview'@'127.0.0.1'",
+                "attribute": "GRANT PROCESS, SHOW DATABASES ON *.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `alpha`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `team db`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `zulu`.* TO `preview`@`127.0.0.1`"
+              }
+            ],
+            "engine": "MYSQL",
+            "version": "8.4.13",
+            "lastSyncTime": "recent",
+            "syncDatabases": {
+              "databases": [
+                "alpha",
+                "team db"
+              ]
+            },
+            "mysqlForeignKeyChecks": true
+          }
+        },
+        "rows": [
+          [
+            "foreign",
+            "other",
+            "outside",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "alpha",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "demo",
+            "alpha",
+            true,
+            {}
+          ],
+          [
+            "local",
+            "team db",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "owned-archive",
+            "demo",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "retired",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "denied",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "empty",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "gone",
+            "alpha",
+            true,
+            {}
+          ]
+        ],
+        "audit": null
+      }
+    },
+    {
+      "name": "refresh empty",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "state": {
+        "instances": {
+          "owned-archive": {},
+          "retired": {
+            "engine": "MYSQL"
+          },
+          "shared": {
+            "engine": "MYSQL"
+          },
+          "local": {
+            "roles": [
+              {
+                "name": "'preview'@'127.0.0.1'",
+                "attribute": "GRANT PROCESS, SHOW DATABASES ON *.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `alpha`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `team db`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `zulu`.* TO `preview`@`127.0.0.1`"
+              }
+            ],
+            "engine": "MYSQL",
+            "version": "8.4.13",
+            "lastSyncTime": "recent",
+            "syncDatabases": {
+              "databases": [
+                "alpha",
+                "team db"
+              ]
+            },
+            "mysqlForeignKeyChecks": true
+          }
+        },
+        "rows": [
+          [
+            "foreign",
+            "other",
+            "outside",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "alpha",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "demo",
+            "alpha",
+            true,
+            {}
+          ],
+          [
+            "local",
+            "team db",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "owned-archive",
+            "demo",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "retired",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "denied",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "empty",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "gone",
+            "alpha",
+            true,
+            {}
+          ]
+        ],
+        "audit": null
+      },
+      "projections": [
+        [
+          "alpha",
+          {
+            "name": "alpha",
+            "schemas": [
+              {}
+            ],
+            "characterSet": "utf8mb4",
+            "collation": "utf8mb4_0900_ai_ci"
+          },
+          "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+          {}
+        ],
+        [
+          "team db",
+          {
+            "name": "team db",
+            "schemas": [
+              {}
+            ],
+            "characterSet": "utf8mb4",
+            "collation": "utf8mb4_0900_ai_ci"
+          },
+          "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n",
+          {}
+        ]
+      ]
+    },
+    {
+      "name": "concurrent metadata edit",
+      "state": {
+        "instances": {
+          "owned-archive": {},
+          "retired": {
+            "engine": "MYSQL"
+          },
+          "shared": {
+            "engine": "MYSQL"
+          },
+          "local": {
+            "roles": [
+              {
+                "name": "'preview'@'127.0.0.1'",
+                "attribute": "GRANT PROCESS, SHOW DATABASES ON *.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `alpha`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `team db`.* TO `preview`@`127.0.0.1`\nGRANT SELECT ON `zulu`.* TO `preview`@`127.0.0.1`"
+              }
+            ],
+            "title": "during sync",
+            "engine": "MYSQL",
+            "version": "8.4.13",
+            "lastSyncTime": "recent",
+            "syncDatabases": {
+              "databases": [
+                "alpha",
+                "team db"
+              ]
+            },
+            "mysqlForeignKeyChecks": true
+          }
+        },
+        "rows": [
+          [
+            "foreign",
+            "other",
+            "outside",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "alpha",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "local",
+            "demo",
+            "alpha",
+            true,
+            {}
+          ],
+          [
+            "local",
+            "team db",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "owned-archive",
+            "demo",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "retired",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "demo",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "denied",
+            "archived",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "empty",
+            "alpha",
+            false,
+            {}
+          ],
+          [
+            "shared",
+            "gone",
+            "alpha",
+            true,
+            {}
+          ]
+        ],
+        "audit": null
+      }
     }
   ],
   "web": [

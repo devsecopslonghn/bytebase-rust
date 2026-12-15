@@ -112,10 +112,138 @@ pub(super) async fn inspect(
     .map_err(|_| ConnectError::deadline_exceeded("MySQL inspection timed out"))?
 }
 
+fn sync_error(_: mysql_async::Error) -> ConnectError {
+    ConnectError::unknown("failed to synchronize MySQL catalog")
+}
+
+fn account(user: &str, host: &str) -> Option<String> {
+    // Keep the SHOW GRANTS operand independent of NO_BACKSLASH_ESCAPES.
+    if [user, host].iter().any(|v| v.contains(['\\', '\'', '\0'])) {
+        return None;
+    }
+    Some(format!("'{user}'@'{host}'"))
+}
+
+async fn roles(client: &mut Conn) -> Result<Vec<Value>, ConnectError> {
+    let mut roles = Vec::new();
+    let query = |table: &str| {
+        format!(
+            "SELECT user,host FROM {table} WHERE user<>'' AND user NOT LIKE 'mysql.%' ORDER BY user,host LIMIT 1025"
+        )
+    };
+    let accounts: Vec<(String, String)> = match client.query(query("mysql.user")).await {
+        Ok(rows) => rows,
+        Err(mysql_async::Error::Server(_)) => match client
+            .query(query("information_schema.user_attributes"))
+            .await
+        {
+            Ok(rows) => rows,
+            Err(mysql_async::Error::Server(_)) => return Ok(roles),
+            Err(e) => return Err(sync_error(e)),
+        },
+        Err(e) => return Err(sync_error(e)),
+    };
+    if accounts.len() > 1024 {
+        return Err(ConnectError::unimplemented("unsupported MySQL role count"));
+    }
+    for (user, host) in accounts {
+        let name = account(&user, &host)
+            .ok_or_else(|| ConnectError::unimplemented("unsupported MySQL account name"))?;
+        let grants: Vec<String> = match client.query(format!("SHOW GRANTS FOR {name}")).await {
+            Ok(rows) => rows,
+            Err(mysql_async::Error::Server(_)) => continue,
+            Err(e) => return Err(sync_error(e)),
+        };
+        roles.push(serde_json::json!({"name":name,"attribute":grants.join("\n")}));
+    }
+    Ok(roles)
+}
+
+pub(super) async fn discover(
+    source: &Value,
+    secret: &str,
+) -> Result<super::catalog::Catalog, ConnectError> {
+    let mut client = Conn::new(options(source, secret)?)
+        .await
+        .map_err(sync_error)?;
+    let (version, lower, checks): (String, u32, u32) = client
+        .query_first("SELECT VERSION(),@@lower_case_table_names,@@foreign_key_checks")
+        .await
+        .map_err(sync_error)?
+        .ok_or_else(|| ConnectError::unknown("missing MySQL version"))?;
+    let version = version.split('-').next().unwrap_or_default();
+    if !version.starts_with("8.")
+        || version.split('.').count() != 3
+        || version.split('.').any(|v| v.parse::<u32>().is_err())
+    {
+        return Err(ConnectError::unimplemented(
+            "unsupported MySQL server version",
+        ));
+    }
+    let mut metadata = serde_json::json!({"version":version,"mysqlForeignKeyChecks":checks!=0});
+    if lower != 0 {
+        metadata["mysqlLowerCaseTableNames"] = lower.into();
+    }
+    let grants = roles(&mut client).await?;
+    if !grants.is_empty() {
+        metadata["roles"] = Value::Array(grants);
+    }
+    let names = client.query(DATABASES).await.map_err(sync_error)?;
+    let _ = client.disconnect().await;
+    Ok(super::catalog::Catalog { metadata, names })
+}
+
+const EMPTY_DUMP: &str = "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';
+SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;
+SET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;
+SET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;
+SET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;
+SET SQL_MODE=@OLD_SQL_MODE;
+";
+
+// A missing or unsupported object must not replace a stored projection
+// with an empty one. Take the timestamp before reading the managed catalog.
+pub(in crate::auth) async fn empty_schema(
+    source: &Value,
+    secret: &str,
+    name: &str,
+    backup_available: bool,
+) -> Result<crate::store::schema_history::Snapshot, ConnectError> {
+    let opts = options(source, secret)?.db_name(Some(name));
+    let mut client = Conn::new(opts).await.map_err(sync_error)?;
+    let read_at = std::time::SystemTime::now();
+    let row: Option<(String, String)> = client
+        .query_first(
+            "SELECT DEFAULT_CHARACTER_SET_NAME,DEFAULT_COLLATION_NAME
+        FROM information_schema.SCHEMATA WHERE SCHEMA_NAME=DATABASE()
+        AND NOT EXISTS (SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA=DATABASE())
+        AND NOT EXISTS (SELECT 1 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA=DATABASE())
+        AND NOT EXISTS (SELECT 1 FROM information_schema.EVENTS WHERE EVENT_SCHEMA=DATABASE())",
+        )
+        .await
+        .map_err(sync_error)?;
+    let _ = client.disconnect().await;
+    let (charset, collation) =
+        row.ok_or_else(|| ConnectError::unimplemented("unsupported MySQL schema"))?;
+    let metadata = serde_json::json!({"name":name,"schemas":[{}],"characterSet":charset,"collation":collation});
+    Ok(crate::store::schema_history::Snapshot {
+        read_at,
+        backup_available,
+        metadata: metadata.to_string(),
+        dump: EMPTY_DUMP.to_owned(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn account_quoting_rejects_ambiguous_sql_modes() {
+        assert_eq!(account("reader", "%").as_deref(), Some("'reader'@'%'"));
+        assert!(account("o'neil", "%").is_none());
+        assert!(account("reader", "a\\b").is_none());
+    }
     #[test]
     fn plain_mysql_preview_is_loopback_only() {
         let source = json!({"host":"127.0.0.1","port":"3306","username":"preview"});

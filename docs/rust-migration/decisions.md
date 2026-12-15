@@ -2493,3 +2493,11 @@ parameters and disable implicit socket switching. Reject nonloopback hosts,
 TLS, extra connection parameters and unsupported authentication before dialing.
 The fixture uses a dedicated loopback account with visibility of synthetic
 databases. MySQL execution, role sync and verified TLS remain open.
+
+### MySQL catalog synchronization
+
+Limit MySQL catalog synchronization to the existing loopback profile.
+Read visible accounts from mysql.user with a user_attributes fallback.
+Reject ambiguous account quoting and unsupported schema objects. A nonempty
+database must retain its earlier snapshot until the driver can represent
+all its objects. Scheduled MySQL scans and general schema dumps remain open.

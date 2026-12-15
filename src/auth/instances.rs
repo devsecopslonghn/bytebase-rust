@@ -1,5 +1,5 @@
 mod catalog;
-mod mysql;
+pub(super) mod mysql;
 mod periodic;
 mod sync;
 pub(super) const SYNC: &str = "/bytebase.v1.InstanceService/SyncInstance";

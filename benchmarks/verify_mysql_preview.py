@@ -36,8 +36,10 @@ CREATE DATABASE zulu;
 CREATE DATABASE alpha;
 CREATE DATABASE `team db`;
 CREATE DATABASE oceanbase;
+CREATE TABLE zulu.entries (id INT PRIMARY KEY);
+GRANT SELECT ON zulu.* TO 'preview'@'127.0.0.1';
 CREATE DATABASE __public;
-GRANT SHOW DATABASES ON *.* TO 'preview'@'127.0.0.1';
+GRANT SHOW DATABASES, PROCESS ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON alpha.* TO 'preview'@'127.0.0.1';
 """)
@@ -69,6 +71,83 @@ GRANT SELECT ON alpha.* TO 'preview'@'127.0.0.1';
         assert process.returncode == 0
 
 
+def sync_catalog(urls, ports):
+    from concurrent.futures import ThreadPoolExecutor
+    from verify_login import call, sql, pg_tool
+    from verify_org_read import USER
+    from verify_refresh import blocked
+    from verify_task_pg import wait_for
+    from verify_instance_sync import state
+
+    scoped = 'projects/alpha/instances/local'
+    db = scoped+'/databases/alpha'
+    headers = {'Authorization':'Bearer '+jwt(OWNER)}
+    records = []
+    for url in urls:
+        sql(url, """DELETE FROM audit_log;
+            UPDATE instance SET metadata=metadata||'{"syncDatabases":{"databases":["alpha","team db"]},
+                "version":"old","roles":[{"name":"old"}],"mysqlLowerCaseTableNames":1}'::jsonb
+                WHERE resource_id='local';
+            INSERT INTO db(instance,name,project,deleted) VALUES ('local','alpha','alpha',true)""")
+
+    def invoke(label, method, body, expect=200, actor=OWNER):
+        paired = []
+        for url,port in zip(urls,ports):
+            before = state(url)
+            source = sql(url,"SELECT metadata->'dataSources' FROM instance WHERE resource_id='local'")
+            result = call(port,body,'','/bytebase.v1.'+method,{'Authorization':'Bearer '+jwt(actor)})
+            assert result['status']==expect,(label,result)
+            assert sql(url,"SELECT metadata->'dataSources' FROM instance WHERE resource_id='local'")==source
+            after = state(url)
+            assert not after['audit']
+            if expect!=200:
+                assert before==after
+            paired.append((result,after))
+        assert paired[0]==paired[1],(label,paired)
+        records.append(dict(name=label,reply=paired[0][0],state=paired[0][1]))
+
+    invoke('denied sync','InstanceService/SyncInstance',dict(name='instances/shared'),403,USER)
+    invoke('project catalog','InstanceService/SyncInstance',dict(name=scoped))
+    for url in urls:
+        wait_for(url,"SELECT count(*) FROM db_schema WHERE instance='local' AND db_name IN ('alpha','team db') AND synced_at IS NOT NULL",'2')
+        assert sql(url,"SELECT string_agg(name,',' ORDER BY name) FROM db WHERE instance='local' AND NOT deleted")=='alpha,team db'
+        assert sql(url,"SELECT deleted FROM db WHERE instance='local' AND name='demo'")=='t'
+    invoke('project batch','InstanceService/BatchSyncInstances',dict(parent='projects/alpha',requests=[dict(name=scoped)]))
+    invoke('refresh empty','DatabaseService/SyncDatabase',dict(name=db))
+    projections = [json.loads(sql(url,"""SELECT json_agg(json_build_array(s.db_name,s.metadata,s.raw_dump,s.config)
+        ORDER BY s.db_name) FROM db_schema s WHERE instance='local' AND db_name IN ('alpha','team db')""")) for url in urls]
+    assert projections[0]==projections[1],projections
+    assert len(projections[0])==2 and all(row[1]['schemas']==[{}] and row[2] for row in projections[0])
+    records[-1]['projections']=projections[0]
+    changes=[]
+    for url,port in zip(urls,ports):
+        with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                              stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as writer:
+            writer.stdin.write("""BEGIN; UPDATE instance SET metadata=metadata||'{"title":"during sync"}'
+                WHERE resource_id='local' RETURNING pg_backend_pid();\n""")
+            writer.stdin.flush()
+            pid=int(writer.stdout.readline())
+            with ThreadPoolExecutor(1) as pool:
+                reply=pool.submit(call,port,dict(name=scoped),'','/bytebase.v1.InstanceService/SyncInstance',headers)
+                blocked(url,pid)
+                writer.communicate('COMMIT;\n',timeout=5)
+                assert reply.result(timeout=10)['status']==200
+        saved=state(url)
+        assert saved['instances']['local']['title']=='during sync'
+        changes.append(saved)
+    assert changes[0]==changes[1],changes
+    records.append(dict(name='concurrent metadata edit',state=changes[0]))
+    sql(urls[1], """INSERT INTO db(instance,name,project) VALUES ('local','zulu','alpha');
+        INSERT INTO db_schema(instance,db_name,metadata,raw_dump) VALUES
+          ('local','zulu','{"schemas":[{"tables":[{"name":"entries"}]}]}','keep')""")
+    saved="SELECT row_to_json(s) FROM db_schema s WHERE instance='local' AND db_name='zulu'"
+    before=sql(urls[1],saved)
+    denied=call(ports[1],dict(name=scoped+'/databases/zulu'),'','/bytebase.v1.DatabaseService/SyncDatabase',headers)
+    assert denied['body']['code']=='unimplemented',denied
+    assert sql(urls[1],saved)==before
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
@@ -86,7 +165,8 @@ def main():
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True))
-    summary=dict(rust_guards=2,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+            records.extend(sync_catalog(urls,[go,rust]))
+    summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

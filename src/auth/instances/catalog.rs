@@ -85,6 +85,9 @@ pub(super) async fn discover(
     secret: &str,
     instance: &str,
 ) -> Result<Catalog, ConnectError> {
+    if meta["engine"] == "MYSQL" {
+        return super::mysql::discover(preview::admin_source(meta, instance)?, secret).await;
+    }
     let client = preview::sync_client(meta, secret, instance, None).await?;
     read(&client, meta["vendor"] == "NEON").await
 }
