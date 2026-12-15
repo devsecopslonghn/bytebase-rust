@@ -15,23 +15,53 @@ fn mysql_identifier(name: &str) -> bool {
 
 // Review and execution must agree on the entire INSERT. The caller
 // supplies a single statement without its trailing semicolon.
-pub(super) fn mysql_insert(body: &str) -> Option<(&str, &str)> {
-    static INSERT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static HEADER: LazyLock<Regex> = LazyLock::new(|| {
         let field = r"[a-z_][a-z_0-9]{0,62}";
-        let integer = r"-?(?:0|[1-9][0-9]{0,8})";
-        let pair = format!(r"\({integer}, ?{integer}\)");
-        regex::Regex::new(&format!(
-            r"\AINSERT INTO ({field}) \(id, ?({field})\) VALUES {pair}(?:, ?{pair}){{0,31}}\z"
+        Regex::new(&format!(
+            r"\AINSERT INTO ({field}) \(({field}(?:, ?{field}){{1,15}})\) VALUES "
         ))
         .unwrap()
     });
-    let parts = INSERT.captures(body)?;
+    static INTEGER: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\A-?(?:0|[1-9][0-9]{0,8})\z").unwrap());
+    let parts = HEADER.captures(body)?;
     let table = parts.get(1)?.as_str();
-    let column = parts.get(2)?.as_str();
-    if column == "id" || !mysql_identifier(table) || !mysql_identifier(column) {
+    if !mysql_identifier(table) {
         return None;
     }
-    Some((table, column))
+    let mut columns = Vec::new();
+    for column in parts.get(2)?.as_str().split(',').map(str::trim_ascii_start) {
+        if columns.contains(&column) || !mysql_identifier(column) {
+            return None;
+        }
+        columns.push(column);
+    }
+    // Keep the key mandatory regardless of its ordinal. No quoting or
+    // expressions are allowed, so a closing parenthesis always ends a row.
+    if !columns.contains(&"id") {
+        return None;
+    }
+    let rows = body[parts.get(0)?.end()..].strip_suffix(')')?;
+    for (index, row) in rows.split("),").enumerate() {
+        if index >= 32 {
+            return None;
+        }
+        let row = row.strip_prefix(' ').unwrap_or(row).strip_prefix('(')?;
+        let mut values = row.split(',');
+        for _ in &columns {
+            let value = values.next()?;
+            if !INTEGER.is_match(value.strip_prefix(' ').unwrap_or(value)) {
+                return None;
+            }
+        }
+        if values.next().is_some() {
+            return None;
+        }
+    }
+    Some((table, columns))
 }
 
 pub(super) struct MysqlAddition<'a> {

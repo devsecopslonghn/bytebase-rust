@@ -2837,3 +2837,9 @@ Full CI pending.
 MySQL prior backup understands leading transaction directives for
 bounded keyed writes. BOM-prefixed row backups and general joins remain
 open. Full CI pending.
+
+### 2026-12-16 MySQL bulk insert columns
+
+MySQL bulk inserts accept ordered integer column lists across review
+and release execution. General expressions, omitted keys and upserts
+remain open. Full CI pending.

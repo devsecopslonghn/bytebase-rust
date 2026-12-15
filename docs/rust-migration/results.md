@@ -5716,3 +5716,24 @@ and rollback preview after explicit isolation. Verified a duplicate key
 failure with atomic rollback and with independently committed changes.
 The MySQL suite also covers cancellation and interrupted archive recovery.
 See benchmarks/results/m2-mysql-archive-directives-* for timing and suite totals.
+
+### 2026-12-16 MySQL bulk insert columns
+
+[CI 49647535508](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49647535508) passed all seven jobs on
+66fd94b81b199a8962445162139d35ccfb95c748 in 27 min 24 s.
+
+[CI 49653059966](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49653059966) on 644141778300dc2cb63ca4852c8c867108a0a6fa was pending at local freeze.
+
+On base 6441417, incremental check took 3 s and 68 focused tests
+took 47 s. The debug build took 56 s. The debug comparison took
+176 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (528 passed, 5 ignored). One release build took 696 s.
+The 9 affected suites took 603 s on that release, with 486 paired
+cases, 60 Connect-Web calls and 92 Rust checks. Full CI pending.
+
+The debug comparison passed 39 review cases in 14 s and 24 DML cases
+in 162 s. Compared findings before and after key correction, reordered
+integer columns following ALTER, duplicate key rollback and retry after
+earlier sheet references were retired. Compared every stored fee, task
+log and version, including the all-applied retry.
+See benchmarks/results/m2-mysql-insert-columns-* for timing and suite totals.

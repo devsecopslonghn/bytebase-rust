@@ -975,9 +975,9 @@ def transactions(root,prefix,go,rust,ports):
             for version,statement in [
                     ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;'),
                     ('000b','ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;'),
-                    ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1 WHERE id=1;'),
+                    ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1 WHERE id=1; INSERT INTO credits (fee, id, amount) VALUES (-5,2,12), (8,3,22);'),
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
-                    ('002','INSERT INTO ledger (id, amount) VALUES (3, 8), (2, 2);'),
+                    ('002','INSERT INTO ledger (id, amount, fee) VALUES (3, 8, -2), (2, 2, 5);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
                 digest=hashlib.sha256(statement.encode()).hexdigest()
                 files.append(dict(version=version,path=f'v{version}.sql',sheetSha256=digest))
@@ -1021,8 +1021,10 @@ def transactions(root,prefix,go,rust,ports):
                 assert ('by_amount' in data['ddl'])==(number!=18),data
                 assert data['release']==(None if number==18 else RELEASE),data
                 assert len(data['versions'])==(4 if number==18 else 6),data
-                data['credits']=execute('SELECT * FROM credits')
-                assert data['credits']=='1\t4\t1',data
+                data['fees']=execute('SELECT id,fee FROM ledger ORDER BY id')
+                assert data['fees']==('1\t0\n2\t0' if number==18 else '1\t0\n2\t5\n3\t-2'),data
+                data['credits']=execute('SELECT * FROM credits ORDER BY id')
+                assert data['credits']=='1\t4\t1\n2\t12\t-5\n3\t22\t8',data
                 assert not execute('SHOW TABLES FROM bbdataarchive')
                 results.append(data)
             assert results[0]==results[1],results

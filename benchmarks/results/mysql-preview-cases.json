@@ -12100,6 +12100,24 @@
           }
         },
         {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 150,
+              "start": 84
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        },
+        {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
             "type": "COMMIT"
@@ -12158,7 +12176,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 54
+              "end": 66
             }
           }
         },
@@ -12267,7 +12285,7 @@
                   "engine": "InnoDB",
                   "collation": "utf8mb4_0900_ai_ci",
                   "charset": "utf8mb4",
-                  "rowCount": "1",
+                  "rowCount": "3",
                   "dataSize": "16384"
                 },
                 {
@@ -12473,7 +12491,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
-              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+              "sheetSha256": "86fc5dfa3c9bc29d3b9c8982de3e22fce1ac77a14db93a29da67e181757c14ce"
             }
           ],
           [
@@ -12619,6 +12637,24 @@
               }
             },
             {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "recorded",
+              "commandExecute": {
+                "logTime": "recorded",
+                "range": {
+                  "start": 84,
+                  "end": 150
+                },
+                "response": {
+                  "logTime": "recorded",
+                  "affectedRows": "2",
+                  "allAffectedRows": [
+                    "2"
+                  ]
+                }
+              }
+            },
+            {
               "type": "TRANSACTION_CONTROL",
               "logTime": "recorded",
               "transactionControl": {
@@ -12685,7 +12721,7 @@
               "commandExecute": {
                 "logTime": "recorded",
                 "range": {
-                  "end": 54
+                  "end": 66
                 },
                 "response": {
                   "logTime": "recorded",
@@ -12712,7 +12748,8 @@
         },
         "rows": "1\t40\n2\t99",
         "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
-        "credits": "1\t4\t1"
+        "fees": "1\t0\n2\t0",
+        "credits": "1\t4\t1\n2\t12\t-5\n3\t22\t8"
       }
     },
     {
@@ -12901,7 +12938,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 54
+              "end": 66
             }
           }
         },
@@ -13048,7 +13085,7 @@
                   "engine": "InnoDB",
                   "collation": "utf8mb4_0900_ai_ci",
                   "charset": "utf8mb4",
-                  "rowCount": "1",
+                  "rowCount": "3",
                   "dataSize": "16384"
                 },
                 {
@@ -13272,7 +13309,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
-              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+              "sheetSha256": "86fc5dfa3c9bc29d3b9c8982de3e22fce1ac77a14db93a29da67e181757c14ce"
             }
           ],
           [
@@ -13294,7 +13331,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19",
-              "sheetSha256": "6d89cdf82ff86527e878659ad44acb383ebc030954788a1ed27d53ad825a1b0e"
+              "sheetSha256": "fec260c20c61ce8fe05eee48ce104420518798c438323c46f34b03b2c10d084f"
             }
           ],
           [
@@ -13334,7 +13371,7 @@
               "commandExecute": {
                 "logTime": "recorded",
                 "range": {
-                  "end": 54
+                  "end": 66
                 },
                 "response": {
                   "logTime": "recorded",
@@ -13402,7 +13439,8 @@
         },
         "rows": "1\t40\n2\t2\n3\t8",
         "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
-        "credits": "1\t4\t1"
+        "fees": "1\t0\n2\t5\n3\t-2",
+        "credits": "1\t4\t1\n2\t12\t-5\n3\t22\t8"
       }
     },
     {
@@ -13675,7 +13713,7 @@
                   "engine": "InnoDB",
                   "collation": "utf8mb4_0900_ai_ci",
                   "charset": "utf8mb4",
-                  "rowCount": "1",
+                  "rowCount": "3",
                   "dataSize": "16384"
                 },
                 {
@@ -13903,7 +13941,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
-              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+              "sheetSha256": "86fc5dfa3c9bc29d3b9c8982de3e22fce1ac77a14db93a29da67e181757c14ce"
             }
           ],
           [
@@ -13925,7 +13963,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19",
-              "sheetSha256": "6d89cdf82ff86527e878659ad44acb383ebc030954788a1ed27d53ad825a1b0e"
+              "sheetSha256": "fec260c20c61ce8fe05eee48ce104420518798c438323c46f34b03b2c10d084f"
             }
           ],
           [
@@ -13956,7 +13994,8 @@
         },
         "rows": "1\t40\n2\t2\n3\t8",
         "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
-        "credits": "1\t4\t1"
+        "fees": "1\t0\n2\t5\n3\t-2",
+        "credits": "1\t4\t1\n2\t12\t-5\n3\t22\t8"
       }
     },
     {

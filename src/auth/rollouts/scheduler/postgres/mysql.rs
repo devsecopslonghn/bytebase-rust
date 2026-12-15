@@ -134,29 +134,37 @@ impl Script {
         }
         for cmd in sql_body.split_inclusive(';') {
             let body = cmd.trim_start_matches([' ', '\n']).strip_suffix(';')?;
-            let (name, field) = if body.starts_with("INSERT INTO ") {
-                let (name, field) = crate::auth::rollouts::mysql_insert(body)?;
-                (name, Some(field))
+            if commands.len() >= 32 {
+                return None;
+            }
+            let name = if body.starts_with("INSERT INTO ") {
+                let (name, columns) = crate::auth::rollouts::mysql_insert(body)?;
+                tables.entry(name.to_owned()).or_default().extend(
+                    columns
+                        .into_iter()
+                        .filter(|c| *c != "id")
+                        .map(str::to_owned),
+                );
+                name
             } else {
                 let parts = COMMAND.captures(cmd)?;
                 if parts.get(3).is_some_and(|rhs| rhs.as_str() != &parts[2]) {
                     return None;
                 }
-                (
-                    parts.get(1).or_else(|| parts.get(4))?.as_str(),
-                    parts.get(2).map(|f| f.as_str()),
-                )
+                let name = parts.get(1).or_else(|| parts.get(4))?.as_str();
+                if !identifier(name) {
+                    return None;
+                }
+                let written = tables.entry(name.to_owned()).or_default();
+                if let Some(field) = parts.get(2) {
+                    let field = field.as_str();
+                    if field == "id" || !identifier(field) {
+                        return None;
+                    }
+                    written.push(field.to_owned());
+                }
+                name
             };
-            if !identifier(name)
-                || field.is_some_and(|c| c == "id" || !identifier(c))
-                || commands.len() >= 32
-            {
-                return None;
-            }
-            let written = tables.entry(name.to_owned()).or_default();
-            if let Some(field) = field {
-                written.push(field.to_owned());
-            }
             commands.push(Command {
                 sql: cmd.to_owned(),
                 table: name.to_owned(),
@@ -607,6 +615,37 @@ mod tests {
         ] {
             meta["schemas"][0]["tables"][1] = replacement;
             assert!(!script.supports(&meta.to_string()));
+        }
+    }
+
+    #[test]
+    fn all_insert_columns_must_be_writable_at_their_release_version() {
+        let sql = "INSERT INTO ledger (fee, id, amount) VALUES (2,1,4),(-1, 2, 7);";
+        let insert = Script::parse(sql).unwrap();
+        let create = Script::parse(
+            "CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;",
+        )
+        .unwrap();
+        let alter =
+            Script::parse("ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;").unwrap();
+        assert_eq!(insert.tables["ledger"], ["fee", "amount"]);
+        assert!(Script::supports_sequence("{}", [&create, &alter, &insert]));
+        assert!(!Script::supports_sequence("{}", [&create, &insert, &alter]));
+        let meta = json!({"schemas":[{"tables":[{"name":"ledger","engine":"InnoDB","indexes":[{"primary":true,"expressions":["id"]}],"columns":[{"name":"id","type":"int"},{"name":"amount","type":"bigint"},{"name":"fee","type":"int","generation":{"type":"TYPE_STORED"}}]}]}]});
+        assert!(!insert.supports(&meta.to_string()));
+        for bad in [
+            "(fee, id, fee) VALUES (1,2,3)",
+            "(fee, amount) VALUES (1,2)",
+            "(id,id) VALUES (1,1)",
+            "(id,select) VALUES (1,2)",
+            "(id, a,b) VALUES (1,2,3),(4,5)",
+            "(id, a,b) VALUES (1,2,3,4)",
+            "(id,a) VALUES (1,2),(2,NOW())",
+        ] {
+            assert!(
+                Script::parse(&format!("{sql} INSERT INTO ledger {bad};")).is_none(),
+                "{bad}"
+            );
         }
     }
 

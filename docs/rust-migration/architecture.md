@@ -2432,3 +2432,10 @@ Execution and MySQL rollback preview use the same parser for leading
 transaction directives. The scheduler keeps the body position in the
 original sheet. The first backup segment includes the header even when
 the executed command starts on a later line.
+
+### MySQL bulk insert columns
+
+ReviewRun and the MySQL task executor share the column and row
+validator for integer INSERT statements. Review resolves columns in file
+order. Execution checks every destination against synchronized metadata
+and the schema changes introduced by earlier files in the release.

@@ -186,6 +186,11 @@ def verify(root, urls, ports, source, preview_only=False):
         run(batch+'\nALTER TABLE ledger ADD PRIMARY KEY (id, fee);',
             dict(attempt=str(len(cases)),supersededCount=1),0,targets)
         run(add+'\n'+index,dict(attempt=str(len(cases))),0,targets)
+        wide='INSERT INTO ledger (fee, id, amount) VALUES (-5,2,12), (8,3,22);'
+        extended='\n'.join([missing,add,wide])
+        run(extended,dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(extended+'\nALTER TABLE ledger ADD PRIMARY KEY (id);',
+            dict(attempt=str(len(cases)),supersededCount=1),0,targets)
         mysql_policy(urls)
         expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
         run(expression,dict(attempt=str(len(cases)),postedCount=2),2,targets)

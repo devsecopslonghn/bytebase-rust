@@ -2710,3 +2710,9 @@ Archive all matching rows before independent commits start. Preserve
 the full backup on a later duplicate key error. The successfully committed
 prefix remains visible when transaction mode is off. Restore comments
 include the header only if the first segment matches the table.
+
+### MySQL bulk insert columns
+
+Require id once in any position and reject duplicate or unknown
+columns. Bound each INSERT to 16 columns and 32 rows. Check each row
+width before claim and keep one bulk command for atomic failure.

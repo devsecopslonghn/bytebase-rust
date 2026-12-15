@@ -305,9 +305,9 @@ pub(super) fn creations<'a>(
                     }
                     continue;
                 }
-                if let Some((name, column)) = crate::auth::rollouts::mysql_insert(body) {
+                if let Some((name, columns)) = crate::auth::rollouts::mysql_insert(body) {
                     let table = tables.get(name)?;
-                    if !table.columns.contains("id") || !table.columns.contains(column) {
+                    if !columns.into_iter().all(|c| table.columns.contains(c)) {
                         return None;
                     }
                     continue;
@@ -524,6 +524,9 @@ mod tests {
         let index = "ALTER TABLE ledger ADD INDEX by_fee (fee);";
         let key = "ALTER TABLE ledger ADD PRIMARY KEY (id, fee);";
         let insert = "INSERT INTO ledger (id, fee) VALUES (1, 2);";
+        let wide = "INSERT INTO ledger (fee, id, amount) VALUES (2,1,4),(5,2,-3);";
+        assert!(creations(&[create, add, wide].join("\n"), "MYSQL").is_some());
+        assert!(creations(&[create, wide, add].join("\n"), "MYSQL").is_none());
         let script = [create, add, index, key, insert].join("\n");
         assert!(creations(&script, "MYSQL").unwrap()["ledger"].primary);
         assert!(creations(&script, "POSTGRES").is_none());
