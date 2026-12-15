@@ -1,8 +1,9 @@
 {
   "summary": {
-    "web_calls": 4,
+    "rust_guards": 3,
+    "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 44,
+    "cases": 57,
     "status": "passed",
     "services_cleaned": true
   },
@@ -483,6 +484,158 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "mysql anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.RolloutService/PreviewTaskRunRollback\", user does not have permission \"bb.taskRuns.list\", extra [projects/hidden]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjIvYnl0ZWJhc2UudjEuUm9sbG91dFNlcnZpY2UvUHJldmlld1Rhc2tSdW5Sb2xsYmFjaxIQYmIudGFza1J1bnMubGlzdBoPcHJvamVjdHMvaGlkZGVu",
+              "debug": {
+                "method": "/bytebase.v1.RolloutService/PreviewTaskRunRollback",
+                "requiredPermissions": [
+                  "bb.taskRuns.list"
+                ],
+                "resources": [
+                  "projects/hidden"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql delete",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql repeated backups",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;\n/*\nOriginal SQL:\nDELETE FROM demo.users WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql unrelated table",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no DML statement found in extracted SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql case mismatch",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no DML statement found in extracted SQL"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql case folded",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nDELETE FROM demo.USERS WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied`;"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql changed primary",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql no key",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql nullable unique",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to generate restore sql: no disjoint unique key found for demo.users"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql unique",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET balance=1 WHERE id=1;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql grouped updates",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE `demo`.`users` SET `balance`=1 WHERE id=1;UPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `memo` = VALUES(`memo`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql start column",
+      "reply": {
+        "status": 200,
+        "body": {
+          "statement": "/*\nOriginal SQL:\nUPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;\n*/\nINSERT INTO `demo`.`users` (`id`, `balance`, `memo`, `modified`) SELECT `id`, `balance`, `memo`, `modified` FROM `archive`.`copied` ON DUPLICATE KEY UPDATE `memo` = VALUES(`memo`), `balance` = VALUES(`balance`), `modified` = VALUES(`modified`);"
+        },
+        "cookies": []
+      }
     }
   ],
   "web": [
@@ -504,6 +657,30 @@
     {
       "backend": "rust",
       "binary": true,
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "engine": "mysql",
+      "method": "PreviewTaskRunRollback"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "engine": "mysql",
       "method": "PreviewTaskRunRollback"
     }
   ]

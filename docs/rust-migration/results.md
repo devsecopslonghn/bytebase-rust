@@ -4978,3 +4978,38 @@ Compared schema SQL, managed data, sync history, role checks, audit and web
 responses with pinned Go. See database-metadata-cases.json,
 task-ddl-cases.json and review-findings-cases.json.
 See benchmarks/results/m2-postgres-type-diff-* for timing and suite totals.
+
+### 2026-12-15 MySQL prior backup previews
+
+[CI 49483326537](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49483326537) passed all seven jobs on
+6eb7bad647e07ce3aec51c35eebc2ead883e237d in 28 min 37 s.
+
+[CI 49487758978](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49487758978) passed all seven jobs on
+398cd84f571bc0c0319d36f871ba64baffceeeb2 in 30 min 24 s.
+
+Typed preview CI had not started at local freeze.
+
+On base 8f922c2, incremental check took 10 s and 31 focused tests
+took 54 s. The debug build took 58 s. The debug comparison took
+16 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (502 passed, 5 ignored). One release build took 679 s.
+The 11 affected suites took 236 s on that release, with 188 paired
+cases, 28 Connect-Web calls and 6 Rust checks. Full CI pending.
+
+Compared SQL, permission failures, no audit writes, statement ranges,
+generated columns, ON UPDATE behavior, key failures, JSON and binary
+Connect-Web responses on synthetic metadata. See task-rollback-cases.json.
+Applied four paired preview statements on a private socket-only MySQL
+8.4.13 server. Verified transaction rollback and committed data including
+generated columns, ON UPDATE values and unaffected fields. Reproduce with
+python3 benchmarks/apply_mysql_restore.py --prefix <mysql-usr> --cases
+benchmarks/results/task-rollback-cases.json using an AlmaLinux MySQL 8.4
+layout. See m2-mysql-restore-managed.json. This supplemental local check
+ran after the frozen release gates. It took five seconds.
+
+CI 49483326537 spent 995 s on rollout steps and 711 s on identity steps.
+Move the baseline, DDL, backup, archive batch, backup restart and rollback
+checks to the job containing metadata checks. These six steps took 144 s
+in that run. The commands and artifact inputs remain identical. Look for
+their results in differential-identity. Timing after the move is pending.
+See benchmarks/results/m2-mysql-restore-* for timing and suite totals.

@@ -6,6 +6,7 @@ use super::{
 use crate::auth::wire::bytebase::v1::{
     PreviewTaskRunRollbackRequest, PreviewTaskRunRollbackResponse,
 };
+mod mysql;
 mod statements;
 
 pub(crate) const ROLLBACK: &str = "/bytebase.v1.RolloutService/PreviewTaskRunRollback";
@@ -13,7 +14,8 @@ const INPUTS:&str="SELECT r.status,COALESCE((COALESCE(r.result->>'hasPriorBackup
  (SELECT (l.payload#>'{priorBackupEnd,priorBackupDetail}')::text FROM task_run_log l
   WHERE l.project=r.project AND l.task_run_id=r.id AND l.payload->>'type'='PRIOR_BACKUP_END'
     AND l.payload->'priorBackupEnd' IS NOT NULL ORDER BY l.created_at,l.ctid LIMIT 1),
- t.instance,t.payload->>'sheetSha256',b.content,i.metadata->>'engine'
+ t.instance,t.payload->>'sheetSha256',b.content,i.metadata->>'engine',
+ COALESCE(i.metadata->>'mysqlLowerCaseTableNames',i.metadata->>'mysql_lower_case_table_names','0') <> '0'
  FROM plan pl JOIN project p ON p.resource_id=pl.project
  LEFT JOIN (task_run r JOIN task rt ON rt.project=r.project AND rt.id=r.task_id)
  ON r.project=pl.project AND rt.plan_id=pl.id AND r.id=$4
@@ -100,12 +102,15 @@ impl AuthService {
             .ok_or_else(|| ConnectError::not_found(format!("sheet not found for task {task}")))?;
         let mut statements = Vec::new();
         for item in detail["items"].as_array().into_iter().flatten() {
-            if row.get::<_, Option<&str>>(6) != Some("POSTGRES") {
-                return Err(ConnectError::unimplemented(
-                    "rollback preview for this engine is pending",
-                ));
-            }
-            statements.push(postgres(&db, instance, sql, item).await?);
+            statements.push(match row.get::<_, Option<&str>>(6) {
+                Some("POSTGRES") => postgres(&db, instance, sql, item).await?,
+                Some("MYSQL") => mysql::preview(&db, instance, sql, item, row.get(7)).await?,
+                _ => {
+                    return Err(ConnectError::unimplemented(
+                        "rollback preview for this engine is pending",
+                    ));
+                }
+            });
         }
         Ok(Response::new(PreviewTaskRunRollbackResponse {
             statement: statements.join("\n"),
@@ -134,12 +139,7 @@ fn pos(item: &Value, key: &str) -> (u64, u64) {
     )
 }
 
-async fn postgres(
-    db: &RequestDb,
-    instance: &str,
-    script: &str,
-    item: &Value,
-) -> Result<String, ConnectError> {
+fn databases(item: &Value) -> Result<[&str; 2], ConnectError> {
     let source = &item["sourceTable"];
     let backup = &item["targetTable"];
     if source.is_null() {
@@ -148,8 +148,8 @@ async fn postgres(
     if backup.is_null() {
         return Err(failure("backup item target table is nil"));
     }
-    let mut database = String::new();
-    for (label, table) in [("source", source), ("target", backup)] {
+    let mut ids = ["", ""];
+    for (id, (label, table)) in ids.iter_mut().zip([("source", source), ("target", backup)]) {
         let name = text(table, "database");
         let value = resource_ids(name, ["instances", "databases"])
             .map(|[_, id]| id)
@@ -162,10 +162,20 @@ async fn postgres(
                     err.message.as_deref().unwrap_or_default()
                 ))
             })?;
-        if label == "source" {
-            database = value.to_owned()
-        }
+        *id = value;
     }
+    Ok(ids)
+}
+
+async fn postgres(
+    db: &RequestDb,
+    instance: &str,
+    script: &str,
+    item: &Value,
+) -> Result<String, ConnectError> {
+    let [database, _] = databases(item)?;
+    let source = &item["sourceTable"];
+    let backup = &item["targetTable"];
     let (start, end) = (pos(item, "startPosition"), pos(item, "endPosition"));
     let writes = statements::parse(script, start, end).ok_or_else(|| {
         ConnectError::unimplemented(
@@ -175,7 +185,7 @@ async fn postgres(
     if writes.is_empty() {
         return Err(failure("no original SQL"));
     }
-    let rows=db.query("SELECT s.metadata::text FROM db_schema s JOIN db d ON d.instance=s.instance AND d.name=s.db_name WHERE s.instance=$1 AND s.db_name=$2 AND NOT d.deleted".into(),vec![Box::new(instance.to_owned()),Box::new(database.clone())]).await.map_err(|_|failure("failed to get database metadata"))?;
+    let rows=db.query("SELECT s.metadata::text FROM db_schema s JOIN db d ON d.instance=s.instance AND d.name=s.db_name WHERE s.instance=$1 AND s.db_name=$2 AND NOT d.deleted".into(),vec![Box::new(instance.to_owned()),Box::new(database.to_owned())]).await.map_err(|_|failure("failed to get database metadata"))?;
     let row = rows
         .first()
         .ok_or_else(|| failure(format!("database metadata not found for {database}")))?;

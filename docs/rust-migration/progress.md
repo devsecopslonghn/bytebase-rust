@@ -2643,3 +2643,10 @@ targets. Compared table creation and a second migration from synchronized
 metadata. Quoted defaults in CREATE, unrelated edits to database context,
 arbitrary type changes and multiple tables remain open. Affected checks
 passed. Full CI pending.
+
+### 2026-12-15 MySQL prior backup previews
+
+The rollback preview supports bounded MySQL deletes and literal updates.
+Compared generated SQL against Go and applied four previews on MySQL.
+Backend execution through a MySQL driver remains open.
+Affected release checks passed. Full CI pending.

@@ -18,7 +18,7 @@ METHOD='/bytebase.v1.RolloutService/PreviewTaskRunRollback'
 DATABASE='instances/local/databases/demo'
 
 
-def verify(urls,ports,managed):
+def verify(urls,ports,managed,web_check):
     seed_plans(urls)
     def both(stmt):
         for url in urls:
@@ -203,6 +203,62 @@ def verify(urls,ports,managed):
     assert check('skip partial index')['status']==500
     sheet(first+'\n'+second+'\n'+third)
     log([wide])
+    web_check('postgres')
+    both("""UPDATE instance SET metadata='{"engine":"MYSQL"}' WHERE resource_id='local'""")
+    mysql_item=dict(item,sourceTable=dict(database=DATABASE,table='users'),
+                    targetTable=dict(database='instances/local/databases/archive',table='copied'))
+    log([mysql_item])
+    def catalog(*indexes):
+        table=dict(name='users',columns=[dict(name='id'),dict(name='balance'),dict(name='memo',nullable=True),
+                    dict(name='modified',onUpdate='CURRENT_TIMESTAMP'),
+                    dict(name='twice',generation=dict(type='TYPE_STORED',expression='balance * 2'))],
+                   indexes=list(indexes))
+        metadata=dict(schemas=[dict(tables=[table])])
+        both(f"""UPDATE db_schema SET metadata=$doc${json.dumps(metadata)}$doc$
+            WHERE instance='local' AND db_name='demo'""")
+    primary=dict(name='PRIMARY',primary=True,unique=True,expressions=['id'])
+    catalog(primary)
+    sheet('DELETE FROM demo.users WHERE id=1;')
+    assert check('mysql anonymous',subject=None)['status']==401
+    check('mysql denied',NAME.replace('alpha','hidden'),USER)
+    delete=check('mysql delete',rest=True)['body']['statement']
+    assert 'INSERT INTO `demo`.`users`' in delete and 'FROM `archive`.`copied`;' in delete
+    assert 'twice' not in delete and 'DUPLICATE' not in delete
+    log([mysql_item,mysql_item])
+    assert check('mysql repeated backups')['body']['statement']==delete+'\n'+delete
+    log([mysql_item])
+    sheet('DELETE FROM demo.missing WHERE id=1;')
+    assert check('mysql unrelated table')['status']==500
+    sheet('DELETE FROM demo.USERS WHERE id=1;')
+    assert check('mysql case mismatch')['status']==500
+    both("""UPDATE instance SET metadata='{"engine":"MYSQL","mysqlLowerCaseTableNames":1}'
+        WHERE resource_id='local'""")
+    assert check('mysql case folded')['status']==200
+    sheet("UPDATE users SET id=2 WHERE id=1;")
+    assert check('mysql changed primary')['status']==500
+    sheet("UPDATE users SET balance=1 WHERE id=1;")
+    catalog()
+    assert check('mysql no key')['status']==500
+    catalog(dict(name='memo_key',unique=True,expressions=['memo']))
+    assert check('mysql nullable unique')['status']==500
+    catalog(dict(name='identity',unique=True,expressions=['id']))
+    assert check('mysql unique')['status']==200
+    catalog(primary)
+    first='UPDATE `demo`.`users` SET `balance`=1 WHERE id=1;'
+    last="UPDATE users SET memo='paid, ok',balance=2.50 WHERE id=2;"
+    sheet(first+'UPDATE audit SET balance=1;'+last)
+    preview=check('mysql grouped updates')['body']['statement']
+    assert 'UPDATE audit' not in preview and first in preview and last in preview
+    assert preview.endswith('ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`), `memo` = VALUES(`memo`), `modified` = VALUES(`modified`);')
+    log([dict(mysql_item,startPosition=dict(line=1,column=len(first+'UPDATE audit SET balance=1;')+1))])
+    selected=check('mysql start column')['body']['statement']
+    assert first not in selected and last in selected
+    log([mysql_item])
+    web_check('mysql')
+    for bad in ['UPDATE users SET memo=concat(memo,memo);', first+'DELETE FROM users;',first+'SELECT 1;']:
+        sheet(bad)
+        denied=call(ports[1],dict(name=NAME),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
+        assert denied['body']['code']=='unimplemented',denied
     return records
 
 
@@ -220,11 +276,13 @@ def main():
         (root/'b').mkdir()
         with target(root/'a') as a,target(root/'b') as b,servers(root,args.go_binary.resolve(),args.binary.resolve(),prefix='task-rollback') as (urls,port,rust):
             targets=[f'postgresql://preview@/postgres?host={root}/{k}&port={n}' for k,n in [('a',a),('b',b)]]
-            records=verify(urls,[port,rust],targets)
             desc=auth_descriptor(source,'go',root)
-            web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/task-rollback.mjs',
-                f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc],input=jwt(OWNER),text=True))
-    summary=dict(web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+            web=[]
+            def web_check(engine):
+                web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/task-rollback.mjs',
+                    f'http://127.0.0.1:{port}',f'http://127.0.0.1:{rust}',desc,engine],input=jwt(OWNER),text=True)))
+            records=verify(urls,[port,rust],targets,web_check)
+    summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/task-rollback-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

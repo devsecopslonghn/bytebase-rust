@@ -2198,3 +2198,11 @@ can carry database, schema and table ownership through a second migration.
 Review and execution recognize a complete quoted CREATE emitted by the
 preview. The review fingerprint uses the original multiline statement.
 The executor submits the original SQL under the existing task transaction.
+
+### MySQL prior backup previews
+
+The rollback preview uses the existing task run, project sheet and first
+completed prior backup log. For MySQL, statement start positions select
+the interval. Only matching writes contribute to the comment. The unnamed
+schema supplies column order and key membership. The service makes no
+connection to the managed database during a preview.

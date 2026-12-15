@@ -5,7 +5,7 @@ import { FileDescriptorSetSchema } from "@bufbuild/protobuf/wkt";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const token=readFileSync(0,"utf8");
-const [goUrl,rustUrl,descriptor]=process.argv.slice(2);
+const [goUrl,rustUrl,descriptor,engine]=process.argv.slice(2);
 const descriptors=fromBinary(FileDescriptorSetSchema,readFileSync(descriptor));
 const files=new Map(descriptors.file.map(f=>[f.name,f]));
 // FileDescriptorSet registry construction requires dependencies before importing files.
@@ -28,6 +28,13 @@ for(const binary of [false,true]){
     const parent="projects/alpha/plans/5/rollout/stages/prod/tasks/1";
     const name=parent+"/taskRuns/2";
     const preview=await client.previewTaskRunRollback({name},opts);
+    if(engine==="mysql"){
+      assert.ok(preview.statement.includes("INSERT INTO `demo`.`users`"));
+      assert.ok(preview.statement.includes("ON DUPLICATE KEY UPDATE `balance` = VALUES(`balance`)"));
+      assert.ok(!preview.statement.includes("`twice`"));
+      records.push({backend,binary,engine,method:"PreviewTaskRunRollback"});
+      continue;
+    }
     assert.ok(preview.statement.includes('INSERT INTO "public"."users"'));
     assert.ok(preview.statement.includes('EXCLUDED."Display;Name"'));
     assert.ok(preview.statement.includes('Hà Nội; O'));

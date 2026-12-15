@@ -2475,3 +2475,12 @@ supported scalar types and optional NOT NULL during review and execution.
 Quoted defaults, extra commands and general schema planning remain open.
 Use PostgreSQL format_type when checking applied previews so size, scale
 and time zone differences are visible.
+
+### MySQL prior backup previews
+
+Keep MySQL backup ranges and upsert semantics separate from PostgreSQL.
+Exclude generated columns and include ON UPDATE columns when restoring
+changes. Require an unchanged nonnullable unique key and defer competing
+changed keys, expression indexes, mixed writes on the same target, joins,
+and unsupported syntax. Compatibility applies only to previews. Driver
+execution and recovery need a managed MySQL fixture.
