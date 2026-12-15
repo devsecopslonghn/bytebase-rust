@@ -139,15 +139,17 @@ def verify(urls,ports):
     return records
 
 
-def seed_worker(url,number):
+def seed_worker(url,number,engine="POSTGRES"):
     from verify_task_pg import admin_metadata
     from verify_org_read import seed
     seed([url])
+    metadata=json.loads(admin_metadata(number))
+    metadata['engine']=engine
     sql(url,"""UPDATE setting SET value='{"environments":[{"id":"test"},{"id":"prod"}]}' WHERE name='ENVIRONMENT' AND workspace='ws-a'""")
     sql(url,f"""INSERT INTO project(workspace,resource_id,name) VALUES ('ws-a','hidden','Hidden');
         INSERT INTO instance(resource_id,workspace,project,environment,metadata) VALUES
-        ('managed','ws-a',NULL,'prod',$m${admin_metadata(number)}$m$),
-        ('project-db','ws-a','alpha','prod',$m${admin_metadata(number)}$m$);
+        ('managed','ws-a',NULL,'prod',$m${json.dumps(metadata)}$m$),
+        ('project-db','ws-a','alpha','prod',$m${json.dumps(metadata)}$m$);
         INSERT INTO db(instance,project,name,deleted,metadata) VALUES
         ('managed','hidden','other',false,'{{}}'),('managed','hidden','reserved',true,'{{}}'),
         ('managed','alpha','waiting',false,'{{}}');
@@ -157,10 +159,13 @@ def seed_worker(url,number):
         WHEN (NEW.name='rejected') EXECUTE FUNCTION reject_reservation()""")
 
 
-def request_database(url,port,plan,name,owner='preview',scoped=False,environment=None):
+def request_database(url,port,plan,name,owner='preview',scoped=False,environment=None,mysql=False):
     instance='project-db' if scoped else 'managed'
     target='projects/alpha/instances/project-db' if scoped else 'instances/managed'
     cfg=dict(target=target,owner=owner,database=name,characterSet='UTF8')
+    if mysql:
+        cfg.pop('owner')
+        cfg.update(characterSet='utf8mb4',collation='utf8mb4_bin')
     if environment:
         cfg['environment']='environments/'+environment
     config=dict(specs=[dict(id='new',createDatabaseConfig=cfg)])
@@ -203,7 +208,7 @@ def observe_worker(url,managed,instance,name,plan,run):
         ts=data['db'][3]['lastSyncTime']
         assert ts.endswith('Z') and datetime.fromisoformat(ts.replace('Z','+00:00')).year>=2025
         data['db'][3]['lastSyncTime']='<timestamp>'
-    data['owner']=sql(managed,f"SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='{name}'")
+    data['owner']=managed(name) if callable(managed) else sql(managed,f"SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname='{name}'")
     data['audit']=[(a['method'],a['user'],a.get('status')) for a in snapshot(url)['audit'] or []]
     return data
 
@@ -258,14 +263,14 @@ def cancel_waiting(url,port,managed):
             lock.stdin.write("BEGIN; SELECT pg_backend_pid() FROM db WHERE instance='managed' AND name='waiting' FOR UPDATE;\n")
             lock.stdin.flush()
             pid=int(lock.stdout.readline())
-            instance,task,run=request_database(url,port,320,'waiting')
+            instance,task,run=request_database(url,port,320,'waiting',mysql=callable(managed))
             wait_for(url,f"SELECT count(*) FROM pg_stat_activity WHERE {pid}=ANY(pg_blocking_pids(pid))",'1')
             assert sql(url,f"SELECT status FROM task_run WHERE id={run}")=='RUNNING'
             root=PARENT+'320/rollout/stages/prod/tasks/'
             reply=call(port,dict(parent=root+'-',taskRuns=[root+task+'/taskRuns/'+run]),'',cancel,
                        {'Authorization':'Bearer '+jwt(OWNER)})
             assert reply['status']==200,reply
-            assert not sql(managed,"SELECT datname FROM pg_database WHERE datname='waiting'")
+            assert not (managed("waiting") if callable(managed) else sql(managed,"SELECT datname FROM pg_database WHERE datname='waiting'"))
         finally:
             lock.stdin.close()
             lock.wait(timeout=5)
@@ -294,12 +299,15 @@ def restart_creation(root,urls,managed,binaries):
             assert lock.stdout.readline().strip()=='1'
             port,process=stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
                 prefix='create-recovery',logsuffix='-active',with_process=True))
-            _,_,run=request_database(url,port,321,'durable')
+            _,_,run=request_database(url,port,321,'durable',mysql=callable(db))
             runs.append(run)
             wait_for(url,"""SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=717171
                 AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted""",'1')
             assert sql(url,f"SELECT status FROM task_run WHERE id={run}")=='RUNNING'
-            assert sql(db,"SELECT datname FROM pg_database WHERE datname='durable'")=='durable'
+            if callable(db):
+                assert db('durable')=='utf8mb4_bin'
+            else:
+                assert sql(db,"SELECT datname FROM pg_database WHERE datname='durable'")=='durable'
             process.kill()
             process.wait(timeout=10)
             lock.communicate('ROLLBACK;\n',timeout=5)
@@ -310,7 +318,7 @@ def restart_creation(root,urls,managed,binaries):
         with app(binary,url,root,go=i==0,go_args=['--ha'],prefix='create-recovery',logsuffix='-restart'):
             wait_for(url,f"SELECT status FROM task_run WHERE id={run}",'FAILED')
             state=observe_worker(url,db,'managed','durable',321,run)
-            assert state['owner']=='preview' and state['run'][1]['detail']=='Task run abandoned: owning replica stopped responding'
+            assert state['owner']==('utf8mb4_bin' if callable(db) else 'preview') and state['run'][1]['detail']=='Task run abandoned: owning replica stopped responding'
             states.append(state)
     assert states[0]==states[1],states
     return dict(name='creation interrupted during sync',**states[0])

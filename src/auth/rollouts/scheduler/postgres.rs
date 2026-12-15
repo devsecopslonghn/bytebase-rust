@@ -1,4 +1,4 @@
-//! Bounded PostgreSQL execution for backed, project-scoped migration sheets.
+//! Bounded PostgreSQL execution and MySQL database creation for backed, project-scoped migration sheets.
 mod backup;
 mod baseline;
 mod create;
@@ -50,7 +50,8 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND i.metadata->>'engine'='POSTGRES'
+ WHERE r.status='AVAILABLE' AND (i.metadata->>'engine'='POSTGRES'
+   OR (t.type='DATABASE_CREATE' AND i.metadata->>'engine'='MYSQL'))
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -91,7 +92,7 @@ struct Attempt {
     replica: String,
     work: Work,
     source: Value,
-    config: Config,
+    config: Option<Config>,
     retries: u32,
     prior_backup: backup::Plan,
 }
@@ -104,9 +105,10 @@ impl Attempt {
         tx: &tokio_postgres::Transaction<'_>,
     ) -> Option<Self> {
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
+        let meta: Value = serde_json::from_str(row.get(9)).ok()?;
         let (work, prior_backup) = if row.get::<_, &str>(19) == "DATABASE_CREATE" {
             (
-                Work::Create(create::Database::parse(&row)?),
+                Work::Create(create::Database::parse(&row, &meta)?),
                 backup::Plan::Disabled,
             )
         } else if row.get::<_, &str>(16).is_empty() {
@@ -135,19 +137,27 @@ impl Attempt {
             let release = release::Release::load(tx, &row, retries).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
         };
-        let meta: Value = serde_json::from_str(row.get(9)).ok()?;
         let source = meta["dataSources"]
             .as_array()?
             .iter()
             .find(|s| s["type"] == "ADMIN")?
             .clone();
-        let mut config = preview::connection(&source, &service.secret).ok()?;
         let database: String = row.get(5);
         let id: i64 = row.get(1);
-        if !matches!(work, Work::Create(_)) {
-            config.dbname(&database);
-        }
-        config.application_name(format!("bytebase-taskrun-{id}"));
+        let config = if meta["engine"] == "MYSQL" {
+            if !matches!(work, Work::Create(_)) {
+                return None;
+            }
+            crate::auth::instances::mysql::options(&source, &service.secret).ok()?;
+            None
+        } else {
+            let mut config = preview::connection(&source, &service.secret).ok()?;
+            if !matches!(work, Work::Create(_)) {
+                config.dbname(&database);
+            }
+            config.application_name(format!("bytebase-taskrun-{id}"));
+            Some(config)
+        };
         Some(Self {
             stopping: stopping.clone(),
             schema_syncs: service.schema_syncs.clone(),

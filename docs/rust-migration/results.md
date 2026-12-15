@@ -5154,3 +5154,26 @@ The executor fixture compares PostgreSQL and MySQL separately with Go,
 including cancellation before and during start, attempt logs, delivery
 claims, replica ownership, history and audit.
 See benchmarks/results/m2-mysql-review-* for timing and suite totals.
+
+### 2026-12-15 MySQL database creation
+
+[CI 49514509299](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49514509299) passed all seven jobs on
+cd2d05c33e731108c208be4726d62ec4ade44b37 in 29 min 39 s.
+
+This corrected revision includes the PostgreSQL 18 regression and the
+MySQL scheduled refresh in the shared HA run.
+
+[CI 49519975366](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49519975366) on 8ff46f3d8160d085d636f4870583c69d7f46386d was pending at local freeze.
+
+On base 8ff46f3, incremental check took 3 s and 53 focused tests
+took 37 s. The debug build took 41 s. The debug comparison took
+26 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (510 passed, 5 ignored). One release build took 693 s.
+The 16 affected suites took 530 s on that release, with 414 paired
+cases, 52 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared shared and project-scoped creation on separate MySQL targets.
+Checked actual collation, ownership conflicts, rollback of failed reservations,
+duplicate creation, cancellation while blocked and process loss after
+the managed commit. See mysql-preview-cases.json.
+See benchmarks/results/m2-mysql-create-* for timing and suite totals.

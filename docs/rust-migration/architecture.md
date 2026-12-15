@@ -2253,3 +2253,10 @@ decimal columns through primary key checks. The task runner handles
 missing migration prerequisites with the existing atomic claim, replica
 ownership and conditional terminal update. A cancellation that wins the
 race retains the canceled state and suppresses a failure delivery.
+
+### MySQL database creation
+
+The existing task dispatcher admits MySQL database creation using the
+same sheet hash, ownership, environment and metadata reservation checks
+as PostgreSQL. A short-lived MySQL connection executes the generated DDL.
+After commit, the runner projects the database schema or queues a refresh.

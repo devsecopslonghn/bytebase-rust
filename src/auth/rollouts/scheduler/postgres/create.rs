@@ -4,14 +4,19 @@ use super::{Attempt, Client, Digest, Error, Row, Sha256, Value, baseline, onesho
 use crate::auth::rollouts::create::pipeline::database::statement;
 use crate::store::schema_history::Database as Projection;
 
+enum Commands {
+    Postgres([String; 2]),
+    Mysql(String),
+}
+
 pub(super) struct Database {
-    commands: [String; 2],
+    commands: Commands,
     environment: Option<String>,
     versions: [String; 3],
 }
 
 impl Database {
-    pub(super) fn parse(row: &Row) -> Option<Self> {
+    pub(super) fn parse(row: &Row, meta: &Value) -> Option<Self> {
         let plan: Value = serde_json::from_str(row.get(20)).ok()?;
         let [spec] = plan["specs"].as_array()?.as_slice() else {
             return None;
@@ -46,7 +51,19 @@ impl Database {
         if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
             return None;
         }
-        let commands = commands(cfg, row.get(5), script)?;
+        let commands = match meta["engine"].as_str()? {
+            "POSTGRES" => Commands::Postgres(commands(cfg, row.get(5), script)?),
+            "MYSQL" => Commands::Mysql(mysql_command(
+                cfg,
+                row.get(5),
+                script,
+                meta["mysqlLowerCaseTableNames"]
+                    .as_i64()
+                    .unwrap_or_default()
+                    != 0,
+            )?),
+            _ => return None,
+        };
         let versions: Vec<String> = row.get(15);
         let [_, task, _, plan, instance, ..] = versions.as_slice() else {
             return None;
@@ -117,6 +134,10 @@ impl Database {
         mut cancel: oneshot::Receiver<()>,
     ) -> Result<(), Error> {
         self.reserve(job, db).await?;
+        let commands = match &self.commands {
+            Commands::Mysql(sql) => return mysql_create(job, db, secret, sql, cancel).await,
+            Commands::Postgres(commands) => commands,
+        };
         let (client, tls) = job.connect_target(secret).await?;
         // The pinned driver skips both DDL commands if the database is
         // already present, including after a partial owner-change failure.
@@ -131,7 +152,7 @@ impl Database {
             .await?
             .is_some();
         if !existing {
-            for sql in &self.commands {
+            for sql in commands {
                 if !job.owned(db).await? {
                     return Err(Error::Cancelled);
                 }
@@ -185,6 +206,95 @@ impl Database {
     }
 }
 
+// Character set and collation are emitted as bare tokens by the sheet
+// generator. Validate them independently before comparing the entire sheet.
+fn mysql_command(cfg: &Value, name: &str, script: &str, lower: bool) -> Option<String> {
+    if name.is_empty()
+        || name.len() > 64
+        || !name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        || matches!(
+            name.to_ascii_lowercase().as_str(),
+            "mysql" | "sys" | "information_schema" | "performance_schema" | "bbdataarchive"
+        )
+        || cfg["characterSet"] != "utf8mb4"
+        || !matches!(
+            cfg["collation"].as_str()?,
+            "utf8mb4_0900_ai_ci" | "utf8mb4_bin" | "utf8mb4_unicode_ci" | "utf8mb4_general_ci"
+        )
+    {
+        return None;
+    }
+    let (db, expected) = statement("MYSQL", cfg, lower, "").ok()?;
+    (db == name && expected == script).then_some(expected)
+}
+
+async fn mysql_create(
+    job: &Attempt,
+    db: &mut Client,
+    secret: &str,
+    sql: &str,
+    mut cancel: oneshot::Receiver<()>,
+) -> Result<(), Error> {
+    use crate::auth::instances::mysql;
+    use mysql_async::{Conn, prelude::Queryable};
+    use std::time::Duration;
+    let execute = async {
+        let options = mysql::options(&job.source, secret)
+            .map_err(|_| Error::Other("invalid MySQL source".into()))?;
+        let mut conn = Conn::new(options)
+            .await
+            .map_err(|_| Error::Other("MySQL connection failed".into()))?;
+        if !job.owned(db).await? {
+            return Err(Error::Cancelled);
+        }
+        conn.query_drop(sql).await.map_err(|err| match err {
+            mysql_async::Error::Server(e) if e.code == 1007 => Error::Other(format!(
+                "Error 1007 (HY000): Can't create database '{}'; database exists",
+                job.database
+            )),
+            _ => Error::Other("MySQL database creation failed".into()),
+        })?;
+        let _ = conn.disconnect().await;
+        Ok(())
+    };
+    tokio::select! {
+        biased;
+        _=&mut cancel=>return Err(Error::Cancelled),
+        result=tokio::time::timeout(Duration::from_secs(30),execute)=>result.map_err(|_|Error::Other("MySQL database creation timed out".into()))??,
+    }
+    // CREATE DATABASE commits independently of the metadata projection.
+    // Retry a failed read through the existing scoped sync queue.
+    let sync = async {
+        let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await.ok()?.get(0);
+        let snapshot = mysql::read_schema(&job.source, secret, &job.database, backup)
+            .await
+            .ok()?;
+        Projection {
+            instance: &job.instance,
+            name: &job.database,
+            project: &job.project,
+        }
+        .project(db, &snapshot)
+        .await
+        .ok()
+    };
+    if !matches!(
+        tokio::time::timeout(Duration::from_secs(15), sync).await,
+        Ok(Some(()))
+    ) {
+        job.schema_syncs
+            .enqueue(
+                &job.workspace,
+                &job.project,
+                job.scoped,
+                &job.instance,
+                &job.database,
+            )
+            .await;
+    }
+    Ok(())
+}
+
 fn commands(cfg: &Value, name: &str, script: &str) -> Option<[String; 2]> {
     let identifier = |s: &str| !s.is_empty() && s.len() <= 63 && !s.chars().any(char::is_control);
     if !identifier(name)
@@ -206,6 +316,21 @@ fn commands(cfg: &Value, name: &str, script: &str) -> Option<[String; 2]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mysql_rechecks_bare_tokens_and_statement_identity() {
+        let mut cfg = serde_json::json!({"database":"Sales","characterSet":"utf8mb4","collation":"utf8mb4_bin"});
+        let (_, sql) = statement("MYSQL", &cfg, true, "").unwrap();
+        assert_eq!(
+            mysql_command(&cfg, "sales", &sql, true).as_deref(),
+            Some(sql.as_str())
+        );
+        assert!(mysql_command(&cfg, "Sales", &sql, true).is_none());
+        assert!(mysql_command(&cfg, "sales", &format!("{sql} SELECT 1;"), true).is_none());
+        cfg["collation"] = "utf8mb4_bin; SELECT 1".into();
+        let (_, sql) = statement("MYSQL", &cfg, true, "").unwrap();
+        assert!(mysql_command(&cfg, "sales", &sql, true).is_none());
+    }
+
     #[test]
     fn only_reconstructed_postgres_database_sheets_are_admitted() {
         let cfg =

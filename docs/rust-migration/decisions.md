@@ -2531,3 +2531,11 @@ Only claim MySQL migration failures that can be established from metadata.
 An available task with a usable source and migration input still needs a
 managed execution path. Review key inference remains limited to validated
 declarations with legal decimal scale and known columns.
+
+### MySQL database creation
+
+Before execution, require an exact sheet match, a bounded name and known
+utf8mb4 collations. Recheck ownership before sending DDL. Cancellation
+and replica loss can leave a committed database without a completed
+projection. The interrupted run remains visible for recovery. General
+MySQL migration execution is still pending.

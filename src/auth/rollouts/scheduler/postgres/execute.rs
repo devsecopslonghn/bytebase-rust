@@ -388,7 +388,11 @@ impl Attempt {
         &self,
         secret: &str,
     ) -> Result<(Client, Option<tokio_postgres_rustls::MakeRustlsConnect>), Error> {
-        let tls = if self.config.get_ssl_mode() == SslMode::Require {
+        let config = self
+            .config
+            .as_ref()
+            .ok_or_else(|| Error::Other("missing PostgreSQL configuration".into()))?;
+        let tls = if config.get_ssl_mode() == SslMode::Require {
             Some(
                 preview::connector(&self.source, secret)
                     .await
@@ -399,11 +403,11 @@ impl Attempt {
         };
         let target = async {
             if let Some(tls) = &tls {
-                let (client, conn) = self.config.connect(tls.clone()).await?;
+                let (client, conn) = config.connect(tls.clone()).await?;
                 self.drive_target(&client, conn, Some(tls.clone()));
                 Ok::<_, tokio_postgres::Error>(client)
             } else {
-                let (client, conn) = self.config.connect(NoTls).await?;
+                let (client, conn) = config.connect(NoTls).await?;
                 self.drive_target(&client, conn, None);
                 Ok(client)
             }

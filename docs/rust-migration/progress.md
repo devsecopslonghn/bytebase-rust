@@ -2688,3 +2688,9 @@ ReviewRun handles additional MySQL scalar declarations. The migration
 executor resolves known prerequisite failures. Managed MySQL migration
 execution and crash recovery remain open. Affected release checks passed.
 Full CI pending.
+
+### 2026-12-15 MySQL database creation
+
+MySQL creation tasks accept checked utf8mb4 sheets on loopback.
+General migration execution, broader transports and collation support
+remain open. Affected release checks passed. Full CI pending.

@@ -1482,7 +1482,8 @@
         "backend/plugin/db/driver.go",
         "go.mod",
         "backend/runner/taskrun/running_scheduler.go",
-        "backend/component/webhook/manager.go"
+        "backend/component/webhook/manager.go",
+        "backend/runner/taskrun/database_create_executor.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1506,7 +1507,9 @@
         "ClaimPipelineFailureNotification",
         "completionWebhookEnvironment",
         "checkPlanCompletion",
-        "generateRestoreSQL"
+        "generateRestoreSQL",
+        "DatabaseCreateExecutor",
+        "RunOnce"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1521,7 +1524,8 @@
         "GetTaskRunSession checks bb.taskRuns.list, scopes tasks to a plan and reads PostgreSQL activity by application name. CockroachDB remains pending.",
         "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Only assignment targets enter the restored field set. Preserve predicates, arithmetic operands and character positions across multiline statements. Other dialects and general SQL parsing remain pending.",
         "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event.",
-        "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys."
+        "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys.",
+        "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1559,7 +1563,9 @@
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/projects/webhook/delivery.rs",
         "src/auth/projects/webhook/notification.rs",
-        "src/auth/rollouts/runs/rollback/mysql.rs"
+        "src/auth/rollouts/runs/rollback/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/create.rs",
+        "src/auth/instances/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1600,7 +1606,9 @@
         "benchmarks/results/project-delivery-cases.json",
         "benchmarks/results/m2-rollout-notifications-affected.json",
         "benchmarks/results/m2-rollout-notifications-timings.json",
-        "benchmarks/results/m2-mysql-restore-affected.json"
+        "benchmarks/results/m2-mysql-restore-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mysql-create-affected.json"
       ],
       "status": "implementing"
     },
@@ -2906,7 +2914,8 @@
         "backend/component/review/evaluator.go",
         "backend/component/webhook/manager.go",
         "backend/api/v1/database_service.go",
-        "proto/v1/v1/database_service.proto"
+        "proto/v1/v1/database_service.proto",
+        "backend/runner/taskrun/database_create_executor.go"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -2945,7 +2954,8 @@
         "completionWebhookEnvironment",
         "DiffMetadata",
         "RunOnce",
-        "adminDriver"
+        "adminDriver",
+        "DatabaseCreateExecutor"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -2979,7 +2989,8 @@
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
-        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications."
+        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications.",
+        "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema."
       ],
       "dependencies": [
         "metadata",
@@ -3016,7 +3027,8 @@
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/database/diff.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/review_run/worker/projections.rs"
+        "src/auth/review_run/worker/projections.rs",
+        "src/auth/instances/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3087,7 +3099,9 @@
         "benchmarks/connect-web-client/database-metadata.mjs",
         "benchmarks/results/m2-postgres-type-diff-affected.json",
         "benchmarks/results/m2-pg18-preview-affected.json",
-        "benchmarks/results/m2-mysql-review-affected.json"
+        "benchmarks/results/m2-mysql-review-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mysql-create-affected.json"
       ],
       "status": "implementing"
     },
@@ -3404,7 +3418,8 @@
         "backend/component/export/sql.go",
         "proto/v1/v1/sql_service.proto",
         "backend/runner/reviewrun/rule_review.go",
-        "backend/runner/taskrun/database_migrate_executor.go"
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/runner/taskrun/database_create_executor.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3423,7 +3438,8 @@
         "rowValue",
         "RunOnce",
         "ensureBaselineChangelog",
-        "adminDriver"
+        "adminDriver",
+        "DatabaseCreateExecutor"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3434,7 +3450,8 @@
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
-        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications."
+        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications.",
+        "Reserve a MySQL database name, execute a matching utf8mb4 create sheet and synchronize the new schema."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3456,7 +3473,9 @@
         "src/auth/projections.rs",
         "src/auth/sql_query/export.rs",
         "src/auth/review_run/worker/rules.rs",
-        "src/auth/rollouts/scheduler/executor.rs"
+        "src/auth/rollouts/scheduler/executor.rs",
+        "src/auth/rollouts/scheduler/postgres.rs",
+        "src/auth/rollouts/scheduler/postgres/create.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3473,7 +3492,9 @@
         "benchmarks/results/m2-mysql-editor-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/verify_task_executor.py",
-        "benchmarks/results/m2-mysql-review-affected.json"
+        "benchmarks/results/m2-mysql-review-affected.json",
+        "benchmarks/verify_rollout_database.py",
+        "benchmarks/results/m2-mysql-create-affected.json"
       ],
       "status": "implementing"
     },

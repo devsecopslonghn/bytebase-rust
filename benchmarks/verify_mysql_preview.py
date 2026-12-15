@@ -41,6 +41,10 @@ GRANT SELECT, CREATE ON zulu.* TO 'preview'@'127.0.0.1';
 CREATE DATABASE __public;
 GRANT SHOW DATABASES, PROCESS ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE ON sales.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE ON teamops.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE ON durable.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE ON waiting.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE, ALTER, INDEX, INSERT ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
@@ -224,10 +228,61 @@ def editor(urls, ports):
     return records
 
 
+def create_databases(root,prefix,go,rust):
+    from contextlib import ExitStack
+    from verify_rollout_database import seed_worker,request_database,observe_worker,cancel_waiting,restart_creation
+    records=[]
+    with ExitStack() as stack:
+        managed=[]
+        for side in ('mysql-go','mysql-rust'):
+            path=root/side
+            path.mkdir()
+            number=stack.enter_context(target(path,prefix))
+            def lookup(name,number=number):
+                assert name.isalnum()
+                return subprocess.check_output([prefix/'bin/mysql','--no-defaults','--protocol=TCP',
+                    '-h127.0.0.1','-P'+number,'-upreview','--batch','-N','-e',
+                    f"SELECT DEFAULT_COLLATION_NAME FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='{name}'"],
+                    text=True,timeout=10,env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),
+                                                MYSQL_PWD='synthetic-pg-fixture')).strip()
+            managed.append((number,lookup))
+        def restart(urls):
+            records.append(restart_creation(root,urls,managed,[go,rust]))
+        meta=root/'mysql-worker'
+        meta.mkdir()
+        urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-worker',after_stop=restart))
+        for url,(number,_) in zip(urls,managed):
+            seed_worker(url,number,'MYSQL')
+        for plan,name,opts in [(301,'sales',{}),(302,'teamops',dict(scoped=True,environment='test')),
+                               (303,'other',{}),(304,'rejected',{}),(305,'reserved',{}),(306,'sales',{})]:
+            states=[]
+            for url,port,(_,lookup) in zip(urls,[g,r],managed):
+                instance,_,run=request_database(url,port,plan,name,mysql=True,**opts)
+                state=observe_worker(url,lookup,instance,name,plan,run)
+                if plan<303:
+                    assert state['run'][0]=='DONE' and state['owner']=='utf8mb4_bin',state
+                    assert state['schema'][0]['collation']=='utf8mb4_bin' and state['schema'][-1],state
+                    assert state['db'][:3]==['alpha',opts.get('environment'),False],state
+                elif plan==306:
+                    assert state['run'][0]=='FAILED' and state['owner']=='utf8mb4_bin',state
+                    assert 'database exists' in state['run'][1]['detail'],state
+                else:
+                    assert state['run'][0]=='FAILED' and not state['owner'] and not state['schema'],state
+                    assert (state['db'] is None if name=='rejected' else state['db'][0]=='hidden'),state
+                states.append(state)
+            assert states[0]==states[1],states
+            records.append(dict(name=name,**states[0]))
+        canceled=[cancel_waiting(url,port,lookup) for url,port,(_,lookup) in zip(urls,[g,r],managed)]
+        assert canceled[0]==canceled[1],canceled
+        records.append(canceled[0])
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
     args=parser.parse_args()
     source=args.source.resolve()
@@ -235,6 +290,10 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
+        if args.create_only:
+            cases=create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
+            print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+            return
         with target(root,args.prefix.resolve()) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mysql-preview') as (urls,go,rust):
             records=verify(urls,[go,rust],number,'MYSQL')
@@ -245,6 +304,7 @@ def main():
             records.extend(editor(urls,[go,rust]))
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
+        records.extend(create_databases(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
     summary=dict(rust_guards=6,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
