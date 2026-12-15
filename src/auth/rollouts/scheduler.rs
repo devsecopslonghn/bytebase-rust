@@ -173,7 +173,7 @@ impl AuthService {
                     )
                     .await
                 }
-                ha::Action::Fail(count) => ha::fail_waiting(&db, count).await,
+                ha::Action::Fail(count) => ha::fail_waiting(&db, count, self.clone()).await,
             };
             if result.is_err() {
                 eprintln!("failed to scan pending tasks");

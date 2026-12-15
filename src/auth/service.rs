@@ -2625,6 +2625,7 @@ async fn loopback_server() {
     let mut workers = tokio::task::JoinSet::new();
     if std::env::var_os("BB_WEBHOOK_FIXTURE_PORT").is_some() {
         auth = auth.with_approval_checks(&mut workers);
+        workers.spawn(auth.clone().run_available_tasks());
     }
     if std::env::var_os("BB_TEST_PLAN_WORKER").is_some() {
         tokio::spawn(

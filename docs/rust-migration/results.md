@@ -4846,3 +4846,32 @@ range, and executing the rollback preview restored both original rows.
 See review-findings-cases.json, task-pg-retry-cases.json,
 task-pg-backup-cases.json and task-rollback-cases.json.
 See benchmarks/results/m2-postgres-negation-* for timing and suite totals.
+
+### 2026-12-15 Rollout webhook dispatch
+[CI 49467974327](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49467974327) passed all seven jobs on
+8bbcdac5a3a2b051060112c41bf247545f3903e7 in 28 min 12 s.
+
+[CI 49471854100](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49471854100) on 51074d42757c263f7e5736f2e3352fc0398d5c71 was pending at local freeze.
+
+
+Issue webhook CI pending.
+
+Direct issue CI had not started at local freeze.
+
+PostgreSQL negation CI pending.
+
+On base 6eb7bad, incremental check took 16 s and 29 focused tests
+took 77 s. The debug build took 82 s and the comparison took
+107 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (492 passed, 5 ignored). One release build took 677 s.
+The 25 affected suites took 490 s on that release, with 564 paired
+cases, 76 Connect-Web calls and 17 Rust checks. Full CI pending.
+
+The separate loopback verifier compared 61 cases and
+4 Connect-Web calls with 52 posts per server.
+A task skip completing a plan selected the last configured environment
+across the tasks. Two failed attempts on the same plan yielded one
+failure notification. The verifier compared actual provider JSON and
+the persisted claim. See project-delivery-cases.json. The ten-minute
+periodic HA check runs in CI.
+See benchmarks/results/m2-rollout-notifications-* for timing and suite totals.

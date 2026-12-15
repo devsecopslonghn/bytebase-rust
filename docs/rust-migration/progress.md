@@ -2605,3 +2605,10 @@ General grant CEL, direct messaging and other event types remain incomplete.
 PostgreSQL review and execution now handle negation on bounded predicates
 and single-level groups. Checked managed rows, rollback, archive metadata,
 review findings and recovery. Full CI pending.
+
+### 2026-12-15 Rollout webhook dispatch
+
+Completion and failure ledger winners dispatch rollout notifications.
+Compared task skip and executor failures on loopback, including environment
+selection, reset and duplicate suppression. Local affected gates passed.
+Full CI, including the real HA grace period, pending.

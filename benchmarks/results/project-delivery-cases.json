@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 51,
+    "cases": 61,
     "web_calls": 4,
-    "posts_per_server": 42,
+    "posts_per_server": 52,
     "status": "passed"
   },
   "cases": [
@@ -2272,6 +2272,446 @@
                           "text": "View in Bytebase"
                         },
                         "url": "https://app.invalid/projects/alpha/issues/111"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "SLACK",
+      "rollout": 21,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#2EB67D",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "\u2705 *<https://app.invalid/projects/alpha/plans/21/rollout|Rollout completed>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Rollout completed successfully"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Release &amp; test &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Env:* prod"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/plans/21/rollout"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "DISCORD",
+      "rollout": 22,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "embeds": [
+              {
+                "title": ":white_check_mark: Rollout completed",
+                "type": "rich",
+                "description": "Rollout completed successfully",
+                "url": "https://app.invalid/projects/alpha/plans/22/rollout",
+                "timestamp": "",
+                "fields": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Rollout",
+                    "value": "Release & test <v2>"
+                  },
+                  {
+                    "name": "Environment",
+                    "value": "prod"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "DINGTALK",
+      "rollout": 23,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "title": "\u53d1\u5e03\u5b8c\u6210",
+              "text": "# \u53d1\u5e03\u5b8c\u6210\n> Rollout completed successfully\n##### **\u9879\u76ee\u540d\u79f0:** Alpha\n##### **\u9879\u76ee ID:** projects/alpha\n##### **\u53d1\u5e03:** Release & test <v2>\n##### **\u73af\u5883:** prod\n##### [\u5728 Bytebase \u4e2d\u663e\u793a](https://app.invalid/projects/alpha/plans/23/rollout)"
+            },
+            "at": {
+              "atMobiles": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "WECOM",
+      "rollout": 24,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "content": "# <font color=\"green\">Success</font> Rollout completed\n> Rollout completed successfully\n\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Rollout**: Release & test <v2>\n**Environment**: prod\n[View in Bytebase](https://app.invalid/projects/alpha/plans/24/rollout)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "LARK",
+      "rollout": 25,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Rollout completed",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "Rollout completed successfully\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Rollout**: Release & test <v2>\n**Environment**: prod\n[View in Bytebase](https://app.invalid/projects/alpha/plans/25/rollout)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "FEISHU",
+      "rollout": 26,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Rollout completed",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "Rollout completed successfully\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Rollout**: Release & test <v2>\n**Environment**: prod\n[View in Bytebase](https://app.invalid/projects/alpha/plans/26/rollout)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "TEAMS",
+      "rollout": 27,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "@type": "MessageCard",
+            "@context": "https://schema.org/extensions",
+            "summary": "Rollout completed",
+            "themeColor": "4f46e5",
+            "title": "Rollout completed",
+            "sections": [
+              {
+                "activityTitle": "",
+                "activitySubtitle": "",
+                "facts": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Rollout",
+                    "value": "Release & test <v2>"
+                  },
+                  {
+                    "name": "Environment",
+                    "value": "prod"
+                  }
+                ],
+                "text": "Rollout completed successfully"
+              }
+            ],
+            "potentialAction": [
+              {
+                "@type": "OpenUri",
+                "name": "View in Bytebase",
+                "targets": [
+                  {
+                    "os": "default",
+                    "uri": "https://app.invalid/projects/alpha/plans/27/rollout"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "TEAMS",
+      "rollout": 28,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Rollout completed",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "wrap": true
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "Rollout completed successfully",
+                      "wrap": true
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project Title",
+                          "value": "Alpha"
+                        },
+                        {
+                          "title": "Project ID",
+                          "value": "projects/alpha"
+                        },
+                        {
+                          "title": "Rollout",
+                          "value": "Release & test <v2>"
+                        },
+                        {
+                          "title": "Environment",
+                          "value": "prod"
+                        }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "View in Bytebase",
+                      "url": "https://app.invalid/projects/alpha/plans/28/rollout"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "GOOGLE_CHAT",
+      "rollout": 29,
+      "activity": "PIPELINE_COMPLETED",
+      "posts": [
+        {
+          "content": "application/json; charset=UTF-8",
+          "payload": {
+            "cardsV2": [
+              {
+                "card": {
+                  "header": {
+                    "title": "\u2705 Rollout completed",
+                    "subtitle": "Alpha"
+                  },
+                  "sections": [
+                    {
+                      "widgets": [
+                        {
+                          "textParagraph": {
+                            "text": "Rollout completed successfully"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Release &amp; test &lt;v2&gt;</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Project:</b> Alpha<br><b>Environment:</b> prod"
+                          }
+                        },
+                        {
+                          "buttonList": {
+                            "buttons": [
+                              {
+                                "text": "View in Bytebase",
+                                "onClick": {
+                                  "openLink": {
+                                    "url": "https://app.invalid/projects/alpha/plans/29/rollout"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "SLACK",
+      "rollout": 30,
+      "activity": "PIPELINE_FAILED",
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#E01E5A",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "\u2757 *<https://app.invalid/projects/alpha/plans/30/rollout|Rollout failed>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Rollout failed"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Release &amp; test &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Env:* prod"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/plans/30/rollout"
                       }
                     ]
                   }

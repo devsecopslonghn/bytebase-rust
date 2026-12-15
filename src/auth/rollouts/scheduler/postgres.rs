@@ -196,7 +196,12 @@ impl Attempt {
             &[&self.instance,&self.database,&payload.to_string()]).await?.get(0))
     }
 
-    async fn finish(&self, db: &Client, result: Result<(), Error>) -> Result<(), Error> {
+    async fn finish(
+        &self,
+        service: &AuthService,
+        db: &Client,
+        result: Result<(), Error>,
+    ) -> Result<(), Error> {
         let (status, payload) = match result {
             Ok(()) if matches!(self.prior_backup, backup::Plan::Copy { .. }) => {
                 ("DONE", json!({"hasPriorBackup":true}))
@@ -223,10 +228,11 @@ impl Attempt {
             return Ok(());
         }
         let params: &[&(dyn tokio_postgres::types::ToSql + Sync)] = &[&self.project, &self.plan];
-        if status == "FAILED" {
-            db.execute(ha::CLAIM, params).await?;
+        if status == "FAILED" && db.execute(ha::CLAIM, params).await? == 1 {
+            service.rollout_notification(&self.project, self.plan, Some(&self.environment));
         }
         if status == "DONE" && db.query_opt(skip::CLAIM, params).await?.is_some() {
+            service.rollout_notification(&self.project, self.plan, None);
             db.execute(skip::RESOLVE, params).await?;
         }
         Ok(())
@@ -392,10 +398,12 @@ impl AuthService {
         tx.commit().await?;
         // The listener already knows the project and run before the
         // claim becomes visible. Each attempt owns its cancel channel.
-        let secret = self.secret.clone();
+        let service = self.clone();
         running.spawn(async move {
-            let outcome = job.execute(&mut db, &secret, canceled, snapshot).await;
-            job.finish(&db, outcome).await
+            let outcome = job
+                .execute(&mut db, &service.secret, canceled, snapshot)
+                .await;
+            job.finish(&service, &db, outcome).await
         });
         if !more {
             *cursor = Default::default();

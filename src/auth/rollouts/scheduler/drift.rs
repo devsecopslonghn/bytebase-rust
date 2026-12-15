@@ -71,10 +71,7 @@ impl AuthService {
             {
                 eprintln!("failed to check task targets");
             }
-            if super::executor::process(&db, self.replica_id.to_string())
-                .await
-                .is_err()
-            {
+            if super::executor::process(&db, self.clone()).await.is_err() {
                 eprintln!("failed to check migration prerequisites");
             }
         }

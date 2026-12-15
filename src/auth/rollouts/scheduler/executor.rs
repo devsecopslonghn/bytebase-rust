@@ -10,7 +10,7 @@ const CLAIM:&str="WITH candidate AS (
         COALESCE(t.payload->>'release','') AS rel,
         COALESCE(t.payload->'enablePriorBackup',t.payload->'enable_prior_backup','false')='true'
           AND COALESCE(r.payload->'skipPriorBackup',r.payload->'skip_prior_backup','false')='false' AS backup,
-        COALESCE(i.metadata->'dataSources',i.metadata->'data_sources','[]'::jsonb)='[]'::jsonb AS no_source
+        COALESCE(i.metadata->'dataSources',i.metadata->'data_sources','[]'::jsonb)='[]'::jsonb AS no_source,COALESCE(t.environment,'') AS env
  FROM task_run r
  JOIN task t ON t.project=r.project AND t.id=r.task_id
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
@@ -32,7 +32,7 @@ const CLAIM:&str="WITH candidate AS (
 )
 UPDATE task_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM blocked b WHERE r.project=b.project AND r.id=b.id AND r.status='AVAILABLE'
- RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup";
+ RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup,b.env";
 const START: &str = "UPDATE task_run SET started_at=now(),updated_at=now()
  WHERE project=$1 AND id=$2 AND status='RUNNING' AND replica_id=$3";
 const LOG: &str = "INSERT INTO task_run_log(project,task_run_id,payload)
@@ -40,11 +40,12 @@ const LOG: &str = "INSERT INTO task_run_log(project,task_run_id,payload)
 const FAIL: &str = "UPDATE task_run SET status='FAILED',updated_at=clock_timestamp(),result=jsonb_build_object('detail',$4::text)
  WHERE project=$1 AND id=$2 AND status='RUNNING' AND replica_id=$3";
 
-pub(super) async fn process(db: &RequestDb, replica: String) -> Result<(), Error> {
+pub(super) async fn process(db: &RequestDb, service: super::AuthService) -> Result<(), Error> {
     db.run(move |conn| {
         Box::pin(async move {
+            let replica = service.replica_id.to_string();
             for row in conn.query(CLAIM, &[&replica]).await? {
-                fail_attempt(conn, &replica, &row).await;
+                fail_attempt(&service, conn, &replica, &row).await;
             }
             Ok(())
         })
@@ -54,7 +55,12 @@ pub(super) async fn process(db: &RequestDb, replica: String) -> Result<(), Error
 
 // Every step commits independently. A cancellation that wins the terminal
 // update also prevents this attempt from claiming a failure notification.
-async fn fail_attempt(conn: &deadpool_postgres::Object, replica: &str, row: &tokio_postgres::Row) {
+async fn fail_attempt(
+    service: &super::AuthService,
+    conn: &deadpool_postgres::Object,
+    replica: &str,
+    row: &tokio_postgres::Row,
+) {
     let project: &str = row.get(0);
     let id: i64 = row.get(1);
     let plan: i64 = row.get(2);
@@ -118,11 +124,11 @@ async fn fail_attempt(conn: &deadpool_postgres::Object, replica: &str, row: &tok
         .execute(FAIL, &[&project, &id, &replica, &detail])
         .await
     {
-        Ok(1) => {
-            if conn.execute(ha::CLAIM, &[&project, &plan]).await.is_err() {
-                eprintln!("failed to claim migration failure notification");
-            }
-        }
+        Ok(1) => match conn.execute(ha::CLAIM, &[&project, &plan]).await {
+            Ok(1) => service.rollout_notification(project, plan, Some(row.get(9))),
+            Ok(_) => {}
+            Err(_) => eprintln!("failed to claim migration failure notification"),
+        },
         Ok(_) => {}
         Err(_) => eprintln!("failed to record migration failure"),
     }

@@ -1,6 +1,8 @@
 use super::{
     AuthService, ConnectError, RequestContext, RequestDb, Response, ServiceResult, TEST,
-    create_payload, lookup, notification::Event, parse_name,
+    create_payload, lookup,
+    notification::{Event, Level},
+    parse_name,
 };
 use crate::auth::wire::bytebase::v1::{TestWebhookRequest, TestWebhookResponse};
 use serde_json::Value;
@@ -104,7 +106,9 @@ impl AuthService {
             title: &format!("Test webhook {:?}", req.webhook.title),
             title_zh: &format!("测试 webhook {:?}", req.webhook.title),
             summary: "This is a test",
-            issue: "Test issue",
+            level: Level::Info,
+            environment: "",
+            subject: "Test issue",
             description: "This is a test issue",
             creator: actor,
             creator_email: &user.email,
@@ -271,22 +275,7 @@ impl AuthService {
         let Some(first) = rows.first() else {
             return;
         };
-        let mut hooks = Vec::new();
-        for row in &rows {
-            let Ok(hook) =
-                super::metadata_json::decode("bytebase.store.ProjectWebhook", row.get(0))
-                    .and_then(serde_json::to_value)
-            else {
-                eprintln!("invalid project webhook metadata");
-                return;
-            };
-            if hook["activities"]
-                .as_array()
-                .is_some_and(|activities| activities.iter().any(|a| a == "ISSUE_CREATED"))
-            {
-                hooks.push(hook);
-            }
-        }
+        let hooks = subscriptions(&rows, "ISSUE_CREATED");
         if hooks.is_empty() {
             return;
         }
@@ -323,7 +312,9 @@ impl AuthService {
             title: "Issue created",
             title_zh: "创建工单",
             summary: &format!("{} created issue {}", actor.name, issue.title),
-            issue: &issue.title,
+            level: Level::Info,
+            environment: "",
+            subject: &issue.title,
             description: &description,
             creator: creator_name,
             creator_email: creator,
@@ -333,36 +324,145 @@ impl AuthService {
             project: &format!("projects/{project}"),
             project_title: first.get(1),
         };
-        for hook in hooks {
-            let (Some(kind), Some(url)) = (hook["type"].as_str(), hook["url"].as_str()) else {
-                continue;
+        dispatch(&event, hooks);
+    }
+
+    // Only the successful ledger claimant can publish. Callers may own a
+    // connection, so resolve metadata independently after the claim commits.
+    pub(in crate::auth) fn rollout_notification(
+        &self,
+        project: &str,
+        plan: i64,
+        failed_environment: Option<&str>,
+    ) {
+        let service = self.clone();
+        let project = project.to_owned();
+        let failed = failed_environment.map(str::to_owned);
+        tokio::spawn(async move {
+            let db = RequestDb::new(
+                service.pool.clone(),
+                Some(std::time::Instant::now() + Duration::from_secs(10)),
+            );
+            let Ok(rows) = db
+                .query_static(
+                    "SELECT h.payload::text,p.workspace,p.name,pl.name,
+                 (SELECT env->>'id' FROM setting s,
+                    jsonb_array_elements(s.value->'environments') WITH ORDINALITY AS e(env,n)
+                  WHERE s.workspace=p.workspace AND s.name='ENVIRONMENT'
+                    AND EXISTS (SELECT 1 FROM task t WHERE t.project=pl.project
+                                AND t.plan_id=pl.id AND t.environment=env->>'id')
+                  ORDER BY n DESC LIMIT 1)
+                 FROM project_webhook h JOIN project p ON p.resource_id=h.project
+                 JOIN plan pl ON pl.project=p.resource_id
+                 WHERE h.project=$1 AND pl.id=$2 AND NOT p.deleted AND NOT pl.deleted",
+                    vec![Box::new(project.clone()), Box::new(plan)],
+                )
+                .await
+            else {
+                eprintln!("failed to read rollout webhook subscriptions");
+                return;
             };
-            if super::url::validate(kind, url).is_err() {
-                continue;
+            let Some(row) = rows.first() else {
+                return;
+            };
+            let (level, activity, title, title_zh, summary, environment) =
+                if let Some(env) = failed.as_deref() {
+                    (
+                        Level::Failure,
+                        "PIPELINE_FAILED",
+                        "Rollout failed",
+                        "发布失败",
+                        "Rollout failed",
+                        env,
+                    )
+                } else {
+                    (
+                        Level::Success,
+                        "PIPELINE_COMPLETED",
+                        "Rollout completed",
+                        "发布完成",
+                        "Rollout completed successfully",
+                        row.get::<_, Option<&str>>(4).unwrap_or_default(),
+                    )
+                };
+            let hooks = subscriptions(&rows, activity);
+            if hooks.is_empty() {
+                return;
             }
-            let message = render(&event, kind, url);
-            let kind = kind.to_owned();
-            let url = url.to_owned();
-            tokio::spawn(async move {
-                // Three attempts, jittered around 5 and 7.5 seconds. Each
-                // HTTP call is bounded by the provider transport timeout.
-                for interval in [5000, 7500, 0] {
-                    if deliver(&kind, &url, &message, true).await.is_ok() {
-                        return;
-                    }
-                    if interval == 0 {
-                        break;
-                    }
-                    let mut random = [0; 2];
-                    let delay = if getrandom::fill(&mut random).is_ok() {
-                        interval / 2 + u64::from(u16::from_le_bytes(random)) * interval / 65536
-                    } else {
-                        interval
-                    };
-                    tokio::time::sleep(Duration::from_millis(delay)).await;
-                }
-                eprintln!("issue webhook failed after three attempts");
-            });
+            let Ok(external) = service.effective_external_url(row.get(1), &db).await else {
+                eprintln!("rollout webhook external URL unavailable");
+                return;
+            };
+            let event = Event {
+                level,
+                title,
+                title_zh,
+                summary,
+                environment,
+                subject: row.get(3),
+                description: "",
+                creator: "",
+                creator_email: "",
+                actor: "",
+                email: "",
+                project: &format!("projects/{project}"),
+                project_title: row.get(2),
+                link: &format!("{external}/projects/{project}/plans/{plan}/rollout"),
+            };
+            dispatch(&event, hooks);
+        });
+    }
+}
+
+fn subscriptions(rows: &[tokio_postgres::Row], activity: &str) -> Vec<Value> {
+    let mut hooks = Vec::new();
+    for row in rows {
+        let Ok(hook) = super::metadata_json::decode("bytebase.store.ProjectWebhook", row.get(0))
+            .and_then(serde_json::to_value)
+        else {
+            eprintln!("invalid project webhook metadata");
+            return Vec::new();
+        };
+        if hook["activities"]
+            .as_array()
+            .is_some_and(|activities| activities.iter().any(|a| a == activity))
+        {
+            hooks.push(hook);
         }
+    }
+    hooks
+}
+
+fn dispatch(event: &Event<'_>, hooks: Vec<Value>) {
+    for hook in hooks {
+        let (Some(kind), Some(url)) = (hook["type"].as_str(), hook["url"].as_str()) else {
+            continue;
+        };
+        if super::url::validate(kind, url).is_err() {
+            continue;
+        }
+        let message = render(event, kind, url);
+        let kind = kind.to_owned();
+        let url = url.to_owned();
+        tokio::spawn(async move {
+            // Three attempts, jittered around 5 and 7.5 seconds. Each
+            // HTTP call is bounded by the provider transport timeout.
+            for interval in [5000, 7500, 0] {
+                if deliver(&kind, &url, &message, true).await.is_ok() {
+                    return;
+                }
+                if interval == 0 {
+                    break;
+                }
+                let mut random = [0; 2];
+                let delay = if getrandom::fill(&mut random).is_ok() {
+                    interval / 2 + u64::from(u16::from_le_bytes(random)) * interval / 65536
+                } else {
+                    interval
+                };
+                tokio::time::sleep(Duration::from_millis(delay)).await;
+            }
+            eprintln!("project webhook failed after three attempts");
+        });
     }
 }

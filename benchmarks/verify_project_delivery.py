@@ -216,6 +216,75 @@ def verify_issue_events(sink,urls,ports):
     return cases
 
 
+def verify_rollout_events(sink,urls,ports):
+    headers={'Authorization':'Bearer '+jwt()}
+    records=[]
+    for url in urls:
+        sql(url,"""DELETE FROM project_webhook WHERE resource_id='other';
+            INSERT INTO instance(workspace,resource_id,environment,metadata)
+              VALUES ('ws-a','local','prod','{"engine":"POSTGRES"}');
+            INSERT INTO db(instance,project,name) VALUES ('local','alpha','used');
+            INSERT INTO changelog(instance,db_name,status) VALUES ('local','used','DONE');
+            INSERT INTO setting(workspace,name,value)
+              VALUES ('ws-a','ENVIRONMENT','{"environments":[{"id":"test"},{"id":"prod"}]}')
+              ON CONFLICT(workspace,name) DO UPDATE SET value=excluded.value;
+            INSERT INTO plan(project,id,name,description,creator,config)
+              SELECT 'alpha',n,'Release & test <v2>','','a@example.com','{"hasRollout":true}'
+              FROM generate_series(21,31) n;
+            INSERT INTO task(project,id,plan_id,instance,environment,type)
+              SELECT 'alpha',n,n,'local','test','DATABASE_CREATE' FROM generate_series(21,29) n;
+            INSERT INTO task(project,id,plan_id,instance,environment,type)
+              SELECT 'alpha',n+100,n,'local','prod','DATABASE_CREATE' FROM generate_series(21,29) n;
+            INSERT INTO task_run(project,id,task_id,attempt,status)
+              SELECT 'alpha',n+100,n+100,0,'DONE'
+              FROM generate_series(21,29) n WHERE n<>22;
+            UPDATE task SET payload='{"skipped":true}' WHERE project='alpha' AND id=122;
+            INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+              SELECT 'alpha',n,30,'local','prod','used','DATABASE_MIGRATE',
+                     jsonb_build_object('sheetSha256',repeat('F',64))
+              FROM generate_series(301,302) n;
+            INSERT INTO plan_webhook_delivery(project,plan_id,event_type) VALUES ('alpha',21,'PIPELINE_FAILED')""")
+    providers=[
+        ('SLACK','hooks.slack.com','ok'),('DISCORD','discord.com','{}'),
+        ('DINGTALK','oapi.dingtalk.com','{}'),('WECOM','qyapi.weixin.qq.com','{}'),
+        ('LARK','open.larksuite.com','{}'),('FEISHU','open.feishu.cn','{}'),
+        ('TEAMS','example.office.com','1'),('TEAMS','example.powerplatform.com',''),
+        ('GOOGLE_CHAT','chat.googleapis.com/v1/spaces/test/messages?key=fake&token=fake','{}'),
+        ('SLACK','hooks.slack.com','ok')]
+    for plan,(kind,host,success) in enumerate(providers,21):
+        failed=plan==30
+        activity='PIPELINE_FAILED' if failed else 'PIPELINE_COMPLETED'
+        name=f'projects/alpha/plans/{plan}/rollout'
+        pair=[]
+        for url,port in zip(urls,ports):
+            hook=dict(type=kind,url='https://'+host,activities=[activity])
+            sql(url,f"""UPDATE project_webhook SET payload='{json.dumps(hook)}'
+                        WHERE project='alpha' AND resource_id='saved'""")
+            sink.posts=[]
+            sink.status=200
+            sink.body=success
+            if failed:
+                sql(url,"""INSERT INTO task_run(project,id,task_id,attempt,status)
+                    VALUES ('alpha',301,301,0,'AVAILABLE'),('alpha',302,302,0,'AVAILABLE')""")
+            else:
+                req=dict(parent=name+'/stages/-',tasks=[name+f'/stages/test/tasks/{plan}'],reason='finished')
+                reply=call(port,req,'','/bytebase.v1.RolloutService/BatchSkipTasks',headers)
+                assert reply['status']==200,reply
+            deadline=time.monotonic()+25
+            while not sink.posts or (failed and sql(url,"SELECT count(*) FROM task_run WHERE id IN (301,302) AND status='FAILED'")!='2'):
+                assert time.monotonic()<deadline,(plan,port,sink.posts)
+                time.sleep(.05)
+            assert sql(url,f"SELECT event_type FROM plan_webhook_delivery WHERE project='alpha' AND plan_id={plan}")==activity
+            time.sleep(.15)
+            assert len(sink.posts)==1,sink.posts
+            body=json.dumps(sink.posts,ensure_ascii=False)
+            assert 'https://app.invalid/'+name in body and 'prod' in body,body
+            pair.append(dict(provider=kind,rollout=plan,activity=activity,posts=sink.posts))
+        assert pair[0]==pair[1],(plan,pair)
+        records.append(pair[0])
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -238,6 +307,7 @@ def main():
                         f'http://127.0.0.1:{a}',f'http://127.0.0.1:{b}',auth_descriptor(source,'go',root)],input=jwt(),text=True))
                     assert len(sink.posts)==4 and all(post==sink.posts[0] for post in sink.posts)
                     records.extend(verify_issue_events(sink,urls,[a,b]))
+                    records.extend(verify_rollout_events(sink,urls,[a,b]))
             finally:
                 sink.shutdown()
                 t.join()

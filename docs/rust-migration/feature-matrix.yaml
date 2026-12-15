@@ -1417,7 +1417,9 @@
         "frontend/src/components/task-run-log/model.ts",
         "frontend/src/routes/project/plan-detail/components/PlanDetailTaskRunSession.tsx",
         "backend/plugin/db/driver.go",
-        "go.mod"
+        "go.mod",
+        "backend/runner/taskrun/running_scheduler.go",
+        "backend/component/webhook/manager.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1436,20 +1438,25 @@
         "attachReleaseStates",
         "computeReleaseStates",
         "ListPendingReleaseVersions",
-        "CreateSheets"
+        "CreateSheets",
+        "ClaimPipelineCompletionNotification",
+        "ClaimPipelineFailureNotification",
+        "completionWebhookEnvironment",
+        "checkPlanCompletion"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
         "GetTaskRun and ListTaskRuns scope attempts by project and plan. Lists accept independent stage and task wildcards and default to 1000 rows.",
         "GetTaskRunLog reads events in timestamp and ctid order, pairing each end with the latest open entry of its type.",
         "BatchCancelTaskRuns checks environment access and verifies all requested attempts before notifying replicas about running work and conditionally canceling queued attempts.",
-        "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. External webhook dispatch and worker interruption are pending.",
+        "BatchSkipTasks checks each stored environment, locks tasks in ID order and rechecks blocking attempts before writing skip metadata. It resets delivery state, claims completion and resolves deferred issues. Worker interruption remains open.",
         "CreateRollout resolves live groups and change targets, validates sheets, filters stages, locks the linked issue and plan, and inserts missing tasks. It completes linked issues and schedules pending automatic attempts after commit.",
         "BatchRunTasks validates stage access and issue approval, resets delivery state and creates pending attempts under task and project locks. Scheduled execution is pending.",
         "Create specs resolve an admin source and engine, persist a project sheet before the rollout transaction and select an explicit or instance environment. The stage filter only applies to plans containing changes.",
         "Release tasks record pending file ranges in release order, applied counts and latest deleted revisions. Missing or unreadable releases can still create tasks without a snapshot.",
         "GetTaskRunSession checks bb.taskRuns.list, scopes tasks to a plan and reads PostgreSQL activity by application name. CockroachDB remains pending.",
-        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Only assignment targets enter the restored field set. Preserve predicates, arithmetic operands and character positions across multiline statements. Other dialects and general SQL parsing remain pending."
+        "PreviewTaskRunRollback checks bb.taskRuns.list and the first backup completion log before generating a restore for supported PostgreSQL DELETE and UPDATE sequences by backup range, table and catalog search path. Use a unique key unaffected by any selected assignment. Only assignment targets enter the restored field set. Preserve predicates, arithmetic operands and character positions across multiline statements. Other dialects and general SQL parsing remain pending.",
+        "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1481,7 +1488,12 @@
         "src/auth/plans/directive.rs",
         "src/auth/rollouts/create/pipeline/database.rs",
         "src/auth/rollouts/create/pipeline/release.rs",
-        "src/auth/sheets.rs"
+        "src/auth/sheets.rs",
+        "src/auth/rollouts/scheduler/postgres.rs",
+        "src/auth/rollouts/scheduler/ha.rs",
+        "src/auth/rollouts/scheduler/executor.rs",
+        "src/auth/projects/webhook/delivery.rs",
+        "src/auth/projects/webhook/notification.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1516,7 +1528,12 @@
         "benchmarks/results/rollout-database-cases.json",
         "benchmarks/verify_rollout_release.py",
         "benchmarks/connect-web-client/rollout-release.mjs",
-        "benchmarks/results/rollout-release-cases.json"
+        "benchmarks/results/rollout-release-cases.json",
+        "benchmarks/verify_project_delivery.py",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/project-delivery-cases.json",
+        "benchmarks/results/m2-rollout-notifications-affected.json",
+        "benchmarks/results/m2-rollout-notifications-timings.json"
       ],
       "status": "implementing"
     },
@@ -2742,7 +2759,8 @@
         "backend/store/task_run.go",
         "backend/api/v1/rollout_service.go",
         "backend/runner/taskrun/rollout_creator.go",
-        "backend/component/review/evaluator.go"
+        "backend/component/review/evaluator.go",
+        "backend/component/webhook/manager.go"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -2776,13 +2794,15 @@
         "isSequentialTask",
         "RolloutCreator.tryCreateRollout",
         "RolloutCreator.reviewBlocksRollout",
-        "Runner.processIssue"
+        "Runner.processIssue",
+        "ClaimPipelineCompletionNotification",
+        "completionWebhookEnvironment"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
         "Count active and newly promoted attempts per project and plan. Serialize release migrations on the same instance and database. Record parallel limit waits and only promote PENDING attempts.",
         "After ten minutes of continuous HA denial on periodic scans, fail PENDING and AVAILABLE attempts, preserving other states and existing delivery claims.",
-        "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution, webhook delivery and full restart recovery remain open.",
+        "Claim stale migration targets with SKIP LOCKED. Fail missing, moved or misclassified databases before setting started_at. General driver execution and full restart recovery remain open.",
         "Execute bounded PostgreSQL versioned releases in file order. Skip live revisions, retry deleted versions, log each attempted file and commit revision metadata independently. Report partial completion, cancellation and heartbeat expiry without replaying abandoned work.",
         "Run generated PostgreSQL UTF8 database creation tasks with an owner and no explicit collation. Check project reservations, rollback, independent DDL commits, existing databases, schema projection, cancellation and interrupted sync.",
         "Capture literal PostgreSQL integer, boolean and text defaults across CREATE TABLE, ADD COLUMN, SET DEFAULT and DROP DEFAULT. Compare omitted values, rollback, contention, history and restart.",
@@ -2804,7 +2824,8 @@
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
         "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
-        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
+        "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event."
       ],
       "dependencies": [
         "metadata",
@@ -2833,7 +2854,10 @@
         "src/auth/pg_schema.rs",
         "src/auth/rollouts/scheduler/postgres/create.rs",
         "src/auth/review_run/worker/rules.rs",
-        "src/auth/rollouts/runs/rollback/statements.rs"
+        "src/auth/rollouts/runs/rollback/statements.rs",
+        "src/auth/rollouts/runs/skip.rs",
+        "src/auth/projects/webhook/delivery.rs",
+        "src/auth/projects/webhook/notification.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2891,7 +2915,12 @@
         "benchmarks/verify_task_rollback.py",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-postgres-negation-affected.json",
-        "benchmarks/results/m2-postgres-negation-timings.json"
+        "benchmarks/results/m2-postgres-negation-timings.json",
+        "benchmarks/verify_project_delivery.py",
+        "benchmarks/verify_task_skip.py",
+        "benchmarks/results/project-delivery-cases.json",
+        "benchmarks/results/m2-rollout-notifications-affected.json",
+        "benchmarks/results/m2-rollout-notifications-timings.json"
       ],
       "status": "implementing"
     },
@@ -3652,7 +3681,10 @@
         "backend/api/v1/read_redaction.go",
         "backend/api/v1/issue_hook.go",
         "backend/component/webhook/manager.go",
-        "backend/plugin/webhook/retry.go"
+        "backend/plugin/webhook/retry.go",
+        "backend/runner/taskrun/scheduler.go",
+        "backend/runner/taskrun/running_scheduler.go",
+        "backend/store/plan_webhook_delivery.go"
       ],
       "source_symbols": [
         "ValidateWebhookURL",
@@ -3663,12 +3695,17 @@
         "startIssueWorkflow",
         "emitIssueCreated",
         "CreateEvent",
-        "Retry"
+        "Retry",
+        "ClaimPipelineCompletionNotification",
+        "ClaimPipelineFailureNotification",
+        "completionWebhookEnvironment",
+        "checkPlanCompletion"
       ],
       "contracts": [
         "Validate provider hosts, render the test event, distinguish connector and workflow endpoints, and suppress stored destinations in responses.",
-        "Live integrations, direct messages and events beyond issue creation need independent coverage.",
-        "Notify ISSUE_CREATED project subscribers after direct database change creation or draft submission. Skip rejected writes and duplicate submissions. Retry failed provider posts up to three total attempts."
+        "Live integrations, direct messages and events beyond issue creation and terminal rollouts need independent coverage.",
+        "Notify ISSUE_CREATED project subscribers after direct database change creation or draft submission. Skip rejected writes and duplicate submissions. Retry failed provider posts up to three total attempts.",
+        "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event."
       ],
       "dependencies": [
         "metadata"
@@ -3679,7 +3716,11 @@
         "src/auth/projects/webhook/notification.rs",
         "src/store/projects.rs",
         "src/auth/issues/create.rs",
-        "src/auth/issues/update.rs"
+        "src/auth/issues/update.rs",
+        "src/auth/rollouts/runs/skip.rs",
+        "src/auth/rollouts/scheduler/postgres.rs",
+        "src/auth/rollouts/scheduler/ha.rs",
+        "src/auth/rollouts/scheduler/executor.rs"
       ],
       "checks": [
         "benchmarks/verify_project_webhook.py",
@@ -3687,7 +3728,11 @@
         "benchmarks/oracles/webhook_transport.go",
         "benchmarks/results/project-delivery-cases.json",
         "benchmarks/results/m2-issue-webhooks-affected.json",
-        "benchmarks/results/m2-issue-webhooks-timings.json"
+        "benchmarks/results/m2-issue-webhooks-timings.json",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/verify_task_skip.py",
+        "benchmarks/results/m2-rollout-notifications-affected.json",
+        "benchmarks/results/m2-rollout-notifications-timings.json"
       ],
       "status": "implementing"
     },

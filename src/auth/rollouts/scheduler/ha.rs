@@ -1,6 +1,6 @@
 //! Give stale heartbeats during rolling restarts time to expire.
 use super::{Duration, Error, Instant, RequestDb};
-use std::collections::BTreeSet;
+use std::collections::BTreeMap;
 
 #[derive(Default)]
 pub(super) struct Grace(Option<Instant>);
@@ -26,7 +26,7 @@ impl Grace {
     }
 }
 
-const WAITING: &str = "SELECT r.project,r.id,t.plan_id FROM task_run r
+const WAITING: &str = "SELECT r.project,r.id,t.plan_id,COALESCE(t.environment,'') FROM task_run r
  JOIN task t ON t.project=r.project AND t.id=r.task_id
  WHERE r.status IN ('PENDING','AVAILABLE') ORDER BY r.project,r.id";
 const FAIL: &str = "UPDATE task_run SET status='FAILED',updated_at=clock_timestamp(),
@@ -35,13 +35,17 @@ const FAIL: &str = "UPDATE task_run SET status='FAILED',updated_at=clock_timesta
 pub(super) const CLAIM: &str = "INSERT INTO plan_webhook_delivery(project,plan_id,event_type)
  VALUES ($1,$2,'PIPELINE_FAILED') ON CONFLICT(project,plan_id) DO NOTHING";
 
-pub(super) async fn fail_waiting(db: &RequestDb, count: i32) -> Result<(), Error> {
+pub(super) async fn fail_waiting(
+    db: &RequestDb,
+    count: i32,
+    service: super::AuthService,
+) -> Result<(), Error> {
     let detail = format!(
         "multiple Bytebase server replicas detected ({count}) sharing the metadata database, but HA is not enabled in license; scale Bytebase server down to 1 replica or upgrade to an HA license"
     );
     db.run(move |conn| {
         Box::pin(async move {
-            let mut plans = BTreeSet::new();
+            let mut plans = BTreeMap::new();
             // A cancellation or claim between the list and the update wins.
             // Each transition commits independently, including across replicas.
             let rows = conn.query(WAITING, &[]).await?;
@@ -50,15 +54,19 @@ pub(super) async fn fail_waiting(db: &RequestDb, count: i32) -> Result<(), Error
                 let id: i64 = row.get(1);
                 match conn.execute(FAIL, &[&project, &id, &detail]).await {
                     Ok(1) => {
-                        plans.insert((project, row.get::<_, i64>(2)));
+                        plans
+                            .entry((project, row.get::<_, i64>(2)))
+                            .or_insert_with(|| row.get::<_, &str>(3));
                     }
                     Ok(_) => {}
                     Err(_) => eprintln!("failed to update task run for replica limit"),
                 }
             }
-            for (project, plan) in plans {
-                if conn.execute(CLAIM, &[&project, &plan]).await.is_err() {
-                    eprintln!("failed to claim pipeline failure notification");
+            for ((project, plan), environment) in plans {
+                match conn.execute(CLAIM, &[&project, &plan]).await {
+                    Ok(1) => service.rollout_notification(project, plan, Some(environment)),
+                    Ok(_) => {}
+                    Err(_) => eprintln!("failed to claim pipeline failure notification"),
                 }
             }
             Ok(())

@@ -63,6 +63,7 @@ pub(in crate::auth::rollouts) const RESOLVE: &str =
                  WHERE spec->'createDatabaseConfig' IS NULL)";
 
 async fn record_skip(
+    service: &AuthService,
     db: &RequestDb,
     project: &str,
     plan: i64,
@@ -126,9 +127,10 @@ async fn record_skip(
         eprintln!("failed to reset plan webhook delivery")
     }
     // The completion ledger is shared by replicas. Only the claimant
-    // resolves a deferred create-database issue. Webhook dispatch is pending.
+    // notifies subscribers and resolves a deferred create-database issue.
     match db.query(CLAIM.into(), params()).await {
         Ok(rows) if !rows.is_empty() => {
+            service.rollout_notification(project, plan, None);
             if db.query(RESOLVE.into(), params()).await.is_err() {
                 eprintln!("failed to resolve deferred rollout issue")
             }
@@ -245,6 +247,7 @@ impl AuthService {
             }
             if !ids.is_empty() {
                 record_skip(
+                    self,
                     &db,
                     project,
                     plan,

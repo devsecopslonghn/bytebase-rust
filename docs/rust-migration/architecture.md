@@ -2144,3 +2144,12 @@ finding points to the comparison inside the expression. The executor,
 prior backup and rollback preview use the same predicate grammar and
 retain the submitted text. PostgreSQL evaluates the condition against the
 target rows, including comparisons that yield an unknown result.
+
+### Rollout delivery ownership
+
+The task executor, replica limit handler and task skip path use the same
+project and plan ledger. Only a successful insert schedules a notification.
+The worker resolves the plan, environment order and matching project
+subscriptions after commit, using a separate metadata request. The provider
+renderer formats a rollout link without attributing a background event
+to a user.

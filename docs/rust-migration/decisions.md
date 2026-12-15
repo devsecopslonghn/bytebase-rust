@@ -2424,3 +2424,11 @@ Keep BETWEEN and its AND together. Passing the original WHERE condition
 to PostgreSQL preserves null semantics for backup and mutation. Reject
 incomplete groups and trailing unsupported commands before execution.
 The review changes are specific to PostgreSQL.
+
+### Delivery claims and external effects
+
+Keep the claim even if a provider is unavailable. A retried plan or an
+explicit task skip resets delivery state through the existing transition.
+Send outside task transactions and use the shared three-attempt provider
+retry. A crash between claiming and posting can lose the notification.
+The ledger does not guarantee delivery to a remote endpoint.
