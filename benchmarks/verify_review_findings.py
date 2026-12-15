@@ -55,6 +55,19 @@ def record_snapshot(state, history, lookup):
     return saved
 
 
+def primary_targets(urls):
+    table = dict(name='orders', columns=[dict(name='id', type='integer', position=1),
+                                         dict(name='tenant', type='uuid', position=2)],
+                 indexes=[dict(name='orders_pkey', primary=True, unique=True, isConstraint=True,
+                               expressions=['id'])])
+    metadata = json.dumps(dict(schemas=[dict(name='public', tables=[table])]))
+    for url in urls:
+        sql(url, f"UPDATE db_schema SET metadata='{metadata}' WHERE instance='pg' AND db_name IN ('app','extra')")
+
+PG_REMOVE = 'ALTER TABLE public.orders DROP CONSTRAINT orders_pkey;'
+PG_RESTORE = PG_REMOVE+'\nALTER TABLE public.orders ADD CONSTRAINT next_pk PRIMARY KEY (tenant, id);'
+
+
 def verify(root, urls, ports, source):
     prepare(urls)
     synced_targets(urls, 'syntax')
@@ -359,6 +372,16 @@ def verify(root, urls, ports, source):
     run("DELETE FROM public.accounts WHERE id = NULL OR id = NULL;", dict(attempt='106', postedCount=2), 2)
     run("DELETE FROM public.accounts WHERE id IS NULL OR id IS DISTINCT FROM NULL;",
         dict(attempt='107', supersededCount=2), 0)
+    primary_targets(urls)
+    key_policy([1,9,11])
+    remove, restore = PG_REMOVE, PG_RESTORE
+    run(remove, dict(attempt='108', postedCount=2), 2, both)
+    run(restore, dict(attempt='109', keptCount=1, supersededCount=1), 1, both[::-1])
+    run(restore.replace('CONSTRAINT next_pk ', ''), dict(attempt='110', keptCount=1), 1, both)
+    key_policy(['SYNTAX','REQUIRE_PRIMARY_KEY'])
+    run(restore, dict(attempt='111', supersededCount=1), 0, both)
+    run(remove, dict(attempt='112', postedCount=1), 1, both)
+    run(restore.replace('next_pk','orders_pkey'), dict(attempt='113', supersededCount=1), 0, both)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted
@@ -468,6 +491,14 @@ def main():
                        WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
         set_sheet(urls, 'DELETE FROM public.accounts WHERE id = NULL OR amount BETWEEN 1 AND 5;', 301)
 
+    def prepare_replacement_crash(urls):
+        primary_targets(urls)
+        for url in urls:
+            sql(url, """UPDATE policy SET payload='{"rules":[1,9,11]}'
+                       WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        set_sheet(urls, PG_RESTORE, 301)
+
+    crash_round(prepare_replacement_crash, 'DC101')
     crash_round(prepare_predicate_crash, 'NU101')
     crash_round(prepare_crash, 'WH101')
     crash_round(prepare_constraint_crash, 'DC101')

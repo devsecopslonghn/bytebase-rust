@@ -25,10 +25,11 @@ pub(super) fn evaluate(
 ) -> Option<Vec<Value>> {
     let enabled: Vec<Value> = serde_json::from_str(policy).ok()?;
     use super::rules::constraints::{Resolution, mysql_keys, resolve};
-    let (mut named_drop, lost_key) = match resolve(sql, engine, &mut targets, schemas)? {
-        Resolution::Unrelated => (None, None),
+    let (mut named_drop, lost_key, replaced) = match resolve(sql, engine, &mut targets, schemas)? {
+        Resolution::Unrelated => (None, None, false),
         Resolution::Clean => return Some(Vec::new()),
-        Resolution::Finding(v, table) => (Some(v), table),
+        Resolution::Finding(v, table) => (Some(v), table, false),
+        Resolution::Replaced(v) => (Some(v), None, true),
     };
     targets.sort_unstable();
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
@@ -66,6 +67,9 @@ pub(super) fn evaluate(
         statements += 1;
         if statements > 64 {
             return None;
+        }
+        if replaced && index == 1 {
+            continue;
         }
         if mysql
             .as_ref()
@@ -109,7 +113,7 @@ pub(super) fn evaluate(
             let table = if let Some(changes) = &mysql {
                 changes.lost.get(&index).copied()
             } else {
-                if sql.lines().count() != 1 {
+                if !replaced && sql.lines().count() != 1 {
                     return None;
                 }
                 lost_key.as_deref()
@@ -262,6 +266,40 @@ fn merge(entries: Vec<&Entry>, distinct: usize) -> Option<(String, String, Vec<&
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn synchronized_primary_key_replacement_retains_only_the_drop() {
+        let db = r#"{"schemas":[{"name":"public","tables":[{"name":"orders","columns":[{"name":"id","type":"integer"},{"name":"tenant","type":"uuid"}],"indexes":[{"name":"orders_pkey","primary":true,"unique":true,"isConstraint":true,"expressions":["id"]}]}]}]}"#;
+        let check = |sql: &str, policy: &str, other: &str| {
+            evaluate(
+                sql,
+                "s",
+                "sha",
+                vec!["z".into(), "a".into()],
+                policy,
+                "POSTGRES",
+                Some(&[db.into(), other.into()]),
+            )
+        };
+        let drop = "ALTER TABLE public.orders DROP CONSTRAINT orders_pkey;";
+        let add = "ALTER TABLE public.orders ADD CONSTRAINT next_pk PRIMARY KEY (tenant, id);";
+        let sql = format!("{drop}\n{add}");
+        let prior = check(drop, "[1,9,11]", db).unwrap();
+        let now = check(&sql, "[1,9,11]", db).unwrap();
+        assert_eq!(prior.len(), 2);
+        assert_eq!(now, prior[..1]);
+        assert!(check(&sql, "[1,11]", db).unwrap().is_empty());
+        assert!(check(&sql, "[1,11]", "{}").is_none());
+        assert!(check(&sql, "[1,11]", &db.replace("tenant", "other")).is_none());
+        for tail in [
+            add.replace("tenant", "id"),
+            add.replace("orders", "other"),
+            add.replace("tenant", "missing"),
+            format!("{add}\n{drop}"),
+        ] {
+            assert!(check(&format!("{drop}\n{tail}"), "[1,11]", db).is_none());
+        }
+    }
 
     #[test]
     fn named_indexes_follow_schema_order_before_target_sorting() {

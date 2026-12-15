@@ -2041,3 +2041,12 @@ The editor calls DiffMetadata separately with targetMetadata. This checks
 bb.databases.diffMetadata and reads a fresh source snapshot. Preview never
 submits SQL. A scheduled migration parses the entire sheet before execution
 and records the resulting columns in db_schema and sync_history.
+
+### ReviewRun and synchronized key replacement
+
+Match a DROP CONSTRAINT with an immediately following ADD PRIMARY KEY
+on the same public table. Resolve the old name and the new key columns
+against each target's own synchronized schema before sorting target names.
+The removal stays anchored to the first statement. The replacement settles
+the missing primary key rule for that sheet. The usual completion
+transaction reconciles both threads and updates rollout eligibility.

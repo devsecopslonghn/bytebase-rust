@@ -2316,3 +2316,12 @@ change during a type conversion. Reject changes to the same column's
 default and type or nullability together until those cases are covered.
 The executor accepts the editor's NOT NULL DEFAULT order and an explicit
 text cast on a quoted literal. Its existing size limits still apply.
+
+### Distinguish a constraint drop from final primary key loss
+
+The pinned Omni PostgreSQL review rule considers the final primary key
+state. Restoring the key settles PK102 while the original DC101 remains
+independently actionable. Defer the review if a target lacks the expected
+primary constraint or the replacement columns cannot be verified.
+Limit this path to a two-statement sheet with direct nonnullable integer
+or UUID columns. This keeps other ALTER sequences outside the inference.

@@ -4536,3 +4536,30 @@ column_default, then roll back and check table absence. Separately submit
 the exact widening and default additions to the migration scheduler. Check
 the preexisting row, history, live schema, audit and a wider insert.
 See benchmarks/results/m2-editor-preview-* for timing and suite totals.
+
+### 2026-12-15 Review synchronized primary key replacements
+
+[CI 49434502233](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49434502233) passed all seven jobs on
+21be9f65c00257f59b900a3675cba4e5ee9620f5 in 28 min 3 s.
+
+[CI 49438805728](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49438805728) on 86deb17b65743456224429661834a9056f31f4f8 was pending at local freeze.
+
+Schema editor CI had not started at local freeze.
+
+On base a48a0ab, incremental check took 2 s and 16 focused tests
+took 39 s. The debug build took 36 s and the comparison took
+75 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (483 passed, 5 ignored). One release build took 671 s.
+The 11 affected suites took 250 s on that release, with 328 paired
+cases, 52 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+The debug timings precede a strict Clippy correction for a nested
+condition in replacement name validation. The original name already
+passed the keyword check on DROP. Workspace and release checks cover
+the revised condition. The review comparison covers a stored PostgreSQL primary key on two
+targets, explicitly named and anonymous replacements, reversed targets,
+name reuse and policy changes. Compare the retained DC101 and retired
+PK102 threads through ListIssueComments, audit and persisted state.
+Interrupt completion and retry the replacement sheet after recovery.
+See benchmarks/results/review-findings-cases.json.
+See benchmarks/results/m2-review-replacement-* for timing and suite totals.

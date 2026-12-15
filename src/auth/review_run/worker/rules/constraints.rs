@@ -215,13 +215,67 @@ fn pg_kind(db: &Value, table: &str, name: &str, cascade: bool) -> Option<Option<
     Some(None)
 }
 
+// A replacement can settle PK102 without erasing DC101. Limit the
+// inference to an adjacent DROP and ADD on one known table. An invalid
+// addition or an incomplete target must never silently clear the review.
+fn pg_replacement(db: &Value, table: &str, old: &str, body: &str) -> Option<()> {
+    let dialect = dialect("POSTGRES")?;
+    let parts = dialect.add_key.captures(body)?;
+    if &parts[1] != table {
+        return None;
+    }
+    let mut relations = list(db, "schemas")
+        .iter()
+        .filter(|s| s["name"] == "public")
+        .flat_map(|s| list(s, "tables"));
+    let local = table.strip_prefix("public.")?;
+    let relation = relations.clone().find(|t| t["name"] == local)?;
+    // Reusing the dropped name is legal. A different name must be free
+    // for both the constraint and its backing index.
+    if let Some(name) = parts
+        .get(2)
+        .map(|part| part.as_str())
+        .filter(|name| *name != old)
+    {
+        let in_use = relations
+            .any(|t| t["name"] == name || list(t, "indexes").iter().any(|i| i["name"] == name))
+            || ["checkConstraints", "foreignKeys", "excludeConstraints"]
+                .iter()
+                .any(|k| list(relation, k).iter().any(|v| v["name"] == name));
+        if dialect.keywords.contains(name) || in_use {
+            return None;
+        }
+    }
+    let mut seen = HashSet::new();
+    for name in parts[3].split(", ") {
+        if !seen.insert(name) || dialect.keywords.contains(name) {
+            return None;
+        }
+        let mut columns = list(relation, "columns")
+            .iter()
+            .filter(|c| c["name"] == name);
+        let column = columns.next()?;
+        if columns.next().is_some()
+            || column["nullable"] == true
+            || !matches!(
+                column["type"].as_str()?,
+                "integer" | "smallint" | "bigint" | "uuid"
+            )
+        {
+            return None;
+        }
+    }
+    Some(())
+}
+
 pub(in crate::auth::review_run::worker) enum Resolution {
     Unrelated,
     Clean,
     Finding(Violation, Option<String>),
+    Replaced(Violation),
 }
 
-// A single command has no preceding rename, replacement or USE. Bind
+// Neither supported shape permits a preceding rename or USE. Bind
 // schemas before sorting the targets for the finding fingerprint.
 pub(in crate::auth::review_run::worker) fn resolve(
     sql: &str,
@@ -232,10 +286,14 @@ pub(in crate::auth::review_run::worker) fn resolve(
     let Some(schemas) = schemas else {
         return Some(Resolution::Unrelated);
     };
-    if sql.lines().count() != 1 {
+    let mut lines = sql.lines();
+    let Some(body) = lines.next().and_then(|line| line.strip_suffix(';')) else {
+        return Some(Resolution::Unrelated);
+    };
+    let replacement = lines.next();
+    if replacement.is_some() && (engine != "POSTGRES" || lines.next().is_some()) {
         return Some(Resolution::Unrelated);
     }
-    let body = sql.lines().next()?.strip_suffix(';')?;
     let parsed = match engine {
         "MYSQL" => mysql_index(body),
         "POSTGRES" => pg_constraint(body),
@@ -263,6 +321,12 @@ pub(in crate::auth::review_run::worker) fn resolve(
         } else {
             pg_kind(&db, table, name, body.ends_with(" CASCADE"))?
         };
+        if let Some(add) = replacement {
+            if found != Some("primary key") {
+                return None;
+            }
+            pg_replacement(&db, table, name, add.strip_suffix(';')?)?;
+        }
         if let Some(label) = found {
             if kind.is_some_and(|prior| prior != label) {
                 return None;
@@ -276,15 +340,17 @@ pub(in crate::auth::review_run::worker) fn resolve(
     };
     *targets = eligible;
     let lost_key = (kind == "primary key").then(|| table.to_owned());
-    Some(Resolution::Finding(
-        Violation {
-            rule: "DISALLOW_DROP_CONSTRAINT",
-            code: "DC101",
-            message: format!("Drops {kind} `{name}` of `{table}`."),
-            start,
-        },
-        lost_key,
-    ))
+    let finding = Violation {
+        rule: "DISALLOW_DROP_CONSTRAINT",
+        code: "DC101",
+        message: format!("Drops {kind} `{name}` of `{table}`."),
+        start,
+    };
+    Some(if replacement.is_some() {
+        Resolution::Replaced(finding)
+    } else {
+        Resolution::Finding(finding, lost_key)
+    })
 }
 
 #[cfg(test)]

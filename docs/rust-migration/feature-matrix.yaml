@@ -2170,14 +2170,16 @@
       ],
       "source_symbols": [],
       "contracts": [
-        "Per-engine AST/diff/review fidelity and golden fixtures"
+        "Per-engine AST/diff/review fidelity and golden fixtures",
+        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
       ],
       "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Pending source tracing and executable acceptance fixtures",
+        "benchmarks/results/m2-review-replacement-affected.json"
       ],
       "status": "discovered"
     },
@@ -2500,7 +2502,8 @@
         "Reconcile PK102 separately from DC101 for a PostgreSQL primary key dropped by name and explicit MySQL primary key removals. Match later MySQL ADD PRIMARY KEY by table. Preserve the constraint warning when the key is replaced. Defer mixed catalog changes and ambiguous replacements.",
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open.",
         "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets.",
-        "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion."
+        "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion.",
+        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion."
       ],
       "dependencies": [
         "metadata"
@@ -2538,7 +2541,8 @@
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json",
         "benchmarks/results/m2-review-create-affected.json",
-        "benchmarks/results/m2-review-predicates-affected.json"
+        "benchmarks/results/m2-review-predicates-affected.json",
+        "benchmarks/results/m2-review-replacement-affected.json"
       ],
       "status": "implementing"
     },

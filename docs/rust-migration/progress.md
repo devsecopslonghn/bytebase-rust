@@ -2528,3 +2528,10 @@ change and drop literal defaults on a simple public table. The PostgreSQL
 executor accepts required columns with defaults and quoted text casts.
 General expressions, multi-table planning and combined same-column
 conversions remain open. Affected release checks passed. Full CI pending.
+
+### 2026-12-15 Review synchronized primary key replacements
+
+ReviewRun recognizes an adjacent PostgreSQL DROP CONSTRAINT and ADD
+PRIMARY KEY on a synchronized table with direct integer or UUID columns.
+Require proof on every target. More complex key changes remain open.
+Affected release checks passed. Full CI pending.
