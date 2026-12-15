@@ -10,10 +10,6 @@ fn unsupported() -> ConnectError {
     ConnectError::unimplemented("unsupported MySQL table definition")
 }
 
-fn quote(name: &str) -> String {
-    format!("`{}`", name.replace('`', "``"))
-}
-
 type Column = (
     String,
     String,
@@ -56,7 +52,6 @@ type Table = (
 #[derive(Default)]
 struct Fields {
     columns: Vec<Value>,
-    clauses: Vec<String>,
     keys: BTreeMap<String, Index>,
 }
 
@@ -66,7 +61,8 @@ struct Index {
     columns: Vec<String>,
     lengths: Vec<String>,
     descending: Vec<bool>,
-    parts: Vec<String>,
+    visible: bool,
+    comment: String,
 }
 
 fn attribute(meta: &mut Value, key: &str, value: &str) {
@@ -78,70 +74,34 @@ fn attribute(meta: &mut Value, key: &str, value: &str) {
 impl Fields {
     fn column(&mut self, row: Column) -> Result<(), ConnectError> {
         let (_, name, pos, default, nullable, ty, charset, collation, comment, extra, expr) = row;
-        let base = ty.split(['(', ' ']).next().unwrap_or_default();
-        if !matches!(
-            base,
-            "tinyint"
-                | "smallint"
-                | "mediumint"
-                | "int"
-                | "bigint"
-                | "decimal"
-                | "float"
-                | "double"
-                | "char"
-                | "varchar"
-                | "date"
-                | "datetime"
-                | "time"
-                | "timestamp"
-                | "year"
-        ) || name.eq_ignore_ascii_case("my_row_id")
-            || pos as usize != self.columns.len() + 1
-            || !ty
-                .bytes()
-                .all(|c| c.is_ascii_alphanumeric() || b" (),".contains(&c))
-        {
+        if name.eq_ignore_ascii_case("my_row_id") || pos as usize != self.columns.len() + 1 {
             return Err(unsupported());
         }
-        let mut sql = format!("  {} {ty}", quote(&name));
         let mut meta = json!({"name":name,"position":pos,"type":ty});
         attribute(&mut meta, "characterSet", &charset);
         attribute(&mut meta, "collation", &collation);
         attribute(&mut meta, "comment", &comment);
-        let generated = match extra.as_str() {
-            "" | "auto_increment" => false,
+        match extra.as_str() {
+            "" | "auto_increment" => {}
             "STORED GENERATED" | "VIRTUAL GENERATED"
                 if !expr.is_empty() && !expr.contains(['\\', '\n', ';']) =>
             {
                 let kind = extra.trim_end_matches(" GENERATED");
                 meta["generation"] = json!({"type":format!("TYPE_{kind}"),"expression":expr});
-                sql.push_str(&format!(" GENERATED ALWAYS AS ({expr}) {kind}"));
-                true
             }
             _ => return Err(unsupported()),
         };
         if nullable == "YES" {
             meta["nullable"] = true.into();
-        } else {
-            sql.push_str(" NOT NULL");
         }
         if extra == "auto_increment" {
             meta["default"] = "AUTO_INCREMENT".into();
-            sql.push_str(" AUTO_INCREMENT");
         } else if let Some(value) =
             default.or_else(|| (nullable == "YES").then(|| "NULL".to_owned()))
         {
-            if !generated {
-                sql.push_str(&format!(" DEFAULT {value}"));
-            }
             meta["default"] = value.into();
         }
-        if !comment.is_empty() {
-            sql.push_str(&format!(" COMMENT '{comment}'"));
-        }
         self.columns.push(meta);
-        self.clauses.push(sql);
         Ok(())
     }
 
@@ -149,40 +109,37 @@ impl Fields {
         let (_, name, col, direction, length, seq, ty, non_unique, visible, comment) = row;
         let col = col.ok_or_else(unsupported)?;
         if ty != "BTREE"
-            || visible != "YES"
-            || !comment.is_empty()
+            || !matches!(visible.as_str(), "YES" | "NO")
             || !matches!(direction.as_str(), "A" | "D")
             || !self.columns.iter().any(|c| c["name"] == col)
         {
             return Err(unsupported());
         }
         let index = self.keys.entry(name).or_default();
-        if seq as usize != index.parts.len() + 1 {
+        let unique = non_unique == 0;
+        let visible = visible == "YES";
+        if seq as usize != index.columns.len() + 1
+            || seq > 1
+                && (index.unique != unique || index.visible != visible || index.comment != comment)
+        {
             return Err(unsupported());
         }
-        let mut part = quote(&col);
-        if length > 0 {
-            part.push_str(&format!("({length})"));
-        }
-        if direction == "D" {
-            part.push_str(" DESC");
-        }
-        index.unique = non_unique == 0;
+        index.unique = unique;
+        index.visible = visible;
+        index.comment = comment;
         index.columns.push(col);
         index.lengths.push(length.to_string());
         index.descending.push(direction == "D");
-        index.parts.push(part);
         Ok(())
     }
 
-    fn render(mut self, row: Table, dump: &mut String) -> Result<Value, ConnectError> {
+    fn render(self, row: Table, dump: &mut String) -> Result<Value, ConnectError> {
         let (name, kind, engine, charset, collation, options, comment, count, data, size, free) =
             row;
         if kind != "BASE TABLE"
             || engine != "InnoDB"
             || !options.is_empty()
             || self.columns.is_empty()
-            || !self.keys.contains_key("PRIMARY")
             || self.columns.iter().any(|c| {
                 c.get("collation").is_some()
                     && (c["collation"] != collation || c["characterSet"] != charset)
@@ -191,25 +148,25 @@ impl Fields {
             return Err(unsupported());
         }
         let mut indexes = Vec::new();
-        let mut secondary = Vec::new();
         for (key, index) in self.keys {
             let primary = key == "PRIMARY";
-            let mut meta = json!({"name":key,"type":"BTREE","visible":true,"expressions":index.columns,"keyLength":index.lengths,"descending":index.descending});
+            let mut meta = json!({"name":key,"type":"BTREE","expressions":index.columns,"keyLength":index.lengths,"descending":index.descending});
             if index.unique {
                 meta["unique"] = true.into();
             }
-            let parts = index.parts.join(", ");
             if primary {
                 meta["primary"] = true.into();
-                self.clauses.push(format!("  PRIMARY KEY ({parts})"));
-            } else {
-                let prefix = if index.unique { "UNIQUE " } else { "" };
-                secondary.push(format!("  {prefix}KEY {} ({parts})", quote(&key)));
             }
+            if index.visible {
+                meta["visible"] = true.into();
+            }
+            attribute(&mut meta, "comment", &index.comment);
             indexes.push(meta);
         }
-        self.clauses.extend(secondary);
-        let mut table = json!({"name":name,"columns":self.columns,"indexes":indexes,"engine":engine,"charset":charset,"collation":collation});
+        let mut table = json!({"name":name,"columns":self.columns,"engine":engine,"charset":charset,"collation":collation});
+        if !indexes.is_empty() {
+            table["indexes"] = Value::Array(indexes);
+        }
         for (key, n) in [
             ("rowCount", count),
             ("dataSize", data),
@@ -221,12 +178,11 @@ impl Fields {
             }
         }
         attribute(&mut table, "comment", &comment);
-        let id = quote(&name);
-        dump.push_str(&format!("--\n-- Table structure for {id}\n--\nCREATE TABLE {id} (\n{}\n) ENGINE={engine} DEFAULT CHARSET={charset} COLLATE={collation}",self.clauses.join(",\n")));
-        if !comment.is_empty() {
-            dump.push_str(&format!(" COMMENT='{comment}'"));
-        }
-        dump.push_str(";\n\n");
+        // Use the same metadata writer as GetSchemaString. This also
+        // validates all column types before the snapshot can be persisted.
+        dump.push_str(&crate::auth::database::definition::mysql_table(
+            &table, false,
+        )?);
         Ok(table)
     }
 }
@@ -342,6 +298,5 @@ mod tests {
                 ))
                 .is_err()
         );
-        assert_eq!(quote("a`b"), "`a``b`");
     }
 }

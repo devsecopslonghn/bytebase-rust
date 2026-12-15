@@ -486,7 +486,8 @@
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
         "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
-        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization."
+        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -555,7 +556,8 @@
         "benchmarks/verify_periodic_sync.py",
         "benchmarks/results/m2-mysql-tables-affected.json",
         "benchmarks/results/m2-pg18-preview-affected.json",
-        "benchmarks/results/m2-mysql-schema-export-affected.json"
+        "benchmarks/results/m2-mysql-schema-export-affected.json",
+        "benchmarks/results/m2-mysql-sync-definition-affected.json"
       ],
       "status": "implementing"
     },
@@ -701,7 +703,9 @@
         "backend/component/sample/selfhost/manager.go",
         "frontend/src/stores/app/instance.ts",
         "backend/runner/schemasync/syncer.go",
-        "backend/plugin/db/drivers/result.go"
+        "backend/plugin/db/drivers/result.go",
+        "backend/api/v1/database_service.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "InstanceService",
@@ -723,7 +727,11 @@
         "UpdateDataSource",
         "GetInstanceMeta",
         "SyncDatabase",
-        "instanceMetadata"
+        "instanceMetadata",
+        "GetSchemaString",
+        "GetDatabaseSDLSchema",
+        "getSingleFileSDL",
+        "getMultiFileSDL"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -736,7 +744,8 @@
         "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged.",
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
-        "Schedule MySQL with the existing instance lock and per-database due times."
+        "Schedule MySQL with the existing instance lock and per-database due times.",
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -763,7 +772,9 @@
         "src/auth/database/sync.rs",
         "src/auth/instances/mysql.rs",
         "src/auth/instances/mysql/tables.rs",
-        "src/auth/instances/periodic.rs"
+        "src/auth/instances/periodic.rs",
+        "src/auth/database/definition.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -791,7 +802,10 @@
         "benchmarks/results/m2-mysql-preview-affected.json",
         "benchmarks/results/m2-mysql-catalog-affected.json",
         "benchmarks/verify_periodic_sync.py",
-        "benchmarks/results/m2-mysql-tables-affected.json"
+        "benchmarks/results/m2-mysql-tables-affected.json",
+        "benchmarks/verify_schema_export.py",
+        "benchmarks/connect-web-client/schema-export.mjs",
+        "benchmarks/results/m2-mysql-sync-definition-affected.json"
       ],
       "status": "implementing"
     },
@@ -2975,7 +2989,8 @@
         "backend/api/v1/database_service.go",
         "frontend/src/stores/app/database.ts",
         "backend/api/v1/instance_service.go",
-        "backend/plugin/db/drivers/result.go"
+        "backend/plugin/db/drivers/result.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "SyncDatabaseSchema",
@@ -2986,7 +3001,11 @@
         "SyncInstance",
         "SyncDatabase",
         "GetInstanceMeta",
-        "instanceMetadata"
+        "instanceMetadata",
+        "GetSchemaString",
+        "GetDatabaseSDLSchema",
+        "getSingleFileSDL",
+        "getMultiFileSDL"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -2997,7 +3016,8 @@
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
-        "Schedule MySQL with the existing instance lock and per-database due times."
+        "Schedule MySQL with the existing instance lock and per-database due times.",
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
       ],
       "dependencies": [
         "metadata"
@@ -3015,7 +3035,9 @@
         "src/auth/review_run/worker/rules/constraints.rs",
         "src/auth/instances/mysql.rs",
         "src/auth/instances/catalog.rs",
-        "src/auth/instances/mysql/tables.rs"
+        "src/auth/instances/mysql/tables.rs",
+        "src/auth/database/definition.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -3034,7 +3056,10 @@
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-catalog-affected.json",
-        "benchmarks/results/m2-mysql-tables-affected.json"
+        "benchmarks/results/m2-mysql-tables-affected.json",
+        "benchmarks/verify_schema_export.py",
+        "benchmarks/connect-web-client/schema-export.mjs",
+        "benchmarks/results/m2-mysql-sync-definition-affected.json"
       ],
       "status": "implementing"
     },
@@ -3718,7 +3743,8 @@
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
-        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization."
+        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
+        "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3804,7 +3830,8 @@
         "benchmarks/results/m2-mysql-update-columns-affected.json",
         "benchmarks/verify_schema_export.py",
         "benchmarks/connect-web-client/schema-export.mjs",
-        "benchmarks/results/m2-mysql-schema-export-affected.json"
+        "benchmarks/results/m2-mysql-schema-export-affected.json",
+        "benchmarks/results/m2-mysql-sync-definition-affected.json"
       ],
       "status": "implementing"
     },

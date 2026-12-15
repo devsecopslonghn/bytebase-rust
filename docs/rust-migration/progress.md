@@ -2854,3 +2854,9 @@ Full CI pending.
 
 GetSchemaString and GetDatabaseSDLSchema handle bounded MySQL tables.
 Views, routines, partitions and foreign keys remain open. Full CI pending.
+
+### 2026-12-16 MySQL schema synchronization and DDL
+
+MySQL sync supports unkeyed InnoDB tables and invisible or commented
+secondary indexes. Functional indexes, foreign keys and views remain open.
+Full CI pending.

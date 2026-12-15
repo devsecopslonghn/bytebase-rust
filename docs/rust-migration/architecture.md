@@ -2453,3 +2453,9 @@ Database schema exports select the metadata renderer after checking
 bb.databases.getSchema on the requested database. MySQL uses the first
 schema and unqualified tables. Both SDL formats share the same table
 writer. ZIP entries use flat, case-insensitively unique file names.
+
+### MySQL schema synchronization and DDL
+
+The MySQL driver assembles column and index metadata in ordinal order.
+It uses the same table writer as schema export for the raw dump. Index
+visibility and comments survive refresh and subsequent definition reads.

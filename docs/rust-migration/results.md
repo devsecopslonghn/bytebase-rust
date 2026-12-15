@@ -5776,3 +5776,26 @@ Compared MySQL draft previews, stored definitions, generated columns,
 key order, single-file SDL and ZIP contents. Checked anonymous and
 denied requests, unchanged metadata, audit and both Connect-Web modes.
 See benchmarks/results/m2-mysql-schema-export-* for timing and suite totals.
+
+### 2026-12-16 MySQL schema synchronization and DDL
+
+[CI 49664734460](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49664734460) on 3a236824df2538c2e2bf3c3373185e7392a98277 was pending at local freeze.
+
+Schema export CI had not started at local freeze.
+
+On base 9d4485f, incremental check took 10 s and 16 focused tests
+took 56 s. The debug build took 61 s. The debug comparison took
+27 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (532 passed, 5 ignored). One release build took 697 s.
+The 8 affected suites took 570 s on that release, with 377 paired
+cases, 100 Connect-Web calls and 26 Rust checks. Full CI pending.
+
+Initial debug restore failed with MySQL 1227. The fixture now uses a
+separate importer for SESSION_VARIABLES_ADMIN on disposable MySQL.
+The application user retains its original grants. On the same binaries,
+the retry passed 93 pairs and 32 web calls in 27 s.
+Compared raw dumps, persisted metadata, table and database definitions
+and SDL files before and after index visibility changes. Restored the dump
+into a separate database and compared SHOW CREATE TABLE for four tables.
+The full MySQL suite covers task execution, cancellation and restart.
+See benchmarks/results/m2-mysql-sync-definition-* for timing and suite totals.

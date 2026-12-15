@@ -5,6 +5,7 @@ use crate::auth::wire::bytebase::v1::{
     DatabaseSDLSchema, GetDatabaseSDLSchemaRequest, GetSchemaStringRequest, GetSchemaStringResponse,
 };
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
+pub(in crate::auth) use mysql::table as mysql_table;
 use serde_json::{Value, json};
 use std::io::{Cursor, Write};
 

@@ -2730,3 +2730,10 @@ Preserve stored order for ordinary MySQL definitions. Sort tables
 and secondary indexes for SDL, preserving column and key-part order.
 Use metadata for previews and reject unsupported object classes before
 returning a partial database definition.
+
+### MySQL schema synchronization and DDL
+
+Allow synchronization of InnoDB tables without primary keys. Keep
+key checks for task execution. Guard the dump of unkeyed tables against
+implicit key creation and omit session statements from SDL. Escape
+secondary index comments once when rendering SQL.

@@ -19,7 +19,7 @@ from verify_pg_preview import verify
 
 
 @contextmanager
-def target(root, prefix, *, dml=False):
+def target(root, prefix, *, dml=False, restore_password=None):
     daemon = next(path for path in (prefix/'libexec/mysqld', prefix/'sbin/mysqld') if path.is_file())
     config = [daemon, '--no-defaults', f'--basedir={prefix}', f'--datadir={root}/data',
               f'--tmpdir={root}', f'--pid-file={root}/target.pid', f'--socket={root}/m.sock',
@@ -51,6 +51,14 @@ GRANT SELECT, CREATE ON durable.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON waiting.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE ON alpha.* TO 'preview'@'127.0.0.1';
 """)
+        if restore_password:
+            # Only the dump importer may set sql_generate_invisible_primary_key.
+            assert len(restore_password)==48 and restore_password.isalnum()
+            with init.open('a') as fp:
+                fp.write(f"""CREATE USER 'importer'@'127.0.0.1' IDENTIFIED BY '{restore_password}';
+GRANT CREATE ON zulu.* TO 'importer'@'127.0.0.1';
+GRANT SESSION_VARIABLES_ADMIN ON *.* TO 'importer'@'127.0.0.1';
+""")
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
         try:
@@ -79,7 +87,7 @@ GRANT SELECT, CREATE, ALTER, INDEX, INSERT, UPDATE, DELETE ON alpha.* TO 'previe
         assert process.returncode == 0
 
 
-def sync_catalog(urls, ports, number, prefix):
+def sync_catalog(urls, ports, number, prefix, restore_password):
     from concurrent.futures import ThreadPoolExecutor
     from verify_login import call, sql, pg_tool
     from verify_org_read import USER
@@ -145,12 +153,13 @@ def sync_catalog(urls, ports, number, prefix):
         changes.append(saved)
     assert changes[0]==changes[1],changes
     records.append(dict(name='concurrent metadata edit',state=changes[0]))
-    def execute(statement, database='alpha'):
+    def execute(statement, database='alpha', *, restore=False):
+        user,password=('importer',restore_password) if restore else ('preview','synthetic-pg-fixture')
         return subprocess.run([prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1',
-                        '-P'+number,'-upreview','--batch',database], input=statement, text=True, check=True,
+                        '-P'+number,'-u'+user,'--batch',database], input=statement, text=True, check=True,
                        stdout=subprocess.PIPE,
                        timeout=10, env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),
-                                            MYSQL_PWD='synthetic-pg-fixture')).stdout
+                                            MYSQL_PWD=password)).stdout
 
     def refresh(label):
         invoke(label,'DatabaseService/SyncDatabase',dict(name=db))
@@ -181,11 +190,34 @@ def sync_catalog(urls, ports, number, prefix):
     assert 'next_seq' not in first[1] and 'next_seq' in second[1]
     assert refresh('repeated projection')==second
 
-    execute(second[1], 'zulu')
-    for table in ('orders','team list'):
+    execute("""CREATE TABLE staging (id INT, memo VARCHAR(48), units INT NOT NULL,
+        KEY by_units (units DESC, memo(8)) COMMENT 'team''s key' INVISIBLE) ENGINE=InnoDB;
+        CREATE TABLE unindexed (code INT NOT NULL, title VARCHAR(30)) ENGINE=InnoDB;""")
+    expanded=refresh('invisible index and no primary key')
+    assert refresh('unchanged unkeyed tables')==expanded
+    assert "COMMENT 'team''s key' /*!80000 INVISIBLE */" in expanded[1],expanded[1]
+    assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF' in expanded[1]
+    invoke('schema definition','DatabaseService/GetSchemaString',dict(name=db+'/schemaString',type='DATABASE'))
+    definition=records[-1]['reply']['body']['schemaString']
+    assert definition and definition in expanded[1],definition
+    invoke('table definition','DatabaseService/GetSchemaString',dict(name=db+'/schemaString',type='TABLE',object='staging'))
+    assert records[-1]['reply']['body']['schemaString'] in definition
+    from verify_schema_export import invoke as export_schema
+    archives=[export_schema(port,name=db,sdl=True,params=dict(format='MULTI_FILE')) for port in ports]
+    assert archives[0]==archives[1] and archives[0]['status']==200,archives
+    files=archives[0]['body']['files']
+    assert 'INVISIBLE' in files['tables/staging.sql'] and 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in str(files)
+    assert 'tables/team_list.sql' in files and 'tables/unindexed.sql' in files
+    records.append(dict(name='synced MySQL archive',reply=archives[0]))
+    execute(expanded[1], 'zulu', restore=True)
+    restored=['orders','team list','staging','unindexed']
+    for table in restored:
         show = f'SHOW CREATE TABLE `{table}`'
         assert execute(show,'zulu')==execute(show),table
-    records[-1]['restored_tables']=['orders','team list']
+    records[-1]['restored_tables']=restored
+    execute("ALTER TABLE staging ALTER INDEX by_units VISIBLE")
+    visible=refresh('visible after alter')
+    assert "COMMENT 'team''s key'" in visible[1] and '/*!80000 INVISIBLE */' not in visible[1]
 
     sql(urls[1], """INSERT INTO db(instance,name,project) VALUES ('local','zulu','alpha');
         INSERT INTO db_schema(instance,db_name,metadata,raw_dump) VALUES
@@ -1064,13 +1096,14 @@ def main():
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False,backup=False)
             print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
-        with target(root,args.prefix.resolve()) as number, servers(
+        restore_password=secrets.token_hex(24)
+        with target(root,args.prefix.resolve(),restore_password=restore_password) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mysql-preview') as (urls,go,rust):
             records=verify(urls,[go,rust],number,'MYSQL')
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True))
-            records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve()))
+            records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve(),restore_password))
             records.extend(editor(urls,[go,rust]))
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))

@@ -103,6 +103,7 @@ fn index(i: &Value) -> Result<String, ConnectError> {
             "unique",
             "type",
             "visible",
+            "comment",
             "expressions",
             "keyLength",
             "descending",
@@ -141,18 +142,28 @@ fn index(i: &Value) -> Result<String, ConnectError> {
         return Ok(format!("  PRIMARY KEY ({parts})"));
     }
     let unique = if i["unique"] == true { "UNIQUE " } else { "" };
+    let comment = attr(i, "comment");
+    let comment = if comment.is_empty() {
+        String::new()
+    } else {
+        // information_schema returns an unescaped INDEX_COMMENT.
+        format!(
+            " COMMENT '{}'",
+            comment.replace('\\', "\\\\").replace('\'', "''")
+        )
+    };
     let visibility = if i["visible"] == true {
         ""
     } else {
         " /*!80000 INVISIBLE */"
     };
     Ok(format!(
-        "  {unique}KEY {} ({parts}){visibility}",
+        "  {unique}KEY {} ({parts}){comment}{visibility}",
         quote(name(i)?)
     ))
 }
 
-pub(super) fn table(t: &Value, sdl: bool) -> Result<String, ConnectError> {
+pub(in crate::auth) fn table(t: &Value, sdl: bool) -> Result<String, ConnectError> {
     only(
         t,
         &[
@@ -276,7 +287,17 @@ mod tests {
     use super::*;
     use serde_json::json;
     #[test]
+    fn secondary_index_comments_are_escaped_before_visibility() {
+        let entry = json!({"name":"by_cost","expressions":["cost"],"comment":"it's \\ low"});
+        assert_eq!(
+            index(&entry).unwrap(),
+            r"  KEY `by_cost` (`cost`) COMMENT 'it''s \\ low' /*!80000 INVISIBLE */"
+        );
+    }
+
+    #[test]
     fn flat_archive_uses_case_insensitive_unique_names() {
+        assert_eq!(quote("a`b"), "`a``b`");
         let mut names = Filenames::default();
         for (raw, path) in [
             ("../x", "tables/x.sql"),
