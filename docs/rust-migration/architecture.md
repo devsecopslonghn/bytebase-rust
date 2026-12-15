@@ -2093,3 +2093,10 @@ locates the original borrowed JSON value using the decoder's byte position.
 The field descriptor supplies the JSON name and type. Error columns count
 Unicode characters from the start of the line. Successful reads incur no
 additional parse. Refresh has already consumed the credential at this point.
+
+### Primary keys on PostgreSQL tables with mixed column types
+
+ReviewRun tracks keyable fields separately from other plain columns.
+The executor checks key members against the field declarations on CREATE
+and on a later ADD after an explicit DROP. PostgreSQL supplies the actual
+column nullability, key order and stored index definitions during sync.

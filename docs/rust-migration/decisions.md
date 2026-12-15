@@ -2370,3 +2370,12 @@ underlying decoder's rejection for other shapes, lists, duplicate aliases
 and syntax failures. Never interpolate the surrounding profile or policy.
 The paired verifier compares the entire error envelope after accounting
 for Go's randomized space after the proto prefix.
+
+### Check primary key types by membership
+
+Allow plain text, date and boolean fields beside integer and UUID key
+members. The limited PostgreSQL history projection still excludes those
+extra types as primary keys. Reject unresolved or repeated key members
+before claiming a sheet. A declaration guarded by IF NOT EXISTS cannot
+prove the shape of a table for a later key change. Keep MySQL rules
+separate.

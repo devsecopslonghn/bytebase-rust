@@ -2511,7 +2511,8 @@
         "Other engine findings, AI execution, cancellation of active analysis and recovery during other review phases remain open.",
         "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets.",
         "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion.",
-        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion."
+        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
       ],
       "dependencies": [
         "metadata"
@@ -2550,7 +2551,9 @@
         "benchmarks/results/rollout-automatic-cases.json",
         "benchmarks/results/m2-review-create-affected.json",
         "benchmarks/results/m2-review-predicates-affected.json",
-        "benchmarks/results/m2-review-replacement-affected.json"
+        "benchmarks/results/m2-review-replacement-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-timings.json"
       ],
       "status": "implementing"
     },
@@ -2706,7 +2709,8 @@
         "Execute named PostgreSQL UNIQUE constraints on direct column keys. Distinguish a duplicate at commit from a conflict fixed before commit and retain recovery history.",
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
-        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
       ],
       "dependencies": [
         "metadata",
@@ -2783,7 +2787,9 @@
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-editor-preview-affected.json",
         "benchmarks/results/m2-catalog-batches-affected.json",
-        "benchmarks/results/m2-postgres-comments-affected.json"
+        "benchmarks/results/m2-postgres-comments-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-timings.json"
       ],
       "status": "implementing"
     },
@@ -3185,7 +3191,8 @@
         "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
-        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3216,7 +3223,9 @@
         "benchmarks/results/m2-index-export-affected.json",
         "benchmarks/results/m2-editor-preview-affected.json",
         "benchmarks/results/m2-catalog-batches-affected.json",
-        "benchmarks/results/m2-postgres-comments-affected.json"
+        "benchmarks/results/m2-postgres-comments-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-affected.json",
+        "benchmarks/results/m2-mixed-key-tables-timings.json"
       ],
       "status": "implementing"
     },

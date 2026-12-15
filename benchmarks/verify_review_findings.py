@@ -382,6 +382,15 @@ def verify(root, urls, ports, source):
     run(restore, dict(attempt='111', supersededCount=1), 0, both)
     run(remove, dict(attempt='112', postedCount=1), 1, both)
     run(restore.replace('next_pk','orders_pkey'), dict(attempt='113', supersededCount=1), 0, both)
+    mixed_fields = 'CREATE TABLE public.metrics (id SMALLINT, tenant UUID, note TEXT, enabled BOOLEAN, issued DATE);'
+    mixed_key = mixed_fields[:-2] + ', CONSTRAINT metrics_pk PRIMARY KEY (tenant, id));'
+    mixed_drop = mixed_key + '\nALTER TABLE public.metrics DROP CONSTRAINT metrics_pk;'
+    run(mixed_fields, dict(attempt='114', postedCount=1), 1, both)
+    run(mixed_key, dict(attempt='115', supersededCount=1), 0, both)
+    run(mixed_drop, dict(attempt='116', postedCount=1), 1, both)
+    run(mixed_drop, dict(attempt='117', keptCount=1), 1, both[::-1])
+    run(mixed_drop + '\nALTER TABLE public.metrics ADD PRIMARY KEY (id, tenant);',
+        dict(attempt='118', supersededCount=1), 0, both)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

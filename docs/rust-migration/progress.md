@@ -2571,3 +2571,10 @@ allowlist. Token replay, contention, blocked request cancellation and the
 Connect-Web fixture remain covered. Other malformed protobuf JSON values
 and general decoder parity remain open. Local affected checks passed.
 Full CI pending.
+
+### 2026-12-15 PostgreSQL review and execution of mixed tables
+
+Review and migration execution now accept plain text, boolean and date
+columns beside integer or UUID primary key members. Type coverage for keys
+and general SQL syntax remains limited. Local affected checks passed.
+Full CI pending.

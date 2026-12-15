@@ -4702,3 +4702,29 @@ replacement, sending cookies or inserting audit rows. See refresh-cases.json.
 Unframed TLS shutdown during discovery and REST login audit agents remain
 separate differences.
 See benchmarks/results/m2-refresh-diagnostics-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL review and execution of mixed tables
+
+[CI 49453757656](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49453757656) passed all seven jobs on
+f6b27c5f4ceb81aa22497fcc3fa9ae2121eb7086 in 25 min 47 s.
+
+[CI 49457352933](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49457352933) on c5cd39f6d1a53e013e3e7e5ef328e8cc253f286c was pending at local freeze.
+
+Issuer discovery CI had not started at local freeze.
+
+Refresh diagnostics CI had not started at local freeze.
+
+On base e362535, incremental check took 3 s and 39 focused tests
+took 37 s. The debug build took 31 s and the comparison took
+105 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (490 passed, 5 ignored). One release build took 677 s.
+The 25 affected suites took 686 s on that release, with 561 paired
+cases, 80 Connect-Web calls and 82 Rust checks. Full CI pending.
+
+ReviewRun posts, retains and supersedes a missing-key finding across
+changes to a composite key. The executor rolls back the table when duplicate
+rows prevent replacement, then applies a valid sheet with nullable text,
+boolean and date fields. After a target commit and worker loss the stale
+replica path fails the run and keeps the projected columns and key order.
+See review-findings-cases.json and task-ddl-cases.json.
+See benchmarks/results/m2-mixed-key-tables-* for timing and suite totals.

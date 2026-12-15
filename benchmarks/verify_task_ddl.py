@@ -97,7 +97,7 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
-        ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE, CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
@@ -105,7 +105,7 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
-        ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE, CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,3);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
@@ -232,7 +232,9 @@ def exercise(urls, ports, targets):
                     recent = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
                                   for t in ns['tables'] if t['name']=='recent')
                     assert bool(recent.get('indexes')) == keyed
-                    assert [c['name'] for c in recent['columns']]==['id','tenant','note']
+                    assert [c['name'] for c in recent['columns']]==['id','tenant','note','enabled','issued']
+                    assert [c['type'] for c in recent['columns'][2:]] == ['text','boolean','date']
+                    assert all(c['nullable'] for c in recent['columns'][2:])
                     assert sql(managed, "SELECT count(*) FROM pg_constraint WHERE conrelid='recent'::regclass AND contype='p'")==str(int(keyed))
                 assert names==expected, (plan, names)
                 current = 'clients' if plan==10 else 'customers'
@@ -296,7 +298,7 @@ def interrupted(root, urls, targets, binaries):
                 ' ALTER TABLE public.accounts ALTER COLUMN balance SET DATA TYPE bigint;'
                 ' ALTER TABLE public.customers DROP CONSTRAINT customers_pkey RESTRICT;'
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
-                ' CREATE TABLE public.durable_keys(id UUID, revision INT, CONSTRAINT original_key PRIMARY KEY (id));'
+                ' CREATE TABLE public.durable_keys(id UUID, revision INT, remark TEXT, valid BOOL, received DATE, CONSTRAINT original_key PRIMARY KEY (id));'
                 ' ALTER TABLE public.durable_keys DROP CONSTRAINT IF EXISTS original_key RESTRICT;'
                 ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);'
                 ' CREATE INDEX IF NOT EXISTS ix_revision ON public.durable_keys(id DESC, revision);')
@@ -326,6 +328,11 @@ def interrupted(root, urls, targets, binaries):
             assert data['columns'][-1] == 'durable'
             assert sql(managed,'SELECT pg_typeof(balance),balance FROM accounts')=='bigint|40'
             assert '"balance" bigint' in data['projection'][1]
+            durable = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
+                           for t in ns['tables'] if t['name']=='durable_keys')
+            assert [(c['name'],c['type']) for c in durable['columns'][2:]] == [
+                ('remark','text'),('valid','boolean'),('received','date')]
+            assert next(idx for idx in durable['indexes'] if idx.get('primary'))['expressions']==['revision','id']
             assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
             assert 'CREATE INDEX "ix_revision" ON "public"."durable_keys" (id DESC, revision);' in data['projection'][1]
             assert 'uq_amount' in data['projection'][1]

@@ -27,8 +27,9 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // Keep schema changes inside the catalog subset supported by baseline.
-// Table-level keys are bounded to the integer and UUID types handled by
-// schema history. Keep other column types on the inline-key path.
+// Plain declarations have no internal comma. Validate only the named
+// primary key members against the types supported by schema history.
+const PLAIN_COLUMN: &str = r"[a-z_][a-z0-9_]{0,62}\s+(?:int(?:eger)?|bigint|smallint|uuid|text|bool(?:ean)?|date)(?:\s+NOT\s+NULL)?";
 static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let id = r"[a-z_][a-z0-9_]{0,62}";
     let integer = r"(?:int(?:eger)?|smallint|bigint)";
@@ -55,9 +56,8 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let create = format!(
         r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
     );
-    let key_column = format!(r"{id}\s+(?:{integer}|uuid)(?:\s+NOT\s+NULL)?");
     let keyed = format!(
-        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{key_column}(?:\s*,\s*{key_column})*\s*,\s*{primary}\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\)\s*\)"
+        r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*(?P<fields>{PLAIN_COLUMN}(?:\s*,\s*{PLAIN_COLUMN})*)\s*,\s*{primary}\s*\(\s*(?P<members>{id}(?:\s*,\s*{id}){{0,15}})\s*\)\s*\)"
     );
     let add = format!(r"ADD\s+COLUMN\s+(?:IF\s+NOT\s+EXISTS\s+)?{column}");
     let remove = format!(r"DROP\s+(?:COLUMN|CONSTRAINT)\s+(?:IF\s+EXISTS\s+)?{id}(?:\s+RESTRICT)?");
@@ -91,7 +91,7 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
 // reopen the same columns for a new key. Other DDL invalidates the evidence.
 static FRESH_TABLE: LazyLock<Regex> = LazyLock::new(|| {
     let id = r"[a-z_][a-z0-9_]{0,62}";
-    let column = format!(r"{id}\s+(?:int(?:eger)?|bigint|smallint|uuid|text)(?:\s+NOT\s+NULL)?");
+    let column = PLAIN_COLUMN;
     let named = format!(r"CONSTRAINT\s+({id})\s+PRIMARY\s+KEY");
     Regex::new(&format!(
         r"(?i-u)^\s*CREATE\s+TABLE\s+public\.({id})\s*\(\s*({column}(?:\s+{named})?(?:\s*,\s*{column})*)(?:\s*,\s*{named}\s*\(\s*{id}(?:\s*,\s*{id}){{0,15}}\s*\))?\s*\)\s*;?\z"
@@ -109,6 +109,36 @@ static DETACH_KEY: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i-u)^\s*ALTER\s+TABLE\s+public\.({id})\s+DROP\s+CONSTRAINT\s+(?:IF\s+EXISTS\s+)?({id})(?:\s+RESTRICT)?\s*;?\z"
     )).unwrap()
 });
+
+fn key_columns(declarations: &str) -> Option<std::collections::HashSet<String>> {
+    let mut fields = std::collections::HashSet::new();
+    let mut names = std::collections::HashSet::new();
+    for field in declarations.split(',') {
+        let mut words = field.split_ascii_whitespace();
+        let name = words.next()?.to_ascii_lowercase();
+        if !names.insert(name.clone()) {
+            return None;
+        }
+        if matches!(
+            words.next()?.to_ascii_lowercase().as_str(),
+            "int" | "integer" | "smallint" | "bigint" | "uuid"
+        ) {
+            fields.insert(name);
+        }
+    }
+    Some(fields)
+}
+
+fn check_members(fields: &std::collections::HashSet<String>, members: &str) -> Option<()> {
+    let mut seen = std::collections::HashSet::new();
+    for column in members.split(',') {
+        let column = column.trim_ascii().to_ascii_lowercase();
+        if !fields.contains(&column) || !seen.insert(column) {
+            return None;
+        }
+    }
+    Some(())
+}
 
 struct FreshTable {
     fields: std::collections::HashSet<String>,
@@ -134,14 +164,7 @@ impl FreshTables {
             self.0.clear();
             return Some(());
         };
-        let mut fields = std::collections::HashSet::new();
-        for field in parts[2].split(',') {
-            let mut words = field.split_ascii_whitespace();
-            let name = words.next()?.to_ascii_lowercase();
-            if !words.next()?.eq_ignore_ascii_case("text") {
-                fields.insert(name);
-            }
-        }
+        let fields = key_columns(&parts[2])?;
         let key = parts
             .get(3)
             .or_else(|| parts.get(4))
@@ -158,13 +181,7 @@ impl FreshTables {
         if table.key.is_some() {
             return None;
         }
-        let mut seen = std::collections::HashSet::new();
-        for column in parts[3].split(',') {
-            let column = column.trim_ascii().to_ascii_lowercase();
-            if !table.fields.contains(&column) || !seen.insert(column) {
-                return None;
-            }
-        }
+        check_members(&table.fields, &parts[3])?;
         if let Some(key) = parts.get(2) {
             table.key = Some(key.as_str().to_ascii_lowercase());
         } else {
@@ -309,6 +326,9 @@ impl Script {
                 }
                 if command.as_str().matches(',').count() >= 128 {
                     return None;
+                }
+                if let Some(fields) = parts.name("fields") {
+                    check_members(&key_columns(fields.as_str())?, &parts["members"])?;
                 }
                 fresh.observe(command.as_str())?;
                 changes_schema = true;
@@ -1006,6 +1026,24 @@ mod tests {
             "CREATE TABLE public.t (a text) INHERITS (base);",
         ] {
             assert!(!supported(&format!("{create}{sql}")));
+        }
+    }
+
+    #[test]
+    fn composite_keys_only_use_supported_members() {
+        let create = "CREATE TABLE public.events(id INT, note TEXT, tenant UUID, active BOOLEAN, issued DATE";
+        let key = "CONSTRAINT events_pk PRIMARY KEY (tenant, id)";
+        let replace = "ALTER TABLE public.events DROP CONSTRAINT events_pk; ALTER TABLE public.events ADD PRIMARY KEY (id);";
+        assert!(supported(&format!("{create}, {key});{replace}")));
+        assert!(supported(&format!(
+            "{create});ALTER TABLE public.events ADD {key};"
+        )));
+        for col in ["note", "active", "issued", "absent", "ID"] {
+            let bad = key.replace("tenant,", &format!("{col},"));
+            assert!(!supported(&format!("{create}, {bad});")));
+            assert!(!supported(&format!(
+                "{create});ALTER TABLE public.events ADD {bad};"
+            )));
         }
     }
 

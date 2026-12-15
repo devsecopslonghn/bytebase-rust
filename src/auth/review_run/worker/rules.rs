@@ -57,7 +57,7 @@ impl Dialect {
             r"\AALTER TABLE ({table}) (DROP COLUMN ({id})|RENAME (?:COLUMN ({id}) )?TO ({id}))\z"
         );
         let types = if postgres {
-            "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID"
+            "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID|BOOL|BOOLEAN|DATE"
         } else {
             "INT|INTEGER|BIGINT|TEXT"
         };
@@ -98,11 +98,15 @@ impl Dialect {
             if self.keywords.contains(name) || !columns.insert(name) {
                 return None;
             }
-            if !ty.starts_with("TEXT") {
+            let supported = matches!(
+                ty.split_ascii_whitespace().next()?,
+                "INT" | "INTEGER" | "BIGINT" | "SMALLINT" | "UUID"
+            );
+            if supported {
                 keyable.insert(name);
             }
             if ty.ends_with(" PRIMARY KEY") {
-                if primary || ty.starts_with("TEXT") {
+                if primary || !supported {
                     return None;
                 }
                 primary = true;
@@ -433,6 +437,16 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mixed_postgres_keys_exclude_payload_columns() {
+        let create = "CREATE TABLE public.events (id INT, active BOOL, issued DATE, tenant UUID, PRIMARY KEY (tenant, id));";
+        assert!(creations(create, "POSTGRES").unwrap()["public.events"].primary);
+        for name in ["active", "issued"] {
+            assert!(creations(&create.replace("tenant, id", name), "POSTGRES").is_none());
+        }
+        assert!(creations("CREATE TABLE events (id INT, active BOOL);", "MYSQL").is_none());
+    }
+
     #[test]
     fn keep_dialects_separate() {
         assert!(classify("DELETE FROM select", "MYSQL").is_none());
