@@ -2328,3 +2328,12 @@ The review worker scans at most 64 terms with up to 16 nested groups.
 MySQL XOR and NOT still expose ordinary NULL comparisons. Null-safe
 equality does not raise NU101. A corrected sheet can retire the thread
 and unblock rollout for its matching approval generation.
+
+### Canceling MySQL prior backup
+
+The MySQL backup worker retains its dedicated connection while a
+control connection interrupts a blocked archive copy. It records the
+active backup step in the public log before marking the run canceled.
+
+The archive commit precedes the completion event. After a crash in this
+window, the stale owner check fails the run without replaying the DML.

@@ -3,7 +3,7 @@
     "rust_guards": 6,
     "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 87,
+    "cases": 89,
     "status": "passed",
     "services_cleaned": true
   },
@@ -11278,6 +11278,59 @@
           }
         ]
       }
+    },
+    {
+      "name": "cancel blocked archive copy",
+      "run": [
+        "CANCELED",
+        {}
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to execute backup statement \"CREATE TABLE `bbdataarchive`.`_TIMESTAMP_held_alpha` LIKE `alpha`.`held`;\\nINSERT INTO `bbdataarchive`.`_TIMESTAMP_held_alpha` (`id`,`amount`)  SELECT `held`.`id`,`held`.`amount` FROM held WHERE id=1;\": context canceled"
+          }
+        }
+      ],
+      "audit": 1,
+      "delivery": null,
+      "view": {
+        "name": "projects/alpha/plans/10/rollout/stages/prod/tasks/10/taskRuns/10/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "error": "failed to execute backup statement \"CREATE TABLE `bbdataarchive`.`_TIMESTAMP_held_alpha` LIKE `alpha`.`held`;\\nINSERT INTO `bbdataarchive`.`_TIMESTAMP_held_alpha` (`id`,`amount`)  SELECT `held`.`id`,`held`.`amount` FROM held WHERE id=1;\": context canceled"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "interrupted durable MySQL archive",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Task run abandoned: owning replica stopped responding"
+        }
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        }
+      ],
+      "delivery": 0,
+      "pending": 0,
+      "audit": 1
     }
   ],
   "web": [

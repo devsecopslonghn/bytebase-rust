@@ -5369,3 +5369,36 @@ lists, negation, MySQL XOR and null-safe equality. Checked open threads
 blocking rollout, retirement on edit, task sheet hash and heartbeat.
 Interrupted MySQL review completion and compared restart with Go.
 See benchmarks/results/m2-mysql-review-conditions-* for timing and suite totals.
+
+### 2026-12-15 MySQL prior backup cancellation
+
+[CI 49561900668](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49561900668) passed all seven jobs on
+8d3712b123db7ada83d535aaf68409fe7046d9c1 in 29 min 44 s.
+
+The nested review CI covers both 375f9d8 and 506ebbc in a single push.
+
+[CI 49568300810](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49568300810) on 506ebbc8dd0c8206183feff932c49c81378be972 was pending at local freeze.
+
+On base 506ebbc, incremental check took 12 s and 57 focused tests
+took 52 s. The debug build took 68 s. The debug comparison took
+24 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (514 passed, 5 ignored). One release build took 693 s.
+The 8 affected suites took 453 s on that release, with 204 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+The first standalone comparison expected only backup logs. Go also
+recorded initial schema sync on a fresh target. The corrected fixture
+checks both sync events on a fresh target and reuses the debug binary.
+The first release comparison timed out waiting for a row lock after
+creating the source table after baseline sync. Moved both test tables
+before sync. The 11 backup cases then passed in 80 s on the unchanged
+release. Suite totals above cover successful runs and exclude retries.
+
+Held a source row in InnoDB, checked unauthenticated denial, then
+canceled the blocked archive copy with the owner API. Compared task
+logs, audit counts, empty archive, original row and changelog state.
+Killed each fixture server after archive commit with its completion log
+blocked. Expired the owner heartbeat and restarted both servers. Each
+marked the attempt failed without replay, preserving the two archived
+rows, both originals and the initial backup log.
+See benchmarks/results/m2-mysql-backup-cancel-* for timing and suite totals.

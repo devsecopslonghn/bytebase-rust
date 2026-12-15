@@ -7,6 +7,61 @@ use serde_json::Value;
 
 const ARCHIVE: &str = "bbdataarchive";
 
+#[derive(Default)]
+struct BackupSession {
+    connection: Option<(mysql_async::Conn, mysql_async::OptsBuilder)>,
+    step: BackupStep,
+}
+
+#[derive(Default)]
+enum BackupStep {
+    #[default]
+    Idle,
+    Copy {
+        dst: String,
+        columns: Vec<String>,
+    },
+    Comment,
+}
+
+impl BackupStep {
+    // Render the potentially long UNION only for interrupted backups.
+    fn context(&self, script: &Script, job: &Attempt) -> String {
+        let (dst, columns) = match self {
+            Self::Idle => return String::new(),
+            Self::Comment => return "failed to set table comment: ".into(),
+            Self::Copy { dst, columns } => (dst, columns),
+        };
+        let Plan::MysqlRows { keys, .. } = &job.prior_backup else {
+            return String::new();
+        };
+        let table = &script.table;
+        let create = format!("CREATE TABLE {dst} LIKE `{}`.`{table}`", job.database);
+        let names = columns.join(",");
+        // The public task log quotes Omni's compound statement, including
+        // the source projection. Execution uses the equivalent key lookup.
+        let projection = columns
+            .iter()
+            .map(|c| format!("`{table}`.{c}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        let arms = keys
+            .iter()
+            .map(|id| {
+                let select = format!("SELECT {projection} FROM {table} WHERE id={id}");
+                if keys.len() > 1 {
+                    format!("  ({select})")
+                } else {
+                    format!("  {select}")
+                }
+            })
+            .collect::<Vec<_>>()
+            .join("\n  UNION DISTINCT\n");
+        let statement = format!("{create};\nINSERT INTO {dst} ({names}){arms};");
+        format!("failed to execute backup statement {statement:?}: ")
+    }
+}
+
 impl Script {
     pub(in crate::auth::rollouts::scheduler::postgres) fn backup_plan(
         &self,
@@ -63,15 +118,28 @@ impl Script {
             json!({"type":"PRIOR_BACKUP_START","priorBackupStart":{}}),
         )
         .await?;
-        let result = tokio::select! {
+        let mut session = BackupSession::default();
+        let outcome = tokio::select! {
             biased;
             _=cancel => Err(Error::Cancelled),
-            r=tokio::time::timeout(Duration::from_secs(60),self.archive(job,db,secret)) =>
-                r.unwrap_or_else(|_|Err(Error::Other("MySQL backup timed out".into()))),
+            r=tokio::time::timeout(Duration::from_secs(60),self.archive(job,db,secret,&mut session)) =>
+                r.map_err(|_|Error::Other("MySQL backup timed out".into())),
+        };
+        let result = match outcome {
+            Ok(result) => result,
+            Err(error) => {
+                if let Some((client, opts)) = session.connection {
+                    super::interrupt(client.id(), opts).await;
+                    drop(client);
+                }
+                Err(error)
+            }
         };
         let detail = match &result {
             Ok(data) => json!({"priorBackupDetail":data}),
-            Err(Error::Cancelled) => json!({"error":"context canceled"}),
+            Err(Error::Cancelled) => {
+                json!({"error":format!("{}context canceled",session.step.context(self, job))})
+            }
             Err(err) => json!({"error":err.to_string()}),
         };
         job.log(
@@ -82,7 +150,13 @@ impl Script {
         result.map(|_| ())
     }
 
-    async fn archive(&self, job: &Attempt, db: &Client, secret: &str) -> Result<Value, Error> {
+    async fn archive(
+        &self,
+        job: &Attempt,
+        db: &Client,
+        secret: &str,
+        session: &mut BackupSession,
+    ) -> Result<Value, Error> {
         let prefix = if job.scoped {
             format!("projects/{}/", job.project)
         } else {
@@ -104,18 +178,20 @@ impl Script {
                 job.database, self.table
             )));
         }
-        let (mut client, _) = Self::connect(job, db, secret).await?;
+        let (client, _) = session
+            .connection
+            .insert(Self::connect(job, db, secret).await?);
         let table = &self.table;
         let database = &job.database;
         let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
         if columns.is_empty() {
             return Err(Error::Other("missing archive source".into()));
         }
-        let names = columns
+        let columns = columns
             .iter()
             .map(|col| format!("`{}`", col.replace('`', "``")))
-            .collect::<Vec<_>>()
-            .join(",");
+            .collect::<Vec<_>>();
+        let names = columns.join(",");
         let stamp = chrono::Local::now().format("%Y%m%d%H%M%S");
         let name = format!("_{stamp}_{table}_{database}");
         let dst = format!("`{ARCHIVE}`.`{name}`");
@@ -134,12 +210,19 @@ impl Script {
             "ALTER TABLE {dst} COMMENT = 'task {}, source table ({database}, {table})'",
             job.task
         );
-        for sql in [create, insert, comment] {
+        session.step = BackupStep::Copy { dst, columns };
+        for sql in [create, insert] {
             if !job.owned(db).await? {
                 return Err(Error::Cancelled);
             }
             client.query_drop(sql).await.map_err(driver_error)?;
         }
+        session.step = BackupStep::Comment;
+        if !job.owned(db).await? {
+            return Err(Error::Cancelled);
+        }
+        client.query_drop(comment).await.map_err(driver_error)?;
+        session.step = BackupStep::Idle;
         let project: String = row.get(0);
         job.schema_syncs
             .enqueue(&job.workspace, &project, job.scoped, &job.instance, ARCHIVE)

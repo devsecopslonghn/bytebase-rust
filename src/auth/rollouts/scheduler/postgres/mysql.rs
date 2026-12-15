@@ -7,6 +7,20 @@ use mysql_async::{Conn, prelude::Queryable};
 use regex::Regex;
 use std::{sync::LazyLock, time::Duration};
 
+// Dropping a query future leaves an InnoDB lock wait active. The caller
+// retains the unpooled session until the control request has finished.
+async fn interrupt(connection_id: u32, opts: mysql_async::OptsBuilder) {
+    if connection_id != 0 {
+        let _ = tokio::time::timeout(Duration::from_secs(5), async {
+            let mut control = Conn::new(opts).await?;
+            control
+                .query_drop(format!("KILL QUERY {connection_id}"))
+                .await
+        })
+        .await;
+    }
+}
+
 pub(super) struct Script {
     table: String,
     commands: Vec<String>,
@@ -367,17 +381,7 @@ impl Script {
         };
         if let Err(e) = result {
             if executing {
-                // A dropped future does not interrupt an InnoDB lock wait. Target only
-                // this live, unpooled session via a second connection, as Omni does.
-                if connection_id != 0 {
-                    let _ = tokio::time::timeout(Duration::from_secs(5), async {
-                        let mut control = Conn::new(opts).await?;
-                        control
-                            .query_drop(format!("KILL QUERY {connection_id}"))
-                            .await
-                    })
-                    .await;
-                }
+                interrupt(connection_id, opts).await;
                 drop(tx);
                 let message = if matches!(e, Error::Cancelled) {
                     "context canceled"

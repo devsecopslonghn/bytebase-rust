@@ -2605,3 +2605,13 @@ Track balanced groups without evaluating operator precedence. The
 rule visits both operands regardless of truth values. Collapse whitespace
 only in the diagnostic text and retain original ranges for fingerprints.
 Reject unknown terms, subqueries and session-dependent escapes.
+
+### Canceling MySQL prior backup
+
+Keep the archive table created by MySQL implicit DDL commit.
+On cancellation interrupt the pending insert before the source lock
+is released. Render the full backup SQL for the cancellation diagnostic
+only when needed. Never start migration commands on this path.
+
+Keep the durable archive after an interrupted completion. The restart
+fixture checks its identity and contents before and after recovery.

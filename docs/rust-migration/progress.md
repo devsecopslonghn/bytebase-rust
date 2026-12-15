@@ -2749,3 +2749,9 @@ ReviewRun handles bounded nested MySQL and PostgreSQL filters.
 Verified MySQL correction through automatic rollout creation with
 manual task execution. General expressions and subqueries remain open.
 Full CI pending.
+
+### 2026-12-15 MySQL prior backup cancellation
+
+Task cancellation now interrupts MySQL backup queries that wait on
+a source row. Multi-table backup and general expressions remain open.
+Full CI pending.

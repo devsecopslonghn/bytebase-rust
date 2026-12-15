@@ -1523,7 +1523,8 @@
         "FailStaleTaskRuns",
         "runVersionedRelease",
         "backupData",
-        "backupPosition"
+        "backupPosition",
+        "RunExecutorOnce"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1546,7 +1547,8 @@
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
-        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1644,7 +1646,8 @@
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
-        "benchmarks/results/m2-mysql-batch-backup-affected.json"
+        "benchmarks/results/m2-mysql-batch-backup-affected.json",
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -3016,7 +3019,8 @@
         "FailStaleTaskRuns",
         "runVersionedRelease",
         "backupData",
-        "backupPosition"
+        "backupPosition",
+        "RunExecutorOnce"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3058,7 +3062,8 @@
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
-        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
       ],
       "dependencies": [
         "metadata",
@@ -3179,7 +3184,8 @@
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
-        "benchmarks/results/m2-mysql-batch-backup-affected.json"
+        "benchmarks/results/m2-mysql-batch-backup-affected.json",
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
       ],
       "status": "implementing"
     },
@@ -3500,7 +3506,8 @@
         "backend/runner/taskrun/database_create_executor.go",
         "backend/plugin/parser/transaction_mode.go",
         "backend/store/task_run.go",
-        "proto/store/store/review_rule.proto"
+        "proto/store/store/review_rule.proto",
+        "backend/runner/taskrun/running_scheduler.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3534,7 +3541,8 @@
         "groupReviewUnits",
         "REQUIRE_IS_NULL",
         "REQUIRE_PRIMARY_KEY",
-        "REQUIRE_WHERE"
+        "REQUIRE_WHERE",
+        "RunExecutorOnce"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3555,7 +3563,8 @@
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
-        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3616,7 +3625,8 @@
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
-        "benchmarks/results/m2-mysql-review-conditions-affected.json"
+        "benchmarks/results/m2-mysql-review-conditions-affected.json",
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
       ],
       "status": "implementing"
     },

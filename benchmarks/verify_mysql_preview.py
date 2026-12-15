@@ -232,7 +232,7 @@ def editor(urls, ports):
     return records
 
 
-def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True):
+def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True,cancel_only=False):
     """Use one disposable MySQL per implementation, with separate metadata per workflow."""
     from contextlib import ExitStack
     records=[]
@@ -247,11 +247,88 @@ def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True):
         if dml:
             records.extend(transactions(root,prefix,go,rust,ports))
         if backup:
-            records.extend(backups(root,prefix,go,rust,ports))
+            records.extend(backups(root,prefix,go,rust,ports,cancel_only))
     return records
 
 
-def backups(root,prefix,go,rust,ports):
+def interrupted_archive(root,urls,binaries,managed):
+    """Crash only the two owned servers between MySQL commit and metadata completion."""
+    from contextlib import ExitStack
+    from verify_login import pg_tool,sql
+    from verify_logout import app
+    from verify_task_pg import task_sql,wait_for
+
+    def start(stack,label):
+        return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
+                prefix='mysql-archive',logsuffix=label,with_process=True))[1]
+                for i,(binary,url) in enumerate(zip(binaries,urls))]
+
+    def inspect(execute):
+        name,=[n for n in execute('SHOW TABLES FROM bbdataarchive').splitlines() if n.endswith('_durable_alpha')]
+        assert name.startswith('_') and name[1:15].isdigit() and name[15:]=='_durable_alpha'
+        assert execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')=='1\t42\n2\t7'
+        assert execute('SELECT * FROM durable ORDER BY id')=='1\t42\n2\t7'
+        return name
+
+    with ExitStack() as stack:
+        locks=[]
+        for url,execute in zip(urls,managed):
+            sql(url,"""CREATE FUNCTION block_backup_end() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    PERFORM pg_advisory_xact_lock(707072);
+                    RAISE EXCEPTION 'interrupted archive completion';
+                END $$;
+                CREATE TRIGGER block_backup_end BEFORE INSERT ON task_run_log FOR EACH ROW
+                WHEN (NEW.task_run_id=11 AND NEW.payload->>'type'='PRIOR_BACKUP_END')
+                EXECUTE FUNCTION block_backup_end()""")
+            lock=stack.enter_context(subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True))
+            lock.stdin.write('BEGIN;SELECT 1 FROM pg_advisory_xact_lock(707072);\n')
+            lock.stdin.flush()
+            assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
+            locks.append(lock)
+        processes=start(stack,'-live')
+        for url in urls:
+            sql(url,task_sql(11,'DELETE FROM durable WHERE id=1; DELETE FROM durable WHERE id=2;')+"""
+                UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=11;
+                INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',11,11,0,'AVAILABLE')""")
+        names=[]
+        for url,execute in zip(urls,managed):
+            wait_for(url,"""SELECT count(*) FROM pg_locks WHERE locktype='advisory' AND objid=707072
+                        AND database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND NOT granted""",'1')
+            names.append(inspect(execute))
+            assert sql(url,"SELECT status FROM task_run WHERE id=11")=='RUNNING'
+        for process in processes:
+            assert process.poll() is None
+            process.kill()
+            process.wait(timeout=10)
+        for lock in locks:
+            lock.communicate('ROLLBACK;\n',timeout=5)
+    for url in urls:
+        sql(url,"""DROP TRIGGER block_backup_end ON task_run_log;
+            DROP FUNCTION block_backup_end();
+            UPDATE replica_heartbeat SET last_heartbeat=now()-interval '2 minutes'""")
+    states=[]
+    with ExitStack() as stack:
+        start(stack,'-restart')
+        for url,execute,name in zip(urls,managed,names):
+            wait_for(url,"SELECT status FROM task_run WHERE id=11",'FAILED')
+            assert inspect(execute)==name
+            state=json.loads(sql(url,"""SELECT json_build_object(
+                'run',(SELECT json_build_array(status,result) FROM task_run WHERE id=11),
+                'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id=11),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=11),
+                'pending',(SELECT count(*) FROM changelog WHERE status='PENDING'),
+                'audit',(SELECT count(*) FROM audit_log))"""))
+            assert state['run']==['FAILED',dict(detail='Task run abandoned: owning replica stopped responding')],state
+            assert state['logs']==[dict(type='PRIOR_BACKUP_START',priorBackupStart={})],state
+            assert not state['delivery'] and not state['pending'],state
+            states.append(state)
+    assert states[0]==states[1],states
+    return dict(name='interrupted durable MySQL archive',**states[0])
+
+
+def backups(root,prefix,go,rust,ports,cancel_only):
     import re
     from verify_org_read import seed
     from verify_login import sql
@@ -261,9 +338,12 @@ def backups(root,prefix,go,rust,ports):
     meta=root/'mysql-backup'
     meta.mkdir()
     records=[]
-    with servers(meta,go,rust,prefix='mysql-backup') as (urls,g,r):
+    managed=[]
+    def restart(urls):
+        records.append(interrupted_archive(meta,urls,[go,rust],managed))
+    with servers(meta,go,rust,prefix='mysql-backup',after_stop=restart) as (urls,g,r):
         seed(urls)
-        managed=[]
+        clients=[]
         for url,number in zip(urls,ports):
             command=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
                      '-upreview','--batch','-N','alpha']
@@ -271,7 +351,10 @@ def backups(root,prefix,go,rust,ports):
             def execute(statement,cmd=command,environ=env):
                 return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
             execute('CREATE DATABASE bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
+            execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
+            execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
             managed.append(execute)
+            clients.append((command,env))
             config=json.loads(admin_metadata(number))
             config['engine']='MYSQL'
             sql(url,f"""DELETE FROM audit_log;
@@ -288,6 +371,8 @@ def backups(root,prefix,go,rust,ports):
                 (7,'DELETE FROM savings WHERE id=1; DELETE FROM savings WHERE id=3; DELETE FROM savings WHERE id=8;','DONE','','1\t37\n3\t11'),
                 (8,'INSERT INTO savings (id, amount) VALUES (1, 50); INSERT INTO savings (id, amount) VALUES (2, 4);','DONE','1\t50\n2\t4',None),
                 (9,'UPDATE savings SET amount=9 WHERE id=1; DELETE FROM savings WHERE id=2;','FAILED','1\t50\n2\t4',None)]:
+            if cancel_only:
+                break
             original=[execute('SELECT * FROM savings ORDER BY id') for execute in managed]
             assert original[0]==original[1]
             for url in urls:
@@ -339,6 +424,61 @@ def backups(root,prefix,go,rust,ports):
                 states.append(state)
             assert states[0]==states[1],(i,states)
             records.append(dict(name='prior backup '+str(i),**states[0]))
+        from verify_task_run_cancel import METHOD as CANCEL
+        canceled=[]
+        for url,port,execute,(command,env) in zip(urls,[g,r],managed,clients):
+            if cancel_only:
+                sql(url,"INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive')")
+            with subprocess.Popen(command+['--unbuffered'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,env=env) as lock:
+                lock.stdin.write("BEGIN; SELECT id FROM held WHERE id=1 FOR UPDATE;\n")
+                lock.stdin.flush()
+                assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
+                sql(url,task_sql(10,'UPDATE held SET amount=40 WHERE id=1;')+"""
+                    UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=10;
+                    INSERT INTO task_run(project,id,task_id,attempt,status)
+                    VALUES ('alpha',10,10,0,'AVAILABLE')""")
+                waiting="SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT' AND trx_query LIKE '%bbdataarchive%'"
+                deadline=time.monotonic()+15
+                while execute(waiting)!='1':
+                    if time.monotonic()>=deadline:
+                        raise AssertionError(('archive lock wait missing','go' if port==g else 'rust',
+                            sql(url,"SELECT status,result FROM task_run WHERE id=10"),
+                            sql(url,"SELECT payload-'replicaId' FROM task_run_log WHERE task_run_id=10")))
+                    time.sleep(.1)
+                history=sql(url,"SELECT count(*) FROM changelog")
+                assert sql(url,"SELECT count(*) FROM changelog WHERE status='PENDING'")=='0'
+                parent='projects/alpha/plans/10/rollout/stages/prod/tasks/-'
+                request=dict(parent=parent,taskRuns=[parent[:-1]+'10/taskRuns/10'])
+                assert call(port,request,'',CANCEL,{})['status']==401
+                assert execute(waiting)=='1'
+                reply=call(port,request,'',CANCEL,{'Authorization':'Bearer '+jwt(OWNER)})
+                assert reply['status']==200,reply
+                wait_for(url,"SELECT status FROM task_run WHERE id=10",'CANCELED')
+                deadline=time.monotonic()+4
+                while execute(waiting)!='0':
+                    assert time.monotonic()<deadline, 'canceled archive copy still waiting'
+                    time.sleep(.1)
+                lock.communicate('ROLLBACK;\n',timeout=5)
+                assert lock.returncode==0
+            name,=[n for n in execute('SHOW TABLES FROM bbdataarchive').splitlines() if n.endswith('_held_alpha')]
+            assert re.fullmatch(r'_\d{14}_held_alpha',name),name
+            assert execute(f'SELECT count(*) FROM bbdataarchive.`{name}`')=='0'
+            assert execute('SELECT * FROM held')=='1\t42'
+            assert sql(url,"SELECT count(*) FROM changelog")==history
+            assert sql(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=10")=='0'
+            state=json.loads(sql(url,"""SELECT json_build_object(
+                'run',(SELECT json_build_array(status,result) FROM task_run WHERE id=10),
+                'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id=10),
+                'audit',(SELECT count(*) FROM audit_log),
+                'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id=10))"""))
+            state['view']=log_view(url,port,10,10)
+            # The standalone fixture creates the initial schema baseline here.
+            sync=['DATABASE_SYNC_START','DATABASE_SYNC_END'] if cancel_only else []
+            assert [e['type'] for e in state['logs']]==sync+['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
+            assert 'context canceled' in state['logs'][-1]['priorBackupEnd']['error'],state
+            canceled.append(json.loads(json.dumps(state).replace(name,'_TIMESTAMP_held_alpha')))
+        assert canceled[0]==canceled[1],canceled
+        records.append(dict(name='cancel blocked archive copy',**canceled[0]))
     return records
 
 
@@ -655,6 +795,7 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--cancel-backup-only',action='store_true')
     parser.add_argument('--backup-only',action='store_true')
     parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
@@ -665,9 +806,9 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
-        if args.backup_only:
-            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False)
-            print(dict(source=PIN,scope='backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+        if args.backup_only or args.cancel_backup_only:
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False,cancel_only=args.cancel_backup_only)
+            print(dict(source=PIN,scope='cancel-backup-only' if args.cancel_backup_only else 'backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         if args.dml_only:
             cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,backup=False)
