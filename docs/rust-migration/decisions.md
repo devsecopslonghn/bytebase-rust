@@ -2633,3 +2633,9 @@ predicate for cancellation diagnostics and task log ranges.
 Send the validated INSERT as a single command. Splitting rows would
 change atomicity, error reporting and versioned file retry behavior.
 Keep generated fields out of the write set.
+
+### MySQL transactions across tables
+
+Check all table engines, integer keys and writable fields before the
+transaction. Keep multi-table prior backups and independent commits
+outside this path until each has its own recovery coverage.

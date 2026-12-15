@@ -5,7 +5,7 @@ use super::{Attempt, Client, Error, json, oneshot};
 use crate::auth::instances::mysql::options;
 use mysql_async::{Conn, prelude::Queryable};
 use regex::Regex;
-use std::{sync::LazyLock, time::Duration};
+use std::{collections::BTreeMap, sync::LazyLock, time::Duration};
 
 // Dropping a query future leaves an InnoDB lock wait active. The caller
 // retains the unpooled session until the control request has finished.
@@ -22,9 +22,8 @@ async fn interrupt(connection_id: u32, opts: mysql_async::OptsBuilder) {
 }
 
 pub(super) struct Script {
-    table: String,
+    tables: BTreeMap<String, Vec<String>>,
     commands: Vec<String>,
-    written: Vec<String>,
     offset: usize,
     has_bom: bool,
     kind: Kind,
@@ -115,15 +114,13 @@ impl Script {
             _ => return None,
         };
         let mut commands = Vec::new();
-        let mut written = Vec::new();
-        let mut table = None;
+        let mut tables = BTreeMap::<String, Vec<String>>::new();
         let sql_body = sheet.body.trim_ascii_end();
         if let Some((kind, name)) = schema_change(sql_body) {
             return Some(Self {
                 kind,
-                table: name.to_owned(),
+                tables: BTreeMap::from([(name.to_owned(), Vec::new())]),
                 commands: vec![sql_body.to_owned()],
-                written,
                 offset: sheet.offset,
                 autocommit: sheet.autocommit,
                 has_bom: sql.starts_with('\u{feff}'),
@@ -148,20 +145,23 @@ impl Script {
             if !identifier(name)
                 || field.is_some_and(|c| c == "id" || !identifier(c))
                 || commands.len() >= 32
-                || table.replace(name).is_some_and(|prev| prev != name)
             {
                 return None;
             }
+            let written = tables.entry(name.to_owned()).or_default();
             if let Some(field) = field {
                 written.push(field.to_owned());
             }
             commands.push(cmd.to_owned());
         }
+        // Independent commits need per-command table validation.
+        if tables.is_empty() || (sheet.autocommit && tables.len() > 1) {
+            return None;
+        }
         Some(Self {
-            table: table?.to_owned(),
+            tables,
             kind: Kind::Data,
             commands,
-            written,
             offset: sheet.offset,
             autocommit: sheet.autocommit,
             has_bom: sql.starts_with('\u{feff}'),
@@ -179,34 +179,37 @@ impl Script {
         meta["schemas"][0]["tables"]
             .as_array()
             .is_some_and(|tables| {
-                tables.iter().any(|t| {
-                    t["name"] == self.table
-                        && t["engine"] == "InnoDB"
-                        && t["indexes"].as_array().is_some_and(|indexes| {
-                            indexes
-                                .iter()
-                                .any(|k| k["primary"] == true && k["expressions"] == json!(["id"]))
-                        })
-                        && t["columns"].as_array().is_some_and(|cols| {
-                            // Generated values are recomputed by InnoDB. Only
-                            // the writable columns can appear in assignments.
-                            let writable = |field: &str| {
-                                cols.iter()
-                                    .any(|c| c["name"] == field && c.get("generation").is_none())
-                            };
-                            writable("id")
-                                && self.written.iter().all(|field| writable(field))
-                                && cols.iter().all(|c| {
-                                    matches!(c["type"].as_str(), Some("int" | "bigint"))
-                                        && c.get("generation").is_none_or(|g| {
-                                            self.kind == Kind::Data
-                                                && matches!(
-                                                    g["type"].as_str(),
-                                                    Some("TYPE_STORED" | "TYPE_VIRTUAL")
-                                                )
-                                        })
+                self.tables.iter().all(|(name, written)| {
+                    tables.iter().any(|t| {
+                        t["name"] == name.as_str()
+                            && t["engine"] == "InnoDB"
+                            && t["indexes"].as_array().is_some_and(|indexes| {
+                                indexes.iter().any(|k| {
+                                    k["primary"] == true && k["expressions"] == json!(["id"])
                                 })
-                        })
+                            })
+                            && t["columns"].as_array().is_some_and(|cols| {
+                                // Generated values are recomputed by InnoDB. Only
+                                // the writable columns can appear in assignments.
+                                let writable = |field: &str| {
+                                    cols.iter().any(|c| {
+                                        c["name"] == field && c.get("generation").is_none()
+                                    })
+                                };
+                                writable("id")
+                                    && written.iter().all(|field| writable(field))
+                                    && cols.iter().all(|c| {
+                                        matches!(c["type"].as_str(), Some("int" | "bigint"))
+                                            && c.get("generation").is_none_or(|g| {
+                                                self.kind == Kind::Data
+                                                    && matches!(
+                                                        g["type"].as_str(),
+                                                        Some("TYPE_STORED" | "TYPE_VIRTUAL")
+                                                    )
+                                            })
+                                    })
+                            })
+                    })
                 })
             })
     }
@@ -347,16 +350,20 @@ impl Script {
         let mut executing = false;
         let body = async {
             if self.kind != Kind::Create {
-                tx.query_drop(format!("SELECT id FROM `{}` LIMIT 0", self.table))
-                    .await
-                    .map_err(driver_error)?;
-                let eligible:Option<u8>=tx.exec_first("SELECT 1 FROM information_schema.TABLES t
+                // Acquire metadata locks in a deterministic order while
+                // executing the original commands in sheet order.
+                for table in self.tables.keys() {
+                    tx.query_drop(format!("SELECT id FROM `{table}` LIMIT 0"))
+                        .await
+                        .map_err(driver_error)?;
+                    let eligible:Option<u8>=tx.exec_first("SELECT 1 FROM information_schema.TABLES t
                 JOIN information_schema.STATISTICS i ON i.TABLE_SCHEMA=t.TABLE_SCHEMA AND i.TABLE_NAME=t.TABLE_NAME
                 WHERE t.TABLE_SCHEMA=DATABASE() AND t.TABLE_NAME=? AND t.ENGINE='InnoDB'
                   AND i.INDEX_NAME='PRIMARY' GROUP BY t.TABLE_NAME
-                  HAVING count(*)=1 AND max(i.COLUMN_NAME)='id'",(&self.table,)).await.map_err(driver_error)?;
-                if eligible != Some(1) {
-                    return Err(Error::Other("unsupported MySQL migration table".into()));
+                  HAVING count(*)=1 AND max(i.COLUMN_NAME)='id'",(table,)).await.map_err(driver_error)?;
+                    if eligible != Some(1) {
+                        return Err(Error::Other("unsupported MySQL migration table".into()));
+                    }
                 }
             }
             let mut offset = batch.offset;
@@ -451,6 +458,34 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn validate_each_table_before_a_transfer() {
+        let sql = "UPDATE savings SET amount=amount - 1 WHERE id=2; UPDATE accounts SET balance=balance + 1 WHERE id=1;";
+        let script = Script::parse(sql).unwrap();
+        assert_eq!(
+            script.tables.keys().map(String::as_str).collect::<Vec<_>>(),
+            ["accounts", "savings"]
+        );
+        assert!(script.backup_plan("alpha").is_none());
+        assert!(Script::parse(&format!("-- txn-mode=off\n{sql}")).is_none());
+        let table = |name: &str, field: &str| {
+            json!({"name":name,"engine":"InnoDB",
+            "indexes":[{"primary":true,"expressions":["id"]}],
+            "columns":[{"name":"id","type":"int"},{"name":field,"type":"bigint"}]})
+        };
+        let mut meta =
+            json!({"schemas":[{"tables":[table("accounts","balance"),table("savings","amount")]}]});
+        assert!(script.supports(&meta.to_string()));
+        for replacement in [
+            table("savings", "balance"),
+            table("unrelated", "amount"),
+            json!({"engine":"MyISAM","name":"savings"}),
+        ] {
+            meta["schemas"][0]["tables"][1] = replacement;
+            assert!(!script.supports(&meta.to_string()));
+        }
+    }
+
     #[test]
     fn bulk_rows_form_one_command() {
         let insert = |pairs: &str| {
@@ -564,7 +599,7 @@ mod tests {
     }
 
     #[test]
-    fn entire_sheet_must_be_single_table_integer_dml() {
+    fn entire_sheet_must_be_integer_dml() {
         let valid = "UPDATE accounts SET balance=55 WHERE id=1;";
         assert!(Script::parse(valid).is_some());
         assert!(Script::parse("UPDATE accounts SET balance=balance - 17 WHERE id=1; UPDATE accounts SET balance=balance + 17 WHERE id=2;").is_some());
@@ -573,7 +608,7 @@ mod tests {
             " UPDATE accounts SET balance=balance + 1 + 1 WHERE id=1;",
             " UPDATE accounts SET balance=balance - 1 WHERE id=1 OR id=2;",
             " DELETE FROM accounts;",
-            " DELETE FROM other WHERE id=1;",
+            " DELETE FROM other WHERE id=f();",
             " COMMIT;",
             " DROP TABLE accounts;",
             " UPDATE accounts SET id=1 WHERE id=2;",

@@ -32,7 +32,9 @@ impl BackupStep {
             Self::Comment => return "failed to set table comment: ".into(),
             Self::Copy { dst, columns } => (dst, columns),
         };
-        let table = &script.table;
+        let Some(table) = script.archive_table() else {
+            return String::new();
+        };
         let create = format!("CREATE TABLE {dst} LIKE `{}`.`{table}`", job.database);
         let names = columns.join(",");
         // The public task log quotes Omni's compound statement, including
@@ -62,6 +64,13 @@ impl BackupStep {
 }
 
 impl Script {
+    fn archive_table(&self) -> Option<&str> {
+        if self.tables.len() != 1 {
+            return None;
+        }
+        Some(self.tables.first_key_value()?.0.as_str())
+    }
+
     pub(in crate::auth::rollouts::scheduler::postgres) fn backup_plan(
         &self,
         database: &str,
@@ -73,7 +82,7 @@ impl Script {
             || !database
                 .bytes()
                 .all(|c| c.is_ascii_alphanumeric() || c == b'_')
-            || database.len() + self.table.len() > 47
+            || database.len() + self.archive_table()?.len() > 47
         {
             return None;
         }
@@ -178,16 +187,18 @@ impl Script {
         let Plan::MysqlRows { keys, mixed } = &job.prior_backup else {
             return Ok(json!({}));
         };
+        let table = self
+            .archive_table()
+            .ok_or_else(|| Error::Other("invalid archive target".into()))?;
         if *mixed {
             return Err(Error::Other(format!(
                 "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table {}.{}",
-                job.database, self.table
+                job.database, table
             )));
         }
         let (client, _) = session
             .connection
             .insert(Self::connect(job, db, secret).await?);
-        let table = &self.table;
         let database = &job.database;
         let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND GENERATION_EXPRESSION='' ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
         if columns.is_empty() {

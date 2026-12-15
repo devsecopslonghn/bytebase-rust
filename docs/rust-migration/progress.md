@@ -2770,3 +2770,9 @@ and arbitrary expressions remain open. Full CI pending.
 
 The MySQL review and execution paths accept bounded integer row lists.
 General insert expressions and multi-table work remain open. Full CI pending.
+
+### 2026-12-16 MySQL transactions across tables
+
+Bounded MySQL integer mutations can span InnoDB tables in a single
+transaction. Multi-table backup and independent commits across tables
+remain open. Full CI pending.

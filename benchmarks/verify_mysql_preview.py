@@ -574,7 +574,8 @@ def crash_transfer(root,urls,managed,binaries,phase):
             if phase==4:
                 add(url,task,'ALTER TABLE ledger ADD COLUMN settled INT NOT NULL DEFAULT 0;')
                 continue
-            add(url,task,f'-- {directive}\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
+            journal='UPDATE transfers SET amount=amount + 3 WHERE id=1; ' if phase in (1,2) else ''
+            add(url,task,f'-- {directive}\n{journal}UPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
             assert execute('SELECT id,balance FROM accounts ORDER BY id')==expected
@@ -601,6 +602,8 @@ def crash_transfer(root,urls,managed,binaries,phase):
                 'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>20),
                 'audit',(SELECT count(*) FROM audit_log))"""))
             state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
+            state['journal']=execute('SET innodb_lock_wait_timeout=5; SELECT amount FROM transfers WHERE id=1 FOR UPDATE')
+            assert state['journal']==('5' if phase==1 else '8'),state
             if phase==4:
                 state['ddl']=execute('SHOW CREATE TABLE ledger')
                 state['ledger']=execute('SELECT id,amount,settled FROM ledger ORDER BY id')
@@ -632,6 +635,7 @@ def transactions(root,prefix,go,rust,ports):
             def execute(statement,cmd=command,environ=env):
                 return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
             execute('CREATE TABLE accounts(id INT PRIMARY KEY,balance BIGINT NOT NULL) ENGINE=InnoDB')
+            execute('CREATE TABLE transfers(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB')
             managed.append((number,execute,command,env))
         meta=root/'dml'
         meta.mkdir()
@@ -662,6 +666,8 @@ def transactions(root,prefix,go,rust,ports):
                     'audit',(SELECT count(*) FROM audit_log),
                     'delivery',(SELECT json_agg(json_build_array(plan_id,event_type) ORDER BY plan_id) FROM plan_webhook_delivery))"""))
                 data['rows']=execute("SELECT id,balance FROM accounts ORDER BY id")
+                data['transfers']=execute("SELECT id,amount FROM transfers ORDER BY id")
+                assert data['transfers']==('1\t5' if i==7 or 9<=i<=20 else ''),data
                 assert data['rows']==expected,data
                 states.append(data)
             assert states[0]==states[1],(i,states)
@@ -669,7 +675,7 @@ def transactions(root,prefix,go,rust,ports):
         for i,stmt,status,expected in [
                 (1,'INSERT INTO accounts (id, balance) VALUES (1, 42);','DONE','1\t42'),
                 (2,'UPDATE accounts SET balance=25 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 7);','DONE','1\t25\n2\t7'),
-                (3,'DELETE FROM accounts WHERE id=2; INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
+                (3,'DELETE FROM accounts WHERE id=2; INSERT INTO transfers (id, amount) VALUES (1, 5); INSERT INTO accounts (id, balance) VALUES (1, 8);','FAILED','1\t25\n2\t7'),
                 (4,'DELETE FROM accounts WHERE id=2; DELETE FROM accounts WHERE id=9;','DONE','1\t25')]:
             for url in urls:
                 add(url,i,stmt)
@@ -682,6 +688,8 @@ def transactions(root,prefix,go,rust,ports):
                 assert select.select([lock.stdout],[],[],10)[0], 'row lock timeout'
                 assert lock.stdout.readline().strip()=='1'
             for number,prefix_sql,expected in [(5,'','1\t25'),(8,'-- txn-mode=off\n','1\t25\n3\t7')]:
+                if number==5:
+                    prefix_sql='INSERT INTO transfers (id, amount) VALUES (3, 7); '
                 for url in urls:
                     add(url,number,prefix_sql+'INSERT INTO accounts (id, balance) VALUES (3, 7); UPDATE accounts SET balance=1 WHERE id=1;')
                 parent=f'projects/alpha/plans/{number}/rollout/stages/prod/tasks/-'
@@ -690,7 +698,7 @@ def transactions(root,prefix,go,rust,ports):
                     while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='1':
                         assert time.monotonic()<deadline, 'missing InnoDB row lock wait'
                         time.sleep(.1)
-                    wait_for(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={number} AND payload->>'type'='COMMAND_EXECUTE'",'2')
+                    wait_for(url,f"SELECT count(*) FROM task_run_log WHERE task_run_id={number} AND payload->>'type'='COMMAND_EXECUTE'",'3' if number==5 else '2')
                     reply=call(port,dict(parent=parent,taskRuns=[parent[:-1]+f'{number}/taskRuns/{number}']),'',METHOD,{'Authorization':'Bearer '+jwt(OWNER)})
                     assert reply['status']==200,reply
                     wait_for(url,f"SELECT status FROM task_run WHERE id={number}",'CANCELED')
@@ -698,6 +706,7 @@ def transactions(root,prefix,go,rust,ports):
                     while execute("SELECT count(*) FROM information_schema.innodb_trx WHERE trx_state='LOCK WAIT'")!='0':
                         assert time.monotonic()<deadline, 'canceled transaction still waiting on row lock'
                         time.sleep(.1)
+                    execute("SET innodb_lock_wait_timeout=2; SELECT id FROM transfers WHERE id=3 FOR UPDATE")
                     # The canceled transaction already inserted id 3. Check its lock is gone too.
                     execute("SET innodb_lock_wait_timeout=2; SELECT id FROM accounts WHERE id=3 FOR UPDATE")
                 compare(number,'CANCELED',expected)
@@ -713,7 +722,7 @@ def transactions(root,prefix,go,rust,ports):
             assert sum(row.get('transactionControl',{}).get('type')=='BEGIN' for row in logs)==1,logs
             assert any('1205' in row.get('commandResponse',{}).get('error','') for row in logs),logs
         for url in urls:
-            add(url,7,'\ufeff-- txn-mode=on\r\n-- txn-isolation=READ COMMITTED\r\n  INSERT INTO accounts (id, balance) VALUES (2, 0); UPDATE accounts SET balance=balance - 5 WHERE id=1; UPDATE accounts SET balance=balance + 5 WHERE id=2;')
+            add(url,7,'\ufeff-- txn-mode=on\r\n-- txn-isolation=READ COMMITTED\r\n  INSERT INTO accounts (id, balance) VALUES (2, 0); UPDATE accounts SET balance=balance - 5 WHERE id=1; UPDATE accounts SET balance=balance + 5 WHERE id=2; INSERT INTO transfers (id, amount) VALUES (1, 5);')
         compare(7,'DONE','1\t20\n2\t5')
         for number,statement,status,expected in [
                 (9,'UPDATE accounts SET balance=balance + 2 WHERE id=1; INSERT INTO accounts (id, balance) VALUES (2, 8); DELETE FROM accounts WHERE id=1;','FAILED','1\t22\n2\t5'),

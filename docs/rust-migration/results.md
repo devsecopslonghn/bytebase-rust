@@ -5482,3 +5482,21 @@ the order of the remaining steps. The build and HA timer are unchanged.
 See benchmarks/results/m2-ci-balance-before.json for individual job times.
 The first integrated CI includes the key list and bulk insert commits.
 Timing and full verification on the combined revision remain pending.
+
+### 2026-12-16 MySQL transactions across tables
+
+The combined CI covers key lists, bulk inserts and workflow scheduling.
+
+[CI 49591748162](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49591748162) on 8944c92da546d9bec5b10eaf30c98dee7f52bd38 was pending at local freeze.
+
+On base 8944c92, incremental check took 4 s and 61 focused tests
+took 43 s. The debug build took 48 s. The debug comparison took
+158 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (518 passed, 5 ignored). One release build took 695 s.
+The 8 affected suites took 490 s on that release, with 211 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared accounts and transfer rows after commit, duplicate key
+rollback, cancellation under lock, and restart on either side of commit.
+Verified task logs, synchronized metadata, audit and webhook state.
+See benchmarks/results/m2-mysql-multi-table-* for timing and suite totals.

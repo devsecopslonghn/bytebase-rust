@@ -1551,7 +1551,8 @@
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
-        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1655,7 +1656,8 @@
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
         "benchmarks/results/m2-mysql-key-lists-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json",
+        "benchmarks/results/m2-mysql-multi-table-affected.json"
       ],
       "status": "implementing"
     },
@@ -3080,7 +3082,8 @@
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
-        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
       ],
       "dependencies": [
         "metadata",
@@ -3206,7 +3209,8 @@
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
         "benchmarks/results/m2-mysql-key-lists-affected.json",
-        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json",
+        "benchmarks/results/m2-mysql-multi-table-affected.json"
       ],
       "status": "implementing"
     },
@@ -3588,7 +3592,8 @@
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
-        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3654,7 +3659,8 @@
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
         "benchmarks/results/m2-mysql-key-lists-affected.json",
-        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json",
+        "benchmarks/results/m2-mysql-multi-table-affected.json"
       ],
       "status": "implementing"
     },

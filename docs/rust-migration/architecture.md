@@ -2355,3 +2355,9 @@ Migration commands retain their order and original SQL text.
 The review worker and MySQL task executor validate the same two-column
 INSERT form. A statement can contain up to 32 integer rows. Each INSERT
 produces one command range and one response, including affected rows.
+
+### MySQL transactions across tables
+
+The executor groups writable columns by table for eligibility checks.
+Acquire metadata locks in table name order before sending the commands
+in their original order inside one InnoDB transaction.
