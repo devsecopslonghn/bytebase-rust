@@ -1521,7 +1521,9 @@
         "ParseTransactionConfig",
         "directiveShift",
         "FailStaleTaskRuns",
-        "runVersionedRelease"
+        "runVersionedRelease",
+        "backupData",
+        "backupPosition"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1542,7 +1544,8 @@
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
-        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1586,7 +1589,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
-        "src/auth/rollouts/scheduler/postgres/release.rs"
+        "src/auth/rollouts/scheduler/postgres/release.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1637,7 +1641,8 @@
         "benchmarks/results/m2-mysql-autocommit-affected.json",
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/verify_task_versioned.py",
-        "benchmarks/results/m2-mysql-release-affected.json"
+        "benchmarks/results/m2-mysql-release-affected.json",
+        "benchmarks/results/m2-mysql-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -2987,7 +2992,9 @@
         "DatabaseCreateExecutor",
         "DatabaseMigrateExecutor",
         "FailStaleTaskRuns",
-        "runVersionedRelease"
+        "runVersionedRelease",
+        "backupData",
+        "backupPosition"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3027,7 +3034,8 @@
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
-        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
       ],
       "dependencies": [
         "metadata",
@@ -3066,7 +3074,9 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/review_run/worker/projections.rs",
         "src/auth/instances/mysql.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/rollouts/runs/rollback/mysql.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3144,7 +3154,8 @@
         "benchmarks/results/m2-mysql-recovery-affected.json",
         "benchmarks/results/m2-mysql-autocommit-affected.json",
         "benchmarks/results/m2-mysql-ddl-affected.json",
-        "benchmarks/results/m2-mysql-release-affected.json"
+        "benchmarks/results/m2-mysql-release-affected.json",
+        "benchmarks/results/m2-mysql-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -3492,7 +3503,9 @@
         "ParseTransactionConfig",
         "directiveShift",
         "FailStaleTaskRuns",
-        "runVersionedRelease"
+        "runVersionedRelease",
+        "backupData",
+        "backupPosition"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3509,7 +3522,8 @@
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
-        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3537,7 +3551,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
-        "src/auth/rollouts/scheduler/postgres/release.rs"
+        "src/auth/rollouts/scheduler/postgres/release.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3564,7 +3579,8 @@
         "benchmarks/results/m2-mysql-autocommit-affected.json",
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/verify_task_versioned.py",
-        "benchmarks/results/m2-mysql-release-affected.json"
+        "benchmarks/results/m2-mysql-release-affected.json",
+        "benchmarks/results/m2-mysql-backup-affected.json"
       ],
       "status": "implementing"
     },

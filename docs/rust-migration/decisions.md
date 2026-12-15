@@ -2578,3 +2578,10 @@ A committed revision is the skip marker for a versioned release. Never
 infer success from a task log. A crash after target commit and before
 revision persistence still requires reconciliation. Limit MySQL files to
 the existing statement subset and tables valid at preflight.
+
+### MySQL prior backup
+
+Restrict backup to validated single statements with a simple source
+database name. INSERT has no existing rows to copy. A skipped backup
+does not require archive metadata. A failed copy must stop the migration
+before it writes source data.

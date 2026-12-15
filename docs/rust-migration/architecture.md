@@ -2301,3 +2301,10 @@ PostgreSQL and MySQL share release validation and revision persistence.
 The MySQL worker checks each file against the initial target catalog,
 opens a dedicated connection per file and records one final snapshot.
 A retry skips committed versions and executes remaining files in order.
+
+### MySQL prior backup
+
+The MySQL executor checks for the archive database before migration
+history starts. A supported UPDATE or DELETE copies the keyed row to a
+timestamped table in bbdataarchive and labels it with the task and source.
+The archive has its own queued schema sync.

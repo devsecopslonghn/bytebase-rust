@@ -123,20 +123,19 @@ impl Attempt {
             let release = release::Release::load(tx, &row, retries, mysql).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
         } else if meta["engine"] == "MYSQL" {
-            // Omni MySQL runs a transaction once even with a project retry policy.
-            if row.get::<_, &str>(11).parse::<bool>().ok()?
-                && !row.get::<_, &str>(12).parse::<bool>().ok()?
-            {
-                return None;
-            }
+            let backup = row.get::<_, &str>(11).parse::<bool>().ok()?
+                && !row.get::<_, &str>(12).parse::<bool>().ok()?;
             let sql: &str = row.get(7);
             if Sha256::digest(sql.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
                 return None;
             }
-            (
-                Work::Mysql(mysql::Script::parse(sql)?),
-                backup::Plan::Disabled,
-            )
+            let script = mysql::Script::parse(sql)?;
+            let plan = if backup {
+                script.backup_plan(row.get(5))?
+            } else {
+                backup::Plan::Disabled
+            };
+            (Work::Mysql(script), plan)
         } else {
             let script: String = row.get(7);
             if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
@@ -236,7 +235,12 @@ impl Attempt {
         result: Result<(), Error>,
     ) -> Result<(), Error> {
         let (status, payload) = match result {
-            Ok(()) if matches!(self.prior_backup, backup::Plan::Copy { .. }) => {
+            Ok(())
+                if matches!(
+                    self.prior_backup,
+                    backup::Plan::Copy { .. } | backup::Plan::MysqlRow(_)
+                ) =>
+            {
                 ("DONE", json!({"hasPriorBackup":true}))
             }
             Ok(()) => ("DONE", json!({})),

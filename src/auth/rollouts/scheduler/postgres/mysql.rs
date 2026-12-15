@@ -1,5 +1,6 @@
 //! Execute integer DML or one additive InnoDB schema change per sheet.
 //! MySQL implicitly commits DDL, so never combine it with DML here.
+mod backup;
 use super::{Attempt, Client, Error, json, oneshot};
 use crate::auth::instances::mysql::options;
 use mysql_async::{Conn, prelude::Queryable};
@@ -176,9 +177,12 @@ impl Script {
         secret: &str,
         cancel: oneshot::Receiver<()>,
     ) -> Result<(), Error> {
+        let mut cancel = cancel;
+        if !matches!(job.prior_backup, super::backup::Plan::Disabled) {
+            self.backup(job, db, secret, &mut cancel).await?;
+        }
         let session = Self::connect(job, db, secret).await?;
         let history = job.history(db).await?;
-        let mut cancel = cancel;
         let result = self.execute_file(job, db, session, &mut cancel).await;
         // Go classifies the original sheet for schema history, before
         // stripping the BOM for execution. It snapshots unclassified SQL.

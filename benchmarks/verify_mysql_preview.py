@@ -40,6 +40,7 @@ CREATE DATABASE alpha;
 CREATE DATABASE `team db`;
 CREATE DATABASE oceanbase;
 CREATE TABLE zulu.entries (id INT PRIMARY KEY, payload JSON);
+GRANT SELECT, CREATE, INSERT, ALTER ON bbdataarchive.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE ON zulu.* TO 'preview'@'127.0.0.1';
 CREATE DATABASE __public;
 GRANT SHOW DATABASES, PROCESS ON *.* TO 'preview'@'127.0.0.1';
@@ -231,7 +232,7 @@ def editor(urls, ports):
     return records
 
 
-def workers(root,prefix,go,rust,*,create=True,dml=True):
+def workers(root,prefix,go,rust,*,create=True,dml=True,backup=True):
     """Use one disposable MySQL per implementation, with separate metadata per workflow."""
     from contextlib import ExitStack
     records=[]
@@ -245,6 +246,90 @@ def workers(root,prefix,go,rust,*,create=True,dml=True):
             records.extend(create_databases(root,prefix,go,rust,ports))
         if dml:
             records.extend(transactions(root,prefix,go,rust,ports))
+        if backup:
+            records.extend(backups(root,prefix,go,rust,ports))
+    return records
+
+
+def backups(root,prefix,go,rust,ports):
+    import re
+    from verify_org_read import seed
+    from verify_login import sql
+    from verify_task_pg import admin_metadata,task_sql,wait_for
+    from verify_task_versioned import log_view
+    from verify_task_rollback import METHOD as PREVIEW,call
+    meta=root/'mysql-backup'
+    meta.mkdir()
+    records=[]
+    with servers(meta,go,rust,prefix='mysql-backup') as (urls,g,r):
+        seed(urls)
+        managed=[]
+        for url,number in zip(urls,ports):
+            command=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
+                     '-upreview','--batch','-N','alpha']
+            env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')
+            def execute(statement,cmd=command,environ=env):
+                return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
+            execute('CREATE DATABASE bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
+            managed.append(execute)
+            config=json.loads(admin_metadata(number))
+            config['engine']='MYSQL'
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO instance(workspace,resource_id,environment,metadata)
+                    VALUES ('ws-a','local','prod',$m${json.dumps(config)}$m$);
+                INSERT INTO db(instance,project,name) VALUES ('local','alpha','alpha')""")
+        for i,stmt,status,expected,archived in [
+                (1,'UPDATE savings SET amount=40 WHERE id=1;','FAILED','1\t42\n2\t7',None),
+                (2,'UPDATE savings SET amount=41 WHERE id=1;','DONE','1\t41\n2\t7',None),
+                (3,'INSERT INTO savings (id, amount) VALUES (3, 9);','DONE','1\t41\n2\t7\n3\t9',None),
+                (4,'UPDATE savings SET amount=amount - 3 WHERE id=1;','DONE','1\t38\n2\t7\n3\t9','1\t41'),
+                (5,'DELETE FROM savings WHERE id=2;','DONE','1\t38\n3\t9','2\t7')]:
+            for url in urls:
+                if i==3:
+                    sql(url,"INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive')")
+                payload=json.dumps(dict(skipPriorBackup=i==2))
+                sql(url,task_sql(i,stmt)+f"""UPDATE task SET payload=payload||'{{"enablePriorBackup":true}}' WHERE id={i};
+                    INSERT INTO task_run(project,id,task_id,attempt,status,payload)
+                    VALUES ('alpha',{i},{i},0,'AVAILABLE','{payload}')""")
+            states=[]
+            for url,port,execute in zip(urls,[g,r],managed):
+                wait_for(url,f"SELECT status FROM task_run WHERE id={i}",status)
+                wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={i}",'1')
+                state=json.loads(sql(url,f"""SELECT json_build_object(
+                    'run',(SELECT json_build_array(status,result) FROM task_run WHERE id={i}),
+                    'history',(SELECT json_agg(json_build_array(status,payload,sync_history IS NULL) ORDER BY created_at) FROM changelog),
+                    'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={i}),
+                    'audit',(SELECT count(*) FROM audit_log),
+                    'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id={i}))"""))
+                state['rows']=execute('SELECT * FROM savings ORDER BY id')
+                assert state['rows']==expected,state
+                state['view']=log_view(url,port,i,i)
+                tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
+                assert len(tables)==max(0,i-3),state
+                if archived is not None:
+                    event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
+                    item,=event['priorBackupEnd']['priorBackupDetail']['items']
+                    name=item['targetTable']['table']
+                    assert re.fullmatch(r'_\d{14}_savings_alpha',name) and name in tables,name
+                    state['archive']=execute(f'SELECT * FROM bbdataarchive.`{name}`')
+                    assert state['archive']==archived,state
+                    state['comment']=execute(f"SELECT table_comment FROM information_schema.tables WHERE table_schema='bbdataarchive' AND table_name='{name}'")
+                    assert state['comment']==f'task {i}, source table (alpha, savings)',state
+                    resource=f'projects/alpha/plans/{i}/rollout/stages/prod/tasks/{i}/taskRuns/{i}'
+                    assert call(port,dict(name=resource),'',PREVIEW,{})['status']==401
+                    reply=call(port,dict(name=resource),'',PREVIEW,{'Authorization':'Bearer '+jwt(OWNER)})
+                    assert reply['status']==200,reply
+                    restore=reply['body']['statement']
+                    assert name in restore,restore
+                    state['restore']=restore
+                    state['restored']=execute('BEGIN; '+restore+'\nSELECT * FROM savings ORDER BY id; ROLLBACK;')
+                    assert state['restored']==('1\t41\n2\t7\n3\t9' if i==4 else '1\t38\n2\t7\n3\t9'),state
+                    assert execute('SELECT * FROM savings ORDER BY id')==expected
+                    state['audit_after']=sql(url,'SELECT count(*) FROM audit_log')
+                    state=json.loads(json.dumps(state).replace(name,'_TIMESTAMP_savings_alpha'))
+                states.append(state)
+            assert states[0]==states[1],(i,states)
+            records.append(dict(name='prior backup '+str(i),**states[0]))
     return records
 
 
@@ -561,6 +646,7 @@ def main():
     parser = argparse.ArgumentParser()
     for key in ('source','go-binary','binary'):
         parser.add_argument('--'+key,required=True,type=Path)
+    parser.add_argument('--backup-only',action='store_true')
     parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
@@ -570,12 +656,16 @@ def main():
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-mysql-preview-') as tmp:
         root=Path(tmp)
+        if args.backup_only:
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,dml=False)
+            print(dict(source=PIN,scope='backup-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
+            return
         if args.dml_only:
-            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False)
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),create=False,backup=False)
             print(dict(source=PIN,scope='dml-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         if args.create_only:
-            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False)
+            cases=workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),dml=False,backup=False)
             print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         with target(root,args.prefix.resolve()) as number, servers(

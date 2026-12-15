@@ -29,7 +29,7 @@ fn changes<'a>(
     static DML: LazyLock<Regex> = LazyLock::new(|| {
         let name = r"(?:[a-z_][a-z_0-9]{0,63}|`[a-z_][a-z_0-9]{0,63}`)";
         let value = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,9})?|NULL|TRUE|FALSE|'(?:[a-z0-9 _.,-]|'')*')";
-        let pair = format!(r"{name}\s*=\s*{value}");
+        let pair = format!(r"{name}\s*=\s*(?:{value}|{name} [+-] -?[0-9]{{1,9}})");
         let op = format!(
             r"(?:UPDATE\s+((?:{name}\.)?{name})\s+SET\s+({pair}(?:\s*,\s*{pair})*)|DELETE\s+FROM\s+((?:{name}\.)?{name}))"
         );
@@ -246,7 +246,20 @@ mod tests {
         assert_eq!(result.sql, sql);
         assert!(changes(sql, &item, "DB", false).is_err());
         assert!(changes(sql, &item, "DB", true).is_ok());
-        for suffix in ["SELECT 1", "DELETE FROM db.t;", "UPDATE db.t SET a=rand();"] {
+        let delta = changes(
+            "UPDATE t SET amount=amount - 3 WHERE id=1;",
+            &item,
+            "db",
+            false,
+        )
+        .unwrap();
+        assert_eq!(delta.fields, ["amount"]);
+        for suffix in [
+            "UPDATE t SET amount=amount - f();",
+            "SELECT 1",
+            "DELETE FROM db.t;",
+            "UPDATE db.t SET a=rand();",
+        ] {
             assert!(changes(&format!("{sql}{suffix}"), &item, "db", false).is_err());
         }
     }

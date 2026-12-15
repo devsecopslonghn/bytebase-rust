@@ -2724,3 +2724,9 @@ sheets and backup execution remain open. Full CI pending.
 MySQL versioned releases support bounded files on an existing schema.
 Declarative releases, arbitrary SQL and backup execution remain open.
 Affected checks passed. Full CI pending.
+
+### 2026-12-15 MySQL prior backup execution
+
+MySQL prior backup covers a single keyed integer statement. Multi-table
+and multi-statement archives, complex predicates and full backup recovery
+remain open. Full CI pending.

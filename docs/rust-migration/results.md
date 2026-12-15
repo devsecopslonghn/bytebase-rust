@@ -5288,3 +5288,26 @@ Compared a three-file release through duplicate failure, retry and replay.
 Checked a non-idempotent debit, insert, index, persisted revisions,
 release pointer, task log API, snapshots and delivery.
 See benchmarks/results/m2-mysql-release-* for timing and suite totals.
+
+### 2026-12-15 MySQL prior backup execution
+
+[CI 49545232808](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49545232808) passed all seven jobs on
+68817525cff6d2573d00ed0f43bab9ef72b7a4e7 in 27 min 53 s.
+
+[CI 49550808563](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49550808563) on 9ef26e64cb476478f06f9c9ba663cc27139519f0 was pending at local freeze.
+
+On base 9ef26e6, incremental check took 2 s and 56 focused tests
+took 29 s. The debug build took 14 s. The debug comparison took
+46 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (513 passed, 5 ignored). One release build took 694 s.
+The 11 affected suites took 577 s on that release, with 261 paired
+cases, 36 Connect-Web calls and 19 Rust checks. Full CI pending.
+
+The first comparison showed MySQL backup columns start at one. Corrected
+the stored and API positions. Applied generated restore SQL in a disposable
+transaction and confirmed the original rows before rolling it back.
+Compared missing archive, explicit skip, insert, update and delete.
+Checked the live source and archive rows, table comment, log API,
+persisted task result, audit count, delivery and history. Compared
+generated names after validating their timestamp and source suffix.
+See benchmarks/results/m2-mysql-backup-* for timing and suite totals.
