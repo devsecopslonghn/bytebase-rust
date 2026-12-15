@@ -47,6 +47,9 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let literal_column = literal_column("");
     let column =
         format!(r"{id}\s+(?:(?:{ty}|{literal_column})(?:\s+NOT\s+NULL)?|{required_default})");
+    let comment = format!(
+        r"COMMENT\s+ON\s+(?:TABLE\s+public\.{id}|COLUMN\s+public\.{id}\.{id})\s+IS\s+(?:NULL|{text})"
+    );
     let primary = format!(r"(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY");
     let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+(?:NOT\s+NULL\s+)?{primary}|{column})");
     let create = format!(
@@ -77,7 +80,7 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
         r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|(?P<unique_key>{unique})|{rename}|{rename_table}|{nullable}|{remove}|{change_type}|{default})"
     );
     Regex::new(&format!(
-        r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table}|{create_index}|(?P<drop_index>{drop_index}))\s*(?:;|\z)"
+        r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|(?P<comment>{comment})|{drop_table}|{create_index}|(?P<drop_index>{drop_index}))\s*(?:;|\z)"
     ))
     .unwrap()
 });
@@ -298,7 +301,9 @@ impl Script {
                     return None;
                 }
                 if autocommit
-                    && (parts.name("drop_index").is_some() || parts.name("unique_key").is_some())
+                    && (parts.name("drop_index").is_some()
+                        || parts.name("unique_key").is_some()
+                        || parts.name("comment").is_some())
                 {
                     return None;
                 }
@@ -1077,6 +1082,23 @@ mod tests {
 #[cfg(test)]
 mod literal_defaults {
     use super::Script;
+    #[test]
+    fn table_comments_require_whole_commands() {
+        let parsed = Script::parse(
+            "COMMENT ON TABLE public.t IS 'O''Brien; text'; COMMENT ON COLUMN public.t.id IS NULL;",
+        )
+        .unwrap();
+        assert!(parsed.changes_schema);
+        assert_eq!(parsed.ends.len(), 2);
+        for input in [
+            "COMMENT ON TABLE public.t IS 'bad",
+            "COMMENT ON COLUMN public.t.id IS lower('abc');",
+            "COMMENT ON TABLE public.t IS 'ok'; SELECT 1;",
+            "COMMENT ON INDEX public.ix IS NULL;",
+        ] {
+            assert!(Script::parse(input).is_none());
+        }
+    }
     #[test]
     fn constants_preserve_command_boundaries() {
         let script=Script::parse("CREATE TABLE public.t(a int DEFAULT 12 NOT NULL, active boolean DEFAULT false); ALTER TABLE public.t ADD COLUMN note text DEFAULT 'it''s; ok'; ALTER TABLE public.t ALTER COLUMN a SET DEFAULT 3; ALTER TABLE public.t ALTER COLUMN active DROP DEFAULT;").unwrap();

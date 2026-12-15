@@ -3,7 +3,7 @@
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
     "cases": 31,
     "web_calls": 8,
-    "rust_guards": 2,
+    "rust_guards": 3,
     "status": "passed",
     "services_cleaned": true
   },
@@ -824,7 +824,8 @@
                         "name": "amount",
                         "position": 2,
                         "nullable": true,
-                        "type": "numeric(10,2)"
+                        "type": "numeric(10,2)",
+                        "comment": "Price; it's net"
                       }
                     ],
                     "indexes": [
@@ -893,6 +894,7 @@
                       }
                     ],
                     "indexSize": "24576",
+                    "comment": "Owner's ledger \u6771\u4eac",
                     "owner": "preview"
                   }
                 ],
@@ -905,7 +907,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n",
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n",
           {
             "name": "preserve"
           },
@@ -1026,7 +1028,8 @@
                         "name": "amount",
                         "position": 2,
                         "nullable": true,
-                        "type": "numeric(10,2)"
+                        "type": "numeric(10,2)",
+                        "comment": "Price; it's net"
                       }
                     ],
                     "indexes": [
@@ -1140,6 +1143,7 @@
                       }
                     ],
                     "indexSize": "40960",
+                    "comment": "Owner's ledger \u6771\u4eac",
                     "owner": "preview"
                   }
                 ],
@@ -1152,7 +1156,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n",
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n",
           {
             "name": "preserve"
           },
@@ -1232,7 +1236,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
         },
         "cookies": []
       }
@@ -1242,7 +1246,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
         },
         "cookies": []
       }
@@ -1253,7 +1257,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
         },
         "cookies": []
       }
@@ -1266,7 +1270,7 @@
           "contentType": "application/zip",
           "files": {
             "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
-            "schemas/public/tables/ledger.sql": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+            "schemas/public/tables/ledger.sql": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCOMMENT ON TABLE \"public\".\"ledger\" IS 'Owner''s ledger \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"ledger\".\"amount\" IS 'Price; it''s net';\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
           }
         },
         "cookies": []

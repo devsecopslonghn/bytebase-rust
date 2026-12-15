@@ -2059,3 +2059,11 @@ Collect up to eight relation OIDs from the ordered table list. Query
 pg_attribute once per group and group the rows by relation OID, retaining
 attribute order. Drain the group in table name order before loading more.
 This preserves key associations even when OID order differs from name order.
+
+### PostgreSQL table and column comments
+
+The catalog reader loads public table comments with relation metadata
+and column comments in the existing column batches. Restore SQL and
+definition exports share the same renderer for these comments. The
+migration worker recognizes complete COMMENT ON TABLE and COMMENT ON
+COLUMN statements and records their byte ranges with other DDL.

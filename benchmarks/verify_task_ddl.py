@@ -71,7 +71,9 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.journal DROP COLUMN IF EXISTS seq;'
         ' ALTER TABLE public.journal ADD COLUMN info text;'
         " UPDATE public.journal SET info='active' WHERE id=1;",
-        'CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
+        "COMMENT ON TABLE public.accounts IS 'O''Brien; ledger';"
+        " COMMENT ON COLUMN public.accounts.amount IS 'in cents';"
+        ' CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
         ' CREATE UNIQUE INDEX by_amount ON public.accounts (amount, id DESC);'
         ' ALTER TABLE public.clients RENAME TO customers;'
         ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
@@ -80,7 +82,9 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' CREATE TABLE public.accounts(id integer);',
-        'CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
+        "COMMENT ON TABLE public.accounts IS 'O''Brien; ledger';"
+        " COMMENT ON COLUMN public.accounts.amount IS 'in cents';"
+        ' CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
         ' CREATE UNIQUE INDEX by_amount ON public.accounts (amount, id DESC);'
         ' ALTER TABLE public.clients RENAME TO customers;'
         ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
@@ -89,13 +93,17 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' DROP TABLE IF EXISTS public.journal RESTRICT;',
-        'DROP INDEX public.by_amount RESTRICT;'
+        'COMMENT ON TABLE public.accounts IS NULL;'
+        ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
+        ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
         ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
-        'DROP INDEX public.by_amount RESTRICT;'
+        'COMMENT ON TABLE public.accounts IS NULL;'
+        ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
+        ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
         ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
@@ -195,6 +203,14 @@ def exercise(urls, ports, targets):
             if plan >= 10:
                 accounts = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
                                 for t in ns['tables'] if t['name']=='accounts')
+                commented = plan in (11,12)
+                assert accounts.get('comment') == ("O'Brien; ledger" if commented else None)
+                amount = next(c for c in accounts['columns'] if c['name']=='amount')
+                assert amount.get('comment') == ('in cents' if commented else None)
+                assert ("O''Brien; ledger" in data['projection'][1]) == commented
+                actual = sql(managed, """SELECT obj_description(attrelid,'pg_class'),col_description(attrelid,attnum)
+                    FROM pg_attribute WHERE attrelid='public.accounts'::regclass AND attname='amount'""")
+                assert actual == ("O'Brien; ledger|in cents" if commented else '|')
                 by_name = {idx['name']:idx for idx in accounts.get('indexes', [])}
                 assert ('ix_balance' in by_name) == (plan>=11)
                 assert ('by_amount' in by_name) == (plan in (11,12))

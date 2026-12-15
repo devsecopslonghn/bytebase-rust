@@ -100,8 +100,14 @@ def verify(urls, ports, targets, rust_log):
     check('gateway scoped', SCOPED, rest=True, expected=200)
     for _, managed in targets:
         sql(managed, """CREATE INDEX z_amount ON ledger(amount DESC NULLS LAST, id ASC NULLS FIRST);
-            CREATE UNIQUE INDEX a_identifier ON ledger(id DESC, amount);""")
+            CREATE UNIQUE INDEX a_identifier ON ledger(id DESC, amount);
+            COMMENT ON TABLE ledger IS 'Owner''s ledger 東京';
+            COMMENT ON COLUMN ledger.amount IS 'Price; it''s net';""")
     indexed = check('standalone indexes', expected=200)['state'][1]
+    ledger = indexed[3]['schemas'][0]['tables'][0]
+    assert ledger['comment']=="Owner's ledger 東京"
+    assert ledger['columns'][1]['comment']=="Price; it's net"
+    assert "Owner''s ledger 東京" in indexed[4] and "Price; it''s net" in indexed[4]
     indexes = indexed[3]['schemas'][0]['tables'][0]['indexes']
     assert [i['name'] for i in indexes] == ['a_identifier','ledger_pkey','z_amount']
     assert indexes[0]['unique'] and 'isConstraint' not in indexes[0]
@@ -133,7 +139,9 @@ def verify(urls, ports, targets, rust_log):
     assert dump.index('PRIMARY KEY') < dump.index('UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;') < dump.index('UNIQUE (id) DEFERRABLE;') < dump.index('CREATE UNIQUE INDEX')
     for _, managed in targets:
         sql(managed, """ALTER TABLE ledger DROP CONSTRAINT aa_amount, DROP CONSTRAINT z_id;
-            DROP INDEX z_amount, a_identifier""")
+            DROP INDEX z_amount, a_identifier;
+            COMMENT ON COLUMN ledger.amount IS NULL;
+            COMMENT ON TABLE ledger IS NULL""")
     assert check('removed indexes', rest=True, expected=200)['state'][1] == local
     # Reverse creation order so that OID order differs from the exported
     # table order. Use only the isolated synthetic PostgreSQL server log.
@@ -166,6 +174,15 @@ def verify(urls, ports, targets, rust_log):
     for _, managed in targets:
         sql(managed, 'DROP TABLE '+','.join(names))
     assert check('restore single table after column overflow', expected=200)['state'][1] == local
+    # A large comment must not silently disappear from the restore SQL.
+    managed = targets[1][1]
+    sql(managed, "COMMENT ON COLUMN ledger.amount IS '"+'x'*1025+"'")
+    before = state(urls[1])
+    reply = call(ports[1], dict(name=NAME), '', '/bytebase.v1.DatabaseService/SyncDatabase',
+                 {'Authorization':'Bearer '+jwt(OWNER)})
+    assert reply['status']==501 and reply['body']['code']=='unimplemented', reply
+    assert state(urls[1]) == before
+    sql(managed, 'COMMENT ON COLUMN ledger.amount IS NULL')
     # A user trigger cannot be represented by the current Rust dump.
     managed = targets[1][1]
     sql(managed, """CREATE TRIGGER reject_projection BEFORE UPDATE ON ledger
@@ -358,7 +375,7 @@ def main():
             web = json.loads(subprocess.check_output([
                 'node', Path(__file__).parent/'connect-web-client/database-sync.mjs',
                 f'http://127.0.0.1:{go}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
-    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=2, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=3, status='passed', services_cleaned=True)
     report = Path('benchmarks/results/database-sync-cases.json')
     if args.catalog_only:
         summary['scope'] = 'catalog-only'

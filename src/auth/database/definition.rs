@@ -232,6 +232,15 @@ fn comment(v: &Value, object: &str) -> String {
         .unwrap_or_default()
 }
 
+pub(in crate::auth) fn table_comments(sql: &mut String, table: &Value, object: &str) {
+    sql.push_str(&comment(table, &format!("TABLE {object}")));
+    for col in list(table, "columns") {
+        if let (Some(field), Some(_)) = (col["name"].as_str(), col["comment"].as_str()) {
+            sql.push_str(&comment(col, &format!("COLUMN {object}.{}", quote(field))));
+        }
+    }
+}
+
 fn render(meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
     only(
         meta,
@@ -399,6 +408,7 @@ fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
                 "position",
                 "type",
                 "nullable",
+                "comment",
                 "notNullConstraintName",
                 "default",
             ],
@@ -500,9 +510,9 @@ fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
     }
     let mut sql = format!("CREATE TABLE {object} (\n{}\n);\n\n", lines.join(",\n"));
     sql += &owner(t, &format!("TABLE {object}"), sdl);
+    table_comments(&mut sql, t, &object);
     sql += &alter;
     sql += &standalone;
-    sql += &comment(t, &format!("TABLE {object}"));
     Ok(sql)
 }
 

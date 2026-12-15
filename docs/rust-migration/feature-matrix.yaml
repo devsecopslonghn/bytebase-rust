@@ -444,7 +444,8 @@
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
         "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
-        "Render authorized GetSchemaString editor drafts independently of stored objects and concurrent requests. DiffMetadata supports literal defaults on a single public table."
+        "Render authorized GetSchemaString editor drafts independently of stored objects and concurrent requests. DiffMetadata supports literal defaults on a single public table.",
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -491,7 +492,8 @@
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-index-export-affected.json",
-        "benchmarks/results/m2-editor-preview-affected.json"
+        "benchmarks/results/m2-editor-preview-affected.json",
+        "benchmarks/results/m2-postgres-comments-affected.json"
       ],
       "status": "implementing"
     },
@@ -2584,7 +2586,8 @@
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
-        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns."
+        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
       ],
       "dependencies": [
         "metadata"
@@ -2607,7 +2610,8 @@
         "benchmarks/results/database-sync-cases.json",
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
-        "benchmarks/results/m2-catalog-batches-affected.json"
+        "benchmarks/results/m2-catalog-batches-affected.json",
+        "benchmarks/results/m2-postgres-comments-affected.json"
       ],
       "status": "implementing"
     },
@@ -2695,7 +2699,8 @@
         "Run transactional PostgreSQL CREATE INDEX and DROP INDEX on public tables. Check rollback, cancellation and recovery after target commit.",
         "Execute named PostgreSQL UNIQUE constraints on direct column keys. Distinguish a duplicate at commit from a conflict fixed before commit and retain recovery history.",
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
-        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns."
+        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
       ],
       "dependencies": [
         "metadata",
@@ -2771,7 +2776,8 @@
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-editor-preview-affected.json",
-        "benchmarks/results/m2-catalog-batches-affected.json"
+        "benchmarks/results/m2-catalog-batches-affected.json",
+        "benchmarks/results/m2-postgres-comments-affected.json"
       ],
       "status": "implementing"
     },
@@ -3172,7 +3178,8 @@
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
         "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
-        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns."
+        "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3202,7 +3209,8 @@
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-index-export-affected.json",
         "benchmarks/results/m2-editor-preview-affected.json",
-        "benchmarks/results/m2-catalog-batches-affected.json"
+        "benchmarks/results/m2-catalog-batches-affected.json",
+        "benchmarks/results/m2-postgres-comments-affected.json"
       ],
       "status": "implementing"
     },

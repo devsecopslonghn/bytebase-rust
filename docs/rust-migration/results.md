@@ -4595,3 +4595,30 @@ The fixture checks defaults and keys across reversed creation order,
 rejects a 129-column final table without replacing the previous snapshot,
 and restores the original one-table state before testing contention.
 See benchmarks/results/m2-catalog-batches-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL table and column comments
+
+[CI 49442620703](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49442620703) passed all seven jobs on
+a48a0ab7e8d39df749a4ea593253e5fcfc96f2b7 in 25 min 28 s.
+
+[CI 49446236162](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49446236162) on f586a8a2725c0e3fc821dd2a9912f10de6edf346 was pending at local freeze.
+
+Catalog batching CI had not started at local freeze.
+
+On base 4b6de05, incremental check took 2 s and 23 focused tests
+took 22 s. The debug build took 32 s and the comparison took
+58 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (484 passed, 5 ignored). One release build took 676 s.
+The 17 affected suites took 469 s on that release, with 412 paired
+cases, 60 Connect-Web calls and 16 Rust checks. Full CI pending.
+
+The initial debug comparison found a restore ordering mismatch. Emit
+table and column comments before separate constraints and indexes, as
+in the pinned catalog writer. Check comments in the database catalog, restore SQL, named object
+definitions, editor previews and single and multi-file SDL. Preserve
+Unicode and escaped quotes. The task comparison runs a failing change
+before the successful write and a failed removal before successful
+removal. Compare the live target, history, task logs and audit. Reject
+an oversized column comment without overwriting the existing projection.
+See database-sync, schema-export and task-ddl cases.
+See benchmarks/results/m2-postgres-comments-* for timing and suite totals.

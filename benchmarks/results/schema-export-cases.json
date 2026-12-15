@@ -23,7 +23,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
         },
         "cookies": []
       }
@@ -59,7 +59,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
         },
         "cookies": []
       }
@@ -102,7 +102,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
         },
         "cookies": []
       }
@@ -112,7 +112,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
         },
         "cookies": []
       }
@@ -134,7 +134,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
         },
         "cookies": []
       }
@@ -171,7 +171,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
         },
         "cookies": []
       }
@@ -215,7 +215,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
         },
         "cookies": []
       }
@@ -226,7 +226,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
         },
         "cookies": []
       }
@@ -240,7 +240,7 @@
           "files": {
             "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
             "schemas/extra/schema.sql": "CREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\n",
-            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n",
+            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n",
             "schemas/public/views/listed.sql": "CREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n",
             "schemas/extra/tables/events.sql": "CREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
           }
@@ -257,7 +257,7 @@
           "files": {
             "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
             "schemas/extra/schema.sql": "CREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\n",
-            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n",
+            "schemas/public/tables/item.sql": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n",
             "schemas/public/views/listed.sql": "CREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n",
             "schemas/extra/tables/events.sql": "CREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
           }
@@ -271,7 +271,7 @@
         "status": 200,
         "body": {
           "contentType": "text/plain; charset=utf-8",
-          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n"
         },
         "cookies": []
       }
@@ -303,7 +303,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"pending\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -313,7 +313,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"pending\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -323,7 +323,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"pending\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -400,7 +400,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
         },
         "cookies": []
       }
@@ -410,7 +410,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
         },
         "cookies": []
       }
@@ -420,7 +420,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"new\"\"item\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"new\"\"item\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"new\"\"item\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"new\"\"item\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"new\"\"item\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"new\"\"item\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"new\"\"item\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -430,7 +430,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
         },
         "cookies": []
       }
@@ -493,7 +493,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
         },
         "cookies": []
       }
@@ -503,7 +503,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"draft_one\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"draft_one\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_one\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"draft_one\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"draft_one\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"draft_one\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_one\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -513,7 +513,7 @@
       "reply": {
         "status": 200,
         "body": {
-          "schemaString": "CREATE TABLE \"public\".\"draft_two\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"draft_two\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_two\" (score DESC);\n\n"
+          "schemaString": "CREATE TABLE \"public\".\"draft_two\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nCOMMENT ON COLUMN \"public\".\"draft_two\".\"score\" IS 'Owner''s score';\n\nALTER TABLE ONLY \"public\".\"draft_two\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_two\" (score DESC);\n\n"
         },
         "cookies": []
       }
@@ -523,7 +523,7 @@
     {
       "backend": "go",
       "binary": false,
-      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
       "backend": "go",
@@ -533,13 +533,13 @@
     {
       "backend": "go",
       "binary": false,
-      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     },
     {
       "backend": "rust",
       "binary": false,
-      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
       "backend": "rust",
@@ -549,13 +549,13 @@
     {
       "backend": "rust",
       "binary": false,
-      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     },
     {
       "backend": "go",
       "binary": true,
-      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
       "backend": "go",
@@ -565,13 +565,13 @@
     {
       "backend": "go",
       "binary": true,
-      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     },
     {
       "backend": "rust",
       "binary": true,
-      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+      "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
       "backend": "rust",
@@ -581,7 +581,7 @@
     {
       "backend": "rust",
       "binary": true,
-      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
+      "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     }
   ]

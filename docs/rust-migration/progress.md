@@ -2542,3 +2542,9 @@ PostgreSQL catalog sync and migration snapshots read columns for eight
 tables per batch. Local release comparisons passed, including stale writes,
 restart and task execution. Full CI pending. Broader engine coverage,
 runtime benchmarks and comprehensive schema support remain open.
+
+### 2026-12-15 PostgreSQL table and column comments
+
+PostgreSQL sync, schema exports and transactional migration tasks
+handle simple table and column comments. General COMMENT statements
+and index comments remain open. Affected checks passed. Full CI pending.

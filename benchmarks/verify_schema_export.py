@@ -22,9 +22,9 @@ def prepare(urls):
     seed(urls)
     key=dict(name="item_pk",expressions=["tenant","id"],primary=True,unique=True,
              isConstraint=True,type="btree",descending=[False,False])
-    table=dict(name="item",owner="alice",columns=[
+    table=dict(name="item",owner="alice",comment="O'Brien 東京",columns=[
         dict(name="id",type="integer",position=1),
-        dict(name="tenant",type="uuid",position=2),
+        dict(name="tenant",type="uuid",position=2,comment="Owner's ID"),
         dict(name="label",type="text",position=3,nullable=True,default="'O''Brien'::text")],indexes=[
              dict(name="by_name",expressions=["label","tenant"],type="btree",descending=[True,False],
                   definition="CREATE INDEX by_name ON public.item USING btree (label DESC NULLS LAST, tenant NULLS FIRST);"),
@@ -48,7 +48,7 @@ def draft(table='pending'):
     return dict(name='instances/foreign/databases/other',characterSet='UTF8',
         schemas=[dict(name='public', tables=[dict(name=table,columns=[
             dict(name='id',type='bigint',position=1),
-            dict(name='score',type='integer',position=2,default='3'),
+            dict(name='score',type='integer',position=2,default='3',comment="Owner's score"),
             dict(name='note',type='text',position=3,nullable=True)],
             indexes=[dict(name='proposed_pk',primary=True,unique=True,isConstraint=True,expressions=['id']),
                      dict(name='by_score',expressions=['score'],descending=[True])])])])

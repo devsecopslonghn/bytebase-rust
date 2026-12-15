@@ -2334,3 +2334,12 @@ batch is visible. Reject an oversized table or a missing set of columns
 before publishing the snapshot. This trades a larger transient buffer for
 fewer round trips. The isolated verifier captures executed SQL only on
 the disposable managed PostgreSQL target to check statement counts.
+
+### Preserve comments in both projections and restore SQL
+
+Bound public table and column comments to 1,024 bytes each on catalog
+reads. Keep index and archive column comments outside this subset.
+For transactional task execution accept simple public identifiers and
+the existing bounded ASCII literal grammar or NULL. Use doubled quotes
+for apostrophes in SQL output. A semicolon inside a quoted comment
+belongs to the literal.

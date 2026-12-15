@@ -35,7 +35,8 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
               AND k.conrelid=c.oid AND k.conindid=t.tgconstrindid AND k.contype IN ('p','u')
               AND k.condeferrable AND t.tgisinternal AND t.tgenabled='O'
               AND t.tgfoid='pg_catalog.unique_key_recheck'::regproc)))
-       OR c.reltablespace<>0 OR (n.nspname='public' AND obj_description(c.oid,'pg_class') IS NOT NULL)
+       OR c.reltablespace<>0 OR (n.nspname='public' AND obj_description(c.oid,'pg_class') IS NOT NULL
+         AND (c.relkind<>'r' OR octet_length(obj_description(c.oid,'pg_class'))>1024))
        OR (n.nspname='bbdataarchive' AND (c.relkind<>'r'
          OR c.relname !~ '^_[0-9]{14}_[a-z_][a-z0-9_]*$'
          OR COALESCE(obj_description(c.oid,'pg_class'),'') !~ '^task [0-9]+, source table [(][a-z_][a-z0-9_]*, [a-z_][a-z0-9_]*[)]$'))
@@ -59,7 +60,8 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
           'bool'::regtype,'uuid'::regtype,'date'::regtype,'timestamp'::regtype,'timestamptz'::regtype,
           'varchar'::regtype,'numeric'::regtype)
        OR a.attcollation NOT IN (0,'"default"'::regcollation)
-       OR col_description(c.oid,a.attnum) IS NOT NULL)) ORDER BY n.nspname"#;
+       OR (col_description(c.oid,a.attnum) IS NOT NULL
+           AND (n.nspname<>'public' OR octet_length(col_description(c.oid,a.attnum))>1024)))) ORDER BY n.nspname"#;
 
 const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.reltuples::bigint,0),
     pg_table_size(c.oid),pg_indexes_size(c.oid),c.oid,obj_description(c.oid,'pg_class')
@@ -68,7 +70,7 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
     nn.conname,
     a.atthasdef,CASE WHEN octet_length(ad.adbin::text)<=4096 THEN pg_get_expr(ad.adbin,a.attrelid) END,
-    a.attrelid
+    a.attrelid,col_description(a.attrelid,a.attnum)
  FROM pg_attribute a
  LEFT JOIN pg_attrdef ad ON ad.adrelid=a.attrelid AND ad.adnum=a.attnum
  LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
@@ -260,6 +262,9 @@ async fn tables(
                 original
             };
             let mut value = json!({"name":field,"position":col.get::<_,i16>(1),"type":ty});
+            if let Some(comment) = col.get::<_, Option<&str>>(8) {
+                value["comment"] = json!(comment);
+            }
             let default = if col.get::<_, bool>(5) {
                 let Some(expr) = col
                     .get::<_, Option<&str>>(6)
@@ -364,14 +369,20 @@ async fn tables(
             table["indexes"] = Value::Array(indexes);
         }
         table["columns"] = Value::Array(fields);
-        tables.push(table);
         if archive {
+            tables.push(table);
             continue;
         }
         dump.push_str(&format!("CREATE TABLE \"public\".\"{name}\" (\n{}\n);\n\nALTER TABLE \"public\".\"{name}\" OWNER TO \"{owner}\";\n\n",definitions.join(",\n")));
+        crate::auth::database::definition::table_comments(
+            dump,
+            &table,
+            &format!(r#""public"."{name}""#),
+        );
         dump.push_str(&constraints);
         dump.push_str(&unique_keys);
         dump.push_str(&standalone);
+        tables.push(table);
     }
     Ok(by_table.is_empty().then_some(tables))
 }
