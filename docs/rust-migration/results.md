@@ -4622,3 +4622,29 @@ removal. Compare the live target, history, task logs and audit. Reject
 an oversized column comment without overwriting the existing projection.
 See database-sync, schema-export and task-ddl cases.
 See benchmarks/results/m2-postgres-comments-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL editor ordering and pagination
+
+[CI 49446236162](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49446236162) passed all seven jobs on
+f586a8a2725c0e3fc821dd2a9912f10de6edf346 in 26 min 17 s.
+
+[CI 49449962929](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49449962929) on 4b6de0566b3346ca2ad3a00d49908808127e8f2c was pending at local freeze.
+
+PostgreSQL comment CI had not started at local freeze.
+
+On base f6b27c5, incremental check took 3 s and 11 focused tests
+took 17 s. The focused loopback comparison took
+94 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (485 passed, 5 ignored). One release build took 676 s.
+The 12 affected suites took 185 s on that release, with 831 paired
+cases, 204 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+The first focused test caught removal of OFFSET during row capping.
+Replace only the numeric limit and retain the original suffix.
+Use the focused loopback test executable for iteration. Exercise
+ordinal ordering, NULL placement, offsets, request caps and policy limits
+with the real Go server. Compare CSV, JSON, SQL and XLSX exports and the
+original statement in history. Check JIT query and export grants against
+modified sort and page text. See sql-query-cases.json. The separate
+discovery fixture retains the known abrupt TLS close discrepancy.
+See benchmarks/results/m2-editor-pages-* for timing and suite totals.

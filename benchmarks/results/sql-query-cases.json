@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 196,
-    "web_calls": 44,
-    "rust_guards": 10,
+    "cases": 211,
+    "web_calls": 48,
+    "rust_guards": 13,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1146,6 +1146,51 @@
       ]
     },
     {
+      "label": "export CSV ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "id,label,enabled,amount\n3,,,"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+            "limit": 1,
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export CSV mixed capped",
       "reply": {
         "status": 200,
@@ -1420,6 +1465,51 @@
       ]
     },
     {
+      "label": "export JSON ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": null,\n    \"enabled\": null,\n    \"id\": 3,\n    \"label\": null\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+            "limit": 1,
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export JSON mixed capped",
       "reply": {
         "status": 200,
@@ -1685,6 +1775,51 @@
           "request": {
             "name": "instances/shared/databases/alpha",
             "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"id\",\"label\",\"enabled\",\"amount\") VALUES (3,NULL,NULL,NULL);"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+            "limit": 1,
             "format": "SQL"
           },
           "resource": "instances/shared/databases/alpha",
@@ -2024,6 +2159,84 @@
           "request": {
             "name": "instances/shared/databases/alpha",
             "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "id"
+                ],
+                [
+                  "B1",
+                  "label"
+                ],
+                [
+                  "C1",
+                  "enabled"
+                ],
+                [
+                  "D1",
+                  "amount"
+                ],
+                [
+                  "A2",
+                  "3"
+                ],
+                [
+                  "B2",
+                  ""
+                ],
+                [
+                  "C2",
+                  ""
+                ],
+                [
+                  "D2",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 8 OFFSET 1;",
+            "limit": 1,
             "format": "XLSX"
           },
           "resource": "instances/shared/databases/alpha",
@@ -2875,6 +3088,441 @@
       },
       "history": [],
       "audit": []
+    },
+    {
+      "label": "ordered",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "O'Reilly"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "stringValue": "1.50"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    },
+                    {
+                      "stringValue": "one,; UNION ALL SELECT"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "0.25"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "3",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 3 ASC NULLS FIRST, 1 DESC;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 3 ASC NULLS FIRST, 1 DESC;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 3 ASC NULLS FIRST, 1 DESC;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "3",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 3 ASC NULLS FIRST, 1 DESC;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "ordered cap",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 50 OFFSET 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 50 OFFSET 1;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "offset only",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "O'Reilly"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "stringValue": "1.50"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL OFFSET 1 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL OFFSET 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL OFFSET 1;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL OFFSET 1 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "past page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "label",
+                "enabled",
+                "amount"
+              ],
+              "columnTypeNames": [
+                "INT8",
+                "TEXT",
+                "BOOL",
+                "NUMERIC"
+              ],
+              "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1 OFFSET 3;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 8 OFFSET 3;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 8 OFFSET 3;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "label",
+                  "enabled",
+                  "amount"
+                ],
+                "columnTypeNames": [
+                  "INT8",
+                  "TEXT",
+                  "BOOL",
+                  "NUMERIC"
+                ],
+                "statement": "SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50 UNION ALL SELECT 3, NULL, NULL, NULL LIMIT 1 OFFSET 3;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "quoted page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n"
+              ],
+              "columnTypeNames": [
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": " LIMIT 9 OFFSET 2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1 LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n"
+                ],
+                "columnTypeNames": [
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
     },
     {
       "label": "mixed",
@@ -7542,6 +8190,229 @@
       ]
     },
     {
+      "label": "page read",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;"
+            }
+          ],
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-page"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;"
+              }
+            ],
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-page"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export page export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-page",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "n\n4"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-page"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "changed offset",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+              "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 1;",
+              "permissionDenied": {
+                "requiredPermissions": [
+                  "bb.sql.select"
+                ],
+                "resources": [
+                  "instances/shared/databases/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 1;",
+          "QUERY",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+                "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 1;",
+                "permissionDenied": {
+                  "requiredPermissions": [
+                    "bb.sql.select"
+                  ],
+                  "resources": [
+                    "instances/shared/databases/alpha"
+                  ]
+                }
+              }
+            ]
+          },
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "changed sort",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: instances/shared/databases/alpha"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 ASC LIMIT 1 OFFSET 0;",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: instances/shared/databases/alpha"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 ASC LIMIT 1 OFFSET 0;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
       "label": "viewer without grant",
       "reply": {
         "status": 200,
@@ -8739,6 +9610,94 @@
                 ],
                 "rowsCount": "4",
                 "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 LIMIT 4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "TEAM policy ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "6"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "4",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 4 OFFSET 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 11 OFFSET 2;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 11 OFFSET 2;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "4",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 4 OFFSET 2;"
               }
             ]
           },
@@ -10626,6 +11585,129 @@
       ]
     },
     {
+      "label": "ENTERPRISE policy ordered page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "9"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "8"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "6"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "5"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "4"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "3"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "2"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "9",
+              "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 9 OFFSET 2;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 11 OFFSET 2;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 11 OFFSET 2;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "9",
+                "statement": "SELECT 0 UNION ALL SELECT 1 UNION ALL SELECT 2 UNION ALL SELECT 3 UNION ALL SELECT 4 UNION ALL SELECT 5 UNION ALL SELECT 6 UNION ALL SELECT 7 UNION ALL SELECT 8 UNION ALL SELECT 9 UNION ALL SELECT 10 UNION ALL SELECT 11 ORDER BY 1 DESC LIMIT 9 OFFSET 2;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "ENTERPRISE policy default",
       "reply": {
         "status": 200,
@@ -11941,6 +13023,11 @@
     {
       "backend": "go",
       "binary": false,
+      "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "columns": [
         "id",
         "label"
@@ -12028,6 +13115,11 @@
     {
       "backend": "rust",
       "binary": false,
+      "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "columns": [
         "id",
         "label"
@@ -12115,6 +13207,11 @@
     {
       "backend": "go",
       "binary": true,
+      "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "columns": [
         "id",
         "label"
@@ -12198,6 +13295,11 @@
       "backend": "rust",
       "binary": true,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
     },
     {
       "backend": "rust",

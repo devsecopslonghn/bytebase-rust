@@ -2067,3 +2067,12 @@ and column comments in the existing column batches. Restore SQL and
 definition exports share the same renderer for these comments. The
 migration worker recognizes complete COMMENT ON TABLE and COMMENT ON
 COLUMN statements and records their byte ranges with other DDL.
+
+### PostgreSQL editor result pages
+
+Query and Export resolve the original statement against IAM and eligible
+JIT grants. Validate the entire literal batch before opening a managed
+connection. Each sort key is an ordinal in the projection, with optional
+direction and NULL placement. The PostgreSQL server orders rows and
+applies the offset. Preserve the original SQL in query history when the
+execution limit changes.

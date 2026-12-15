@@ -144,12 +144,13 @@ def policy_cases(plan, urls, ports):
     reader = 'instances/reader/databases/alpha'
     query = ' UNION ALL '.join(f'SELECT {i}' for i in range(12))
     for label,stmt,count in [('many',query,cap),('existing',query+' LIMIT 2',2),
-                             ('clamped',query+' LIMIT 11;',cap)]:
+                             ('clamped',query+' LIMIT 11;',cap),
+                             ('ordered page',query+' ORDER BY 1 DESC LIMIT 11 OFFSET 2;',cap)]:
         pair = [checked(invoke(url,port,statement=stmt),count) for url,port in zip(urls,ports)]
         assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(plan,label,pair)
         assert pair[0]['history'][0][3]==stmt
         rows = pair[0]['reply']['body']['results'][0]['rows']
-        assert [int(row['values'][0]['int64Value']) for row in rows]==list(range(count))
+        assert [int(row['values'][0]['int64Value']) for row in rows]==(list(range(9,9-count,-1)) if label=='ordered page' else list(range(count)))
         yield dict(label=plan+' policy '+label,**pair[0])
     for label,opts,status,limit in [
         ('default',{},200,cap),
@@ -199,6 +200,7 @@ def export_cases():
         yield fmt+' denied',dict(format=fmt,name='instances/shared/databases/zulu',subject=USER)
     for fmt in ('CSV','JSON','SQL','XLSX'):
         yield fmt+' mixed',dict(format=fmt,statement=MIXED)
+        yield fmt+' ordered page',dict(format=fmt,statement=MIXED[:-1]+' ORDER BY 1 DESC LIMIT 8 OFFSET 1;',limit=1)
         yield fmt+' mixed capped',dict(format=fmt,statement=MIXED,limit=2,rest=True,name=SCOPED)
         yield fmt+' empty',dict(format=fmt,statement='SELECT 1 AS id LIMIT 0;')
         yield fmt+' batch',dict(format=fmt,statement="SELECT 42; SELECT 'x;y' AS txt;")
@@ -412,6 +414,12 @@ def grant_cases(urls,ports,reader):
             assert reply['body'].get('appliedAccessGrant')==applied
         records.append(dict(label=label,**value))
 
+    page='SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;'
+    grant('viewer-page',creator=USER,statement=page,export=True)
+    check('page read','viewer-page',subject=USER,statement=page)
+    check('page export','viewer-page',subject=USER,statement=page,export=True)
+    denied('changed offset',statement=page.replace('OFFSET 0','OFFSET 1'))
+    denied('changed sort',statement=page.replace('DESC','ASC'),export=True)
     denied('viewer without grant')
     denied('viewer export without grant',export=True)
     grant('viewer-read',creator=USER)
@@ -464,6 +472,11 @@ def exercise(root, go, rust, source):
             assert not blocked['history'] and len(blocked['audit'])==1
             assert 'synthetic-secret' not in json.dumps(blocked)
         for label,statement,limit,count in [
+                ('ordered',MIXED[:-1]+' ORDER BY 3 ASC NULLS FIRST, 1 DESC;',0,3),
+                ('ordered cap',MIXED[:-1]+' ORDER BY 1 DESC LIMIT 50 OFFSET 1;',1,1),
+                ('offset only',MIXED[:-1]+' OFFSET 1;',1,1),
+                ('past page',MIXED[:-1]+' LIMIT 8 OFFSET 3;',1,0),
+                ('quoted page',"SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1;",1,1),
                 ('mixed',MIXED,0,3),
                 ('mixed cap',MIXED,2,2),
                 ('mixed SQL cap',MIXED[:-1]+' LIMIT 1;',2,1),
@@ -489,7 +502,10 @@ def exercise(root, go, rust, source):
                     assert result['queryPlan']['format'] in ('TEXT','JSON','XML','YAML')
                     assert not result['queryPlan'].get('executed') and 'masked' not in result
             records.append(dict(label=label, **answers[0]))
-        for label, statement in [('relation', 'SELECT * FROM accounts;'),
+        for label, statement in [('invalid key','SELECT 1 ORDER BY 2;'),
+                                 ('unsafe order','SELECT 1 ORDER BY random();'),
+                                 ('offset write','SELECT 1 OFFSET 1; DELETE FROM accounts;'),
+                                 ('relation', 'SELECT * FROM accounts;'),
                                  ('union table','SELECT 1 UNION ALL SELECT id FROM accounts;'),
                                  ('inconsistent width','SELECT 1 UNION ALL SELECT 1, 2;'),
                                  ('union write','SELECT 1 UNION ALL SELECT 2; DELETE FROM accounts;'),
@@ -502,7 +518,7 @@ def exercise(root, go, rust, source):
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==44
+        assert len(web)==48
         return records,web
 
 
@@ -639,7 +655,7 @@ def main():
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=10,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=13,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

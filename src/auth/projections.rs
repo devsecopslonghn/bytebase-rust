@@ -29,8 +29,15 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
     static UNION: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"\A[ \t\r\n]+(?i-u:UNION)[ \t\r\n]+(?i-u:ALL)[ \t\r\n]+").unwrap()
     });
+    // Ordinals refer only to projected values. Named expressions and
+    // functions could introduce dependencies outside the authorized batch.
+    static ORDER: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\A(?i-u:[ \t\r\n]+ORDER[ \t\r\n]+BY[ \t\r\n]+)").unwrap());
+    static KEY: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A(?i-u:([1-9][0-9]{0,2})(?:[ \t\r\n]+(?:ASC|DESC))?(?:[ \t\r\n]+NULLS[ \t\r\n]+(?:FIRST|LAST))?)").unwrap()
+    });
     static END: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\A(?:[ \t\r\n]+(?i-u:LIMIT)[ \t\r\n]+[0-9]{1,9})?[ \t\r\n]*(?:;|\z)").unwrap()
+        Regex::new(r"\A(?i-u:(?:[ \t\r\n]+LIMIT[ \t\r\n]+[0-9]{1,9})?(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?[ \t\r\n]*)(?:;|\z)").unwrap()
     });
     const SPACE: [char; 4] = [' ', '\t', '\r', '\n'];
     let mut statements = Vec::new();
@@ -86,17 +93,34 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
             }
             rest = &rest[join.end()..];
         }
+        if let Some(order) = ORDER.find(rest) {
+            rest = &rest[order.end()..];
+            let mut keys = 0;
+            loop {
+                let key = KEY.captures(rest)?;
+                keys += 1;
+                if keys > 16 || key[1].parse::<usize>().ok()? > columns.len() {
+                    return None;
+                }
+                rest = &rest[key.get(0)?.end()..];
+                let Some(next) = rest.trim_start_matches(SPACE).strip_prefix(',') else {
+                    break;
+                };
+                rest = next.trim_start_matches(SPACE);
+            }
+        }
         rest = &rest[END.find(rest)?.end()..];
         statements.push(&original[..original.len() - rest.len()]);
     }
     (!statements.is_empty()).then_some(statements)
 }
 
-// Called only for validated editor projections. A terminal integer LIMIT
-// cannot be inside a literal or a quoted alias (both end in a quote).
+// Match LIMIT and an optional trailing OFFSET only on validated projections.
+// A quoted literal or alias would end in a quote instead of a digit.
 pub(super) fn limit_projection(sql: &str, limit: i32) -> std::borrow::Cow<'_, str> {
-    static LIMIT: LazyLock<Regex> =
-        LazyLock::new(|| Regex::new(r"[ \t\r\n]+(?i-u:LIMIT)[ \t\r\n]+([0-9]{1,9})\z").unwrap());
+    static LIMIT: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"(?i-u:[ \t\r\n]+LIMIT[ \t\r\n]+([0-9]{1,9})(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?)\z").unwrap()
+    });
     if limit <= 0 {
         return sql.into();
     }
@@ -109,7 +133,7 @@ pub(super) fn limit_projection(sql: &str, limit: i32) -> std::borrow::Cow<'_, st
         if value.as_str().parse::<i32>().unwrap() <= limit {
             return sql.into();
         }
-        return format!("{}{limit}{}", &body[..value.start()], &sql[body.len()..]).into();
+        return format!("{}{limit}{}", &body[..value.start()], &sql[value.end()..]).into();
     }
     format!("{body} LIMIT {limit}{}", &sql[body.len()..]).into()
 }
@@ -162,6 +186,32 @@ mod tests {
     }
 
     #[test]
+    fn editor_sort_keys_are_bounded_by_the_projection() {
+        let sql = "SELECT 1,'a' UNION ALL SELECT 2,NULL ORDER BY 2 DESC NULLS LAST, 1 ASC LIMIT 30 OFFSET 1;";
+        assert_eq!(projection_statements(sql).unwrap(), [sql]);
+        assert!(!constant_projections(sql));
+        assert_eq!(limit_projection(sql, 2), sql.replace("30", "2"));
+        assert_eq!(limit_projection(sql, 40), sql);
+        assert_eq!(
+            limit_projection("SELECT 8 OFFSET 1;", 2),
+            "SELECT 8 OFFSET 1 LIMIT 2;"
+        );
+        for tail in [
+            "ORDER BY 0",
+            "ORDER BY 2",
+            "ORDER BY 1,",
+            "ORDER BY random()",
+            "ORDER BY 1 LIMIT 2 OFFSET -1",
+            "OFFSET 1; UPDATE t SET x=1",
+            "LIMIT 2 OFFSET 1 LIMIT 5",
+            "ORDER BY 1 NULLS",
+            "ORDER BY 1 ASC DESC",
+        ] {
+            assert!(projection_statements(&format!("SELECT 1 {tail}")).is_none());
+        }
+    }
+
+    #[test]
     fn union_columns_preserve_quoted_delimiters_and_type_boundaries() {
         let sql = r#"SELECT NULL AS id, 'x,; UNION ALL SELECT' AS "a,""b" UNION ALL SELECT 2, 'two'; SELECT TRUE;"#;
         let parts = projection_statements(sql).unwrap();
@@ -181,7 +231,7 @@ mod tests {
             "SELECT 1 UNION ALL SELECT 2 FROM accounts;",
             "SELECT 1 UNION ALL SELECT 2; DELETE FROM accounts;",
             "SELECT 1 UNION ALL SELECT current_user;",
-            "SELECT 1 UNION ALL SELECT 2 LIMIT 3 OFFSET 1;",
+            "SELECT 1 UNION ALL SELECT 2 LIMIT 3 OFFSET 1+1;",
             "SELECT 1 UNION ALL SELECT 2 UNION ALL",
         ] {
             assert!(projection_statements(bad).is_none(), "{bad}");

@@ -2343,3 +2343,12 @@ For transactional task execution accept simple public identifiers and
 the existing bounded ASCII literal grammar or NULL. Use doubled quotes
 for apostrophes in SQL output. A semicolon inside a quoted comment
 belongs to the literal.
+
+### Restrict editor ordering to projected positions
+
+Allow up to 16 sort keys with positions from one through the result width,
+using at most three digits. Keep expressions, named keys and relation
+reads outside the literal grammar. Match only a numeric LIMIT followed
+by an optional numeric OFFSET at the end of a validated statement.
+A smaller policy limit replaces the LIMIT digits and preserves OFFSET.
+The separate plan and review recognizer keeps its existing grammar.

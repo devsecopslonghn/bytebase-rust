@@ -58,6 +58,12 @@ for(const binary of [false,true]){
     assert.equal(page.rowsCount,1n);
     assert.equal(page.rows[0].values[0].kind.value,7n);
     records.push({backend,binary,limited:page.statement});
+    const sorted=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 8 OFFSET 1;",limit:1},opts);
+    const [window]=sorted.results;
+    assert.equal(window.rowsCount,1n);
+    assert.equal(window.rows[0].values[0].kind.value,2n);
+    assert.match(window.statement,/LIMIT 1 OFFSET 1/);
+    records.push({backend,binary,ordered:window.statement});
     const union=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 1 AS id, 'one' AS label UNION ALL SELECT 9007199254740993, 'two' UNION ALL SELECT 3, NULL;",limit:2},opts);
     const [set]=union.results;
     assert.equal(set.rowsCount,2n);

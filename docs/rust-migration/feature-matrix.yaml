@@ -57,7 +57,8 @@
       ],
       "contracts": [
         "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. CreateAccessGrant covers PostgreSQL constant projections with direct flag rules, human or immediate approval, TTL and absolute expiry. General query analysis, CEL, multilingual segmentation and notifications remain open.",
-        "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart."
+        "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
+        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -81,7 +82,8 @@
         "benchmarks/results/m2-grant-create-affected.json",
         "benchmarks/verify_sql_query.py",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-editor-jit-affected.json"
+        "benchmarks/results/m2-editor-jit-affected.json",
+        "benchmarks/results/m2-editor-pages-affected.json"
       ],
       "status": "implementing"
     },
@@ -1746,7 +1748,8 @@
         "Export bounded PostgreSQL constant reads as the statement and its CSV, JSON, PostgreSQL INSERT or XLSX result in a download ZIP. Enforce database access and bb.sql.export, record EXPORT history and omit content and passwords from audit.",
         "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and remote destinations remain open.",
         "Encrypt every SQL Editor download entry with WinZip AES-256 AE-2 when ExportRequest.password is nonempty. Keep the password and archive out of audits, check data access, history, client download bytes and compatibility with the pinned reader.",
-        "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart."
+        "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
+        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1777,7 +1780,8 @@
         "benchmarks/results/history-cases.json",
         "benchmarks/fixtures/zip-read/main.go",
         "benchmarks/results/m2-download-aes-affected.json",
-        "benchmarks/results/m2-editor-jit-affected.json"
+        "benchmarks/results/m2-editor-jit-affected.json",
+        "benchmarks/results/m2-editor-pages-affected.json"
       ],
       "status": "implementing"
     },
@@ -2195,7 +2199,8 @@
       ],
       "source_symbols": [],
       "contracts": [
-        "Query access, masking, export permissions/destinations, audit, limits and cancellation"
+        "Query access, masking, export permissions/destinations, audit, limits and cancellation",
+        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant."
       ],
       "dependencies": [
         "metadata",
@@ -2204,7 +2209,8 @@
       ],
       "rust_paths": [],
       "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+        "Pending source tracing and executable acceptance fixtures",
+        "benchmarks/results/m2-editor-pages-affected.json"
       ],
       "status": "discovered"
     },

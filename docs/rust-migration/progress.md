@@ -2548,3 +2548,11 @@ runtime benchmarks and comprehensive schema support remain open.
 PostgreSQL sync, schema exports and transactional migration tasks
 handle simple table and column comments. General COMMENT statements
 and index comments remain open. Affected checks passed. Full CI pending.
+
+### 2026-12-15 PostgreSQL editor ordering and pagination
+
+PostgreSQL literal SELECT batches support ordinal ordering and offsets.
+The query policy still caps each result and a grant still matches only
+the original statement. General table reads and column masking remain
+open. Affected release checks passed with the known authentication
+discovery exception. Full CI pending.
