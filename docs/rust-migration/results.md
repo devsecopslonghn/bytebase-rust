@@ -5650,3 +5650,26 @@ nullable values, duplicate rows, quoted delimiters and the arm bound.
 Compared history, audit, CSV, JSON, SQL, XLSX and Connect-Web results.
 Rejected mixed reads and writes before opening a target connection.
 See benchmarks/results/m2-mysql-query-pages-* for timing and suite totals.
+
+### 2026-12-16 MySQL literal query plans
+
+[CI 49629649391](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49629649391) passed all seven jobs on
+efd7ef355d42c076419450d46e3e29c075c5fbd7 in 28 min 1 s.
+
+[CI 49635471248](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49635471248) on 1d8900baacb524f9466ed2b4a37fdef9be37f185 was pending at local freeze.
+
+On base 1d8900b, incremental check took 3 s and 24 focused tests
+took 42 s. The debug build took 39 s. The debug comparison took
+27 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (523 passed, 5 ignored). One release build took 699 s.
+The 6 affected suites took 467 s on that release, with 671 paired
+cases, 160 Connect-Web calls and 35 Rust checks. Full CI pending.
+
+Initial debug comparison returned 501 for the textual MEDIUM_BLOB
+partitions column. Verified the wire type on loopback MySQL and added
+a binary collation guard. The retry passed 69 cases and 28 web calls.
+Compared default and JSON plans, request caps, batches, member access,
+anonymous requests, unsupported formats, history and redacted audit.
+Checked Connect-Web in JSON and binary mode. Rejected table access,
+mixed writes and EXPLAIN ANALYZE outside the projection grammar.
+See benchmarks/results/m2-mysql-explain-* for timing and suite totals.

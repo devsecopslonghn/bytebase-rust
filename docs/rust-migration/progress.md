@@ -2820,3 +2820,8 @@ releases remain open. Full CI pending.
 
 The MySQL SQL editor supports bounded multirow literal projections.
 Table reads, joins and arbitrary expressions remain open. Full CI pending.
+
+### 2026-12-16 MySQL literal query plans
+
+MySQL query plans support bounded literal projections. General table
+plans and arbitrary SQL remain open. Full CI pending.

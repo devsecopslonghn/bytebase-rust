@@ -7,10 +7,18 @@ use super::{
 use crate::auth::instances::mysql::options;
 use mysql_async::{Conn, Value as Cell, consts::ColumnType, prelude::Queryable};
 
-fn kind(ty: ColumnType) -> Result<&'static str, ConnectError> {
+fn kind(ty: ColumnType, unsigned: bool, charset: u16) -> Result<&'static str, ConnectError> {
     use ColumnType::*;
     Ok(match ty {
+        MYSQL_TYPE_LONG if unsigned => "UNSIGNED INT",
+        MYSQL_TYPE_LONGLONG if unsigned => "UNSIGNED BIGINT",
         MYSQL_TYPE_LONG => "INT",
+        MYSQL_TYPE_DOUBLE => "DOUBLE",
+        MYSQL_TYPE_FLOAT => "FLOAT",
+        MYSQL_TYPE_BLOB if charset != 63 => "TEXT",
+        MYSQL_TYPE_MEDIUM_BLOB if charset != 63 => "MEDIUMTEXT",
+        MYSQL_TYPE_LONG_BLOB if charset != 63 => "LONGTEXT",
+        MYSQL_TYPE_JSON => "JSON",
         MYSQL_TYPE_LONGLONG => "BIGINT",
         MYSQL_TYPE_TINY => "TINYINT",
         MYSQL_TYPE_NULL => "NULL",
@@ -25,7 +33,11 @@ fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
         Cell::NULL => Ok(json!({"nullValue":null})),
         Cell::Bytes(bytes) => {
             let text = std::str::from_utf8(bytes).map_err(internal)?;
-            if matches!(ty, "INT" | "BIGINT" | "TINYINT") {
+            if matches!(ty, "UNSIGNED INT" | "UNSIGNED BIGINT") {
+                Ok(json!({"uint64Value":text.parse::<u64>().map_err(internal)?.to_string()}))
+            } else if matches!(ty, "FLOAT" | "DOUBLE") {
+                Ok(json!({"doubleValue":text.parse::<f64>().map_err(internal)?}))
+            } else if matches!(ty, "INT" | "BIGINT" | "TINYINT") {
                 Ok(json!({"int64Value":text.parse::<i64>().map_err(internal)?.to_string()}))
             } else {
                 Ok(json!({"stringValue":text}))
@@ -42,6 +54,7 @@ pub(super) async fn read(
     statements: Vec<&str>,
     limit: i32,
     masking: bool,
+    explain: Option<&str>,
 ) -> Result<QueryResponse, ConnectError> {
     let mut client = Conn::new(options(source, secret)?.db_name(Some(database)))
         .await
@@ -52,19 +65,29 @@ pub(super) async fn read(
         .map_err(internal)?;
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
-        let sql = limit_projection(statement, limit);
+        // Plan the original projection. Editor row caps apply only to data.
+        let sql = match explain {
+            Some("JSON") => format!("EXPLAIN FORMAT=JSON {statement}").into(),
+            Some(_) => format!("EXPLAIN {statement}").into(),
+            None => limit_projection(statement, limit),
+        };
         let start = Instant::now();
         let mut query = client.query_iter(sql.as_ref()).await.map_err(internal)?;
         let mut names = Vec::new();
         let mut types = Vec::new();
         for col in query.columns_ref() {
             names.push(col.name_str().into_owned());
-            types.push(kind(col.column_type())?);
+            types.push(kind(
+                col.column_type(),
+                col.flags()
+                    .contains(mysql_async::consts::ColumnFlags::UNSIGNED_FLAG),
+                col.character_set(),
+            )?);
         }
-        // The projection validator admits at most 32 literal arms.
+        // Up to 32 arms, plus a possible UNION RESULT plan row.
         let mut rows = Vec::new();
         while let Some(row) = query.next().await.map_err(internal)? {
-            if rows.len() == 32 {
+            if rows.len() == 32 + usize::from(explain.is_some()) {
                 return Err(unsupported());
             }
             let values = types
@@ -77,7 +100,14 @@ pub(super) async fn read(
         query.drop_result().await.map_err(internal)?;
         let mut result = json!({"statement":sql,"columnNames":names,"columnTypeNames":types,
             "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())});
-        if masking {
+        if let Some(format) = explain {
+            // The session chooses the format of a plain EXPLAIN.
+            result["queryPlan"] = if format == "JSON" {
+                json!({"format":"JSON"})
+            } else {
+                json!({})
+            };
+        } else if masking {
             result["masked"] = Value::Array(vec![json!({}); names.len()]);
         }
         results.push(result);
@@ -90,6 +120,21 @@ pub(super) async fn read(
 #[cfg(test)]
 mod tests {
     use crate::auth::projections::mysql_literals;
+    #[test]
+    fn explain_columns_keep_unsigned_ids_and_text_partitions() {
+        use super::{Cell, ColumnType::*, kind, value};
+        assert_eq!(
+            kind(MYSQL_TYPE_MEDIUM_BLOB, false, 8).unwrap(),
+            "MEDIUMTEXT"
+        );
+        assert!(kind(MYSQL_TYPE_MEDIUM_BLOB, false, 63).is_err());
+        let id = kind(MYSQL_TYPE_LONGLONG, true, 63).unwrap();
+        assert_eq!(
+            value(id, &Cell::Bytes(u64::MAX.to_string().into_bytes())).unwrap()["uint64Value"],
+            u64::MAX.to_string()
+        );
+    }
+
     #[test]
     fn restrict_mysql_batches_before_dialing() {
         assert!(mysql_literals(

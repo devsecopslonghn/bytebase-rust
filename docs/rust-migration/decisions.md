@@ -2688,3 +2688,10 @@ Validate the entire batch before opening a managed connection. Keep
 PostgreSQL casts, alias quoting and NULLS ordering out of MySQL input.
 Reject unsupported suffixes even after a valid first statement. Compare
 downloaded contents and Connect-Web rows in both wire formats.
+
+### MySQL literal query plans
+
+Check bb.sql.explain for plans even when a read grant exists.
+Leave the plan format unspecified for plain MySQL EXPLAIN because the
+session chooses it. Explicit JSON is the format requested by the web
+visualizer. Reject unsupported formats before opening a connection.

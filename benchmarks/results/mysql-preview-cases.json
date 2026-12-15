@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 10,
-    "web_calls": 20,
+    "rust_guards": 13,
+    "web_calls": 28,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 113,
+    "cases": 123,
     "status": "passed",
     "services_cleaned": true
   },
@@ -3411,6 +3411,973 @@
       },
       "history": [],
       "audit": []
+    },
+    {
+      "name": "explain default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "partitions",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "filtered",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "MEDIUMTEXT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "UNSIGNED BIGINT",
+                "DOUBLE",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {}
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "partitions",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "filtered",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "MEDIUMTEXT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "UNSIGNED BIGINT",
+                  "DOUBLE",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {}
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain explicit text",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "partitions",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "filtered",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "MEDIUMTEXT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "UNSIGNED BIGINT",
+                "DOUBLE",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {}
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "limit": 1,
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "TEXT"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "partitions",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "filtered",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "MEDIUMTEXT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "UNSIGNED BIGINT",
+                  "DOUBLE",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {}
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain json rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "EXPLAIN"
+              ],
+              "columnTypeNames": [
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "{\n  \"query_block\": {\n    \"select_id\": 1,\n    \"message\": \"No tables used\"\n  }\n}"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN FORMAT=JSON SELECT 42;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "EXPLAIN"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN FORMAT=JSON SELECT 42;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "partitions",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "filtered",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "MEDIUMTEXT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "UNSIGNED BIGINT",
+                "DOUBLE",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 1;",
+              "queryPlan": {}
+            },
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "partitions",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "filtered",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "MEDIUMTEXT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "UNSIGNED BIGINT",
+                "DOUBLE",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN  SELECT 'a;b';",
+              "queryPlan": {}
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1; SELECT 'a;b';",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1; SELECT 'a;b';",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "partitions",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "filtered",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "MEDIUMTEXT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "UNSIGNED BIGINT",
+                  "DOUBLE",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 1;",
+                "queryPlan": {}
+              },
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "partitions",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "filtered",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "MEDIUMTEXT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "UNSIGNED BIGINT",
+                  "DOUBLE",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN  SELECT 'a;b';",
+                "queryPlan": {}
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain union json",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "EXPLAIN"
+              ],
+              "columnTypeNames": [
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "{\n  \"query_block\": {\n    \"union_result\": {\n      \"using_temporary_table\": true,\n      \"select_id\": 3,\n      \"table_name\": \"<union1,2>\",\n      \"access_type\": \"ALL\",\n      \"using_filesort\": true,\n      \"query_specifications\": [\n        {\n          \"dependent\": false,\n          \"cacheable\": true,\n          \"query_block\": {\n            \"select_id\": 1,\n            \"message\": \"No tables used\"\n          }\n        },\n        {\n          \"dependent\": false,\n          \"cacheable\": true,\n          \"query_block\": {\n            \"select_id\": 2,\n            \"message\": \"No tables used\"\n          }\n        }\n      ]\n    }\n  }\n}"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN FORMAT=JSON SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+              "queryPlan": {
+                "format": "JSON"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+            "limit": 1,
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "JSON"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "EXPLAIN"
+                ],
+                "columnTypeNames": [
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN FORMAT=JSON SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;",
+                "queryPlan": {
+                  "format": "JSON"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "id",
+                "select_type",
+                "table",
+                "partitions",
+                "type",
+                "possible_keys",
+                "key",
+                "key_len",
+                "ref",
+                "rows",
+                "filtered",
+                "Extra"
+              ],
+              "columnTypeNames": [
+                "UNSIGNED BIGINT",
+                "VARCHAR",
+                "VARCHAR",
+                "MEDIUMTEXT",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "VARCHAR",
+                "UNSIGNED BIGINT",
+                "DOUBLE",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "uint64Value": "1"
+                    },
+                    {
+                      "stringValue": "SIMPLE"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "No tables used"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "EXPLAIN SELECT 42;",
+              "queryPlan": {}
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT 42;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "id",
+                  "select_type",
+                  "table",
+                  "partitions",
+                  "type",
+                  "possible_keys",
+                  "key",
+                  "key_len",
+                  "ref",
+                  "rows",
+                  "filtered",
+                  "Extra"
+                ],
+                "columnTypeNames": [
+                  "UNSIGNED BIGINT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "MEDIUMTEXT",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "VARCHAR",
+                  "UNSIGNED BIGINT",
+                  "DOUBLE",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "EXPLAIN SELECT 42;",
+                "queryPlan": {}
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "explain xml",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MYSQL does not support explain format XML, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MYSQL does not support explain format XML, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "XML"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain yaml",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MYSQL does not support explain format YAML, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MYSQL does not support explain format YAML, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": "YAML"
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "explain unknown",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "MYSQL does not support explain format 99, supported formats: TEXT, JSON"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 3,
+            "message": "MYSQL does not support explain format 99, supported formats: TEXT, JSON"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT 42;",
+            "explain": true,
+            "queryOption": {
+              "explainFormat": 99
+            }
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
     },
     {
       "name": "union rows",
@@ -17105,6 +18072,33 @@
     {
       "backend": "go",
       "binary": false,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "MEDIUMTEXT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "UNSIGNED BIGINT",
+        "DOUBLE",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
       "types": [
         "BIGINT",
@@ -17144,6 +18138,33 @@
       "backend": "rust",
       "binary": false,
       "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "MEDIUMTEXT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "UNSIGNED BIGINT",
+        "DOUBLE",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
     },
     {
       "backend": "rust",
@@ -17191,6 +18212,33 @@
     {
       "backend": "go",
       "binary": true,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "MEDIUMTEXT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "UNSIGNED BIGINT",
+        "DOUBLE",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "statement": "SELECT 9007199254740993 AS id, 'H\u00e0 N\u1ed9i' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 2 OFFSET 1;",
       "types": [
         "BIGINT",
@@ -17230,6 +18278,33 @@
       "backend": "rust",
       "binary": true,
       "csv": true
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "plan": "EXPLAIN SELECT 42;",
+      "types": [
+        "UNSIGNED BIGINT",
+        "VARCHAR",
+        "VARCHAR",
+        "MEDIUMTEXT",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "VARCHAR",
+        "UNSIGNED BIGINT",
+        "DOUBLE",
+        "VARCHAR"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "plan": "EXPLAIN FORMAT=JSON SELECT 42;",
+      "types": [
+        "VARCHAR"
+      ]
     },
     {
       "backend": "rust",

@@ -37,6 +37,14 @@ for(const binary of [false,true]){
       const file=await client.export({name,statement,format:1},opts);
       assert.ok(Buffer.from(file.content).includes("local/alpha/statement-1.result.csv"));
       records.push({backend,binary,csv:true});
+      for(const explainFormat of [1,2]){
+        const [plan]=(await client.query({name,statement:"SELECT 42;",explain:true,queryOption:{explainFormat}},opts)).results;
+        assert.equal(plan.queryPlan.format,explainFormat===2?2:0);
+        assert.equal(plan.queryPlan.executed,false);
+        assert.equal(plan.rowsCount,1n);
+        assert.equal(plan.statement,explainFormat===2?"EXPLAIN FORMAT=JSON SELECT 42;":"EXPLAIN SELECT 42;");
+        records.push({backend,binary,plan:plan.statement,types:plan.columnTypeNames});
+      }
       const pageSQL="SELECT 9007199254740993 AS id, 'Hà Nội' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 8 OFFSET 1;";
       const [page]=(await client.query({name,statement:pageSQL,limit:2},opts)).results;
       assert.equal(page.rowsCount,2n);

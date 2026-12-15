@@ -222,6 +222,28 @@ def editor(urls, ports):
         status=pair[0]['reply']['status']
         assert (status==200)==(label in ('typed literals','batch','REST limit','member')),(label,pair)
         records.append(dict(name=label,**pair[0]))
+    for label,opts,status in [
+            ('default',{},200),
+            ('explicit text',dict(queryOption=dict(explainFormat='TEXT'),limit=1),200),
+            ('json rest',dict(queryOption=dict(explainFormat='JSON'),rest=True),200),
+            ('batch',dict(statement="SELECT 1; SELECT 'a;b';"),200),
+            ('union json',dict(statement='SELECT 1 UNION ALL SELECT 2 ORDER BY 1 LIMIT 2;',
+                               queryOption=dict(explainFormat='JSON'),limit=1),200),
+            ('member',dict(subject=USER),200),
+            ('anonymous',dict(subject=None),401),
+            ('xml',dict(queryOption=dict(explainFormat='XML')),400),
+            ('yaml',dict(queryOption=dict(explainFormat='YAML')),400),
+            ('unknown',dict(queryOption=dict(explainFormat=99)),400)]:
+        pair=[checked(invoke(url,port,name=SCOPED,explain=True,**opts)) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==status,(label,pair)
+        if status==200:
+            for result in pair[0]['reply']['body']['results']:
+                assert 'masked' not in result and not result['queryPlan'].get('executed'),result
+                assert result['statement'].startswith('EXPLAIN '),result
+        records.append(dict(name='explain '+label,**pair[0]))
+    for sql_text in ('SELECT 1; DELETE FROM orders;', 'EXPLAIN ANALYZE SELECT 1;', 'SELECT id FROM orders;'):
+        refused=invoke(urls[1],ports[1],name=SCOPED,explain=True,statement=sql_text)
+        assert refused['reply']['body']['code']=='unimplemented' and not refused['history'],refused
     mixed=("SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount"
            " UNION ALL SELECT 2, 'Hà Nội', -2.50 UNION ALL SELECT 3, NULL, NULL")
     for label,statement,limit,count,rest in [
@@ -1017,7 +1039,7 @@ def main():
     if args.editor_only:
         print(dict(scope='editor-only',web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True))
         return
-    summary=dict(rust_guards=10,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=13,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

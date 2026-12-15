@@ -2411,3 +2411,10 @@ Query and Export share a bounded projection parser. MySQL accepts
 literal UNION ALL arms, ordinal ordering and LIMIT with optional OFFSET.
 The read-only connection consumes up to 32 rows per result and preserves
 the database column types even on an empty page.
+
+### MySQL literal query plans
+
+MySQL plans use the same bounded projection validator and read-only
+connection as query results. The worker prefixes each validated statement
+with EXPLAIN or EXPLAIN FORMAT=JSON. It preserves the original SQL limit
+and does not attach column masking fields to plan rows.

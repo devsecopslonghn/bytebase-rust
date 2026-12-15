@@ -302,7 +302,8 @@ impl AuthService {
             .as_array()
             .map(Vec::as_slice)
             .unwrap_or_default();
-        let explain = if req.explain && meta["engine"] == "POSTGRES" {
+        let is_mysql = meta["engine"] == "MYSQL";
+        let explain = if req.explain && (is_mysql || meta["engine"] == "POSTGRES") {
             let requested = req
                 .query_option
                 .as_option()
@@ -310,6 +311,16 @@ impl AuthService {
             Some(match requested {
                 0 | 1 => "TEXT",
                 2 => "JSON",
+                _ if is_mysql => {
+                    let name = match requested {
+                        3 => "XML".to_owned(),
+                        4 => "YAML".to_owned(),
+                        _ => requested.to_string(),
+                    };
+                    return Err(ConnectError::invalid_argument(format!(
+                        "MYSQL does not support explain format {name}, supported formats: TEXT, JSON"
+                    )));
+                }
                 3 => "XML",
                 4 => "YAML",
                 _ => {
@@ -322,10 +333,8 @@ impl AuthService {
             None
         };
         let source = resolve_source(sources, &req.data_source_id)?;
-        let is_mysql = meta["engine"] == "MYSQL";
         if is_mysql {
-            if req.explain
-                || req.schema.as_deref().is_some_and(|s| !s.is_empty())
+            if req.schema.as_deref().is_some_and(|s| !s.is_empty())
                 || !super::projections::mysql_literals(&req.statement)
             {
                 return Err(unsupported());
@@ -438,6 +447,7 @@ impl AuthService {
                     statements,
                     policy.limit,
                     masking,
+                    explain,
                 )
                 .await
             }
