@@ -13,6 +13,39 @@ fn mysql_identifier(name: &str) -> bool {
         .any(|word| word == name)
 }
 
+// Only independent integer assignments are order-insensitive. Reject
+// duplicate targets, primary key changes and references to other columns.
+pub(super) fn mysql_update(head: &str) -> Option<(&str, Vec<&str>)> {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static TABLE: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"\A[a-z_][a-z_0-9]{0,62}\z").unwrap());
+    static SET: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A([a-z_][a-z_0-9]{0,62}) *= *(?:([a-z_][a-z_0-9]{0,62}) [+-] )?-?(?:0|[1-9][0-9]{0,8})\z").unwrap()
+    });
+    let (name, assignments) = head.strip_prefix("UPDATE ")?.split_once(" SET ")?;
+    if !TABLE.is_match(name) || !mysql_identifier(name) {
+        return None;
+    }
+    let mut fields = Vec::new();
+    for pair in assignments.split(',') {
+        if fields.len() >= 16 {
+            return None;
+        }
+        let parts = SET.captures(pair.trim_ascii_start())?;
+        let field = parts.get(1)?.as_str();
+        if field == "id"
+            || fields.contains(&field)
+            || !mysql_identifier(field)
+            || parts.get(2).is_some_and(|v| v.as_str() != field)
+        {
+            return None;
+        }
+        fields.push(field);
+    }
+    Some((name, fields))
+}
+
 // Review and execution must agree on the entire INSERT. The caller
 // supplies a single statement without its trailing semicolon.
 pub(super) fn mysql_insert(body: &str) -> Option<(&str, Vec<&str>)> {

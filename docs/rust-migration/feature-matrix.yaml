@@ -1527,7 +1527,9 @@
         "backupPosition",
         "RunExecutorOnce",
         "groupReviewUnits",
-        "REQUIRE_PRIMARY_KEY"
+        "REQUIRE_PRIMARY_KEY",
+        "REQUIRE_WHERE",
+        "REQUIRE_IS_NULL"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1562,7 +1564,8 @@
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
         "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
-        "Validate all integer INSERT columns in statement order during review and execution across release revisions."
+        "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
+        "Check independent multi-column updates in MySQL review, execution, backup and restore."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1677,7 +1680,8 @@
         "benchmarks/results/m2-versioned-resume-affected.json",
         "benchmarks/results/m2-release-reconcile-affected.json",
         "benchmarks/results/m2-mysql-archive-directives-affected.json",
-        "benchmarks/results/m2-mysql-insert-columns-affected.json"
+        "benchmarks/results/m2-mysql-insert-columns-affected.json",
+        "benchmarks/results/m2-mysql-update-columns-affected.json"
       ],
       "status": "implementing"
     },
@@ -2420,7 +2424,8 @@
         "REQUIRE_PRIMARY_KEY",
         "REQUIRE_WHERE",
         "runVersionedRelease",
-        "finishChangelog"
+        "finishChangelog",
+        "backupData"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
@@ -2430,7 +2435,8 @@
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
         "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet.",
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
-        "Validate all integer INSERT columns in statement order during review and execution across release revisions."
+        "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
+        "Check independent multi-column updates in MySQL review, execution, backup and restore."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2451,7 +2457,8 @@
         "benchmarks/results/m2-mysql-bulk-insert-affected.json",
         "benchmarks/results/m2-mysql-review-additions-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-insert-columns-affected.json"
+        "benchmarks/results/m2-mysql-insert-columns-affected.json",
+        "benchmarks/results/m2-mysql-update-columns-affected.json"
       ],
       "status": "discovered"
     },
@@ -2827,7 +2834,8 @@
         "REQUIRE_PRIMARY_KEY",
         "REQUIRE_WHERE",
         "runVersionedRelease",
-        "finishChangelog"
+        "finishChangelog",
+        "backupData"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -2858,7 +2866,8 @@
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
         "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet.",
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
-        "Validate all integer INSERT columns in statement order during review and execution across release revisions."
+        "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
+        "Check independent multi-column updates in MySQL review, execution, backup and restore."
       ],
       "dependencies": [
         "metadata"
@@ -2929,7 +2938,8 @@
         "benchmarks/results/m2-mysql-bulk-insert-affected.json",
         "benchmarks/results/m2-mysql-review-additions-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-insert-columns-affected.json"
+        "benchmarks/results/m2-mysql-insert-columns-affected.json",
+        "benchmarks/results/m2-mysql-update-columns-affected.json"
       ],
       "status": "implementing"
     },
@@ -3102,7 +3112,9 @@
         "backupPosition",
         "RunExecutorOnce",
         "groupReviewUnits",
-        "REQUIRE_PRIMARY_KEY"
+        "REQUIRE_PRIMARY_KEY",
+        "REQUIRE_WHERE",
+        "REQUIRE_IS_NULL"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3156,7 +3168,8 @@
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
         "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
-        "Validate all integer INSERT columns in statement order during review and execution across release revisions."
+        "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
+        "Check independent multi-column updates in MySQL review, execution, backup and restore."
       ],
       "dependencies": [
         "metadata",
@@ -3291,7 +3304,8 @@
         "benchmarks/results/m2-versioned-resume-affected.json",
         "benchmarks/results/m2-release-reconcile-affected.json",
         "benchmarks/results/m2-mysql-archive-directives-affected.json",
-        "benchmarks/results/m2-mysql-insert-columns-affected.json"
+        "benchmarks/results/m2-mysql-insert-columns-affected.json",
+        "benchmarks/results/m2-mysql-update-columns-affected.json"
       ],
       "status": "implementing"
     },
@@ -3691,7 +3705,8 @@
         "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
         "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
-        "Validate all integer INSERT columns in statement order during review and execution across release revisions."
+        "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
+        "Check independent multi-column updates in MySQL review, execution, backup and restore."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3771,7 +3786,8 @@
         "benchmarks/results/m2-mysql-explain-affected.json",
         "benchmarks/results/m2-mysql-typed-editor-affected.json",
         "benchmarks/results/m2-mysql-archive-directives-affected.json",
-        "benchmarks/results/m2-mysql-insert-columns-affected.json"
+        "benchmarks/results/m2-mysql-insert-columns-affected.json",
+        "benchmarks/results/m2-mysql-update-columns-affected.json"
       ],
       "status": "implementing"
     },

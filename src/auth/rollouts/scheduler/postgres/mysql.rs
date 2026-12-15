@@ -93,13 +93,12 @@ struct Batch<'a> {
 
 impl Script {
     pub(super) fn parse(sql: &str) -> Option<Self> {
-        static COMMAND: LazyLock<Regex> = LazyLock::new(|| {
-            let field = "[a-z_][a-z_0-9]{0,62}";
-            let number = "-?(?:0|[1-9][0-9]{0,8})";
+        static PREDICATE: LazyLock<Regex> = LazyLock::new(|| {
             let list = crate::auth::rollouts::mysql_id_list();
-            let predicate = format!(r"(?:id={number}|{list})");
-            Regex::new(&format!(r"\A[ \n]*(?:UPDATE ({field}) SET ({field})=(?:({field}) [+-] )?{number} WHERE {predicate}|DELETE FROM ({field}) WHERE {predicate});\z")).unwrap()
+            Regex::new(&format!(r"\A(?:id=-?(?:0|[1-9][0-9]{{0,8}})|{list})\z")).unwrap()
         });
+        static DELETE: LazyLock<Regex> =
+            LazyLock::new(|| Regex::new(r"\ADELETE FROM ([a-z_][a-z_0-9]{0,62})\z").unwrap());
         use mysql_async::IsolationLevel as My;
         use tokio_postgres::IsolationLevel as Pg;
         let sheet = crate::auth::rollouts::sheet::Sheet::parse(sql)?;
@@ -137,34 +136,29 @@ impl Script {
             if commands.len() >= 32 {
                 return None;
             }
-            let name = if body.starts_with("INSERT INTO ") {
-                let (name, columns) = crate::auth::rollouts::mysql_insert(body)?;
-                tables.entry(name.to_owned()).or_default().extend(
-                    columns
-                        .into_iter()
-                        .filter(|c| *c != "id")
-                        .map(str::to_owned),
-                );
-                name
+            let (name, columns) = if body.starts_with("INSERT INTO ") {
+                crate::auth::rollouts::mysql_insert(body)?
             } else {
-                let parts = COMMAND.captures(cmd)?;
-                if parts.get(3).is_some_and(|rhs| rhs.as_str() != &parts[2]) {
+                let (head, predicate) = body.split_once(" WHERE ")?;
+                if !PREDICATE.is_match(predicate) {
                     return None;
                 }
-                let name = parts.get(1).or_else(|| parts.get(4))?.as_str();
-                if !identifier(name) {
-                    return None;
-                }
-                let written = tables.entry(name.to_owned()).or_default();
-                if let Some(field) = parts.get(2) {
-                    let field = field.as_str();
-                    if field == "id" || !identifier(field) {
+                if head.starts_with("UPDATE ") {
+                    crate::auth::rollouts::mysql_update(head)?
+                } else {
+                    let name = DELETE.captures(head)?.get(1)?.as_str();
+                    if !identifier(name) {
                         return None;
                     }
-                    written.push(field.to_owned());
+                    (name, Vec::new())
                 }
-                name
             };
+            tables.entry(name.to_owned()).or_default().extend(
+                columns
+                    .into_iter()
+                    .filter(|c| *c != "id")
+                    .map(str::to_owned),
+            );
             commands.push(Command {
                 sql: cmd.to_owned(),
                 table: name.to_owned(),
@@ -616,6 +610,36 @@ mod tests {
             meta["schemas"][0]["tables"][1] = replacement;
             assert!(!script.supports(&meta.to_string()));
         }
+    }
+
+    #[test]
+    fn keyed_updates_validate_every_destination_before_claim() {
+        let sql = "UPDATE ledger SET fee=fee + 1, amount = amount - 2 WHERE id IN (1,2);";
+        let change = Script::parse(sql).unwrap();
+        assert_eq!(change.tables["ledger"], ["fee", "amount"]);
+        let create = Script::parse(
+            "CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;",
+        )
+        .unwrap();
+        let alter =
+            Script::parse("ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;").unwrap();
+        assert!(Script::supports_sequence("{}", [&create, &alter, &change]));
+        assert!(!Script::supports_sequence("{}", [&create, &change]));
+        for bad in [
+            "amount=3, id=4",
+            "fee=0,fee=5",
+            "fee=1,amount=fee - 1",
+            "fee=1,",
+            "fee=1,amount=NULL",
+            "fee=1,select=2",
+            "fee=1,amount=NOW()",
+        ] {
+            assert!(
+                Script::parse(&format!("{sql} UPDATE ledger SET {bad} WHERE id=1;")).is_none(),
+                "{bad}"
+            );
+        }
+        assert!(Script::parse("UPDATE ledger SET fee=1,amount=2;").is_none());
     }
 
     #[test]

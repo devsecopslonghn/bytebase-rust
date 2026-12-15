@@ -367,18 +367,25 @@ impl Dialect {
 // quoted identifiers can all contain text that looks like a connector.
 pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize)>> {
     let dialect = dialect(engine)?;
-    let prefix = dialect.filtered_prefix.captures(body)?;
-    if dialect
-        .keywords
-        .contains(prefix[1].trim_start_matches("public."))
-        || body.starts_with("UPDATE ") != prefix.get(2).is_some()
-        || prefix
-            .get(2)
-            .is_some_and(|target| !dialect.valid_assignment(target.as_str(), &prefix[3]))
+    let mut rest = if engine == "MYSQL"
+        && let Some((head, rest)) = body.split_once(" WHERE ")
+        && crate::auth::rollouts::mysql_update(head).is_some()
     {
-        return None;
-    }
-    let mut rest = &body[prefix.get(0)?.end()..];
+        rest
+    } else {
+        let prefix = dialect.filtered_prefix.captures(body)?;
+        if dialect
+            .keywords
+            .contains(prefix[1].trim_start_matches("public."))
+            || body.starts_with("UPDATE ") != prefix.get(2).is_some()
+            || prefix
+                .get(2)
+                .is_some_and(|target| !dialect.valid_assignment(target.as_str(), &prefix[3]))
+        {
+            return None;
+        }
+        &body[prefix.get(0)?.end()..]
+    };
     let mut findings = Vec::new();
     // Logical operators do not affect the set of comparisons visited by
     // REQUIRE_IS_NULL. Track opening terms to validate balanced groups
@@ -460,6 +467,16 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
     }
     if body.starts_with("ALTER TABLE ") {
         return dialect.alteration(body, engine);
+    }
+    if engine == "MYSQL"
+        && let Some((name, _)) = crate::auth::rollouts::mysql_update(body)
+    {
+        return Some(Violation {
+            rule: "REQUIRE_WHERE",
+            code: "WH101",
+            message: format!("`UPDATE` of `{name}` has no `WHERE` clause."),
+            start: 0,
+        });
     }
     let captures = dialect.write.captures(body)?;
     let name = &captures[2];

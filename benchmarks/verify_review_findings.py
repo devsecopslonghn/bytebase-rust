@@ -199,6 +199,10 @@ def verify(root, urls, ports, source, preview_only=False):
         run(fixed,dict(attempt=str(len(cases)),supersededCount=2),0,targets)
         run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(len(cases))),0,targets)
 
+        update='UPDATE accounts SET amount=amount - 3, fee=fee + 3'
+        run(update+';',dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(update+' WHERE id=NULL;',dict(attempt=str(len(cases)),supersededCount=1,postedCount=1),1,targets)
+        run(update+' WHERE id IS NULL;',dict(attempt=str(len(cases)),supersededCount=1),0,targets)
         bulk='INSERT INTO accounts (id, amount) VALUES (1, 7),(2,-5), (3, 9);'
         run(bulk,dict(attempt=str(len(cases))),0,targets)
         run(bulk+'\nDELETE FROM accounts;',dict(attempt=str(len(cases)),postedCount=1),1,targets)

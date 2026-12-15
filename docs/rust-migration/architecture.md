@@ -2439,3 +2439,10 @@ ReviewRun and the MySQL task executor share the column and row
 validator for integer INSERT statements. Review resolves columns in file
 order. Execution checks every destination against synchronized metadata
 and the schema changes introduced by earlier files in the release.
+
+### MySQL multi-column updates
+
+Review and execution recognize the same independent integer SET
+assignments. Review locates NULL comparisons in the original SQL after
+the assignment list. The worker checks every column against metadata
+and archives the original row once for repeated primary keys.

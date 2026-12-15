@@ -5737,3 +5737,23 @@ integer columns following ALTER, duplicate key rollback and retry after
 earlier sheet references were retired. Compared every stored fee, task
 log and version, including the all-applied retry.
 See benchmarks/results/m2-mysql-insert-columns-* for timing and suite totals.
+
+### 2026-12-16 MySQL multi-column updates
+
+[CI 49653059966](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49653059966) passed all seven jobs on
+644141778300dc2cb63ca4852c8c867108a0a6fa in 28 min 6 s.
+
+[CI 49658738951](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49658738951) on dad896e927a0585b4bedbb317637879bdaed2a96 was pending at local freeze.
+
+On base dad896e, incremental check took 3 s and 69 focused tests
+took 45 s. The debug build took 49 s. The debug comparison took
+162 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (529 passed, 5 ignored). One release build took 699 s.
+The 12 affected suites took 685 s on that release, with 518 paired
+cases, 64 Connect-Web calls and 94 Rust checks. Full CI pending.
+
+Debug passed 42 review cases in 10 s and 26 backup cases in 152 s.
+Compared missing WHERE and NULL findings with corrections. Repeated
+changes to amount and fee share a prior copy. Compared archived values,
+column order, rollback preview and rows restored inside a transaction.
+See benchmarks/results/m2-mysql-update-columns-* for timing and suite totals.

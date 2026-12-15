@@ -2716,3 +2716,10 @@ include the header only if the first segment matches the table.
 Require id once in any position and reject duplicate or unknown
 columns. Bound each INSERT to 16 columns and 32 rows. Check each row
 width before claim and keep one bulk command for atomic failure.
+
+### MySQL multi-column updates
+
+Reject duplicate targets, changes to id and cross-column expressions
+during task execution. Require a bounded key predicate before execution.
+Keep the first assignment order in restore SQL so repeated changes to
+the same column produce a single restore assignment.

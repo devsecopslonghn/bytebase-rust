@@ -2843,3 +2843,9 @@ open. Full CI pending.
 MySQL bulk inserts accept ordered integer column lists across review
 and release execution. General expressions, omitted keys and upserts
 remain open. Full CI pending.
+
+### 2026-12-16 MySQL multi-column updates
+
+MySQL tasks can update multiple independent integer columns by key.
+Arbitrary expressions, joins and changes to keys remain open.
+Full CI pending.
