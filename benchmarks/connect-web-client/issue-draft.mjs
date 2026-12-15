@@ -26,12 +26,12 @@ for(const binary of [false,true]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
     const parent="projects/alpha";
-    for(const [id,title] of [[14,"Plan 14"],[17,"Review"]]){
-      const issue={plan:parent+"/plans/"+id,draft:true};
+    for(const [id,title] of [[14,"Plan 14"],[17,"Review"],binary?[23,"Plan 23"]:[22,"Plan 22"]]){
+      const issue={plan:parent+"/plans/"+id,draft:id<22};
       issue.type=service.methods.find(m=>m.name==="CreateIssue").input.fields.find(f=>f.name==="issue").message.fields.find(f=>f.name==="type").enum.values.find(v=>v.name==="DATABASE_CHANGE").number;
       const result=await client.createIssue({parent,issue},opts);
       assert.equal(result.title,title);
-      assert.equal(result.draft,true);
+      assert.equal(result.draft,id<22);
       records.push({backend,binary,id,method:"CreateIssue"});
     }
   }

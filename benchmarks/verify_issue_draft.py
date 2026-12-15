@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify draft issue allocation, retries, validation, audit and contention."""
+"""Compare draft and direct issue allocation, activity, audit and contention."""
 import argparse
 import json
 import subprocess
@@ -94,6 +94,41 @@ def verify(urls,ports):
     check('allow missing',8,upsert=True)
     check('allow missing denial',9,upsert=True,subject=USER)
     check('member creates',9,subject=USER)
+    for url in urls:
+        sql(url,"""INSERT INTO plan(project,id,creator,name,description,config)
+                SELECT 'alpha',n,creator,'Plan '||n,description,config
+                FROM plan CROSS JOIN generate_series(18,24) n WHERE project='alpha' AND id=1;
+                UPDATE project SET setting=setting||'{"forceIssueLabels":true}' WHERE resource_id='alpha'""")
+    assert check('direct needs labels',18,draft=False,labels=[' ',''])['status']==400
+    assert check('direct anonymous',18,draft=False,subject=None)['status']==401
+    assert check('direct missing plan',99,draft=False)['status']==404
+    assert check('direct conflicts with draft',1,draft=False)['body']['code']=='failed_precondition'
+    result=check('direct defaults',18,draft=False,title='  ',description='')['body']
+    assert (result['title'],result['description'],result['labels'])==('Plan 18','body',['aa','z'])
+    assert check('direct retry',18,draft=False)['status']==409
+    result=check('direct REST',19,subject=USER,rest=True,draft=False,title='  submitted  ',description='details')['body']
+    assert (result['title'],result['description'])==('submitted','details')
+    assert check('direct upsert',20,upsert=True,draft=False)['status']==200
+    for url in urls:
+        assert sql(url,"""SELECT count(*) FROM issue_comment c JOIN issue i
+            ON (i.project,i.id)=(c.project,c.issue_id) WHERE i.project='alpha'
+            AND i.plan_id IN (18,19,20) AND c.payload='{"reviewSubmission":{}}'
+            AND c.creator=i.creator""")=='3'
+        sql(url,"""UPDATE project SET setting=setting-'forceIssueLabels' WHERE resource_id='alpha'""")
+        sql(url,"""CREATE FUNCTION reject_direct() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'synthetic issue failure'; END $$;
+            CREATE TRIGGER reject_direct BEFORE INSERT ON issue FOR EACH ROW
+            WHEN (NEW.plan_id=24) EXECUTE FUNCTION reject_direct()""")
+    assert check('direct rollback',24,draft=False)['status']==500
+    for url in urls:
+        sql(url,"""DROP TRIGGER reject_direct ON issue;
+            CREATE TRIGGER reject_activity BEFORE INSERT ON issue_comment FOR EACH ROW
+            WHEN (NEW.payload ? 'reviewSubmission') EXECUTE FUNCTION reject_direct()""")
+    assert check('activity failure after direct commit',24,draft=False)['status']==200
+    for url in urls:
+        sql(url,"DROP TRIGGER reject_activity ON issue_comment")
+        assert sql(url,"""SELECT count(*) FROM issue_comment c JOIN issue i
+            ON (i.project,i.id)=(c.project,c.issue_id) WHERE i.project='alpha' AND i.plan_id=24""")=='0'
     version='9007199254740993'
     for url in urls:
         sql(url,f"""CREATE FUNCTION hold_review() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -135,11 +170,14 @@ def verify(urls,ports):
 
 def race(url,port):
     def submit(plan,subject):
-        return call(port,request(plan),'',METHOD,{'Authorization':'Bearer '+jwt(subject)})
+        req=request(plan)
+        if plan==21:
+            req['issue']['draft']=False
+        return call(port,req,'',METHOD,{'Authorization':'Bearer '+jwt(subject)})
     sql(url,"""UPDATE plan SET config=(SELECT config FROM plan WHERE project='alpha' AND id=17)
         WHERE project='alpha' AND id=10""")
     results=[]
-    for pair in [[(10,OWNER),(10,OWNER)],[(11,OWNER),(11,USER)],[(12,OWNER),(13,OWNER)]]:
+    for pair in [[(10,OWNER),(10,OWNER)],[(11,OWNER),(11,USER)],[(12,OWNER),(13,OWNER)],[(21,OWNER),(21,OWNER)]]:
         from verify_sessions import pg_tool
         import time
         with ThreadPoolExecutor(2) as pool, subprocess.Popen(
@@ -174,6 +212,10 @@ def race(url,port):
     assert results[0]['codes']==[200,200] and len(set(results[0]['names']))==1,results
     assert results[1]['codes']==[200,409],results
     assert results[2]['codes']==[200,200] and len(set(results[2]['names']))==2,results
+    assert results[3]['codes']==[200,409],results
+    assert sql(url,"""SELECT count(*) FROM issue_comment c JOIN issue i
+        ON (i.project,i.id)=(c.project,c.issue_id) WHERE i.project='alpha'
+        AND i.plan_id=21 AND c.payload='{"reviewSubmission":{}}'""")=='1'
     assert sql(url,'SELECT count(*) FROM issue WHERE plan_id BETWEEN 10 AND 13')=='4'
     attempt=sql(url,"""SELECT r.attempt FROM review_run r JOIN issue i
         ON i.project=r.project AND i.id=r.issue_id WHERE i.project='alpha' AND i.plan_id=10""")

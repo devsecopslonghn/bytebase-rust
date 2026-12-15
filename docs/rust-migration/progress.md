@@ -2585,3 +2585,10 @@ The cleaner follows the lifetime of the worker while waiting for metadata
 locks. Checked cancellation during shutdown, restart under contention and
 recovery after release. Long waits can delay that replica's maintenance.
 Local affected checks passed. Full CI pending.
+
+### 2026-12-15 Direct database change issue creation
+
+Direct database change issues use the plan lock and start review before
+approval. Checked creation through Connect-Web, REST and allowMissing,
+plus release of a held rollout. Project webhooks, grant issues and complete
+tokenization parity remain open. Local affected checks passed. Full CI pending.

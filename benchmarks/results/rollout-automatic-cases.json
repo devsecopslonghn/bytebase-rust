@@ -3,7 +3,7 @@
     "rust_guards": 7,
     "web_calls": 8,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 26,
+    "cases": 28,
     "status": "passed",
     "services_cleaned": true
   },
@@ -948,6 +948,100 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "direct review held",
+      "review": [
+        "AVAILABLE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        false
+      ],
+      "threads": null,
+      "plan": null,
+      "issue": [
+        "OPEN",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          "a@example.com",
+          {
+            "reviewSubmission": {}
+          }
+        ]
+      ],
+      "tasks": null,
+      "attempts": null
+    },
+    {
+      "name": "direct rollout",
+      "review": [
+        "DONE",
+        {
+          "approvalInputVersion": "7"
+        },
+        0,
+        true
+      ],
+      "threads": null,
+      "plan": true,
+      "issue": [
+        "DONE",
+        {
+          "approval": {
+            "approvalFindingDone": true,
+            "approvalInputVersion": "7"
+          },
+          "riskLevel": "LOW"
+        }
+      ],
+      "check": "DONE",
+      "comments": [
+        [
+          "a@example.com",
+          {
+            "reviewSubmission": {}
+          }
+        ],
+        [
+          null,
+          {
+            "reviewRunCompletion": {}
+          }
+        ],
+        [
+          "a@example.com",
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
+      ],
+      "tasks": [
+        [
+          "columnar",
+          "app",
+          "test",
+          "DATABASE_MIGRATE",
+          {
+            "specId": "change",
+            "sheetSha256": "17db4fd369edb9244b9f91d9aeed145c3d04ad8ba6e95d06247f07a63527d11a"
+          }
+        ]
+      ],
+      "attempts": null
     },
     {
       "name": "completion rollback after committed claim",

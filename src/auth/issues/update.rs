@@ -161,7 +161,7 @@ impl AuthService {
                         ));
                     }
                     return self
-                        .draft_issue(&ctx, &access, &format!("projects/{project}"), input)
+                        .create_plan_issue(&ctx, &access, &format!("projects/{project}"), input)
                         .await;
                 }
                 return Err(ConnectError::not_found(missing));
@@ -310,7 +310,7 @@ const PATCH:&str="UPDATE issue SET updated_at=clock_timestamp(),name=COALESCE($3
  payload=CASE WHEN $5::text IS NULL THEN payload ELSE payload||jsonb_build_object('labels',$5::text::jsonb) END
  || CASE WHEN $6::text IS NULL THEN '{}'::jsonb ELSE jsonb_build_object('approval',$6::text::jsonb) END WHERE project=$1 AND id=$2";
 
-const ACTIVITY:&str="INSERT INTO issue_comment(creator,project,issue_id,payload,created_at,updated_at)
+pub(super) const ACTIVITY:&str="INSERT INTO issue_comment(creator,project,issue_id,payload,created_at,updated_at)
  SELECT $1,$2,$3::bigint,e.data,t.at,t.at FROM jsonb_array_elements($4::text::jsonb) WITH ORDINALITY AS e(data,n),
  LATERAL(SELECT now()+(e.n-1)*interval '1 microsecond' AS at)t";
 

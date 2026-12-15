@@ -4755,3 +4755,30 @@ The fixture compared fifteen run rows, including approval versions, healthy
 owners and completed runs. Ordinary expiration and an independent deletion
 failure remain covered. See retention-cases.json.
 See benchmarks/results/m2-cleaner-contention-* for timing and suite totals.
+
+### 2026-12-15 Direct database change issue creation
+
+[CI 49460927633](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49460927633) passed all seven jobs on
+2a92c0d1960f0228d839a63852a083b2221c41c2 in 26 min 4 s.
+
+[CI 49464503894](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49464503894) on e362535cd68c9b452e4b7de983a9282684df8ac7 was pending at local freeze.
+
+Mixed table CI had not started at local freeze.
+
+Cleaner contention CI pending.
+
+On base 51074d4, incremental check took 11 s and 25 focused tests
+took 61 s. The debug build took 64 s and the comparison took
+46 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (490 passed, 5 ignored). One release build took 678 s.
+The 19 affected suites took 356 s on that release, with 707 paired
+cases, 112 Connect-Web calls and 75 Rust checks. Full CI pending.
+
+The direct submission fixture compares plan defaults, required labels,
+authorization, REST and Connect responses, audit and persisted activity.
+Competing submissions to one plan produced one successful creation and
+one conflict. A rejected insert left no issue, while a rejected activity
+did not undo creation. A separate plan with a completed check and a held
+review reached approval without a task. Completing review created a single
+task. See issue-draft-cases.json and rollout-automatic-cases.json.
+See benchmarks/results/m2-direct-issue-* for timing and suite totals.

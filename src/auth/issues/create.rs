@@ -70,7 +70,9 @@ impl AuthService {
             .issue
             .as_option()
             .ok_or_else(|| ConnectError::invalid_argument("issue is required"))?;
-        let result = self.draft_issue(&ctx, &access, &req.parent, input).await;
+        let result = self
+            .create_plan_issue(&ctx, &access, &req.parent, input)
+            .await;
         ProjectAudit {
             started,
             method: CREATE,
@@ -83,7 +85,7 @@ impl AuthService {
         result.map(Response::new)
     }
 
-    pub(super) async fn draft_issue(
+    pub(super) async fn create_plan_issue(
         &self,
         ctx: &RequestContext,
         access: &ResolvedProjects,
@@ -91,15 +93,33 @@ impl AuthService {
         input: &Issue,
     ) -> Result<Issue, ConnectError> {
         let [project] = resource_ids(parent, ["projects"])?;
-        if !input.draft {
-            return Err(ConnectError::unimplemented(
-                "submission and approval checks are pending",
-            ));
+        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
+        let ws = access.claims.workspace_id.clone();
+        let p = project.to_owned();
+        let draft = input.draft;
+        let tags = labels(&input.labels);
+        if !draft {
+            let rows = db
+                .query_static(
+                    "SELECT COALESCE((setting->>'forceIssueLabels')::boolean,false)
+                 FROM project WHERE workspace=$1 AND resource_id=$2 AND NOT deleted",
+                    vec![Box::new(ws.clone()), Box::new(p.clone())],
+                )
+                .await
+                .map_err(|_| ConnectError::internal("failed to get project"))?;
+            let row = rows
+                .first()
+                .ok_or_else(|| ConnectError::not_found(format!("project not found for id: {p}")))?;
+            if row.get::<_, bool>(0) && tags.is_empty() {
+                return Err(ConnectError::invalid_argument("require issue labels"));
+            }
         }
         if json!(input)["type"] != "DATABASE_CHANGE" {
-            return Err(ConnectError::invalid_argument(
-                "draft issues must be database change issues",
-            ));
+            return Err(if draft {
+                ConnectError::invalid_argument("draft issues must be database change issues")
+            } else {
+                ConnectError::unimplemented("grant issue creation is pending")
+            });
         }
         if input.plan.is_empty() {
             return Err(ConnectError::invalid_argument("plan is required"));
@@ -108,30 +128,50 @@ impl AuthService {
         let plan = raw
             .parse::<i64>()
             .map_err(|_| ConnectError::invalid_argument(format!("invalid plan ID {raw:?}")))?;
-        let ws = access.claims.workspace_id.clone();
         let creator = access.user.email.clone();
-        let p = project.to_owned();
-        let mut payload = json!({"approval":{},"draft":true});
-        let tags = labels(&input.labels);
+        let mut payload = json!({"approval":{}});
+        if draft {
+            payload["draft"] = json!(true);
+        } else if self.approvals.is_none() {
+            return Err(ConnectError::unavailable("approval worker is unavailable"));
+        }
         if !tags.is_empty() {
             payload["labels"] = json!(tags)
         }
-        let db = RequestDb::new(self.pool.clone(), ctx.deadline());
-        let internal = |_| ConnectError::internal("failed to create draft issue");
-        if db
-            .query(
-                FIND_PLAN.into(),
+        let internal = |err: crate::store::request::Error| {
+            if draft {
+                ConnectError::internal("failed to create draft issue")
+            } else {
+                ConnectError::internal(format!("failed to create issue: {err}"))
+            }
+        };
+        let rows = db
+            .query_static(
+                FIND_PLAN,
                 vec![Box::new(ws.clone()), Box::new(p.clone()), Box::new(plan)],
             )
             .await
-            .map_err(internal)?
-            .is_empty()
-        {
+            .map_err(internal)?;
+        let Some(source) = rows.first() else {
             return Err(ConnectError::not_found(format!(
                 "plan {plan} not found in project {p}"
             )));
+        };
+        // Direct submissions snapshot defaults before the allocation lock.
+        // Drafts synchronize title and description from the locked plan.
+        let title = input.title.trim();
+        let title = if title.is_empty() {
+            source.get::<_, &str>(0)
+        } else {
+            title
         }
-        let (result, created) = db
+        .to_owned();
+        let description = if input.description.is_empty() {
+            source.get::<_, String>(1)
+        } else {
+            input.description.clone()
+        };
+        let (result, created_id) = db
             .run(move |client| {
                 Box::pin(async move {
                     let tx = client.transaction().await?;
@@ -143,8 +183,15 @@ impl AuthService {
                             Ok(v) => v,
                             Err(e) => return Ok(Err(e)),
                         };
+                        if !draft {
+                            return Ok(Err(if old.draft {
+                                ConnectError::failed_precondition(format!("plan {plan} already has a draft issue; update or submit the existing draft instead of creating another issue"))
+                            } else {
+                                ConnectError::already_exists(format!("plan {plan} already has a non-draft issue"))
+                            }));
+                        }
                         if old.draft && row.get::<_, &str>(6) == creator {
-                            return Ok(Ok((old, false)));
+                            return Ok(Ok((old, None)));
                         }
                         return Ok(Err(ConnectError::already_exists(
                             "Plan already has a review issue",
@@ -153,6 +200,7 @@ impl AuthService {
                     let Some(row) = tx.query_opt(LOCK_PLAN, &[&ws, &p, &plan]).await? else {
                         return Ok(Err(ConnectError::not_found("Plan not found")));
                     };
+                    if draft {
                     if row.get::<_, bool>(2) {
                         return Ok(Err(ConnectError::failed_precondition(
                             "cannot create a draft issue for a closed Plan",
@@ -169,14 +217,17 @@ impl AuthService {
                     if let Err(e) = classify(&config) {
                         return Ok(Err(e));
                     }
+                    } else if tx.query_opt("SELECT 1 FROM project_webhook WHERE project=$1 LIMIT 1", &[&p]).await?.is_some() {
+                        return Ok(Err(ConnectError::unimplemented("issue creation webhook delivery is pending")));
+                    }
                     if tx.query_opt(LOCK_PROJECT, &[&ws, &p]).await?.is_none() {
                         return Ok(Err(ConnectError::not_found(format!(
                             "project {p} not found"
                         ))));
                     }
                     let id: i64 = tx.query_one(NEXT_ID, &[&p]).await?.get(0);
-                    let title: &str = row.get(0);
-                    let description: &str = row.get(1);
+                    let title: &str = if draft { row.get(0) } else { &title };
+                    let description: &str = if draft { row.get(1) } else { &description };
                     tx.execute(
                         INSERT,
                         &[
@@ -194,31 +245,57 @@ impl AuthService {
                     if result.is_ok() {
                         tx.commit().await?
                     }
-                    Ok(result.map(|item| (item, true)))
+                    Ok(result.map(|item| (item, Some(id))))
                 })
             })
             .await
             .map_err(internal)??;
-        // A failed queue write cannot undo the committed draft. Retries return
-        // the existing draft without superseding its review.
-        if created
-            && let Err(error) = self
-                .queue_review(
-                    &db,
-                    ctx,
-                    &access.claims.workspace_id,
-                    &format!("{}/reviewRun", result.name),
-                )
-                .await
+        let Some(id) = created_id else {
+            return Ok(result);
+        };
+        // Install the review slot before approval can initiate a rollout.
+        // Failure to start a review cannot undo a committed issue.
+        if let Err(error) = self
+            .queue_review(
+                &db,
+                ctx,
+                &access.claims.workspace_id,
+                &format!("{}/reviewRun", result.name),
+            )
+            .await
             && error.code == connectrpc::ErrorCode::Internal
         {
             eprintln!("failed to start review for {}", result.name);
+        }
+        if !draft {
+            if db
+                .query_static(
+                    super::update::ACTIVITY,
+                    vec![
+                        Box::new(access.user.email.clone()),
+                        Box::new(project.to_owned()),
+                        Box::new(id),
+                        Box::new(json!([{"reviewSubmission":{}}]).to_string()),
+                    ],
+                )
+                .await
+                .is_err()
+            {
+                eprintln!("failed to append review submission for {}", result.name);
+            }
+            if self
+                .recheck_approval(&db, &access.claims.workspace_id, project, plan)
+                .await
+                .is_err()
+            {
+                eprintln!("failed to schedule approval for {}", result.name);
+            }
         }
         Ok(result)
     }
 }
 
-const FIND_PLAN: &str = "SELECT 1 FROM plan pl JOIN project p ON p.resource_id=pl.project WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3";
+const FIND_PLAN: &str = "SELECT pl.name,pl.description FROM plan pl JOIN project p ON p.resource_id=pl.project WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3";
 
 pub(in crate::auth) const LOCK_PROJECT: &str =
     "SELECT 1 FROM project WHERE workspace=$1 AND resource_id=$2 AND NOT deleted FOR NO KEY UPDATE";

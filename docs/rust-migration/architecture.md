@@ -2108,3 +2108,12 @@ borrows a pooled connection and runs in its own transaction. A blocked
 delete holds one connection. Dropping the worker signals cancellation
 through the request channel. The heartbeat runs independently. The cleaner
 starts with retention followed by task, plan check and review recovery.
+
+### Direct database change issues
+
+CreateIssue and the create branch of UpdateIssue share authorization
+and plan-scoped allocation. A submitted issue inherits missing fields from
+the requested project's plan. On commit the handler requests review,
+appends reviewSubmission activity and schedules approval for the current
+plan version. The response describes the issue at creation. The background
+worker checks review completion before creating rollout tasks.

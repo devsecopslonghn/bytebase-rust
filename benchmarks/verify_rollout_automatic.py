@@ -165,7 +165,49 @@ def verify(urls,ports):
         rejected.append(reply)
     assert rejected[0]==rejected[1],rejected
     records.append(dict(name='reject recheck after rollout',reply=rejected[0]))
+    records.extend(direct_submission(urls,ports))
     return records
+
+
+def direct_submission(urls,ports):
+    # A direct CreateIssue must install a review slot before approval can
+    # create a rollout. Hold the claim while checking the intermediate state.
+    answers=[]
+    for url,port in zip(urls,ports):
+        sql(url,"""INSERT INTO plan(project,id,creator,name,description,config)
+              SELECT 'alpha',220,creator,'Direct','body',config-'hasRollout'
+              FROM plan WHERE project='alpha' AND id=201;
+            INSERT INTO plan_check_run(project,id,plan_id,status,result)
+              SELECT 'alpha',220,220,'DONE',result FROM plan_check_run WHERE project='alpha' AND id=201;
+            CREATE FUNCTION hold_direct_review() RETURNS trigger LANGUAGE plpgsql AS $$
+              BEGIN RETURN NULL; END $$;
+            CREATE TRIGGER hold_direct BEFORE UPDATE ON review_run FOR EACH ROW
+              WHEN (OLD.issue_id=220 AND NEW.status='RUNNING') EXECUTE FUNCTION hold_direct_review()""")
+        reply=call(port,dict(parent='projects/alpha',issue=dict(type='DATABASE_CHANGE',
+                   plan='projects/alpha/plans/220')),'','/bytebase.v1.IssueService/CreateIssue',
+                   {'Authorization':'Bearer '+jwt(OWNER)})
+        assert reply['status']==200 and reply['body']['name']=='projects/alpha/issues/220',reply
+        deadline=time.monotonic()+15
+        while True:
+            held=snapshot(url,220)
+            if held['issue'][1].get('approval',{}).get('approvalFindingDone'):
+                break
+            assert time.monotonic()<deadline,held
+            time.sleep(.1)
+        assert not held['tasks'] and not held['plan'] and held['review'][0]=='AVAILABLE',held
+        assert held['comments']==[['a@example.com',{'reviewSubmission':{}}]],held
+        sql(url,"DROP TRIGGER hold_direct ON review_run")
+        deadline=time.monotonic()+20
+        while True:
+            completed=snapshot(url,220)
+            if completed['issue'][0]=='DONE' and len(completed['comments'])>=2:
+                break
+            assert time.monotonic()<deadline,completed
+            time.sleep(.1)
+        assert completed['review'][0]=='DONE' and completed['plan'] and len(completed['tasks'])==1
+        answers.append([held,completed])
+    assert answers[0]==answers[1],answers
+    return [dict(name=name,**state) for name,state in zip(['direct review held','direct rollout'],answers[0])]
 
 def check_completion_rollback(urls):
     observations=[]

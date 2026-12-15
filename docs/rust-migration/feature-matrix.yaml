@@ -754,7 +754,8 @@
         "backend/api/v1/issue_review.go",
         "backend/component/review/workflow.go",
         "frontend/src/routes/project/plan-detail/components/review/ReviewActionPopover.tsx",
-        "frontend/src/components/IssueTable.tsx"
+        "frontend/src/components/IssueTable.tsx",
+        "frontend/src/components/database/CreateDatabaseSheet.tsx"
       ],
       "source_symbols": [
         "IssueService",
@@ -775,10 +776,13 @@
         "RequestIssue",
         "RetryIssueApproval",
         "GetReviewRun",
-        "RunReview"
+        "RunReview",
+        "startIssueWorkflow",
+        "linkedIssueForCreate",
+        "startReview"
       ],
       "contracts": [
-        "CreateIssue and allowMissing support draft database plans. New drafts request SQL review after commit. Engine evaluation, AI execution, grant issues and submission remain incomplete.",
+        "CreateIssue and allowMissing support drafts and direct database changes on projects without webhooks. Apply label requirements, snapshot plan defaults, enforce one issue per plan, record review submission and schedule approval after review admission. Grant creation and general text segmentation remain incomplete.",
         "UpdateIssue writes title, description and labels, guarding draft state and preserving event order. Submission supports database creation without a check and database changes with current terminal checks. Failed and canceled checks block enforced reviews. Changed labels reset approval for submitted change plans before rollout. Webhook delivery remains open.",
         "ListIssues and SearchIssues resolve visible projects, exclude drafts, filter before paging and use stable ordering. Query tokenization differs from Go for complex terms.",
         "GetIssue returns scoped issue data, role grants, plan and access grant references and derived approval status.",
@@ -818,7 +822,8 @@
         "src/auth/issues/decisions.rs",
         "src/auth/issues/grants.rs",
         "src/store/project_policy.rs",
-        "src/auth/issues/batch.rs"
+        "src/auth/issues/batch.rs",
+        "src/auth/plans/queue.rs"
       ],
       "checks": [
         "benchmarks/verify_issue_draft.py",
@@ -852,7 +857,10 @@
         "benchmarks/results/issue-comments-cases.json",
         "benchmarks/verify_issue_decisions.py",
         "benchmarks/connect-web-client/issue-decisions.mjs",
-        "benchmarks/results/issue-decisions-cases.json"
+        "benchmarks/results/issue-decisions-cases.json",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/results/m2-direct-issue-affected.json",
+        "benchmarks/results/m2-direct-issue-timings.json"
       ],
       "status": "implementing"
     },
@@ -2538,7 +2546,8 @@
         "Track explicitly named inline and composite primary keys on new PostgreSQL tables through DROP CONSTRAINT and replacement. Check synchronized table and index collisions. Reconcile PK101 on the original CREATE and distinguish keys created in the sheet from existing DC101 targets.",
         "Review bounded PostgreSQL WHERE clauses with AND, OR and one grouping level. Anchor NU101 to each comparison, track repeated findings through retries and edits, and merge at three distinct statements. Verify recovery after a blocked review completion.",
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
-        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
+        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion."
       ],
       "dependencies": [
         "metadata"
@@ -2579,7 +2588,9 @@
         "benchmarks/results/m2-review-predicates-affected.json",
         "benchmarks/results/m2-review-replacement-affected.json",
         "benchmarks/results/m2-mixed-key-tables-affected.json",
-        "benchmarks/results/m2-mixed-key-tables-timings.json"
+        "benchmarks/results/m2-mixed-key-tables-timings.json",
+        "benchmarks/results/m2-direct-issue-affected.json",
+        "benchmarks/results/m2-direct-issue-timings.json"
       ],
       "status": "implementing"
     },
@@ -2736,7 +2747,8 @@
         "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
-        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit."
+        "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
+        "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion."
       ],
       "dependencies": [
         "metadata",
@@ -2815,7 +2827,9 @@
         "benchmarks/results/m2-catalog-batches-affected.json",
         "benchmarks/results/m2-postgres-comments-affected.json",
         "benchmarks/results/m2-mixed-key-tables-affected.json",
-        "benchmarks/results/m2-mixed-key-tables-timings.json"
+        "benchmarks/results/m2-mixed-key-tables-timings.json",
+        "benchmarks/results/m2-direct-issue-affected.json",
+        "benchmarks/results/m2-direct-issue-timings.json"
       ],
       "status": "implementing"
     },

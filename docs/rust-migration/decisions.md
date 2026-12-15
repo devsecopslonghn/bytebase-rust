@@ -2389,3 +2389,13 @@ errors as the boundaries for a wait. A lock held indefinitely can delay
 later maintenance on that replica. Independent query failures still allow
 the next cleanup operation. Keep the periodic HA check and the unguarded
 startup scan in their original order.
+
+### Direct submission and draft conflicts
+
+The Create Database screen requests a submitted issue immediately. Apply
+the project's label requirement and reject an existing draft so that a
+second request cannot submit someone else's work. The plan advisory lock
+serializes competing submissions. A failed insert rolls back allocation.
+Failure to append activity after commit leaves the issue in place.
+Direct webhook delivery and grant creation remain open. Keep the existing
+explicit error for projects with configured webhooks before inserting.
