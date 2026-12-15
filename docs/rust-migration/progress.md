@@ -2501,3 +2501,9 @@ SQL Review V2 handles bounded compound PostgreSQL filters. Fingerprints
 retain byte offsets and the UI receives character positions. Debug and
 release checks passed locally. Full CI pending. Next, extend PostgreSQL
 catalog synchronization and transactional DDL to standalone indexes.
+
+### 2026-12-15 PostgreSQL standalone indexes
+
+SyncDatabase and the task executor handle standalone PostgreSQL B-tree
+indexes with direct column keys. Local release comparisons passed. Full
+CI pending. Partial indexes, expression keys and concurrent builds remain open.

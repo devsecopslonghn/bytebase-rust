@@ -59,7 +59,7 @@
           "taskRun": "projects/alpha/plans/1/rollout/stages/prod/tasks/1/taskRuns/1",
           "gitCommit": "unknown"
         },
-        true
+        false
       ],
       [
         "DONE",
@@ -102,7 +102,30 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 49
+              "end": 44
+            }
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 94,
+              "start": 44
             }
           }
         }
@@ -124,6 +147,20 @@
             "type": "ROLLBACK",
             "error": "conn closed"
           }
+        }
+      ],
+      [
+        1,
+        {
+          "type": "DATABASE_SYNC_START",
+          "databaseSyncStart": {}
+        }
+      ],
+      [
+        1,
+        {
+          "type": "DATABASE_SYNC_END",
+          "databaseSyncEnd": {}
         }
       ],
       [
@@ -259,6 +296,7 @@
       ]
     ],
     "balance": "42",
+    "index_rolled_back": true,
     "rows": [
       42,
       12,

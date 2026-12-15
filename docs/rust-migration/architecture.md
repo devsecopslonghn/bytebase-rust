@@ -2001,3 +2001,14 @@ This keeps the AND in BETWEEN and connectors inside strings with their
 operands. Each predicate contributes at most one NU101 finding. Unsupported
 syntax or more than 64 terms in a statement defers the entire sheet.
 The worker retains the existing single-condition MySQL grammar.
+
+### PostgreSQL secondary indexes
+
+The read-only catalog transaction fetches all index keys in one query per
+nonempty public schema. It groups keys by table OID and orders each index
+by its own column positions. The existing bounds of 32 tables and 16 keys
+per index combine with a limit of 32 indexes per table. Reject unsupported
+catalogs before publishing a snapshot. The archive schema still accepts
+plain generated tables only. The executor recognizes transactional CREATE
+INDEX and DROP INDEX in validated scripts and uses the same catalog reader
+for the resulting schema history.

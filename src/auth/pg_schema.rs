@@ -33,9 +33,14 @@ const DATABASE: &str = r#"SELECT current_database(),pg_get_userbyid(d.datdba),
          OR c.relname !~ '^_[0-9]{14}_[a-z_][a-z0-9_]*$'
          OR COALESCE(obj_description(c.oid,'pg_class'),'') !~ '^task [0-9]+, source table [(][a-z_][a-z0-9_]*, [a-z_][a-z0-9_]*[)]$'))
        OR c.relname !~ '^[a-z_][a-z0-9_]*$'
-       OR (c.relkind='i' AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_constraint k ON k.conindid=i.indexrelid
-          WHERE i.indexrelid=c.oid AND i.indisprimary AND i.indisvalid AND i.indnatts=i.indnkeyatts AND i.indnatts BETWEEN 1 AND 16
-          AND k.contype='p' AND NOT k.condeferrable))))
+       OR (c.relkind='i' AND NOT EXISTS (SELECT FROM pg_index i JOIN pg_am am ON am.oid=c.relam
+          LEFT JOIN pg_constraint k ON k.conindid=i.indexrelid
+          WHERE i.indexrelid=c.oid AND i.indisvalid AND i.indisready AND i.indislive
+          AND i.indnatts=i.indnkeyatts AND i.indnatts BETWEEN 1 AND 16
+          AND am.amname='btree' AND i.indexprs IS NULL AND i.indpred IS NULL
+          AND NOT i.indisreplident AND NOT i.indisclustered
+          AND ((i.indisprimary AND k.contype='p' AND NOT k.condeferrable)
+            OR (NOT i.indisprimary AND k.oid IS NULL))))))
    AND NOT EXISTS (SELECT FROM pg_constraint WHERE connamespace=n.oid AND (contype NOT IN ('p','n')
        OR (contype='n' AND (connoinherit OR NOT convalidated OR NOT conislocal))))
    AND NOT EXISTS (SELECT FROM pg_inherits i JOIN pg_class c ON c.oid=i.inhrelid WHERE c.relnamespace=n.oid)
@@ -53,15 +58,29 @@ const TABLES: &str = "SELECT c.relname,pg_get_userbyid(c.relowner),GREATEST(c.re
  FROM pg_class c WHERE c.relnamespace=$1 AND c.relkind='r'
  ORDER BY c.relname LIMIT 33";
 const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttypmod),a.attnotnull,
-    i.indexrelid::regclass::text,pg_get_indexdef(i.indexrelid),op.opcname,quote_ident(a.attname),
-    nn.conname,array_position(i.indkey::smallint[],a.attnum),op.opcdefault,
+    nn.conname,
     a.atthasdef,CASE WHEN octet_length(ad.adbin::text)<=4096 THEN pg_get_expr(ad.adbin,a.attrelid) END
  FROM pg_attribute a
  LEFT JOIN pg_attrdef ad ON ad.adrelid=a.attrelid AND ad.adnum=a.attnum
  LEFT JOIN pg_constraint nn ON nn.conrelid=a.attrelid AND nn.contype='n' AND nn.conkey[1]=a.attnum
- LEFT JOIN pg_index i ON i.indrelid=a.attrelid AND i.indisprimary AND a.attnum=ANY(i.indkey)
- LEFT JOIN pg_opclass op ON op.oid=i.indclass[array_position(i.indkey::smallint[],a.attnum)]
  WHERE a.attrelid=$1 AND a.attnum>0 AND NOT a.attisdropped ORDER BY a.attnum LIMIT 129";
+
+// Read index keys in index order. A join against the column query would
+// duplicate columns shared by several indexes and lose their key order.
+const INDEXES: &str = "SELECT c.relname, i.indisprimary, i.indisunique, pg_get_indexdef(c.oid),
+    array_agg(a.attname::text ORDER BY k),
+    array_agg(op.opcname::text ORDER BY k),
+    array_agg(i.indoption[k] ORDER BY k),
+    count(*) = i.indnkeyatts AND bool_and(op.opcdefault AND a.attcollation=i.indcollation[k]
+        AND quote_ident(a.attname)=a.attname AND (NOT i.indisprimary OR
+          a.atttypid IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'uuid'::regtype))),i.indrelid
+ FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
+ CROSS JOIN LATERAL generate_subscripts(i.indkey,1) k
+ JOIN pg_attribute a ON a.attrelid=i.indrelid AND a.attnum=i.indkey[k]
+ JOIN pg_opclass op ON op.oid=i.indclass[k]
+ WHERE c.relnamespace=$1
+ GROUP BY c.oid,i.indrelid,i.indisprimary,i.indisunique,i.indnkeyatts
+ ORDER BY i.indrelid,c.relname LIMIT 1025";
 
 const HEADER: &str = r#"
 SET statement_timeout = 0;
@@ -163,6 +182,18 @@ async fn tables(
     if rows.len() > 32 {
         return Ok(None);
     }
+    // Fetch all keys in one catalog round trip for the schema. The
+    // archive namespace admits plain tables only.
+    let mut by_table = std::collections::HashMap::<u32, Vec<tokio_postgres::Row>>::new();
+    if !archive && !rows.is_empty() {
+        for index in tx.query(INDEXES, &[&oid]).await? {
+            let keys = by_table.entry(index.get(8)).or_default();
+            if keys.len() == 32 {
+                return Ok(None);
+            }
+            keys.push(index);
+        }
+    }
     for row in rows {
         let mut constraints = String::new();
         let name: &str = row.get(0);
@@ -189,8 +220,7 @@ async fn tables(
         }
         let mut definitions = Vec::new();
         let mut fields = Vec::new();
-        let mut primary = Vec::new();
-        let mut constraint_index = None;
+
         for col in columns {
             let field: &str = col.get(0);
             let original: &str = col.get(2);
@@ -205,9 +235,9 @@ async fn tables(
                 original
             };
             let mut value = json!({"name":field,"position":col.get::<_,i16>(1),"type":ty});
-            let default = if col.get::<_, bool>(11) {
+            let default = if col.get::<_, bool>(5) {
                 let Some(expr) = col
-                    .get::<_, Option<&str>>(12)
+                    .get::<_, Option<&str>>(6)
                     .filter(|s| column_default(ty, s))
                 else {
                     return Ok(None);
@@ -220,7 +250,7 @@ async fn tables(
             // PostgreSQL 18 catalogs NOT NULL constraints separately. Earlier
             // servers expose only attnotnull, so never synthesize a name.
             let mut constraint = String::new();
-            if let Some(nn) = col.get::<_, Option<&str>>(8) {
+            if let Some(nn) = col.get::<_, Option<&str>>(4) {
                 value["notNullConstraintName"] = json!(nn);
                 let default = format!("{name}_{field}_not_null");
                 if default.len() > 63 {
@@ -240,34 +270,53 @@ async fn tables(
                 "    \"{field}\" {ty}{default}{constraint}{nullable}"
             ));
             fields.push(value);
-            if let Some(index) = col.get::<_, Option<&str>>(4) {
-                if !matches!(ty, "smallint" | "integer" | "bigint" | "uuid")
-                    || col.get::<_, &str>(7) != field
-                    || index.contains(['.', '"'])
-                {
-                    return Ok(None);
-                }
-                if col.get::<_, Option<bool>>(10) != Some(true) {
-                    return Ok(None);
-                }
-                constraint_index.get_or_insert_with(|| (index.to_owned(), col.get::<_, String>(5)));
-                primary.push((
-                    col.get::<_, i32>(9),
-                    field.to_owned(),
-                    col.get::<_, String>(6),
+        }
+        let mut indexes = Vec::new();
+        let mut standalone = String::new();
+        for row in by_table.remove(&oid).unwrap_or_default() {
+            let index: &str = row.get(0);
+            let primary: bool = row.get(1);
+            let unique: bool = row.get(2);
+            let definition: &str = row.get(3);
+            if !row.get::<_, bool>(7) || definition.contains(" NULLS NOT DISTINCT") {
+                return Ok(None);
+            }
+            let fields: Vec<String> = row.get(4);
+            let classes: Vec<String> = row.get(5);
+            let options: Vec<i16> = row.get(6);
+            let mut keys = Vec::new();
+            for (field, option) in fields.iter().zip(&options) {
+                let suffix = match option {
+                    0 => "",
+                    1 => " DESC NULLS LAST",
+                    2 => " NULLS FIRST",
+                    3 => " DESC",
+                    _ => return Ok(None),
+                };
+                keys.push(format!("{field}{suffix}"));
+            }
+            let mut metadata = json!({"name":index,"expressions":fields,
+                "descending":options.iter().map(|v|v & 1 != 0).collect::<Vec<_>>(),
+                "type":"btree","definition":format!("{definition};"),
+                "opclassNames":classes,"opclassDefaults":vec![true;keys.len()]});
+            if unique {
+                metadata["unique"] = json!(true);
+            }
+            let list = keys.join(", ");
+            if primary {
+                metadata["primary"] = json!(true);
+                metadata["isConstraint"] = json!(true);
+                constraints.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" PRIMARY KEY ({list});\n\n"));
+            } else {
+                let qualifier = if unique { "UNIQUE " } else { "" };
+                standalone.push_str(&format!(
+                    "CREATE {qualifier}INDEX \"{index}\" ON \"public\".\"{name}\" ({list});\n\n"
                 ));
             }
+            indexes.push(metadata);
         }
-        // Catalog order describes the row. The key's constraint, opclasses
-        // and restore SQL follow indkey order instead.
-        primary.sort_unstable_by_key(|key| key.0);
-        if let Some((index, definition)) = constraint_index {
-            let expressions: Vec<_> = primary.iter().map(|key| key.1.as_str()).collect();
-            let classes: Vec<_> = primary.iter().map(|key| key.2.as_str()).collect();
-            table["indexes"] = json!([{"name":index,"expressions":expressions,"descending":vec![false;primary.len()],"type":"btree",
-                "unique":true,"primary":true,"definition":format!("{definition};"),
-                "isConstraint":true,"opclassNames":classes,"opclassDefaults":vec![true;primary.len()]}]);
-            constraints.push_str(&format!("ALTER TABLE ONLY \"public\".\"{name}\" ADD CONSTRAINT \"{index}\" PRIMARY KEY ({});\n\n",expressions.join(", ")));
+        if !indexes.is_empty() {
+            table["indexes"] = Value::Array(indexes);
         }
         table["columns"] = Value::Array(fields);
         tables.push(table);
@@ -276,8 +325,9 @@ async fn tables(
         }
         dump.push_str(&format!("CREATE TABLE \"public\".\"{name}\" (\n{}\n);\n\nALTER TABLE \"public\".\"{name}\" OWNER TO \"{owner}\";\n\n",definitions.join(",\n")));
         dump.push_str(&constraints);
+        dump.push_str(&standalone);
     }
-    Ok(Some(tables))
+    Ok(by_table.is_empty().then_some(tables))
 }
 
 #[cfg(test)]

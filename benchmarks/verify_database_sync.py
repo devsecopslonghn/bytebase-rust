@@ -98,6 +98,19 @@ def verify(urls, ports, targets):
     assert local[2]['labels'] == {'team': 'aa'} and 'syncError' not in local[2]
     assert local[5] == {'name': 'preserve'} and local[6] and 'ledger' in local[4]
     check('gateway scoped', SCOPED, rest=True, expected=200)
+    for _, managed in targets:
+        sql(managed, """CREATE INDEX z_amount ON ledger(amount DESC NULLS LAST, id ASC NULLS FIRST);
+            CREATE UNIQUE INDEX a_identifier ON ledger(id DESC, amount);""")
+    indexed = check('standalone indexes', expected=200)['state'][1]
+    indexes = indexed[3]['schemas'][0]['tables'][0]['indexes']
+    assert [i['name'] for i in indexes] == ['a_identifier','ledger_pkey','z_amount']
+    assert indexes[0]['unique'] and 'isConstraint' not in indexes[0]
+    assert indexes[1]['primary'] and indexes[1]['isConstraint']
+    assert indexes[2]['descending'] == [True,False] and 'unique' not in indexes[2]
+    assert 'CREATE INDEX "z_amount" ON "public"."ledger" (amount DESC NULLS LAST, id NULLS FIRST);' in indexed[4]
+    for _, managed in targets:
+        sql(managed, 'DROP INDEX z_amount, a_identifier')
+    assert check('removed indexes', rest=True, expected=200)['state'][1] == local
     # Block the upsert only after the worker has read the managed catalog.
     # A concurrent writer commits a fresher projection before releasing it.
     with ExitStack() as stack:

@@ -55,6 +55,11 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let remove = format!(r"DROP\s+(?:COLUMN|CONSTRAINT)\s+(?:IF\s+EXISTS\s+)?{id}(?:\s+RESTRICT)?");
     let rename = format!(r"RENAME\s+(?:COLUMN|CONSTRAINT)\s+{id}\s+TO\s+{id}");
     let rename_table = format!(r"RENAME\s+TO\s+{id}");
+    let key = format!(r"{id}(?:\s+(?:ASC|DESC))?(?:\s+NULLS\s+(?:FIRST|LAST))?");
+    let create_index = format!(
+        r"CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?(?P<index_name>{id})\s+ON\s+public\.{id}(?:\s+USING\s+btree)?\s*\(\s*{key}(?:\s*,\s*{key}){{0,15}}\s*\)"
+    );
+    let drop_index = format!(r"DROP\s+INDEX\s+(?:IF\s+EXISTS\s+)?public\.{id}(?:\s+RESTRICT)?");
     let drop_table = format!(r"DROP\s+TABLE\s+(?:IF\s+EXISTS\s+)?public\.{id}(?:\s+RESTRICT)?");
     let default = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:DROP\s+DEFAULT|SET\s+DEFAULT\s+{constant})");
     let change_type = format!(r"ALTER\s+COLUMN\s+{id}\s+(?:SET\s+DATA\s+)?TYPE\s+{integer}");
@@ -63,7 +68,7 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
         r"ALTER\s+TABLE\s+public\.{id}\s+(?:{add}|{rename}|{rename_table}|{nullable}|{remove}|{change_type}|{default})"
     );
     Regex::new(&format!(
-        r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table})\s*(?:;|\z)"
+        r"(?i-u)^\s*(?:{create}|{keyed}|{alter}|{drop_table}|{create_index}|(?P<drop_index>{drop_index}))\s*(?:;|\z)"
     ))
     .unwrap()
 });
@@ -274,7 +279,18 @@ impl Script {
             let rest = &body[pos..];
             if let Some(command) = WRITE.find(rest) {
                 pos += command.end();
-            } else if let Some(command) = SCHEMA_CHANGE.find(rest) {
+            } else if let Some(parts) = SCHEMA_CHANGE.captures(rest) {
+                let command = parts.get(0)?;
+                // PostgreSQL also accepts an unnamed concurrent build.
+                // Never interpret its CONCURRENTLY token as an index name.
+                if let Some(name) = parts.name("index_name")
+                    && (autocommit || name.as_str().eq_ignore_ascii_case("concurrently"))
+                {
+                    return None;
+                }
+                if autocommit && parts.name("drop_index").is_some() {
+                    return None;
+                }
                 if command.as_str().matches(',').count() >= 128 {
                     return None;
                 }
@@ -630,6 +646,35 @@ impl Execution<'_> {
 #[cfg(test)]
 mod tests {
     use super::Script;
+
+    #[test]
+    fn transactional_btree_indexes_require_complete_sheets() {
+        let prefix = "CREATE UNIQUE INDEX IF NOT EXISTS by_id ON public.orders USING btree (tenant, id DESC NULLS LAST);";
+        assert!(
+            Script::parse(&format!(
+                "{prefix} DROP INDEX IF EXISTS public.by_id RESTRICT;"
+            ))
+            .is_some()
+        );
+        for extra in [
+            "DROP INDEX CONCURRENTLY public.by_id;",
+            "DROP INDEX public.by_id CASCADE;",
+            "CREATE INDEX CONCURRENTLY ix ON public.orders (id);",
+            "CREATE INDEX CONCURRENTLY ON public.orders (id);",
+            "CREATE INDEX ix ON public.orders USING hash(id);",
+            "CREATE INDEX ix ON public.orders (lower(name));",
+            "CREATE INDEX ix ON public.orders (id) WHERE id > 1;",
+            "CREATE INDEX ix ON public.orders (id) INCLUDE (name);",
+            "CREATE INDEX ix ON public.orders (id) WITH (fillfactor=70);",
+            "CREATE INDEX ix ON public.orders (id) NULLS NOT DISTINCT;",
+        ] {
+            assert!(
+                Script::parse(&format!("{prefix} {extra}")).is_none(),
+                "{extra}"
+            );
+        }
+    }
+
     fn supported(s: &str) -> bool {
         Script::parse(s).is_some()
     }

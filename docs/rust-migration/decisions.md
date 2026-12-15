@@ -2272,3 +2272,12 @@ in three distinct statements. In this bounded grammar each statement
 occupies one line, so the worker can count changes in line number as it
 collects findings. Keep the number of individual findings for truncation
 and the statement count for the summary.
+
+### Separate standalone indexes from primary key constraints
+
+Return indexes in catalog name order for Go metadata compatibility. Emit
+the primary key first in restore SQL, followed by standalone indexes.
+Retain uniqueness, operator class names and direction per key. PostgreSQL
+records nondefault NULL ordering in the definition and the restored DDL.
+Allow only direct B-tree keys with the default operator class and matching
+column collation. Defer partial, expression, covering and concurrent builds.

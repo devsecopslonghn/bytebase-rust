@@ -36,6 +36,7 @@ def verify(urls, ports, targets):
             sql(url, """UPDATE policy SET payload='{"bindings":[{"role":"roles/projectDeveloper","members":["users/b@example.com"]}]}'
                 WHERE resource='projects/alpha' AND type='IAM'""")
             sql(managed, """CREATE TABLE accounts(id integer PRIMARY KEY,balance integer);
+                CREATE TABLE aux(id integer);
                 INSERT INTO accounts VALUES (1,42),(2,43),(3,44)""")
             lock = stack.enter_context(subprocess.Popen(
                 [pg_tool('psql'), '-X', '-qAt', '-v', 'ON_ERROR_STOP=1', managed],
@@ -45,9 +46,14 @@ def verify(urls, ports, targets):
             assert [lock.stdout.readline().strip() for _ in range(2)] == ['1', '2']
             locks.append(lock)
             for i in (1, 2):
-                add(url, i, f'UPDATE public.accounts SET balance={10+i} WHERE id={i};')
+                prefix = 'CREATE INDEX ix_transient ON public.aux(id); ' if i == 1 else ''
+                add(url, i, prefix + f'UPDATE public.accounts SET balance={10+i} WHERE id={i};')
         for url, (_, managed) in zip(urls, targets):
             wait_for(managed, blocked, '2')
+            # Prove CREATE INDEX ran before the blocked UPDATE.
+            assert sql(managed, """SELECT count(*) FROM pg_locks l JOIN pg_stat_activity a USING(pid)
+                WHERE a.application_name='bytebase-taskrun-1' AND a.wait_event_type='Lock'
+                AND l.relation='public.aux'::regclass AND l.granted AND l.mode='ShareLock'""") == '1'
             assert sql(url, "SELECT count(*) FROM task_run WHERE status='RUNNING' AND started_at IS NOT NULL") == '2'
             sql(url, """SELECT pg_notify('bytebase_signal','{"type":"CANCEL_TASK_RUN","project":"outside","uid":"2"}')""")
         # Terminate only the isolated metadata listener. Neither managed
@@ -95,6 +101,9 @@ def verify(urls, ports, targets):
         wait_for(url, "SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=2", '1')
         wait_for(managed, "SELECT count(*) FROM pg_stat_activity WHERE application_name LIKE 'bytebase-taskrun-%'", '0')
         result = state(url, managed)
+        assert sql(managed, "SELECT to_regclass('public.ix_transient') IS NULL") == 't'
+        assert sql(url, "SELECT count(*) FROM db_schema WHERE raw_dump LIKE '%ix_transient%'") == '0'
+        result['index_rolled_back'] = True
         # Cross-task order is scheduler dependent. Preserve every event
         # within each attempt and the corresponding changelog entry.
         result['logs'].sort(key=lambda entry: entry[0])

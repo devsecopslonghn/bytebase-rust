@@ -71,25 +71,33 @@ def exercise(urls, ports, targets):
         ' ALTER TABLE public.journal DROP COLUMN IF EXISTS seq;'
         ' ALTER TABLE public.journal ADD COLUMN info text;'
         " UPDATE public.journal SET info='active' WHERE id=1;",
-        'ALTER TABLE public.clients RENAME TO customers;'
+        'CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
+        ' CREATE UNIQUE INDEX by_amount ON public.accounts (amount, id DESC);'
+        ' ALTER TABLE public.clients RENAME TO customers;'
         ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
         ' ALTER TABLE public.invoices ALTER COLUMN paid DROP DEFAULT;'
         ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' CREATE TABLE public.accounts(id integer);',
-        'ALTER TABLE public.clients RENAME TO customers;'
+        'CREATE INDEX ix_balance ON public.accounts USING btree (balance DESC NULLS LAST, id ASC NULLS FIRST);'
+        ' CREATE UNIQUE INDEX by_amount ON public.accounts (amount, id DESC);'
+        ' ALTER TABLE public.clients RENAME TO customers;'
         ' ALTER TABLE public.invoices ALTER COLUMN priority SET DEFAULT 9;'
         ' ALTER TABLE public.invoices ALTER COLUMN paid DROP DEFAULT;'
         ' ALTER TABLE public.accounts ALTER COLUMN amount TYPE bigint;'
         ' ALTER TABLE public.customers RENAME CONSTRAINT clients_pkey TO customers_pkey;'
         ' DROP TABLE public.journal;'
         ' DROP TABLE IF EXISTS public.journal RESTRICT;',
-        'CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        'DROP INDEX public.by_amount RESTRICT;'
+        ' DROP INDEX IF EXISTS public.missing_idx;'
+        ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
-        'CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
+        'DROP INDEX public.by_amount RESTRICT;'
+        ' DROP INDEX IF EXISTS public.missing_idx;'
+        ' CREATE TABLE public.recent(id INT CONSTRAINT recent_id PRIMARY KEY, tenant BIGINT, note TEXT);'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,3);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
@@ -179,6 +187,16 @@ def exercise(urls, ports, targets):
                 assert table['indexes'][0]['name']=='journal_by_tenant'
                 assert table['indexes'][0]['expressions'] == ['tenant','id']
             if plan >= 10:
+                accounts = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
+                                for t in ns['tables'] if t['name']=='accounts')
+                by_name = {idx['name']:idx for idx in accounts.get('indexes', [])}
+                assert ('ix_balance' in by_name) == (plan>=11)
+                assert ('by_amount' in by_name) == (plan in (11,12))
+                if plan >= 11:
+                    assert by_name['ix_balance']['descending']==[True,False]
+                    assert 'CREATE INDEX "ix_balance" ON "public"."accounts" (balance DESC NULLS LAST, id NULLS FIRST);' in data['projection'][1]
+                if plan in (11,12):
+                    assert by_name['by_amount']['unique'] and 'isConstraint' not in by_name['by_amount']
                 names = sorted(t['name'] for ns in data['projection'][0]['schemas']
                                if ns['name']=='public' for t in ns.get('tables', []))
                 expected = ['accounts', 'clients', 'invoices', 'journal'] if plan==10 else [
@@ -250,7 +268,8 @@ def interrupted(root, urls, targets, binaries):
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
                 ' CREATE TABLE public.durable_keys(id UUID, revision INT, CONSTRAINT original_key PRIMARY KEY (id));'
                 ' ALTER TABLE public.durable_keys DROP CONSTRAINT IF EXISTS original_key RESTRICT;'
-                ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);')
+                ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);'
+                ' CREATE INDEX IF NOT EXISTS ix_revision ON public.durable_keys(id DESC, revision);')
         for url in urls:
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
                 AND database=(SELECT oid FROM pg_database WHERE datname=current_database())
@@ -278,6 +297,7 @@ def interrupted(root, urls, targets, binaries):
             assert sql(managed,'SELECT pg_typeof(balance),balance FROM accounts')=='bigint|40'
             assert '"balance" bigint' in data['projection'][1]
             assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
+            assert 'CREATE INDEX "ix_revision" ON "public"."durable_keys" (id DESC, revision);' in data['projection'][1]
             assert 'original_key' not in data['projection'][1]
             assert sql(managed, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='durable_keys'::regclass AND contype='p'")=='PRIMARY KEY (revision, id)'
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "

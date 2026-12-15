@@ -4430,3 +4430,28 @@ and the corrected sheet becoming eligible for task creation. Plan check
 cancellation covers local and remote interruption and stale generations.
 See benchmarks/results/review-findings-cases.json.
 See benchmarks/results/m2-review-predicates-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL standalone indexes
+
+[CI 49416929250](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49416929250) passed all seven jobs on
+d089f89a59ad0e3ea57f3f4922f9f3586cd21ac5 in 27 min 38 s.
+
+[CI 49421752825](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49421752825) on 429bd369f02a463a126ef1a93f9b79ea92dd143e was pending at local freeze.
+
+ReviewRun CI had not started at local freeze.
+
+On base 8870749, incremental check took 10 s and 20 focused tests
+took 54 s. The debug build took 60 s and the comparison took
+171 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (478 passed, 5 ignored). One release build took 671 s.
+The 18 affected suites took 592 s on that release, with 456 paired
+cases, 44 Connect-Web calls and 77 Rust checks. Full CI pending.
+
+Compare primary and standalone index ordering, unique flags, descending
+columns, NULL ordering, operator classes and restore SQL after catalog
+changes. A rollback preserves a previously dropped index. The cancellation
+fixture checks a granted lock from CREATE INDEX before cancelling the
+blocked update in the same transaction. Recovery checks an index committed
+on the target before the metadata worker stopped. See database-sync,
+task-ddl and task-pg-concurrent cases under benchmarks/results.
+See benchmarks/results/m2-postgres-index-* for timing and suite totals.
