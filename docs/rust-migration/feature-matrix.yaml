@@ -1520,7 +1520,8 @@
         "finishChangelog",
         "ParseTransactionConfig",
         "directiveShift",
-        "FailStaleTaskRuns"
+        "FailStaleTaskRuns",
+        "runVersionedRelease"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1540,7 +1541,8 @@
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
-        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery."
+        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1583,7 +1585,8 @@
         "src/auth/instances/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
-        "src/auth/rollouts/scheduler/postgres/baseline.rs"
+        "src/auth/rollouts/scheduler/postgres/baseline.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1632,7 +1635,9 @@
         "benchmarks/verify_task_pg_recovery.py",
         "benchmarks/results/m2-mysql-recovery-affected.json",
         "benchmarks/results/m2-mysql-autocommit-affected.json",
-        "benchmarks/results/m2-mysql-ddl-affected.json"
+        "benchmarks/results/m2-mysql-ddl-affected.json",
+        "benchmarks/verify_task_versioned.py",
+        "benchmarks/results/m2-mysql-release-affected.json"
       ],
       "status": "implementing"
     },
@@ -2981,7 +2986,8 @@
         "adminDriver",
         "DatabaseCreateExecutor",
         "DatabaseMigrateExecutor",
-        "FailStaleTaskRuns"
+        "FailStaleTaskRuns",
+        "runVersionedRelease"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3020,7 +3026,8 @@
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
-        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery."
+        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
       ],
       "dependencies": [
         "metadata",
@@ -3136,7 +3143,8 @@
         "benchmarks/results/m2-mysql-dml-affected.json",
         "benchmarks/results/m2-mysql-recovery-affected.json",
         "benchmarks/results/m2-mysql-autocommit-affected.json",
-        "benchmarks/results/m2-mysql-ddl-affected.json"
+        "benchmarks/results/m2-mysql-ddl-affected.json",
+        "benchmarks/results/m2-mysql-release-affected.json"
       ],
       "status": "implementing"
     },
@@ -3483,7 +3491,8 @@
         "finishChangelog",
         "ParseTransactionConfig",
         "directiveShift",
-        "FailStaleTaskRuns"
+        "FailStaleTaskRuns",
+        "runVersionedRelease"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3499,7 +3508,8 @@
         "Apply bounded integer DML to an InnoDB table with an id primary key, baseline history and transaction logs.",
         "Apply transaction isolation directives, integer transfers and recover stale MySQL runs on either side of commit without replay.",
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
-        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery."
+        "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
+        "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3526,7 +3536,8 @@
         "src/auth/rollouts/scheduler/postgres/create.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
-        "src/auth/rollouts/scheduler/postgres/baseline.rs"
+        "src/auth/rollouts/scheduler/postgres/baseline.rs",
+        "src/auth/rollouts/scheduler/postgres/release.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3551,7 +3562,9 @@
         "benchmarks/verify_task_pg_recovery.py",
         "benchmarks/results/m2-mysql-recovery-affected.json",
         "benchmarks/results/m2-mysql-autocommit-affected.json",
-        "benchmarks/results/m2-mysql-ddl-affected.json"
+        "benchmarks/results/m2-mysql-ddl-affected.json",
+        "benchmarks/verify_task_versioned.py",
+        "benchmarks/results/m2-mysql-release-affected.json"
       ],
       "status": "implementing"
     },

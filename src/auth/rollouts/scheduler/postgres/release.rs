@@ -3,7 +3,7 @@
 use super::{
     Attempt, Client, Error, Row, Value,
     execute::{Execution, Script},
-    json, oneshot,
+    json, mysql, oneshot,
 };
 use sha2::{Digest, Sha256};
 use std::collections::{HashMap, HashSet};
@@ -19,11 +19,26 @@ struct File {
     path: String,
     version: String,
     sha: String,
-    script: Script,
+    script: FileScript,
+}
+
+enum FileScript {
+    Postgres(Script),
+    Mysql(mysql::Script),
+}
+
+pub(super) enum Target<'a> {
+    Postgres(&'a mut Client, Option<MakeRustlsConnect>),
+    Mysql(&'a str),
 }
 
 impl Release {
-    pub(super) async fn load(tx: &Transaction<'_>, row: &Row, retries: u32) -> Option<Self> {
+    pub(super) async fn load(
+        tx: &Transaction<'_>,
+        row: &Row,
+        retries: u32,
+        mysql: bool,
+    ) -> Option<Self> {
         let payload: Value = serde_json::from_str(row.get(17)).ok()?;
         let entries = payload["files"].as_array()?;
         if !(1..=16).contains(&entries.len()) {
@@ -67,10 +82,15 @@ impl Release {
                 return None;
             }
             let text = sheets.get(sha)?;
-            let script = Script::parse(text)?;
-            if !script.can_execute(retries) {
-                return None;
-            }
+            let script = if mysql {
+                FileScript::Mysql(mysql::Script::parse(text)?)
+            } else {
+                let script = Script::parse(text)?;
+                if !script.can_execute(retries) {
+                    return None;
+                }
+                FileScript::Postgres(script)
+            };
             files.push(File {
                 path: path.into(),
                 version: version.into(),
@@ -81,6 +101,13 @@ impl Release {
         Some(Self {
             name: row.get(16),
             files,
+        })
+    }
+
+    pub(super) fn supports_mysql(&self, metadata: &str) -> bool {
+        self.files.iter().all(|file| {
+            matches!(&file.script,
+            FileScript::Mysql(script) if script.supports(metadata))
         })
     }
 
@@ -129,9 +156,8 @@ impl Release {
         &self,
         job: &Attempt,
         db: &mut Client,
-        client: &mut Client,
+        mut target: Target<'_>,
         canceled: &mut oneshot::Receiver<()>,
-        tls: Option<MakeRustlsConnect>,
         history: &str,
     ) -> Result<(), Error> {
         let versions: Vec<&str> = self.files.iter().map(|f| f.version.as_str()).collect();
@@ -161,14 +187,24 @@ impl Release {
                     }),
                 )
                 .await?;
-                let execution = Execution {
-                    attempt: job,
-                    script: &file.script,
+                let result = match (&file.script, &mut target) {
+                    (FileScript::Postgres(script), Target::Postgres(client, tls)) => {
+                        Execution {
+                            attempt: job,
+                            script,
+                        }
+                        .with_retries(db, client, canceled, tls.clone())
+                        .await
+                    }
+                    (FileScript::Mysql(script), Target::Mysql(secret)) => {
+                        match mysql::Script::connect(job, db, secret).await {
+                            Ok(session) => script.execute_file(job, db, session, canceled).await,
+                            Err(err) => Err(err),
+                        }
+                    }
+                    _ => return Err(Error::Other("release engine mismatch".into())),
                 };
-                match execution
-                    .with_retries(db, client, canceled, tls.clone())
-                    .await
-                {
+                match result {
                     Ok(()) => self.record_revision(db, job, file).await?,
                     Err(Error::Cancelled) => return Err(Error::Cancelled),
                     Err(err) => {
@@ -182,8 +218,15 @@ impl Release {
             Ok(())
         }
         .await;
-        job.finish_with_snapshot(db, client, history, result.is_ok())
-            .await?;
+        match target {
+            Target::Postgres(client, _) => {
+                job.finish_with_snapshot(db, client, history, result.is_ok())
+                    .await?
+            }
+            Target::Mysql(secret) => {
+                mysql::Script::finish(job, db, secret, history, result.is_ok()).await?
+            }
+        }
         result?;
         if db
             .execute(

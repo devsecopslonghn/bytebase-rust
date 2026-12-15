@@ -112,11 +112,20 @@ impl Attempt {
                 Work::Create(create::Database::parse(&row, &meta)?),
                 backup::Plan::Disabled,
             )
+        } else if !row.get::<_, &str>(16).is_empty() {
+            let mysql = meta["engine"] == "MYSQL";
+            if mysql
+                && row.get::<_, &str>(11).parse::<bool>().ok()?
+                && !row.get::<_, &str>(12).parse::<bool>().ok()?
+            {
+                return None;
+            }
+            let release = release::Release::load(tx, &row, retries, mysql).await?;
+            (Work::Versioned(release), backup::Plan::Disabled)
         } else if meta["engine"] == "MYSQL" {
             // Omni MySQL runs a transaction once even with a project retry policy.
-            if !row.get::<_, &str>(16).is_empty()
-                || (row.get::<_, &str>(11).parse::<bool>().ok()?
-                    && !row.get::<_, &str>(12).parse::<bool>().ok()?)
+            if row.get::<_, &str>(11).parse::<bool>().ok()?
+                && !row.get::<_, &str>(12).parse::<bool>().ok()?
             {
                 return None;
             }
@@ -128,7 +137,7 @@ impl Attempt {
                 Work::Mysql(mysql::Script::parse(sql)?),
                 backup::Plan::Disabled,
             )
-        } else if row.get::<_, &str>(16).is_empty() {
+        } else {
             let script: String = row.get(7);
             if Sha256::digest(script.as_bytes())[..] != *row.get::<_, &[u8]>(8) {
                 return None;
@@ -150,9 +159,6 @@ impl Attempt {
                 return None;
             }
             (Work::Single(script), prior_backup)
-        } else {
-            let release = release::Release::load(tx, &row, retries).await?;
-            (Work::Versioned(release), backup::Plan::Disabled)
         };
         let source = meta["dataSources"]
             .as_array()?
@@ -162,7 +168,7 @@ impl Attempt {
         let database: String = row.get(5);
         let id: i64 = row.get(1);
         let config = if meta["engine"] == "MYSQL" {
-            if !matches!(work, Work::Create(_) | Work::Mysql(_)) {
+            if !matches!(work, Work::Create(_) | Work::Mysql(_) | Work::Versioned(_)) {
                 return None;
             }
             crate::auth::instances::mysql::options(&source, &service.secret).ok()?;
@@ -381,7 +387,7 @@ impl AuthService {
             // managed I/O. Revalidate the exact candidate before claiming.
             tx.rollback().await?;
             let inspect = async {
-                if let Work::Mysql(script) = &job.work {
+                if job.config.is_none() {
                     let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
                     let Ok(snapshot) = crate::auth::instances::mysql::read_schema(
                         &job.source,
@@ -393,7 +399,12 @@ impl AuthService {
                     else {
                         return Ok(None);
                     };
-                    return Ok(script.supports(&snapshot.metadata).then_some(snapshot));
+                    let supported = match &job.work {
+                        Work::Mysql(script) => script.supports(&snapshot.metadata),
+                        Work::Versioned(release) => release.supports_mysql(&snapshot.metadata),
+                        _ => false,
+                    };
+                    return Ok(supported.then_some(snapshot));
                 }
                 let (mut managed, _) = job.connect_target(&self.secret).await?;
                 baseline::read(&mut managed).await

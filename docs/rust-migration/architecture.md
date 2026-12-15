@@ -2294,3 +2294,10 @@ MySQL migration tasks can create an integer InnoDB table, add a
 defaulted integer column or add a single-column index. Schema changes
 record a fresh projection and a history entry even on duplicate errors.
 The worker verifies ownership before sending DDL to MySQL.
+
+### MySQL versioned releases
+
+PostgreSQL and MySQL share release validation and revision persistence.
+The MySQL worker checks each file against the initial target catalog,
+opens a dedicated connection per file and records one final snapshot.
+A retry skips committed versions and executes remaining files in order.

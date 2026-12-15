@@ -2718,3 +2718,9 @@ passed. Full CI pending.
 MySQL migration tasks accept a single additive DDL statement within
 the integer InnoDB subset. Mixed DDL and DML, arbitrary schemas, release
 sheets and backup execution remain open. Full CI pending.
+
+### 2026-12-15 MySQL versioned releases
+
+MySQL versioned releases support bounded files on an existing schema.
+Declarative releases, arbitrary SQL and backup execution remain open.
+Affected checks passed. Full CI pending.

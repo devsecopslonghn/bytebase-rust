@@ -354,7 +354,8 @@ def crash_transfer(root,urls,managed,binaries,phase):
             state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
             if phase==4:
                 state['ddl']=execute('SHOW CREATE TABLE ledger')
-                assert '`settled`' in state['ddl'] and execute('SELECT settled FROM ledger')=='0',state
+                state['ledger']=execute('SELECT id,amount,settled FROM ledger ORDER BY id')
+                assert '`settled`' in state['ddl'] and state['ledger']=='1\t40\t0\n2\t2\t0',state
                 state['dump']=sql(url,"SELECT raw_dump FROM db_schema WHERE db_name='alpha'")
                 assert '`settled`' in state['dump'],state
             assert state['rows']==expected and not state['delivery'],state
@@ -504,6 +505,55 @@ def transactions(root,prefix,go,rust,ports):
                 projections.append(dict(ddl=actual,rows=rows))
             assert projections[0]==projections[1],projections
             current['ledger']=projections[0]
+        # The second release file fails after a non-idempotent debit. Retrying
+        # must skip that version and an all-applied release must be a no-op.
+        import hashlib
+        from verify_task_versioned import RELEASE,log_view
+        for url in urls:
+            files=[]
+            for version,statement in [
+                    ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
+                    ('002','INSERT INTO ledger (id, amount) VALUES (2, 2);'),
+                    ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
+                digest=hashlib.sha256(statement.encode()).hexdigest()
+                files.append(dict(version=version,path=f'v{version}.sql',sheetSha256=digest))
+                sql(url,f"""INSERT INTO sheet_blob(sha256,content) VALUES (decode('{digest}','hex'),$s${statement}$s$);
+                    INSERT INTO sheet_blob_ref(project,sha256) VALUES ('alpha',decode('{digest}','hex'))""")
+            release=json.dumps(dict(type='VERSIONED',files=files))
+            sql(url,f"""INSERT INTO release(project,train,iteration,release_id,creator,payload)
+                    VALUES ('alpha','train',1,'train','a@example.com','{release}');
+                INSERT INTO plan(project,id,creator,name,description)
+                    SELECT 'alpha',n,'a@example.com','Release','' FROM generate_series(18,20) n;
+                INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+                    SELECT 'alpha',n,n,'local','prod','alpha','DATABASE_MIGRATE','{{"release":"{RELEASE}"}}'
+                    FROM generate_series(18,20) n""")
+        for number,status,versions in [(18,'FAILED',['001','002']),(19,'DONE',['002','003']),(20,'DONE',[])]:
+            for url,(_,execute,*_) in zip(urls,managed):
+                if number==18:
+                    execute('INSERT INTO ledger (id,amount) VALUES (2,99)')
+                elif number==19:
+                    execute('DELETE FROM ledger WHERE id=2')
+                sql(url,f"INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{number},{number},0,'AVAILABLE')")
+            compare(number,status,'1\t20\n2\t5')
+            current=records[-1]
+            assert [e['releaseFileExecute']['version'] for e in current['logs'] if e['type']=='RELEASE_FILE_EXECUTE']==versions,current
+            assert not current['history'][-1][2],current
+            results=[]
+            for url,port,(_,execute,*_) in zip(urls,[g,r],managed):
+                data=json.loads(sql(url,"""SELECT json_build_object(
+                    'versions',(SELECT json_agg(json_build_array(version,payload) ORDER BY version) FROM revision
+                        WHERE instance='local' AND db_name='alpha' AND deleted_at IS NULL),
+                    'release',(SELECT metadata->>'release' FROM db WHERE instance='local' AND name='alpha'))"""))
+                data['log']=log_view(url,port,number,number)
+                data['rows']=execute('SELECT id,amount FROM ledger ORDER BY id')
+                data['ddl']=execute('SHOW CREATE TABLE ledger')
+                assert data['rows']==('1\t40\n2\t99' if number==18 else '1\t40\n2\t2'),data
+                assert ('by_amount' in data['ddl'])==(number!=18),data
+                assert data['release']==(None if number==18 else RELEASE),data
+                assert len(data['versions'])==(1 if number==18 else 3),data
+                results.append(data)
+            assert results[0]==results[1],results
+            current['versioned']=results[0]
     return records
 
 

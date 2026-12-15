@@ -5267,3 +5267,24 @@ duplicate table, column and index errors, and restart after schema sync.
 Checked SHOW CREATE TABLE, stored data, schema projection, history links,
 command ranges, task status, audit and webhook delivery.
 See benchmarks/results/m2-mysql-ddl-* for timing and suite totals.
+
+### 2026-12-15 MySQL versioned releases
+
+[CI 49539946378](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49539946378) passed all seven jobs on
+929bc1f2e1007007a3c8cd25387c83de46f6afb9 in 28 min 3 s.
+
+[CI 49545232808](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49545232808) on 68817525cff6d2573d00ed0f43bab9ef72b7a4e7 was pending at local freeze.
+
+On base 6881752, incremental check took 4 s and 56 focused tests
+took 11 s. The debug build took 35 s. The debug comparison took
+151 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (513 passed, 5 ignored). One release build took 695 s.
+The 12 affected suites took 489 s on that release, with 253 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+The first debug restart check still expected one ledger row after the release
+added a second. The fixture now checks both balances and both defaults.
+Compared a three-file release through duplicate failure, retry and replay.
+Checked a non-idempotent debit, insert, index, persisted revisions,
+release pointer, task log API, snapshots and delivery.
+See benchmarks/results/m2-mysql-release-* for timing and suite totals.

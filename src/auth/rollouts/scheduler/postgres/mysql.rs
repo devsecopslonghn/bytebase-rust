@@ -176,66 +176,14 @@ impl Script {
         secret: &str,
         cancel: oneshot::Receiver<()>,
     ) -> Result<(), Error> {
-        let opts = options(&job.source, secret)
-            .map_err(|_| Error::Other("invalid MySQL source".into()))?
-            .db_name(Some(job.database.as_str()));
-        let mut conn = tokio::time::timeout(Duration::from_secs(10), Conn::new(opts.clone()))
-            .await
-            .map_err(|_| Error::Other("MySQL connection timed out".into()))?
-            .map_err(driver_error)?;
-        if !job.owned(db).await? {
-            return Err(Error::Cancelled);
-        }
+        let session = Self::connect(job, db, secret).await?;
         let history = job.history(db).await?;
         let mut cancel = cancel;
-        let mut offset = self.offset;
-        // Keep the metadata lock through each independent write. With
-        // txn-mode=off the response must follow the durable commit.
-        let width = if self.autocommit {
-            1
-        } else {
-            self.commands.len()
-        };
-        let result = async {
-            for commands in self.commands.chunks(width) {
-                if !job.owned(db).await? {
-                    return Err(Error::Cancelled);
-                }
-                self.transact(
-                    job,
-                    db,
-                    &mut conn,
-                    opts.clone(),
-                    &mut cancel,
-                    Batch { commands, offset },
-                )
-                .await?;
-                offset += commands.iter().map(String::len).sum::<usize>();
-            }
-            Ok(())
-        }
-        .await;
-        drop(conn);
+        let result = self.execute_file(job, db, session, &mut cancel).await;
         // Go classifies the original sheet for schema history, before
         // stripping the BOM for execution. It snapshots unclassified SQL.
         if self.has_bom || self.kind != Kind::Data {
-            let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
-            let snapshot = async {
-                tokio::time::timeout(
-                    Duration::from_secs(10),
-                    crate::auth::instances::mysql::read_schema(
-                        &job.source,
-                        secret,
-                        &job.database,
-                        backup,
-                    ),
-                )
-                .await
-                .map_err(|_| Error::Deadline(false))?
-                .map_err(|_| Error::Other("failed to sync MySQL schema".into()))
-            };
-            job.finish_snapshot(db, &history, result.is_ok(), snapshot)
-                .await?;
+            Self::finish(job, db, secret, &history, result.is_ok()).await?;
             return result;
         }
         let status = if result.is_ok() { "DONE" } else { "FAILED" };
@@ -245,6 +193,84 @@ impl Script {
         )
         .await?;
         result
+    }
+
+    pub(super) async fn connect(
+        job: &Attempt,
+        db: &Client,
+        secret: &str,
+    ) -> Result<(Conn, mysql_async::OptsBuilder), Error> {
+        let opts = options(&job.source, secret)
+            .map_err(|_| Error::Other("invalid MySQL source".into()))?
+            .db_name(Some(job.database.as_str()));
+        let conn = tokio::time::timeout(Duration::from_secs(10), Conn::new(opts.clone()))
+            .await
+            .map_err(|_| Error::Other("MySQL connection timed out".into()))?
+            .map_err(driver_error)?;
+        if !job.owned(db).await? {
+            return Err(Error::Cancelled);
+        }
+
+        Ok((conn, opts))
+    }
+
+    pub(super) async fn execute_file(
+        &self,
+        job: &Attempt,
+        db: &Client,
+        (mut conn, opts): (Conn, mysql_async::OptsBuilder),
+        cancel: &mut oneshot::Receiver<()>,
+    ) -> Result<(), Error> {
+        let mut offset = self.offset;
+        // Keep the metadata lock through each independent write. With
+        // txn-mode=off the response must follow the durable commit.
+        let width = if self.autocommit {
+            1
+        } else {
+            self.commands.len()
+        };
+
+        for commands in self.commands.chunks(width) {
+            if !job.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            self.transact(
+                job,
+                db,
+                &mut conn,
+                opts.clone(),
+                cancel,
+                Batch { commands, offset },
+            )
+            .await?;
+            offset += commands.iter().map(String::len).sum::<usize>();
+        }
+        Ok(())
+    }
+
+    pub(super) async fn finish(
+        job: &Attempt,
+        db: &mut Client,
+        secret: &str,
+        history: &str,
+        success: bool,
+    ) -> Result<(), Error> {
+        let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
+        let snapshot = async {
+            tokio::time::timeout(
+                Duration::from_secs(10),
+                crate::auth::instances::mysql::read_schema(
+                    &job.source,
+                    secret,
+                    &job.database,
+                    backup,
+                ),
+            )
+            .await
+            .map_err(|_| Error::Deadline(false))?
+            .map_err(|_| Error::Other("failed to sync MySQL schema".into()))
+        };
+        job.finish_snapshot(db, history, success, snapshot).await
     }
 
     async fn transact(

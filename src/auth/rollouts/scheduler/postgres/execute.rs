@@ -462,6 +462,23 @@ impl Attempt {
         if let super::Work::Mysql(script) = &self.work {
             return script.run(self, db, secret, canceled).await;
         }
+        if self.config.is_none()
+            && let super::Work::Versioned(release) = &self.work
+        {
+            if !self.owned(db).await? {
+                return Err(Error::Cancelled);
+            }
+            let history = self.history(db).await?;
+            return release
+                .run(
+                    self,
+                    db,
+                    super::release::Target::Mysql(secret),
+                    &mut canceled,
+                    &history,
+                )
+                .await;
+        }
         let (mut client, tls) = self.connect_target(secret).await?;
         if !self.owned(db).await? {
             return Err(Error::Cancelled);
@@ -480,7 +497,13 @@ impl Attempt {
             super::Work::Single(script) => script,
             super::Work::Versioned(release) => {
                 return release
-                    .run(self, db, &mut client, &mut canceled, tls, &history)
+                    .run(
+                        self,
+                        db,
+                        super::release::Target::Postgres(&mut client, tls),
+                        &mut canceled,
+                        &history,
+                    )
                     .await;
             }
         };

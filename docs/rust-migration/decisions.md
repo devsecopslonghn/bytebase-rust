@@ -2571,3 +2571,10 @@ MySQL commits DDL implicitly. Limit the sheet to one additive statement
 so the worker never assumes it can roll back a preceding data change.
 A crash after schema sync can leave a pending changelog even when the
 database and current projection both contain the new column.
+
+### MySQL versioned releases
+
+A committed revision is the skip marker for a versioned release. Never
+infer success from a task log. A crash after target commit and before
+revision persistence still requires reconciliation. Limit MySQL files to
+the existing statement subset and tables valid at preflight.
