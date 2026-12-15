@@ -22,3 +22,47 @@ pub(super) fn columns(fields: &str) -> impl Iterator<Item = &str> {
         })
         .map(str::trim_ascii)
 }
+
+// Synchronized column types use format_type spellings rather than
+// aliases from the original CREATE. Do not infer a key for domains,
+// arrays or expressions from a matching type prefix.
+pub(super) fn catalog_key(ty: &str) -> bool {
+    use regex::Regex;
+    use std::sync::LazyLock;
+    static SCALAR: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"\A(?:smallint|integer|bigint|uuid|text|boolean|date|character varying(?:\([1-9][0-9]{0,5}\))?|numeric(?:\([1-9][0-9]{0,2}(?:,[0-9]{1,3})?\))?|timestamp(?:\([0-6]\))? with(?:out)? time zone)\z"
+    ).unwrap()
+    });
+    SCALAR.is_match(ty)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn synchronized_keys_require_a_whole_scalar_type() {
+        for ty in [
+            "numeric(12,2)",
+            "character varying(32)",
+            "timestamp(3) without time zone",
+            "timestamp with time zone",
+            "text",
+            "date",
+            "boolean",
+        ] {
+            assert!(catalog_key(ty), "{ty}");
+        }
+        for ty in [
+            "integer[]",
+            "public.text",
+            "text COLLATE custom",
+            "numeric(12,2)[]",
+            "timestamp(7) with time zone",
+            "jsonb",
+        ] {
+            assert!(!catalog_key(ty), "{ty}");
+        }
+    }
+}

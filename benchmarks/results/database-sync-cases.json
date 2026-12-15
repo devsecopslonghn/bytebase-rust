@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 31,
+    "cases": 35,
     "web_calls": 8,
-    "rust_guards": 3,
+    "rust_guards": 4,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1278,6 +1278,434 @@
     },
     {
       "label": "removed indexes",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "mixed scalar primary key",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      },
+      "audit": [],
+      "state": [
+        [
+          "empty",
+          "alpha",
+          {},
+          null,
+          null,
+          null,
+          false
+        ],
+        [
+          "local",
+          "alpha",
+          {
+            "labels": {
+              "team": "aa"
+            },
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  },
+                  {
+                    "name": "prices",
+                    "columns": [
+                      {
+                        "name": "code",
+                        "position": 1,
+                        "type": "character varying(16)"
+                      },
+                      {
+                        "name": "currency",
+                        "position": 2,
+                        "type": "text"
+                      },
+                      {
+                        "name": "price",
+                        "position": 3,
+                        "type": "numeric(12,2)"
+                      },
+                      {
+                        "name": "active",
+                        "position": 4,
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "issued",
+                        "position": 5,
+                        "type": "date"
+                      },
+                      {
+                        "name": "touched",
+                        "position": 6,
+                        "type": "timestamp(3) without time zone"
+                      },
+                      {
+                        "name": "expires",
+                        "position": 7,
+                        "type": "timestamp with time zone"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "prices_pkey",
+                        "expressions": [
+                          "currency",
+                          "code",
+                          "issued",
+                          "active",
+                          "price",
+                          "touched",
+                          "expires"
+                        ],
+                        "descending": [
+                          false,
+                          false,
+                          false,
+                          false,
+                          false,
+                          false,
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX prices_pkey ON public.prices USING btree (currency, code, issued, active, price, touched, expires);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "text_ops",
+                          "text_ops",
+                          "date_ops",
+                          "bool_ops",
+                          "numeric_ops",
+                          "timestamp_ops",
+                          "timestamptz_ops"
+                        ],
+                        "opclassDefaults": [
+                          true,
+                          true,
+                          true,
+                          true,
+                          true,
+                          true,
+                          true
+                        ]
+                      }
+                    ],
+                    "dataSize": "8192",
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"prices\" (\n    \"code\" character varying(16) NOT NULL,\n    \"currency\" text NOT NULL,\n    \"price\" numeric(12,2) NOT NULL,\n    \"active\" boolean NOT NULL,\n    \"issued\" date NOT NULL,\n    \"touched\" timestamp(3) without time zone NOT NULL,\n    \"expires\" timestamp with time zone NOT NULL\n);\n\nALTER TABLE \"public\".\"prices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"prices\" ADD CONSTRAINT \"prices_pkey\" PRIMARY KEY (currency, code, issued, active, price, touched, expires);\n\n",
+          {
+            "name": "preserve"
+          },
+          true
+        ],
+        [
+          "private",
+          "alpha",
+          {
+            "syncStatus": "SYNC_STATUS_OK",
+            "lastSyncTime": "recent"
+          },
+          {
+            "name": "alpha",
+            "schemas": [
+              {
+                "name": "public",
+                "tables": [
+                  {
+                    "name": "ledger",
+                    "columns": [
+                      {
+                        "name": "id",
+                        "position": 1,
+                        "type": "bigint"
+                      },
+                      {
+                        "name": "amount",
+                        "position": 2,
+                        "nullable": true,
+                        "type": "numeric(10,2)"
+                      }
+                    ],
+                    "indexes": [
+                      {
+                        "name": "ledger_pkey",
+                        "expressions": [
+                          "id"
+                        ],
+                        "descending": [
+                          false
+                        ],
+                        "type": "btree",
+                        "unique": true,
+                        "primary": true,
+                        "definition": "CREATE UNIQUE INDEX ledger_pkey ON public.ledger USING btree (id);",
+                        "isConstraint": true,
+                        "opclassNames": [
+                          "int8_ops"
+                        ],
+                        "opclassDefaults": [
+                          true
+                        ]
+                      }
+                    ],
+                    "indexSize": "8192",
+                    "owner": "preview"
+                  }
+                ],
+                "owner": "pg_database_owner",
+                "comment": "standard public schema"
+              }
+            ],
+            "characterSet": "UTF8",
+            "collation": "C",
+            "owner": "preview",
+            "searchPath": "\"$user\", public"
+          },
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\n",
+          {},
+          true
+        ]
+      ]
+    },
+    {
+      "label": "mixed key SQL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nCREATE TABLE \"public\".\"prices\" (\n    \"code\" character varying(16) NOT NULL,\n    \"currency\" text NOT NULL,\n    \"price\" numeric(12,2) NOT NULL,\n    \"active\" boolean NOT NULL,\n    \"issued\" date NOT NULL,\n    \"touched\" timestamp(3) without time zone NOT NULL,\n    \"expires\" timestamp with time zone NOT NULL\n);\n\nALTER TABLE \"public\".\"prices\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"prices\" ADD CONSTRAINT \"prices_pkey\" PRIMARY KEY (currency, code, issued, active, price, touched, expires);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "label": "mixed key SDL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id)\n);\n\nCREATE TABLE \"public\".\"prices\" (\n    \"code\" character varying(16) NOT NULL,\n    \"currency\" text NOT NULL,\n    \"price\" numeric(12,2) NOT NULL,\n    \"active\" boolean NOT NULL,\n    \"issued\" date NOT NULL,\n    \"touched\" timestamp(3) without time zone NOT NULL,\n    \"expires\" timestamp with time zone NOT NULL,\n    CONSTRAINT \"prices_pkey\" PRIMARY KEY (currency, code, issued, active, price, touched, expires)\n);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "label": "remove mixed key",
       "reply": {
         "status": 200,
         "body": {},

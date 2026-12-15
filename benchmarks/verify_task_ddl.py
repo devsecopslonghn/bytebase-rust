@@ -97,6 +97,8 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
+        ' CREATE TABLE public.prices(code VARCHAR(8) PRIMARY KEY, currency TEXT, amount NUMERIC(12, 2), updated TIMESTAMP(3));'
+        " INSERT INTO public.prices(code,currency,amount,updated) VALUES ('item','VND',12.50,'2024-02-29 12:00:00.123');"
         ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE,'
         ' price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
@@ -106,6 +108,8 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
+        ' CREATE TABLE public.prices(code VARCHAR(8) PRIMARY KEY, currency TEXT, amount NUMERIC(12, 2), updated TIMESTAMP(3));'
+        " INSERT INTO public.prices(code,currency,amount,updated) VALUES ('item','VND',12.50,'2024-02-29 12:00:00.123');"
         ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE,'
         ' price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
@@ -225,8 +229,16 @@ def exercise(urls, ports, targets):
                                if ns['name']=='public' for t in ns.get('tables', []))
                 expected = ['accounts', 'clients', 'invoices', 'journal'] if plan==10 else [
                     'accounts', 'customers', 'invoices']
+                if plan==12:
+                    assert sql(managed, "SELECT to_regclass('public.prices') IS NULL")=='t'
                 if plan>=13:
-                    expected.append('recent')
+                    expected.extend(['prices','recent'])
+                    prices = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
+                                  for t in ns['tables'] if t['name']=='prices')
+                    assert prices['indexes'][0]['opclassNames']==['text_ops']
+                    assert prices['indexes'][0]['expressions']==['code']
+                    data['prices']=sql(managed, 'SELECT * FROM prices')
+                    assert data['prices']=='item|VND|12.50|2024-02-29 12:00:00.123'
                     data['recent'] = sql(managed, 'SELECT id,tenant FROM recent ORDER BY tenant')
                     keyed = plan <= 14
                     assert data['recent']==('1|2\n1|3' if keyed else '1|2\n1|2\n1|3')
@@ -305,7 +317,7 @@ def interrupted(root, urls, targets, binaries):
                 ' ALTER TABLE public.customers RENAME TO durable_clients;'
                 ' CREATE TABLE public.durable_keys(id UUID, revision INT, remark TEXT, valid BOOL, received DATE, CONSTRAINT original_key PRIMARY KEY (id));'
                 ' ALTER TABLE public.durable_keys DROP CONSTRAINT IF EXISTS original_key RESTRICT;'
-                ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (revision, id);'
+                ' ALTER TABLE public.durable_keys ADD PRIMARY KEY (remark, valid, received, revision, id);'
                 ' CREATE INDEX IF NOT EXISTS ix_revision ON public.durable_keys(id DESC, revision);')
         for url in urls:
             wait_for(url, """SELECT count(*) FROM pg_locks WHERE locktype='advisory'
@@ -337,12 +349,12 @@ def interrupted(root, urls, targets, binaries):
                            for t in ns['tables'] if t['name']=='durable_keys')
             assert [(c['name'],c['type']) for c in durable['columns'][2:]] == [
                 ('remark','text'),('valid','boolean'),('received','date')]
-            assert next(idx for idx in durable['indexes'] if idx.get('primary'))['expressions']==['revision','id']
-            assert 'PRIMARY KEY (revision, id)' in data['projection'][1]
+            assert next(idx for idx in durable['indexes'] if idx.get('primary'))['expressions']==['remark','valid','received','revision','id']
+            assert 'PRIMARY KEY (remark, valid, received, revision, id)' in data['projection'][1]
             assert 'CREATE INDEX "ix_revision" ON "public"."durable_keys" (id DESC, revision);' in data['projection'][1]
             assert 'uq_amount' in data['projection'][1]
             assert 'original_key' not in data['projection'][1]
-            assert sql(managed, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='durable_keys'::regclass AND contype='p'")=='PRIMARY KEY (revision, id)'
+            assert sql(managed, "SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid='durable_keys'::regclass AND contype='p'")=='PRIMARY KEY (remark, valid, received, revision, id)'
             assert sql(managed, "SELECT to_regclass('public.durable_clients') IS NOT NULL "
                        "AND to_regclass('public.customers') IS NULL")=='t'
             assert '"public"."durable_clients"' in data['projection'][1]

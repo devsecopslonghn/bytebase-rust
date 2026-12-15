@@ -57,7 +57,9 @@ def record_snapshot(state, history, lookup):
 
 def primary_targets(urls):
     table = dict(name='orders', columns=[dict(name='id', type='integer', position=1),
-                                         dict(name='tenant', type='uuid', position=2)],
+                                         dict(name='tenant', type='uuid', position=2),
+                                         dict(name='code', type='character varying(8)', position=3),
+                                         dict(name='price', type='numeric(12,2)', position=4)],
                  indexes=[dict(name='orders_pkey', primary=True, unique=True, isConstraint=True,
                                expressions=['id'])])
     metadata = json.dumps(dict(schemas=[dict(name='public', tables=[table])]))
@@ -406,6 +408,12 @@ def verify(root, urls, ports, source):
     run(dropped, dict(attempt='125', keptCount=1), 1, both[::-1])
     run(dropped + '\nALTER TABLE public.metrics ADD PRIMARY KEY (id, tenant);',
         dict(attempt='126', supersededCount=1), 0, both)
+    run(sized, dict(attempt='127', postedCount=1), 1, both)
+    run(keyed.replace('tenant, id','code, price, changed'), dict(attempt='128', supersededCount=1), 0, both)
+    run('CREATE TABLE public.catalog (sku TEXT PRIMARY KEY);',dict(attempt='129'),0,both)
+    run(PG_REMOVE,dict(attempt='130',postedCount=1),1,both)
+    run(PG_RESTORE.replace('tenant, id','code, price'),dict(attempt='131',supersededCount=1),0,both)
+
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

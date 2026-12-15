@@ -143,6 +143,33 @@ def verify(urls, ports, targets, rust_log):
             COMMENT ON COLUMN ledger.amount IS NULL;
             COMMENT ON TABLE ledger IS NULL""")
     assert check('removed indexes', rest=True, expected=200)['state'][1] == local
+    for _, managed in targets:
+        sql(managed, """CREATE TABLE prices(code varchar(16), currency text, price numeric(12,2),
+            active boolean, issued date, touched timestamp(3), expires timestamptz,
+            PRIMARY KEY (currency, code, issued, active, price, touched, expires))""")
+    scalar = check('mixed scalar primary key', expected=200)['state'][1]
+    prices = next(t for t in scalar[3]['schemas'][0]['tables'] if t['name']=='prices')
+    index, = prices['indexes']
+    assert index['primary'] and index['expressions']==['currency','code','issued','active','price','touched','expires']
+    assert index['opclassNames']==['text_ops','text_ops','date_ops','bool_ops','numeric_ops','timestamp_ops','timestamptz_ops']
+    assert all(not c.get('nullable') for c in prices['columns'])
+    for label,opts in [('mixed key SQL',dict(params=dict(type='DATABASE'),rest=True)),
+                       ('mixed key SDL',dict(params={},sdl=True))]:
+        replies=[invoke(port,name=NAME,**opts) for port in ports]
+        assert replies[0]==replies[1] and replies[0]['status']==200,(label,replies)
+        assert 'PRIMARY KEY (currency, code, issued, active, price, touched, expires)' in str(replies[0]['body'])
+        cases.append(dict(label=label,reply=replies[0]))
+    for _, managed in targets:
+        sql(managed,'DROP TABLE prices')
+    assert check('remove mixed key',expected=200)['state'][1]==local
+    managed=targets[1][1]
+    sql(managed, 'CREATE TABLE special(code text COLLATE "C" PRIMARY KEY)')
+    before=state(urls[1])
+    reply=call(ports[1],dict(name=NAME),'','/bytebase.v1.DatabaseService/SyncDatabase',
+               {'Authorization':'Bearer '+jwt(OWNER)})
+    assert reply['status']==501 and reply['body']['code']=='unimplemented',reply
+    assert state(urls[1])==before
+    sql(managed,'DROP TABLE special')
     # Reverse creation order so that OID order differs from the exported
     # table order. Use only the isolated synthetic PostgreSQL server log.
     names = [f'sync_{i:02d}' for i in range(16)]
@@ -375,7 +402,7 @@ def main():
             web = json.loads(subprocess.check_output([
                 'node', Path(__file__).parent/'connect-web-client/database-sync.mjs',
                 f'http://127.0.0.1:{go}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
-    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=3, status='passed', services_cleaned=True)
+    summary = dict(source=PIN, cases=len(cases), web_calls=len(web), rust_guards=4, status='passed', services_cleaned=True)
     report = Path('benchmarks/results/database-sync-cases.json')
     if args.catalog_only:
         summary['scope'] = 'catalog-only'

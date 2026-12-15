@@ -87,7 +87,11 @@ impl Dialect {
         }
     }
 
-    fn primary_key<'a>(&self, body: &'a str) -> Option<(&'a str, CreatedTable<'a>)> {
+    fn primary_key<'a>(
+        &self,
+        body: &'a str,
+        postgres: bool,
+    ) -> Option<(&'a str, CreatedTable<'a>)> {
         let parts = self.create.captures(body)?;
         let table = parts.get(1)?.as_str();
         let mut columns = HashSet::new();
@@ -101,10 +105,11 @@ impl Dialect {
             if self.keywords.contains(name) || !columns.insert(name) {
                 return None;
             }
-            let supported = matches!(
-                ty.split_ascii_whitespace().next()?,
-                "INT" | "INTEGER" | "BIGINT" | "SMALLINT" | "UUID"
-            );
+            let supported = postgres
+                || matches!(
+                    ty.split_ascii_whitespace().next()?,
+                    "INT" | "INTEGER" | "BIGINT" | "SMALLINT" | "UUID"
+                );
             if supported {
                 keyable.insert(name);
             }
@@ -233,7 +238,7 @@ pub(super) fn creations<'a>(
         }
         let body = line.strip_suffix(';')?;
         if body.starts_with("CREATE TABLE ") {
-            let (name, table) = dialect.primary_key(body)?;
+            let (name, table) = dialect.primary_key(body, engine == "POSTGRES")?;
             if let Some(key) = table.constraint
                 && (dialect.keywords.contains(key)
                     || tables.contains_key(format!("public.{key}").as_str())
@@ -448,13 +453,14 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
 mod tests {
     use super::*;
     #[test]
-    fn mixed_postgres_keys_exclude_payload_columns() {
+    fn mixed_postgres_keys_use_declared_scalar_columns() {
         let create = "CREATE TABLE public.events (id INT, active BOOL, issued DATE, price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), tenant UUID, PRIMARY KEY (tenant, id));";
         assert!(creations(create, "POSTGRES").unwrap()["public.events"].primary);
         for name in ["active", "issued", "price", "code", "changed"] {
-            assert!(creations(&create.replace("tenant, id", name), "POSTGRES").is_none());
+            assert!(creations(&create.replace("tenant, id", name), "POSTGRES").unwrap()["public.events"].primary);
         }
         assert!(creations("CREATE TABLE events (id INT, active BOOL);", "MYSQL").is_none());
+        assert!(creations("CREATE TABLE events (id TEXT PRIMARY KEY);", "MYSQL").is_none());
     }
 
     #[test]

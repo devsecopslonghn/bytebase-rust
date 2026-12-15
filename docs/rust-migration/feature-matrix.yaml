@@ -471,7 +471,8 @@
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
         "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
         "Render authorized GetSchemaString editor drafts independently of stored objects and concurrent requests. DiffMetadata supports literal defaults on a single public table.",
-        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -490,7 +491,11 @@
         "src/auth/database/definition.rs",
         "src/auth/pg_schema.rs",
         "src/auth/database/sync.rs",
-        "src/store/schema_history.rs"
+        "src/store/schema_history.rs",
+        "src/auth/postgres_types.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/review_run/worker/rules/constraints.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -519,7 +524,10 @@
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-index-export-affected.json",
         "benchmarks/results/m2-editor-preview-affected.json",
-        "benchmarks/results/m2-postgres-comments-affected.json"
+        "benchmarks/results/m2-postgres-comments-affected.json",
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-postgres-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -2646,7 +2654,8 @@
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
         "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
         "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
-        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery."
+        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
       ],
       "dependencies": [
         "metadata"
@@ -2668,7 +2677,8 @@
         "src/auth/rollouts/scheduler/postgres/backup.rs",
         "src/auth/rollouts/runs/rollback/statements.rs",
         "src/auth/postgres_types.rs",
-        "src/auth/rollouts/scheduler/postgres/execute.rs"
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/pg_schema.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -2700,7 +2710,10 @@
         "benchmarks/verify_task_rollback.py",
         "benchmarks/results/m2-postgres-negation-affected.json",
         "benchmarks/results/m2-postgres-negation-timings.json",
-        "benchmarks/results/m2-editor-types-affected.json"
+        "benchmarks/results/m2-editor-types-affected.json",
+        "benchmarks/verify_database_sync.py",
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/results/m2-postgres-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -2743,7 +2756,8 @@
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
-        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports."
+        "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
       ],
       "dependencies": [
         "metadata"
@@ -2754,7 +2768,11 @@
         "src/auth/instances/sync.rs",
         "src/auth/pg_schema.rs",
         "src/auth/database/sync.rs",
-        "src/store/schema_history.rs"
+        "src/store/schema_history.rs",
+        "src/auth/postgres_types.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/review_run/worker/rules/constraints.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -2767,7 +2785,10 @@
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
         "benchmarks/results/m2-catalog-batches-affected.json",
-        "benchmarks/results/m2-postgres-comments-affected.json"
+        "benchmarks/results/m2-postgres-comments-affected.json",
+        "benchmarks/verify_task_ddl.py",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-postgres-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -2864,7 +2885,8 @@
         "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
         "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
         "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event.",
-        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery."
+        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
       ],
       "dependencies": [
         "metadata",
@@ -2897,7 +2919,8 @@
         "src/auth/rollouts/runs/skip.rs",
         "src/auth/projects/webhook/delivery.rs",
         "src/auth/projects/webhook/notification.rs",
-        "src/auth/postgres_types.rs"
+        "src/auth/postgres_types.rs",
+        "src/auth/review_run/worker/rules/constraints.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2961,7 +2984,9 @@
         "benchmarks/results/project-delivery-cases.json",
         "benchmarks/results/m2-rollout-notifications-affected.json",
         "benchmarks/results/m2-rollout-notifications-timings.json",
-        "benchmarks/results/m2-editor-types-affected.json"
+        "benchmarks/results/m2-editor-types-affected.json",
+        "benchmarks/verify_database_sync.py",
+        "benchmarks/results/m2-postgres-keys-affected.json"
       ],
       "status": "implementing"
     },
@@ -3372,7 +3397,8 @@
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
         "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
-        "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL."
+        "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
+        "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3395,7 +3421,8 @@
         "src/auth/projections.rs",
         "src/auth/sql_query.rs",
         "src/auth/sql_query/export.rs",
-        "src/auth/sql_query/export/workbook.rs"
+        "src/auth/sql_query/export/workbook.rs",
+        "src/auth/review_run/worker/rules/constraints.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3423,7 +3450,9 @@
         "benchmarks/results/m2-postgres-negation-timings.json",
         "benchmarks/results/m2-editor-types-affected.json",
         "benchmarks/verify_sql_query.py",
-        "benchmarks/connect-web-client/sql-query.mjs"
+        "benchmarks/connect-web-client/sql-query.mjs",
+        "benchmarks/verify_database_sync.py",
+        "benchmarks/results/m2-postgres-keys-affected.json"
       ],
       "status": "implementing"
     },

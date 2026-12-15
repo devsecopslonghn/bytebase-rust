@@ -4928,3 +4928,28 @@ licensed Go. Checked pending grants, issue payloads, audit and IAM effects.
 The Go and Rust fixture servers use synthetic license material. See
 access-grants-cases.json.
 See benchmarks/results/m2-grant-rules-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL scalar primary keys
+
+[CI 49479525253](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49479525253) passed all seven jobs on
+b1f334cc665923850086b62c43694230206a81d2 in 25 min 44 s.
+
+[CI 49483326537](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49483326537) on 6eb7bad647e07ce3aec51c35eebc2ead883e237d was pending at local freeze.
+
+Rollout webhook CI pending.
+
+Grant conditions CI had not started at local freeze.
+
+On base c1c4955, incremental check took 3 s and 49 focused tests
+took 41 s. The debug build took 45 s. The three successful comparisons took
+128 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (496 passed, 5 ignored). One release build took 678 s.
+The 19 affected suites took 617 s on that release, with 470 paired
+cases, 52 Connect-Web calls and 83 Rust checks. Full CI pending.
+
+Compared default operator classes and key order for seven scalar columns
+with pinned Go. Checked restore SQL, SDL, rejected collation, failed DDL
+rollback and recovery after target commit. Reviewed new and synchronized
+tables with mixed primary keys. See database-sync-cases.json,
+task-ddl-cases.json and review-findings-cases.json.
+See benchmarks/results/m2-postgres-keys-* for timing and suite totals.

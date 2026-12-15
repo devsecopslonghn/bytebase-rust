@@ -27,7 +27,7 @@ static WRITE: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 // Keep schema changes inside the catalog subset supported by baseline.
-// Only integer and UUID columns can be key members.
+// Key membership is validated against the entire list of plain columns.
 fn plain_column() -> String {
     use crate::auth::postgres_types::{PAYLOAD, SIZED};
     format!(
@@ -56,7 +56,7 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
         r"COMMENT\s+ON\s+(?:TABLE\s+public\.{id}|COLUMN\s+public\.{id}\.{id})\s+IS\s+(?:NULL|{text})"
     );
     let primary = format!(r"(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY");
-    let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+(?:NOT\s+NULL\s+)?{primary}|{column})");
+    let first = format!(r"(?:{id}\s+{ty}\s+(?:NOT\s+NULL\s+)?{primary}|{column})");
     let create = format!(
         r"CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?public\.{id}\s*\(\s*{first}(?:\s*,\s*{column})*\s*\)"
     );
@@ -117,18 +117,10 @@ static DETACH_KEY: LazyLock<Regex> = LazyLock::new(|| {
 
 fn key_columns(declarations: &str) -> Option<std::collections::HashSet<String>> {
     let mut fields = std::collections::HashSet::new();
-    let mut names = std::collections::HashSet::new();
     for field in crate::auth::postgres_types::columns(declarations) {
-        let mut words = field.split_ascii_whitespace();
-        let name = words.next()?.to_ascii_lowercase();
-        if !names.insert(name.clone()) {
+        let name = field.split_ascii_whitespace().next()?.to_ascii_lowercase();
+        if !fields.insert(name) {
             return None;
-        }
-        if matches!(
-            words.next()?.to_ascii_lowercase().as_str(),
-            "int" | "integer" | "smallint" | "bigint" | "uuid"
-        ) {
-            fields.insert(name);
         }
     }
     Some(fields)
@@ -995,7 +987,7 @@ mod tests {
         assert!(supported(
             "CREATE TABLE public.t (a int,b bigint, PRIMARY KEY (b,a));"
         ));
-        assert!(!supported(
+        assert!(supported(
             "CREATE TABLE public.t (a text,b bigint, PRIMARY KEY (b,a));"
         ));
         assert!(supported(
@@ -1010,7 +1002,7 @@ mod tests {
         assert!(supported(
             "CREATE TABLE public.t (id int, tenant bigint, CONSTRAINT t_pk PRIMARY KEY (tenant, id));"
         ));
-        assert!(!supported(
+        assert!(supported(
             "CREATE TABLE public.t (id text CONSTRAINT t_pk PRIMARY KEY);"
         ));
         assert!(!supported(
@@ -1062,9 +1054,14 @@ mod tests {
         assert!(supported(&format!(
             "{create});ALTER TABLE public.events ADD {key};"
         )));
-        for col in [
-            "note", "active", "issued", "price", "code", "changed", "absent", "ID",
-        ] {
+        for col in ["note", "active", "issued", "price", "code", "changed"] {
+            let mixed = key.replace("tenant,", &format!("{col},"));
+            assert!(supported(&format!("{create}, {mixed});{replace}")));
+            assert!(supported(&format!(
+                "{create});ALTER TABLE public.events ADD {mixed};"
+            )));
+        }
+        for col in ["absent", "ID"] {
             let bad = key.replace("tenant,", &format!("{col},"));
             assert!(!supported(&format!("{create}, {bad});")));
             assert!(!supported(&format!(
@@ -1087,7 +1084,7 @@ mod tests {
             format!("{create}{key}{key}"),
             format!("-- txn-mode=off\n{create}{key}"),
             format!("{create}ALTER TABLE public.events ADD PRIMARY KEY (id, ID);"),
-            format!("{create}ALTER TABLE public.events ADD PRIMARY KEY (label);"),
+            format!("{create}ALTER TABLE public.events ADD PRIMARY KEY (label, LABEL);"),
             format!("{create}ALTER TABLE public.events DROP COLUMN tenant;{key}"),
             format!("{}{key}", create.replace("TABLE ", "TABLE IF NOT EXISTS ")),
         ] {

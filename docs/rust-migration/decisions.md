@@ -2456,3 +2456,11 @@ is stricter than the Go evaluator when a runtime error would let it
 continue. Database-specific role conditions and schema or table extraction
 remain open. Role retry supports constant binding conditions only.
 The existing issue comparison and post-commit activation remain in place.
+
+### PostgreSQL scalar primary keys
+
+Extend the earlier integer and UUID primary key subset to text, varying
+character, Boolean, date, timestamp and numeric columns. Preserve the
+guards on partial indexes, custom collations and nondefault operator classes.
+Check key order and operator classes in stored metadata, restore SQL and
+schema exports. MySQL keeps its separate rules for primary key types.

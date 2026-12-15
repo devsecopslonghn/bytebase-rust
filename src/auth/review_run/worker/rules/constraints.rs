@@ -257,10 +257,7 @@ fn pg_replacement(db: &Value, table: &str, old: &str, body: &str) -> Option<()> 
         let column = columns.next()?;
         if columns.next().is_some()
             || column["nullable"] == true
-            || !matches!(
-                column["type"].as_str()?,
-                "integer" | "smallint" | "bigint" | "uuid"
-            )
+            || !crate::auth::postgres_types::catalog_key(column["type"].as_str()?)
         {
             return None;
         }

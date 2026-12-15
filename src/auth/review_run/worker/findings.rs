@@ -396,7 +396,15 @@ mod tests {
             assert!(check(&format!("{inline}\n{collision}")).is_none());
             assert!(check(&format!("{collision}\n{inline}")).is_none());
         }
-        assert!(check(&inline.replace("UUID", "TEXT")).is_none());
+        assert!(check(&inline.replace("UUID", "TEXT")).unwrap().is_empty());
+        assert!(check(&inline.replace("UUID", "TEXT[]")).is_none());
+        assert!(
+            check(&format!(
+                "{missing}\nALTER TABLE public.events ADD PRIMARY KEY (payload);"
+            ))
+            .unwrap()
+            .is_empty()
+        );
         assert!(check(&composite.replace("tenant, id", "tenant, tenant")).is_none());
         let drop = "ALTER TABLE public.logs DROP CONSTRAINT logs_pk RESTRICT;";
         assert_eq!(check(&format!("{inline}\n{drop}")).unwrap().len(), 1);
@@ -420,7 +428,7 @@ mod tests {
             format!("{missing}\n{add}\n{add}"),
             format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (bad);"),
             format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (id, id);"),
-            format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (payload);"),
+            format!("{missing}\nALTER TABLE public.events ADD PRIMARY KEY (payload, payload);"),
             format!("{keyed}\nALTER TABLE public.logs ADD PRIMARY KEY (id);"),
         ] {
             assert!(check(&sql).is_none(), "{sql}");

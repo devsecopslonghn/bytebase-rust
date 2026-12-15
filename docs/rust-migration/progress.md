@@ -2628,3 +2628,10 @@ Access requests and grant retries can select approval templates by target,
 role, requested lifetime and project. Unknown CEL inputs still fail closed.
 General role binding expressions and query resource extraction remain open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 PostgreSQL scalar primary keys
+
+PostgreSQL primary keys can reference supported scalar columns in review,
+execution and synchronization. Nondefault collations, expression indexes
+and general schema changes remain open. Affected release gates passed.
+Full CI pending.

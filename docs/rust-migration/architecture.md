@@ -2179,3 +2179,12 @@ effective environment. The database environment takes precedence. A
 role retry supplies the role and requested lifetime in whole days and
 checks each workspace environment. With no targets the evaluator uses
 the request variables alone. The project fallback sees only the project ID.
+
+### PostgreSQL scalar primary keys
+
+The catalog reader retains each key column's default operator class in
+index order. The database eligibility query already checks all column types
+and collations. Within a fresh table the executor resolves key members
+against the complete declaration list. ReviewRun can follow a key change
+on a synchronized table only when the replacement resolves to distinct,
+nonnullable columns of recognized scalar types on each target.

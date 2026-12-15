@@ -79,13 +79,15 @@ const COLUMNS: &str = "SELECT a.attname,a.attnum,format_type(a.atttypid,a.atttyp
 
 // Read index keys in index order. A join against the column query would
 // duplicate columns shared by several indexes and lose their key order.
+// DATABASE already restricts all indexed columns to supported built-ins
+// and default collations. Retain PostgreSQL's default operator class
+// for each key position, including constraints backed by text_ops.
 const INDEXES: &str = "SELECT c.relname, i.indisprimary, i.indisunique, pg_get_indexdef(c.oid),
     array_agg(a.attname::text ORDER BY k),
     array_agg(op.opcname::text ORDER BY k),
     array_agg(i.indoption[k] ORDER BY k),
     count(*) = i.indnkeyatts AND bool_and(op.opcdefault AND a.attcollation=i.indcollation[k]
-        AND quote_ident(a.attname)=a.attname AND (NOT i.indisprimary OR
-          a.atttypid IN ('int2'::regtype,'int4'::regtype,'int8'::regtype,'uuid'::regtype))),i.indrelid,
+        AND quote_ident(a.attname)=a.attname),i.indrelid,
     con.oid IS NOT NULL, COALESCE(con.condeferrable,false), COALESCE(con.condeferred,false)
  FROM pg_index i JOIN pg_class c ON c.oid=i.indexrelid
  LEFT JOIN pg_constraint con ON con.conindid=i.indexrelid AND con.conrelid=i.indrelid
