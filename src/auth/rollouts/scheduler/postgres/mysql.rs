@@ -99,7 +99,9 @@ impl Script {
         static COMMAND: LazyLock<Regex> = LazyLock::new(|| {
             let field = "[a-z_][a-z_0-9]{0,62}";
             let number = "-?(?:0|[1-9][0-9]{0,8})";
-            Regex::new(&format!(r"\A[ \n]*(?:INSERT INTO ({field}) \(id, ({field})\) VALUES \({number}, {number}\)|UPDATE ({field}) SET ({field})=(?:({field}) [+-] )?{number} WHERE id={number}|DELETE FROM ({field}) WHERE id={number});\z")).unwrap()
+            let list = crate::auth::rollouts::mysql_id_list();
+            let predicate = format!(r"(?:id={number}|{list})");
+            Regex::new(&format!(r"\A[ \n]*(?:INSERT INTO ({field}) \(id, ({field})\) VALUES \({number}, {number}\)|UPDATE ({field}) SET ({field})=(?:({field}) [+-] )?{number} WHERE {predicate}|DELETE FROM ({field}) WHERE {predicate});\z")).unwrap()
         });
         use mysql_async::IsolationLevel as My;
         use tokio_postgres::IsolationLevel as Pg;
@@ -445,6 +447,33 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn key_lists_are_bounded_and_preserve_archive_keys() {
+        let sql = "UPDATE accounts SET balance=4 WHERE id IN (1, -2,1); UPDATE accounts SET balance=3 WHERE id=2;";
+        let script = Script::parse(sql).unwrap();
+        let Some(super::super::backup::Plan::MysqlRows { keys, mixed: false }) =
+            script.backup_plan("alpha")
+        else {
+            panic!("expected row backup")
+        };
+        assert_eq!(keys, [1, -2, 1, 2]);
+        let check = |list: &str| {
+            Script::parse(&format!("DELETE FROM accounts WHERE id IN ({list});")).is_some()
+        };
+        assert!(check(&["1"; 32].join(",")));
+        assert!(!check(&["1"; 33].join(",")));
+        for invalid in [
+            "",
+            "1,",
+            "1 OR 2",
+            "SELECT id FROM accounts",
+            "1, NULL",
+            "1); COMMIT; (2",
+        ] {
+            assert!(!check(invalid));
+        }
+    }
+
     #[test]
     fn generated_columns_are_read_only_for_data_sheets() {
         let metadata = json!({"schemas":[{"tables":[{"name":"accounts","engine":"InnoDB",

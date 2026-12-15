@@ -29,12 +29,13 @@ fn changes<'a>(
     static DML: LazyLock<Regex> = LazyLock::new(|| {
         let name = r"(?:[a-z_][a-z_0-9]{0,63}|`[a-z_][a-z_0-9]{0,63}`)";
         let value = r"(?:-?[0-9]{1,18}(?:\.[0-9]{1,9})?|NULL|TRUE|FALSE|'(?:[a-z0-9 _.,-]|'')*')";
+        let ids = crate::auth::rollouts::mysql_id_list();
         let pair = format!(r"{name}\s*=\s*(?:{value}|{name} [+-] -?[0-9]{{1,9}})");
         let op = format!(
             r"(?:UPDATE\s+((?:{name}\.)?{name})\s+SET\s+({pair}(?:\s*,\s*{pair})*)|DELETE\s+FROM\s+((?:{name}\.)?{name}))"
         );
         Regex::new(&format!(
-            r"(?i-u)\A\s*{op}(?:\s+WHERE\s+{name}\s*(?:=|<>|!=|>=?|<=?)\s*{value})?\s*(?:;|\z)"
+            r"(?i-u)\A\s*{op}(?:\s+WHERE\s+(?:{name}\s*(?:=|<>|!=|>=?|<=?)\s*{value}|{ids}))?\s*(?:;|\z)"
         ))
         .unwrap()
     });
@@ -254,6 +255,17 @@ mod tests {
         )
         .unwrap();
         assert_eq!(delta.fields, ["amount"]);
+        let keyed = "DELETE FROM t WHERE id IN (1, -2,1);";
+        assert_eq!(changes(keyed, &item, "db", false).unwrap().sql, keyed);
+        assert!(
+            changes(
+                "DELETE FROM t WHERE id IN (SELECT id FROM t);",
+                &item,
+                "db",
+                false
+            )
+            .is_err()
+        );
         for suffix in [
             "UPDATE t SET amount=amount - f();",
             "SELECT 1",

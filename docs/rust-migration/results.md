@@ -5423,3 +5423,24 @@ Compared keyed updates and deletes with stored and virtual columns.
 Verified archive values, rollback preview authorization, writable
 projection and restored generated values inside a rolled back transaction.
 See benchmarks/results/m2-mysql-generated-backup-* for timing and suite totals.
+
+### 2026-12-15 MySQL key lists and rollback
+
+[CI 49574629929](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49574629929) passed all seven jobs on
+0042c4afc6ebb52bb4d2b8dd8b08811deef4b01b in 29 min 57 s.
+
+
+
+[CI 49581380619](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49581380619) on 9983e539f1533a89c233e4926879cb4dca92d50f was pending at local freeze.
+
+On base 9983e53, incremental check took 3 s and 59 focused tests
+took 47 s. The debug build took 49 s. The debug comparison took
+104 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (516 passed, 5 ignored). One release build took 704 s.
+The 8 affected suites took 469 s on that release, with 208 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared updates and deletes with duplicate, missing and negative keys.
+Verified archive contents, rollback SQL execution, blocked copy cancellation
+and recovery after a durable copy with overlapping key lists.
+See benchmarks/results/m2-mysql-key-lists-* for timing and suite totals.

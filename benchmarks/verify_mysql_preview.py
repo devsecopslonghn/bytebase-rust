@@ -289,7 +289,7 @@ def interrupted_archive(root,urls,binaries,managed):
             locks.append(lock)
         processes=start(stack,'-live')
         for url in urls:
-            sql(url,task_sql(11,'DELETE FROM durable WHERE id=1; DELETE FROM durable WHERE id=2;')+"""
+            sql(url,task_sql(11,'DELETE FROM durable WHERE id IN (1,2,2); DELETE FROM durable WHERE id=2;')+"""
                 UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=11;
                 INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',11,11,0,'AVAILABLE')""")
         names=[]
@@ -376,7 +376,9 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 (8,'INSERT INTO savings (id, amount) VALUES (1, 50); INSERT INTO savings (id, amount) VALUES (2, 4);','DONE','1\t50\n2\t4',None),
                 (9,'UPDATE savings SET amount=9 WHERE id=1; DELETE FROM savings WHERE id=2;','FAILED','1\t50\n2\t4',None),
                 (12,'UPDATE computed SET amount=amount + 1 WHERE id=1;','DONE','1\t43\t86\t42\n2\t7\t14\t6','1\t42\t84\t41'),
-                (13,'DELETE FROM computed WHERE id=2;','DONE','1\t43\t86\t42','2\t7\t14\t6')]:
+                (13,'DELETE FROM computed WHERE id=2;','DONE','1\t43\t86\t42','2\t7\t14\t6'),
+                (14,'UPDATE savings SET amount=amount - 1 WHERE id IN (1,2,1,-1); UPDATE savings SET amount=amount - 1 WHERE id=1;','DONE','1\t48\n2\t3','1\t50\n2\t4'),
+                (15,'DELETE FROM savings WHERE id IN (1, 2, 8);','DONE','','1\t48\n2\t3')]:
             source='computed' if i in (12,13) else 'savings'
             read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
@@ -443,7 +445,7 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 lock.stdin.write("BEGIN; SELECT id FROM held WHERE id=1 FOR UPDATE;\n")
                 lock.stdin.flush()
                 assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
-                sql(url,task_sql(10,'UPDATE held SET amount=40 WHERE id=1;')+"""
+                sql(url,task_sql(10,'UPDATE held SET amount=40 WHERE id IN (1, 2);')+"""
                     UPDATE task SET payload=payload||'{"enablePriorBackup":true}' WHERE id=10;
                     INSERT INTO task_run(project,id,task_id,attempt,status)
                     VALUES ('alpha',10,10,0,'AVAILABLE')""")

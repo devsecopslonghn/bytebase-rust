@@ -1,4 +1,12 @@
 mod create;
+
+// Use the same bounded integer list for execution and rollback preview.
+// Never accept expressions or subqueries in a keyed mutation.
+fn mysql_id_list() -> String {
+    let id = r"-?(?:0|[1-9][0-9]{0,8})";
+    format!(r"id IN \({id}(?:, ?{id}){{0,31}}\)")
+}
+
 mod postgres_dml;
 pub(super) use postgres_dml::TEXT as POSTGRES_TEXT;
 pub(super) mod runs;

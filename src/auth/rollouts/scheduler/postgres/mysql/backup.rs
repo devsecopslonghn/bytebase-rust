@@ -32,9 +32,6 @@ impl BackupStep {
             Self::Comment => return "failed to set table comment: ".into(),
             Self::Copy { dst, columns } => (dst, columns),
         };
-        let Plan::MysqlRows { keys, .. } = &job.prior_backup else {
-            return String::new();
-        };
         let table = &script.table;
         let create = format!("CREATE TABLE {dst} LIKE `{}`.`{table}`", job.database);
         let names = columns.join(",");
@@ -45,11 +42,13 @@ impl BackupStep {
             .map(|c| format!("`{table}`.{c}"))
             .collect::<Vec<_>>()
             .join(",");
-        let arms = keys
+        let arms = script
+            .commands
             .iter()
-            .map(|id| {
-                let select = format!("SELECT {projection} FROM {table} WHERE id={id}");
-                if keys.len() > 1 {
+            .filter_map(|command| command.strip_suffix(';')?.rsplit_once(" WHERE "))
+            .map(|(_, predicate)| {
+                let select = format!("SELECT {projection} FROM {table} WHERE {predicate}");
+                if script.commands.len() > 1 {
                     format!("  ({select})")
                 } else {
                     format!("  {select}")
@@ -96,8 +95,15 @@ impl Script {
             mixed |= delete
                 .replace(remove)
                 .is_some_and(|previous| previous != remove);
-            let (_, id) = cmd.strip_suffix(';')?.rsplit_once(" WHERE id=")?;
-            keys.push(id.parse().ok()?);
+            let (_, predicate) = cmd.strip_suffix(';')?.rsplit_once(" WHERE ")?;
+            if let Some(id) = predicate.strip_prefix("id=") {
+                keys.push(id.parse().ok()?);
+            } else {
+                let list = predicate.strip_prefix("id IN (")?.strip_suffix(')')?;
+                for id in list.split(',') {
+                    keys.push(id.trim_ascii_start().parse().ok()?);
+                }
+            }
         }
         if keys.is_empty() {
             Some(Plan::Inserts)

@@ -1549,7 +1549,8 @@
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
-        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1649,7 +1650,8 @@
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
-        "benchmarks/results/m2-mysql-generated-backup-affected.json"
+        "benchmarks/results/m2-mysql-generated-backup-affected.json",
+        "benchmarks/results/m2-mysql-key-lists-affected.json"
       ],
       "status": "implementing"
     },
@@ -3066,7 +3068,8 @@
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
-        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
       ],
       "dependencies": [
         "metadata",
@@ -3107,7 +3110,8 @@
         "src/auth/instances/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/runs/rollback/mysql.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3189,7 +3193,8 @@
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
-        "benchmarks/results/m2-mysql-generated-backup-affected.json"
+        "benchmarks/results/m2-mysql-generated-backup-affected.json",
+        "benchmarks/results/m2-mysql-key-lists-affected.json"
       ],
       "status": "implementing"
     },
@@ -3569,7 +3574,8 @@
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
-        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3599,7 +3605,8 @@
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3632,7 +3639,8 @@
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
         "benchmarks/results/m2-mysql-review-conditions-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
-        "benchmarks/results/m2-mysql-generated-backup-affected.json"
+        "benchmarks/results/m2-mysql-generated-backup-affected.json",
+        "benchmarks/results/m2-mysql-key-lists-affected.json"
       ],
       "status": "implementing"
     },

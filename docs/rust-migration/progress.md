@@ -2760,3 +2760,8 @@ Full CI pending.
 
 MySQL integer DML supports generated columns outside the write set.
 General SQL and multi-table changes remain open. Full CI pending.
+
+### 2026-12-15 MySQL key lists and rollback
+
+Keyed MySQL mutations support bounded integer IN lists. Subqueries
+and arbitrary expressions remain open. Full CI pending.

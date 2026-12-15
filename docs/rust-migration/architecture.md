@@ -2343,3 +2343,9 @@ window, the stale owner check fails the run without replaying the DML.
 InnoDB data sheets record explicit insert and update fields. Check
 each field against synchronized table metadata. The backup reads
 writable columns in ordinal order, leaving generated values to MySQL.
+
+### MySQL key lists and rollback
+
+MySQL execution and rollback preview share a bounded id list grammar.
+The archive flattens validated integer keys for one copy per original row.
+Migration commands retain their order and original SQL text.

@@ -2621,3 +2621,9 @@ fixture checks its identity and contents before and after recovery.
 Keep a writable integer primary key and exclude generated targets
 from direct writes. CREATE TABLE LIKE carries stored and virtual
 expressions to the archive. Check computed values again after restore.
+
+### MySQL key lists and rollback
+
+Limit a list to 32 integer keys. Duplicates in one predicate match
+a row once. Separate statements can write it again. Keep each original
+predicate for cancellation diagnostics and task log ranges.
