@@ -378,7 +378,10 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 (12,'UPDATE computed SET amount=amount + 1 WHERE id=1;','DONE','1\t43\t86\t42\n2\t7\t14\t6','1\t42\t84\t41'),
                 (13,'DELETE FROM computed WHERE id=2;','DONE','1\t43\t86\t42','2\t7\t14\t6'),
                 (14,'UPDATE savings SET amount=amount - 1 WHERE id IN (1,2,1,-1); UPDATE savings SET amount=amount - 1 WHERE id=1;','DONE','1\t48\n2\t3','1\t50\n2\t4'),
-                (15,'DELETE FROM savings WHERE id IN (1, 2, 8);','DONE','','1\t48\n2\t3')]:
+                (15,'DELETE FROM savings WHERE id IN (1, 2, 8);','DONE','','1\t48\n2\t3'),
+                (16,'INSERT INTO savings (id, amount) VALUES (1, 5),(2,-4), (3, 6);','DONE','1\t5\n2\t-4\n3\t6',None),
+                (17,'INSERT INTO savings (id, amount) VALUES (4, 5), (3, 6);','FAILED','1\t5\n2\t-4\n3\t6',None),
+                (18,'INSERT INTO savings (id, amount) VALUES (4, 7),(5, 1); INSERT INTO savings (id, amount) VALUES (6, 2),(1, 3);','FAILED','1\t5\n2\t-4\n3\t6',None)]:
             source='computed' if i in (12,13) else 'savings'
             read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
@@ -409,7 +412,7 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                     assert 'mixed DML' in state['run'][1]['detail'],state
                     assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==min(4,max(0,i-3))+max(0,i-11),state
+                assert len(tables)==min(4,max(0,i-3))+min(4,max(0,i-11)),state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
@@ -601,7 +604,7 @@ def crash_transfer(root,urls,managed,binaries,phase):
             if phase==4:
                 state['ddl']=execute('SHOW CREATE TABLE ledger')
                 state['ledger']=execute('SELECT id,amount,settled FROM ledger ORDER BY id')
-                assert '`settled`' in state['ddl'] and state['ledger']=='1\t40\t0\n2\t2\t0',state
+                assert '`settled`' in state['ddl'] and state['ledger']=='1\t40\t0\n2\t2\t0\n3\t8\t0',state
                 state['dump']=sql(url,"SELECT raw_dump FROM db_schema WHERE db_name='alpha'")
                 assert '`settled`' in state['dump'],state
             assert state['rows']==expected and not state['delivery'],state
@@ -759,7 +762,7 @@ def transactions(root,prefix,go,rust,ports):
             files=[]
             for version,statement in [
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
-                    ('002','INSERT INTO ledger (id, amount) VALUES (2, 2);'),
+                    ('002','INSERT INTO ledger (id, amount) VALUES (3, 8), (2, 2);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
                 digest=hashlib.sha256(statement.encode()).hexdigest()
                 files.append(dict(version=version,path=f'v{version}.sql',sheetSha256=digest))
@@ -793,7 +796,7 @@ def transactions(root,prefix,go,rust,ports):
                 data['log']=log_view(url,port,number,number)
                 data['rows']=execute('SELECT id,amount FROM ledger ORDER BY id')
                 data['ddl']=execute('SHOW CREATE TABLE ledger')
-                assert data['rows']==('1\t40\n2\t99' if number==18 else '1\t40\n2\t2'),data
+                assert data['rows']==('1\t40\n2\t99' if number==18 else '1\t40\n2\t2\n3\t8'),data
                 assert ('by_amount' in data['ddl'])==(number!=18),data
                 assert data['release']==(None if number==18 else RELEASE),data
                 assert len(data['versions'])==(1 if number==18 else 3),data

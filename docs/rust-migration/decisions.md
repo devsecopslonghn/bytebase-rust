@@ -2627,3 +2627,9 @@ expressions to the archive. Check computed values again after restore.
 Limit a list to 32 integer keys. Duplicates in one predicate match
 a row once. Separate statements can write it again. Keep each original
 predicate for cancellation diagnostics and task log ranges.
+
+### MySQL bulk inserts
+
+Send the validated INSERT as a single command. Splitting rows would
+change atomicity, error reporting and versioned file retry behavior.
+Keep generated fields out of the write set.

@@ -1550,7 +1550,8 @@
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
-        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1595,7 +1596,8 @@
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/review_run/worker/findings.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1651,7 +1653,9 @@
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
-        "benchmarks/results/m2-mysql-key-lists-affected.json"
+        "benchmarks/results/m2-mysql-key-lists-affected.json",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
       ],
       "status": "implementing"
     },
@@ -2386,14 +2390,16 @@
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
-        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
+        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
       ],
       "rust_paths": [
         "src/auth/review_run/worker/rules.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2401,7 +2407,8 @@
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-mysql-review-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
-        "benchmarks/results/m2-mysql-review-conditions-affected.json"
+        "benchmarks/results/m2-mysql-review-conditions-affected.json",
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
       ],
       "status": "discovered"
     },
@@ -2789,7 +2796,8 @@
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
-        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout."
+        "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
+        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet."
       ],
       "dependencies": [
         "metadata"
@@ -2813,7 +2821,8 @@
         "src/auth/postgres_types.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/pg_schema.rs",
-        "src/auth/database/diff.rs"
+        "src/auth/database/diff.rs",
+        "src/auth/rollouts.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -2854,7 +2863,8 @@
         "benchmarks/results/m2-postgres-type-diff-affected.json",
         "benchmarks/results/m2-mysql-review-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
-        "benchmarks/results/m2-mysql-review-conditions-affected.json"
+        "benchmarks/results/m2-mysql-review-conditions-affected.json",
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
       ],
       "status": "implementing"
     },
@@ -3069,7 +3079,8 @@
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
-        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
       ],
       "dependencies": [
         "metadata",
@@ -3194,7 +3205,8 @@
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
-        "benchmarks/results/m2-mysql-key-lists-affected.json"
+        "benchmarks/results/m2-mysql-key-lists-affected.json",
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
       ],
       "status": "implementing"
     },
@@ -3575,7 +3587,8 @@
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
         "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
-        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL."
+        "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
+        "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3640,7 +3653,8 @@
         "benchmarks/results/m2-mysql-review-conditions-affected.json",
         "benchmarks/results/m2-mysql-backup-cancel-affected.json",
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
-        "benchmarks/results/m2-mysql-key-lists-affected.json"
+        "benchmarks/results/m2-mysql-key-lists-affected.json",
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
       ],
       "status": "implementing"
     },

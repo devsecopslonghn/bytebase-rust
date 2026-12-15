@@ -7,6 +7,31 @@ fn mysql_id_list() -> String {
     format!(r"id IN \({id}(?:, ?{id}){{0,31}}\)")
 }
 
+// Review and execution must agree on the entire INSERT. The caller
+// supplies a single statement without its trailing semicolon.
+pub(super) fn mysql_insert(body: &str) -> Option<(&str, &str)> {
+    static INSERT: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        let field = r"[a-z_][a-z_0-9]{0,62}";
+        let integer = r"-?(?:0|[1-9][0-9]{0,8})";
+        let pair = format!(r"\({integer}, ?{integer}\)");
+        regex::Regex::new(&format!(
+            r"\AINSERT INTO ({field}) \(id, ?({field})\) VALUES {pair}(?:, ?{pair}){{0,31}}\z"
+        ))
+        .unwrap()
+    });
+    let parts = INSERT.captures(body)?;
+    let table = parts.get(1)?.as_str();
+    let column = parts.get(2)?.as_str();
+    if column == "id"
+        || include_str!("review_run/worker/rules/mysql.txt")
+            .split_ascii_whitespace()
+            .any(|reserved| reserved == table || reserved == column)
+    {
+        return None;
+    }
+    Some((table, column))
+}
+
 mod postgres_dml;
 pub(super) use postgres_dml::TEXT as POSTGRES_TEXT;
 pub(super) mod runs;

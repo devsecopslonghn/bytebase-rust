@@ -2765,3 +2765,8 @@ General SQL and multi-table changes remain open. Full CI pending.
 
 Keyed MySQL mutations support bounded integer IN lists. Subqueries
 and arbitrary expressions remain open. Full CI pending.
+
+### 2026-12-15 MySQL bulk inserts
+
+The MySQL review and execution paths accept bounded integer row lists.
+General insert expressions and multi-table work remain open. Full CI pending.

@@ -185,6 +185,12 @@ def verify(root, urls, ports, source, preview_only=False):
         run(fixed,dict(attempt=str(first+9),supersededCount=2),0,targets)
         run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(first+10)),0,targets)
 
+        bulk='INSERT INTO accounts (id, amount) VALUES (1, 7),(2,-5), (3, 9);'
+        run(bulk,dict(attempt=str(len(cases))),0,targets)
+        run(bulk+'\nDELETE FROM accounts;',dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(bulk+'\nDELETE FROM accounts WHERE id IN (1,2);',
+            dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+
     def nested_conditions():
         for targets, statement, corrected in [
             (['instances/mysql/databases/app'], MYSQL_FILTER, MYSQL_FIX),

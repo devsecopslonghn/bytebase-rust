@@ -5444,3 +5444,29 @@ Compared updates and deletes with duplicate, missing and negative keys.
 Verified archive contents, rollback SQL execution, blocked copy cancellation
 and recovery after a durable copy with overlapping key lists.
 See benchmarks/results/m2-mysql-key-lists-* for timing and suite totals.
+
+### 2026-12-15 MySQL bulk inserts
+
+[CI 49581380619](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49581380619) passed all seven jobs on
+9983e539f1533a89c233e4926879cb4dca92d50f in 28 min 2 s.
+
+
+
+MySQL key list CI had not started at local freeze.
+
+On base 707a955, incremental check took 3 s and 60 focused tests
+took 43 s. The debug build took 48 s. The debug comparison took
+123 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (517 passed, 5 ignored). One release build took 695 s.
+The 12 affected suites took 703 s on that release, with 448 paired
+cases, 40 Connect-Web calls and 87 Rust checks. Full CI pending.
+
+The initial MySQL run stopped after DDL recovery because the fixture
+still expected two rows. The new release inserts a third row on retry.
+Checked all three persisted values and their new default column on the
+same binary. Timings cover the passing run and exclude the failed attempt.
+
+Compared bulk review and thread supersession, insert-only prior backup,
+duplicate keys within a statement and after a successful statement in
+the same transaction, and a failed versioned file followed by retry.
+See benchmarks/results/m2-mysql-bulk-insert-* for timing and suite totals.

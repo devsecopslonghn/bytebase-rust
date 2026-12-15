@@ -3,7 +3,7 @@
     "rust_guards": 6,
     "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 93,
+    "cases": 96,
     "status": "passed",
     "services_cleaned": true
   },
@@ -8162,7 +8162,7 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 46
+              "end": 54
             }
           }
         },
@@ -8441,7 +8441,7 @@
               "commandExecute": {
                 "logTime": "recorded",
                 "range": {
-                  "end": 46
+                  "end": 54
                 },
                 "response": {
                   "logTime": "recorded",
@@ -8656,16 +8656,16 @@
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
             "range": {
-              "end": 46
+              "end": 54
             }
           }
         },
         {
           "type": "COMMAND_RESPONSE",
           "commandResponse": {
-            "affectedRows": "1",
+            "affectedRows": "2",
             "allAffectedRows": [
-              "1"
+              "2"
             ]
           }
         },
@@ -8934,7 +8934,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19",
-              "sheetSha256": "87c2b0709761fa82983f1a1c9a778d1281744813e4e125c20577085951c650b7"
+              "sheetSha256": "6d89cdf82ff86527e878659ad44acb383ebc030954788a1ed27d53ad825a1b0e"
             }
           ],
           [
@@ -8974,13 +8974,13 @@
               "commandExecute": {
                 "logTime": "recorded",
                 "range": {
-                  "end": 46
+                  "end": 54
                 },
                 "response": {
                   "logTime": "recorded",
-                  "affectedRows": "1",
+                  "affectedRows": "2",
                   "allAffectedRows": [
-                    "1"
+                    "2"
                   ]
                 }
               }
@@ -9040,7 +9040,7 @@
             }
           ]
         },
-        "rows": "1\t40\n2\t2",
+        "rows": "1\t40\n2\t2\n3\t8",
         "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
       }
     },
@@ -9449,7 +9449,7 @@
               "project": "alpha",
               "release": "projects/alpha/releases/train",
               "taskRun": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19",
-              "sheetSha256": "87c2b0709761fa82983f1a1c9a778d1281744813e4e125c20577085951c650b7"
+              "sheetSha256": "6d89cdf82ff86527e878659ad44acb383ebc030954788a1ed27d53ad825a1b0e"
             }
           ],
           [
@@ -9478,7 +9478,7 @@
             }
           ]
         },
-        "rows": "1\t40\n2\t2",
+        "rows": "1\t40\n2\t2\n3\t8",
         "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
       }
     },
@@ -9778,7 +9778,7 @@
       "audit": 2,
       "rows": "1\t14\n2\t8",
       "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  `settled` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
-      "ledger": "1\t40\t0\n2\t2\t0",
+      "ledger": "1\t40\t0\n2\t2\t0\n3\t8\t0",
       "dump": "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  `settled` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;"
     },
     {
@@ -12242,6 +12242,667 @@
       "restore": "/*\nOriginal SQL:\nDELETE FROM savings WHERE id IN (1, 2, 8);\n*/\nINSERT INTO `alpha`.`savings` (`id`, `amount`) SELECT `id`, `amount` FROM `bbdataarchive`.`_TIMESTAMP_savings_alpha`;",
       "restored": "1\t48\n2\t3",
       "audit_after": "0"
+    },
+    {
+      "name": "prior backup 16",
+      "run": [
+        "DONE",
+        {}
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 62
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "3",
+            "allAffectedRows": [
+              "3"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "audit": 0,
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "rows": "1\t5\n2\t-4\n3\t6",
+      "view": {
+        "name": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {}
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 62
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "3",
+                "allAffectedRows": [
+                  "3"
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior backup 17",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Error 1062 (23000): Duplicate entry '3' for key 'savings.PRIMARY'"
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 55
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "Error 1062 (23000): Duplicate entry '3' for key 'savings.PRIMARY'"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      "audit": 0,
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "rows": "1\t5\n2\t-4\n3\t6",
+      "view": {
+        "name": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {}
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 55
+              },
+              "response": {
+                "logTime": "recorded",
+                "error": "Error 1062 (23000): Duplicate entry '3' for key 'savings.PRIMARY'"
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "ROLLBACK"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "prior backup 18",
+      "run": [
+        "FAILED",
+        {
+          "detail": "Error 1062 (23000): Duplicate entry '1' for key 'savings.PRIMARY'"
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 54
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 109,
+              "start": 54
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "error": "Error 1062 (23000): Duplicate entry '1' for key 'savings.PRIMARY'"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "ROLLBACK"
+          }
+        }
+      ],
+      "audit": 0,
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "rows": "1\t5\n2\t-4\n3\t6",
+      "view": {
+        "name": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {}
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 54
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "2",
+                "allAffectedRows": [
+                  "2"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 54,
+                "end": 109
+              },
+              "response": {
+                "logTime": "recorded",
+                "error": "Error 1062 (23000): Duplicate entry '1' for key 'savings.PRIMARY'"
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "ROLLBACK"
+            }
+          }
+        ]
+      }
     },
     {
       "name": "cancel blocked archive copy",

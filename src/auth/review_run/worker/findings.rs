@@ -124,6 +124,9 @@ pub(super) fn evaluate(
                 },
                 body.len(),
             )]
+        } else if engine == "MYSQL" && body.starts_with("INSERT INTO ") {
+            crate::auth::rollouts::mysql_insert(body)?;
+            continue;
         } else if body.contains(" WHERE ") {
             filtered(body, engine)?
         } else {

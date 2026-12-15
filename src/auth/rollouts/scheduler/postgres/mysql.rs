@@ -101,7 +101,7 @@ impl Script {
             let number = "-?(?:0|[1-9][0-9]{0,8})";
             let list = crate::auth::rollouts::mysql_id_list();
             let predicate = format!(r"(?:id={number}|{list})");
-            Regex::new(&format!(r"\A[ \n]*(?:INSERT INTO ({field}) \(id, ({field})\) VALUES \({number}, {number}\)|UPDATE ({field}) SET ({field})=(?:({field}) [+-] )?{number} WHERE {predicate}|DELETE FROM ({field}) WHERE {predicate});\z")).unwrap()
+            Regex::new(&format!(r"\A[ \n]*(?:UPDATE ({field}) SET ({field})=(?:({field}) [+-] )?{number} WHERE {predicate}|DELETE FROM ({field}) WHERE {predicate});\z")).unwrap()
         });
         use mysql_async::IsolationLevel as My;
         use tokio_postgres::IsolationLevel as Pg;
@@ -131,25 +131,29 @@ impl Script {
             });
         }
         for cmd in sql_body.split_inclusive(';') {
-            let parts = COMMAND.captures(cmd)?;
-            let name = parts
-                .get(1)
-                .or_else(|| parts.get(3))
-                .or_else(|| parts.get(6))?
-                .as_str();
-            if parts.get(5).is_some_and(|rhs| rhs.as_str() != &parts[4])
-                || !identifier(name)
-                || parts
-                    .get(2)
-                    .or_else(|| parts.get(4))
-                    .is_some_and(|c| c.as_str() == "id" || !identifier(c.as_str()))
+            let body = cmd.trim_start_matches([' ', '\n']).strip_suffix(';')?;
+            let (name, field) = if body.starts_with("INSERT INTO ") {
+                let (name, field) = crate::auth::rollouts::mysql_insert(body)?;
+                (name, Some(field))
+            } else {
+                let parts = COMMAND.captures(cmd)?;
+                if parts.get(3).is_some_and(|rhs| rhs.as_str() != &parts[2]) {
+                    return None;
+                }
+                (
+                    parts.get(1).or_else(|| parts.get(4))?.as_str(),
+                    parts.get(2).map(|f| f.as_str()),
+                )
+            };
+            if !identifier(name)
+                || field.is_some_and(|c| c == "id" || !identifier(c))
                 || commands.len() >= 32
                 || table.replace(name).is_some_and(|prev| prev != name)
             {
                 return None;
             }
-            if let Some(field) = parts.get(2).or_else(|| parts.get(4)) {
-                written.push(field.as_str().to_owned());
+            if let Some(field) = field {
+                written.push(field.to_owned());
             }
             commands.push(cmd.to_owned());
         }
@@ -447,6 +451,30 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn bulk_rows_form_one_command() {
+        let insert = |pairs: &str| {
+            Script::parse(&format!(
+                "INSERT INTO accounts (id, balance) VALUES {pairs};"
+            ))
+        };
+        let batch = insert(&["(1,-2)"; 32].join(", ")).unwrap();
+        assert_eq!(batch.commands.len(), 1);
+        assert!(matches!(
+            batch.backup_plan("alpha"),
+            Some(super::super::backup::Plan::Inserts)
+        ));
+        assert!(insert(&["(1,2)"; 33].join(",")).is_none());
+        for bad in [
+            "(1,2),",
+            "(1,2),(3,NULL)",
+            "(1,2),(3)",
+            "(1,2) ON DUPLICATE KEY UPDATE balance=0",
+        ] {
+            assert!(insert(bad).is_none());
+        }
+    }
+
     #[test]
     fn key_lists_are_bounded_and_preserve_archive_keys() {
         let sql = "UPDATE accounts SET balance=4 WHERE id IN (1, -2,1); UPDATE accounts SET balance=3 WHERE id=2;";

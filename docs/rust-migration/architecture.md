@@ -2349,3 +2349,9 @@ writable columns in ordinal order, leaving generated values to MySQL.
 MySQL execution and rollback preview share a bounded id list grammar.
 The archive flattens validated integer keys for one copy per original row.
 Migration commands retain their order and original SQL text.
+
+### MySQL bulk inserts
+
+The review worker and MySQL task executor validate the same two-column
+INSERT form. A statement can contain up to 32 integer rows. Each INSERT
+produces one command range and one response, including affected rows.
