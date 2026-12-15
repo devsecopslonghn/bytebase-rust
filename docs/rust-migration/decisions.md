@@ -2517,3 +2517,10 @@ Reject the whole batch before opening a connection when a statement uses
 unsupported aliases, casts, functions or table reads. Only constant
 expressions have no originating column that needs masking. General MySQL
 queries require independent resource analysis and masking checks.
+
+### PostgreSQL 18 editor constraints
+
+Accept the generated table_column_not_null spelling only for a required
+column within the PostgreSQL identifier limit. Keep custom names, collision
+suffixes and conflicting nullability outside the supported diff grammar.
+Earlier versions can still omit the name.

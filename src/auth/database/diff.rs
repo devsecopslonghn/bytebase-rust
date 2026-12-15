@@ -265,7 +265,29 @@ fn table<'a>(meta: &'a Value, peer: &Value) -> Option<Option<Table<'a>>> {
     let mut columns = Vec::new();
     let mut seen = std::collections::HashSet::new();
     for (i, c) in input.iter().enumerate() {
-        only(c, &["name", "type", "position", "nullable", "default"])?;
+        only(
+            c,
+            &[
+                "name",
+                "type",
+                "position",
+                "nullable",
+                "default",
+                "notNullConstraintName",
+            ],
+        )?;
+        // PostgreSQL 18 records a constraint even for a plain NOT NULL.
+        // The editor can reconstruct only the ordinary generated name.
+        // Do not silently discard an explicit name or a collision suffix.
+        if let Some(nn) = c.get("notNullConstraintName") {
+            let generated = format!("{name}_{}_not_null", identifier(c)?);
+            if c["nullable"] == true
+                || generated.len() > 63
+                || nn.as_str() != Some(generated.as_str())
+            {
+                return None;
+            }
+        }
         let name = identifier(c)?;
         if !seen.insert(name) || c.get("position").is_some_and(|p| p != i + 1) {
             return None;
@@ -451,6 +473,25 @@ mod tests {
         let duplicate = parse_sdl("CREATE TABLE public.t (x text, x integer)").unwrap();
         assert!(preview(&old, &duplicate).is_err());
     }
+    #[test]
+    fn pg18_generated_not_null_name_round_trips_through_editor() {
+        let mut saved = parse_sdl("CREATE TABLE public.t (id integer NOT NULL)").unwrap();
+        let draft = parse_sdl("CREATE TABLE public.t (id bigint NOT NULL)").unwrap();
+        let column =
+            |name: &str| json!({"name":"id","type":"integer","notNullConstraintName":name});
+        saved["schemas"][0]["tables"][0]["columns"][0] = column("t_id_not_null");
+        assert!(preview(&saved, &draft).unwrap().contains("bigint"));
+        assert_eq!(preview(&saved, &saved).unwrap(), "");
+        for name in ["named", "t_id_not_null1", "t_other_not_null"] {
+            saved["schemas"][0]["tables"][0]["columns"][0] = column(name);
+            assert!(preview(&saved, &draft).is_err());
+            assert!(preview(&draft, &saved).is_err());
+        }
+        saved["schemas"][0]["tables"][0]["columns"][0] = column("t_id_not_null");
+        saved["schemas"][0]["tables"][0]["columns"][0]["nullable"] = json!(true);
+        assert!(preview(&saved, &draft).is_err());
+    }
+
     #[test]
     fn diff_typed_columns_keeps_modifiers_and_rejects_partial_types() {
         let old = parse_sdl("CREATE TABLE public.t (id integer)").unwrap();

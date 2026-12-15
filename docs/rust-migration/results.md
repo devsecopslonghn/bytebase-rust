@@ -5109,3 +5109,22 @@ Compared literal batches, aliases, REST and Connect calls, source errors,
 history, audit and four archive formats. Checked whole-batch rejection of
 unsupported reads and writes. See mysql-preview-cases.json.
 See benchmarks/results/m2-mysql-editor-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL 18 editor constraints
+
+[CI 49505752322](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49505752322)
+failed on 8f922c2 during the second DiffMetadata in verify_task_ddl.py.
+The same preview had passed on PostgreSQL 16.16. The unchanged diff path
+reproduced HTTP 501 on isolated PostgreSQL 18.7 before this correction.
+
+On base c1739ce, incremental check took 3 s and 7 focused tests
+took 36 s. The debug build took 28 s. The debug comparison took
+10 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (508 passed, 5 ignored). One release build took 692 s.
+The 8 affected suites took 172 s on that release, with 253 paired
+cases, 56 Connect-Web calls and 13 Rust checks. Full CI pending.
+
+Ran affected differentials with PostgreSQL 18.7. Compared SQL, managed
+values, task status, updated schema, history and audit across both edits.
+The unit test also rejects custom constraint names and invalid nullability.
+See benchmarks/results/m2-pg18-preview-* for timing and suite totals.

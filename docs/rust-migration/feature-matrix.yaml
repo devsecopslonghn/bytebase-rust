@@ -482,7 +482,8 @@
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
-        "Schedule MySQL with the existing instance lock and per-database due times."
+        "Schedule MySQL with the existing instance lock and per-database due times.",
+        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -548,7 +549,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-catalog-affected.json",
         "benchmarks/verify_periodic_sync.py",
-        "benchmarks/results/m2-mysql-tables-affected.json"
+        "benchmarks/results/m2-mysql-tables-affected.json",
+        "benchmarks/results/m2-pg18-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -2893,7 +2895,9 @@
         "backend/api/v1/rollout_service.go",
         "backend/runner/taskrun/rollout_creator.go",
         "backend/component/review/evaluator.go",
-        "backend/component/webhook/manager.go"
+        "backend/component/webhook/manager.go",
+        "backend/api/v1/database_service.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -2929,7 +2933,8 @@
         "RolloutCreator.reviewBlocksRollout",
         "Runner.processIssue",
         "ClaimPipelineCompletionNotification",
-        "completionWebhookEnvironment"
+        "completionWebhookEnvironment",
+        "DiffMetadata"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -2961,7 +2966,8 @@
         "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event.",
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
-        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection."
+        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
+        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes."
       ],
       "dependencies": [
         "metadata",
@@ -3067,7 +3073,8 @@
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
-        "benchmarks/results/m2-postgres-type-diff-affected.json"
+        "benchmarks/results/m2-postgres-type-diff-affected.json",
+        "benchmarks/results/m2-pg18-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -3505,7 +3512,9 @@
         "backend/plugin/db/ssl.go",
         "backend/store/credential.go",
         "backend/plugin/db/drivers/result.go",
-        "proto/v1/v1/sql_service.proto"
+        "proto/v1/v1/sql_service.proto",
+        "backend/api/v1/database_service.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -3515,7 +3524,8 @@
         "checkAndLogInstanceConnection",
         "rowValue",
         "Query",
-        "Export"
+        "Export",
+        "DiffMetadata"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -3532,7 +3542,8 @@
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
         "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
-        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection."
+        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
+        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3592,7 +3603,8 @@
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
-        "benchmarks/results/m2-postgres-type-diff-affected.json"
+        "benchmarks/results/m2-postgres-type-diff-affected.json",
+        "benchmarks/results/m2-pg18-preview-affected.json"
       ],
       "status": "implementing"
     },

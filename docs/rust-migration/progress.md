@@ -2675,3 +2675,9 @@ schedule and full regression matrix are pending exact-revision CI.
 MySQL supports SQL editor projections of constants and four download formats
 on loopback. Table reads, general expressions and explain plans remain open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 PostgreSQL 18 editor constraints
+
+Fixed the synchronized NOT NULL preview failure observed on the PostgreSQL
+18 path. Affected local checks passed. The combined revision including
+the intervening MySQL commits still requires exact-SHA CI.

@@ -2238,3 +2238,10 @@ transaction after resolving database access, the data source and query
 policy. Text protocol preserves decimal scale. History, audit and export
 use the same response path as PostgreSQL. The SQL download quotes
 identifiers according to the target dialect.
+
+### PostgreSQL 18 editor constraints
+
+PostgreSQL 18 exposes an ordinary NOT NULL declaration as a named
+constraint in the catalog. The schema reader preserves that name. The
+editor recognizes the generated name when a draft replaces the column
+list, including a type change on the same required column.
