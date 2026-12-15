@@ -292,14 +292,6 @@ jobs:
       - run: python3 benchmarks/verify_schema_export.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_list.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      # Keep schema changes, backup and restore with metadata checks.
-      # This job uses the same verified binaries and isolated databases.
-      - run: python3 benchmarks/verify_task_baseline.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_ddl.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_pg_backup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_archive_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_backup_restart.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
-      - run: python3 benchmarks/verify_task_rollback.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -347,6 +339,11 @@ jobs:
       - run: python3 benchmarks/verify_review_findings.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_unsynced.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_review_run.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      # Keep archive, restart and restore checks with task execution.
+      - run: python3 benchmarks/verify_task_pg_backup.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_archive_batch.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_backup_restart.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_rollback.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -402,6 +399,9 @@ jobs:
       - run: python3 benchmarks/verify_workload_identity.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_reauth.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_auth_info.py --source reference-source --binary target/release/bytebase-rust --node node --go-binary "$RUNNER_TEMP/bytebase-go"
+      # Baseline and DDL checks use the shared build and isolated targets.
+      - run: python3 benchmarks/verify_task_baseline.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - run: python3 benchmarks/verify_task_ddl.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -5470,3 +5470,15 @@ Compared bulk review and thread supersession, insert-only prior backup,
 duplicate keys within a statement and after a successful statement in
 the same transaction, and a failed versioned file followed by retry.
 See benchmarks/results/m2-mysql-bulk-insert-* for timing and suite totals.
+
+### 2026-12-15 CI timing before redistributing database checks
+
+On the last four green runs, identity took [1255, 1070, 1129, 1158] seconds
+in chronological order. On 0042c4a the two schema checks took 82 seconds
+and four backup and rollback checks took 63 seconds. Moved the first
+pair to catalog and the other four to rollout. Compared all 226 workflow
+steps as a multiset and checked job dependencies, artifact paths and
+the order of the remaining steps. The build and HA timer are unchanged.
+See benchmarks/results/m2-ci-balance-before.json for individual job times.
+The first integrated CI includes the key list and bulk insert commits.
+Timing and full verification on the combined revision remain pending.
