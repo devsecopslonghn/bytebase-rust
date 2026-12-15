@@ -411,7 +411,9 @@
         "backend/store/db_schema.go",
         "proto/v1/v1/instance_service.proto",
         "frontend/src/stores/app/database.ts",
-        "frontend/src/stores/app/dbSchema.ts"
+        "frontend/src/stores/app/dbSchema.ts",
+        "frontend/src/modules/schema-editor/Panels/PreviewPane.tsx",
+        "frontend/src/modules/schema-editor/core/generateDiffDDL.ts"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -441,7 +443,8 @@
         "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh.",
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
-        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata."
+        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
+        "Render authorized GetSchemaString editor drafts independently of stored objects and concurrent requests. DiffMetadata supports literal defaults on a single public table."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -487,7 +490,8 @@
         "benchmarks/results/database-sync-cases.json",
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
-        "benchmarks/results/m2-index-export-affected.json"
+        "benchmarks/results/m2-index-export-affected.json",
+        "benchmarks/results/m2-editor-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -2683,7 +2687,8 @@
         "On graceful shutdown, request cancellation of outstanding PostgreSQL target commands over the configured transport. Check rollback of staged writes, two blocked attempts, heartbeat removal and restart with plain and mutual TLS sessions.",
         "For transactional PostgreSQL sheets, allow replacement of an explicit primary key on a table created in the same transaction. Revalidate projected column types and names before ADD and check rollback and recovery after target commit.",
         "Run transactional PostgreSQL CREATE INDEX and DROP INDEX on public tables. Check rollback, cancellation and recovery after target commit.",
-        "Execute named PostgreSQL UNIQUE constraints on direct column keys. Distinguish a duplicate at commit from a conflict fixed before commit and retain recovery history."
+        "Execute named PostgreSQL UNIQUE constraints on direct column keys. Distinguish a duplicate at commit from a conflict fixed before commit and retain recovery history.",
+        "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history."
       ],
       "dependencies": [
         "metadata",
@@ -2757,7 +2762,8 @@
         "benchmarks/results/m2-task-drain-affected.json",
         "benchmarks/results/m2-review-create-affected.json",
         "benchmarks/results/m2-postgres-index-affected.json",
-        "benchmarks/results/m2-unique-keys-affected.json"
+        "benchmarks/results/m2-unique-keys-affected.json",
+        "benchmarks/results/m2-editor-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -3156,7 +3162,8 @@
         "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots and optional inline client certificate pairs. Tested against a disposable loopback server with mandatory TLS and SCRAM.",
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
         "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
-        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata."
+        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata.",
+        "Execute an editor diff widening an integer column and adding required boolean and nullable text columns with defaults. Check existing rows, task outcome, projection and history."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3184,7 +3191,8 @@
         "benchmarks/fixtures/pg-tls/main.go",
         "benchmarks/results/m2-postgres-index-affected.json",
         "benchmarks/results/m2-unique-keys-affected.json",
-        "benchmarks/results/m2-index-export-affected.json"
+        "benchmarks/results/m2-index-export-affected.json",
+        "benchmarks/results/m2-editor-preview-affected.json"
       ],
       "status": "implementing"
     },

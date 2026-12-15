@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 2,
-    "web_calls": 12,
+    "rust_guards": 3,
+    "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 69,
+    "cases": 77,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1169,6 +1169,170 @@
       }
     },
     {
+      "name": "set default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ]
+      ]
+    },
+    {
+      "name": "default and add",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'O''Brien'::text"
+        ]
+      ]
+    },
+    {
+      "name": "required default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "active",
+          "boolean",
+          false,
+          "true"
+        ]
+      ]
+    },
+    {
+      "name": "create defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "CREATE TABLE \"public\".\"reports\" (\n    \"id\" integer NOT NULL DEFAULT 3,\n    \"note\" text DEFAULT 'O''Brien'::text\n)"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "3"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'O''Brien'::text"
+        ]
+      ]
+    },
+    {
+      "name": "drop defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id DROP DEFAULT;\nALTER TABLE public.reports ALTER COLUMN note DROP DEFAULT"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ],
+        [
+          "note",
+          "text",
+          true,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "change defaults",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 5;\nALTER TABLE public.reports ALTER COLUMN note SET DEFAULT 'abc'::text"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          "5"
+        ],
+        [
+          "note",
+          "text",
+          true,
+          "'abc'::text"
+        ]
+      ]
+    },
+    {
+      "name": "drop column and default",
+      "reply": {
+        "status": 200,
+        "body": {
+          "diff": "ALTER TABLE public.reports DROP COLUMN note;\nALTER TABLE public.reports ALTER COLUMN id DROP DEFAULT"
+        },
+        "cookies": []
+      },
+      "applied": [
+        [
+          "id",
+          "integer",
+          false,
+          null
+        ]
+      ]
+    },
+    {
+      "name": "unchanged defaults",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
       "name": "equal",
       "reply": {
         "status": 200,
@@ -1189,12 +1353,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1211,12 +1377,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "active",
           "boolean",
-          false
+          false,
+          null
         ]
       ]
     },
@@ -1233,7 +1401,8 @@
         [
           "id",
           "integer",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1250,7 +1419,8 @@
         [
           "id",
           "bigint",
-          false
+          false,
+          null
         ]
       ]
     },
@@ -1278,12 +1448,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1300,17 +1472,20 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ],
         [
           "flag",
           "boolean",
-          false
+          false,
+          null
         ]
       ]
     },
@@ -1337,12 +1512,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1367,12 +1544,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1389,7 +1568,8 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ]
       ]
     },
@@ -1466,12 +1646,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1488,12 +1670,14 @@
         [
           "id",
           "integer",
-          false
+          false,
+          null
         ],
         [
           "note",
           "text",
-          true
+          true,
+          null
         ]
       ]
     },
@@ -1519,6 +1703,12 @@
       "backend": "go",
       "binary": false,
       "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
@@ -1531,6 +1721,12 @@
       "backend": "rust",
       "binary": false,
       "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
     },
     {
       "backend": "rust",
@@ -1553,6 +1749,12 @@
       "backend": "go",
       "binary": true,
       "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "method": "DiffMetadata",
       "diff": "ALTER TABLE public.reports ADD COLUMN note text"
     },
     {
@@ -1565,6 +1767,12 @@
       "backend": "rust",
       "binary": true,
       "method": "GetDatabaseMetadata"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "DiffMetadata",
+      "diff": "ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\nALTER TABLE public.reports ADD COLUMN note text"
     },
     {
       "backend": "rust",

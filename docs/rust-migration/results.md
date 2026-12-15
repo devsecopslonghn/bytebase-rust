@@ -4508,3 +4508,31 @@ Release checks include full database sync and compare the SQL and single
 and multi-file SDL of the synchronized table, preserving the database
 metadata and audit state. See schema-export and database-sync cases.
 See benchmarks/results/m2-index-export-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL schema editor drafts and column defaults
+
+[CI 49430428918](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49430428918) passed all seven jobs on
+0b3c184a25b7c559bce6ebca5d8147cc0a2a3c6a in 25 min 27 s.
+
+[CI 49434502233](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49434502233) on 21be9f65c00257f59b900a3675cba4e5ee9620f5 was pending at local freeze.
+
+Index export CI had not started at local freeze.
+
+On base 86deb17, incremental check took 3 s and 25 focused tests
+took 36 s. The debug build took 41 s and the comparison took
+47 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (482 passed, 5 ignored). One release build took 678 s.
+The 14 affected suites took 420 s on that release, with 322 paired
+cases, 52 Connect-Web calls and 11 Rust checks. Full CI pending.
+
+The first task differential exposed a statement ordering mismatch. The
+pinned Omni diff sorts column changes by name and fills addition slots in
+target order. Apply that ordering before emitting SQL.
+
+Compare concurrent drafts, explicit stored objects, project scope and denial
+on both real servers. Check 16 metadata and 12 schema Connect-Web calls in
+JSON and binary. Apply generated SQL in disposable transactions, inspect
+column_default, then roll back and check table absence. Separately submit
+the exact widening and default additions to the migration scheduler. Check
+the preexisting row, history, live schema, audit and a wider insert.
+See benchmarks/results/m2-editor-preview-* for timing and suite totals.

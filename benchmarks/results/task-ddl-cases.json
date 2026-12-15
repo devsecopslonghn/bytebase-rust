@@ -34777,7 +34777,7 @@
       ]
     },
     {
-      "preview": "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint",
+      "preview": "ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\nALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\nALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text",
       "state": {
         "run": [
           "DONE",
@@ -34797,9 +34797,22 @@
                         "name": "id",
                         "position": 1,
                         "type": "bigint"
+                      },
+                      {
+                        "name": "active",
+                        "position": 2,
+                        "default": "true",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "note",
+                        "position": 3,
+                        "default": "'O''Brien'::text",
+                        "nullable": true,
+                        "type": "text"
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "owner": "preview"
                   }
                 ],
@@ -34812,7 +34825,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
         ],
         "history": [
           "DONE",
@@ -34829,9 +34842,22 @@
                         "name": "id",
                         "position": 1,
                         "type": "bigint"
+                      },
+                      {
+                        "name": "active",
+                        "position": 2,
+                        "default": "true",
+                        "type": "boolean"
+                      },
+                      {
+                        "name": "note",
+                        "position": 3,
+                        "default": "'O''Brien'::text",
+                        "nullable": true,
+                        "type": "text"
                       }
                     ],
-                    "dataSize": "8192",
+                    "dataSize": "16384",
                     "owner": "preview"
                   }
                 ],
@@ -34844,7 +34870,7 @@
             "owner": "preview",
             "searchPath": "\"$user\", public"
           },
-          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
+          "\nSET statement_timeout = 0;\nSET lock_timeout = 0;\nSET idle_in_transaction_session_timeout = 0;\nSET client_encoding = 'UTF8';\nSET standard_conforming_strings = on;\nSELECT pg_catalog.set_config('search_path', '', false);\nSET check_function_bodies = false;\nSET xmloption = content;\nSET client_min_messages = warning;\nSET row_security = off;\n\nCOMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nSET default_tablespace = '';\n\nCREATE TABLE \"public\".\"reports\" (\n    \"id\" bigint NOT NULL,\n    \"active\" boolean DEFAULT true NOT NULL,\n    \"note\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"reports\" OWNER TO \"preview\";\n\n"
         ]
       },
       "audit": [

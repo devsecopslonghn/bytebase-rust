@@ -37,11 +37,16 @@ static SCHEMA_CHANGE: LazyLock<Regex> = LazyLock::new(|| {
     let timestamp = r"timestamp(?:tz)?(?:\s*\(\s*[0-6]\s*\))?(?:\s+with(?:out)?\s+time\s+zone)?";
     let ty = format!(r"(?:{integer}|{string}|{numeric}|{timestamp}|text|bool(?:ean)?|uuid|date)");
     let text = r"'(?:[ -&(-\[\]-~]|''){0,256}'";
-    let constant = format!(r"(?:[0-9]{{1,9}}|true|false|{text})");
-    let literal_column = format!(
-        r"(?:{integer}\s+DEFAULT\s+[0-9]{{1,9}}|bool(?:ean)?\s+DEFAULT\s+(?:true|false)|text\s+DEFAULT\s+{text})"
-    );
-    let column = format!(r"{id}\s+(?:{ty}|{literal_column})(?:\s+NOT\s+NULL)?");
+    let constant = format!(r"(?:[0-9]{{1,9}}|true|false|{text}(?:::text)?)");
+    let literal_column = |required: &str| {
+        format!(
+            r"(?:{integer}{required}\s+DEFAULT\s+[0-9]{{1,9}}|bool(?:ean)?{required}\s+DEFAULT\s+(?:true|false)|text{required}\s+DEFAULT\s+{text}(?:::text)?)"
+        )
+    };
+    let required_default = literal_column(r"\s+NOT\s+NULL");
+    let literal_column = literal_column("");
+    let column =
+        format!(r"{id}\s+(?:(?:{ty}|{literal_column})(?:\s+NOT\s+NULL)?|{required_default})");
     let primary = format!(r"(?:CONSTRAINT\s+{id}\s+)?PRIMARY\s+KEY");
     let first = format!(r"(?:{id}\s+(?:{integer}|uuid)\s+(?:NOT\s+NULL\s+)?{primary}|{column})");
     let create = format!(
@@ -1076,13 +1081,15 @@ mod literal_defaults {
     fn constants_preserve_command_boundaries() {
         let script=Script::parse("CREATE TABLE public.t(a int DEFAULT 12 NOT NULL, active boolean DEFAULT false); ALTER TABLE public.t ADD COLUMN note text DEFAULT 'it''s; ok'; ALTER TABLE public.t ALTER COLUMN a SET DEFAULT 3; ALTER TABLE public.t ALTER COLUMN active DROP DEFAULT;").unwrap();
         assert_eq!(script.ends.len(), 4);
+        assert!(Script::parse("ALTER TABLE public.t ADD COLUMN a boolean NOT NULL DEFAULT true; ALTER TABLE public.t ADD COLUMN note text DEFAULT 'O''Brien'::text;").is_some());
         for sql in [
             "now()",
             "1+2",
             "nextval('seq')",
             "false; SELECT 1",
             "'bad\\'quote'",
-            "'x'::text",
+            "'x'::text[]",
+            "'x'::regclass",
         ] {
             assert!(
                 Script::parse(&format!(

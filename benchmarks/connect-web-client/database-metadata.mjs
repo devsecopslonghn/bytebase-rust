@@ -39,6 +39,11 @@ for(const binary of [false,true]){
     ]}]}]};
     const meta=await client.diffMetadata({name:source,targetMetadata},opts);
     assert.match(meta.diff,/ADD COLUMN/);
+    const draft=structuredClone(targetMetadata);
+    draft.schemas[0].tables[0].columns[0].default="3";
+    const changed=await client.diffMetadata({name:source,targetMetadata:draft},opts);
+    assert.equal(changed.diff,"ALTER TABLE public.reports ALTER COLUMN id SET DEFAULT 3;\n"+meta.diff);
+    records.push({backend,binary,method:"DiffMetadata",diff:changed.diff});
     const history=await client.diffSchema({name:source,target:{case:"changelog",value:source+"/changelogs/after"}},opts);
     assert.equal(history.diff,meta.diff);
     for(const method of ["DiffMetadata","DiffSchema"])records.push({backend,binary,method,diff:meta.diff});

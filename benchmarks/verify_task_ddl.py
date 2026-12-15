@@ -330,9 +330,10 @@ def interrupted(root, urls, targets, binaries):
 
 
 def execute_preview(urls,ports,targets):
-    from verify_database_metadata import ID, model, diff_call
+    from verify_database_metadata import ID, NOTE, model, diff_call, defaults
     seed_org(urls)
-    desired=model(('id','bigint',False))
+    desired=defaults(model(('id','bigint',False),('active','boolean',False),NOTE),
+                     active='true',note="'O''Brien'::text")
     name='instances/local/databases/zulu'
     records=[]
     for url,(number,managed),port in zip(urls,targets,ports):
@@ -348,7 +349,9 @@ def execute_preview(urls,ports,targets):
         reply=diff_call(port,'DiffMetadata',name,dict(targetMetadata=desired),OWNER,False)
         assert reply['status']==200,reply
         statement=reply['body']['diff']
-        assert statement=='ALTER TABLE public.reports ALTER COLUMN id TYPE bigint'
+        assert statement==("ALTER TABLE public.reports ADD COLUMN active boolean NOT NULL DEFAULT true;\n"
+                           "ALTER TABLE public.reports ALTER COLUMN id TYPE bigint;\n"
+                           "ALTER TABLE public.reports ADD COLUMN note text DEFAULT 'O''Brien'::text"),statement
         sql(url,'DELETE FROM audit_log;'+task_sql(1,statement)+
             "UPDATE task SET db_name='zulu' WHERE project='alpha' AND id=1")
         assert schedule(port,1,OWNER)['status']==200
@@ -361,6 +364,7 @@ def execute_preview(urls,ports,targets):
         assert state['run'][0]==state['history'][0]=='DONE',state
         assert state['projection']==state['history'][1:]
         assert '"id" bigint NOT NULL' in state['projection'][1]
+        assert sql(managed,"SELECT active,note FROM reports")=="t|O'Brien"
         assert sql(managed,"SELECT pg_typeof(id),id FROM reports")=='bigint|2147483647'
         assert sql(managed,"BEGIN; INSERT INTO reports VALUES (2147483648) RETURNING id; ROLLBACK;")=='2147483648'
         records.append(dict(preview=statement,state=state,audit=project_state(url)['audit']))

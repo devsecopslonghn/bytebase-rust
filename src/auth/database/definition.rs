@@ -83,10 +83,17 @@ impl AuthService {
         let meta = self.definition_source(&ctx, &req.name, false).await?;
         let kind = req.r#type.to_i32();
         let schema_string = match kind {
-            0 if req.metadata.as_option().is_none() => {
-                return Err(ConnectError::invalid_argument("metadata is required"));
+            0 => {
+                // The editor sends a draft containing only the selected objects.
+                // The resource path still controls authorization and the engine.
+                let draft = req
+                    .metadata
+                    .as_option()
+                    .ok_or_else(|| ConnectError::invalid_argument("metadata is required"))?;
+                let mut proposed = json!(draft);
+                proposed["name"] = meta["name"].clone();
+                render(&proposed, false)?.text
             }
-            0 => return Err(unsupported()),
             1 => render(&meta, false)?.text,
             _ => {
                 let schema = find(&meta, "schemas", &req.schema, "schema")?;

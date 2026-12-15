@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Compare PostgreSQL definitions and SDL downloads on disposable metadata databases."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 import subprocess
 import tempfile
@@ -43,6 +44,16 @@ def prepare(urls):
             DELETE FROM audit_log""")
 
 
+def draft(table='pending'):
+    return dict(name='instances/foreign/databases/other',characterSet='UTF8',
+        schemas=[dict(name='public', tables=[dict(name=table,columns=[
+            dict(name='id',type='bigint',position=1),
+            dict(name='score',type='integer',position=2,default='3'),
+            dict(name='note',type='text',position=3,nullable=True)],
+            indexes=[dict(name='proposed_pk',primary=True,unique=True,isConstraint=True,expressions=['id']),
+                     dict(name='by_score',expressions=['score'],descending=[True])])])])
+
+
 def cases():
     shared='instances/shared/databases/demo'
     local='projects/alpha/instances/local/databases/demo'
@@ -61,6 +72,17 @@ def cases():
     yield 'single',dict(sdl=True,params=dict(format='SINGLE_FILE'))
     yield 'unknown format',dict(sdl=True,params=dict(format=9))
     yield 'missing metadata',dict(params={})
+    for label,opts in [
+            ('draft',{}),('draft scoped',dict(name=local)),
+            ('draft member',dict(subject=USER)),('draft anonymous',dict(subject='')),
+            ('draft denied',dict(name=shared.replace('demo','denied'),subject=USER)),
+            ('draft outside',dict(name='instances/foreign/databases/other')),
+            ('draft missing',dict(name=shared.replace('demo','missing')))]:
+        yield label,dict(params=dict(metadata=draft()),**opts)
+    yield 'empty draft',dict(params=dict(metadata={}))
+    yield 'explicit object',dict(params=dict(type='TABLE',schema='public',object='item',metadata=draft()))
+    yield 'explicit database',dict(params=dict(type='DATABASE',metadata=draft()))
+    yield 'quoted draft',dict(params=dict(metadata=draft('new"item')))
     for kind,schema,obj in [('TABLE','public','item'),('VIEW','public','listed'),
                             ('SCHEMA','extra',''),('SCHEMA','missing',''),
                             ('TABLE','public','missing'),('VIEW','public','missing')]:
@@ -103,7 +125,26 @@ def verify(urls,ports):
             assert 'UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED' in text
             assert 'label DESC NULLS LAST, tenant NULLS FIRST' in text
             assert "DEFAULT 'O''Brien'::text" in text
+        if label in ('draft','draft scoped','quoted draft'):
+            assert a['status']==200,a
+            text=a['body']['schemaString']
+            assert 'DEFAULT 3 NOT NULL' in text and 'by_score' in text and 'item_pk' not in text
+        if label in ('explicit object','explicit database'):
+            assert 'item_pk' in a['body']['schemaString'] and 'by_score' not in a['body']['schemaString']
+        if label in ('draft denied','draft outside','draft anonymous','draft missing'):
+            assert a['status']!=200 and 'by_score' not in str(a)
         records.append(dict(name=label,reply=a))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        def preview(port):
+            def request(table):
+                reply=invoke(port,params=dict(metadata=draft(table)))
+                ddl=reply['body']['schemaString']
+                assert f'"public"."{table}"' in ddl
+                return reply
+            return list(pool.map(request,['draft_one','draft_two']))
+        left,right=map(preview,ports)
+        assert left==right
+        records.extend(dict(name=f'parallel draft {i}',reply=value) for i,value in enumerate(left))
     for url,original in zip(urls,before):
         assert state(url)==original
         assert sql(url,'SELECT count(*) FROM audit_log').strip()=='0'

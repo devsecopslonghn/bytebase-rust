@@ -187,6 +187,7 @@ struct Column<'a> {
     name: &'a str,
     kind: &'a str,
     nullable: bool,
+    default: Option<&'a str>,
 }
 struct Table<'a> {
     name: &'a str,
@@ -237,7 +238,7 @@ fn table(meta: &Value) -> Option<Option<Table<'_>>> {
     let mut columns = Vec::new();
     let mut seen = std::collections::HashSet::new();
     for (i, c) in input.iter().enumerate() {
-        only(c, &["name", "type", "position", "nullable"])?;
+        only(c, &["name", "type", "position", "nullable", "default"])?;
         let name = identifier(c)?;
         if !seen.insert(name) || c.get("position").is_some_and(|p| p != i + 1) {
             return None;
@@ -249,7 +250,12 @@ fn table(meta: &Value) -> Option<Option<Table<'_>>> {
         ) {
             return None;
         }
+        let default = c.get("default").and_then(Value::as_str);
+        if default.is_some_and(|v| !crate::auth::pg_schema::column_default(kind, v)) {
+            return None;
+        }
         columns.push(Column {
+            default,
             name,
             kind,
             nullable: c["nullable"] == true,
@@ -288,14 +294,25 @@ fn parse_sdl(sql: &str) -> Result<Value, ConnectError> {
 fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
     let before = table(old).ok_or_else(unsupported)?;
     let after = table(new).ok_or_else(unsupported)?;
-    let required = |c: &Column<'_>| if c.nullable { "" } else { " NOT NULL" };
+    let suffix = |c: &Column<'_>| {
+        let mut out = if c.nullable {
+            String::new()
+        } else {
+            " NOT NULL".to_owned()
+        };
+        if let Some(expr) = c.default {
+            out.push_str(" DEFAULT ");
+            out.push_str(expr);
+        }
+        out
+    };
     let (a, b) = match (before, after) {
         (None, None) => return Ok(String::new()),
         (None, Some(b)) => {
             let cols = b
                 .columns
                 .iter()
-                .map(|c| format!("    \"{}\" {}{}", c.name, c.kind, required(c)))
+                .map(|c| format!("    \"{}\" {}{}", c.name, c.kind, suffix(c)))
                 .collect::<Vec<_>>()
                 .join(",\n");
             return Ok(format!(
@@ -309,7 +326,28 @@ fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
     };
     let prefix = format!("ALTER TABLE public.{}", a.name);
     let mut ops = Vec::new();
-    for (from, to) in a.columns.iter().zip(&b.columns) {
+    let mut removed: Vec<_> = a.columns.iter().skip(b.columns.len()).collect();
+    removed.sort_unstable_by_key(|col| col.name);
+    for col in removed {
+        ops.push(format!("{prefix} DROP COLUMN {}", col.name));
+    }
+    // Omni orders changes by name, then fills ADD slots in target order
+    // because PostgreSQL always appends new columns.
+    let mut order: Vec<_> = (0..b.columns.len()).collect();
+    order.sort_unstable_by_key(|&i| b.columns[i].name);
+    let mut added = b.columns.iter().skip(a.columns.len());
+    for i in order {
+        let Some(from) = a.columns.get(i) else {
+            let col = added.next().ok_or_else(unsupported)?;
+            ops.push(format!(
+                "{prefix} ADD COLUMN {} {}{}",
+                col.name,
+                col.kind,
+                suffix(col)
+            ));
+            continue;
+        };
+        let to = &b.columns[i];
         if from.name != to.name {
             return Err(unsupported());
         }
@@ -332,17 +370,18 @@ fn preview(old: &Value, new: &Value) -> Result<String, ConnectError> {
                 to.name
             ));
         }
-    }
-    for col in a.columns.iter().skip(b.columns.len()) {
-        ops.push(format!("{prefix} DROP COLUMN {}", col.name));
-    }
-    for col in b.columns.iter().skip(a.columns.len()) {
-        ops.push(format!(
-            "{prefix} ADD COLUMN {} {}{}",
-            col.name,
-            col.kind,
-            required(col)
-        ));
+        if from.default != to.default {
+            // A type rewrite can consume a default change in the upstream
+            // planner. Do not emit an unverified combined conversion.
+            if from.kind != to.kind || from.nullable != to.nullable {
+                return Err(unsupported());
+            }
+            let change = to.default.map_or_else(
+                || "DROP DEFAULT".to_owned(),
+                |expr| format!("SET DEFAULT {expr}"),
+            );
+            ops.push(format!("{prefix} ALTER COLUMN {} {change}", to.name));
+        }
     }
     Ok(ops.join(";\n"))
 }
@@ -362,6 +401,29 @@ mod tests {
         let duplicate = parse_sdl("CREATE TABLE public.t (x text, x integer)").unwrap();
         assert!(preview(&old, &duplicate).is_err());
     }
+    #[test]
+    fn diff_literal_defaults_without_accepting_expressions() {
+        let old = parse_sdl("CREATE TABLE public.t (x integer NOT NULL)").unwrap();
+        let mut new = old.clone();
+        new["schemas"][0]["tables"][0]["columns"][0]["default"] = json!("7");
+        assert_eq!(
+            preview(&old, &new).unwrap(),
+            "ALTER TABLE public.t ALTER COLUMN x SET DEFAULT 7"
+        );
+        assert_eq!(
+            preview(&new, &old).unwrap(),
+            "ALTER TABLE public.t ALTER COLUMN x DROP DEFAULT"
+        );
+        assert_eq!(preview(&new, &new).unwrap(), "");
+        new["schemas"][0]["tables"][0]["columns"][0]["type"] = json!("bigint");
+        assert!(preview(&old, &new).is_err());
+        new["schemas"][0]["tables"][0]["columns"][0]["type"] = json!("integer");
+        for expr in ["1+2", "1; DROP TABLE t", "nextval('seq')", "false"] {
+            new["schemas"][0]["tables"][0]["columns"][0]["default"] = json!(expr);
+            assert!(preview(&old, &new).is_err());
+        }
+    }
+
     #[test]
     fn changelog_segment_is_not_an_instance_or_project_id() {
         for name in [

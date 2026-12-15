@@ -31,6 +31,14 @@ for(const binary of [false,true]){
     assert.match(ddl.schemaString,/DEFERRABLE INITIALLY DEFERRED/);
     assert.match(ddl.schemaString,/label DESC NULLS LAST, tenant NULLS FIRST/);
     records.push({backend,binary,ddl:ddl.schemaString});
+    const preview=await client.getSchemaString({name:db+"/schemaString",metadata:{
+      name:db,schemas:[{name:"public",tables:[{name:"proposal",columns:[
+        {name:"id",position:1,type:"integer",default:"5"},
+        {name:"label",position:2,type:"text",nullable:true}
+      ]}]}]}},opts);
+    assert.match(preview.schemaString,/"proposal"/);
+    assert.doesNotMatch(preview.schemaString,/item_pk/);
+    records.push({backend,binary,preview:preview.schemaString});
     const result=await client.getDatabaseSDLSchema({name:db+"/sdlSchema",format:1},opts);
     const text=new TextDecoder().decode(result.schema);
     assert.match(text,/CREATE TABLE/);

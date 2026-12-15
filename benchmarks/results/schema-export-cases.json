@@ -1,8 +1,8 @@
 {
   "summary": {
-    "web_calls": 8,
+    "web_calls": 12,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 30,
+    "cases": 43,
     "status": "passed",
     "services_cleaned": true
   },
@@ -299,6 +299,133 @@
       }
     },
     {
+      "name": "draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft scoped",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"pending\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"pending\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"pending\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetSchemaString\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldFNjaGVtYVN0cmluZxIWYmIuZGF0YWJhc2VzLmdldFNjaGVtYRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetSchemaString",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft outside",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "instance \"foreign\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "draft missing",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "database \"instances/shared/databases/missing\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "empty draft",
+      "reply": {
+        "status": 200,
+        "body": {},
+        "cookies": []
+      }
+    },
+    {
+      "name": "explicit object",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "explicit database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nALTER SCHEMA \"extra\" OWNER TO \"alice\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS \nSELECT id FROM public.item;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "quoted draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"new\"\"item\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"new\"\"item\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"new\"\"item\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
       "name": "TABLE public item",
       "reply": {
         "status": 200,
@@ -370,6 +497,26 @@
         },
         "cookies": []
       }
+    },
+    {
+      "name": "parallel draft 0",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"draft_one\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"draft_one\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_one\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "parallel draft 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"draft_two\" (\n    \"id\" bigint NOT NULL,\n    \"score\" integer DEFAULT 3 NOT NULL,\n    \"note\" text\n);\n\nALTER TABLE ONLY \"public\".\"draft_two\" ADD CONSTRAINT \"proposed_pk\" PRIMARY KEY (id);\n\nCREATE INDEX \"by_score\" ON \"public\".\"draft_two\" (score DESC);\n\n"
+        },
+        "cookies": []
+      }
     }
   ],
   "web": [
@@ -381,6 +528,11 @@
     {
       "backend": "go",
       "binary": false,
+      "preview": "CREATE TABLE \"public\".\"proposal\" (\n    \"id\" integer DEFAULT 5 NOT NULL,\n    \"label\" text\n);\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     },
@@ -388,6 +540,11 @@
       "backend": "rust",
       "binary": false,
       "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "preview": "CREATE TABLE \"public\".\"proposal\" (\n    \"id\" integer DEFAULT 5 NOT NULL,\n    \"label\" text\n);\n\n"
     },
     {
       "backend": "rust",
@@ -403,6 +560,11 @@
     {
       "backend": "go",
       "binary": true,
+      "preview": "CREATE TABLE \"public\".\"proposal\" (\n    \"id\" integer DEFAULT 5 NOT NULL,\n    \"label\" text\n);\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
     },
@@ -410,6 +572,11 @@
       "backend": "rust",
       "binary": true,
       "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "preview": "CREATE TABLE \"public\".\"proposal\" (\n    \"id\" integer DEFAULT 5 NOT NULL,\n    \"label\" text\n);\n\n"
     },
     {
       "backend": "rust",

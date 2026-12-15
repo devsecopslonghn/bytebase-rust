@@ -2029,3 +2029,15 @@ stored PostgreSQL metadata. SQL definitions emit constraints after the
 owner statement. SDL puts them inside CREATE TABLE. Both place standalone
 indexes after the table and retain per-key direction and NULL ordering.
 The single file and archive paths consume the same rendered objects.
+
+### PostgreSQL schema editor drafts
+
+PreviewPane requests GetSchemaString without an object type. Resolve the
+database and check bb.databases.getSchema before rendering the request
+schemas under the resolved database name. Drafts are local to the request.
+An explicit object type still selects a stored object.
+
+The editor calls DiffMetadata separately with targetMetadata. This checks
+bb.databases.diffMetadata and reads a fresh source snapshot. Preview never
+submits SQL. A scheduled migration parses the entire sheet before execution
+and records the resulting columns in db_schema and sync_history.

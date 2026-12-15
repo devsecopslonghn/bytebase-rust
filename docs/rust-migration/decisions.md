@@ -2306,3 +2306,13 @@ key order and direction. Only explicit NULL placement comes from the
 remaining key text. Reject unknown clauses to avoid silently dropping a
 predicate or included columns. Reuse the catalog reader's literal default
 checks when rendering column defaults.
+
+### Keep default changes within the verified PostgreSQL subset
+
+Use the catalog validator for canonical integer, boolean and quoted text
+defaults in metadata previews. Emit trailing column drops before changes
+to surviving columns. The pinned planner can omit a simultaneous default
+change during a type conversion. Reject changes to the same column's
+default and type or nullability together until those cases are covered.
+The executor accepts the editor's NOT NULL DEFAULT order and an explicit
+text cast on a quoted literal. Its existing size limits still apply.

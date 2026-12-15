@@ -4,6 +4,7 @@ import argparse
 import json
 import subprocess
 import tempfile
+from copy import deepcopy
 from pathlib import Path
 from verify_login import PIN,call,jwt,servers,sql
 from verify_logout import auth_descriptor
@@ -85,15 +86,36 @@ BASE=model(ID)
 NEXT=model(ID,NOTE)
 
 
+def defaults(meta,**values):
+    result=deepcopy(meta)
+    for column in result['schemas'][0]['tables'][0]['columns']:
+        if column['name'] in values:
+            column['default']=values[column['name']]
+    return result
+
+
+PRESET=defaults(NEXT,id='3',note="'O''Brien'::text")
+DEFAULT_CASES={
+    'set default':(DIFF,BASE,defaults(BASE,id='3')),
+    'default and add':(DIFF,BASE,PRESET),
+    'required default':(SCOPED,BASE,defaults(model(ID,('active','boolean',False)),active='true')),
+    'create defaults':(DIFF.replace('current','blank'),model(),PRESET),
+    'drop defaults':(DIFF.replace('current','preset'),PRESET,NEXT),
+    'change defaults':(DIFF.replace('current','preset'),PRESET,defaults(NEXT,id='5',note="'abc'::text")),
+    'drop column and default':(DIFF.replace('current','preset'),PRESET,BASE),
+}
+
+
 def seed_diff(urls):
     for url in urls:
         sql(url,f"""INSERT INTO instance(resource_id,workspace,project,metadata) VALUES
                 ('owned','ws-a','alpha','{{"engine":"POSTGRES"}}');
             INSERT INTO db(instance,name,project) VALUES
-                ('shared','current','alpha'),('owned','current','alpha'),('shared','blank','alpha');
+                ('shared','current','alpha'),('owned','current','alpha'),('shared','blank','alpha'),('shared','preset','alpha');
             INSERT INTO db_schema(instance,db_name,metadata) VALUES
                 ('shared','current','{json.dumps(BASE)}'),('owned','current','{json.dumps(BASE)}'),
-                ('shared','blank','{json.dumps(model())}');
+                ('shared','blank','{json.dumps(model())}'),
+                ('shared','preset',$doc${json.dumps(PRESET)}$doc$);
             INSERT INTO sync_history(resource_id,instance,db_name,metadata) VALUES
                 ('past','shared','current','{json.dumps(model())}'),
                 ('future','shared','current','{json.dumps(NEXT)}');
@@ -114,6 +136,9 @@ def diff_cases():
                 ('unsynced',DIFF.replace('/current','/empty'),OWNER)]:
             yield op+' '+label,op,name,body,actor,False
         yield op+' no target',op,DIFF,{},OWNER,False
+    for label,(name,_,target) in DEFAULT_CASES.items():
+        yield label,'DiffMetadata',name,dict(targetMetadata=target),OWNER,name==SCOPED
+    yield 'unchanged defaults','DiffMetadata',DIFF.replace('current','preset'),dict(targetMetadata=PRESET),OWNER,False
     for label,name,target,rest in [
         ('equal',DIFF,BASE,False),('add nullable',DIFF,NEXT,False),
         ('add required',SCOPED,model(ID,('active','boolean',False)),True),
@@ -173,6 +198,7 @@ def apply_diffs(records):
         'raw add':(BASE,NEXT),
         'raw history':(model(),NEXT),
     }
+    examples.update({key:(old,new) for key,(_,old,new) in DEFAULT_CASES.items()})
     def columns(meta):
         tables=meta['schemas'][0].get('tables',[])
         return tables[0]['columns'] if tables else []
@@ -185,15 +211,16 @@ def apply_diffs(records):
                 continue
             found.add(label)
             old,new=examples[label]
-            cols=[c['name']+' '+c['type']+('' if c['nullable'] else ' NOT NULL') for c in columns(old)]
+            cols=[c['name']+' '+c['type']+('' if c['nullable'] else ' NOT NULL')+
+                  (' DEFAULT '+c['default'] if 'default' in c else '') for c in columns(old)]
             setup=('CREATE TABLE public.reports ('+', '.join(cols)+');') if cols else ''
             assert record['reply']['status']==200,record
             preview=record['reply']['body']['diff']
             result=sql(managed,f"""BEGIN; {setup} {preview};
-                SELECT COALESCE(json_agg(json_build_array(column_name,data_type,is_nullable='YES')
+                SELECT COALESCE(json_agg(json_build_array(column_name,data_type,is_nullable='YES',column_default)
                     ORDER BY ordinal_position),'[]') FROM information_schema.columns
                     WHERE table_schema='public' AND table_name='reports'; ROLLBACK;""")
-            expected=[[c['name'],c['type'],c['nullable']] for c in columns(new)]
+            expected=[[c['name'],c['type'],c['nullable'],c.get('default')] for c in columns(new)]
             assert json.loads(result)==expected,(label,preview,result,expected)
             record['applied']=expected
             assert sql(managed,"SELECT to_regclass('public.reports') IS NULL")=='t'
@@ -209,6 +236,7 @@ def verify_diff(urls,ports):
         assert a==b,(label,a,b)
         records.append(dict(name=label,reply=a))
     for op,body in [
+            ('DiffMetadata',dict(targetMetadata=defaults(BASE,id='now()'))),
             ('DiffMetadata',dict(targetMetadata=dict(schemas=[dict(name="public",views=[dict(name="summary",definition="SELECT 1")])]))),
             ('DiffSchema',dict(schema='CREATE TABLE public.reports (id integer); SELECT 1'))]:
         denied=diff_call(ports[1],op,DIFF,body,OWNER,False)
@@ -241,7 +269,7 @@ def main():
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))
 
 
-    summary=dict(rust_guards=2,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    summary=dict(rust_guards=3,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/database-metadata-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

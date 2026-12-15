@@ -2520,3 +2520,11 @@ keys through GetSchemaString and GetDatabaseSDLSchema.
 PostgreSQL exports now render simple literal defaults and direct keys,
 including named unique constraints, deferral timing and explicit NULL
 placement. Full CI pending. Next, render the schema editor's draft metadata.
+
+### 2026-12-15 PostgreSQL schema editor drafts and column defaults
+
+GetSchemaString renders supported draft schemas. DiffMetadata can create,
+change and drop literal defaults on a simple public table. The PostgreSQL
+executor accepts required columns with defaults and quoted text casts.
+General expressions, multi-table planning and combined same-column
+conversions remain open. Affected release checks passed. Full CI pending.
