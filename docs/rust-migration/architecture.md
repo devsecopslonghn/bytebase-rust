@@ -2084,3 +2084,12 @@ A discovery miss reads the response body to completion and visits JSON
 members in wire order. Skip unrelated values without constructing a JSON
 tree. Keep only the public authorization endpoint in the existing cache,
 partitioned by issuer and certificate verification mode.
+
+### Stored authentication metadata diagnostics
+
+User profile and membership binding reads use the same descriptor decoder as
+other store messages. When it rejects a scalar, the authentication path
+locates the original borrowed JSON value using the decoder's byte position.
+The field descriptor supplies the JSON name and type. Error columns count
+Unicode characters from the start of the line. Successful reads incur no
+additional parse. Refresh has already consumed the credential at this point.

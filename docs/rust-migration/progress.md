@@ -2563,3 +2563,11 @@ GetAuthenticationInfo parses the public issuer endpoint in wire order.
 Keep strict TLS framing. The unframed abrupt close, four refresh parser
 diagnostics and the REST login audit agent remain known differences.
 Local affected checks completed. Full CI pending.
+
+### 2026-12-15 Refresh failures after session consumption
+
+Refresh compares profile and membership diagnostics without the previous
+allowlist. Token replay, contention, blocked request cancellation and the
+Connect-Web fixture remain covered. Other malformed protobuf JSON values
+and general decoder parity remain open. Local affected checks passed.
+Full CI pending.

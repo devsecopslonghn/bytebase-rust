@@ -129,3 +129,121 @@ impl<'de> serde::de::Visitor<'de> for Shape {
         Ok(())
     }
 }
+
+// Stored auth JSONB has unique keys. Only inspect borrowed spans on a failed
+// decode, preserving the original error for unsupported values and shapes.
+pub(crate) fn decode_auth(message: &str, json: &str) -> Result<DynamicMessage, serde_json::Error> {
+    decode(message, json).map_err(|error| {
+        if error.is_data()
+            && let Some(detail) = auth_diagnostic(message, json, &error)
+        {
+            return serde::de::Error::custom(detail);
+        }
+        error
+    })
+}
+
+fn auth_diagnostic(message: &str, json: &str, error: &serde_json::Error) -> Option<String> {
+    use prost_reflect::Kind;
+    use serde_json::value::RawValue;
+    use std::collections::HashMap;
+
+    // serde reports the byte column at the end of a bad scalar. Go reports
+    // the Unicode column of its first character in the original JSON text.
+    let line = error.line();
+    let start = json
+        .split_inclusive('\n')
+        .take(line.checked_sub(1)?)
+        .map(str::len)
+        .sum::<usize>();
+    let end = start.checked_add(error.column())?;
+    let mut descriptor = DESCRIPTORS.get_message_by_name(message)?;
+    let mut object = json;
+    loop {
+        let fields: HashMap<String, &RawValue> = serde_json::from_str(object).ok()?;
+        let (name, value) = fields.into_iter().find(|(_, value)| {
+            let offset = value.get().as_ptr() as usize - json.as_ptr() as usize;
+            offset < end && end <= offset + value.get().len()
+        })?;
+        let field = descriptor
+            .get_field_by_json_name(&name)
+            .or_else(|| descriptor.get_field_by_name(&name))?;
+        if field.is_list() || field.is_map() {
+            return None;
+        }
+        let token = value.get();
+        let offset = token.as_ptr() as usize - json.as_ptr() as usize;
+        if token.starts_with('{')
+            && let Kind::Message(child) = field.kind()
+        {
+            descriptor = child;
+            object = token;
+            continue;
+        }
+        if offset + token.len() != end
+            || !matches!(token.as_bytes().first()?, b'-' | b'0'..=b'9' | b't' | b'f')
+        {
+            return None;
+        }
+        let column = json.get(start..offset)?.chars().count() + 1;
+        let location = format!("(line {line}:{column})");
+        return match field.kind() {
+            Kind::String => Some(format!(
+                "proto: {location}: invalid value for string field {}: {token}",
+                field.json_name()
+            )),
+            Kind::Message(child) if child.full_name() == "google.type.Expr" => Some(format!(
+                "proto: syntax error {location}: unexpected token {token}"
+            )),
+            _ => None,
+        };
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn auth_diagnostic_uses_original_scalar_position_and_json_name() {
+        let json = "{\n  \"é\": -42, \"last_login_workspace\": -42}";
+        let error = decode_auth("bytebase.store.UserProfile", json).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "proto: (line 2:37): invalid value for string field lastLoginWorkspace: -42"
+        );
+        let binding = "bytebase.store.Binding";
+        assert_eq!(
+            decode_auth(binding, r#"{"condition":false}"#)
+                .unwrap_err()
+                .to_string(),
+            "proto: syntax error (line 1:14): unexpected token false"
+        );
+        assert_eq!(
+            decode_auth(binding, r#"{"condition":{"expression":17}}"#)
+                .unwrap_err()
+                .to_string(),
+            "proto: (line 1:28): invalid value for string field expression: 17"
+        );
+    }
+
+    #[test]
+    fn auth_diagnostic_preserves_other_decodes() {
+        let profile = "bytebase.store.UserProfile";
+        let json = r#"{"unknown":17,"source":"ok"}"#;
+        assert_eq!(
+            decode_auth(profile, json).unwrap(),
+            decode(profile, json).unwrap()
+        );
+        for bad in [
+            r#"{"source":{},"other":42}"#,
+            r#"{"lastLoginWorkspace":"a","last_login_workspace":3}"#,
+            "{",
+        ] {
+            assert_eq!(
+                decode_auth(profile, bad).unwrap_err().to_string(),
+                decode(profile, bad).unwrap_err().to_string()
+            );
+        }
+    }
+}

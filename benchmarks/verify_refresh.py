@@ -99,7 +99,7 @@ def settled_cancellation(url,pid):
     raise AssertionError(('request remained blocked after cancellation',url,pid))
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--source',required=True,type=Path);p.add_argument('--go',default='go');p.add_argument('--go-binary',type=Path);p.add_argument('--node');p.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));a=p.parse_args();source=a.source.resolve();records=[];diagnostic_differences={}
+    p=argparse.ArgumentParser();p.add_argument('--source',required=True,type=Path);p.add_argument('--go',default='go');p.add_argument('--go-binary',type=Path);p.add_argument('--node');p.add_argument('--binary',type=Path,default=Path('target/debug/bytebase-rust'));a=p.parse_args();source=a.source.resolve();records=[];diagnostics=0
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bytebase-refresh-') as folder:
@@ -134,7 +134,15 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                 ]
                 for expression,allowed in [('false',False),('request.time < timestamp("2020-01-01T00:00:00Z")',False),('resource.database == "x"',True),('resource.database == "x" && false',False),('1/0 == 0',False),('undeclared == "x"',False)]:
                     cases.append(('condition-'+expression,expired,{'condition':expression},200 if allowed else 401))
-                cases.extend([('all-users',expired,{'members':['allUsers']},200),('deleted-workspace',expired,{'deleted_workspace':True},401),('malformed-profile',expired,{'bad_profile':True},500),('malformed-binding',expired,{'bad_binding':True},500)])
+                cases.extend([('all-users',expired,{'members':['allUsers']},200),('deleted-workspace',expired,{'deleted_workspace':True},401)])
+                cases.extend([
+                    ('malformed-profile',expired,{'bad_profile':{'source':42}},500),
+                    ('malformed-profile-alias',expired,{'bad_profile':{'x':'é','lastLoginWorkspace':-123}},500),
+                    ('malformed-profile-bool',expired,{'bad_profile':{'source':False}},500),
+                    ('malformed-binding',expired,{'bad_binding':42},500),
+                    ('malformed-binding-bool',expired,{'bad_binding':False},500),
+                    ('malformed-expression',expired,{'bad_binding':{'expression':-567}},500),
+                ])
                 for name,access,options,status in cases:
                     for binary in [False,True]:
                         refresh='fixture-'+name+'-'+str(binary);digest=base64.urlsafe_b64encode(hashlib.sha256(refresh.encode()).digest()).decode().rstrip('=');expiry=int(time.time())+30 if options.get('short') else options.get('expires',EXPIRY);email=options.get('email','a@example.com')
@@ -142,12 +150,13 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                             sql(url,'TRUNCATE audit_log,web_refresh_token');sql(url,f"INSERT INTO web_refresh_token(token_hash,user_email,expires_at) VALUES ('{digest}','{email}',to_timestamp({expiry}))")
                         payload=dict(bindings=[dict(members=options.get('members',['users/a@example.com']))])
                         if 'condition' in options:payload['bindings'][0]['condition']=dict(expression=options['condition'])
-                        if options.get('bad_binding'):payload['bindings'][0]['condition']=42
+                        if 'bad_binding' in options:payload['bindings'][0]['condition']=options['bad_binding']
+                        profile=json.dumps(options.get('bad_profile',{})).replace("'","''")
                         encoded=json.dumps(payload).replace("'","''")
                         for url in urls:
                             sql(url,f"UPDATE policy SET payload='{encoded}' WHERE workspace='ws-a'")
                             sql(url,f"UPDATE workspace SET deleted={'true' if options.get('deleted_workspace') else 'false'} WHERE resource_id='ws-a'")
-                            sql(url,"UPDATE principal SET profile='"+('{"source":42}' if options.get('bad_profile') else '{}')+"' WHERE email='a@example.com'")
+                            sql(url,"UPDATE principal SET profile='"+profile+"' WHERE email='a@example.com'")
                         headers={k:v for k,v in options.items() if k in ['Origin','Authorization','Content-Encoding','Accept-Encoding']};cookie=[]
                         if access:cookie.append('access-token='+access)
                         if not options.get('no_refresh'):cookie.append('refresh-token='+('"'+refresh+'"' if options.get('quoted_refresh') else refresh))
@@ -166,13 +175,18 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                         states=[rows(url) for url in urls]
                         assert all(response['status']==status for response in responses),(name,responses)
                         observations=[normalized(response,state,headers.get('Origin',''),expiry) for response,state in zip(responses,states)]
-                        if options.get('bad_profile') or options.get('bad_binding'):
+                        if 'bad_profile' in options or 'bad_binding' in options:
                             assert observations[0]['state']==observations[1]['state']==[]
                             assert responses[0]['body']['code']==responses[1]['body']['code']=='internal'
                             assert responses[0]['cookies']==responses[1]['cookies']==[]
-                            for key in ['status','content_type','encoding']:assert responses[0][key]==responses[1][key]
-                            diagnostic_differences[name+'/'+str(binary)]={backend:dict(response['body'],message=re.sub(r'proto:[ \u00a0]+','proto: ',response['body']['message'])) for backend,response in zip(['go','rust'],responses)}
-                        else:assert observations[0]==observations[1],(name,responses,states,observations)
+                            # Go randomizes ASCII vs non-breaking space after proto:.
+                            # Preserve both original responses in the case evidence.
+                            for item in observations:
+                                body=item['response']['body']
+                                item['response']['body']=dict(body,message=re.sub(r'proto:[ \u00a0]+','proto: ',body['message'],count=1))
+                            assert 'proto: ' in observations[0]['response']['body']['message']
+                            diagnostics+=1
+                        assert observations[0]==observations[1],(name,responses,states,observations)
                         assert all(sql(url,'SELECT count(*) FROM audit_log')=='0' for url in urls),(name,'unexpected audit')
                         if status!=200:
                             preserved=name in ['missing-refresh','malformed-header','quoted-refresh','consume-db-error']
@@ -235,8 +249,7 @@ INSERT INTO policy(workspace,resource_type,resource,type,payload) VALUES ('ws-a'
                     Path('benchmarks/results/refresh-web-cases.json').write_text(json.dumps(dict(calls=web,go_state=rows(urls[0]),rust_state=rows(urls[1])),indent=2)+'\n')
 
         finally:subprocess.run([pg_tool('pg_ctl'),'-D',str(pg),'-m','immediate','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-    expected=json.loads((Path(__file__).resolve().parent/'fixtures/refresh-diagnostic-differences.json').read_text())
-    assert diagnostic_differences==expected['differences'],('unreviewed Refresh diagnostic differences',diagnostic_differences)
+    assert diagnostics==12
     Path('benchmarks/results/refresh-cases.json').write_text(json.dumps(records,indent=2)+'\n')
-    print(json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha (cold metadata reads)',connect_web_calls=12 if a.node else 0,parser_diagnostic_differences=len(diagnostic_differences),services_cleaned=True,status='passed with reviewed parser diagnostic differences'),indent=2))
+    print(json.dumps(dict(source=PIN,cases=len(records),oracle='full Go app --ha (cold metadata reads)',connect_web_calls=12 if a.node else 0,parser_diagnostics_matched=diagnostics,parser_diagnostic_differences=0,services_cleaned=True,status='passed'),indent=2))
 if __name__=='__main__':main()

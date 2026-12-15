@@ -4674,3 +4674,31 @@ still omits the endpoint only in Rust. The refresh suite retains its four
 reviewed parser diagnostics and REST login retains the internal audit
 agent difference. See auth-info-cases.json and the affected summaries.
 See benchmarks/results/m2-issuer-discovery-* for timing and suite totals.
+
+### 2026-12-15 Refresh failures after session consumption
+
+[CI 49449962929](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49449962929) passed all seven jobs on
+4b6de0566b3346ca2ad3a00d49908808127e8f2c in 27 min 10 s.
+
+[CI 49453757656](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49453757656) on f6b27c5f4ceb81aa22497fcc3fa9ae2121eb7086 was pending at local freeze.
+
+Editor pagination CI had not started at local freeze.
+
+Issuer discovery CI had not started at local freeze.
+
+On base 2a92c0d, incremental check took 3 s and 2 focused tests
+took 48 s. The debug build took 49 s and the comparison took
+25 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (488 passed, 5 ignored). One release build took 676 s.
+The 12 affected suites took 156 s on that release, with 697 paired
+cases, 176 Connect-Web calls and 0 Rust checks. Reviewed differences below. Full CI pending.
+
+Refresh compared 113 records, including 12 malformed metadata responses in
+JSON and protobuf. The four previously divergent profile and binding errors
+now agree after normalizing Go's random spacing following the proto prefix.
+Additional cases cover a multibyte prefix, negative integers, booleans and
+a nested expression. Each failure consumed the token without creating a
+replacement, sending cookies or inserting audit rows. See refresh-cases.json.
+Unframed TLS shutdown during discovery and REST login audit agents remain
+separate differences.
+See benchmarks/results/m2-refresh-diagnostics-* for timing and suite totals.

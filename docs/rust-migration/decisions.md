@@ -2360,3 +2360,13 @@ same field replaces the previous value, including case variants. A null
 leaves it unchanged. An incompatible value invalidates the document even
 when a later duplicate is a string. Check for trailing data and retain
 strict TLS completion checks independently of certificate verification.
+
+### Compare profile and binding errors on Refresh
+
+Go reads principal and workspace JSONB with protojson before issuing new
+credentials. Preserve its error location and message for numeric and boolean
+values in string fields and in place of a condition object. Keep the
+underlying decoder's rejection for other shapes, lists, duplicate aliases
+and syntax failures. Never interpolate the surrounding profile or policy.
+The paired verifier compares the entire error envelope after accounting
+for Go's randomized space after the proto prefix.

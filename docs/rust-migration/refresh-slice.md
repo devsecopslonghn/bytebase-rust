@@ -69,7 +69,7 @@ is actually observed; this cold-read gate is not default/warm cache parity. No k
 or policy success callback replaces source behavior. Fixtures stay away from expiry
 clock boundaries and use synthetic secrets/accounts only.
 
-The full-app gate covers 105 comparison records: JSON/protobuf requests, success and
+The full-app gate covers 113 comparison records including JSON/protobuf requests, success and
 replay, expired/future/MCP access tokens, signature and subject/workspace binding,
 header/cookie precedence, deleted users/workspaces, conditional/unknown/error CEL,
 allUsers, short remaining session lifetime, HTTP/HTTPS cookie attributes, gzip and
@@ -88,13 +88,11 @@ responses/state are retained. No permission, subject, workspace, expiry policy o
 count is normalized away. JSON/protobuf error envelopes/status/state/cookies otherwise
 compare exactly.
 
-Four raw parser diagnostics differ: malformed user-profile and IAM-binding metadata,
-each in JSON and protobuf. Both backends return internal/500, no cookies, consume the
-old token and create no replacement/audit; their parser error wording/column offsets
-differ. benchmarks/fixtures/refresh-diagnostic-differences.json enumerates the exact
-reviewed messages. The gate rejects changed differences; source random proto-prefix
-space/NBSP is normalized only in that diagnostic fixture, with raw strings retained.
-The summary reports these gaps explicitly, not universal wire equality.
+The gate compares 12 diagnostics for bad profile fields, IAM conditions and
+nested expressions over JSON and protobuf. The only text normalization
+maps Go's randomized whitespace following the proto prefix to a single space.
+Both raw responses remain in the evidence. The gate requires internal/500,
+no cookies, consumption of the old token, no replacement and no audit row.
 
 The CEL resource gate runs each expression in separate source/Rust processes with
 an observation timeout, and rejects process crashes. Its 32 shapes include source

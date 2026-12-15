@@ -448,7 +448,7 @@ impl PrincipalResolver {
         for row in rows {
             // BatchGetUsersByEmails decodes even the deleted principals before returning.
             metadata_json::decode("bytebase.store.MFAConfig", row.try_get(1)?)?;
-            metadata_json::decode("bytebase.store.UserProfile", row.try_get(2)?)?;
+            metadata_json::decode_auth("bytebase.store.UserProfile", row.try_get(2)?)?;
             if row.try_get::<_, bool>(0)? {
                 count -= 1;
             }
@@ -464,8 +464,10 @@ fn decode_users(
     // Source GetUserByEmail fills its user cache from all rows, including deleted users.
     for row in rows {
         let mfa = metadata_json::decode("bytebase.store.MFAConfig", &row.try_get::<_, String>(7)?)?;
-        let profile =
-            metadata_json::decode("bytebase.store.UserProfile", &row.try_get::<_, String>(6)?)?;
+        let profile = metadata_json::decode_auth(
+            "bytebase.store.UserProfile",
+            &row.try_get::<_, String>(6)?,
+        )?;
         if row.try_get::<_, String>(1)? == email {
             found = Some(Principal {
                 id: row.try_get(0)?,

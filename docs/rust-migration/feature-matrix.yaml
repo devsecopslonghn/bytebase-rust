@@ -4042,7 +4042,7 @@
         "Actual Connect JSON/protobuf/gzip Refresh, consume before validation, real user/signature/conditional workspace checks, absolute-expiry rotation and two minted cookies",
         "Source no-audit annotation preserved; replay and 16-way request contention have one issuance winner",
         "Selected request deadline/disconnect DB cancellation verified with row-lock observation and asynchronous cleanup; broader cancellation/cache/protocol/TLS/parser diagnostic gaps remain explicit",
-        "Four malformed-metadata error-text differences retained in reviewed fixture; no permission or state mismatch allowed"
+        "Compare 12 malformed profile and IAM diagnostics across JSON and protobuf, including consumed tokens, no cookies and no audit"
       ],
       "dependencies": [
         "auth-web-refresh-store",
@@ -4055,6 +4055,9 @@
       ],
       "rust_paths": [
         "src/auth/refresh.rs",
+        "src/auth/principal.rs",
+        "src/store/metadata_json.rs",
+        "src/store/workspaces.rs",
         "src/auth/service.rs",
         "src/store/request.rs",
         "src/main.rs",
@@ -4064,7 +4067,8 @@
         "benchmarks/results/refresh-summary.json",
         "benchmarks/results/refresh-cases.json",
         "benchmarks/results/refresh-web-cases.json",
-        "benchmarks/fixtures/refresh-diagnostic-differences.json",
+        "benchmarks/results/m2-refresh-diagnostics-affected.json",
+        "benchmarks/results/m2-refresh-diagnostics-timings.json",
         "docs/rust-migration/refresh-slice.md"
       ],
       "status": "implemented"

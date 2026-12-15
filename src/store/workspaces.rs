@@ -110,7 +110,7 @@ ORDER BY w.created_at
                 let resource_id: String = row.try_get(0).map_err(|e| e.to_string())?;
                 let payload: String = row.try_get(1).map_err(|e| e.to_string())?;
                 let binding: String = row.try_get(3).map_err(|e| e.to_string())?;
-                let binding = metadata_json::decode("bytebase.store.Binding", &binding)
+                let binding = metadata_json::decode_auth("bytebase.store.Binding", &binding)
                     .map_err(|e| format!("failed to unmarshal workspace IAM binding: {e}"))?;
                 let value = serde_json::to_value(binding).map_err(|e| e.to_string())?;
                 let expression = value["condition"]["expression"].as_str().unwrap_or("");
