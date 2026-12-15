@@ -9,7 +9,7 @@ use std::sync::LazyLock;
 pub(super) enum Plan {
     Disabled,
     Inserts,
-    MysqlRow(i64),
+    MysqlRows { keys: Vec<i64>, mixed: bool },
     Copy { groups: Vec<Group>, scoped: bool },
 }
 

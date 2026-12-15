@@ -2585,3 +2585,10 @@ Restrict backup to validated single statements with a simple source
 database name. INSERT has no existing rows to copy. A skipped backup
 does not require archive metadata. A failed copy must stop the migration
 before it writes source data.
+
+### MySQL multi-statement backup
+
+A primary key IN predicate is equivalent to the driver union of key
+lookups for this restricted grammar. It also avoids copying a row twice
+when several commands target one key. A mixed UPDATE and DELETE on the
+same table must fail before any archive or managed data mutation.

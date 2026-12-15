@@ -238,7 +238,7 @@ impl Attempt {
             Ok(())
                 if matches!(
                     self.prior_backup,
-                    backup::Plan::Copy { .. } | backup::Plan::MysqlRow(_)
+                    backup::Plan::Copy { .. } | backup::Plan::MysqlRows { .. }
                 ) =>
             {
                 ("DONE", json!({"hasPriorBackup":true}))

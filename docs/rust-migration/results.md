@@ -5311,3 +5311,23 @@ Checked the live source and archive rows, table comment, log API,
 persisted task result, audit count, delivery and history. Compared
 generated names after validating their timestamp and source suffix.
 See benchmarks/results/m2-mysql-backup-* for timing and suite totals.
+
+### 2026-12-15 MySQL multi-statement backup
+
+[CI 49550808563](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49550808563) passed all seven jobs on
+9ef26e64cb476478f06f9c9ba663cc27139519f0 in 26 min 17 s.
+
+[CI 49556224642](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49556224642) on 0ef675adc36c38f831f671a671ccc4e665edb7f7 was pending at local freeze.
+
+On base 0ef675a, incremental check took 3 s and 56 focused tests
+took 34 s. The debug build took 38 s. The debug comparison took
+65 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (513 passed, 5 ignored). One release build took 694 s.
+The 8 affected suites took 435 s on that release, with 202 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared repeated keys, multiline statements, deletes including a
+missing key, insert-only batches and mixed mutation rejection. Applied
+the generated rollback SQL and verified all original rows before rolling
+back that restore.
+See benchmarks/results/m2-mysql-batch-backup-* for timing and suite totals.

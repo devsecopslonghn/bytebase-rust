@@ -283,7 +283,13 @@ def backups(root,prefix,go,rust,ports):
                 (2,'UPDATE savings SET amount=41 WHERE id=1;','DONE','1\t41\n2\t7',None),
                 (3,'INSERT INTO savings (id, amount) VALUES (3, 9);','DONE','1\t41\n2\t7\n3\t9',None),
                 (4,'UPDATE savings SET amount=amount - 3 WHERE id=1;','DONE','1\t38\n2\t7\n3\t9','1\t41'),
-                (5,'DELETE FROM savings WHERE id=2;','DONE','1\t38\n3\t9','2\t7')]:
+                (5,'DELETE FROM savings WHERE id=2;','DONE','1\t38\n3\t9','2\t7'),
+                (6,'UPDATE savings SET amount=amount - 2 WHERE id=1;\nUPDATE savings SET amount=amount + 2 WHERE id=3; UPDATE savings SET amount=37 WHERE id=1;','DONE','1\t37\n3\t11','1\t38\n3\t9'),
+                (7,'DELETE FROM savings WHERE id=1; DELETE FROM savings WHERE id=3; DELETE FROM savings WHERE id=8;','DONE','','1\t37\n3\t11'),
+                (8,'INSERT INTO savings (id, amount) VALUES (1, 50); INSERT INTO savings (id, amount) VALUES (2, 4);','DONE','1\t50\n2\t4',None),
+                (9,'UPDATE savings SET amount=9 WHERE id=1; DELETE FROM savings WHERE id=2;','FAILED','1\t50\n2\t4',None)]:
+            original=[execute('SELECT * FROM savings ORDER BY id') for execute in managed]
+            assert original[0]==original[1]
             for url in urls:
                 if i==3:
                     sql(url,"INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive')")
@@ -304,14 +310,17 @@ def backups(root,prefix,go,rust,ports):
                 state['rows']=execute('SELECT * FROM savings ORDER BY id')
                 assert state['rows']==expected,state
                 state['view']=log_view(url,port,i,i)
+                if i==9:
+                    assert 'mixed DML' in state['run'][1]['detail'],state
+                    assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==max(0,i-3),state
+                assert len(tables)==min(4,max(0,i-3)),state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
                     name=item['targetTable']['table']
                     assert re.fullmatch(r'_\d{14}_savings_alpha',name) and name in tables,name
-                    state['archive']=execute(f'SELECT * FROM bbdataarchive.`{name}`')
+                    state['archive']=execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')
                     assert state['archive']==archived,state
                     state['comment']=execute(f"SELECT table_comment FROM information_schema.tables WHERE table_schema='bbdataarchive' AND table_name='{name}'")
                     assert state['comment']==f'task {i}, source table (alpha, savings)',state
@@ -323,7 +332,7 @@ def backups(root,prefix,go,rust,ports):
                     assert name in restore,restore
                     state['restore']=restore
                     state['restored']=execute('BEGIN; '+restore+'\nSELECT * FROM savings ORDER BY id; ROLLBACK;')
-                    assert state['restored']==('1\t41\n2\t7\n3\t9' if i==4 else '1\t38\n2\t7\n3\t9'),state
+                    assert state['restored']==original[0],state
                     assert execute('SELECT * FROM savings ORDER BY id')==expected
                     state['audit_after']=sql(url,'SELECT count(*) FROM audit_log')
                     state=json.loads(json.dumps(state).replace(name,'_TIMESTAMP_savings_alpha'))

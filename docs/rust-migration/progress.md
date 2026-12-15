@@ -2730,3 +2730,9 @@ Affected checks passed. Full CI pending.
 MySQL prior backup covers a single keyed integer statement. Multi-table
 and multi-statement archives, complex predicates and full backup recovery
 remain open. Full CI pending.
+
+### 2026-12-15 MySQL multi-statement backup
+
+Prior backup now accepts several bounded same-operation statements
+against one InnoDB table. Multi-table backups and complex predicates
+remain open. Full CI pending.

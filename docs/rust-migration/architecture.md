@@ -2308,3 +2308,10 @@ The MySQL executor checks for the archive database before migration
 history starts. A supported UPDATE or DELETE copies the keyed row to a
 timestamped table in bbdataarchive and labels it with the task and source.
 The archive has its own queued schema sync.
+
+### MySQL multi-statement backup
+
+MySQL prior backup collects integer keys across UPDATE or DELETE
+statements for one table. The archive records one position range through
+the last command, including line breaks. A single query copies matching
+original rows before any migration command executes.

@@ -1,4 +1,4 @@
-//! A single validated key lookup copied to a separate archive database.
+//! Validated primary key lookups copied to a separate archive database.
 use super::super::backup::Plan;
 use super::{
     Attempt, Client, Duration, Error, Kind, Queryable, Script, driver_error, json, oneshot,
@@ -14,7 +14,6 @@ impl Script {
     ) -> Option<Plan> {
         if self.kind != Kind::Data
             || self.offset != 0
-            || self.commands.len() != 1
             || database.is_empty()
             || database.eq_ignore_ascii_case(ARCHIVE)
             || !database
@@ -24,15 +23,32 @@ impl Script {
         {
             return None;
         }
-        let cmd = &self.commands[0];
-        if cmd.starts_with("INSERT INTO ") {
-            return Some(Plan::Inserts);
+        let mut keys = Vec::new();
+        let mut delete = None;
+        let mut mixed = false;
+        for (index, raw) in self.commands.iter().enumerate() {
+            let cmd = raw.trim_ascii_start();
+            if cmd.starts_with("INSERT INTO ") {
+                if !keys.is_empty() {
+                    return None;
+                }
+                continue;
+            }
+            if delete.is_none() && index != 0 {
+                return None;
+            }
+            let remove = cmd.starts_with("DELETE FROM ");
+            mixed |= delete
+                .replace(remove)
+                .is_some_and(|previous| previous != remove);
+            let (_, id) = cmd.strip_suffix(';')?.rsplit_once(" WHERE id=")?;
+            keys.push(id.parse().ok()?);
         }
-        if !cmd.starts_with("UPDATE ") && !cmd.starts_with("DELETE FROM ") {
-            return None;
+        if keys.is_empty() {
+            Some(Plan::Inserts)
+        } else {
+            Some(Plan::MysqlRows { keys, mixed })
         }
-        let (_, id) = cmd.strip_suffix(';')?.rsplit_once(" WHERE id=")?;
-        Some(Plan::MysqlRow(id.parse().ok()?))
     }
 
     pub(super) async fn backup(
@@ -79,9 +95,15 @@ impl Script {
             &[&job.instance,&ARCHIVE,&job.workspace]).await? else {
             return Err(Error::Other(format!("backup database {target:?} not found")));
         };
-        let Plan::MysqlRow(id) = job.prior_backup else {
+        let Plan::MysqlRows { keys, mixed } = &job.prior_backup else {
             return Ok(json!({}));
         };
+        if *mixed {
+            return Err(Error::Other(format!(
+                "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table {}.{}",
+                job.database, self.table
+            )));
+        }
         let (mut client, _) = Self::connect(job, db, secret).await?;
         let table = &self.table;
         let database = &job.database;
@@ -99,7 +121,15 @@ impl Script {
         let dst = format!("`{ARCHIVE}`.`{name}`");
         let src = format!("`{database}`.`{table}`");
         let create = format!("CREATE TABLE {dst} LIKE {src}");
-        let insert = format!("INSERT INTO {dst} ({names}) SELECT {names} FROM {src} WHERE id={id}");
+        // Each key is a parsed integer. The primary key is unique, so
+        // IN archives an original row once even if several writes hit it.
+        let ids = keys
+            .iter()
+            .map(i64::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        let insert =
+            format!("INSERT INTO {dst} ({names}) SELECT {names} FROM {src} WHERE id IN ({ids})");
         let comment = format!(
             "ALTER TABLE {dst} COMMENT = 'task {}, source table ({database}, {table})'",
             job.task
@@ -114,11 +144,21 @@ impl Script {
         job.schema_syncs
             .enqueue(&job.workspace, &project, job.scoped, &job.instance, ARCHIVE)
             .await;
+        let mut line = 1;
+        let mut column = 1;
+        for byte in self.commands.iter().flat_map(|cmd| cmd.bytes()) {
+            if byte == b'\n' {
+                line += 1;
+                column = 1;
+            } else {
+                column += 1;
+            }
+        }
         Ok(json!({"items":[{
             "sourceTable":{"database":format!("{base}{database}"),"table":table},
             "targetTable":{"database":target,"table":name},
             "startPosition":{"line":1,"column":1},
-            "endPosition":{"line":1,"column":self.commands[0].len()+1}
+            "endPosition":{"line":line,"column":column}
         }]}))
     }
 }

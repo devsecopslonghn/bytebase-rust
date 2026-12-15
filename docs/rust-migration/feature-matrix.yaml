@@ -1545,7 +1545,8 @@
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
-        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1642,7 +1643,8 @@
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-mysql-release-affected.json",
-        "benchmarks/results/m2-mysql-backup-affected.json"
+        "benchmarks/results/m2-mysql-backup-affected.json",
+        "benchmarks/results/m2-mysql-batch-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -3035,7 +3037,8 @@
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
-        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
       ],
       "dependencies": [
         "metadata",
@@ -3155,7 +3158,8 @@
         "benchmarks/results/m2-mysql-autocommit-affected.json",
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/results/m2-mysql-release-affected.json",
-        "benchmarks/results/m2-mysql-backup-affected.json"
+        "benchmarks/results/m2-mysql-backup-affected.json",
+        "benchmarks/results/m2-mysql-batch-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -3523,7 +3527,8 @@
         "Preserve the committed prefix of a MySQL txn-mode=off sheet across errors, cancellation and worker restart.",
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
-        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior."
+        "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3580,7 +3585,8 @@
         "benchmarks/results/m2-mysql-ddl-affected.json",
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-mysql-release-affected.json",
-        "benchmarks/results/m2-mysql-backup-affected.json"
+        "benchmarks/results/m2-mysql-backup-affected.json",
+        "benchmarks/results/m2-mysql-batch-backup-affected.json"
       ],
       "status": "implementing"
     },
