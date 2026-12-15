@@ -5128,3 +5128,29 @@ Ran affected differentials with PostgreSQL 18.7. Compared SQL, managed
 values, task status, updated schema, history and audit across both edits.
 The unit test also rejects custom constraint names and invalid nullability.
 See benchmarks/results/m2-pg18-preview-* for timing and suite totals.
+
+### 2026-12-15 MySQL review and migration prerequisites
+
+[CI 49496997900](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49496997900) passed all seven jobs on
+c1c4955070dff75b135080b39f4acacc476ba93f in 24 min 14 s.
+
+[CI 49501116259](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49501116259) passed all seven jobs on
+939d754abb9ebe42005898071f2cb69d9d959a90 in 26 min 4 s.
+
+[CI 49514509299](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49514509299) on cd2d05c33e731108c208be4726d62ec4ade44b37 was pending at local freeze.
+
+On base cd2d05c, incremental check took 3 s and 52 focused tests
+took 42 s. The debug build took 14 s. The debug comparison took
+40 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (509 passed, 5 ignored). One release build took 690 s.
+The 16 affected suites took 457 s on that release, with 452 paired
+cases, 32 Connect-Web calls and 75 Rust checks. Full CI pending.
+
+The first executor comparison exposed backup lookup order. MySQL checks
+for bbdataarchive before opening the driver. Verified missing, present and
+skipped backups after correcting the error and log payload.
+Compared review posting, retention, supersession and key additions.
+The executor fixture compares PostgreSQL and MySQL separately with Go,
+including cancellation before and during start, attempt logs, delivery
+claims, replica ownership, history and audit.
+See benchmarks/results/m2-mysql-review-* for timing and suite totals.

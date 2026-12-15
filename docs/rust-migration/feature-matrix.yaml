@@ -2320,20 +2320,26 @@
       "id": "sql-parser-review",
       "source_paths": [
         "backend/plugin/parser",
-        "backend/component/review"
+        "backend/component/review",
+        "backend/runner/reviewrun/rule_review.go"
       ],
       "source_symbols": [],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
-        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion."
+        "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
+        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
       ],
-      "rust_paths": [],
+      "rust_paths": [
+        "src/auth/review_run/worker/rules.rs"
+      ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
-        "benchmarks/results/m2-review-replacement-affected.json"
+        "benchmarks/results/m2-review-replacement-affected.json",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-mysql-review-affected.json"
       ],
       "status": "discovered"
     },
@@ -2673,7 +2679,8 @@
         "backend/runner/plancheck/target.go",
         "backend/store/review_run.go",
         "backend/bin/server/cmd/profile_dev.go",
-        "backend/bin/server/cmd/profile.go"
+        "backend/bin/server/cmd/profile.go",
+        "backend/runner/reviewrun/rule_review.go"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -2712,7 +2719,8 @@
         "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
-        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection."
+        "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
+        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet."
       ],
       "dependencies": [
         "metadata"
@@ -2774,7 +2782,8 @@
         "benchmarks/results/m2-postgres-keys-affected.json",
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
-        "benchmarks/results/m2-postgres-type-diff-affected.json"
+        "benchmarks/results/m2-postgres-type-diff-affected.json",
+        "benchmarks/results/m2-mysql-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -2934,7 +2943,9 @@
         "Runner.processIssue",
         "ClaimPipelineCompletionNotification",
         "completionWebhookEnvironment",
-        "DiffMetadata"
+        "DiffMetadata",
+        "RunOnce",
+        "adminDriver"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -2967,7 +2978,8 @@
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
-        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes."
+        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
+        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications."
       ],
       "dependencies": [
         "metadata",
@@ -3074,7 +3086,8 @@
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
         "benchmarks/results/m2-postgres-type-diff-affected.json",
-        "benchmarks/results/m2-pg18-preview-affected.json"
+        "benchmarks/results/m2-pg18-preview-affected.json",
+        "benchmarks/results/m2-mysql-review-affected.json"
       ],
       "status": "implementing"
     },
@@ -3389,7 +3402,9 @@
         "backend/plugin/db/drivers/result.go",
         "backend/api/v1/sql_service.go",
         "backend/component/export/sql.go",
-        "proto/v1/v1/sql_service.proto"
+        "proto/v1/v1/sql_service.proto",
+        "backend/runner/reviewrun/rule_review.go",
+        "backend/runner/taskrun/database_migrate_executor.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3405,7 +3420,10 @@
         "Query",
         "Export",
         "SQLStatementPrefix",
-        "rowValue"
+        "rowValue",
+        "RunOnce",
+        "ensureBaselineChangelog",
+        "adminDriver"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3414,7 +3432,9 @@
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
-        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records."
+        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
+        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
+        "Handle missing baseline source, release, sheet and backup driver prerequisites for MySQL while preserving cancellation and failure notifications."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3434,7 +3454,9 @@
         "src/auth/sql_query.rs",
         "src/auth/sql_query/mysql.rs",
         "src/auth/projections.rs",
-        "src/auth/sql_query/export.rs"
+        "src/auth/sql_query/export.rs",
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/rollouts/scheduler/executor.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3448,7 +3470,10 @@
         "benchmarks/results/m2-mysql-tables-affected.json",
         "benchmarks/verify_sql_query.py",
         "benchmarks/connect-web-client/sql-query.mjs",
-        "benchmarks/results/m2-mysql-editor-affected.json"
+        "benchmarks/results/m2-mysql-editor-affected.json",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/m2-mysql-review-affected.json"
       ],
       "status": "implementing"
     },

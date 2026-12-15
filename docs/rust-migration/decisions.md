@@ -2524,3 +2524,10 @@ Accept the generated table_column_not_null spelling only for a required
 column within the PostgreSQL identifier limit. Keep custom names, collision
 suffixes and conflicting nullability outside the supported diff grammar.
 Earlier versions can still omit the name.
+
+### MySQL review and migration prerequisites
+
+Only claim MySQL migration failures that can be established from metadata.
+An available task with a usable source and migration input still needs a
+managed execution path. Review key inference remains limited to validated
+declarations with legal decimal scale and known columns.

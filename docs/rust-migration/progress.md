@@ -2681,3 +2681,10 @@ Affected release checks passed. Full CI pending.
 Fixed the synchronized NOT NULL preview failure observed on the PostgreSQL
 18 path. Affected local checks passed. The combined revision including
 the intervening MySQL commits still requires exact-SHA CI.
+
+### 2026-12-15 MySQL review and migration prerequisites
+
+ReviewRun handles additional MySQL scalar declarations. The migration
+executor resolves known prerequisite failures. Managed MySQL migration
+execution and crash recovery remain open. Affected release checks passed.
+Full CI pending.

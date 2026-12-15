@@ -4,7 +4,10 @@ use super::{Error, RequestDb, ha};
 use serde_json::json;
 
 const CLAIM:&str="WITH candidate AS (
- SELECT r.project,r.id,t.plan_id,t.instance,
+ SELECT r.project,r.id,t.plan_id,t.instance,i.project AS owner,
+        i.metadata->>'engine'='MYSQL' AND NOT EXISTS(
+          SELECT FROM db archive WHERE archive.instance=i.resource_id
+            AND archive.name='bbdataarchive' AND NOT archive.deleted) AS missing_archive,
         EXISTS(SELECT FROM changelog c WHERE c.instance=t.instance AND c.db_name=t.db_name) AS baseline,
         COALESCE(t.payload->>'sheetSha256',t.payload->>'sheet_sha256','') AS sha,
         COALESCE(t.payload->>'release','') AS rel,
@@ -16,7 +19,7 @@ const CLAIM:&str="WITH candidate AS (
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
  JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
- WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine'='POSTGRES'
+ WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL')
    AND (COALESCE(t.environment,'')='' OR t.environment=COALESCE(d.environment,i.environment))
 ), blocked AS (
  SELECT c.*,s.sha256 IS NOT NULL AS found FROM candidate c
@@ -32,7 +35,7 @@ const CLAIM:&str="WITH candidate AS (
 )
 UPDATE task_run r SET status='RUNNING',updated_at=now(),replica_id=$1
  FROM blocked b WHERE r.project=b.project AND r.id=b.id AND r.status='AVAILABLE'
- RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup,b.env";
+ RETURNING r.project,r.id,b.plan_id,b.instance,b.baseline,b.sha,b.rel,b.found,b.backup,b.env,b.owner,b.missing_archive";
 const START: &str = "UPDATE task_run SET started_at=now(),updated_at=now()
  WHERE project=$1 AND id=$2 AND status='RUNNING' AND replica_id=$3";
 const LOG: &str = "INSERT INTO task_run_log(project,task_run_id,payload)
@@ -79,6 +82,18 @@ async fn fail_attempt(
     let found: bool = row.get(7);
     let backup: bool = row.get(8);
     let message = format!("admin data source not found for instance {instance:?}");
+    // MySQL looks up the backup database before opening an admin driver.
+    // PostgreSQL uses a schema within the source database instead.
+    let backup_error = if row.get::<_, bool>(11) {
+        let prefix = row
+            .get::<_, Option<&str>>(10)
+            .map(|p| format!("projects/{p}/"))
+            .unwrap_or_default();
+        let target = format!("{prefix}instances/{instance}/databases/bbdataarchive");
+        format!("backup database {target:?} not found")
+    } else {
+        format!("failed to get database driver: {message}")
+    };
     if !baseline || (rel.is_empty() && found && backup) {
         let events = if !baseline {
             [
@@ -88,7 +103,7 @@ async fn fail_attempt(
         } else {
             [
                 json!({"type":"PRIOR_BACKUP_START","replicaId":replica,"priorBackupStart":{}}),
-                json!({"type":"PRIOR_BACKUP_END","replicaId":replica,"priorBackupEnd":{"error":format!("failed to get database driver: {message}")}}),
+                json!({"type":"PRIOR_BACKUP_END","replicaId":replica,"priorBackupEnd":{"error":backup_error}}),
             ]
         };
         for event in events {
@@ -108,7 +123,7 @@ async fn fail_attempt(
         )
     } else if rel.is_empty() && found {
         if backup {
-            format!("failed to get database driver: {message}")
+            backup_error
         } else {
             format!("failed to get driver connection for instance {instance:?}: {message}")
         }

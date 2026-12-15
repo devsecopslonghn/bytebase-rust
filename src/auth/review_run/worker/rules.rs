@@ -62,7 +62,9 @@ impl Dialect {
                 "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID|BOOL|BOOLEAN|DATE|(?i-u:{SIZED}|{PAYLOAD})"
             )
         } else {
-            "INT|INTEGER|BIGINT|TEXT".to_owned()
+            // Keep variable-width keys short enough for a composite utf8mb4
+            // index. Validate the decimal scale against its precision below.
+            r"(?:TINYINT|SMALLINT|MEDIUMINT|INT|INTEGER|BIGINT)(?: UNSIGNED)?|TEXT|DATE|DATETIME|VARCHAR\((?:[1-9]|[12][0-9]|3[0-2])\)|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\)".to_owned()
         };
         let key = if postgres {
             format!(r"(?:CONSTRAINT {id} )?PRIMARY KEY")
@@ -105,11 +107,13 @@ impl Dialect {
             if self.keywords.contains(name) || !columns.insert(name) {
                 return None;
             }
-            let supported = postgres
-                || matches!(
-                    ty.split_ascii_whitespace().next()?,
-                    "INT" | "INTEGER" | "BIGINT" | "SMALLINT" | "UUID"
-                );
+            if !postgres && let Some(decimal) = ty.strip_prefix("DECIMAL(") {
+                let (precision, scale) = decimal.split_once(')')?.0.split_once(',')?;
+                if scale.trim_ascii().parse::<u8>().ok()? > precision.parse::<u8>().ok()? {
+                    return None;
+                }
+            }
+            let supported = postgres || !ty.starts_with("TEXT");
             if supported {
                 keyable.insert(name);
             }
@@ -452,6 +456,22 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mysql_sized_primary_key_columns() {
+        let sql = "CREATE TABLE entries (id BIGINT UNSIGNED, tenant VARCHAR(16), amount DECIMAL(10, 2), PRIMARY KEY (tenant, id));";
+        assert!(creations(sql, "MYSQL").unwrap()["entries"].primary);
+        for bad in [
+            "DECIMAL(1, 2)",
+            "DECIMAL(0, 0)",
+            "VARCHAR(0)",
+            "UUID",
+            "DATETIME DEFAULT NOW()",
+        ] {
+            assert!(creations(&sql.replace("DECIMAL(10, 2)", bad), "MYSQL").is_none());
+        }
+        assert!(creations(&sql.replace("VARCHAR(16)", "TEXT"), "MYSQL").is_none());
+    }
+
     #[test]
     fn mixed_postgres_keys_use_declared_scalar_columns() {
         let create = "CREATE TABLE public.events (id INT, active BOOL, issued DATE, price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), tenant UUID, PRIMARY KEY (tenant, id));";

@@ -52,9 +52,9 @@ def observe(url):
         'history',(SELECT count(*) FROM changelog),
         'audit',(SELECT count(*) FROM audit_log))"""))
 
-def verify(urls):
+def verify(urls, engine):
     for url in urls:
-        sql(url,SEED)
+        sql(url,SEED.replace('POSTGRES', engine))
     for url in urls:
         deadline=time.monotonic()+20
         while sql(url,"SELECT count(*) FROM task_run WHERE status IN ('FAILED','CANCELED')")!='7'  or sql(url,'SELECT count(*) FROM plan_webhook_delivery')!='4':
@@ -74,9 +74,10 @@ def verify(urls):
             assert status=='CANCELED' and not started and not owner
         else:
             assert status=='FAILED' and result['detail'] and started and owner
-    # The sheet exists and the baseline is current. Missing driver setup
-    # precedes the schema lookup for a requested prior backup.
+    # MySQL resolves its backup database before opening the driver.
+    # PostgreSQL keeps backups in a schema in the source database.
     for url in urls:
+        statement = 'UPDATE public.t SET a=1 WHERE id=1;' if engine=='POSTGRES' else 'UPDATE t SET a=1 WHERE id=1;'
         sql(url, """INSERT INTO sheet_blob(sha256,content)
               SELECT sha256(convert_to('UPDATE public.t SET a=1 WHERE id=1;', 'UTF8')), 'UPDATE public.t SET a=1 WHERE id=1;';
             INSERT INTO sheet_blob_ref(project,sha256)
@@ -86,7 +87,7 @@ def verify(urls):
                 jsonb_build_object('sheetSha256',encode(sha256,'hex'),'enablePriorBackup',n=8)
               FROM generate_series(7,8) n CROSS JOIN sheet_blob WHERE content='UPDATE public.t SET a=1 WHERE id=1;';
             INSERT INTO task_run(project,id,task_id,attempt,status)
-              VALUES ('alpha',7,7,0,'AVAILABLE'),('alpha',8,8,0,'AVAILABLE')""")
+              VALUES ('alpha',7,7,0,'AVAILABLE'),('alpha',8,8,0,'AVAILABLE')""".replace("UPDATE public.t SET a=1 WHERE id=1;",statement))
     from verify_task_pg import wait_for
     for url in urls:
         wait_for(url,"SELECT count(*) FROM task_run WHERE id IN (7,8) AND status='FAILED'",'2')
@@ -95,7 +96,32 @@ def verify(urls):
     assert final['history']==go['history'] and final['delivery']==go['delivery']
     assert [v[3]['type'] for v in final['logs'][2:]]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END']
     assert all(v[:3]==['alpha',8,True] for v in final['logs'][2:])
-    assert all('admin data source not found' in r[3]['detail'] for r in final['runs'] if r[1] in (7,8))
+    missing='backup database "instances/local/databases/bbdataarchive" not found'
+    details={r[1]:r[3]['detail'] for r in final['runs'] if r[1] in (7,8)}
+    assert 'admin data source not found' in details[7]
+    if engine=='MYSQL':
+        assert details[8]==missing
+        assert final['logs'][-1][3]['priorBackupEnd']['error']==missing
+        for url in urls:
+            sql(url, """INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive');
+                INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
+                SELECT project,n,plan_id,instance,environment,db_name,type,payload FROM task
+                CROSS JOIN generate_series(9,10) n WHERE project='alpha' AND id=8;
+                INSERT INTO task_run(project,id,task_id,attempt,status,payload) VALUES
+                ('alpha',9,9,0,'AVAILABLE','{}'),
+                ('alpha',10,10,0,'AVAILABLE','{"skipPriorBackup":true}')""")
+        for url in urls:
+            wait_for(url,"SELECT count(*) FROM task_run WHERE id IN (9,10) AND status='FAILED'",'2')
+        final,other=map(observe,urls)
+        assert final==other,(final,other)
+        assert final['history']==go['history'] and final['delivery']==go['delivery']
+        assert [v[3]['type'] for v in final['logs'][4:]]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END']
+        assert all(v[:3]==['alpha',9,True] for v in final['logs'][4:])
+        errors={r[1]:r[3]['detail'] for r in final['runs'] if r[1] in (9,10)}
+        assert errors[10]==details[7]
+        assert 'admin data source not found' in errors[9] and errors[9]==final['logs'][-1][3]['priorBackupEnd']['error']
+    else:
+        assert 'admin data source not found' in details[8]
     return final
 
 def main():
@@ -105,10 +131,12 @@ def main():
     args=parser.parse_args()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
-    with tempfile.TemporaryDirectory(prefix='bb-executor-') as tmp:
-        with servers(Path(tmp),args.go_binary.resolve(),args.binary.resolve(),prefix='task-executor') as (urls,_,_):
-            cases=verify(urls)
-    summary=dict(source=PIN,cases=len(cases["runs"]),web_calls=0,status='passed',services_cleaned=True)
+    cases={}
+    for engine in ('POSTGRES','MYSQL'):
+        with tempfile.TemporaryDirectory(prefix='bb-executor-') as tmp:
+            with servers(Path(tmp),args.go_binary.resolve(),args.binary.resolve(),prefix='task-executor') as (urls,_,_):
+                cases[engine]=verify(urls,engine)
+    summary=dict(source=PIN,cases=sum(len(c['runs']) for c in cases.values()),web_calls=0,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-executor-cases.json').write_text(json.dumps(dict(summary=summary,state=cases),indent=2)+'\n')
     print(summary)
 

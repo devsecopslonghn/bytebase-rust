@@ -153,9 +153,21 @@ def verify(root, urls, ports, source, preview_only=False):
         run(PREVIEW_CREATE+';',dict(attempt=str(first+1),keptCount=1),1,targets)
         run(PREVIEW_EDIT,dict(attempt=str(first+2),supersededCount=1),0,targets)
 
+    def mysql_keys():
+        targets=['instances/mysql/databases/app']
+        statement='CREATE TABLE entries (id BIGINT UNSIGNED, tenant VARCHAR(16), amount DECIMAL(10, 2), created DATETIME);'
+        first=len(cases)
+        run(statement,dict(attempt=str(first),postedCount=1),1,targets)
+        run(statement,dict(attempt=str(first+1),keptCount=1),1,targets)
+        run(statement+'\nALTER TABLE entries ADD PRIMARY KEY (tenant, id);',
+            dict(attempt=str(first+2),supersededCount=1),0,targets)
+        run(statement.replace('DATETIME);','DATETIME, PRIMARY KEY (amount, id));'),
+            dict(attempt=str(first+3)),0,targets)
+
     if preview_only:
         preview_policy(urls)
         preview_cases(['instances/pg/databases/app'])
+        mysql_keys()
         return cases,[],history
 
     run(DELETE, dict(postedCount=1), 1)
@@ -436,6 +448,7 @@ def verify(root, urls, ports, source, preview_only=False):
     run(PG_REMOVE,dict(attempt='130',postedCount=1),1,both)
     run(PG_RESTORE.replace('tenant, id','code, price'),dict(attempt='131',supersededCount=1),0,both)
     preview_cases(both)
+    mysql_keys()
 
     enable_rule(urls)
 

@@ -2245,3 +2245,11 @@ PostgreSQL 18 exposes an ordinary NOT NULL declaration as a named
 constraint in the catalog. The schema reader preserves that name. The
 editor recognizes the generated name when a draft replaces the column
 list, including a type change on the same required column.
+
+### MySQL review and migration prerequisites
+
+ReviewRun tracks MySQL integer, short VARCHAR, date, datetime and bounded
+decimal columns through primary key checks. The task runner handles
+missing migration prerequisites with the existing atomic claim, replica
+ownership and conditional terminal update. A cancellation that wins the
+race retains the canceled state and suppresses a failure delivery.
