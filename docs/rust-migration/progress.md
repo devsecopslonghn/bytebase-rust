@@ -2712,3 +2712,9 @@ automated history reconciliation remain open. Full CI pending.
 MySQL txn-mode=off supports the existing bounded integer DML grammar.
 DDL, release sheets and backup execution remain open. Affected checks
 passed. Full CI pending.
+
+### 2026-12-15 MySQL additive schema migrations
+
+MySQL migration tasks accept a single additive DDL statement within
+the integer InnoDB subset. Mixed DDL and DML, arbitrary schemas, release
+sheets and backup execution remain open. Full CI pending.

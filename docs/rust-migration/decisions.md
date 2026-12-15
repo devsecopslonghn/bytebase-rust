@@ -2564,3 +2564,10 @@ DML subset, use one transaction per statement to hold metadata locks
 through validation and execution. Suppress transaction control log entries
 in this mode. On a failed or interrupted command, never replay an earlier
 debit or continue through the rest of the sheet.
+
+### MySQL additive schema migrations
+
+MySQL commits DDL implicitly. Limit the sheet to one additive statement
+so the worker never assumes it can roll back a preceding data change.
+A crash after schema sync can leave a pending changelog even when the
+database and current projection both contain the new column.

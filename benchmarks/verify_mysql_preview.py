@@ -303,8 +303,8 @@ def crash_transfer(root,urls,managed,binaries,phase):
     from verify_task_pg import add,wait_for
     from verify_task_pg_recovery import barrier
 
-    task=10+phase
-    expected={1:'1\t20\n2\t5',2:'1\t17\n2\t8',3:'1\t14\n2\t8'}[phase]
+    task=20+phase
+    expected={1:'1\t20\n2\t5',2:'1\t17\n2\t8',3:'1\t14\n2\t8',4:'1\t14\n2\t8'}[phase]
     def start(stack,label):
         return [stack.enter_context(app(binary,url,root,go=i==0,go_args=['--ha'],
                 prefix='mysql-dml',logsuffix=f'-{phase}-{label}',with_process=True))[1]
@@ -320,8 +320,11 @@ def crash_transfer(root,urls,managed,binaries,phase):
             assert select.select([lock.stdout],[],[],10)[0] and lock.stdout.readline().strip()=='1'
             locks.append(lock)
         processes=start(stack,'live')
-        directive={1:'txn-isolation=REPEATABLE READ',2:'txn-isolation=SERIALIZABLE',3:'txn-mode=off'}[phase]
+        directive={1:'txn-isolation=REPEATABLE READ',2:'txn-isolation=SERIALIZABLE',3:'txn-mode=off'}.get(phase)
         for url in urls:
+            if phase==4:
+                add(url,task,'ALTER TABLE ledger ADD COLUMN settled INT NOT NULL DEFAULT 0;')
+                continue
             add(url,task,f'-- {directive}\nUPDATE accounts SET balance=balance - 3 WHERE id=1; UPDATE accounts SET balance=balance + 3 WHERE id=2;')
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,"SELECT count(*) FROM pg_locks WHERE database=(SELECT oid FROM pg_database WHERE datname=current_database()) AND locktype='advisory' AND objid=707070 AND NOT granted",'1')
@@ -343,19 +346,24 @@ def crash_transfer(root,urls,managed,binaries,phase):
         for url,(_,execute,*_) in zip(urls,managed):
             wait_for(url,f'SELECT status FROM task_run WHERE id={task}','FAILED')
             state=json.loads(sql(url,f"""SELECT json_build_object(
-                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>10),
+                'runs',(SELECT json_agg(json_build_array(id,status,result) ORDER BY id) FROM task_run WHERE id>20),
                 'history',(SELECT json_agg(json_build_array(status,payload) ORDER BY created_at) FROM changelog WHERE status='PENDING'),
                 'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={task}),
-                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>10),
+                'delivery',(SELECT count(*) FROM plan_webhook_delivery WHERE plan_id>20),
                 'audit',(SELECT count(*) FROM audit_log))"""))
             state['rows']=execute('SET innodb_lock_wait_timeout=5; SELECT id,balance FROM accounts ORDER BY id FOR UPDATE')
+            if phase==4:
+                state['ddl']=execute('SHOW CREATE TABLE ledger')
+                assert '`settled`' in state['ddl'] and execute('SELECT settled FROM ledger')=='0',state
+                state['dump']=sql(url,"SELECT raw_dump FROM db_schema WHERE db_name='alpha'")
+                assert '`settled`' in state['dump'],state
             assert state['rows']==expected and not state['delivery'],state
             assert len(state['history'])==len(state['runs'])==phase,state
             assert all(status=='FAILED' and result['detail']=='Task run abandoned: owning replica stopped responding'
                        for _,status,result in state['runs']),state
             states.append(state)
     assert states[0]==states[1],states
-    return dict(name={1:'crash before commit',2:'crash after commit',3:'crash after autocommit debit'}[phase],**states[0])
+    return dict(name={1:'crash before commit',2:'crash after commit',3:'crash after autocommit debit',4:'crash after schema sync'}[phase],**states[0])
 
 
 def transactions(root,prefix,go,rust,ports):
@@ -378,7 +386,7 @@ def transactions(root,prefix,go,rust,ports):
         meta=root/'dml'
         meta.mkdir()
         def restart(urls):
-            for phase in (1,2,3):
+            for phase in (1,2,3,4):
                 records.append(crash_transfer(meta,urls,managed,[go,rust],phase))
         urls,g,r=stack.enter_context(servers(meta,go,rust,prefix='mysql-dml',after_stop=restart))
         seed(urls)
@@ -464,6 +472,38 @@ def transactions(root,prefix,go,rust,ports):
                 add(url,number,'-- txn-mode=OFF\r\n'+statement)
             compare(number,status,expected)
             assert [row['type'] for row in records[-1]['logs']]==['COMMAND_EXECUTE','COMMAND_RESPONSE']*2,records[-1]
+        create='CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;'
+        alter='ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;'
+        index='ALTER TABLE ledger ADD INDEX by_fee (fee);'
+        for number,statement,status in [
+                (11,create,'DONE'),
+                (12,'INSERT INTO ledger (id, amount) VALUES (1, 42);','DONE'),
+                (13,alter,'DONE'),
+                (14,'-- txn-mode=off\n'+index,'DONE'),
+                (15,'-- txn-mode=on\n'+create,'FAILED'),
+                (16,'-- txn-mode=on\n'+alter,'FAILED'),
+                (17,index,'FAILED')]:
+            for url in urls:
+                add(url,number,statement)
+            compare(number,status,'1\t20\n2\t5')
+            ddl=number!=12
+            current=records[-1]
+            assert current['history'][-1][2]==(not ddl),current
+            assert [v['type'] for v in current['logs'] if v['type'].startswith('DATABASE_SYNC')]==(
+                ['DATABASE_SYNC_START','DATABASE_SYNC_END'] if ddl else []),current
+            projections=[]
+            for url,(_,execute,*_) in zip(urls,managed):
+                snapshot=json.loads(sql(url,'''SELECT json_build_array(h.metadata,h.raw_dump)
+                    FROM changelog c JOIN sync_history h ON h.resource_id=c.sync_history
+                    WHERE c.db_name='alpha' ORDER BY c.created_at DESC LIMIT 1'''))
+                assert snapshot==current['schema'],snapshot
+                actual=execute('SHOW CREATE TABLE ledger')
+                assert ('`fee`' in actual)==(number>=13) and ('`by_fee`' in actual)==(number>=14),actual
+                rows=execute('SELECT * FROM ledger')
+                assert rows==('' if number==11 else '1\t42' if number==12 else '1\t42\t0'),rows
+                projections.append(dict(ddl=actual,rows=rows))
+            assert projections[0]==projections[1],projections
+            current['ledger']=projections[0]
     return records
 
 

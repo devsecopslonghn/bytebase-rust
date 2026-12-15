@@ -1,6 +1,5 @@
-//! Transactional integer DML on one InnoDB table. Validate all statements
-//! before claim and pin the table with a metadata lock before checking its
-//! engine. Never execute DDL in this transaction.
+//! Execute integer DML or one additive InnoDB schema change per sheet.
+//! MySQL implicitly commits DDL, so never combine it with DML here.
 use super::{Attempt, Client, Error, json, oneshot};
 use crate::auth::instances::mysql::options;
 use mysql_async::{Conn, prelude::Queryable};
@@ -12,6 +11,7 @@ pub(super) struct Script {
     commands: Vec<String>,
     offset: usize,
     has_bom: bool,
+    kind: Kind,
     autocommit: bool,
     isolation: Option<mysql_async::IsolationLevel>,
 }
@@ -19,7 +19,10 @@ pub(super) struct Script {
 fn driver_error(e: mysql_async::Error) -> Error {
     match e {
         mysql_async::Error::Server(server)
-            if matches!(server.code, 1062 | 1205 | 1213 | 1264 | 3819) =>
+            if matches!(
+                server.code,
+                1050 | 1060 | 1061 | 1062 | 1072 | 1205 | 1213 | 1264 | 3819
+            ) =>
         {
             Error::Other(format!(
                 "Error {} ({}): {}",
@@ -28,6 +31,46 @@ fn driver_error(e: mysql_async::Error) -> Error {
         }
         _ => Error::Other("MySQL migration failed".into()),
     }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Kind {
+    Data,
+    Create,
+    Alter,
+}
+
+fn identifier(name: &str) -> bool {
+    let reserved = include_str!("../../../review_run/worker/rules/mysql.txt");
+    !reserved.split_ascii_whitespace().any(|word| word == name)
+}
+
+fn schema_change(sql: &str) -> Option<(Kind, &str)> {
+    static CREATE: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"\ACREATE TABLE ([a-z_][a-z_0-9]{0,62}) \(id (?:INT|BIGINT) PRIMARY KEY, ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL(?: DEFAULT 0)?\) ENGINE=InnoDB;\z"
+    ).unwrap()
+    });
+    static ALTER: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(
+        r"\AALTER TABLE ([a-z_][a-z_0-9]{0,62}) ADD (?:COLUMN ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL DEFAULT 0|INDEX ([a-z_][a-z_0-9]{0,62}) \(([a-z_][a-z_0-9]{0,62})\));\z"
+    ).unwrap()
+    });
+    for (kind, pattern) in [(Kind::Create, &*CREATE), (Kind::Alter, &*ALTER)] {
+        if let Some(parts) = pattern.captures(sql) {
+            if !parts
+                .iter()
+                .skip(1)
+                .flatten()
+                .all(|m| identifier(m.as_str()))
+                || parts.get(2).is_some_and(|m| m.as_str() == "id")
+            {
+                return None;
+            }
+            return Some((kind, parts.get(1)?.as_str()));
+        }
+    }
+    None
 }
 
 struct Batch<'a> {
@@ -55,21 +98,31 @@ impl Script {
         };
         let mut commands = Vec::new();
         let mut table = None;
-        let reserved = include_str!("../../../review_run/worker/rules/mysql.txt");
-        for cmd in sheet.body.trim_ascii_end().split_inclusive(';') {
+        let sql_body = sheet.body.trim_ascii_end();
+        if let Some((kind, name)) = schema_change(sql_body) {
+            return Some(Self {
+                kind,
+                table: name.to_owned(),
+                commands: vec![sql_body.to_owned()],
+                offset: sheet.offset,
+                autocommit: sheet.autocommit,
+                has_bom: sql.starts_with('\u{feff}'),
+                isolation,
+            });
+        }
+        for cmd in sql_body.split_inclusive(';') {
             let parts = COMMAND.captures(cmd)?;
             let name = parts
                 .get(1)
                 .or_else(|| parts.get(3))
                 .or_else(|| parts.get(6))?
                 .as_str();
-            let invalid = |s: &str| reserved.split_ascii_whitespace().any(|word| word == s);
             if parts.get(5).is_some_and(|rhs| rhs.as_str() != &parts[4])
-                || invalid(name)
+                || !identifier(name)
                 || parts
                     .get(2)
                     .or_else(|| parts.get(4))
-                    .is_some_and(|c| c.as_str() == "id" || invalid(c.as_str()))
+                    .is_some_and(|c| c.as_str() == "id" || !identifier(c.as_str()))
                 || commands.len() >= 32
                 || table.replace(name).is_some_and(|prev| prev != name)
             {
@@ -79,6 +132,7 @@ impl Script {
         }
         Some(Self {
             table: table?.to_owned(),
+            kind: Kind::Data,
             commands,
             offset: sheet.offset,
             autocommit: sheet.autocommit,
@@ -91,6 +145,9 @@ impl Script {
         let Ok(meta) = serde_json::from_str::<serde_json::Value>(metadata) else {
             return false;
         };
+        if self.kind == Kind::Create {
+            return true;
+        }
         meta["schemas"][0]["tables"]
             .as_array()
             .is_some_and(|tables| {
@@ -161,7 +218,7 @@ impl Script {
         drop(conn);
         // Go classifies the original sheet for schema history, before
         // stripping the BOM for execution. It snapshots unclassified SQL.
-        if self.has_bom {
+        if self.has_bom || self.kind != Kind::Data {
             let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
             let snapshot = async {
                 tokio::time::timeout(
@@ -218,16 +275,18 @@ impl Script {
         let mut deferred_response = None;
         let mut executing = false;
         let body = async {
-            tx.query_drop(format!("SELECT id FROM `{}` LIMIT 0", self.table))
-                .await
-                .map_err(driver_error)?;
-            let eligible:Option<u8>=tx.exec_first("SELECT 1 FROM information_schema.TABLES t
+            if self.kind != Kind::Create {
+                tx.query_drop(format!("SELECT id FROM `{}` LIMIT 0", self.table))
+                    .await
+                    .map_err(driver_error)?;
+                let eligible:Option<u8>=tx.exec_first("SELECT 1 FROM information_schema.TABLES t
                 JOIN information_schema.STATISTICS i ON i.TABLE_SCHEMA=t.TABLE_SCHEMA AND i.TABLE_NAME=t.TABLE_NAME
                 WHERE t.TABLE_SCHEMA=DATABASE() AND t.TABLE_NAME=? AND t.ENGINE='InnoDB'
                   AND i.INDEX_NAME='PRIMARY' GROUP BY t.TABLE_NAME
                   HAVING count(*)=1 AND max(i.COLUMN_NAME)='id'",(&self.table,)).await.map_err(driver_error)?;
-            if eligible != Some(1) {
-                return Err(Error::Other("unsupported MySQL migration table".into()));
+                if eligible != Some(1) {
+                    return Err(Error::Other("unsupported MySQL migration table".into()));
+                }
             }
             let mut offset = batch.offset;
             for sql in batch.commands {
@@ -241,6 +300,10 @@ impl Script {
                     json!({"type":"COMMAND_EXECUTE","commandExecute":{"range":range}}),
                 )
                 .await?;
+                // DDL commits implicitly during execution.
+                if self.kind != Kind::Data && !job.owned(db).await? {
+                    return Err(Error::Cancelled);
+                }
                 executing = true;
                 let response = tx.query_drop(sql.as_str()).await;
                 executing = false;
@@ -327,6 +390,25 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn additive_ddl_must_be_the_only_statement() {
+        let create =
+            "CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;";
+        let alter = "ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;";
+        assert!(Script::parse(create).is_some());
+        assert!(Script::parse(alter).is_some());
+        assert!(Script::parse("ALTER TABLE ledger ADD INDEX by_fee (fee);").is_some());
+        for sql in [
+            format!("{create} {alter}"),
+            format!("{alter} DELETE FROM ledger WHERE id=1;"),
+            create.replace("InnoDB", "MyISAM"),
+            alter.replace("ledger", "other.ledger"),
+            alter.replace("fee", "id"),
+        ] {
+            assert!(Script::parse(&sql).is_none());
+        }
+    }
+
     #[test]
     fn sheet_isolation_and_byte_range() {
         let prefix = "\u{feff}-- txn-mode=ON\r\n-- txn-isolation = read  committed\r\n  ";

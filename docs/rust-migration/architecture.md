@@ -2287,3 +2287,10 @@ The MySQL executor groups a transactional sheet into one batch. For
 txn-mode=off, each statement holds a separate InnoDB transaction while
 the engine and primary key are checked. The executor confirms ownership
 before committing and logs the command response only after commit.
+
+### MySQL additive schema migrations
+
+MySQL migration tasks can create an integer InnoDB table, add a
+defaulted integer column or add a single-column index. Schema changes
+record a fresh projection and a history entry even on duplicate errors.
+The worker verifies ownership before sending DDL to MySQL.

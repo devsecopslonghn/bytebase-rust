@@ -5247,3 +5247,23 @@ under contention and restart at the first response. The debit survived the
 interruption once. The credit was never applied. Compared statement ranges,
 response logs, persisted rows, task status, history, audit and delivery.
 See benchmarks/results/m2-mysql-autocommit-* for timing and suite totals.
+
+### 2026-12-15 MySQL additive schema migrations
+
+[CI 49534783944](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49534783944) passed all seven jobs on
+e77da45f8a2a55d3fd9fcf0eb2cf60d038fd2733 in 27 min 48 s.
+
+[CI 49539946378](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49539946378) on 929bc1f2e1007007a3c8cd25387c83de46f6afb9 was pending at local freeze.
+
+On base 929bc1f, incremental check took 16 s and 56 focused tests
+took 79 s. The debug build took 83 s. The debug comparison took
+137 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (513 passed, 5 ignored). One release build took 695 s.
+The 11 affected suites took 579 s on that release, with 256 paired
+cases, 40 Connect-Web calls and 19 Rust checks. Full CI pending.
+
+Compared table creation, data insertion, column and index additions,
+duplicate table, column and index errors, and restart after schema sync.
+Checked SHOW CREATE TABLE, stored data, schema projection, history links,
+command ranges, task status, audit and webhook delivery.
+See benchmarks/results/m2-mysql-ddl-* for timing and suite totals.
