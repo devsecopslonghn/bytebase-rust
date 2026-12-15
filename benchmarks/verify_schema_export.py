@@ -24,7 +24,13 @@ def prepare(urls):
     table=dict(name="item",owner="alice",columns=[
         dict(name="id",type="integer",position=1),
         dict(name="tenant",type="uuid",position=2),
-        dict(name="label",type="text",position=3,nullable=True)],indexes=[key])
+        dict(name="label",type="text",position=3,nullable=True,default="'O''Brien'::text")],indexes=[
+             dict(name="by_name",expressions=["label","tenant"],type="btree",descending=[True,False],
+                  definition="CREATE INDEX by_name ON public.item USING btree (label DESC NULLS LAST, tenant NULLS FIRST);"),
+             dict(name="item_label",expressions=["tenant","label"],type="btree",unique=True,
+                  isConstraint=True,deferrable=True,initiallyDeferred=True),
+             key,
+             dict(name="tenant_label",expressions=["label","id"],type="btree",unique=True)])
     meta=dict(name="demo",schemas=[
         dict(name="public",owner="pg_database_owner",comment="standard public schema",
              tables=[table],views=[dict(name="listed",definition="SELECT id FROM public.item;")]),
@@ -92,7 +98,11 @@ def verify(urls,ports):
         if label in ('zip','local zip'):
             assert 'schemas/public/tables/item.sql' in a['body']['files']
         if label in ('definition shared','sdl shared','TABLE public item'):
-            assert 'PRIMARY KEY (tenant, id)' in str(a['body'])
+            text = a['body']['text' if opts.get('sdl') else 'schemaString']
+            assert 'PRIMARY KEY (tenant, id)' in text
+            assert 'UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED' in text
+            assert 'label DESC NULLS LAST, tenant NULLS FIRST' in text
+            assert "DEFAULT 'O''Brien'::text" in text
         records.append(dict(name=label,reply=a))
     for url,original in zip(urls,before):
         assert state(url)==original

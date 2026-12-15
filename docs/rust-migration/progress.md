@@ -2514,3 +2514,9 @@ The PostgreSQL catalog and task runner preserve named unique keys and
 deferral timing. The focused development mode leaves the full release
 and CI checks unchanged. Full CI pending. Next, export these synchronized
 keys through GetSchemaString and GetDatabaseSDLSchema.
+
+### 2026-12-15 Schema exports with PostgreSQL indexes
+
+PostgreSQL exports now render simple literal defaults and direct keys,
+including named unique constraints, deferral timing and explicit NULL
+placement. Full CI pending. Next, render the schema editor's draft metadata.

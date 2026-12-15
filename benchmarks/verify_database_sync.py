@@ -116,6 +116,19 @@ def verify(urls, ports, targets):
     assert [i['name'] for i in indexes]==['a_identifier','aa_amount','ledger_pkey','z_amount','z_id']
     assert indexes[1]['deferrable'] and indexes[1]['initiallyDeferred'] and indexes[1]['isConstraint']
     assert indexes[-1]['deferrable'] and 'initiallyDeferred' not in indexes[-1]
+    from verify_schema_export import invoke
+    for label, opts in [
+        ('indexed table',dict(params=dict(type='TABLE',schema='public',object='ledger'))),
+        ('indexed database',dict(params=dict(type='DATABASE'),rest=True)),
+        ('indexed SDL',dict(params={},sdl=True)),
+        ('indexed zip',dict(params=dict(format='MULTI_FILE'),sdl=True,rest=True))]:
+        replies = [invoke(port,name=NAME,**opts) for port in ports]
+        assert replies[0]==replies[1], (label,replies)
+        assert replies[0]['status']==200 and 'DEFERRABLE INITIALLY DEFERRED' in str(replies[0]['body'])
+        assert 'amount DESC NULLS LAST, id NULLS FIRST' in str(replies[0]['body'])
+        for url in urls:
+            assert state(url)[1]==keyed and sql(url,'SELECT count(*) FROM audit_log')=='0'
+        cases.append(dict(label=label,reply=replies[0]))
     dump=keyed[4]
     assert dump.index('PRIMARY KEY') < dump.index('UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;') < dump.index('UNIQUE (id) DEFERRABLE;') < dump.index('CREATE UNIQUE INDEX')
     for _, managed in targets:

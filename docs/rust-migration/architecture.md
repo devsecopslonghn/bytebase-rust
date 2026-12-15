@@ -2021,3 +2021,11 @@ Restore SQL emits primary keys before unique constraints, then standalone
 indexes. Within a transaction PostgreSQL checks an initially deferred
 constraint at commit. The executor records the resulting commit error and
 captures the rolled-back schema on failure.
+
+### Export synchronized PostgreSQL indexes
+
+GetSchemaString and GetDatabaseSDLSchema share the table renderer for
+stored PostgreSQL metadata. SQL definitions emit constraints after the
+owner statement. SDL puts them inside CREATE TABLE. Both place standalone
+indexes after the table and retain per-key direction and NULL ordering.
+The single file and archive paths consume the same rendered objects.

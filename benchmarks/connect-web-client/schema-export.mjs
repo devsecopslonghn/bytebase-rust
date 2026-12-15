@@ -28,6 +28,8 @@ for(const binary of [false,true]){
     const db="projects/alpha/instances/local/databases/demo";
     const ddl=await client.getSchemaString({name:db+"/schemaString",type:3,schema:"public",object:"item"},opts);
     assert.match(ddl.schemaString,/PRIMARY KEY/);
+    assert.match(ddl.schemaString,/DEFERRABLE INITIALLY DEFERRED/);
+    assert.match(ddl.schemaString,/label DESC NULLS LAST, tenant NULLS FIRST/);
     records.push({backend,binary,ddl:ddl.schemaString});
     const result=await client.getDatabaseSDLSchema({name:db+"/sdlSchema",format:1},opts);
     const text=new TextDecoder().decode(result.schema);

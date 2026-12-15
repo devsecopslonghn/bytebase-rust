@@ -2297,3 +2297,12 @@ The relation flag relhastriggers can remain set even after the constraint
 is dropped. Inspect current triggers and require the built-in recheck
 function on the same constraint, relation and backing index. Defer the
 snapshot if a user trigger or any other trigger is present.
+
+### Validate the stored index definition before export
+
+Direct keys must resolve to columns on the table. A catalog definition,
+when present, must agree with the index name, schema, table, uniqueness,
+key order and direction. Only explicit NULL placement comes from the
+remaining key text. Reject unknown clauses to avoid silently dropping a
+predicate or included columns. Reuse the catalog reader's literal default
+checks when rendering column defaults.

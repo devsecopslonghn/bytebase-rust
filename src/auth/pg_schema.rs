@@ -163,7 +163,7 @@ pub(super) async fn read(client: &mut Client) -> Result<Option<Snapshot>, Error>
 
 // Reproduce only simple, server-deparsed constants. Reject a schema with
 // an unknown default rather than emitting an incomplete restore statement.
-fn column_default(ty: &str, expression: &str) -> bool {
+pub(super) fn column_default(ty: &str, expression: &str) -> bool {
     match ty {
         "integer" | "smallint" | "bigint" => expression
             .parse::<i32>()

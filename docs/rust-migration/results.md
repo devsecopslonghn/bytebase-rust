@@ -4484,3 +4484,27 @@ cover a deferred duplicate rejected at commit, a duplicate corrected within
 the transaction, history and post-commit recovery. See database-sync and
 task-ddl cases under benchmarks/results.
 See benchmarks/results/m2-unique-keys-* for timing and suite totals.
+
+### 2026-12-15 Schema exports with PostgreSQL indexes
+
+[CI 49426240153](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49426240153) passed all seven jobs on
+8870749d8490be5c69d077e75fb643963a2e16cd in 25 min 50 s.
+
+[CI 49430428918](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49430428918) on 0b3c184a25b7c559bce6ebca5d8147cc0a2a3c6a was pending at local freeze.
+
+Deferred key CI had not started at local freeze.
+
+On base 21be9f6, incremental check took 2 s and 5 focused tests
+took 40 s. The debug build took 40 s and the comparison took
+25 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (481 passed, 5 ignored). One release build took 668 s.
+The 8 affected suites took 314 s on that release, with 312 paired
+cases, 40 Connect-Web calls and 23 Rust checks. Full CI pending.
+
+The first debug assertion inspected Python's escaped representation of a
+response containing a quoted text default. Compare the actual decoded SQL
+instead. The same debug binary then passed 30 export and 26 catalog cases.
+Release checks include full database sync and compare the SQL and single
+and multi-file SDL of the synchronized table, preserving the database
+metadata and audit state. See schema-export and database-sync cases.
+See benchmarks/results/m2-index-export-* for timing and suite totals.

@@ -300,6 +300,70 @@ fn render(meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
     Ok(export)
 }
 
+// Use catalog text only to recover explicit NULL ordering. Never copy
+// trailing clauses from an arbitrary index definition into the export.
+fn index_columns(key: &Value, schema: &str, t: &Value) -> Result<String, ConnectError> {
+    let fields = list(key, "expressions");
+    let order = list(key, "descending");
+    if !(1..=32).contains(&fields.len())
+        || (!order.is_empty() && order.len() != fields.len())
+        || list(key, "opclassDefaults").iter().any(|v| v != true)
+        || key["type"].as_str().is_some_and(|kind| kind != "btree")
+    {
+        return Err(unsupported());
+    }
+    let unique = if key["unique"] == true { "UNIQUE " } else { "" };
+    let raw = key["definition"].as_str().unwrap_or_default();
+    let parts = if raw.is_empty() {
+        Vec::new()
+    } else {
+        let prefix = format!(
+            "CREATE {unique}INDEX {} ON {schema}.{} USING btree (",
+            name(key)?,
+            name(t)?
+        );
+        let clauses = raw
+            .strip_prefix(&prefix)
+            .and_then(|s| s.strip_suffix(");"))
+            .ok_or_else(unsupported)?;
+        let parts = clauses.split(", ").collect::<Vec<_>>();
+        if parts.len() != fields.len() {
+            return Err(unsupported());
+        }
+        parts
+    };
+    let mut keys = Vec::new();
+    for (i, expr) in fields.iter().enumerate() {
+        let field = expr.as_str().ok_or_else(unsupported)?;
+        if field.is_empty()
+            || field.as_bytes()[0].is_ascii_digit()
+            || !field
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
+            || !list(t, "columns").iter().any(|c| c["name"] == field)
+        {
+            return Err(unsupported());
+        }
+        let descending = order.get(i).is_some_and(|v| v == true);
+        let mut column = field.to_owned();
+        if descending {
+            column.push_str(" DESC");
+        }
+        if let Some(part) = parts.get(i) {
+            let suffix = part.strip_prefix(&column).ok_or_else(unsupported)?;
+            if !matches!(suffix, "" | " NULLS FIRST" | " NULLS LAST") {
+                return Err(unsupported());
+            }
+            column.push_str(suffix);
+        }
+        if (key["primary"] == true || key["isConstraint"] == true) && column != field {
+            return Err(unsupported());
+        }
+        keys.push(column);
+    }
+    Ok(keys.join(", "))
+}
+
 fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
     only(
         t,
@@ -329,11 +393,19 @@ fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
                 "type",
                 "nullable",
                 "notNullConstraintName",
+                "default",
             ],
         )?;
         let field = name(c)?;
         let ty = c["type"].as_str().ok_or_else(unsupported)?;
         let mut line = format!("    {} {ty}", quote(field));
+        if let Some(expr) = c["default"].as_str() {
+            if !crate::auth::pg_schema::column_default(ty, expr) {
+                return Err(unsupported());
+            }
+            line.push_str(" DEFAULT ");
+            line.push_str(expr);
+        }
         if c["nullable"] != true {
             if let Some(nn) = c["notNullConstraintName"].as_str()
                 && nn != format!("{id}_{field}_not_null")
@@ -345,10 +417,23 @@ fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
         lines.push(line);
     }
     let mut alter = String::new();
-    if lines.is_empty() || list(t, "indexes").len() > 1 {
+    let mut standalone = String::new();
+    let mut indexes: Vec<_> = list(t, "indexes").iter().collect();
+    if lines.is_empty() || indexes.len() > 32 {
         return Err(unsupported());
     }
-    for key in list(t, "indexes") {
+    indexes.sort_by_key(|k| {
+        if k["primary"] == true {
+            0
+        } else if k["isConstraint"] == true {
+            1
+        } else {
+            2
+        }
+    });
+    let mut seen = std::collections::HashSet::new();
+    let mut primary = false;
+    for key in indexes {
         only(
             key,
             &[
@@ -362,47 +447,54 @@ fn table(schema: &str, t: &Value, sdl: bool) -> Result<String, ConnectError> {
                 "definition",
                 "opclassNames",
                 "opclassDefaults",
+                "deferrable",
+                "initiallyDeferred",
             ],
         )?;
-        if list(key, "expressions").len() > 32
-            || key["primary"] != true
-            || list(key, "descending").iter().any(|v| v != false)
-            || list(key, "opclassDefaults").iter().any(|v| v != true)
-        {
+        let index = name(key)?;
+        if !seen.insert(index) || index.len() > 63 {
             return Err(unsupported());
         }
-        let fields = list(key, "expressions")
-            .iter()
-            .map(|expr| {
-                let field = expr.as_str().ok_or_else(unsupported)?;
-                if field.is_empty()
-                    || !field
-                        .bytes()
-                        .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_')
-                    || !list(t, "columns").iter().any(|c| c["name"] == field)
-                {
-                    return Err(unsupported());
-                }
-                Ok(field)
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        if fields.is_empty() {
-            return Err(unsupported());
-        }
-        let constraint = format!(
-            "CONSTRAINT {} PRIMARY KEY ({})",
-            quote(name(key)?),
-            fields.join(", ")
-        );
+        let fields = index_columns(key, schema, t)?;
+        let kind = if key["primary"] == true {
+            if primary {
+                return Err(unsupported());
+            }
+            primary = true;
+            "PRIMARY KEY"
+        } else if key["isConstraint"] == true && key["unique"] == true {
+            "UNIQUE"
+        } else {
+            if key["isConstraint"] == true
+                || key["deferrable"] == true
+                || key["initiallyDeferred"] == true
+            {
+                return Err(unsupported());
+            }
+            let unique = if key["unique"] == true { "UNIQUE " } else { "" };
+            standalone.push_str(&format!(
+                "CREATE {unique}INDEX {} ON {object} ({fields});\n\n",
+                quote(index)
+            ));
+            continue;
+        };
+        let timing = match (key["deferrable"] == true, key["initiallyDeferred"] == true) {
+            (true, true) => " DEFERRABLE INITIALLY DEFERRED",
+            (true, false) => " DEFERRABLE",
+            (false, false) => "",
+            (false, true) => return Err(unsupported()),
+        };
+        let constraint = format!("CONSTRAINT {} {kind} ({fields}){timing}", quote(index));
         if sdl {
             lines.push(format!("    {constraint}"));
         } else {
-            alter = format!("ALTER TABLE ONLY {object} ADD {constraint};\n\n");
+            alter += &format!("ALTER TABLE ONLY {object} ADD {constraint};\n\n");
         }
     }
     let mut sql = format!("CREATE TABLE {object} (\n{}\n);\n\n", lines.join(",\n"));
     sql += &owner(t, &format!("TABLE {object}"), sdl);
     sql += &alter;
+    sql += &standalone;
     sql += &comment(t, &format!("TABLE {object}"));
     Ok(sql)
 }
@@ -445,6 +537,53 @@ mod tests {
         }
         assert!(export.archive().is_err());
     }
+    #[test]
+    fn restore_constraint_order_and_explicit_null_placement() {
+        let t = json!({"name":"items","columns":[{"name":"id","type":"integer","default":"5"}],
+            "indexes":[
+                {"name":"by_id","type":"btree","expressions":["id"],"descending":[true],
+                 "definition":"CREATE INDEX by_id ON public.items USING btree (id DESC NULLS LAST);"},
+                {"name":"alt","unique":true,"isConstraint":true,"expressions":["id"],"deferrable":true,"initiallyDeferred":true},
+                {"name":"pk","primary":true,"expressions":["id"]}]});
+        for sdl in [true, false] {
+            let sql = table("public", &t, sdl).unwrap();
+            assert!(sql.contains("DEFAULT 5 NOT NULL"));
+            let pk = sql.find("PRIMARY KEY (id)").unwrap();
+            let alt = sql
+                .find("UNIQUE (id) DEFERRABLE INITIALLY DEFERRED")
+                .unwrap();
+            let idx = sql
+                .find("CREATE INDEX \"by_id\" ON \"public\".\"items\" (id DESC NULLS LAST);")
+                .unwrap();
+            assert!(pk < alt && alt < idx);
+            assert_eq!(
+                sql.matches("ALTER TABLE ONLY").count(),
+                if sdl { 0 } else { 2 }
+            );
+        }
+    }
+
+    #[test]
+    fn reject_partial_or_inconsistent_catalog_exports() {
+        let mut t = json!({"name":"items","columns":[{"name":"id","type":"integer"}]});
+        for key in [
+            json!({"expressions":["missing"]}),
+            json!({"expressions":["id"],"type":"gin"}),
+            json!({"expressions":["id"],"opclassDefaults":[false]}),
+            json!({"expressions":["id"],"definition":"CREATE INDEX ix ON public.items USING btree (id) WHERE id > 5;"}),
+            json!({"expressions":["id"],"definition":"CREATE INDEX ix ON public.items USING btree (id DESC);"}),
+            json!({"expressions":["id"],"isConstraint":true,"unique":true,"initiallyDeferred":true}),
+            json!({"expressions":["id"],"primary":true,"descending":[true]}),
+        ] {
+            t["indexes"] = json!([key]);
+            t["indexes"][0]["name"] = json!("ix");
+            assert!(table("public", &t, true).is_err());
+        }
+        t["indexes"] = json!([]);
+        t["columns"][0]["default"] = json!("1 + 2");
+        assert!(table("public", &t, false).is_err());
+    }
+
     #[test]
     fn primary_key_uses_index_order() {
         let t = json!({"name":"items","columns":[{"name":"id","type":"integer"},{"name":"tenant","type":"uuid"}],

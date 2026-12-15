@@ -440,7 +440,8 @@
         "GetDatabaseMetadata on stored schemas, including table and schema filters and a per-schema table limit.",
         "Check bb.databases.sync on every database owner, validate batch parents and preserve the absence of stored sync audit records. Single requests wait for projection. Batches queue only after validation. Hold queued work across the replica limit. A post-migration snapshot error schedules a projection refresh.",
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
-        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order."
+        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
+        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -485,7 +486,8 @@
         "benchmarks/connect-web-client/database-sync.mjs",
         "benchmarks/results/database-sync-cases.json",
         "benchmarks/results/m2-postgres-index-affected.json",
-        "benchmarks/results/m2-unique-keys-affected.json"
+        "benchmarks/results/m2-unique-keys-affected.json",
+        "benchmarks/results/m2-index-export-affected.json"
       ],
       "status": "implementing"
     },
@@ -3153,7 +3155,8 @@
         "PostgreSQL loopback password connection tests and ordered database previews. The migration worker executes limited DDL and DML and reads simple public tables. General execution, introspection, diff and review remain open.",
         "Verified PostgreSQL TLS for inline and stored password sources with native or inline CA roots and optional inline client certificate pairs. Tested against a disposable loopback server with mandatory TLS and SCRAM.",
         "Capture standalone PostgreSQL B-tree indexes with ordinary and unique keys, key ordering, operator classes, sort direction and NULL ordering. Preserve primary key constraints and restore SQL across sync and task execution.",
-        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order."
+        "Preserve the distinction between unique indexes and named unique constraints, including deferrable and initiallyDeferred flags, composite keys and restore order.",
+        "Export synchronized primary and unique constraints, direct B-tree indexes and literal defaults through GetSchemaString and single or multi-file SDL. Check deferred keys, descending order, NULL placement and unchanged metadata."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3166,7 +3169,8 @@
         "src/auth/instances/preview.rs",
         "src/auth/instances/create.rs",
         "src/auth/instances/sources.rs",
-        "src/auth/pg_schema.rs"
+        "src/auth/pg_schema.rs",
+        "src/auth/database/definition.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3179,7 +3183,8 @@
         "benchmarks/results/pg-tls-cases.json",
         "benchmarks/fixtures/pg-tls/main.go",
         "benchmarks/results/m2-postgres-index-affected.json",
-        "benchmarks/results/m2-unique-keys-affected.json"
+        "benchmarks/results/m2-unique-keys-affected.json",
+        "benchmarks/results/m2-index-export-affected.json"
       ],
       "status": "implementing"
     },

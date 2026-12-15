@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 25,
+    "cases": 29,
     "web_calls": 8,
     "rust_guards": 1,
     "status": "passed",
@@ -1226,6 +1226,51 @@
           true
         ]
       ]
+    },
+    {
+      "label": "indexed table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "label": "indexed database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2)\n);\n\nALTER TABLE \"public\".\"ledger\" OWNER TO \"preview\";\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id);\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED;\n\nALTER TABLE ONLY \"public\".\"ledger\" ADD CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE;\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "label": "indexed SDL",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "label": "indexed zip",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "application/zip",
+          "files": {
+            "schemas/public/schema.sql": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\n",
+            "schemas/public/tables/ledger.sql": "CREATE TABLE \"public\".\"ledger\" (\n    \"id\" bigint NOT NULL,\n    \"amount\" numeric(10,2),\n    CONSTRAINT \"ledger_pkey\" PRIMARY KEY (id),\n    CONSTRAINT \"aa_amount\" UNIQUE (amount, id) DEFERRABLE INITIALLY DEFERRED,\n    CONSTRAINT \"z_id\" UNIQUE (id) DEFERRABLE\n);\n\nCREATE UNIQUE INDEX \"a_identifier\" ON \"public\".\"ledger\" (id DESC, amount);\n\nCREATE INDEX \"z_amount\" ON \"public\".\"ledger\" (amount DESC NULLS LAST, id NULLS FIRST);\n\n"
+          }
+        },
+        "cookies": []
+      }
     },
     {
       "label": "removed indexes",
