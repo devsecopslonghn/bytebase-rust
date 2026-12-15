@@ -277,7 +277,6 @@ impl AuthService {
         {
             return Err(unsupported());
         }
-        let statements = projection_statements(&req.statement).ok_or_else(unsupported)?;
         let access = &target.access;
         let ws = &access.claims.workspace_id;
         let rows=target.db.query_static(
@@ -303,6 +302,17 @@ impl AuthService {
             .map(Vec::as_slice)
             .unwrap_or_default();
         let is_mysql = meta["engine"] == "MYSQL";
+        let statements = if is_mysql {
+            if req.schema.as_deref().is_some_and(|s| !s.is_empty()) {
+                return Err(unsupported());
+            }
+            super::projections::mysql_projections(&req.statement)
+        } else if meta["engine"] == "POSTGRES" {
+            projection_statements(&req.statement)
+        } else {
+            None
+        }
+        .ok_or_else(unsupported)?;
         let explain = if req.explain && (is_mysql || meta["engine"] == "POSTGRES") {
             let requested = req
                 .query_option
@@ -333,15 +343,6 @@ impl AuthService {
             None
         };
         let source = resolve_source(sources, &req.data_source_id)?;
-        if is_mysql {
-            if req.schema.as_deref().is_some_and(|s| !s.is_empty())
-                || !super::projections::mysql_literals(&req.statement)
-            {
-                return Err(unsupported());
-            }
-        } else if meta["engine"] != "POSTGRES" {
-            return Err(unsupported());
-        }
         let plan = SessionPolicy::new(self.pool.clone(), self.license.clone())
             .with_deadline(ctx.deadline())
             .effective(ws, now_seconds())

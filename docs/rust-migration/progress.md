@@ -2825,3 +2825,9 @@ Table reads, joins and arbitrary expressions remain open. Full CI pending.
 
 MySQL query plans support bounded literal projections. General table
 plans and arbitrary SQL remain open. Full CI pending.
+
+### 2026-12-16 Typed MySQL editor results
+
+MySQL editor accepts bounded casts, backtick aliases and comma limits.
+Arbitrary expressions, table reads and general masking remain open.
+Full CI pending.

@@ -244,13 +244,37 @@ def editor(urls, ports):
     for sql_text in ('SELECT 1; DELETE FROM orders;', 'EXPLAIN ANALYZE SELECT 1;', 'SELECT id FROM orders;'):
         refused=invoke(urls[1],ports[1],name=SCOPED,explain=True,statement=sql_text)
         assert refused['reply']['body']['code']=='unimplemented' and not refused['history'],refused
+    cast=("SELECT CAST(9007199254740993 AS UNSIGNED) AS id, CAST(-7 AS SIGNED) AS delta, "
+          "CAST(-4.20 AS DECIMAL(12, 4)) AS amount, CAST('2024-02-29' AS DATE) AS d, "
+          "CAST('12:34:56.123' AS TIME(6)) AS t, CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)) AS stamp, "
+          "CAST('Hà Nội' AS CHAR) AS city")
+    for label,statement,count,options in [
+            ('typed casts',cast+';',1,{}),
+            ('null casts','SELECT CAST(NULL AS DATE), CAST(NULL AS SIGNED), CAST(NULL AS DATETIME(6));',1,dict(rest=True)),
+            ('typed pages',cast+' UNION ALL SELECT NULL,NULL,NULL,NULL,NULL,NULL,NULL ORDER BY 1 DESC LIMIT 3;',2,{}),
+            ('typed alias page',"SELECT CAST(1 AS SIGNED) AS `row number` UNION ALL SELECT 2 UNION ALL SELECT 3 ORDER BY 1 LIMIT 1 , 8;",1,dict(limit=1)),
+            ('typed plan',cast+';',1,dict(explain=True,queryOption=dict(explainFormat='JSON'))),
+            ('typed member',cast+';',1,dict(subject=USER))]:
+        pair=[checked(invoke(url,port,name=SCOPED,statement=statement,**options),count) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(label,pair)
+        records.append(dict(name=label,**pair[0]))
+    for fmt in ('CSV','JSON','SQL','XLSX'):
+        row=compare_export(fmt+' cast',urls,ports,name=SCOPED,statement=cast+';',format=fmt,rest=fmt=='JSON')
+        assert row['reply']['status']==200,row
+        records.append(row)
+    for invalid in ("SELECT CAST(NOW() AS DATETIME(6))", "SELECT CAST('2023-02-29' AS DATE)",
+                    "SELECT CAST(1 AS SIGNED) FROM orders", "SELECT CAST(-3 AS UNSIGNED)"):
+        guard=invoke(urls[1],ports[1],name=SCOPED,statement='SELECT 1; '+invalid)
+        assert guard['reply']['body']['code']=='unimplemented' and not guard['history'],guard
     mixed=("SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount"
            " UNION ALL SELECT 2, 'Hà Nội', -2.50 UNION ALL SELECT 3, NULL, NULL")
     for label,statement,limit,count,rest in [
             ('union rows',mixed+';',0,3,False),
             ('ordered page',mixed+' ORDER BY 1 DESC LIMIT 9 OFFSET 1;',1,1,True),
             ('smaller SQL limit',mixed+' ORDER BY 1 LIMIT 1;',2,1,False),
-            ('empty limit',mixed+' LIMIT 0;',5,0,False),
+            ('comma limit',mixed+' ORDER BY 1 LIMIT 1,1;',2,1,False),
+        ('comma zero',mixed+' LIMIT 0, 0;',2,0,True),
+        ('empty limit',mixed+' LIMIT 0;',5,0,False),
             ('empty offset',mixed+' LIMIT 2 OFFSET 5;',0,0,True),
             ('nullable integers','SELECT NULL AS id UNION ALL SELECT 4;',0,2,False),
             ('duplicate rows','SELECT 5 UNION ALL SELECT 5;',0,2,False),
@@ -1036,11 +1060,13 @@ def main():
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
         if not args.editor_only:
             records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
+    summary=dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+    output=Path('benchmarks/results/mysql-preview-cases.json')
     if args.editor_only:
-        print(dict(scope='editor-only',web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True))
-        return
-    summary=dict(rust_guards=13,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
-    Path('benchmarks/results/mysql-preview-cases.json').write_text(
+        summary['scope']='editor-only'
+        output=output.with_name('mysql-editor-cases.json')
+    output.parent.mkdir(parents=True,exist_ok=True)
+    output.write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)
 

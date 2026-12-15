@@ -5673,3 +5673,25 @@ anonymous requests, unsupported formats, history and redacted audit.
 Checked Connect-Web in JSON and binary mode. Rejected table access,
 mixed writes and EXPLAIN ANALYZE outside the projection grammar.
 See benchmarks/results/m2-mysql-explain-* for timing and suite totals.
+
+### 2026-12-16 Typed MySQL editor results
+
+[CI 49635471248](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49635471248) passed all seven jobs on
+1d8900baacb524f9466ed2b4a37fdef9be37f185 in 28 min 11 s.
+
+[CI 49641359311](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49641359311) on 708aa58630299f87139bb283e36a1cc905ce74c8 was pending at local freeze.
+
+On base 708aa58, incremental check took 10 s and 26 focused tests
+took 53 s. The debug build took 55 s. The debug comparison took
+32 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (525 passed, 5 ignored). One release build took 696 s.
+The 6 affected suites took 171 s on that release, with 629 paired
+cases, 164 Connect-Web calls and 39 Rust checks. Full CI pending.
+
+The debug run passed 81 paired cases, 32 Connect-Web calls and 17 Rust
+guards in 32 s. Compared signed integers, unsigned values above the
+JavaScript safe range, decimal scale, leap day, pre-epoch DATETIME(6),
+TIME(6), CHAR, typed nulls, ordered pages and JSON plans. Checked
+history, audit, access and CSV, SQL, JSON and XLSX output. The local
+MySQL run used --editor-only. Worker and restart suites run in full CI.
+See benchmarks/results/m2-mysql-typed-editor-* for timing and suite totals.

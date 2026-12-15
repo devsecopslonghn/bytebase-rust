@@ -17,10 +17,23 @@ pub(super) fn constant_projections(sql: &str) -> bool {
     visit(sql, &SELECT, |_| true)
 }
 
-// Apply only after projection_statements has bounded the batch. MySQL
-// string syntax, alias quoting and cast semantics differ from PostgreSQL.
-pub(super) fn mysql_literals(sql: &str) -> bool {
-    parse_projections(sql, true).is_some()
+// Parse each editor batch once using the target dialect.
+pub(super) fn mysql_projections(sql: &str) -> Option<Vec<&str>> {
+    parse_projections(sql, true)
+}
+
+fn mysql_cast(value: &str, ty: &str) -> Option<&'static str> {
+    let null = value.eq_ignore_ascii_case("NULL");
+    match ty.to_ascii_uppercase().as_str() {
+        "SIGNED" if null || value.parse::<i64>().is_ok() => Some("number"),
+        "UNSIGNED" if null || value.parse::<u64>().is_ok() => Some("unsigned"),
+        "DATETIME(6)" => cast_class(value, "timestamp"),
+        "DATE" => cast_class(value, "date"),
+        "TIME(6)" => cast_class(value, "time"),
+        "CHAR" => cast_class(value, "text"),
+        decimal if decimal.starts_with("DECIMAL(") => cast_class(value, decimal),
+        _ => None,
+    }
 }
 
 // A typed NULL participates in UNION type resolution. Keep the accepted
@@ -108,13 +121,14 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
 
 fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     static MYSQL_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
+        let ty = r"(?i-u:SIGNED|UNSIGNED|DATE|DATETIME\(6\)|TIME\(6\)|CHAR|DECIMAL\((?:[1-9]|1[0-8]), ?[0-9]\))";
+        let cast = format!(r"(?i-u:CAST)\(({LITERAL})[ \t]+(?i-u:AS)[ \t]+({ty})\)");
         Regex::new(&format!(
-            r"\A({LITERAL})(?:[ \t]+(?i-u:AS)[ \t]+(?i-u:[a-z_][a-z_0-9]{{0,62}}))?"
-        ))
-        .unwrap()
+            r"\A(?:{cast}|({LITERAL}))(?:[ \t]+(?i-u:AS)[ \t]+(?:(?i-u:[a-z_][a-z_0-9]{{0,62}})|`[a-zA-Z_][a-zA-Z_ 0-9]{{0,62}}`))?"
+        )).unwrap()
     });
     static MYSQL_END: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\A(?i-u:(?:[ \t\r\n]+LIMIT[ \t\r\n]+[0-9]{1,9}(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?)?[ \t\r\n]*)(?:;|\z)").unwrap()
+        Regex::new(r"\A(?i-u:(?:[ \t\r\n]+LIMIT[ \t\r\n]+[0-9]{1,9}(?:(?:[ \t\r\n]+OFFSET[ \t\r\n]+|[ \t\r\n]*,[ \t\r\n]*)[0-9]{1,9})?)?[ \t\r\n]*)(?:;|\z)").unwrap()
     });
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
         let sized = super::postgres_types::SIZED;
@@ -153,11 +167,15 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
             let mut width = 0;
             loop {
                 let col = column.captures(rest)?;
-                let value = &col[1];
+                let value = col.get(1).or_else(|| col.get(3))?.as_str();
                 // PostgreSQL resolves chained UNIONs left to right. Two
                 // leading untyped NULLs resolve to text before the next arm.
                 let class = if let Some(ty) = col.get(2) {
-                    Some(cast_class(value, ty.as_str())?)
+                    Some(if mysql {
+                        mysql_cast(value, ty.as_str())?
+                    } else {
+                        cast_class(value, ty.as_str())?
+                    })
                 } else if value.eq_ignore_ascii_case("null") {
                     None
                 } else if value.starts_with('\'') {
@@ -172,7 +190,7 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
                 } else {
                     let current = columns.get_mut(width)?;
                     match (*current, class) {
-                        (None, None) => *current = Some("text"),
+                        (None, None) if !mysql => *current = Some("text"),
                         (None, known) => *current = known,
                         (Some(a), Some(b)) if a != b => return None,
                         _ => {}
@@ -219,11 +237,12 @@ fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
     (!statements.is_empty()).then_some(statements)
 }
 
-// Match LIMIT and an optional trailing OFFSET only on validated projections.
+// On validated projections replace only the count. In MySQL LIMIT offset,count
+// the first literal is the offset. PostgreSQL never accepts that syntax.
 // A quoted literal or alias would end in a quote instead of a digit.
 pub(super) fn limit_projection(sql: &str, limit: i32) -> std::borrow::Cow<'_, str> {
     static LIMIT: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"(?i-u:[ \t\r\n]+LIMIT[ \t\r\n]+([0-9]{1,9})(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?)\z").unwrap()
+        Regex::new(r"(?i-u:[ \t\r\n]+LIMIT[ \t\r\n]+(?:[0-9]{1,9}[ \t\r\n]*,[ \t\r\n]*)?([0-9]{1,9})(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?)\z").unwrap()
     });
     if limit <= 0 {
         return sql.into();

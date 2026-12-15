@@ -2418,3 +2418,10 @@ MySQL plans use the same bounded projection validator and read-only
 connection as query results. The worker prefixes each validated statement
 with EXPLAIN or EXPLAIN FORMAT=JSON. It preserves the original SQL limit
 and does not attach column masking fields to plan rows.
+
+### Typed MySQL editor results
+
+After resolving the engine, the SQL editor validates the entire batch
+against one dialect before opening the managed connection. MySQL accepts
+literal CAST operands and simple backtick aliases. In LIMIT offset,count
+the editor replaces only the count when the request cap is lower.

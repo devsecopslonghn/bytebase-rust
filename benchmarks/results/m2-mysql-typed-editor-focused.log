@@ -1,0 +1,33 @@
+   Compiling bytebase-rust v0.1.0 (<checkout>)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 52.46s
+     Running unittests src/lib.rs (target/debug/build/bytebase-rust/9ff18f56f47c56c7/out/bytebase_rust-9ff18f56f47c56c7)
+
+running 26 tests
+test auth::access_grants::create::tests::match_the_first_rule_across_all_databases_before_fallback ... ok
+test auth::access_grants::create::tests::source_rules_precede_fallback_and_unknown_rules_never_auto_approve ... ok
+test auth::instances::mysql::tables::tests::rejects_missing_key_columns_and_ordinal_gaps ... ok
+test auth::instances::mysql::tests::account_quoting_rejects_ambiguous_sql_modes ... ok
+test auth::instances::mysql::tests::plain_mysql_preview_is_loopback_only ... ok
+test auth::instances::periodic::tests::database_due_at_exact_boundary ... ok
+test auth::instances::periodic::tests::only_schedule_engines_with_catalog_and_schema_readers ... ok
+test auth::instances::preview::tests::connection_rejects_unsupported_transport_before_dialing ... ok
+test auth::instances::preview::tests::connection_uses_discrete_parameters ... ok
+test auth::instances::sync::tests::missing_empty_and_scoped_database_lists_are_distinct ... ok
+test auth::projections::tests::bounded_editor_sets_and_limits ... ok
+test auth::projections::tests::editor_aliases_do_not_expand_review_coverage ... ok
+test auth::projections::tests::editor_sort_keys_are_bounded_by_the_projection ... ok
+test auth::projections::tests::typed_editor_literals_preserve_union_classes ... ok
+test auth::projections::tests::union_columns_preserve_quoted_delimiters_and_type_boundaries ... ok
+test auth::sql_query::export::tests::every_download_entry_uses_fresh_encryption ... ok
+test auth::sql_query::export::tests::float_cells_use_go_decimal_boundaries ... ok
+test auth::sql_query::export::tests::safe_archive_paths_and_exact_cells ... ok
+test auth::sql_query::export::workbook::tests::cell_coordinates_and_formula_text ... ok
+test auth::sql_query::mysql::tests::explain_columns_keep_unsigned_ids_and_text_partitions ... ok
+test auth::sql_query::mysql::tests::mysql_casts_accept_only_valid_literal_operands ... ok
+test auth::sql_query::mysql::tests::mysql_count_limit_keeps_offset_and_quoted_alias ... ok
+test auth::sql_query::mysql::tests::restrict_mysql_batches_before_dialing ... ok
+test auth::sql_query::reader_tests::policy_combines_positive_limits_and_workspace_admin_permission ... ok
+test auth::sql_query::reader_tests::select_reader_without_admin_fallback ... ok
+test auth::sql_query::tests::reject_the_entire_batch_before_opening_a_connection ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 129 filtered out; finished in 0.39s

@@ -45,6 +45,16 @@ for(const binary of [false,true]){
         assert.equal(plan.statement,explainFormat===2?"EXPLAIN FORMAT=JSON SELECT 42;":"EXPLAIN SELECT 42;");
         records.push({backend,binary,plan:plan.statement,types:plan.columnTypeNames});
       }
+      const castSQL="SELECT CAST(9007199254740993 AS UNSIGNED), CAST('1969-12-31 23:59:59.0123' AS DATETIME(6)), CAST(-4.20 AS DECIMAL(12,4));";
+      const [cast]=(await client.query({name,statement:castSQL},opts)).results;
+      const [id,stamp,amount]=cast.rows[0].values;
+      assert.equal(id.kind.case,"uint64Value");
+      assert.equal(id.kind.value,9007199254740993n);
+      assert.equal(stamp.kind.value.accuracy,6);
+      assert.equal(stamp.kind.value.googleTimestamp.seconds,-1n);
+      assert.equal(stamp.kind.value.googleTimestamp.nanos,12300000);
+      assert.equal(amount.kind.value,"-4.2000");
+      records.push({backend,binary,types:cast.columnTypeNames,amount:amount.kind.value});
       const pageSQL="SELECT 9007199254740993 AS id, 'Hà Nội' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 8 OFFSET 1;";
       const [page]=(await client.query({name,statement:pageSQL,limit:2},opts)).results;
       assert.equal(page.rowsCount,2n);

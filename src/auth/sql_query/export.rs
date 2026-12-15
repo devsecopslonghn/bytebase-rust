@@ -164,6 +164,7 @@ fn cell(value: &RowValue) -> Result<Value, ConnectError> {
             Ok(json!(value.format("%Y-%m-%d %H:%M:%S%.6f").to_string()))
         }
         Some(Kind::DoubleValue(number)) if number.is_finite() => Ok(json!(number)),
+        Some(Kind::Uint64Value(integer)) => Ok(json!(integer)),
         Some(Kind::Int64Value(integer)) => Ok(json!(integer)),
         Some(Kind::StringValue(text)) => Ok(json!(text)),
         Some(Kind::BoolValue(flag)) => Ok(json!(flag)),

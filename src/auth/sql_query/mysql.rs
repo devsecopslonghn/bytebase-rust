@@ -1,4 +1,4 @@
-//! Only literal SELECTs that passed both complete-batch validators arrive
+//! Only literal SELECTs that passed the complete-batch validator arrive
 //! here. Use text protocol so DECIMAL never crosses a floating-point type.
 use super::{
     ConnectError, Instant, QueryResponse, Value, duration, internal, json, limit_projection,
@@ -13,6 +13,9 @@ fn kind(ty: ColumnType, unsigned: bool, charset: u16) -> Result<&'static str, Co
         MYSQL_TYPE_LONG if unsigned => "UNSIGNED INT",
         MYSQL_TYPE_LONGLONG if unsigned => "UNSIGNED BIGINT",
         MYSQL_TYPE_LONG => "INT",
+        MYSQL_TYPE_DATE => "DATE",
+        MYSQL_TYPE_TIME => "TIME",
+        MYSQL_TYPE_DATETIME => "DATETIME",
         MYSQL_TYPE_DOUBLE => "DOUBLE",
         MYSQL_TYPE_FLOAT => "FLOAT",
         MYSQL_TYPE_BLOB if charset != 63 => "TEXT",
@@ -33,7 +36,13 @@ fn value(ty: &str, cell: &Cell) -> Result<Value, ConnectError> {
         Cell::NULL => Ok(json!({"nullValue":null})),
         Cell::Bytes(bytes) => {
             let text = std::str::from_utf8(bytes).map_err(internal)?;
-            if matches!(ty, "UNSIGNED INT" | "UNSIGNED BIGINT") {
+            if ty == "DATETIME" {
+                // The bounded CAST grammar admits only DATETIME(6).
+                let (date, time) = text.split_once(' ').ok_or_else(unsupported)?;
+                Ok(
+                    json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":6}}),
+                )
+            } else if matches!(ty, "UNSIGNED INT" | "UNSIGNED BIGINT") {
                 Ok(json!({"uint64Value":text.parse::<u64>().map_err(internal)?.to_string()}))
             } else if matches!(ty, "FLOAT" | "DOUBLE") {
                 Ok(json!({"doubleValue":text.parse::<f64>().map_err(internal)?}))
@@ -119,7 +128,53 @@ pub(super) async fn read(
 
 #[cfg(test)]
 mod tests {
-    use crate::auth::projections::mysql_literals;
+    fn mysql_literals(sql: &str) -> bool {
+        crate::auth::projections::mysql_projections(sql).is_some()
+    }
+
+    #[test]
+    fn mysql_count_limit_keeps_offset_and_quoted_alias() {
+        use crate::auth::projections::{limit_projection, projection_statements};
+        let sql = "SELECT 1 AS `LIMIT 2` LIMIT 8 , 10;";
+        assert!(mysql_literals(sql));
+        assert!(projection_statements("SELECT 1 LIMIT 8,10").is_none());
+        assert_eq!(
+            limit_projection(sql, 3),
+            "SELECT 1 AS `LIMIT 2` LIMIT 8 , 3;"
+        );
+        assert_eq!(limit_projection(sql, 12), sql);
+        for bad in [
+            "SELECT 1 LIMIT 1,2 OFFSET 3",
+            "SELECT 1 LIMIT 2,",
+            "SELECT 1 AS `x` FROM t",
+            "SELECT 1 AS `bad;alias`",
+        ] {
+            assert!(!mysql_literals(bad));
+        }
+    }
+
+    #[test]
+    fn mysql_casts_accept_only_valid_literal_operands() {
+        for cast in [
+            "CAST('2024-02-29' AS DATE)",
+            "CAST(-4.20 AS DECIMAL(10, 2))",
+            "CAST(NULL AS UNSIGNED)",
+            "cast('12:00:00.1' as time(6))",
+        ] {
+            assert!(mysql_literals(&format!("SELECT {cast} AS result;")));
+        }
+        for cast in [
+            "CAST('2023-02-29' AS DATE)",
+            "CAST(4.21 AS DECIMAL(2,1))",
+            "CAST(-1 AS UNSIGNED)",
+            "CAST(1 AS uuid)",
+            "CAST(id AS SIGNED)",
+            "CAST(NOW() AS DATETIME(6))",
+            "CAST(1 AS SIGNED) FROM orders",
+        ] {
+            assert!(!mysql_literals(&format!("SELECT 1; SELECT {cast};")));
+        }
+    }
     #[test]
     fn explain_columns_keep_unsigned_ids_and_text_partitions() {
         use super::{Cell, ColumnType::*, kind, value};

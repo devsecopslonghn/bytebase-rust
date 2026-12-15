@@ -1925,7 +1925,8 @@
         "backend/component/export/zip.go",
         "backend/api/v1/audit_redact.go",
         "backend/store/access_grant.go",
-        "backend/component/export/sql.go"
+        "backend/component/export/sql.go",
+        "backend/component/export/export.go"
       ],
       "source_symbols": [
         "SQLService",
@@ -1949,7 +1950,9 @@
         "rowValue",
         "SQLStatementPrefix",
         "validateExplainFormat",
-        "validateExplainStatements"
+        "validateExplainStatements",
+        "scalarText",
+        "convertValueToJSONValue"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -1964,7 +1967,8 @@
         "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
         "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
-        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit."
+        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
+        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2003,7 +2007,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-editor-affected.json",
         "benchmarks/results/m2-mysql-query-pages-affected.json",
-        "benchmarks/results/m2-mysql-explain-affected.json"
+        "benchmarks/results/m2-mysql-explain-affected.json",
+        "benchmarks/results/m2-mysql-typed-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -2443,7 +2448,9 @@
         "backend/component/export",
         "backend/plugin/db/drivers/result.go",
         "proto/v1/v1/sql_service.proto",
-        "backend/component/export/sql.go"
+        "backend/component/export/sql.go",
+        "backend/component/export/export.go",
+        "backend/component/export/json.go"
       ],
       "source_symbols": [
         "rowValue",
@@ -2451,7 +2458,9 @@
         "Export",
         "SQLStatementPrefix",
         "validateExplainFormat",
-        "validateExplainStatements"
+        "validateExplainStatements",
+        "scalarText",
+        "convertValueToJSONValue"
       ],
       "contracts": [
         "Query access, masking, export permissions/destinations, audit, limits and cancellation",
@@ -2459,7 +2468,8 @@
         "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
         "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
-        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit."
+        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
+        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports."
       ],
       "dependencies": [
         "metadata",
@@ -2482,7 +2492,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-editor-affected.json",
         "benchmarks/results/m2-mysql-query-pages-affected.json",
-        "benchmarks/results/m2-mysql-explain-affected.json"
+        "benchmarks/results/m2-mysql-explain-affected.json",
+        "benchmarks/results/m2-mysql-typed-editor-affected.json"
       ],
       "status": "implementing"
     },
@@ -3571,7 +3582,9 @@
         "backend/plugin/parser/transaction_mode.go",
         "backend/store/task_run.go",
         "proto/store/store/review_rule.proto",
-        "backend/runner/taskrun/running_scheduler.go"
+        "backend/runner/taskrun/running_scheduler.go",
+        "backend/component/export/export.go",
+        "backend/component/export/json.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3608,7 +3621,9 @@
         "REQUIRE_WHERE",
         "RunExecutorOnce",
         "validateExplainFormat",
-        "validateExplainStatements"
+        "validateExplainStatements",
+        "scalarText",
+        "convertValueToJSONValue"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3642,7 +3657,8 @@
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
         "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
-        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit."
+        "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
+        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3718,7 +3734,8 @@
         "benchmarks/results/m2-mysql-review-additions-affected.json",
         "benchmarks/results/m2-release-reconcile-affected.json",
         "benchmarks/results/m2-mysql-query-pages-affected.json",
-        "benchmarks/results/m2-mysql-explain-affected.json"
+        "benchmarks/results/m2-mysql-explain-affected.json",
+        "benchmarks/results/m2-mysql-typed-editor-affected.json"
       ],
       "status": "implementing"
     },

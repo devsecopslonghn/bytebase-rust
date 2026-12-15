@@ -2695,3 +2695,11 @@ Check bb.sql.explain for plans even when a read grant exists.
 Leave the plan format unspecified for plain MySQL EXPLAIN because the
 session chooses it. Explicit JSON is the format requested by the web
 visualizer. Reject unsupported formats before opening a connection.
+
+### Typed MySQL editor results
+
+Keep MySQL decimals as text and unsigned integers as protobuf uint64
+through Connect-Web. Export unsigned numbers directly to JSON. Read
+DATETIME(6) as wall-clock fields in UTC with microsecond accuracy.
+Reject invalid dates, out-of-range decimals and computed operands before
+executing the first statement. PostgreSQL keeps its own cast syntax.
