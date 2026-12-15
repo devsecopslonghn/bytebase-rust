@@ -5631,3 +5631,22 @@ last file ran on each attempt. The MySQL fixture retired a debit at
 claim after restart and checked the resulting amount and replacement
 revision. Compared logs, database effects, audit and delivery.
 See benchmarks/results/m2-release-reconcile-* for timing and suite totals.
+
+### 2026-12-16 MySQL query and export pages
+
+Review additions 7dae337 shipped with resolution of release races in efd7ef3.
+
+[CI 49629649391](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49629649391) on efd7ef355d42c076419450d46e3e29c075c5fbd7 was pending at local freeze.
+
+On base efd7ef3, incremental check took 10 s and 23 focused tests
+took 55 s. The debug build took 56 s. The debug comparison took
+28 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (522 passed, 5 ignored). One release build took 694 s.
+The 6 affected suites took 458 s on that release, with 661 paired
+cases, 152 Connect-Web calls and 32 Rust checks. Full CI pending.
+
+Checked ordered pages, request caps, offsets beyond the last row,
+nullable values, duplicate rows, quoted delimiters and the arm bound.
+Compared history, audit, CSV, JSON, SQL, XLSX and Connect-Web results.
+Rejected mixed reads and writes before opening a target connection.
+See benchmarks/results/m2-mysql-query-pages-* for timing and suite totals.

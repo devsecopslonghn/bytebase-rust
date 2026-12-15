@@ -1960,7 +1960,8 @@
         "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
         "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
         "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
-        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records."
+        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
+        "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1997,7 +1998,8 @@
         "benchmarks/results/m2-editor-pages-affected.json",
         "benchmarks/results/m2-editor-types-affected.json",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-editor-affected.json"
+        "benchmarks/results/m2-mysql-editor-affected.json",
+        "benchmarks/results/m2-mysql-query-pages-affected.json"
       ],
       "status": "implementing"
     },
@@ -2449,7 +2451,8 @@
         "Query access, masking, export permissions/destinations, audit, limits and cancellation",
         "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
         "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL.",
-        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records."
+        "Read MySQL literal batches through the SQL editor and export CSV, JSON, SQL and XLSX with history and redacted audit records.",
+        "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit."
       ],
       "dependencies": [
         "metadata",
@@ -2470,7 +2473,8 @@
         "benchmarks/verify_sql_query.py",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/verify_mysql_preview.py",
-        "benchmarks/results/m2-mysql-editor-affected.json"
+        "benchmarks/results/m2-mysql-editor-affected.json",
+        "benchmarks/results/m2-mysql-query-pages-affected.json"
       ],
       "status": "implementing"
     },
@@ -3626,7 +3630,8 @@
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
-        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
+        "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3700,7 +3705,8 @@
         "benchmarks/results/m2-mysql-release-schema-affected.json",
         "benchmarks/results/m2-versioned-resume-affected.json",
         "benchmarks/results/m2-mysql-review-additions-affected.json",
-        "benchmarks/results/m2-release-reconcile-affected.json"
+        "benchmarks/results/m2-release-reconcile-affected.json",
+        "benchmarks/results/m2-mysql-query-pages-affected.json"
       ],
       "status": "implementing"
     },

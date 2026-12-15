@@ -222,11 +222,33 @@ def editor(urls, ports):
         status=pair[0]['reply']['status']
         assert (status==200)==(label in ('typed literals','batch','REST limit','member')),(label,pair)
         records.append(dict(name=label,**pair[0]))
+    mixed=("SELECT 9007199254740993 AS id, 'one; UNION ALL SELECT' AS label, 1.25 AS amount"
+           " UNION ALL SELECT 2, 'Hà Nội', -2.50 UNION ALL SELECT 3, NULL, NULL")
+    for label,statement,limit,count,rest in [
+            ('union rows',mixed+';',0,3,False),
+            ('ordered page',mixed+' ORDER BY 1 DESC LIMIT 9 OFFSET 1;',1,1,True),
+            ('smaller SQL limit',mixed+' ORDER BY 1 LIMIT 1;',2,1,False),
+            ('empty limit',mixed+' LIMIT 0;',5,0,False),
+            ('empty offset',mixed+' LIMIT 2 OFFSET 5;',0,0,True),
+            ('nullable integers','SELECT NULL AS id UNION ALL SELECT 4;',0,2,False),
+            ('duplicate rows','SELECT 5 UNION ALL SELECT 5;',0,2,False),
+            ('batch cap',mixed+'; SELECT 4 UNION ALL SELECT 5;',1,1,False),
+            ('arm bound',' UNION ALL '.join(f'SELECT {i}' for i in range(32)),0,32,False)]:
+        pair=[checked(invoke(url,port,name=SCOPED,statement=statement,limit=limit,rest=rest),count)
+              for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(label,pair)
+        records.append(dict(name=label,**pair[0]))
     for fmt in ('CSV','JSON','SQL','XLSX'):
         row=compare_export(fmt,urls,ports,name=SCOPED,statement=typed,format=fmt,rest=fmt=='JSON')
         assert row['reply']['status']==200,row
         records.append(row)
-    for stmt in ("SELECT 42; DELETE FROM orders", "SELECT * FROM orders", "SELECT 3::integer"):
+        page=compare_export(fmt+' page',urls,ports,name=SCOPED,
+            statement=mixed+' ORDER BY 1 LIMIT 8 OFFSET 1;',format=fmt,limit=2,rest=fmt=='JSON')
+        assert page['reply']['status']==200,page
+        records.append(page)
+    for stmt in ("SELECT 42; DELETE FROM orders", "SELECT * FROM orders", "SELECT 3::integer",
+                 "SELECT 1 UNION ALL SELECT id FROM orders", "SELECT 1 UNION ALL SELECT 3::int",
+                 "SELECT 1 UNION ALL SELECT 2; DELETE FROM orders", "SELECT 1 UNION ALL SELECT 2 ORDER BY 3"):
         guard=invoke(urls[1],ports[1],name=SCOPED,statement=stmt)
         assert guard['reply']['body']['code']=='unimplemented' and not guard['history'],guard
     return records
@@ -958,6 +980,7 @@ def main():
         parser.add_argument('--'+key,required=True,type=Path)
     parser.add_argument('--cancel-backup-only',action='store_true')
     parser.add_argument('--backup-only',action='store_true')
+    parser.add_argument('--editor-only',action='store_true')
     parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
@@ -989,8 +1012,12 @@ def main():
             records.extend(editor(urls,[go,rust]))
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True)))
-        records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
-    summary=dict(rust_guards=6,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
+        if not args.editor_only:
+            records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
+    if args.editor_only:
+        print(dict(scope='editor-only',web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True))
+        return
+    summary=dict(rust_guards=10,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/mysql-preview-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')
     print(summary)

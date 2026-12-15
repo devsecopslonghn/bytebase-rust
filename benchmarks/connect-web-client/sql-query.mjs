@@ -37,6 +37,13 @@ for(const binary of [false,true]){
       const file=await client.export({name,statement,format:1},opts);
       assert.ok(Buffer.from(file.content).includes("local/alpha/statement-1.result.csv"));
       records.push({backend,binary,csv:true});
+      const pageSQL="SELECT 9007199254740993 AS id, 'Hà Nội' AS city UNION ALL SELECT 7, NULL UNION ALL SELECT 2, 'last' ORDER BY 1 DESC LIMIT 8 OFFSET 1;";
+      const [page]=(await client.query({name,statement:pageSQL,limit:2},opts)).results;
+      assert.equal(page.rowsCount,2n);
+      assert.deepEqual(page.rows.map(r=>r.values[0].kind.value),[7n,2n]);
+      assert.equal(page.rows[0].values[1].kind.case,"nullValue");
+      assert.equal(page.rows[1].values[1].kind.value,"last");
+      records.push({backend,binary,statement:page.statement,types:page.columnTypeNames});
       continue;
     }
     const archive=await client.export({name:"instances/shared/databases/alpha",statement:"SELECT 7 AS id;",format:1},opts);

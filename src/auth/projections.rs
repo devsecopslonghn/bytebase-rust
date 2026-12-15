@@ -20,12 +20,7 @@ pub(super) fn constant_projections(sql: &str) -> bool {
 // Apply only after projection_statements has bounded the batch. MySQL
 // string syntax, alias quoting and cast semantics differ from PostgreSQL.
 pub(super) fn mysql_literals(sql: &str) -> bool {
-    static SELECT: LazyLock<Regex> = LazyLock::new(|| {
-        statement(&format!(
-            r"{LITERAL}(?:[ \t]+(?i-u:AS)[ \t]+(?i-u:[a-z_][a-z_0-9]{{0,62}}))?"
-        ))
-    });
-    visit(sql, &SELECT, |_| true)
+    parse_projections(sql, true).is_some()
 }
 
 // A typed NULL participates in UNION type resolution. Keep the accepted
@@ -105,9 +100,22 @@ fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
     }
 }
 
-// Only PostgreSQL uses this path. An explicit AS cannot consume a clause
+// An explicit AS cannot consume a clause
 // boundary. Keep the review and plan-check recognizer dialect-neutral.
 pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
+    parse_projections(sql, false)
+}
+
+fn parse_projections(sql: &str, mysql: bool) -> Option<Vec<&str>> {
+    static MYSQL_COLUMN: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(&format!(
+            r"\A({LITERAL})(?:[ \t]+(?i-u:AS)[ \t]+(?i-u:[a-z_][a-z_0-9]{{0,62}}))?"
+        ))
+        .unwrap()
+    });
+    static MYSQL_END: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A(?i-u:(?:[ \t\r\n]+LIMIT[ \t\r\n]+[0-9]{1,9}(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?)?[ \t\r\n]*)(?:;|\z)").unwrap()
+    });
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
         let sized = super::postgres_types::SIZED;
         let alias = r#"(?:(?i-u:[a-z_][a-z_0-9]{0,62})|"(?:[^"\\\x00-\x1f]|"")+")"#;
@@ -123,12 +131,14 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
     static ORDER: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A(?i-u:[ \t\r\n]+ORDER[ \t\r\n]+BY[ \t\r\n]+)").unwrap());
     static KEY: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(r"\A(?i-u:([1-9][0-9]{0,2})(?:[ \t\r\n]+(?:ASC|DESC))?(?:[ \t\r\n]+NULLS[ \t\r\n]+(?:FIRST|LAST))?)").unwrap()
+        Regex::new(r"\A(?i-u:([1-9][0-9]{0,2})(?:[ \t\r\n]+(?:ASC|DESC))?([ \t\r\n]+NULLS[ \t\r\n]+(?:FIRST|LAST))?)").unwrap()
     });
     static END: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"\A(?i-u:(?:[ \t\r\n]+LIMIT[ \t\r\n]+[0-9]{1,9})?(?:[ \t\r\n]+OFFSET[ \t\r\n]+[0-9]{1,9})?[ \t\r\n]*)(?:;|\z)").unwrap()
     });
     const SPACE: [char; 4] = [' ', '\t', '\r', '\n'];
+    let column = if mysql { &*MYSQL_COLUMN } else { &*COLUMN };
+    let end = if mysql { &*MYSQL_END } else { &*END };
     let mut statements = Vec::new();
     let mut rest = sql.trim_end_matches(SPACE);
     while !rest.is_empty() {
@@ -142,7 +152,7 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
             rest = &rest[SELECT.find(rest)?.end()..];
             let mut width = 0;
             loop {
-                let col = COLUMN.captures(rest)?;
+                let col = column.captures(rest)?;
                 let value = &col[1];
                 // PostgreSQL resolves chained UNIONs left to right. Two
                 // leading untyped NULLs resolve to text before the next arm.
@@ -190,7 +200,10 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
             loop {
                 let key = KEY.captures(rest)?;
                 keys += 1;
-                if keys > 16 || key[1].parse::<usize>().ok()? > columns.len() {
+                if (mysql && key.get(2).is_some())
+                    || keys > 16
+                    || key[1].parse::<usize>().ok()? > columns.len()
+                {
                     return None;
                 }
                 rest = &rest[key.get(0)?.end()..];
@@ -200,7 +213,7 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
                 rest = next.trim_start_matches(SPACE);
             }
         }
-        rest = &rest[END.find(rest)?.end()..];
+        rest = &rest[end.find(rest)?.end()..];
         statements.push(&original[..original.len() - rest.len()]);
     }
     (!statements.is_empty()).then_some(statements)

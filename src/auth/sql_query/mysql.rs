@@ -61,22 +61,22 @@ pub(super) async fn read(
             names.push(col.name_str().into_owned());
             types.push(kind(col.column_type())?);
         }
-        let row = query
-            .next()
-            .await
-            .map_err(internal)?
-            .ok_or_else(unsupported)?;
-        let values = types
-            .iter()
-            .enumerate()
-            .map(|(i, t)| value(t, row.as_ref(i).ok_or_else(unsupported)?))
-            .collect::<Result<Vec<_>, _>>()?;
-        if query.next().await.map_err(internal)?.is_some() {
-            return Err(unsupported());
+        // The projection validator admits at most 32 literal arms.
+        let mut rows = Vec::new();
+        while let Some(row) = query.next().await.map_err(internal)? {
+            if rows.len() == 32 {
+                return Err(unsupported());
+            }
+            let values = types
+                .iter()
+                .enumerate()
+                .map(|(i, t)| value(t, row.as_ref(i).ok_or_else(unsupported)?))
+                .collect::<Result<Vec<_>, _>>()?;
+            rows.push(json!({"values":values}));
         }
         query.drop_result().await.map_err(internal)?;
         let mut result = json!({"statement":sql,"columnNames":names,"columnTypeNames":types,
-            "rowsCount":"1","rows":[{"values":values}],"latency":duration(start.elapsed())});
+            "rowsCount":rows.len().to_string(),"rows":rows,"latency":duration(start.elapsed())});
         if masking {
             result["masked"] = Value::Array(vec![json!({}); names.len()]);
         }
@@ -95,8 +95,22 @@ mod tests {
         assert!(mysql_literals(
             "SELECT 42 AS id, 'semi;''quote' AS s; SELECT NULL"
         ));
+        assert!(mysql_literals(
+            "SELECT 42 AS id UNION ALL SELECT 7 ORDER BY 1 DESC LIMIT 8 OFFSET 1;"
+        ));
+        assert!(mysql_literals(
+            "SELECT 'UNION ALL SELECT 3;'; SELECT 1 LIMIT 0;"
+        ));
+        assert!(!mysql_literals(&["SELECT 1"; 33].join(" UNION ALL ")));
         for sql in [
             "SELECT 1; UPDATE t SET x=2",
+            "SELECT 1 UNION ALL SELECT 2,3",
+            "SELECT 1 UNION ALL SELECT 3::int",
+            "SELECT 1 UNION ALL SELECT 3 FROM t",
+            "SELECT 1 UNION ALL SELECT 3 ORDER BY 1 NULLS FIRST",
+            "SELECT 1 UNION ALL SELECT 3 ORDER BY 2",
+            "SELECT 1 OFFSET 2",
+            "SELECT 1 LIMIT 2; SELECT @@version",
             "SELECT 1::int",
             "SELECT 'foo\\bar'",
             "SELECT f()",

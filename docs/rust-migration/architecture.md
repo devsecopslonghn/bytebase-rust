@@ -2404,3 +2404,10 @@ Versioned attempts retain the bounded release manifest through claim.
 When active versions change, the worker reconstructs the pending list
 in release order. It checks project references and content digests again
 and rechecks MySQL schema dependencies before executing the new list.
+
+### MySQL query and export pages
+
+Query and Export share a bounded projection parser. MySQL accepts
+literal UNION ALL arms, ordinal ordering and LIMIT with optional OFFSET.
+The read-only connection consumes up to 32 rows per result and preserves
+the database column types even on an empty page.

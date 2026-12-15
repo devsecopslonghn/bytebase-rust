@@ -2815,3 +2815,8 @@ constraints remain open. Full CI pending.
 The worker reconciles both new and retired revisions during claim.
 Concurrent changes after the execution snapshot and declarative
 releases remain open. Full CI pending.
+
+### 2026-12-16 MySQL query and export pages
+
+The MySQL SQL editor supports bounded multirow literal projections.
+Table reads, joins and arbitrary expressions remain open. Full CI pending.

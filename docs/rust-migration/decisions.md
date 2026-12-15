@@ -2681,3 +2681,10 @@ A revision retired at claim makes the corresponding file eligible
 again. A new revision prevents replay. Follow the same checks for
 reinstated files as for the initial attempt. If a required sheet is
 unavailable, stop before issuing writes from the refreshed list.
+
+### MySQL query and export pages
+
+Validate the entire batch before opening a managed connection. Keep
+PostgreSQL casts, alias quoting and NULLS ordering out of MySQL input.
+Reject unsupported suffixes even after a valid first statement. Compare
+downloaded contents and Connect-Web rows in both wire formats.
