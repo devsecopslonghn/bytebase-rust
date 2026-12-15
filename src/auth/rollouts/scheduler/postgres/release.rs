@@ -104,11 +104,17 @@ impl Release {
         })
     }
 
-    pub(super) fn supports_mysql(&self, metadata: &str) -> bool {
-        self.files.iter().all(|file| {
-            matches!(&file.script,
-            FileScript::Mysql(script) if script.supports(metadata))
-        })
+    pub(super) fn supports_mysql(&self, metadata: &str, applied: &HashSet<String>) -> bool {
+        let scripts = self
+            .files
+            .iter()
+            .filter(|file| !applied.contains(&file.version))
+            .map(|file| match &file.script {
+                FileScript::Mysql(script) => Some(script),
+                FileScript::Postgres(_) => None,
+            })
+            .collect::<Option<Vec<_>>>();
+        scripts.is_some_and(|scripts| mysql::Script::supports_sequence(metadata, scripts))
     }
 
     // The preflight catalog read releases the metadata transaction. Keep
@@ -152,14 +158,11 @@ impl Release {
         Ok(())
     }
 
-    pub(super) async fn run(
+    pub(super) async fn applied(
         &self,
         job: &Attempt,
-        db: &mut Client,
-        mut target: Target<'_>,
-        canceled: &mut oneshot::Receiver<()>,
-        history: &str,
-    ) -> Result<(), Error> {
+        db: &Client,
+    ) -> Result<HashSet<String>, Error> {
         let versions: Vec<&str> = self.files.iter().map(|f| f.version.as_str()).collect();
         let applied: HashSet<String> = db
             .query(
@@ -171,6 +174,18 @@ impl Release {
             .iter()
             .map(|row| row.get(0))
             .collect();
+        Ok(applied)
+    }
+
+    pub(super) async fn run(
+        &self,
+        job: &Attempt,
+        db: &mut Client,
+        mut target: Target<'_>,
+        canceled: &mut oneshot::Receiver<()>,
+        history: &str,
+    ) -> Result<(), Error> {
+        let applied = self.applied(job, db).await?;
         let result = async {
             for file in &self.files {
                 if applied.contains(&file.version) {

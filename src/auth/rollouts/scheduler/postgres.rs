@@ -114,12 +114,12 @@ impl Attempt {
             )
         } else if !row.get::<_, &str>(16).is_empty() {
             let mysql = meta["engine"] == "MYSQL";
-            if mysql
-                && row.get::<_, &str>(11).parse::<bool>().ok()?
-                && !row.get::<_, &str>(12).parse::<bool>().ok()?
-            {
-                return None;
+            if mysql {
+                row.get::<_, &str>(11).parse::<bool>().ok()?;
+                row.get::<_, &str>(12).parse::<bool>().ok()?;
             }
+            // Go dispatches versioned releases before standard sheet backup.
+            // Each file records a revision, regardless of the task backup flag.
             let release = release::Release::load(tx, &row, retries, mysql).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
         } else if meta["engine"] == "MYSQL" {
@@ -150,7 +150,7 @@ impl Attempt {
                 // DDL mixed with prior backup needs a separate archive plan.
                 return None;
             } else if script.inserts_only() {
-                backup::Plan::Inserts
+                backup::Plan::NoRows
             } else {
                 backup::Plan::copy(&script, row.get(13))?
             };
@@ -405,7 +405,8 @@ impl AuthService {
                     };
                     let supported = match &job.work {
                         Work::Mysql(script) => script.supports(&snapshot.metadata),
-                        Work::Versioned(release) => release.supports_mysql(&snapshot.metadata),
+                        Work::Versioned(release) => release
+                            .supports_mysql(&snapshot.metadata, &release.applied(&job, &db).await?),
                         _ => false,
                     };
                     return Ok(supported.then_some(snapshot));

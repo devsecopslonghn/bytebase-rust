@@ -2789,3 +2789,10 @@ Multi-table independent commits and mixed integer inserts with keyed
 backup now have Go/Rust fixtures. Backup with transaction directives,
 arbitrary joins and production MySQL workloads remain open.
 Full CI pending.
+
+### 2026-12-16 MySQL release schema dependencies
+
+Versioned MySQL releases can use integer columns introduced earlier
+in the same release. Tested standard DDL and versioned tasks with prior
+backup enabled. Declarative releases and arbitrary DDL remain open.
+Full CI pending.

@@ -354,7 +354,7 @@ def backups(root,prefix,go,rust,ports,cancel_only):
             env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')
             def execute(statement,cmd=command,environ=env):
                 return subprocess.check_output(cmd+['-e',statement],env=environ,text=True,timeout=10).strip()
-            execute('CREATE DATABASE bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
+            execute('CREATE DATABASE IF NOT EXISTS bbdataarchive; CREATE TABLE savings(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO savings VALUES (1,42),(2,7)')
             execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
             execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
             for table in ('reservefund','retained','deposits'):
@@ -705,7 +705,7 @@ def transactions(root,prefix,go,rust,ports):
     from contextlib import ExitStack
     from verify_org_read import seed
     from verify_login import sql,call
-    from verify_task_pg import admin_metadata,add,wait_for
+    from verify_task_pg import admin_metadata,add,task_sql,wait_for
     from verify_task_run_cancel import METHOD
     records=[]
     with ExitStack() as stack:
@@ -812,6 +812,9 @@ def transactions(root,prefix,go,rust,ports):
                 add(url,number,'-- txn-mode=OFF\r\n'+statement)
             compare(number,status,expected)
             assert [row['type'] for row in records[-1]['logs']]==['COMMAND_EXECUTE','COMMAND_RESPONSE']*2,records[-1]
+        for url,(_,execute,*_) in zip(urls,managed):
+            execute('CREATE DATABASE bbdataarchive')
+            sql(url,"INSERT INTO db(instance,project,name) VALUES ('local','alpha','bbdataarchive')")
         create='CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;'
         alter='ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;'
         index='ALTER TABLE ledger ADD INDEX by_fee (fee);'
@@ -823,11 +826,21 @@ def transactions(root,prefix,go,rust,ports):
                 (15,'-- txn-mode=on\n'+create,'FAILED'),
                 (16,'-- txn-mode=on\n'+alter,'FAILED'),
                 (17,index,'FAILED')]:
-            for url in urls:
-                add(url,number,statement)
-            compare(number,status,'1\t20\n2\t5')
             ddl=number!=12
+            for url in urls:
+                if ddl:
+                    sql(url,task_sql(number,statement)+f"""
+                        UPDATE task SET payload=payload||'{{"enablePriorBackup":true}}' WHERE id={number};
+                        INSERT INTO task_run(project,id,task_id,attempt,status)
+                        VALUES ('alpha',{number},{number},0,'AVAILABLE')""")
+                else:
+                    add(url,number,statement)
+            compare(number,status,'1\t20\n2\t5')
             current=records[-1]
+            if ddl:
+                kinds=[e['type'] for e in current['logs'] if e['type'].startswith('PRIOR_BACKUP')]
+                assert kinds==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],current
+                assert not current['run'][1].get('hasPriorBackup'),current
             assert current['history'][-1][2]==(not ddl),current
             assert [v['type'] for v in current['logs'] if v['type'].startswith('DATABASE_SYNC')]==(
                 ['DATABASE_SYNC_START','DATABASE_SYNC_END'] if ddl else []),current
@@ -851,6 +864,9 @@ def transactions(root,prefix,go,rust,ports):
         for url in urls:
             files=[]
             for version,statement in [
+                    ('000a','CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;'),
+                    ('000b','ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;'),
+                    ('000c','INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1 WHERE id=1;'),
                     ('001','UPDATE ledger SET amount=amount - 2 WHERE id=1;'),
                     ('002','INSERT INTO ledger (id, amount) VALUES (3, 8), (2, 2);'),
                     ('003','ALTER TABLE ledger ADD INDEX by_amount (amount);')]:
@@ -864,9 +880,9 @@ def transactions(root,prefix,go,rust,ports):
                 INSERT INTO plan(project,id,creator,name,description)
                     SELECT 'alpha',n,'a@example.com','Release','' FROM generate_series(18,20) n;
                 INSERT INTO task(project,id,plan_id,instance,environment,db_name,type,payload)
-                    SELECT 'alpha',n,n,'local','prod','alpha','DATABASE_MIGRATE','{{"release":"{RELEASE}"}}'
+                    SELECT 'alpha',n,n,'local','prod','alpha','DATABASE_MIGRATE','{{"release":"{RELEASE}","enablePriorBackup":true}}'
                     FROM generate_series(18,20) n""")
-        for number,status,versions in [(18,'FAILED',['001','002']),(19,'DONE',['002','003']),(20,'DONE',[])]:
+        for number,status,versions in [(18,'FAILED',['000a','000b','000c','001','002']),(19,'DONE',['002','003']),(20,'DONE',[])]:
             for url,(_,execute,*_) in zip(urls,managed):
                 if number==18:
                     execute('INSERT INTO ledger (id,amount) VALUES (2,99)')
@@ -875,6 +891,7 @@ def transactions(root,prefix,go,rust,ports):
                 sql(url,f"INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{number},{number},0,'AVAILABLE')")
             compare(number,status,'1\t20\n2\t5')
             current=records[-1]
+            assert not any(e['type'].startswith('PRIOR_BACKUP') for e in current['logs']),current
             assert [e['releaseFileExecute']['version'] for e in current['logs'] if e['type']=='RELEASE_FILE_EXECUTE']==versions,current
             assert not current['history'][-1][2],current
             results=[]
@@ -889,7 +906,10 @@ def transactions(root,prefix,go,rust,ports):
                 assert data['rows']==('1\t40\n2\t99' if number==18 else '1\t40\n2\t2\n3\t8'),data
                 assert ('by_amount' in data['ddl'])==(number!=18),data
                 assert data['release']==(None if number==18 else RELEASE),data
-                assert len(data['versions'])==(1 if number==18 else 3),data
+                assert len(data['versions'])==(4 if number==18 else 6),data
+                data['credits']=execute('SELECT * FROM credits')
+                assert data['credits']=='1\t4\t1',data
+                assert not execute('SHOW TABLES FROM bbdataarchive')
                 results.append(data)
             assert results[0]==results[1],results
             current['versioned']=results[0]

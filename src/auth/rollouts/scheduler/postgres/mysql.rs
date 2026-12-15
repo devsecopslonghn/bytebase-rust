@@ -32,6 +32,7 @@ pub(super) struct Script {
     offset: usize,
     has_bom: bool,
     kind: Kind,
+    added_column: Option<String>,
     autocommit: bool,
     isolation: Option<mysql_async::IsolationLevel>,
 }
@@ -65,7 +66,7 @@ fn identifier(name: &str) -> bool {
     !reserved.split_ascii_whitespace().any(|word| word == name)
 }
 
-fn schema_change(sql: &str) -> Option<(Kind, &str)> {
+fn schema_change(sql: &str) -> Option<(Kind, &str, Option<&str>)> {
     static CREATE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
         r"\ACREATE TABLE ([a-z_][a-z_0-9]{0,62}) \(id (?:INT|BIGINT) PRIMARY KEY, ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL(?: DEFAULT 0)?\) ENGINE=InnoDB;\z"
@@ -87,7 +88,11 @@ fn schema_change(sql: &str) -> Option<(Kind, &str)> {
             {
                 return None;
             }
-            return Some((kind, parts.get(1)?.as_str()));
+            return Some((
+                kind,
+                parts.get(1)?.as_str(),
+                parts.get(2).map(|m| m.as_str()),
+            ));
         }
     }
     None
@@ -121,9 +126,10 @@ impl Script {
         let mut commands = Vec::new();
         let mut tables = BTreeMap::<String, Vec<String>>::new();
         let sql_body = sheet.body.trim_ascii_end();
-        if let Some((kind, name)) = schema_change(sql_body) {
+        if let Some((kind, name, column)) = schema_change(sql_body) {
             return Some(Self {
                 kind,
+                added_column: column.map(str::to_owned),
                 tables: BTreeMap::from([(name.to_owned(), Vec::new())]),
                 commands: vec![Command {
                     sql: sql_body.to_owned(),
@@ -171,6 +177,7 @@ impl Script {
         Some(Self {
             tables,
             kind: Kind::Data,
+            added_column: None,
             commands,
             offset: sheet.offset,
             autocommit: sheet.autocommit,
@@ -180,47 +187,71 @@ impl Script {
     }
 
     pub(super) fn supports(&self, metadata: &str) -> bool {
+        Self::supports_sequence(metadata, [self])
+    }
+
+    // Track only the integer columns the bounded grammar can introduce.
+    // Never overwrite an existing definition when a retry skips older DDL.
+    pub(super) fn supports_sequence<'a>(
+        metadata: &str,
+        scripts: impl IntoIterator<Item = &'a Script>,
+    ) -> bool {
         let Ok(meta) = serde_json::from_str::<serde_json::Value>(metadata) else {
             return false;
         };
-        if self.kind == Kind::Create {
-            return true;
+        let catalog = &meta["schemas"][0]["tables"];
+        let tables = catalog.as_array().map(Vec::as_slice).unwrap_or_default();
+        let mut additions = BTreeMap::<&str, Vec<&str>>::new();
+        for script in scripts {
+            for (name, written) in &script.tables {
+                let extra = additions.entry(name.as_str()).or_default();
+                let existing = tables.iter().find(|t| t["name"] == name.as_str());
+                if script.kind == Kind::Create {
+                    if existing.is_none() && extra.is_empty() {
+                        extra.push("id");
+                        extra.extend(script.added_column.as_deref());
+                    }
+                    continue;
+                }
+                let supported = match existing {
+                    Some(table) => script.supports_table(table, written, extra),
+                    None => {
+                        extra.contains(&"id") && written.iter().all(|f| extra.contains(&f.as_str()))
+                    }
+                };
+                if !supported {
+                    return false;
+                }
+                extra.extend(script.added_column.as_deref());
+            }
         }
-        meta["schemas"][0]["tables"]
-            .as_array()
-            .is_some_and(|tables| {
-                self.tables.iter().all(|(name, written)| {
-                    tables.iter().any(|t| {
-                        t["name"] == name.as_str()
-                            && t["engine"] == "InnoDB"
-                            && t["indexes"].as_array().is_some_and(|indexes| {
-                                indexes.iter().any(|k| {
-                                    k["primary"] == true && k["expressions"] == json!(["id"])
-                                })
-                            })
-                            && t["columns"].as_array().is_some_and(|cols| {
-                                // Generated values are recomputed by InnoDB. Only
-                                // the writable columns can appear in assignments.
-                                let writable = |field: &str| {
-                                    cols.iter().any(|c| {
-                                        c["name"] == field && c.get("generation").is_none()
-                                    })
-                                };
-                                writable("id")
-                                    && written.iter().all(|field| writable(field))
-                                    && cols.iter().all(|c| {
-                                        matches!(c["type"].as_str(), Some("int" | "bigint"))
-                                            && c.get("generation").is_none_or(|g| {
-                                                self.kind == Kind::Data
-                                                    && matches!(
-                                                        g["type"].as_str(),
-                                                        Some("TYPE_STORED" | "TYPE_VIRTUAL")
-                                                    )
-                                            })
-                                    })
+        true
+    }
+
+    fn supports_table(&self, t: &serde_json::Value, written: &[String], extra: &[&str]) -> bool {
+        t["engine"] == "InnoDB"
+            && t["indexes"].as_array().is_some_and(|indexes| {
+                indexes
+                    .iter()
+                    .any(|k| k["primary"] == true && k["expressions"] == json!(["id"]))
+            })
+            && t["columns"].as_array().is_some_and(|cols| {
+                let writable = |field: &str| match cols.iter().find(|c| c["name"] == field) {
+                    Some(c) => c.get("generation").is_none(),
+                    None => extra.contains(&field),
+                };
+                writable("id")
+                    && written.iter().all(|field| writable(field))
+                    && cols.iter().all(|c| {
+                        matches!(c["type"].as_str(), Some("int" | "bigint"))
+                            && c.get("generation").is_none_or(|g| {
+                                self.kind == Kind::Data
+                                    && matches!(
+                                        g["type"].as_str(),
+                                        Some("TYPE_STORED" | "TYPE_VIRTUAL")
+                                    )
                             })
                     })
-                })
             })
     }
 
@@ -476,6 +507,32 @@ impl Script {
 mod tests {
     use super::*;
     #[test]
+    fn release_schema_evolves_only_in_file_order() {
+        let create = Script::parse(
+            "CREATE TABLE credits (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;",
+        )
+        .unwrap();
+        let alter =
+            Script::parse("ALTER TABLE credits ADD COLUMN fee INT NOT NULL DEFAULT 0;").unwrap();
+        let write = Script::parse(
+            "INSERT INTO credits (id, amount) VALUES (1, 4); UPDATE credits SET fee=1 WHERE id=1;",
+        )
+        .unwrap();
+        assert!(Script::supports_sequence("{}", [&create, &alter, &write]));
+        assert!(!Script::supports_sequence("{}", [&create, &write, &alter]));
+        assert!(!Script::supports_sequence("{}", [&alter, &create, &write]));
+        let foreign = json!({"schemas":[{"tables":[{"name":"credits","engine":"MyISAM"}]}]});
+        assert!(!Script::supports_sequence(
+            &foreign.to_string(),
+            [&create, &alter, &write]
+        ));
+        assert!(matches!(
+            alter.backup_plan("alpha"),
+            Some(super::super::backup::Plan::NoRows)
+        ));
+    }
+
+    #[test]
     fn inserts_advance_positions_without_adding_archive_keys() {
         let insert = "INSERT INTO savings (id, amount) VALUES (3, 8);";
         let update = "UPDATE savings SET amount=1 WHERE id=2;";
@@ -545,7 +602,7 @@ mod tests {
         assert_eq!(batch.commands.len(), 1);
         assert!(matches!(
             batch.backup_plan("alpha"),
-            Some(super::super::backup::Plan::Inserts)
+            Some(super::super::backup::Plan::NoRows)
         ));
         assert!(insert(&["(1,2)"; 33].join(",")).is_none());
         for bad in [

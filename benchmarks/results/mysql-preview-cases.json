@@ -6257,6 +6257,16 @@
       ],
       "logs": [
         {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
+        {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
             "type": "BEGIN"
@@ -6904,6 +6914,16 @@
       ],
       "logs": [
         {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
+        {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
             "type": "BEGIN"
@@ -7254,6 +7274,16 @@
         ]
       ],
       "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
         {
           "type": "COMMAND_EXECUTE",
           "commandExecute": {
@@ -7622,6 +7652,16 @@
         ]
       ],
       "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -8012,6 +8052,16 @@
         ]
       ],
       "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -8414,6 +8464,16 @@
         ]
       ],
       "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {}
+          }
+        },
         {
           "type": "TRANSACTION_CONTROL",
           "transactionControl": {
@@ -8830,6 +8890,130 @@
         {
           "type": "RELEASE_FILE_EXECUTE",
           "releaseFileExecute": {
+            "version": "000a",
+            "filePath": "v000a.sql"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 80
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        },
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "000b",
+            "filePath": "v000b.sql"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 58
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "allAffectedRows": [
+              "0"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        },
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
+            "version": "000c",
+            "filePath": "v000c.sql"
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 47
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 84,
+              "start": 47
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        },
+        {
+          "type": "RELEASE_FILE_EXECUTE",
+          "releaseFileExecute": {
             "version": "001",
             "filePath": "v001.sql"
           }
@@ -8949,6 +9133,50 @@
                   "dataSize": "16384"
                 },
                 {
+                  "name": "credits",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "amount",
+                      "position": 2,
+                      "type": "bigint"
+                    },
+                    {
+                      "name": "fee",
+                      "position": 3,
+                      "default": "'0'",
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "utf8mb4_0900_ai_ci",
+                  "charset": "utf8mb4",
+                  "rowCount": "1",
+                  "dataSize": "16384"
+                },
+                {
                   "name": "ledger",
                   "columns": [
                     {
@@ -9048,7 +9276,7 @@
           "characterSet": "utf8mb4",
           "collation": "utf8mb4_0900_ai_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `credits`\n--\nCREATE TABLE `credits` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
       ],
       "audit": 2,
       "delivery": [
@@ -9122,6 +9350,39 @@
       "versioned": {
         "versions": [
           [
+            "000a",
+            {
+              "file": "v000a.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "331107e728be705b1469ca7985db3b6b5c79991afd09839f38d132444c4cadba"
+            }
+          ],
+          [
+            "000b",
+            {
+              "file": "v000b.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "48aeb970737ee11bd36c7db90683b378522ce79f1ddb0f662ade2e4fd256f534"
+            }
+          ],
+          [
+            "000c",
+            {
+              "file": "v000c.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+            }
+          ],
+          [
             "001",
             {
               "file": "v001.sql",
@@ -9137,6 +9398,139 @@
         "log": {
           "name": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18/log",
           "entries": [
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "recorded",
+              "releaseFileExecute": {
+                "version": "000a",
+                "filePath": "v000a.sql"
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "BEGIN"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "recorded",
+              "commandExecute": {
+                "logTime": "recorded",
+                "range": {
+                  "end": 80
+                },
+                "response": {
+                  "logTime": "recorded",
+                  "allAffectedRows": [
+                    "0"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "COMMIT"
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "recorded",
+              "releaseFileExecute": {
+                "version": "000b",
+                "filePath": "v000b.sql"
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "BEGIN"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "recorded",
+              "commandExecute": {
+                "logTime": "recorded",
+                "range": {
+                  "end": 58
+                },
+                "response": {
+                  "logTime": "recorded",
+                  "allAffectedRows": [
+                    "0"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "COMMIT"
+              }
+            },
+            {
+              "type": "RELEASE_FILE_EXECUTE",
+              "logTime": "recorded",
+              "releaseFileExecute": {
+                "version": "000c",
+                "filePath": "v000c.sql"
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "BEGIN"
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "recorded",
+              "commandExecute": {
+                "logTime": "recorded",
+                "range": {
+                  "end": 47
+                },
+                "response": {
+                  "logTime": "recorded",
+                  "affectedRows": "1",
+                  "allAffectedRows": [
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "COMMAND_EXECUTE",
+              "logTime": "recorded",
+              "commandExecute": {
+                "logTime": "recorded",
+                "range": {
+                  "start": 47,
+                  "end": 84
+                },
+                "response": {
+                  "logTime": "recorded",
+                  "affectedRows": "1",
+                  "allAffectedRows": [
+                    "1"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "TRANSACTION_CONTROL",
+              "logTime": "recorded",
+              "transactionControl": {
+                "type": "COMMIT"
+              }
+            },
             {
               "type": "RELEASE_FILE_EXECUTE",
               "logTime": "recorded",
@@ -9223,7 +9617,8 @@
           ]
         },
         "rows": "1\t40\n2\t99",
-        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "credits": "1\t4\t1"
       }
     },
     {
@@ -9519,6 +9914,50 @@
                   "dataSize": "16384"
                 },
                 {
+                  "name": "credits",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "amount",
+                      "position": 2,
+                      "type": "bigint"
+                    },
+                    {
+                      "name": "fee",
+                      "position": 3,
+                      "default": "'0'",
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "utf8mb4_0900_ai_ci",
+                  "charset": "utf8mb4",
+                  "rowCount": "1",
+                  "dataSize": "16384"
+                },
+                {
                   "name": "ledger",
                   "columns": [
                     {
@@ -9632,7 +10071,7 @@
           "characterSet": "utf8mb4",
           "collation": "utf8mb4_0900_ai_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `credits`\n--\nCREATE TABLE `credits` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
       ],
       "audit": 2,
       "delivery": [
@@ -9709,6 +10148,39 @@
       "transfers": "1\t5",
       "versioned": {
         "versions": [
+          [
+            "000a",
+            {
+              "file": "v000a.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "331107e728be705b1469ca7985db3b6b5c79991afd09839f38d132444c4cadba"
+            }
+          ],
+          [
+            "000b",
+            {
+              "file": "v000b.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "48aeb970737ee11bd36c7db90683b378522ce79f1ddb0f662ade2e4fd256f534"
+            }
+          ],
+          [
+            "000c",
+            {
+              "file": "v000c.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+            }
+          ],
           [
             "001",
             {
@@ -9835,7 +10307,8 @@
           ]
         },
         "rows": "1\t40\n2\t2\n3\t8",
-        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "credits": "1\t4\t1"
       }
     },
     {
@@ -10068,6 +10541,50 @@
                   "dataSize": "16384"
                 },
                 {
+                  "name": "credits",
+                  "columns": [
+                    {
+                      "name": "id",
+                      "position": 1,
+                      "type": "int"
+                    },
+                    {
+                      "name": "amount",
+                      "position": 2,
+                      "type": "bigint"
+                    },
+                    {
+                      "name": "fee",
+                      "position": 3,
+                      "default": "'0'",
+                      "type": "int"
+                    }
+                  ],
+                  "indexes": [
+                    {
+                      "name": "PRIMARY",
+                      "expressions": [
+                        "id"
+                      ],
+                      "keyLength": [
+                        "-1"
+                      ],
+                      "descending": [
+                        false
+                      ],
+                      "type": "BTREE",
+                      "unique": true,
+                      "primary": true,
+                      "visible": true
+                    }
+                  ],
+                  "engine": "InnoDB",
+                  "collation": "utf8mb4_0900_ai_ci",
+                  "charset": "utf8mb4",
+                  "rowCount": "1",
+                  "dataSize": "16384"
+                },
+                {
                   "name": "ledger",
                   "columns": [
                     {
@@ -10181,7 +10698,7 @@
           "characterSet": "utf8mb4",
           "collation": "utf8mb4_0900_ai_ci"
         },
-        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
+        "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `credits`\n--\nCREATE TABLE `credits` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;\n"
       ],
       "audit": 2,
       "delivery": [
@@ -10263,6 +10780,39 @@
       "versioned": {
         "versions": [
           [
+            "000a",
+            {
+              "file": "v000a.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "331107e728be705b1469ca7985db3b6b5c79991afd09839f38d132444c4cadba"
+            }
+          ],
+          [
+            "000b",
+            {
+              "file": "v000b.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "48aeb970737ee11bd36c7db90683b378522ce79f1ddb0f662ade2e4fd256f534"
+            }
+          ],
+          [
+            "000c",
+            {
+              "file": "v000c.sql",
+              "type": "VERSIONED",
+              "project": "alpha",
+              "release": "projects/alpha/releases/train",
+              "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+              "sheetSha256": "b1f0d43eea5dc5fa0cf769eb34f85b7eb6bfe5607816de9cf84ae15bbdd44aa5"
+            }
+          ],
+          [
             "001",
             {
               "file": "v001.sql",
@@ -10311,7 +10861,8 @@
           ]
         },
         "rows": "1\t40\n2\t2\n3\t8",
-        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci"
+        "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
+        "credits": "1\t4\t1"
       }
     },
     {
@@ -10633,7 +11184,7 @@
       "journal": "8",
       "ddl": "ledger\tCREATE TABLE `ledger` (\\n  `id` int NOT NULL,\\n  `amount` bigint NOT NULL,\\n  `fee` int NOT NULL DEFAULT '0',\\n  `settled` int NOT NULL DEFAULT '0',\\n  PRIMARY KEY (`id`),\\n  KEY `by_fee` (`fee`),\\n  KEY `by_amount` (`amount`)\\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci",
       "ledger": "1\t40\t0\n2\t2\t0\n3\t8\t0",
-      "dump": "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  `settled` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;"
+      "dump": "SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO';\nSET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0;\nSET @OLD_FOREIGN_KEY_CHECKS=@@FOREIGN_KEY_CHECKS, FOREIGN_KEY_CHECKS=0;\n--\n-- Table structure for `accounts`\n--\nCREATE TABLE `accounts` (\n  `id` int NOT NULL,\n  `balance` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `credits`\n--\nCREATE TABLE `credits` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  `fee` int NOT NULL DEFAULT '0',\n  `settled` int NOT NULL DEFAULT '0',\n  PRIMARY KEY (`id`),\n  KEY `by_amount` (`amount`),\n  KEY `by_fee` (`fee`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\n--\n-- Table structure for `transfers`\n--\nCREATE TABLE `transfers` (\n  `id` int NOT NULL,\n  `amount` bigint NOT NULL,\n  PRIMARY KEY (`id`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;\n\nSET FOREIGN_KEY_CHECKS=@OLD_FOREIGN_KEY_CHECKS;\nSET UNIQUE_CHECKS=@OLD_UNIQUE_CHECKS;\nSET SQL_MODE=@OLD_SQL_MODE;"
     },
     {
       "name": "prior backup 1",

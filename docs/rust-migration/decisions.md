@@ -2652,3 +2652,10 @@ Count plain inserts when calculating archive positions and exclude them
 from the restore SQL. A restore recovers old rows, leaving inserts in place.
 The preview accepts the same bounded integer insert syntax as execution.
 Upserts and REPLACE are outside this scope.
+
+### MySQL release schema dependencies
+
+Versioned files use the revision ledger even when the task requests
+prior backup. Standard additive DDL still checks for an archive database
+and logs an empty backup detail. Keep live definitions on retry so an
+earlier CREATE cannot mask an incompatible existing table.

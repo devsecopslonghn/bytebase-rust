@@ -77,8 +77,12 @@ impl Script {
         &self,
         database: &str,
     ) -> Option<Plan> {
-        if self.kind != Kind::Data
-            || self.offset != 0
+        // Additive DDL passes through the archive database lookup and
+        // logs an empty detail. No table copy or synchronization is needed.
+        if self.kind != Kind::Data {
+            return Some(Plan::NoRows);
+        }
+        if self.offset != 0
             || database.is_empty()
             || database.eq_ignore_ascii_case(ARCHIVE)
             || !database
@@ -137,7 +141,7 @@ impl Script {
             }
         }
         if groups.is_empty() {
-            Some(Plan::Inserts)
+            Some(Plan::NoRows)
         } else {
             Some(Plan::MysqlRows { groups })
         }

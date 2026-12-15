@@ -5547,3 +5547,25 @@ the second copy preserved the first copy. Restart after both copies left
 the source unchanged. With txn-mode off, cancellation, duplicate keys
 and process loss preserved earlier committed commands.
 See benchmarks/results/m2-mysql-mixed-archive-* for timing and suite totals.
+
+### 2026-12-16 MySQL release schema dependencies
+
+[CI 49605056017](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49605056017) passed all seven jobs on
+dd9f7d720e892f0dee56620165c2e799960678a5 in 29 min 42 s.
+
+[CI 49611373773](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49611373773) on 4d8777bfaf42d3fe11cdbd20fae18831f48d00fc was pending at local freeze.
+
+On base 4d8777b, incremental check took 3 s and 64 focused tests
+took 41 s. The debug build took 48 s. The debug comparison took
+159 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (521 passed, 5 ignored). One release build took 694 s.
+The 7 affected suites took 478 s on that release, with 163 paired
+cases, 20 Connect-Web calls and 8 Rust checks. Full CI pending.
+
+Compared CREATE, ALTER and index sheets requesting prior backup.
+The six-file release created a table, added a column and wrote to both
+columns before a later duplicate key stopped the run. Retry skipped
+four applied versions. The final run applied no files. Checked managed
+rows, revisions, schema snapshots, release metadata, API logs and the
+absence of archive copies for versioned files.
+See benchmarks/results/m2-mysql-release-schema-* for timing and suite totals.

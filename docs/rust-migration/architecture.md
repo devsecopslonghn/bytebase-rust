@@ -2374,3 +2374,11 @@ Each MySQL command carries its validated target through execution and
 backup planning. Atomic transactions lock all targets in sorted order.
 With txn-mode off each transaction locks its own table and checks the
 live InnoDB key before writing. The worker logs success after commit.
+
+### MySQL release schema dependencies
+
+The MySQL release worker reads the active version set before claim and
+again at execution. It checks pending files in order against the live
+catalog plus integer columns introduced by earlier pending files. This
+temporary view is local to validation. Normal schema sync persists the
+actual target definitions after execution.
