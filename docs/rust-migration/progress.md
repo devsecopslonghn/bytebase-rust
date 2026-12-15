@@ -2796,3 +2796,10 @@ Versioned MySQL releases can use integer columns introduced earlier
 in the same release. Tested standard DDL and versioned tasks with prior
 backup enabled. Declarative releases and arbitrary DDL remain open.
 Full CI pending.
+
+### 2026-12-16 Versioned retries after sheet retirement
+
+Versioned retries use applied revisions before fetching pending sheets
+in PostgreSQL and MySQL. Concurrent revision removal after claim and
+declarative release support still need separate verification.
+Full CI pending.

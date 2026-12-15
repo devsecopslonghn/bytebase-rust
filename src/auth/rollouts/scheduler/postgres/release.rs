@@ -13,6 +13,7 @@ use tokio_postgres_rustls::MakeRustlsConnect;
 pub(super) struct Release {
     name: String,
     files: Vec<File>,
+    skipped: HashSet<String>,
 }
 
 struct File {
@@ -45,14 +46,39 @@ impl Release {
             return None;
         }
         let project: &str = row.get(0);
-        let hashes: Vec<&str> = entries
-            .iter()
-            .map(|file| {
-                file["sheetSha256"]
-                    .as_str()
-                    .filter(|sha| sha.len() == 64 && sha.bytes().all(|c| c.is_ascii_hexdigit()))
-            })
-            .collect::<Option<_>>()?;
+        // A durable revision wins before any sheet lookup. A retry can
+        // outlive archived sheet references from earlier release files.
+        let mut versions = Vec::with_capacity(entries.len());
+        for file in entries {
+            let version = file["version"].as_str().filter(|v| !v.is_empty())?;
+            if versions.contains(&version) {
+                return None;
+            }
+            versions.push(version);
+        }
+        let skipped = Self::applied(tx, row.get(4), row.get(5), &versions)
+            .await
+            .ok()?;
+        let mut pending = Vec::new();
+        let mut hashes = Vec::new();
+        for (entry, version) in entries.iter().zip(versions) {
+            if skipped.contains(version) {
+                continue;
+            }
+            let path = entry["path"].as_str().filter(|v| !v.is_empty())?;
+            let sha = entry["sheetSha256"]
+                .as_str()
+                .filter(|sha| sha.len() == 64 && sha.bytes().all(|c| c.is_ascii_hexdigit()))?;
+            pending.push((version, path, sha));
+            hashes.push(sha);
+        }
+        if pending.is_empty() {
+            return Some(Self {
+                name: row.get(16),
+                files: Vec::new(),
+                skipped,
+            });
+        }
         // Fetch each blob once, even when several versions use the same sheet.
         let mut sheets = HashMap::new();
         for sheet in tx
@@ -74,14 +100,8 @@ impl Release {
             sheets.insert(sha, text);
         }
         let mut files = Vec::new();
-        let mut versions = HashSet::new();
-        for (entry, sha) in entries.iter().zip(hashes) {
-            let path = entry["path"].as_str().filter(|v| !v.is_empty())?;
-            let version = entry["version"].as_str().filter(|v| !v.is_empty())?;
-            if !versions.insert(version) {
-                return None;
-            }
-            let text = sheets.get(sha)?;
+        for (version, path, sha) in pending {
+            let text = sheets.get(&sha.to_ascii_lowercase())?;
             let script = if mysql {
                 FileScript::Mysql(mysql::Script::parse(text)?)
             } else {
@@ -101,14 +121,14 @@ impl Release {
         Some(Self {
             name: row.get(16),
             files,
+            skipped,
         })
     }
 
-    pub(super) fn supports_mysql(&self, metadata: &str, applied: &HashSet<String>) -> bool {
+    pub(super) fn supports_mysql(&self, metadata: &str) -> bool {
         let scripts = self
             .files
             .iter()
-            .filter(|file| !applied.contains(&file.version))
             .map(|file| match &file.script {
                 FileScript::Mysql(script) => Some(script),
                 FileScript::Postgres(_) => None,
@@ -122,14 +142,21 @@ impl Release {
     pub(super) async fn still_referenced(
         &self,
         tx: &Transaction<'_>,
-        project: &str,
+        job: &Attempt,
     ) -> Result<bool, Error> {
+        if self.current_versions(tx, job).await? != self.skipped {
+            return Ok(false);
+        }
+        if self.files.is_empty() {
+            return Ok(true);
+        }
+        let project = &job.project;
         let hashes: Vec<&str> = self.files.iter().map(|f| f.sha.as_str()).collect();
         let refs = tx
             .query(
                 "SELECT 1 FROM unnest($2::text[]) AS hash JOIN sheet_blob_ref ref
             ON ref.sha256=decode(hash,'hex') WHERE ref.project=$1 FOR KEY SHARE OF ref",
-                &[&project, &hashes],
+                &[project, &hashes],
             )
             .await?;
         Ok(refs.len() == hashes.len())
@@ -158,17 +185,31 @@ impl Release {
         Ok(())
     }
 
-    pub(super) async fn applied(
+    async fn current_versions(
         &self,
+        db: &impl tokio_postgres::GenericClient,
         job: &Attempt,
-        db: &Client,
     ) -> Result<HashSet<String>, Error> {
-        let versions: Vec<&str> = self.files.iter().map(|f| f.version.as_str()).collect();
+        let versions: Vec<&str> = self
+            .files
+            .iter()
+            .map(|f| f.version.as_str())
+            .chain(self.skipped.iter().map(String::as_str))
+            .collect();
+        Self::applied(db, &job.instance, &job.database, &versions).await
+    }
+
+    async fn applied(
+        db: &impl tokio_postgres::GenericClient,
+        instance: &str,
+        database: &str,
+        versions: &[&str],
+    ) -> Result<HashSet<String>, Error> {
         let applied: HashSet<String> = db
             .query(
                 "SELECT version FROM revision WHERE instance=$1 AND db_name=$2
             AND version=ANY($3) AND deleted_at IS NULL AND payload->>'type'='VERSIONED'",
-                &[&job.instance, &job.database, &versions],
+                &[&instance, &database, &versions],
             )
             .await?
             .iter()
@@ -185,8 +226,12 @@ impl Release {
         canceled: &mut oneshot::Receiver<()>,
         history: &str,
     ) -> Result<(), Error> {
-        let applied = self.applied(job, db).await?;
+        let applied = self.current_versions(db, job).await?;
         let result = async {
+            // Never report success for a skipped file invalidated after claim.
+            if !self.skipped.is_subset(&applied) {
+                return Err(Error::Other("release revision changed after claim".into()));
+            }
             for file in &self.files {
                 if applied.contains(&file.version) {
                     continue;

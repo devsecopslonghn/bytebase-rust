@@ -114,6 +114,12 @@ def exercise(urls, ports, targets):
             sql(url, 'DELETE FROM audit_log')
             if i == 2:
                 sql(managed, 'DELETE FROM accounts WHERE id=2')
+                # The first revision committed before the duplicate. Retiring
+                # its reference must not stall retry or the all-applied run.
+                assert sql(url, """DELETE FROM sheet_blob_ref WHERE project='alpha'
+                    AND sha256=(SELECT decode(payload->>'sheetSha256','hex') FROM revision
+                    WHERE version='001' AND deleted_at IS NULL AND db_name='alpha')
+                    RETURNING 1""")=='1'
             reply = schedule(port, plan, OWNER)
             assert reply['status'] == 200 and reply['body'] == {}, reply
         states = []
@@ -136,6 +142,10 @@ def exercise(urls, ports, targets):
         logged = [e['releaseFileExecute']['version'] for e in go['logs'] if e['type'] == 'RELEASE_FILE_EXECUTE']
         assert logged == [['001', '002'], ['002', '003'], []][i-1]
         cases.append(go)
+    for url in urls:
+        assert sql(url,"""INSERT INTO sheet_blob_ref(project,sha256)
+            SELECT 'alpha',decode(payload->>'sheetSha256','hex') FROM revision
+            WHERE version='001' AND deleted_at IS NULL AND db_name='alpha' RETURNING 1""")=='1'
     return cases
 
 
@@ -276,7 +286,33 @@ def interrupted(root, urls, targets, binaries):
             assert data['history'][-1][0] == 'PENDING'
             states.append(data)
         assert states[0] == states[1], states
-        return dict(interrupted='second revision', state=states[0])
+        crashed=dict(interrupted='second revision', state=states[0])
+        # Another owner reconciles the committed second file exactly as the
+        # new attempt is claimed. Replaying it would hit a duplicate key.
+        for url in urls:
+            sql(url,"""CREATE FUNCTION reconcile_revision() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    INSERT INTO revision(instance,db_name,version,payload)
+                    VALUES ('local','alpha','002','{"type":"VERSIONED"}');
+                    RETURN NEW;
+                END $$;
+                CREATE TRIGGER reconcile_revision AFTER UPDATE OF status ON task_run
+                    FOR EACH ROW WHEN (NEW.id=2 AND NEW.status='RUNNING' AND OLD.status='AVAILABLE')
+                    EXECUTE FUNCTION reconcile_revision();
+                INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',2,2,0,'AVAILABLE')""")
+        resumed=[]
+        for url,(_,managed) in zip(urls,targets):
+            wait_for(url,"SELECT status FROM task_run WHERE id=2",'DONE')
+            wait_for(url,"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id=2",'1')
+            data=snapshot(url,managed,2,2)
+            assert data['rows']=='1|30\n2|20' and data['db']['release']==RELEASE,data
+            assert [v[0] for v in data['versions']]==['001','002','003'],data
+            assert [e['releaseFileExecute']['version'] for e in data['logs']
+                    if e['type']=='RELEASE_FILE_EXECUTE']==['003'],data
+            assert [h[0] for h in data['history'][-2:]]==['PENDING','DONE'],data
+            resumed.append(data)
+        assert resumed[0]==resumed[1],resumed
+        return [crashed,dict(reconciled='second revision at claim',state=resumed[0])]
 
 
 def main():
@@ -297,7 +333,7 @@ def main():
         cases = []
 
         def after_stop(urls):
-            cases.append(interrupted(root, urls, targets, binaries))
+            cases.extend(interrupted(root, urls, targets, binaries))
 
         with servers(root, *binaries, prefix='task-versioned', after_stop=after_stop) as (urls, go, rust):
             cases.extend(exercise(urls, [go, rust], targets))

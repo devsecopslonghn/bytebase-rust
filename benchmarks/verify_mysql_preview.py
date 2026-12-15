@@ -888,6 +888,11 @@ def transactions(root,prefix,go,rust,ports):
                     execute('INSERT INTO ledger (id,amount) VALUES (2,99)')
                 elif number==19:
                     execute('DELETE FROM ledger WHERE id=2')
+                    removed=sql(url,"""DELETE FROM sheet_blob_ref WHERE project='alpha'
+                        AND sha256 IN (SELECT decode(payload->>'sheetSha256','hex') FROM revision
+                        WHERE instance='local' AND db_name='alpha' AND deleted_at IS NULL)
+                        RETURNING 1""")
+                    assert removed.splitlines()==['1']*4,removed
                 sql(url,f"INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{number},{number},0,'AVAILABLE')")
             compare(number,status,'1\t20\n2\t5')
             current=records[-1]

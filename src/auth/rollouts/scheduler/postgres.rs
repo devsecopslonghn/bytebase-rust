@@ -405,8 +405,7 @@ impl AuthService {
                     };
                     let supported = match &job.work {
                         Work::Mysql(script) => script.supports(&snapshot.metadata),
-                        Work::Versioned(release) => release
-                            .supports_mysql(&snapshot.metadata, &release.applied(&job, &db).await?),
+                        Work::Versioned(release) => release.supports_mysql(&snapshot.metadata),
                         _ => false,
                     };
                     return Ok(supported.then_some(snapshot));
@@ -434,7 +433,7 @@ impl AuthService {
                 return Ok(false);
             }
             if let Work::Versioned(release) = &job.work
-                && !release.still_referenced(&tx, &job.project).await?
+                && !release.still_referenced(&tx, &job).await?
             {
                 return Ok(more);
             }

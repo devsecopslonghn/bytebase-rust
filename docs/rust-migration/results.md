@@ -5569,3 +5569,25 @@ four applied versions. The final run applied no files. Checked managed
 rows, revisions, schema snapshots, release metadata, API logs and the
 absence of archive copies for versioned files.
 See benchmarks/results/m2-mysql-release-schema-* for timing and suite totals.
+
+### 2026-12-16 Versioned retries after sheet retirement
+
+[CI 49611373773](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49611373773) passed all seven jobs on
+4d8777bfaf42d3fe11cdbd20fae18831f48d00fc in 28 min 25 s.
+
+[CI 49617363242](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49617363242) on ed1ce356298b97ec854669f03c1d527bfb70e213 was pending at local freeze.
+
+On base ed1ce35, incremental check took 3 s and 64 focused tests
+took 11 s. The debug build took 41 s. The debug comparison took
+33 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (521 passed, 5 ignored). One release build took 696 s.
+The 6 affected suites took 473 s on that release, with 163 paired
+cases, 20 Connect-Web calls and 8 Rust checks. Full CI pending.
+
+Removed the project reference for the first applied PostgreSQL file
+and four applied MySQL files before retry. Compared partial failure,
+resumption and all-applied execution, including command logs, revision
+history and durable rows. The PostgreSQL verifier also checks permission
+denial, cancellation and crash recovery. A revision recorded at claim
+prevented replay of a committed insert after restart.
+See benchmarks/results/m2-versioned-resume-* for timing and suite totals.

@@ -2382,3 +2382,11 @@ again at execution. It checks pending files in order against the live
 catalog plus integer columns introduced by earlier pending files. This
 temporary view is local to validation. Normal schema sync persists the
 actual target definitions after execution.
+
+### Versioned retries after sheet retirement
+
+Versioned tasks filter the ordered file list against active revisions
+for the target instance and database before reading any sheet content.
+Only pending files go through the project reference and digest checks.
+An all-applied task bypasses the content query. The worker compares
+revisions again before claim and reads them once more before execution.

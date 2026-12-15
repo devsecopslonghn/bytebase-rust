@@ -2659,3 +2659,11 @@ Versioned files use the revision ledger even when the task requests
 prior backup. Standard additive DDL still checks for an archive database
 and logs an empty backup detail. Keep live definitions on retry so an
 earlier CREATE cannot mask an incompatible existing table.
+
+### Versioned retries after sheet retirement
+
+A durable revision still counts after the project retires its sheet
+reference. A deleted revision does not count. If a skipped version
+disappears after claim, fail before executing the remaining files to
+avoid reporting a partial release as complete. This last race is a
+Rust guard with no differential result yet.
