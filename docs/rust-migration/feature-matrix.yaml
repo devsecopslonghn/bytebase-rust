@@ -1548,7 +1548,8 @@
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
-        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1647,7 +1648,8 @@
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
-        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json",
+        "benchmarks/results/m2-mysql-generated-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -3063,7 +3065,8 @@
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
-        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
       ],
       "dependencies": [
         "metadata",
@@ -3185,7 +3188,8 @@
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
-        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json",
+        "benchmarks/results/m2-mysql-generated-backup-affected.json"
       ],
       "status": "implementing"
     },
@@ -3564,7 +3568,8 @@
         "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
-        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay."
+        "Cancel MySQL prior backup while INSERT SELECT waits on the source row. Preserve the empty archive and leave migration history unchanged. Recover a durable copy interrupted before completion logging without replay.",
+        "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3626,7 +3631,8 @@
         "benchmarks/results/m2-mysql-batch-backup-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
         "benchmarks/results/m2-mysql-review-conditions-affected.json",
-        "benchmarks/results/m2-mysql-backup-cancel-affected.json"
+        "benchmarks/results/m2-mysql-backup-cancel-affected.json",
+        "benchmarks/results/m2-mysql-generated-backup-affected.json"
       ],
       "status": "implementing"
     },

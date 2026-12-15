@@ -354,6 +354,10 @@ def backups(root,prefix,go,rust,ports,cancel_only):
             execute('CREATE TABLE durable(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO durable VALUES (1,42),(2,7)')
             execute("CREATE TABLE held(id INT PRIMARY KEY,amount BIGINT NOT NULL) ENGINE=InnoDB; INSERT INTO held VALUES (1,42)")
             managed.append(execute)
+            execute("""CREATE TABLE computed(id INT PRIMARY KEY, amount BIGINT NOT NULL,
+                doubled BIGINT GENERATED ALWAYS AS (amount * 2) STORED,
+                remaining BIGINT GENERATED ALWAYS AS (amount - 1) VIRTUAL) ENGINE=InnoDB;
+                INSERT INTO computed (id,amount) VALUES (1,42),(2,7)""")
             clients.append((command,env))
             config=json.loads(admin_metadata(number))
             config['engine']='MYSQL'
@@ -370,10 +374,14 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 (6,'UPDATE savings SET amount=amount - 2 WHERE id=1;\nUPDATE savings SET amount=amount + 2 WHERE id=3; UPDATE savings SET amount=37 WHERE id=1;','DONE','1\t37\n3\t11','1\t38\n3\t9'),
                 (7,'DELETE FROM savings WHERE id=1; DELETE FROM savings WHERE id=3; DELETE FROM savings WHERE id=8;','DONE','','1\t37\n3\t11'),
                 (8,'INSERT INTO savings (id, amount) VALUES (1, 50); INSERT INTO savings (id, amount) VALUES (2, 4);','DONE','1\t50\n2\t4',None),
-                (9,'UPDATE savings SET amount=9 WHERE id=1; DELETE FROM savings WHERE id=2;','FAILED','1\t50\n2\t4',None)]:
+                (9,'UPDATE savings SET amount=9 WHERE id=1; DELETE FROM savings WHERE id=2;','FAILED','1\t50\n2\t4',None),
+                (12,'UPDATE computed SET amount=amount + 1 WHERE id=1;','DONE','1\t43\t86\t42\n2\t7\t14\t6','1\t42\t84\t41'),
+                (13,'DELETE FROM computed WHERE id=2;','DONE','1\t43\t86\t42','2\t7\t14\t6')]:
+            source='computed' if i in (12,13) else 'savings'
+            read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
                 break
-            original=[execute('SELECT * FROM savings ORDER BY id') for execute in managed]
+            original=[execute(read) for execute in managed]
             assert original[0]==original[1]
             for url in urls:
                 if i==3:
@@ -392,35 +400,37 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                     'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={i}),
                     'audit',(SELECT count(*) FROM audit_log),
                     'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id={i}))"""))
-                state['rows']=execute('SELECT * FROM savings ORDER BY id')
+                state['rows']=execute(read)
                 assert state['rows']==expected,state
                 state['view']=log_view(url,port,i,i)
                 if i==9:
                     assert 'mixed DML' in state['run'][1]['detail'],state
                     assert [entry['type'] for entry in state['logs']]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END'],state
                 tables=execute('SHOW TABLES FROM bbdataarchive').splitlines()
-                assert len(tables)==min(4,max(0,i-3)),state
+                assert len(tables)==min(4,max(0,i-3))+max(0,i-11),state
                 if archived is not None:
                     event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                     item,=event['priorBackupEnd']['priorBackupDetail']['items']
                     name=item['targetTable']['table']
-                    assert re.fullmatch(r'_\d{14}_savings_alpha',name) and name in tables,name
+                    assert re.fullmatch(rf'_\d{{14}}_{source}_alpha',name) and name in tables,name
                     state['archive']=execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')
                     assert state['archive']==archived,state
                     state['comment']=execute(f"SELECT table_comment FROM information_schema.tables WHERE table_schema='bbdataarchive' AND table_name='{name}'")
-                    assert state['comment']==f'task {i}, source table (alpha, savings)',state
+                    assert state['comment']==f'task {i}, source table (alpha, {source})',state
                     resource=f'projects/alpha/plans/{i}/rollout/stages/prod/tasks/{i}/taskRuns/{i}'
                     assert call(port,dict(name=resource),'',PREVIEW,{})['status']==401
                     reply=call(port,dict(name=resource),'',PREVIEW,{'Authorization':'Bearer '+jwt(OWNER)})
                     assert reply['status']==200,reply
                     restore=reply['body']['statement']
                     assert name in restore,restore
+                    if source=='computed':
+                        assert 'doubled' not in restore and 'remaining' not in restore,restore
                     state['restore']=restore
-                    state['restored']=execute('BEGIN; '+restore+'\nSELECT * FROM savings ORDER BY id; ROLLBACK;')
+                    state['restored']=execute('BEGIN; '+restore+'\n'+read+'; ROLLBACK;')
                     assert state['restored']==original[0],state
-                    assert execute('SELECT * FROM savings ORDER BY id')==expected
+                    assert execute(read)==expected
                     state['audit_after']=sql(url,'SELECT count(*) FROM audit_log')
-                    state=json.loads(json.dumps(state).replace(name,'_TIMESTAMP_savings_alpha'))
+                    state=json.loads(json.dumps(state).replace(name,f'_TIMESTAMP_{source}_alpha'))
                 states.append(state)
             assert states[0]==states[1],(i,states)
             records.append(dict(name='prior backup '+str(i),**states[0]))

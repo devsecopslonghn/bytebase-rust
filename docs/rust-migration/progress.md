@@ -2755,3 +2755,8 @@ Full CI pending.
 Task cancellation now interrupts MySQL backup queries that wait on
 a source row. Multi-table backup and general expressions remain open.
 Full CI pending.
+
+### 2026-12-15 MySQL generated columns in prior backups
+
+MySQL integer DML supports generated columns outside the write set.
+General SQL and multi-table changes remain open. Full CI pending.

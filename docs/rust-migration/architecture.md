@@ -2337,3 +2337,9 @@ active backup step in the public log before marking the run canceled.
 
 The archive commit precedes the completion event. After a crash in this
 window, the stale owner check fails the run without replaying the DML.
+
+### Generated MySQL backup columns
+
+InnoDB data sheets record explicit insert and update fields. Check
+each field against synchronized table metadata. The backup reads
+writable columns in ordinal order, leaving generated values to MySQL.

@@ -24,6 +24,7 @@ async fn interrupt(connection_id: u32, opts: mysql_async::OptsBuilder) {
 pub(super) struct Script {
     table: String,
     commands: Vec<String>,
+    written: Vec<String>,
     offset: usize,
     has_bom: bool,
     kind: Kind,
@@ -112,6 +113,7 @@ impl Script {
             _ => return None,
         };
         let mut commands = Vec::new();
+        let mut written = Vec::new();
         let mut table = None;
         let sql_body = sheet.body.trim_ascii_end();
         if let Some((kind, name)) = schema_change(sql_body) {
@@ -119,6 +121,7 @@ impl Script {
                 kind,
                 table: name.to_owned(),
                 commands: vec![sql_body.to_owned()],
+                written,
                 offset: sheet.offset,
                 autocommit: sheet.autocommit,
                 has_bom: sql.starts_with('\u{feff}'),
@@ -143,12 +146,16 @@ impl Script {
             {
                 return None;
             }
+            if let Some(field) = parts.get(2).or_else(|| parts.get(4)) {
+                written.push(field.as_str().to_owned());
+            }
             commands.push(cmd.to_owned());
         }
         Some(Self {
             table: table?.to_owned(),
             kind: Kind::Data,
             commands,
+            written,
             offset: sheet.offset,
             autocommit: sheet.autocommit,
             has_bom: sql.starts_with('\u{feff}'),
@@ -175,10 +182,24 @@ impl Script {
                                 .any(|k| k["primary"] == true && k["expressions"] == json!(["id"]))
                         })
                         && t["columns"].as_array().is_some_and(|cols| {
-                            cols.iter().all(|c| {
-                                matches!(c["type"].as_str(), Some("int" | "bigint"))
-                                    && c.get("generation").is_none()
-                            })
+                            // Generated values are recomputed by InnoDB. Only
+                            // the writable columns can appear in assignments.
+                            let writable = |field: &str| {
+                                cols.iter()
+                                    .any(|c| c["name"] == field && c.get("generation").is_none())
+                            };
+                            writable("id")
+                                && self.written.iter().all(|field| writable(field))
+                                && cols.iter().all(|c| {
+                                    matches!(c["type"].as_str(), Some("int" | "bigint"))
+                                        && c.get("generation").is_none_or(|g| {
+                                            self.kind == Kind::Data
+                                                && matches!(
+                                                    g["type"].as_str(),
+                                                    Some("TYPE_STORED" | "TYPE_VIRTUAL")
+                                                )
+                                        })
+                                })
                         })
                 })
             })
@@ -424,6 +445,24 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn generated_columns_are_read_only_for_data_sheets() {
+        let metadata = json!({"schemas":[{"tables":[{"name":"accounts","engine":"InnoDB",
+            "indexes":[{"primary":true,"expressions":["id"]}],
+            "columns":[{"name":"id","type":"int"},{"name":"balance","type":"bigint"},
+                {"name":"total","type":"bigint","generation":{"type":"TYPE_STORED"}},
+                {"name":"due","type":"int","generation":{"type":"TYPE_VIRTUAL"}}]}]}]})
+        .to_string();
+        let check = |sql| Script::parse(sql).unwrap().supports(&metadata);
+        assert!(check("UPDATE accounts SET balance=3 WHERE id=1;"));
+        assert!(check("DELETE FROM accounts WHERE id=1;"));
+        assert!(!check(
+            "UPDATE accounts SET balance=3 WHERE id=1; UPDATE accounts SET total=4 WHERE id=1;"
+        ));
+        assert!(!check("INSERT INTO accounts (id, due) VALUES (1, 2);"));
+        assert!(!check("UPDATE accounts SET missing=3 WHERE id=1;"));
+    }
+
     #[test]
     fn additive_ddl_must_be_the_only_statement() {
         let create =

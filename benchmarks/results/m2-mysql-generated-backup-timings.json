@@ -1,0 +1,143 @@
+{
+  "gates": [
+    {
+      "name": "check",
+      "start": "2026-12-15T22:17:31+07:00",
+      "end": "2026-12-15T22:17:34+07:00",
+      "outcome": "pass",
+      "seconds": 3
+    },
+    {
+      "name": "focused",
+      "start": "2026-12-15T22:17:34+07:00",
+      "end": "2026-12-15T22:18:12+07:00",
+      "outcome": "pass",
+      "seconds": 38
+    },
+    {
+      "name": "debug",
+      "start": "2026-12-15T22:18:12+07:00",
+      "end": "2026-12-15T22:18:51+07:00",
+      "outcome": "pass",
+      "seconds": 39
+    },
+    {
+      "name": "descriptors",
+      "start": "2026-12-15T22:20:31+07:00",
+      "end": "2026-12-15T22:20:32+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "metadata",
+      "start": "2026-12-15T22:20:32+07:00",
+      "end": "2026-12-15T22:20:33+07:00",
+      "outcome": "pass",
+      "seconds": 1
+    },
+    {
+      "name": "fmt",
+      "start": "2026-12-15T22:20:33+07:00",
+      "end": "2026-12-15T22:20:35+07:00",
+      "outcome": "pass",
+      "seconds": 2
+    },
+    {
+      "name": "clippy",
+      "start": "2026-12-15T22:20:35+07:00",
+      "end": "2026-12-15T22:20:45+07:00",
+      "outcome": "pass",
+      "seconds": 10
+    },
+    {
+      "name": "tests",
+      "start": "2026-12-15T22:20:45+07:00",
+      "end": "2026-12-15T22:21:50+07:00",
+      "outcome": "pass",
+      "seconds": 65
+    },
+    {
+      "name": "release",
+      "start": "2026-12-15T22:21:50+07:00",
+      "end": "2026-12-15T22:33:30+07:00",
+      "outcome": "pass",
+      "seconds": 700
+    }
+  ],
+  "debug": [
+    {
+      "name": "mysql_preview_backup",
+      "start": "2026-12-15T22:18:53+07:00",
+      "end": "2026-12-15T22:20:27+07:00",
+      "outcome": "pass",
+      "seconds": 94
+    }
+  ],
+  "release_verifiers": [
+    {
+      "name": "mysql_preview",
+      "start": "2026-12-15T22:33:31+07:00",
+      "end": "2026-12-15T22:37:54+07:00",
+      "outcome": "pass",
+      "seconds": 263
+    },
+    {
+      "name": "task_pg",
+      "start": "2026-12-15T22:37:54+07:00",
+      "end": "2026-12-15T22:38:27+07:00",
+      "outcome": "pass",
+      "seconds": 33
+    },
+    {
+      "name": "task_backup_restart",
+      "start": "2026-12-15T22:38:27+07:00",
+      "end": "2026-12-15T22:38:41+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "name": "task_rollback",
+      "start": "2026-12-15T22:38:41+07:00",
+      "end": "2026-12-15T22:38:55+07:00",
+      "outcome": "pass",
+      "seconds": 14
+    },
+    {
+      "name": "task_pg_recovery",
+      "start": "2026-12-15T22:38:55+07:00",
+      "end": "2026-12-15T22:39:49+07:00",
+      "outcome": "pass",
+      "seconds": 54
+    },
+    {
+      "name": "task_run_cancel",
+      "start": "2026-12-15T22:39:49+07:00",
+      "end": "2026-12-15T22:39:55+07:00",
+      "outcome": "pass",
+      "seconds": 6
+    },
+    {
+      "name": "task_baseline",
+      "start": "2026-12-15T22:39:55+07:00",
+      "end": "2026-12-15T22:40:40+07:00",
+      "outcome": "pass",
+      "seconds": 45
+    },
+    {
+      "name": "task_executor",
+      "start": "2026-12-15T22:40:40+07:00",
+      "end": "2026-12-15T22:41:13+07:00",
+      "outcome": "pass",
+      "seconds": 33
+    }
+  ],
+  "elapsed_seconds": {
+    "gates": 859,
+    "debug": 94,
+    "release_verifiers": 462
+  },
+  "binaries": {
+    "bytebase-rust": "265c02ef142902dcf6ae2ecf7130b6bb0dc22ee11818e3ffd09166a52e1f2ad2",
+    "go": "61105668263fc64066bf6316d881a070b959342718b3148bee438983b2e9445d"
+  }
+}

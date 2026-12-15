@@ -5402,3 +5402,24 @@ blocked. Expired the owner heartbeat and restarted both servers. Each
 marked the attempt failed without replay, preserving the two archived
 rows, both originals and the initial backup log.
 See benchmarks/results/m2-mysql-backup-cancel-* for timing and suite totals.
+
+### 2026-12-15 MySQL generated columns in prior backups
+
+[CI 49568300810](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49568300810) passed all seven jobs on
+506ebbc8dd0c8206183feff932c49c81378be972 in 28 min 7 s.
+
+The nested review CI covers both 375f9d8 and 506ebbc in a single push.
+
+[CI 49574629929](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49574629929) on 0042c4afc6ebb52bb4d2b8dd8b08811deef4b01b was pending at local freeze.
+
+On base 0042c4a, incremental check took 3 s and 58 focused tests
+took 38 s. The debug build took 39 s. The debug comparison took
+94 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (515 passed, 5 ignored). One release build took 700 s.
+The 8 affected suites took 462 s on that release, with 206 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+Compared keyed updates and deletes with stored and virtual columns.
+Verified archive values, rollback preview authorization, writable
+projection and restored generated values inside a rolled back transaction.
+See benchmarks/results/m2-mysql-generated-backup-* for timing and suite totals.

@@ -2615,3 +2615,9 @@ only when needed. Never start migration commands on this path.
 
 Keep the durable archive after an interrupted completion. The restart
 fixture checks its identity and contents before and after recovery.
+
+### Generated MySQL backup columns
+
+Keep a writable integer primary key and exclude generated targets
+from direct writes. CREATE TABLE LIKE carries stored and virtual
+expressions to the archive. Check computed values again after restore.
