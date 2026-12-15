@@ -2206,3 +2206,11 @@ completed prior backup log. For MySQL, statement start positions select
 the interval. Only matching writes contribute to the comment. The unnamed
 schema supplies column order and key membership. The service makes no
 connection to the managed database during a preview.
+
+### MySQL instance preview and validation
+
+MySQL inspection uses one mysql_async connection for a bounded TCP
+loopback preview. Only the catalog names required by ListInstanceDatabase
+are fetched. Validation pings a connection after releasing metadata locks.
+The preview and validation code shares the stored password decoder with
+PostgreSQL. It does not write instance or schema metadata.

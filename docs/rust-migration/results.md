@@ -5013,3 +5013,30 @@ checks to the job containing metadata checks. These six steps took 144 s
 in that run. The commands and artifact inputs remain identical. Look for
 their results in differential-identity. Timing after the move is pending.
 See benchmarks/results/m2-mysql-restore-* for timing and suite totals.
+
+### 2026-12-15 MySQL instance preview and validation
+
+[CI 49483326537](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49483326537) passed all seven jobs on
+6eb7bad647e07ce3aec51c35eebc2ead883e237d in 28 min 37 s.
+
+[CI 49487758978](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49487758978) passed all seven jobs on
+398cd84f571bc0c0319d36f871ba64baffceeeb2 in 30 min 24 s.
+
+MySQL rollback preview CI had not started at local freeze.
+
+On base b742a6c, incremental check took 38 s and 5 focused tests
+took 139 s. The debug build took 102 s. The debug comparisons took
+27 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (503 passed, 5 ignored). One release build took 823 s.
+The 11 affected suites took 178 s on that release, with 476 paired
+cases, 108 Connect-Web calls and 10 Rust checks. Full CI pending.
+
+Compared real MySQL previews with pinned Go on isolated synthetic metadata.
+Checked permissions, project and shared resources, catalog filtering, password
+redaction, validate-only state and Connect-Web results. See mysql-preview-cases.json
+and pg-preview-cases.json. Local MySQL 8.4 uses --prefix with a private installation.
+The lockfile adds 22 packages without changing existing versions.
+After the dependency change, 26 superseded debug outputs totaling
+10,976,059,392 bytes were retired after checking replacements, link
+counts and open handles. The shared target and incremental cache remain.
+See benchmarks/results/m2-mysql-preview-* for timing and suite totals.

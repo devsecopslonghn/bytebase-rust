@@ -93,7 +93,7 @@ impl Creation<'_> {
         if let Err(e) = vendor(&data) {
             return Ok(Err(e));
         }
-        if self.validate_only && data["engine"] == "POSTGRES" {
+        if self.validate_only && matches!(data["engine"].as_str(), Some("POSTGRES" | "MYSQL")) {
             let name = if let Some(p) = self.owner {
                 format!("projects/{p}/instances/{id}")
             } else {
@@ -224,7 +224,7 @@ impl AuthService {
             if let Some(input) = preview {
                 for source in input["dataSources"].as_array().into_iter().flatten() {
                     let stored = sources::store_source(source, &self.secret)?;
-                    super::preview::inspect(&stored, &self.secret, true).await?;
+                    super::preview::validate(&input["engine"], &stored, &self.secret).await?;
                 }
                 return Ok(instance);
             }

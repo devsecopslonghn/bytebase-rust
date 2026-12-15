@@ -246,9 +246,7 @@ impl Change {
         if adding {
             permit_reader(plan, metadata["activation"] == true, instance)?
         }
-        if (self.validate_only && metadata["engine"] != "POSTGRES")
-            || !matches!(metadata["engine"].as_str(), Some("POSTGRES" | "MYSQL"))
-        {
+        if !matches!(metadata["engine"].as_str(), Some("POSTGRES" | "MYSQL")) {
             return Err(ConnectError::unimplemented(
                 "live connection validation and other instance engines are pending",
             ));
@@ -335,7 +333,9 @@ impl AuthService {
                                 false,
                                 plan.unified_instances(),
                             );
-                            return Ok(output.map(|instance| (instance, Some(source.clone()))));
+                            return Ok(output.map(|instance| {
+                                (instance, Some((metadata["engine"].clone(), source.clone())))
+                            }));
                         }
                         let result = target
                             .persist(&tx, &ws, row.get(3), &metadata, &plan)
@@ -348,8 +348,8 @@ impl AuthService {
                 })
                 .await
                 .map_err(internal)??;
-            if let Some(source) = preview {
-                super::preview::inspect(&source, &self.secret, true).await?;
+            if let Some((engine, source)) = preview {
+                super::preview::validate(&engine, &source, &self.secret).await?;
             }
             Ok(instance)
         }

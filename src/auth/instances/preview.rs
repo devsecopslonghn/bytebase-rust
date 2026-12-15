@@ -317,6 +317,23 @@ async fn query<T: tokio_postgres::tls::MakeTlsConnect<tokio_postgres::Socket>>(
     }
 }
 
+pub(super) async fn validate(
+    engine: &Value,
+    source: &Value,
+    secret: &str,
+) -> Result<(), ConnectError> {
+    match engine.as_str() {
+        Some("MYSQL") => super::mysql::inspect(source, secret, true).await?,
+        Some("POSTGRES") => inspect(source, secret, true).await?,
+        _ => {
+            return Err(ConnectError::unimplemented(
+                "data source validation for this engine is pending",
+            ));
+        }
+    };
+    Ok(())
+}
+
 pub(super) async fn inspect(
     source: &Value,
     secret: &str,
@@ -423,12 +440,15 @@ impl AuthService {
             .ok_or_else(|| {
                 ConnectError::internal(format!("admin data source not found for instance {id:?}"))
             })?;
-        if data["engine"] != "POSTGRES" {
-            return Err(ConnectError::unimplemented(
-                "database preview for this engine is pending",
-            ));
-        }
-        let databases = inspect(admin, &self.secret, false).await?;
+        let databases = match data["engine"].as_str() {
+            Some("POSTGRES") => inspect(admin, &self.secret, false).await?,
+            Some("MYSQL") => super::mysql::inspect(admin, &self.secret, false).await?,
+            _ => {
+                return Err(ConnectError::unimplemented(
+                    "database preview for this engine is pending",
+                ));
+            }
+        };
         Ok(Response::new(ListInstanceDatabaseResponse {
             databases,
             ..Default::default()

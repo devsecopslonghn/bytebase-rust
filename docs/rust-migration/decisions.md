@@ -2484,3 +2484,12 @@ changes. Require an unchanged nonnullable unique key and defer competing
 changed keys, expression indexes, mixed writes on the same target, joins,
 and unsupported syntax. Compatibility applies only to previews. Driver
 execution and recovery need a managed MySQL fixture.
+
+### MySQL instance preview and validation
+
+Use [mysql_async 0.37.1](https://docs.rs/mysql_async/0.37.1/mysql_async/struct.OptsBuilder.html)
+with minimal-rust for the first MySQL inspection path. Set discrete connection
+parameters and disable implicit socket switching. Reject nonloopback hosts,
+TLS, extra connection parameters and unsupported authentication before dialing.
+The fixture uses a dedicated loopback account with visibility of synthetic
+databases. MySQL execution, role sync and verified TLS remain open.

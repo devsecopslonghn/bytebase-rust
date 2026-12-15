@@ -5,7 +5,7 @@ import { FileDescriptorSetSchema } from "@bufbuild/protobuf/wkt";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 const token=readFileSync(0,"utf8");
-const [goUrl,rustUrl,descriptor]=process.argv.slice(2);
+const [goUrl,rustUrl,descriptor,engine]=process.argv.slice(2);
 const descriptors=fromBinary(FileDescriptorSetSchema,readFileSync(descriptor));
 const files=new Map(descriptors.file.map(f=>[f.name,f]));
 // FileDescriptorSet registry construction requires dependencies before importing files.
@@ -27,7 +27,7 @@ for(const binary of [false,true]){
     const opts={headers:{Authorization:"Bearer "+token}};
     for(const name of ["instances/shared","projects/alpha/instances/local"]){
       const result=await client.listInstanceDatabase({name},opts);
-      assert.deepEqual(result.databases,["alpha","postgres","team db","zulu"]);
+      assert.deepEqual(result.databases,engine==="MYSQL"?["alpha","team db","zulu"]:["alpha","postgres","team db","zulu"]);
       records.push({backend,binary,method:"ListInstanceDatabase",name});
     }
   }

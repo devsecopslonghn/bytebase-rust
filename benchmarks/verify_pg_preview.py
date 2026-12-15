@@ -45,11 +45,15 @@ def target(root,tls=False,client_cert=False,*,log_statements=False):
         yield number
     finally:
         subprocess.run([pg_tool('pg_ctl'),'-D',pg,'-m','fast','-w','stop'],check=True,stdout=subprocess.DEVNULL)
-def verify(urls,ports,number):
+def verify(urls,ports,number,engine='POSTGRES'):
+    assert engine in ('POSTGRES','MYSQL')
+    expected=['alpha','team db','zulu']
+    if engine=='POSTGRES':
+        expected.insert(1,'postgres')
     seed(urls)
     records=[]
     admin=dict(id='admin',type='ADMIN',host='127.0.0.1',port=number,username='preview',password='synthetic-pg-fixture')
-    def config(**fields):return dict(engine='POSTGRES',dataSources=[dict(admin,**fields)])
+    def config(**fields):return dict(engine=engine,dataSources=[dict(admin,**fields)])
     shared='instances/shared'
     local='projects/alpha/instances/local'
     def check(label,name=shared,instance=None,subject=OWNER,rest=False,validate=False):
@@ -66,8 +70,10 @@ def verify(urls,ports,number):
             answers.append((reply,snapshot(url)['audit']))
         assert 'synthetic-pg-fixture' not in json.dumps(answers)
         assert answers[0]==answers[1],(label,answers)
+        if label in ('inline','validate','database','stored','stored local','REST','project'):
+            assert answers[0][0]['status']==200,(label,answers)
         if answers[0][0]['status']==200 and not validate:
-            assert answers[0][0]['body']==dict(databases=['alpha','postgres','team db','zulu'])
+            assert answers[0][0]['body']==dict(databases=expected)
         for url in urls:
             assert sql(url,"SELECT count(*) FROM instance WHERE resource_id='preview'")=='0'
         answers=json.loads(json.dumps(answers).replace('"'+number+'"','"<port>"'))
@@ -75,7 +81,7 @@ def verify(urls,ports,number):
     check('anonymous',subject='')
     check('missing','instances/none')
     check('bad','bad',config())
-    check('no admin',instance=dict(engine='POSTGRES'))
+    check('no admin',instance=dict(engine=engine))
     check('empty stored')
     check('denied',instance=config(),subject=USER)
     check('inline','instances/candidate',config())
@@ -93,7 +99,7 @@ def verify(urls,ports,number):
     pwd=stored.pop('password')
     stored['obfuscatedPassword']=base64.b64encode(bytes(b^SECRET.encode()[i%len(SECRET)] for i,b in enumerate(pwd.encode()))).decode()
     for url in urls:
-        sql(url,"UPDATE instance SET metadata=$v$"+json.dumps(dict(engine='POSTGRES',dataSources=[stored]))+"$v$::jsonb WHERE resource_id IN ('shared','retired','local')")
+        sql(url,"UPDATE instance SET metadata=$v$"+json.dumps(dict(engine=engine,dataSources=[stored]))+"$v$::jsonb WHERE resource_id IN ('shared','retired','local')")
     check('stored')
     check('retired','instances/retired')
     check('stored local',local,subject=USER)
@@ -111,7 +117,7 @@ def verify(urls,ports,number):
             results.append(reply)
         assert results[0]==results[1]
         records.append(dict(name='validate source '+database,status=200,persisted=False))
-    check('validation error',instance=dict(engine='POSTGRES',dataSources=[]),validate=True)
+    check('validation error',instance=dict(engine=engine,dataSources=[]),validate=True)
     # Rust rejects configurations whose transport it cannot yet preserve.
     for candidate in [config(useSsl=True),config(host='192.0.2.1')]:
         req=dict(name='instances/candidate',instance=candidate)

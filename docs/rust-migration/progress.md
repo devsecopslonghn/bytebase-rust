@@ -2650,3 +2650,9 @@ The rollback preview supports bounded MySQL deletes and literal updates.
 Compared generated SQL against Go and applied four previews on MySQL.
 Backend execution through a MySQL driver remains open.
 Affected release checks passed. Full CI pending.
+
+### 2026-12-15 MySQL instance preview and validation
+
+MySQL instance previews and validation now support password authentication
+over loopback. Remote TLS connections and general MySQL execution remain open.
+Affected release checks passed. Full CI pending.

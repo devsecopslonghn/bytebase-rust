@@ -675,7 +675,8 @@
         "backend/api/v1/acl.go",
         "backend/store/advisory_lock.go",
         "backend/component/sample/selfhost/manager.go",
-        "frontend/src/stores/app/instance.ts"
+        "frontend/src/stores/app/instance.ts",
+        "backend/runner/schemasync/syncer.go"
       ],
       "source_symbols": [
         "InstanceService",
@@ -694,7 +695,8 @@
         "BatchUpdateInstances",
         "AddDataSource",
         "RemoveDataSource",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "GetInstanceMeta"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -703,7 +705,8 @@
         "CreateInstance and allowMissing for stored PostgreSQL and MySQL instances with workspace quota checks. Supported PostgreSQL registration also attempts initial discovery.",
         "AddDataSource, UpdateDataSource and RemoveDataSource with read-only licensing, typed password updates and redacted audits for basic PostgreSQL and MySQL sources.",
         "ListInstanceDatabase and CreateInstance validation for password-based PostgreSQL on loopback. Verified TLS uses native roots or inline CA certificates.",
-        "SyncInstance and BatchSyncInstances for supported PostgreSQL targets. Preserve roles, allowlist semantics and existing database ownership. Check every target before writing, then commit each instance separately."
+        "SyncInstance and BatchSyncInstances for supported PostgreSQL targets. Preserve roles, allowlist semantics and existing database ownership. Check every target before writing, then commit each instance separately.",
+        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -727,7 +730,8 @@
         "src/auth/instances/preview.rs",
         "src/auth/instances/catalog.rs",
         "src/auth/instances/sync.rs",
-        "src/auth/database/sync.rs"
+        "src/auth/database/sync.rs",
+        "src/auth/instances/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -750,7 +754,9 @@
         "benchmarks/results/instance-sources-cases.json",
         "benchmarks/verify_pg_preview.py",
         "benchmarks/connect-web-client/pg-preview.mjs",
-        "benchmarks/results/pg-preview-cases.json"
+        "benchmarks/results/pg-preview-cases.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mysql-preview-affected.json"
       ],
       "status": "implementing"
     },
@@ -3315,16 +3321,23 @@
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/drivers/execute.go",
         "backend/plugin/parser/engines.go",
-        "backend/api/v1/rollout_service.go"
+        "backend/api/v1/rollout_service.go",
+        "backend/api/v1/instance_service.go",
+        "backend/runner/schemasync/syncer.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
         "PreviewTaskRunRollback",
-        "generateRestoreSQL"
+        "generateRestoreSQL",
+        "ListInstanceDatabase",
+        "GetInstanceMeta",
+        "CreateInstance",
+        "UpdateDataSource"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
-        "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys."
+        "Generate MySQL prior backup previews for single-table DELETE and literal UPDATE sheets using synchronized columns and stable keys.",
+        "Inspect the MySQL catalog on loopback, with password and stored credentials. Validation leaves metadata unchanged."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3332,12 +3345,19 @@
       ],
       "rust_paths": [
         "src/auth/rollouts/runs/rollback.rs",
-        "src/auth/rollouts/runs/rollback/mysql.rs"
+        "src/auth/rollouts/runs/rollback/mysql.rs",
+        "src/auth/instances/mysql.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/instances/create.rs",
+        "src/auth/instances/data_source.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
         "benchmarks/connect-web-client/task-rollback.mjs",
-        "benchmarks/results/m2-mysql-restore-affected.json"
+        "benchmarks/results/m2-mysql-restore-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/connect-web-client/pg-preview.mjs",
+        "benchmarks/results/m2-mysql-preview-affected.json"
       ],
       "status": "implementing"
     },
