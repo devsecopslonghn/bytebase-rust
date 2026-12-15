@@ -2723,3 +2723,10 @@ Reject duplicate targets, changes to id and cross-column expressions
 during task execution. Require a bounded key predicate before execution.
 Keep the first assignment order in restore SQL so repeated changes to
 the same column produce a single restore assignment.
+
+### MySQL schema export
+
+Preserve stored order for ordinary MySQL definitions. Sort tables
+and secondary indexes for SDL, preserving column and key-part order.
+Use metadata for previews and reject unsupported object classes before
+returning a partial database definition.

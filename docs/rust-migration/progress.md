@@ -2849,3 +2849,8 @@ remain open. Full CI pending.
 MySQL tasks can update multiple independent integer columns by key.
 Arbitrary expressions, joins and changes to keys remain open.
 Full CI pending.
+
+### 2026-12-16 MySQL schema export
+
+GetSchemaString and GetDatabaseSDLSchema handle bounded MySQL tables.
+Views, routines, partitions and foreign keys remain open. Full CI pending.

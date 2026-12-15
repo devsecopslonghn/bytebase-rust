@@ -5757,3 +5757,22 @@ Compared missing WHERE and NULL findings with corrections. Repeated
 changes to amount and fee share a prior copy. Compared archived values,
 column order, rollback preview and rows restored inside a transaction.
 See benchmarks/results/m2-mysql-update-columns-* for timing and suite totals.
+
+### 2026-12-16 MySQL schema export
+
+[CI 49658738951](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49658738951) on dad896e927a0585b4bedbb317637879bdaed2a96 was pending at local freeze.
+
+Multi-column update CI had not started at local freeze.
+
+On base 3a23682, incremental check took 17 s and 15 focused tests
+took 78 s. The debug build took 86 s. The debug comparison took
+8 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (531 passed, 5 ignored). One release build took 695 s.
+The 6 affected suites took 140 s on that release, with 269 paired
+cases, 76 Connect-Web calls and 9 Rust checks. Full CI pending.
+
+The debug run passed 60 paired cases and 24 Connect-Web calls in 8 s.
+Compared MySQL draft previews, stored definitions, generated columns,
+key order, single-file SDL and ZIP contents. Checked anonymous and
+denied requests, unchanged metadata, audit and both Connect-Web modes.
+See benchmarks/results/m2-mysql-schema-export-* for timing and suite totals.

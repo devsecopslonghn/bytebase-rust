@@ -462,7 +462,9 @@
         "GetSchemaString",
         "SyncInstance",
         "GetInstanceMeta",
-        "instanceMetadata"
+        "instanceMetadata",
+        "getSingleFileSDL",
+        "getMultiFileSDL"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -483,7 +485,8 @@
         "Synchronize MySQL database names, server settings, grants and empty schema metadata on managed loopback instances.",
         "Project supported InnoDB tables and index definitions through schema synchronization and reads.",
         "Schedule MySQL with the existing instance lock and per-database due times.",
-        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes."
+        "Accept PostgreSQL 18 generated NOT NULL names on synchronized schema drafts while rejecting custom constraint changes.",
+        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -512,7 +515,8 @@
         "src/auth/instances/mysql.rs",
         "src/auth/instances/catalog.rs",
         "src/auth/instances/mysql/tables.rs",
-        "src/auth/instances/periodic.rs"
+        "src/auth/instances/periodic.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -550,7 +554,8 @@
         "benchmarks/results/m2-mysql-catalog-affected.json",
         "benchmarks/verify_periodic_sync.py",
         "benchmarks/results/m2-mysql-tables-affected.json",
-        "benchmarks/results/m2-pg18-preview-affected.json"
+        "benchmarks/results/m2-pg18-preview-affected.json",
+        "benchmarks/results/m2-mysql-schema-export-affected.json"
       ],
       "status": "implementing"
     },
@@ -3629,7 +3634,9 @@
         "proto/store/store/review_rule.proto",
         "backend/runner/taskrun/running_scheduler.go",
         "backend/component/export/export.go",
-        "backend/component/export/json.go"
+        "backend/component/export/json.go",
+        "backend/api/v1/database_service.go",
+        "proto/v1/v1/database_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3668,7 +3675,11 @@
         "validateExplainFormat",
         "validateExplainStatements",
         "scalarText",
-        "convertValueToJSONValue"
+        "convertValueToJSONValue",
+        "GetSchemaString",
+        "GetDatabaseSDLSchema",
+        "getSingleFileSDL",
+        "getMultiFileSDL"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3706,7 +3717,8 @@
         "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
-        "Check independent multi-column updates in MySQL review, execution, backup and restore."
+        "Check independent multi-column updates in MySQL review, execution, backup and restore.",
+        "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3739,7 +3751,9 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts.rs",
         "src/auth/rollouts/scheduler/postgres/backup.rs",
-        "src/auth/rollouts/sheet.rs"
+        "src/auth/rollouts/sheet.rs",
+        "src/auth/database/definition.rs",
+        "src/auth/database/definition/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3787,7 +3801,10 @@
         "benchmarks/results/m2-mysql-typed-editor-affected.json",
         "benchmarks/results/m2-mysql-archive-directives-affected.json",
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
-        "benchmarks/results/m2-mysql-update-columns-affected.json"
+        "benchmarks/results/m2-mysql-update-columns-affected.json",
+        "benchmarks/verify_schema_export.py",
+        "benchmarks/connect-web-client/schema-export.mjs",
+        "benchmarks/results/m2-mysql-schema-export-affected.json"
       ],
       "status": "implementing"
     },

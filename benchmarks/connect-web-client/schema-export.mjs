@@ -25,6 +25,20 @@ for(const binary of [false,true]){
   for(const [backend,baseUrl] of [["go",goUrl],["rust",rustUrl]]){
     const client=createClient(service,createConnectTransport({baseUrl,useBinaryFormat:binary}));
     const opts={headers:{Authorization:"Bearer "+token}};
+    const mysql="instances/inno/databases/demo";
+    const table=await client.getSchemaString({name:mysql+"/schemaString",type:3,object:"ledger"},opts);
+    assert.match(table.schemaString,/GENERATED ALWAYS AS/);
+    assert.match(table.schemaString,/AUTO_INCREMENT/);
+    records.push({backend,binary,table:table.schemaString});
+    for (const format of [1,2]) {
+      const download=await client.getDatabaseSDLSchema({name:mysql+"/sdlSchema",format},opts);
+      if (format===1) {
+        assert.match(new TextDecoder().decode(download.schema),/CREATE TABLE `ledger`/);
+      } else {
+        assert.ok(Buffer.from(download.schema).includes("tables/ledger.sql"));
+      }
+      records.push({backend,binary,format,contentType:download.contentType});
+    }
     const db="projects/alpha/instances/local/databases/demo";
     const ddl=await client.getSchemaString({name:db+"/schemaString",type:3,schema:"public",object:"item"},opts);
     assert.match(ddl.schemaString,/PRIMARY KEY/);

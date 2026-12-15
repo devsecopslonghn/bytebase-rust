@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare PostgreSQL definitions and SDL downloads on disposable metadata databases."""
+"""Compare PostgreSQL and MySQL definitions and SDL downloads on disposable metadata databases."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import json
@@ -42,6 +42,49 @@ def prepare(urls):
             UPDATE db_schema SET metadata=$doc$"""+json.dumps(meta)+"""$doc$,
             raw_dump='not the definition' WHERE db_name='demo';
             DELETE FROM audit_log""")
+
+
+        sql(url,"""INSERT INTO instance(resource_id,workspace,metadata) VALUES ('inno','ws-a','{"engine":"MYSQL"}');
+            INSERT INTO db(instance,name,project) VALUES ('inno','demo','alpha'),('inno','hidden','archived');
+            INSERT INTO db_schema(instance,db_name,metadata,raw_dump)
+            SELECT 'inno',name,$mysql$"""+json.dumps(mysql_metadata())+"""$mysql$,'not the definition'
+            FROM db WHERE instance='inno'""")
+
+
+def mysql_metadata():
+    ledger=dict(name='ledger',engine='InnoDB',charset='utf8mb4',collation='utf8mb4_0900_ai_ci',comment='Hà Nội',
+        columns=[dict(name='id',position=1,type='bigint',default='AUTO_INCREMENT'),
+                 dict(name='amount',position=2,type='int',default='0'),
+                 dict(name='title',position=3,type='varchar(64)',nullable=True,default='NULL',
+                      characterSet='utf8mb4',collation='utf8mb4_0900_ai_ci',comment='Title'),
+                 dict(name='doubled',position=4,type='bigint',nullable=True,default='NULL',
+                      generation=dict(type='TYPE_STORED',expression='(`amount` * 2)'))],
+        indexes=[dict(name='z_name',type='BTREE',expressions=['title'],keyLength=['12'],visible=True),
+                 dict(name='PRIMARY',type='BTREE',primary=True,unique=True,visible=True,expressions=['id']),
+                 dict(name='a_amount',type='BTREE',visible=True,expressions=['amount','title'],descending=[True,False])])
+    def simple(name):
+        return dict(name=name,engine='InnoDB',columns=[dict(name='k',type='int',position=1)])
+    return dict(name='demo',schemas=[dict(tables=[ledger,simple('A B'),simple('a.b'),simple('東京')])])
+
+
+def mysql_cases():
+    base='instances/inno/databases/demo'
+    preview=dict(schemas=[dict(tables=[dict(name='draft',engine='InnoDB',columns=[
+        dict(name='id',position=1,type='int'),dict(name='cost',position=2,type='bigint',default='5')])])])
+    for label,params,opts in [
+            ('database',dict(type='DATABASE'),{}),('database rest',dict(type='DATABASE'),dict(rest=True)),
+            ('table',dict(type='TABLE',object='ledger'),{}),('no primary key',dict(type='TABLE',object='A B'),dict(rest=True)),
+            ('missing table',dict(type='TABLE',object='bad'),{}),('schema',dict(type='SCHEMA'),{}),
+            ('wrong schema',dict(type='TABLE',schema='public',object='ledger'),{}),
+            ('missing view',dict(type='VIEW',object='absent'),{}),('draft',dict(metadata=preview),{}),
+            ('anonymous',dict(type='DATABASE'),dict(subject='')),('member',dict(type='DATABASE'),dict(subject=USER)),
+            ('draft denied',dict(metadata=preview),dict(subject=USER,name=base.replace('demo','hidden'))),
+            ('sdl',{},dict(sdl=True)),('zip',dict(format='MULTI_FILE'),dict(sdl=True)),
+            ('zip rest',dict(format=2),dict(sdl=True,rest=True)),
+            ('sdl denied',{},dict(sdl=True,subject=USER,name=base.replace('demo','hidden'))),
+            ('bad format',dict(format=9),dict(sdl=True))]:
+        yield label,dict(params=params,**{'name':base,**opts})
+
 
 
 def draft(table='pending'):
@@ -134,6 +177,23 @@ def verify(urls,ports):
         if label in ('draft denied','draft outside','draft anonymous','draft missing'):
             assert a['status']!=200 and 'by_score' not in str(a)
         records.append(dict(name=label,reply=a))
+    for label,opts in mysql_cases():
+        a,b=[invoke(port,**opts) for port in ports]
+        assert a==b,(label,a,b)
+        if label in ('database','database rest','table','no primary key','draft','sdl','zip','zip rest'):
+            assert a['status']==200 and 'not the definition' not in str(a),a
+        if label in ('draft denied','sdl denied','anonymous'):
+            assert a['status']!=200 and 'CREATE TABLE' not in str(a),a
+        if label=='draft':
+            assert 'draft' in a['body']['schemaString'] and 'ledger' not in a['body']['schemaString']
+        if label=='sdl':
+            single=a['body']['text']
+            assert single.index('a_amount')<single.index('z_name')
+        if label.startswith('zip'):
+            files=a['body']['files']
+            assert set(files)=={'tables/A_B.sql','tables/a_b_1.sql','tables/ledger.sql','tables/_.sql'},files
+            assert all(text in single for text in files.values()),files
+        records.append(dict(name='mysql '+label,reply=a))
     with ThreadPoolExecutor(max_workers=2) as pool:
         def preview(port):
             def request(table):

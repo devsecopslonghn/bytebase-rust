@@ -1,4 +1,5 @@
-//! Definition and declarative exports for the PostgreSQL metadata subset.
+//! Definition and declarative exports for PostgreSQL and MySQL metadata.
+mod mysql;
 use super::{AuthService, internal};
 use crate::auth::wire::bytebase::v1::{
     DatabaseSDLSchema, GetDatabaseSDLSchemaRequest, GetSchemaStringRequest, GetSchemaStringResponse,
@@ -13,13 +14,27 @@ fn unsupported() -> ConnectError {
     ConnectError::unimplemented("unsupported schema definition")
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Dialect {
+    Postgres,
+    Mysql,
+}
+impl Dialect {
+    fn export(self, meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
+        match self {
+            Self::Postgres => render(meta, sdl),
+            Self::Mysql => mysql::render(meta, sdl),
+        }
+    }
+}
+
 impl AuthService {
     async fn definition_source(
         &self,
         ctx: &RequestContext,
         name: &str,
         sdl: bool,
-    ) -> Result<Value, ConnectError> {
+    ) -> Result<(Dialect, Value), ConnectError> {
         let (method, suffix) = if sdl {
             (SDL, "/sdlSchema")
         } else {
@@ -58,7 +73,7 @@ impl AuthService {
         let engine = row
             .get::<_, Option<&str>>(0)
             .unwrap_or("ENGINE_UNSPECIFIED");
-        if engine != "POSTGRES" {
+        if !matches!(engine, "POSTGRES" | "MYSQL") {
             if sdl && matches!(engine, "REDIS" | "CLICKHOUSE") {
                 return Err(ConnectError::invalid_argument(format!(
                     "SDL schema export is not supported for engine {engine}"
@@ -72,7 +87,14 @@ impl AuthService {
         let meta =
             crate::store::metadata_json::decode("omni.metadata.DatabaseSchemaMetadata", &raw)
                 .map_err(internal)?;
-        Ok(json!(meta))
+        Ok((
+            if engine == "MYSQL" {
+                Dialect::Mysql
+            } else {
+                Dialect::Postgres
+            },
+            json!(meta),
+        ))
     }
 
     pub(in crate::auth) async fn get_definition(
@@ -80,7 +102,7 @@ impl AuthService {
         ctx: RequestContext,
         req: GetSchemaStringRequest,
     ) -> ServiceResult<GetSchemaStringResponse> {
-        let meta = self.definition_source(&ctx, &req.name, false).await?;
+        let (dialect, meta) = self.definition_source(&ctx, &req.name, false).await?;
         let kind = req.r#type.to_i32();
         let schema_string = match kind {
             0 => {
@@ -92,13 +114,32 @@ impl AuthService {
                     .ok_or_else(|| ConnectError::invalid_argument("metadata is required"))?;
                 let mut proposed = json!(draft);
                 proposed["name"] = meta["name"].clone();
-                render(&proposed, false)?.text
+                dialect.export(&proposed, false)?.text
             }
-            1 => render(&meta, false)?.text,
+            1 => dialect.export(&meta, false)?.text,
             _ => {
-                let schema = find(&meta, "schemas", &req.schema, "schema")?;
+                let schema = if dialect == Dialect::Mysql && req.schema.is_empty() {
+                    list(&meta, "schemas")
+                        .iter()
+                        .find(|s| s["name"].as_str().unwrap_or_default().is_empty())
+                        .ok_or_else(|| ConnectError::not_found("schema \"\" not found"))?
+                } else {
+                    find(&meta, "schemas", &req.schema, "schema")?
+                };
                 let name = &req.schema;
                 match kind {
+                    2 if dialect == Dialect::Mysql => {
+                        return Err(ConnectError::internal(
+                            "Failed to get schema schema: engine MYSQL is not supported",
+                        ));
+                    }
+                    3 if dialect == Dialect::Mysql => {
+                        mysql::table(find(schema, "tables", &req.object, "table")?, false)?
+                    }
+                    4 if dialect == Dialect::Mysql => {
+                        find(schema, "views", &req.object, "view")?;
+                        return Err(unsupported());
+                    }
                     2 => {
                         let mut selected = schema.clone();
                         selected["skipDump"] = json!(false);
@@ -135,13 +176,13 @@ impl AuthService {
         ctx: RequestContext,
         req: GetDatabaseSDLSchemaRequest,
     ) -> ServiceResult<DatabaseSDLSchema> {
-        let meta = self.definition_source(&ctx, &req.name, true).await?;
+        let (dialect, meta) = self.definition_source(&ctx, &req.name, true).await?;
         let (schema, content_type) = match req.format.to_i32() {
             0 | 1 => (
-                render(&meta, true)?.text.into_bytes(),
+                dialect.export(&meta, true)?.text.into_bytes(),
                 "text/plain; charset=utf-8",
             ),
-            2 => (render(&meta, true)?.archive()?, "application/zip"),
+            2 => (dialect.export(&meta, true)?.archive()?, "application/zip"),
             other => {
                 return Err(ConnectError::invalid_argument(format!(
                     "unsupported SDL format: {other}"

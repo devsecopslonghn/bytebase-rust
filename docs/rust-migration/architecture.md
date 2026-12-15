@@ -2446,3 +2446,10 @@ Review and execution recognize the same independent integer SET
 assignments. Review locates NULL comparisons in the original SQL after
 the assignment list. The worker checks every column against metadata
 and archives the original row once for repeated primary keys.
+
+### MySQL schema export
+
+Database schema exports select the metadata renderer after checking
+bb.databases.getSchema on the requested database. MySQL uses the first
+schema and unqualified tables. Both SDL formats share the same table
+writer. ZIP entries use flat, case-insensitively unique file names.

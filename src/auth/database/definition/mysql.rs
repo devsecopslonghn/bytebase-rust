@@ -1,0 +1,296 @@
+//! Render table metadata without using the raw dump or dialing a managed database.
+use super::{ConnectError, Export, Value, list, name, only, unsupported};
+use std::collections::{HashMap, HashSet};
+
+fn quote(s: &str) -> String {
+    format!("`{}`", s.replace('`', "``"))
+}
+fn attr<'a>(v: &'a Value, key: &str) -> &'a str {
+    v[key].as_str().unwrap_or_default()
+}
+
+fn column(c: &Value, t: &Value) -> Result<String, ConnectError> {
+    only(
+        c,
+        &[
+            "name",
+            "type",
+            "position",
+            "default",
+            "nullable",
+            "characterSet",
+            "collation",
+            "charsetInherited",
+            "collationInherited",
+            "generation",
+            "comment",
+        ],
+    )?;
+    let ty = attr(c, "type");
+    if !matches!(
+        ty.split(['(', ' ']).next(),
+        Some(
+            "tinyint"
+                | "smallint"
+                | "mediumint"
+                | "int"
+                | "bigint"
+                | "decimal"
+                | "float"
+                | "double"
+                | "char"
+                | "varchar"
+                | "date"
+                | "datetime"
+                | "time"
+                | "timestamp"
+                | "year"
+        )
+    ) || !ty
+        .bytes()
+        .all(|b| b.is_ascii_alphanumeric() || b" (),".contains(&b))
+    {
+        return Err(unsupported());
+    }
+    let mut sql = format!("  {} {ty}", quote(name(c)?));
+    for (key, parent, flag, clause) in [
+        (
+            "characterSet",
+            "charset",
+            "charsetInherited",
+            "CHARACTER SET",
+        ),
+        ("collation", "collation", "collationInherited", "COLLATE"),
+    ] {
+        let value = attr(c, key);
+        if !value.is_empty() && (value != attr(t, parent) || c[flag] == false) {
+            sql.push_str(&format!(" {clause} {value}"));
+        }
+    }
+    if let Some(g) = c.get("generation") {
+        let kind = match attr(g, "type") {
+            "TYPE_STORED" => "STORED",
+            "TYPE_VIRTUAL" => "VIRTUAL",
+            _ => return Err(unsupported()),
+        };
+        let expr = attr(g, "expression");
+        if expr.is_empty() {
+            return Err(unsupported());
+        }
+        sql.push_str(&format!(" GENERATED ALWAYS AS ({expr}) {kind}"));
+    }
+    if c["nullable"] != true {
+        sql.push_str(" NOT NULL");
+    }
+    match attr(c, "default") {
+        "" => {}
+        "NULL" if c["nullable"] != true || c.get("generation").is_some() => {}
+        "AUTO_INCREMENT" => sql.push_str(" AUTO_INCREMENT"),
+        value => sql.push_str(&format!(" DEFAULT {value}")),
+    }
+    if let Some(comment) = c["comment"].as_str().filter(|s| !s.is_empty()) {
+        sql.push_str(&format!(" COMMENT '{comment}'"))
+    }
+    Ok(sql)
+}
+
+fn index(i: &Value) -> Result<String, ConnectError> {
+    only(
+        i,
+        &[
+            "name",
+            "primary",
+            "unique",
+            "type",
+            "visible",
+            "expressions",
+            "keyLength",
+            "descending",
+        ],
+    )?;
+    if !matches!(attr(i, "type"), "" | "BTREE") {
+        return Err(unsupported());
+    }
+    let mut parts = Vec::new();
+    for (n, value) in list(i, "expressions").iter().enumerate() {
+        let raw = value
+            .as_str()
+            .filter(|s| !s.is_empty() && !s.starts_with('('))
+            .ok_or_else(unsupported)?;
+        let mut part = quote(raw);
+        let len = &i["keyLength"][n];
+        if !len.is_null() {
+            let size = len
+                .as_i64()
+                .or_else(|| len.as_str()?.parse().ok())
+                .ok_or_else(unsupported)?;
+            if size > 0 {
+                part.push_str(&format!("({size})"))
+            }
+        }
+        if i["descending"][n] == true {
+            part.push_str(" DESC")
+        }
+        parts.push(part);
+    }
+    if parts.is_empty() {
+        return Err(unsupported());
+    }
+    let parts = parts.join(", ");
+    if i["primary"] == true {
+        return Ok(format!("  PRIMARY KEY ({parts})"));
+    }
+    let unique = if i["unique"] == true { "UNIQUE " } else { "" };
+    let visibility = if i["visible"] == true {
+        ""
+    } else {
+        " /*!80000 INVISIBLE */"
+    };
+    Ok(format!(
+        "  {unique}KEY {} ({parts}){visibility}",
+        quote(name(i)?)
+    ))
+}
+
+pub(super) fn table(t: &Value, sdl: bool) -> Result<String, ConnectError> {
+    only(
+        t,
+        &[
+            "name",
+            "engine",
+            "charset",
+            "collation",
+            "columns",
+            "indexes",
+            "rowCount",
+            "dataSize",
+            "indexSize",
+            "dataFree",
+            "comment",
+            "skipDump",
+        ],
+    )?;
+    if !matches!(attr(t, "engine"), "" | "InnoDB") {
+        return Err(unsupported());
+    }
+    let id = quote(name(t)?);
+    let mut clauses = list(t, "columns")
+        .iter()
+        .map(|c| column(c, t))
+        .collect::<Result<Vec<_>, _>>()?;
+    let mut keys = list(t, "indexes").iter().collect::<Vec<_>>();
+    if sdl {
+        keys.sort_by_key(|i| attr(i, "name"));
+    }
+    keys.sort_by_key(|i| i["primary"] != true);
+    let no_key = keys.first().is_none_or(|i| i["primary"] != true)
+        || list(t, "columns")
+            .iter()
+            .any(|c| attr(c, "name").eq_ignore_ascii_case("my_row_id"));
+    for key in keys {
+        clauses.push(index(key)?);
+    }
+    let mut sql = String::new();
+    if !sdl {
+        sql.push_str(&format!("--\n-- Table structure for {id}\n--\n"));
+        if no_key {
+            sql.push_str("/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\n");
+        }
+    }
+    sql.push_str(&format!("CREATE TABLE {id} (\n{}\n)", clauses.join(",\n")));
+    for (k, label) in [
+        ("engine", "ENGINE"),
+        ("charset", "DEFAULT CHARSET"),
+        ("collation", "COLLATE"),
+    ] {
+        let value = attr(t, k);
+        if !value.is_empty() {
+            sql.push_str(&format!(" {label}={value}"))
+        }
+    }
+    if let Some(comment) = t["comment"].as_str().filter(|s| !s.is_empty()) {
+        sql.push_str(&format!(" COMMENT='{comment}'"))
+    }
+    sql.push_str(";\n\n");
+    if !sdl && no_key {
+        sql.push_str("/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n");
+    }
+    Ok(sql)
+}
+
+#[derive(Default)]
+struct Filenames {
+    taken: HashSet<String>,
+    next: HashMap<String, u32>,
+}
+impl Filenames {
+    fn allocate(&mut self, name: &str) -> String {
+        let mut stem = String::new();
+        let mut replacing = false;
+        for ch in name.chars() {
+            if ch.is_ascii_alphanumeric() || matches!(ch, '-' | '_') {
+                stem.push(ch);
+                replacing = false;
+            } else if !replacing {
+                stem.push('_');
+                replacing = true;
+            }
+        }
+        let base = stem.trim_matches('_');
+        let base = if base.is_empty() { "_" } else { base };
+        let mut candidate = base.to_owned();
+        let n = self.next.entry(base.to_ascii_lowercase()).or_default();
+        while !self.taken.insert(candidate.to_ascii_lowercase()) {
+            *n += 1;
+            candidate = format!("{base}_{n}");
+        }
+        format!("tables/{candidate}.sql")
+    }
+}
+
+pub(super) fn render(meta: &Value, sdl: bool) -> Result<Export, ConnectError> {
+    let mut out = Export::default();
+    let Some(schema) = list(meta, "schemas").first() else {
+        return Ok(out);
+    };
+    only(schema, &["name", "tables"])?;
+    let mut tables = list(schema, "tables")
+        .iter()
+        .filter(|v| v["skipDump"] != true)
+        .collect::<Vec<_>>();
+    if sdl {
+        tables.sort_by_key(|t| attr(t, "name"))
+    }
+    let mut filenames = Filenames::default();
+    for t in tables {
+        if sdl {
+            out.push(filenames.allocate(name(t)?), table(t, true)?);
+        } else {
+            out.text.push_str(&table(t, false)?);
+        }
+    }
+    Ok(out)
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+    #[test]
+    fn flat_archive_uses_case_insensitive_unique_names() {
+        let mut names = Filenames::default();
+        for (raw, path) in [
+            ("../x", "tables/x.sql"),
+            ("X", "tables/X_1.sql"),
+            ("a//b", "tables/a_b.sql"),
+            ("a__b", "tables/a__b.sql"),
+            ("東京", "tables/_.sql"),
+        ] {
+            assert_eq!(names.allocate(raw), path)
+        }
+    }
+    #[test]
+    fn never_drop_unknown_constraints_or_objects() {
+        assert!(table(&json!({"name":"x","foreignKeys":[{}]}), false).is_err());
+        assert!(render(&json!({"schemas":[{"views":[{}]}]}), true).is_err());
+    }
+}

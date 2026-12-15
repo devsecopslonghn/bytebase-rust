@@ -1,8 +1,8 @@
 {
   "summary": {
-    "web_calls": 12,
+    "web_calls": 24,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 43,
+    "cases": 60,
     "status": "passed",
     "services_cleaned": true
   },
@@ -499,6 +499,227 @@
       }
     },
     {
+      "name": "mysql database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n--\n-- Table structure for `A B`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `a.b`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `\u6771\u4eac`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql database rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n--\n-- Table structure for `A B`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `a.b`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `\u6771\u4eac`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql table",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql no primary key",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `A B`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql missing table",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "table \"bad\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql schema",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "Failed to get schema schema: engine MYSQL is not supported"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql wrong schema",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "schema \"public\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql missing view",
+      "reply": {
+        "status": 404,
+        "body": {
+          "code": "not_found",
+          "message": "view \"absent\" not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql draft",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `draft`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `draft` (\n  `id` int NOT NULL,\n  `cost` bigint NOT NULL DEFAULT 5\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "schemaString": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n--\n-- Table structure for `A B`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `a.b`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n--\n-- Table structure for `\u6771\u4eac`\n--\n/*!80030 SET @OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@@SQL_GENERATE_INVISIBLE_PRIMARY_KEY, SQL_GENERATE_INVISIBLE_PRIMARY_KEY=OFF */;\nCREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n/*!80030 SET SQL_GENERATE_INVISIBLE_PRIMARY_KEY=@OLD_SQL_GENERATE_INVISIBLE_PRIMARY_KEY */;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql draft denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetSchemaString\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CiwvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldFNjaGVtYVN0cmluZxIWYmIuZGF0YWJhc2VzLmdldFNjaGVtYRoRcHJvamVjdHMvYXJjaGl2ZWQ",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetSchemaString",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql sdl",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "text/plain; charset=utf-8",
+          "text": "CREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\nCREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `a_amount` (`amount` DESC, `title`),\n  KEY `z_name` (`title`(12))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\nCREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql zip",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "application/zip",
+          "files": {
+            "tables/A_B.sql": "CREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n",
+            "tables/a_b_1.sql": "CREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n",
+            "tables/ledger.sql": "CREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `a_amount` (`amount` DESC, `title`),\n  KEY `z_name` (`title`(12))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n",
+            "tables/_.sql": "CREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql zip rest",
+      "reply": {
+        "status": 200,
+        "body": {
+          "contentType": "application/zip",
+          "files": {
+            "tables/A_B.sql": "CREATE TABLE `A B` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n",
+            "tables/a_b_1.sql": "CREATE TABLE `a.b` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n",
+            "tables/ledger.sql": "CREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `a_amount` (`amount` DESC, `title`),\n  KEY `z_name` (`title`(12))\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n",
+            "tables/_.sql": "CREATE TABLE `\u6771\u4eac` (\n  `k` int NOT NULL\n) ENGINE=InnoDB;\n\n"
+          }
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql sdl denied",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied for method \"/bytebase.v1.DatabaseService/GetDatabaseSDLSchema\", user does not have permission \"bb.databases.getSchema\", extra [projects/archived]",
+          "details": [
+            {
+              "type": "bytebase.v1.PermissionDeniedDetail",
+              "value": "CjEvYnl0ZWJhc2UudjEuRGF0YWJhc2VTZXJ2aWNlL0dldERhdGFiYXNlU0RMU2NoZW1hEhZiYi5kYXRhYmFzZXMuZ2V0U2NoZW1hGhFwcm9qZWN0cy9hcmNoaXZlZA",
+              "debug": {
+                "method": "/bytebase.v1.DatabaseService/GetDatabaseSDLSchema",
+                "requiredPermissions": [
+                  "bb.databases.getSchema"
+                ],
+                "resources": [
+                  "projects/archived"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "mysql bad format",
+      "reply": {
+        "status": 400,
+        "body": {
+          "code": "invalid_argument",
+          "message": "unsupported SDL format: 9"
+        },
+        "cookies": []
+      }
+    },
+    {
       "name": "parallel draft 0",
       "reply": {
         "status": 200,
@@ -523,6 +744,23 @@
     {
       "backend": "go",
       "binary": false,
+      "table": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 1,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "format": 2,
+      "contentType": "application/zip"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
@@ -535,6 +773,23 @@
       "binary": false,
       "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "table": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 1,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "format": 2,
+      "contentType": "application/zip"
     },
     {
       "backend": "rust",
@@ -555,6 +810,23 @@
     {
       "backend": "go",
       "binary": true,
+      "table": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 1,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "format": 2,
+      "contentType": "application/zip"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "ddl": "CREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text\n);\n\nALTER TABLE \"public\".\"item\" OWNER TO \"alice\";\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id);\n\nALTER TABLE ONLY \"public\".\"item\" ADD CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED;\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\n"
     },
     {
@@ -567,6 +839,23 @@
       "binary": true,
       "text": "COMMENT ON SCHEMA \"public\" IS 'standard public schema';\n\nCREATE SCHEMA IF NOT EXISTS \"extra\";\n\nCOMMENT ON SCHEMA \"extra\" IS 'l''\u00e9t\u00e9 \u6771\u4eac';\n\nCREATE TABLE \"public\".\"item\" (\n    \"id\" integer NOT NULL,\n    \"tenant\" uuid NOT NULL,\n    \"label\" text DEFAULT 'O''Brien'::text,\n    CONSTRAINT \"item_pk\" PRIMARY KEY (tenant, id),\n    CONSTRAINT \"item_label\" UNIQUE (tenant, label) DEFERRABLE INITIALLY DEFERRED\n);\n\nCOMMENT ON TABLE \"public\".\"item\" IS 'O''Brien \u6771\u4eac';\n\nCOMMENT ON COLUMN \"public\".\"item\".\"tenant\" IS 'Owner''s ID';\n\nCREATE INDEX \"by_name\" ON \"public\".\"item\" (label DESC NULLS LAST, tenant NULLS FIRST);\n\nCREATE UNIQUE INDEX \"tenant_label\" ON \"public\".\"item\" (label, id);\n\nCREATE VIEW \"public\".\"listed\" AS SELECT id FROM public.item;\n\nCREATE TABLE \"extra\".\"events\" (\n    \"seq\" bigint NOT NULL\n);\n\n",
       "type": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "table": "--\n-- Table structure for `ledger`\n--\nCREATE TABLE `ledger` (\n  `id` bigint NOT NULL AUTO_INCREMENT,\n  `amount` int NOT NULL DEFAULT 0,\n  `title` varchar(64) DEFAULT NULL COMMENT 'Title',\n  `doubled` bigint GENERATED ALWAYS AS ((`amount` * 2)) STORED,\n  PRIMARY KEY (`id`),\n  KEY `z_name` (`title`(12)),\n  KEY `a_amount` (`amount` DESC, `title`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='H\u00e0 N\u1ed9i';\n\n"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 1,
+      "contentType": "text/plain; charset=utf-8"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "format": 2,
+      "contentType": "application/zip"
     },
     {
       "backend": "rust",
