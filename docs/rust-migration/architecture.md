@@ -2390,3 +2390,10 @@ for the target instance and database before reading any sheet content.
 Only pending files go through the project reference and digest checks.
 An all-applied task bypasses the content query. The worker compares
 revisions again before claim and reads them once more before execution.
+
+### MySQL additive DDL in review
+
+ReviewRun and the task executor share the grammar for MySQL integer
+column additions and single-column indexes. Review tracks declared
+columns and indexes in statement order for tables created in a sheet.
+Primary key findings stay anchored to the original CREATE.

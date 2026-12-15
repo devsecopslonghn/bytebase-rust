@@ -5591,3 +5591,22 @@ history and durable rows. The PostgreSQL verifier also checks permission
 denial, cancellation and crash recovery. A revision recorded at claim
 prevented replay of a committed insert after restart.
 See benchmarks/results/m2-versioned-resume-* for timing and suite totals.
+
+### 2026-12-16 MySQL review of additive DDL
+
+[CI 49617363242](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49617363242) on ed1ce356298b97ec854669f03c1d527bfb70e213 was pending at local freeze.
+
+Versioned retry CI had not started at local freeze.
+
+On base 9171c9b, incremental check took 3 s and 65 focused tests
+took 49 s. The debug build took 51 s. The debug comparison took
+11 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (522 passed, 5 ignored). One release build took 696 s.
+The 7 affected suites took 531 s on that release, with 379 paired
+cases, 36 Connect-Web calls and 78 Rust checks. Full CI pending.
+
+Compared a keyless CREATE followed by an integer column, index and
+bulk insert. Repeating the review retained the finding. Adding a primary
+key cleared it. Also checked that an unfiltered delete after additive DDL
+still produces a finding and that a WHERE clause clears it.
+See benchmarks/results/m2-mysql-review-additions-* for timing and suite totals.

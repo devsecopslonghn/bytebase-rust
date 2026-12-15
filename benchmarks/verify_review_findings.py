@@ -177,19 +177,31 @@ def verify(root, urls, ports, source, preview_only=False):
         run(missing,dict(attempt=str(first+4),postedCount=1),1,targets)
         run(missing,dict(attempt=str(first+5),keptCount=1),1,targets)
         run(missing.replace('id INT','id INT PRIMARY KEY'),dict(attempt=str(first+6),supersededCount=1),0,targets)
+        add='ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;'
+        index='ALTER TABLE ledger ADD INDEX by_fee (fee);'
+        insert='INSERT INTO ledger (id, fee) VALUES (1, 4), (2, 7);'
+        batch='\n'.join([missing,add,index,insert])
+        run(batch,dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(batch,dict(attempt=str(len(cases)),keptCount=1),1,targets)
+        run(batch+'\nALTER TABLE ledger ADD PRIMARY KEY (id, fee);',
+            dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+        run(add+'\n'+index,dict(attempt=str(len(cases))),0,targets)
         mysql_policy(urls)
         expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
-        run(expression,dict(attempt=str(first+7),postedCount=2),2,targets)
-        run(expression,dict(attempt=str(first+8),keptCount=2),2,targets)
+        run(expression,dict(attempt=str(len(cases)),postedCount=2),2,targets)
+        run(expression,dict(attempt=str(len(cases)),keptCount=2),2,targets)
         fixed='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount IS NULL OR id IS NOT NULL;'
-        run(fixed,dict(attempt=str(first+9),supersededCount=2),0,targets)
-        run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(first+10)),0,targets)
+        run(fixed,dict(attempt=str(len(cases)),supersededCount=2),0,targets)
+        run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(len(cases))),0,targets)
 
         bulk='INSERT INTO accounts (id, amount) VALUES (1, 7),(2,-5), (3, 9);'
         run(bulk,dict(attempt=str(len(cases))),0,targets)
         run(bulk+'\nDELETE FROM accounts;',dict(attempt=str(len(cases)),postedCount=1),1,targets)
         run(bulk+'\nDELETE FROM accounts WHERE id IN (1,2);',
             dict(attempt=str(len(cases)),supersededCount=1),0,targets)
+
+        run(add+'\nDELETE FROM ledger;',dict(attempt=str(len(cases)),postedCount=1),1,targets)
+        run(add+'\nDELETE FROM ledger WHERE id=1;',dict(attempt=str(len(cases)),supersededCount=1),0,targets)
 
     def nested_conditions():
         for targets, statement, corrected in [

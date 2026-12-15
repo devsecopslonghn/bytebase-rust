@@ -7,6 +7,12 @@ fn mysql_id_list() -> String {
     format!(r"id IN \({id}(?:, ?{id}){{0,31}}\)")
 }
 
+fn mysql_identifier(name: &str) -> bool {
+    !include_str!("review_run/worker/rules/mysql.txt")
+        .split_ascii_whitespace()
+        .any(|word| word == name)
+}
+
 // Review and execution must agree on the entire INSERT. The caller
 // supplies a single statement without its trailing semicolon.
 pub(super) fn mysql_insert(body: &str) -> Option<(&str, &str)> {
@@ -22,14 +28,40 @@ pub(super) fn mysql_insert(body: &str) -> Option<(&str, &str)> {
     let parts = INSERT.captures(body)?;
     let table = parts.get(1)?.as_str();
     let column = parts.get(2)?.as_str();
-    if column == "id"
-        || include_str!("review_run/worker/rules/mysql.txt")
-            .split_ascii_whitespace()
-            .any(|reserved| reserved == table || reserved == column)
-    {
+    if column == "id" || !mysql_identifier(table) || !mysql_identifier(column) {
         return None;
     }
     Some((table, column))
+}
+
+pub(super) struct MysqlAddition<'a> {
+    pub table: &'a str,
+    pub column: &'a str,
+    pub index: Option<&'a str>,
+}
+
+// Review and execution share the entire bounded ALTER statement.
+pub(super) fn mysql_addition(body: &str) -> Option<MysqlAddition<'_>> {
+    static ALTER: std::sync::LazyLock<regex::Regex> = std::sync::LazyLock::new(|| {
+        regex::Regex::new(
+        r"\AALTER TABLE ([a-z_][a-z_0-9]{0,62}) ADD (?:COLUMN ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL DEFAULT 0|INDEX ([a-z_][a-z_0-9]{0,62}) \(([a-z_][a-z_0-9]{0,62})\))\z"
+    ).unwrap()
+    });
+    let parts = ALTER.captures(body)?;
+    if parts.get(2).is_some_and(|m| m.as_str() == "id")
+        || !parts
+            .iter()
+            .skip(1)
+            .flatten()
+            .all(|m| mysql_identifier(m.as_str()))
+    {
+        return None;
+    }
+    Some(MysqlAddition {
+        table: parts.get(1)?.as_str(),
+        column: parts.get(2).or_else(|| parts.get(4))?.as_str(),
+        index: parts.get(3).map(|m| m.as_str()),
+    })
 }
 
 mod postgres_dml;

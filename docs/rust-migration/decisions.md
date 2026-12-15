@@ -2667,3 +2667,10 @@ reference. A deleted revision does not count. If a skipped version
 disappears after claim, fail before executing the remaining files to
 avoid reporting a partial release as complete. This last race is a
 Rust guard with no differential result yet.
+
+### MySQL additive DDL in review
+
+An index does not satisfy the primary key rule. Only a valid key on
+declared columns clears the finding. Reject duplicate declarations and
+unknown columns during local projection. Keep unfiltered mutations
+visible after standalone ALTER statements.

@@ -2803,3 +2803,9 @@ Versioned retries use applied revisions before fetching pending sheets
 in PostgreSQL and MySQL. Concurrent revision removal after claim and
 declarative release support still need separate verification.
 Full CI pending.
+
+### 2026-12-16 MySQL review of additive DDL
+
+ReviewRun handles a bounded sequence of MySQL table creation, additive
+DDL and integer inserts. Arbitrary mixed DDL, joins and more complex
+constraints remain open. Full CI pending.

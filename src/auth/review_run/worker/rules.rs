@@ -176,6 +176,8 @@ impl Dialect {
             CreatedTable {
                 primary,
                 keyable,
+                columns,
+                indexes: HashSet::new(),
                 constraint,
                 named_keys: constraint.into_iter().collect(),
             },
@@ -255,6 +257,8 @@ pub(super) struct CreatedTable<'a> {
     pub named_keys: Vec<&'a str>,
     constraint: Option<&'a str>,
     keyable: HashSet<&'a str>,
+    columns: HashSet<&'a str>,
+    indexes: HashSet<&'a str>,
 }
 
 // Only follow keys attached to a table declared earlier in this same
@@ -286,6 +290,29 @@ pub(super) fn creations<'a>(
                 return None;
             }
         } else {
+            if engine == "MYSQL" {
+                if let Some(add) = crate::auth::rollouts::mysql_addition(body) {
+                    let table = tables.get_mut(add.table)?;
+                    if let Some(index) = add.index {
+                        if !table.keyable.contains(add.column) || !table.indexes.insert(index) {
+                            return None;
+                        }
+                    } else {
+                        if !table.columns.insert(add.column) {
+                            return None;
+                        }
+                        table.keyable.insert(add.column);
+                    }
+                    continue;
+                }
+                if let Some((name, column)) = crate::auth::rollouts::mysql_insert(body) {
+                    let table = tables.get(name)?;
+                    if !table.columns.contains("id") || !table.columns.contains(column) {
+                        return None;
+                    }
+                    continue;
+                }
+            }
             if engine == "POSTGRES"
                 && let Some((name, key, _)) = constraints::pg_constraint(body)
             {
@@ -490,6 +517,29 @@ pub(super) fn classify(body: &str, engine: &str) -> Option<Violation> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mysql_additions_follow_declarations_in_order() {
+        let create = "CREATE TABLE ledger (id INT, amount BIGINT NOT NULL) ENGINE=InnoDB;";
+        let add = "ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;";
+        let index = "ALTER TABLE ledger ADD INDEX by_fee (fee);";
+        let key = "ALTER TABLE ledger ADD PRIMARY KEY (id, fee);";
+        let insert = "INSERT INTO ledger (id, fee) VALUES (1, 2);";
+        let script = [create, add, index, key, insert].join("\n");
+        assert!(creations(&script, "MYSQL").unwrap()["ledger"].primary);
+        assert!(creations(&script, "POSTGRES").is_none());
+        for suffix in [
+            index,
+            insert,
+            key,
+            "ALTER TABLE ledger ADD COLUMN amount INT NOT NULL DEFAULT 0;",
+            "ALTER TABLE ledger ADD INDEX select (id);",
+            "ALTER TABLE ledger ADD INDEX by_id (id), DROP COLUMN amount;",
+        ] {
+            assert!(creations(&format!("{create}\n{suffix}"), "MYSQL").is_none());
+        }
+        assert!(creations(&format!("{script}\n{index}"), "MYSQL").is_none());
+    }
+
     #[test]
     fn mysql_sized_primary_key_columns() {
         let sql = "CREATE TABLE entries (id BIGINT UNSIGNED, tenant VARCHAR(16), amount DECIMAL(10, 2), PRIMARY KEY (tenant, id));";

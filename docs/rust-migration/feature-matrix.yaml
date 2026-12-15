@@ -2402,7 +2402,8 @@
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
-        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet."
+        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet.",
+        "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2410,7 +2411,8 @@
       "rust_paths": [
         "src/auth/review_run/worker/rules.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2419,7 +2421,8 @@
         "benchmarks/results/m2-mysql-review-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
         "benchmarks/results/m2-mysql-review-conditions-affected.json",
-        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json",
+        "benchmarks/results/m2-mysql-review-additions-affected.json"
       ],
       "status": "discovered"
     },
@@ -2808,7 +2811,8 @@
         "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
         "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits.",
         "Track NULL comparisons in nested MySQL and PostgreSQL predicates through retried review, correction and automatic rollout.",
-        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet."
+        "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet.",
+        "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections."
       ],
       "dependencies": [
         "metadata"
@@ -2833,7 +2837,8 @@
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/pg_schema.rs",
         "src/auth/database/diff.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -2875,7 +2880,8 @@
         "benchmarks/results/m2-mysql-review-affected.json",
         "benchmarks/results/m2-mysql-review-sheets-affected.json",
         "benchmarks/results/m2-mysql-review-conditions-affected.json",
-        "benchmarks/results/m2-mysql-bulk-insert-affected.json"
+        "benchmarks/results/m2-mysql-bulk-insert-affected.json",
+        "benchmarks/results/m2-mysql-review-additions-affected.json"
       ],
       "status": "implementing"
     },
@@ -3614,7 +3620,8 @@
         "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes.",
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
-        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files."
+        "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
+        "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3686,7 +3693,8 @@
         "benchmarks/results/m2-mysql-archive-groups-affected.json",
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
-        "benchmarks/results/m2-versioned-resume-affected.json"
+        "benchmarks/results/m2-versioned-resume-affected.json",
+        "benchmarks/results/m2-mysql-review-additions-affected.json"
       ],
       "status": "implementing"
     },

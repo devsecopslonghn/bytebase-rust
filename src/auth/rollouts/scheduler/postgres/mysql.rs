@@ -3,6 +3,7 @@
 mod backup;
 use super::{Attempt, Client, Error, json, oneshot};
 use crate::auth::instances::mysql::options;
+use crate::auth::rollouts::mysql_identifier as identifier;
 use mysql_async::{Conn, prelude::Queryable};
 use regex::Regex;
 use std::{collections::BTreeMap, sync::LazyLock, time::Duration};
@@ -61,41 +62,27 @@ enum Kind {
     Alter,
 }
 
-fn identifier(name: &str) -> bool {
-    let reserved = include_str!("../../../review_run/worker/rules/mysql.txt");
-    !reserved.split_ascii_whitespace().any(|word| word == name)
-}
-
 fn schema_change(sql: &str) -> Option<(Kind, &str, Option<&str>)> {
     static CREATE: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(
         r"\ACREATE TABLE ([a-z_][a-z_0-9]{0,62}) \(id (?:INT|BIGINT) PRIMARY KEY, ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL(?: DEFAULT 0)?\) ENGINE=InnoDB;\z"
     ).unwrap()
     });
-    static ALTER: LazyLock<Regex> = LazyLock::new(|| {
-        Regex::new(
-        r"\AALTER TABLE ([a-z_][a-z_0-9]{0,62}) ADD (?:COLUMN ([a-z_][a-z_0-9]{0,62}) (?:INT|BIGINT) NOT NULL DEFAULT 0|INDEX ([a-z_][a-z_0-9]{0,62}) \(([a-z_][a-z_0-9]{0,62})\));\z"
-    ).unwrap()
-    });
-    for (kind, pattern) in [(Kind::Create, &*CREATE), (Kind::Alter, &*ALTER)] {
-        if let Some(parts) = pattern.captures(sql) {
-            if !parts
-                .iter()
-                .skip(1)
-                .flatten()
-                .all(|m| identifier(m.as_str()))
-                || parts.get(2).is_some_and(|m| m.as_str() == "id")
-            {
-                return None;
-            }
-            return Some((
-                kind,
-                parts.get(1)?.as_str(),
-                parts.get(2).map(|m| m.as_str()),
-            ));
-        }
+    if let Some(parts) = CREATE.captures(sql) {
+        let name = parts.get(1)?.as_str();
+        let column = parts.get(2)?.as_str();
+        return (identifier(name) && identifier(column) && column != "id").then_some((
+            Kind::Create,
+            name,
+            Some(column),
+        ));
     }
-    None
+    let add = crate::auth::rollouts::mysql_addition(sql.strip_suffix(';')?)?;
+    Some((
+        Kind::Alter,
+        add.table,
+        add.index.is_none().then_some(add.column),
+    ))
 }
 
 struct Batch<'a> {
