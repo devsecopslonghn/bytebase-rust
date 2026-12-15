@@ -2315,3 +2315,9 @@ MySQL prior backup collects integer keys across UPDATE or DELETE
 statements for one table. The archive records one position range through
 the last command, including line breaks. A single query copies matching
 original rows before any migration command executes.
+
+### MySQL review of migration sheets
+
+The rule worker accepts explicit InnoDB creation with integer zero
+defaults. MySQL filters may combine comparisons with AND or OR. A NULL
+comparison retains its exact spelling and source range in the finding.

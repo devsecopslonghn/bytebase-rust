@@ -49,8 +49,10 @@ impl Dialect {
         } else {
             String::new()
         };
+        // MySQL task sheets commonly omit spaces on both sides of '='.
+        let gap = if postgres { " " } else { " *" };
         let comparison = format!(
-            r"\A(?P<expr>(?:(?P<left>{column}) (?P<op>=|!=|<>) NULL|NULL (?P<rev>=|!=|<>) (?P<right>{column})|(?P<tested>{column}) (?:IS (?:NOT )?NULL|(?:=|!=|<>|<=|>=|<|>) {integer}|(?:NOT )?BETWEEN {integer} AND {integer}{pattern}{extra})))"
+            r"\A(?P<expr>(?:(?P<left>{column}){gap}(?P<op>=|!=|<>){gap}NULL|NULL{gap}(?P<rev>=|!=|<>){gap}(?P<right>{column})|(?P<tested>{column})(?:{gap}(?:=|!=|<>|<=|>=|<|>){gap}{integer}| (?:IS (?:NOT )?NULL|(?:NOT )?BETWEEN {integer} AND {integer}{pattern}{extra}))))"
         );
         let id = r"[a-z_][a-z_0-9]{0,62}";
         let alter = format!(
@@ -71,7 +73,8 @@ impl Dialect {
         } else {
             "PRIMARY KEY".to_owned()
         };
-        let field = format!(r"{id} (?:{types})(?: NOT NULL)?(?: {key})?");
+        let default = if postgres { "" } else { "(?: DEFAULT 0)?" };
+        let field = format!(r"{id} (?:{types})(?: NOT NULL)?{default}(?: {key})?");
         let create = format!(
             r"\ACREATE TABLE ({table}) \(({field}(?:, {field}){{0,31}})(?:, {key} \(({id}(?:, {id}){{0,15}})\))?\)\z"
         );
@@ -94,6 +97,11 @@ impl Dialect {
         body: &'a str,
         postgres: bool,
     ) -> Option<(&'a str, CreatedTable<'a>)> {
+        let body = if postgres {
+            body
+        } else {
+            body.strip_suffix(" ENGINE=InnoDB").unwrap_or(body)
+        };
         let parts = self.create.captures(body)?;
         let table = parts.get(1)?.as_str();
         let mut columns = HashSet::new();
@@ -105,6 +113,12 @@ impl Dialect {
         for field in crate::auth::postgres_types::columns(parts.get(2)?.as_str()) {
             let (name, ty) = field.split_once(' ')?;
             if self.keywords.contains(name) || !columns.insert(name) {
+                return None;
+            }
+            if !postgres
+                && ty.contains(" DEFAULT ")
+                && !matches!(ty.split_once(' ')?.0, "INT" | "BIGINT")
+            {
                 return None;
             }
             if !postgres && let Some(decimal) = ty.strip_prefix("DECIMAL(") {
@@ -376,9 +390,6 @@ pub(super) fn filtered(body: &str, engine: &str) -> Option<Vec<(Violation, usize
         }
         if rest.is_empty() {
             return group.is_none().then_some(findings);
-        }
-        if engine != "POSTGRES" {
-            return None;
         }
         rest = rest
             .strip_prefix(" AND ")

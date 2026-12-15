@@ -2736,3 +2736,9 @@ remain open. Full CI pending.
 Prior backup now accepts several bounded same-operation statements
 against one InnoDB table. Multi-table backups and complex predicates
 remain open. Full CI pending.
+
+### 2026-12-15 MySQL review of migration sheets
+
+ReviewRun accepts explicit InnoDB tables with bounded integer defaults
+and compact compound filters. General MySQL parsing and nested MySQL
+predicates remain open. Full CI pending.

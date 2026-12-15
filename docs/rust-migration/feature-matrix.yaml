@@ -2365,25 +2365,33 @@
       "source_paths": [
         "backend/plugin/parser",
         "backend/component/review",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "proto/store/store/review_rule.proto"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "groupReviewUnits",
+        "REQUIRE_IS_NULL",
+        "REQUIRE_PRIMARY_KEY"
+      ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
-        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet."
+        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
       ],
       "rust_paths": [
-        "src/auth/review_run/worker/rules.rs"
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/review_run/worker/findings.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
         "benchmarks/results/m2-review-replacement-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-mysql-review-affected.json"
+        "benchmarks/results/m2-mysql-review-affected.json",
+        "benchmarks/results/m2-mysql-review-sheets-affected.json"
       ],
       "status": "discovered"
     },
@@ -2724,7 +2732,8 @@
         "backend/store/review_run.go",
         "backend/bin/server/cmd/profile_dev.go",
         "backend/bin/server/cmd/profile.go",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "proto/store/store/review_rule.proto"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -2738,7 +2747,10 @@
         "findingKey",
         "mergedPayload",
         "ResolveDatabaseTarget",
-        "aggregateUnitErrors"
+        "aggregateUnitErrors",
+        "groupReviewUnits",
+        "REQUIRE_IS_NULL",
+        "REQUIRE_PRIMARY_KEY"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -2764,7 +2776,8 @@
         "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
         "Keep PostgreSQL primary key order, nullability and default operator classes for recognized built-in scalar columns. Review replacement, compare SQL and SDL, and recover committed keys after interruption.",
         "Diff scalar columns across PostgreSQL drafts, SDL and history. Validate quoted table creation in ReviewRun and execute a subsequent edit against the synchronized projection.",
-        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet."
+        "Review primary keys on bounded MySQL scalar CREATE statements and follow composite key additions in the same sheet.",
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
       ],
       "dependencies": [
         "metadata"
@@ -2827,7 +2840,8 @@
         "benchmarks/verify_database_metadata.py",
         "benchmarks/connect-web-client/database-metadata.mjs",
         "benchmarks/results/m2-postgres-type-diff-affected.json",
-        "benchmarks/results/m2-mysql-review-affected.json"
+        "benchmarks/results/m2-mysql-review-affected.json",
+        "benchmarks/results/m2-mysql-review-sheets-affected.json"
       ],
       "status": "implementing"
     },
@@ -3479,7 +3493,8 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/runner/taskrun/database_create_executor.go",
         "backend/plugin/parser/transaction_mode.go",
-        "backend/store/task_run.go"
+        "backend/store/task_run.go",
+        "proto/store/store/review_rule.proto"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -3509,7 +3524,10 @@
         "FailStaleTaskRuns",
         "runVersionedRelease",
         "backupData",
-        "backupPosition"
+        "backupPosition",
+        "groupReviewUnits",
+        "REQUIRE_IS_NULL",
+        "REQUIRE_PRIMARY_KEY"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3528,7 +3546,8 @@
         "Execute single additive InnoDB DDL statements with post-migration history, duplicate errors and restart recovery.",
         "Resume MySQL versioned releases at the first unapplied file and record schema history on failure, success and replay.",
         "Archive the original keyed row before MySQL UPDATE or DELETE and preserve missing archive, skipped and insert behavior.",
-        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes."
+        "Archive each original key once for multiple MySQL changes on the same table, validate restore SQL and reject mixed writes.",
+        "Review MySQL InnoDB primary keys and compact compound comparisons while preserving thread positions across edits."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3557,7 +3576,8 @@
         "src/auth/rollouts/scheduler/postgres/execute.rs",
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/review_run/worker/findings.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3586,7 +3606,8 @@
         "benchmarks/verify_task_versioned.py",
         "benchmarks/results/m2-mysql-release-affected.json",
         "benchmarks/results/m2-mysql-backup-affected.json",
-        "benchmarks/results/m2-mysql-batch-backup-affected.json"
+        "benchmarks/results/m2-mysql-batch-backup-affected.json",
+        "benchmarks/results/m2-mysql-review-sheets-affected.json"
       ],
       "status": "implementing"
     },

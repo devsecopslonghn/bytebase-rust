@@ -5331,3 +5331,22 @@ missing key, insert-only batches and mixed mutation rejection. Applied
 the generated rollback SQL and verified all original rows before rolling
 back that restore.
 See benchmarks/results/m2-mysql-batch-backup-* for timing and suite totals.
+
+### 2026-12-15 MySQL review of migration sheets
+
+[CI 49556224642](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49556224642) passed all seven jobs on
+0ef675adc36c38f831f671a671ccc4e665edb7f7 in 27 min 26 s.
+
+[CI 49561900668](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49561900668) on 8d3712b123db7ada83d535aaf68409fe7046d9c1 was pending at local freeze.
+
+On base 8d3712b, incremental check took 2 s and 56 focused tests
+took 38 s. The debug build took 34 s. The debug comparison took
+8 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (513 passed, 5 ignored). One release build took 695 s.
+The 8 affected suites took 230 s on that release, with 334 paired
+cases, 28 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+Compared MySQL table reviews and compound predicates through posting,
+retaining and superseding issue comments. Verified audit history, source
+positions and the issue API alongside existing recovery cases.
+See benchmarks/results/m2-mysql-review-sheets-* for timing and suite totals.

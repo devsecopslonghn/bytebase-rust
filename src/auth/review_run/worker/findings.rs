@@ -717,18 +717,22 @@ mod tests {
         }
         assert!(run(&["id = 1"; 65].join(" OR ")).is_none());
         assert!(run(&["id = 1"; 64].join(" OR ")).unwrap().is_empty());
-        assert!(
-            evaluate(
-                "DELETE FROM t WHERE a = NULL OR b = 1;",
-                "s",
-                "sha",
-                vec!["db".into()],
-                "[5]",
-                "MYSQL",
-                None
-            )
-            .is_none()
+        let sql = "DELETE FROM t WHERE a=NULL OR b=1 AND NULL<>c";
+        let found = super::filtered(sql, "MYSQL").unwrap();
+        assert_eq!(
+            found
+                .iter()
+                .map(|(v, end)| &sql[v.start..*end])
+                .collect::<Vec<_>>(),
+            ["a=NULL", "NULL<>c"]
         );
+        for invalid in [
+            "a=NULL OR",
+            "a=1 AND select=2",
+            "a=1 OR x IN (SELECT x FROM t)",
+        ] {
+            assert!(super::filtered(&format!("DELETE FROM t WHERE {invalid}"), "MYSQL").is_none());
+        }
     }
 
     #[test]

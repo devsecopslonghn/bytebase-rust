@@ -2592,3 +2592,9 @@ A primary key IN predicate is equivalent to the driver union of key
 lookups for this restricted grammar. It also avoids copying a row twice
 when several commands target one key. A mixed UPDATE and DELETE on the
 same table must fail before any archive or managed data mutation.
+
+### MySQL review of migration sheets
+
+Use the original expression offsets so compact SQL remains addressable
+in the issue thread. Keep PostgreSQL pattern and grouping extensions
+separate. Defer the entire sheet when a term is unsupported.

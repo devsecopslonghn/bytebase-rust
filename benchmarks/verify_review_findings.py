@@ -164,6 +164,19 @@ def verify(root, urls, ports, source, preview_only=False):
         run(statement.replace('DATETIME);','DATETIME, PRIMARY KEY (amount, id));'),
             dict(attempt=str(first+3)),0,targets)
 
+        missing='CREATE TABLE ledger (id INT, amount BIGINT NOT NULL DEFAULT 0) ENGINE=InnoDB;'
+        run(missing,dict(attempt=str(first+4),postedCount=1),1,targets)
+        run(missing,dict(attempt=str(first+5),keptCount=1),1,targets)
+        run(missing.replace('id INT','id INT PRIMARY KEY'),dict(attempt=str(first+6),supersededCount=1),0,targets)
+        for url in urls:
+            sql(url,"""UPDATE policy SET payload='{"rules":[1,5,6]}' WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        expression='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount=NULL OR NULL<>id;'
+        run(expression,dict(attempt=str(first+7),postedCount=2),2,targets)
+        run(expression,dict(attempt=str(first+8),keptCount=2),2,targets)
+        fixed='UPDATE accounts SET amount=amount - 3 WHERE id=1 AND amount IS NULL OR id IS NOT NULL;'
+        run(fixed,dict(attempt=str(first+9),supersededCount=2),0,targets)
+        run('DELETE FROM accounts WHERE id=2;',dict(attempt=str(first+10)),0,targets)
+
     if preview_only:
         preview_policy(urls)
         preview_cases(['instances/pg/databases/app'])
