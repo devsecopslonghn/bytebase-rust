@@ -407,6 +407,107 @@ def approval_retries(urls,ports):
     return records
 
 
+def replace_grant_finding(url,port,name,headers):
+    from concurrent.futures import ThreadPoolExecutor
+    from verify_sessions import pg_tool
+    from verify_refresh import blocked
+    with ThreadPoolExecutor(1) as pool, subprocess.Popen(
+            [pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
+            stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as writer:
+        try:
+            writer.stdin.write("""BEGIN;
+                UPDATE issue SET payload=payload ||
+                  '{"approval":{"approvalFindingDone":true,"approvalTemplate":{"flow":{"roles":["roles/projectOwner"]}}}}'
+                WHERE project='alpha' AND id=507;
+                SELECT pg_backend_pid();\n""")
+            writer.stdin.flush()
+            pid=int(writer.stdout.readline())
+            future=pool.submit(call,port,dict(name=name),'','/bytebase.v1.IssueService/RetryIssueApproval',headers)
+            blocked(url,pid)
+            writer.stdin.write("COMMIT;\n")
+            writer.stdin.flush()
+            return future.result(timeout=10)
+        finally:
+            writer.stdin.close()
+            writer.wait(timeout=5)
+
+
+def grant_retries(urls,ports):
+    # The free workspace has no approval workflow feature. The setting
+    # still has to exist before the evaluator can skip template matching.
+    for url in urls:
+        sql(url,"""INSERT INTO issue(project,id,name,status,type,creator,payload,created_at,updated_at)
+            SELECT 'alpha',n,'Retry grant','OPEN','ACCESS_GRANT','a@example.com',
+                jsonb_build_object('accessGrantId','retry-'||n),'2025-01-01','2025-01-01'
+            FROM generate_series(501,510) n;
+            INSERT INTO access_grant(project,id,creator,payload)
+            SELECT 'alpha','retry-'||id,creator,
+                jsonb_build_object('issueId',id::text,'requestedDuration','600s')
+            FROM issue WHERE project='alpha' AND id BETWEEN 501 AND 510 AND id NOT IN (503,504);
+            UPDATE issue SET type='ROLE_GRANT',
+                payload='{"roleGrant":{"user":"users/b@example.com","role":"roles/projectViewer","condition":{"expression":"true"}}}'
+                WHERE project='alpha' AND id=503;
+            CREATE FUNCTION block_retry() RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN RAISE EXCEPTION 'synthetic failure'; END $$;
+            CREATE TRIGGER block_activation BEFORE UPDATE ON access_grant
+                FOR EACH ROW WHEN (NEW.id='retry-505') EXECUTE FUNCTION block_retry();
+            CREATE TRIGGER block_close BEFORE UPDATE ON issue
+                FOR EACH ROW WHEN (NEW.id=506 AND NEW.status='DONE') EXECUTE FUNCTION block_retry()""")
+    records=[]
+    for label,i,code,issue_status,grant_status in [
+            ('other creator',501,403,'OPEN','PENDING'),
+            ('REST activation',502,200,'DONE','ACTIVE'),
+            ('already applied',502,200,'DONE','ACTIVE'),
+            ('bind project role',503,200,'DONE',None),
+            ('absent grant',504,200,'OPEN',None),
+            ('activation failure',505,200,'OPEN','PENDING'),
+            ('close failure',506,200,'OPEN','ACTIVE'),
+            ('completed finding',506,200,'OPEN','ACTIVE'),
+            ('replacement finding',507,200,'OPEN','PENDING')]:
+        answers=[]
+        for url,port in zip(urls,ports):
+            sql(url,'DELETE FROM audit_log')
+            name=f'projects/alpha/issues/{i}'
+            headers={'Authorization':'Bearer '+jwt(USER if code==403 else OWNER)}
+            def state():
+                return json.loads(sql(url,f"""SELECT json_build_array(
+                    (SELECT json_build_array(status,payload,created_at=updated_at)
+                     FROM issue WHERE project='alpha' AND id={i}),
+                    (SELECT status FROM access_grant WHERE id='retry-{i}'),
+                    (SELECT json_agg(json_build_array(creator,payload) ORDER BY created_at)
+                     FROM issue_comment WHERE project='alpha' AND issue_id={i}),
+                    (SELECT count(*) FROM review_run WHERE project='alpha' AND issue_id={i}),
+                    (SELECT expire_time IS NOT NULL FROM access_grant WHERE id='retry-{i}'))"""))
+            before=state()
+            if i==507:
+                reply=replace_grant_finding(url,port,name,headers)
+            elif label.startswith('REST'):
+                reply=rest_call(port,'POST','/v1/'+name+':retryApproval',{},headers)
+            else:
+                reply=call(port,dict(name=name),'','/bytebase.v1.IssueService/RetryIssueApproval',headers)
+            assert reply['status']==code,(label,reply)
+            after=state()
+            assert after[0][0]==issue_status and after[1]==grant_status and after[3]==0,(label,after)
+            assert len(after[2] or [])==int(issue_status=='DONE'),(label,after)
+            if grant_status:
+                assert after[4]==(grant_status=='ACTIVE'),after
+            if code==403 or label in ('already applied','completed finding'):
+                assert before==after,(label,before,after)
+            snap=snapshot(url)
+            if code==200:
+                assert reply['body']['approvalStatus']==('PENDING' if i==507 else 'SKIPPED'),reply
+                for entry in snap['audit'] or []:
+                    assert entry['response']==reply['body']
+                for obj in [reply['body']]+[a['response'] for a in snap['audit'] or []]:
+                    obj['updateTime']='<updated>'
+            policies=json.loads(sql(url,"""SELECT json_agg(json_build_array(resource,type,payload,enforce,inherit_from_parent)
+                ORDER BY resource,type) FROM policy WHERE workspace='ws-a' AND resource_type='PROJECT'"""))
+            answers.append(dict(reply=reply,state=after,audit=snap['audit'],policies=policies))
+        assert answers[0]==answers[1],(label,answers)
+        records.append(dict(name='retry grant '+label,**answers[0]))
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -430,6 +531,7 @@ def main():
             records.extend(submissions(urls,[port,rust]))
             records.extend(label_resets(urls,[port,rust]))
             records.extend(approval_retries(urls,[port,rust]))
+            records.extend(grant_retries(urls,[port,rust]))
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/issue-edit.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

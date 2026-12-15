@@ -18,11 +18,25 @@ fn unsupported() -> ConnectError {
 // Evaluate the supported conditions in source order. Unknown expressions must
 // never become a missing template and silently approve an access request.
 fn finding(workflow: &Value, grant: &AccessGrant) -> Result<Value, ConnectError> {
+    grant_finding(workflow, Some((grant.unmask, grant.export)))
+}
+
+// Access requests have two Boolean factors. For role requests only
+// constant rules are supported here, including workspace fallbacks.
+pub(in crate::auth) fn grant_finding(
+    workflow: &Value,
+    access: Option<(bool, bool)>,
+) -> Result<Value, ConnectError> {
     let mut result = json!({"approvalFindingDone":true});
     let Some(rules) = workflow["rules"].as_array() else {
         return Ok(result);
     };
-    for source in ["REQUEST_ACCESS", "SOURCE_UNSPECIFIED"] {
+    let primary = if access.is_some() {
+        "REQUEST_ACCESS"
+    } else {
+        "REQUEST_ROLE"
+    };
+    for source in [primary, "SOURCE_UNSPECIFIED"] {
         for rule in rules {
             if rule["source"].as_str().unwrap_or("SOURCE_UNSPECIFIED") != source {
                 continue;
@@ -31,8 +45,10 @@ fn finding(workflow: &Value, grant: &AccessGrant) -> Result<Value, ConnectError>
             let applies = match condition {
                 "" | "false" => false,
                 "true" => true,
-                "request.unmask" if source == "REQUEST_ACCESS" => grant.unmask,
-                "request.data_export" if source == "REQUEST_ACCESS" => grant.export,
+                "request.unmask" if source == "REQUEST_ACCESS" => access.ok_or_else(unsupported)?.0,
+                "request.data_export" if source == "REQUEST_ACCESS" => {
+                    access.ok_or_else(unsupported)?.1
+                }
                 _ => return Err(unsupported()),
             };
             if applies {

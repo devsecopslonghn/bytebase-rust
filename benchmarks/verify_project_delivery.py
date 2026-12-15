@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare TestWebhook against real provider renderers with loopback transports."""
+"""Compare TestWebhook and submitted issue events against real provider renderers with loopback transports."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -9,6 +9,7 @@ import shlex
 import subprocess
 import tempfile
 import threading
+import time
 
 from verify_login import PIN, call, jwt, servers, sql
 from verify_logout import auth_descriptor
@@ -24,7 +25,11 @@ class Sink(BaseHTTPRequestHandler):
     def do_POST(self):
         payload=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         self.server.posts.append(dict(content=self.headers.get('Content-Type'),payload=payload))
-        self.send_response(self.server.status)
+        status=self.server.status
+        if getattr(self.server,'fail_once',False):
+            self.server.fail_once=False
+            status=503
+        self.send_response(status)
         self.end_headers()
         if self.server.status!=204:
             self.wfile.write(self.server.body.encode())
@@ -39,7 +44,7 @@ def binaries(root,source,transport='webhook_transport.go'):
     overlay=root/'overlay.json'
     overlay.write_text(json.dumps({'Replace':{str(main):str(fixture)}}))
     go=root/'go'
-    subprocess.run(['go','build','-p=4','-overlay',overlay,'-ldflags=-w -s','-o',go,
+    subprocess.run(['go','build','-p=1','-overlay',overlay,'-ldflags=-w -s','-o',go,
                     './backend/bin/server/main.go'],cwd=source,check=True)
     return go,test_server(root)
 
@@ -129,6 +134,88 @@ def verify(sink,urls,ports):
     return records
 
 
+def verify_issue_events(sink,urls,ports):
+    # Only the transport is replaced. Both real provider renderers send
+    # to the local sink, including the background retry after a 503.
+    cases=[]
+    parent='projects/alpha'
+    headers={'Authorization':'Bearer '+jwt()}
+    config=dict(specs=[dict(id='create',createDatabaseConfig=dict(
+        target='instances/local',database='app'))])
+    for url in urls:
+        sql(url,f"""INSERT INTO plan(project,id,name,description,creator,config)
+            SELECT 'alpha',n,'Review & ship <v2>','','a@example.com','{json.dumps(config)}'
+            FROM generate_series(1,12) n;
+            INSERT INTO project_webhook(project,resource_id,payload)
+            VALUES ('alpha','other','{{"activities":["PIPELINE_FAILED"],"type":"SLACK",
+                   "url":"https://hooks.slack.com/unused"}}')""")
+    providers=[
+        ('SLACK','hooks.slack.com','ok'),('DISCORD','discord.com','{}'),
+        ('DINGTALK','oapi.dingtalk.com','{}'),('WECOM','qyapi.weixin.qq.com','{}'),
+        ('LARK','open.larksuite.com','{}'),('FEISHU','open.feishu.cn','{}'),
+        ('TEAMS','example.office.com','1'),('TEAMS','example.powerplatform.com',''),
+        ('GOOGLE_CHAT','chat.googleapis.com/v1/spaces/test/messages?key=fake&token=fake','{}'),
+        ('SLACK','hooks.slack.com','ok'),('SLACK','hooks.slack.com','ok'),
+    ]
+    method='/bytebase.v1.IssueService/CreateIssue'
+    rejected=dict(parent=parent,issue=dict(type='DATABASE_CHANGE',plan=parent+'/plans/12'))
+    for url,port in zip(urls,ports):
+        sink.posts=[]
+        sql(url,"""UPDATE project_webhook SET payload=payload ||
+                   '{"activities":["ISSUE_CREATED"]}'::jsonb WHERE resource_id='saved';
+            CREATE FUNCTION reject_issue() RETURNS trigger LANGUAGE plpgsql AS $$
+            BEGIN RAISE EXCEPTION 'synthetic failure'; END $$;
+            CREATE TRIGGER reject_issue BEFORE INSERT ON issue FOR EACH ROW
+            WHEN (NEW.plan_id=12) EXECUTE FUNCTION reject_issue()""")
+        assert call(port,rejected,'',method)['status']==401
+        assert call(port,rejected,'',method,headers)['status']==500
+        assert sql(url,"SELECT count(*) FROM issue WHERE project='alpha' AND plan_id=12")=='0'
+        time.sleep(.1)
+        assert not sink.posts,sink.posts
+    cases.append(dict(name='unauthenticated and rolled back submissions',posts=[]))
+    for plan,(kind,host,success) in enumerate(providers,1):
+        draft=plan==10
+        retry=plan==11
+        description='' if draft else ('é'*450+'hidden suffix' if plan==1 else 'Ship <SQL> & verify')
+        request=dict(parent=parent,issue=dict(type='DATABASE_CHANGE',plan=f'{parent}/plans/{plan}',
+                                             draft=draft,description=description))
+        answers=[]
+        for url,port in zip(urls,ports):
+            hook=dict(type=kind,url='https://'+host,activities=[10 if draft else 'ISSUE_CREATED'])
+            sql(url,f"""UPDATE project_webhook SET payload='{json.dumps(hook)}'
+                        WHERE project='alpha' AND resource_id='saved'""")
+            sink.posts=[]
+            sink.body=success
+            sink.status=200
+            sink.fail_once=retry
+            result=call(port,request,'',method,headers)
+            assert result['status']==200,result
+            name=result['body']['name']
+            if draft:
+                assert not sink.posts
+                update=dict(issue=dict(name=name,draft=False),updateMask='draft')
+                result=call(port,update,'','/bytebase.v1.IssueService/UpdateIssue',headers)
+                assert result['status']==200,result
+            duplicate=call(port,dict(parent=parent,issue=dict(request['issue'],draft=False)),'',
+                           method,headers)
+            assert duplicate['status']==409,duplicate
+            deadline=time.monotonic()+15
+            expected=2 if retry else 1
+            while len(sink.posts)<expected:
+                assert time.monotonic()<deadline,(plan,port,sink.posts)
+                time.sleep(.02)
+            time.sleep(.1)
+            assert len(sink.posts)==expected and sink.posts[0]==sink.posts[-1],sink.posts
+            payload=json.dumps(sink.posts[0],ensure_ascii=False)
+            assert 'hidden suffix' not in payload and 'https://app.invalid/'+name in payload,payload
+            if plan==1:
+                assert 'é'*450+'... (view details in Bytebase)' in payload,payload
+            answers.append(dict(provider=kind,plan=plan,draft=draft,retry=retry,posts=sink.posts))
+        assert answers[0]==answers[1],(plan,answers)
+        cases.append(answers[0])
+    return cases
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -150,6 +237,7 @@ def main():
                     web=json.loads(subprocess.check_output(['node',HERE/'connect-web-client/project-delivery.mjs',
                         f'http://127.0.0.1:{a}',f'http://127.0.0.1:{b}',auth_descriptor(source,'go',root)],input=jwt(),text=True))
                     assert len(sink.posts)==4 and all(post==sink.posts[0] for post in sink.posts)
+                    records.extend(verify_issue_events(sink,urls,[a,b]))
             finally:
                 sink.shutdown()
                 t.join()

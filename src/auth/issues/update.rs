@@ -279,6 +279,10 @@ impl AuthService {
                     eprintln!("failed to append issue metadata events")
                 }
             }
+            if approval.is_some() {
+                self.notify_issue_created(&db, &access, project, &updated)
+                    .await;
+            }
             if let (Some(sender), Some(job)) = (&self.approvals, approval)
                 && sender.send(job).await.is_err()
             {

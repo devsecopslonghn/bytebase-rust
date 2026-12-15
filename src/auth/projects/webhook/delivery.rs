@@ -101,14 +101,21 @@ impl AuthService {
         let slug = slug.trim_matches(['-', '_']);
         let link = format!("{external}/{}/webhooks/{slug}-", req.project);
         let event = Event {
-            title: &req.webhook.title,
+            title: &format!("Test webhook {:?}", req.webhook.title),
+            title_zh: &format!("测试 webhook {:?}", req.webhook.title),
+            summary: "This is a test",
+            issue: "Test issue",
+            description: "This is a test issue",
+            creator: actor,
+            creator_email: &user.email,
             link: &link,
             actor,
             email: &user.email,
             project: &req.project,
             project_title: &project.title,
         };
-        let error = deliver(&kind, url, &event, stored)
+        let message = render(&event, &kind, url);
+        let error = deliver(&kind, url, &message, stored)
             .await
             .err()
             .unwrap_or_default();
@@ -129,10 +136,18 @@ fn failure(stored: bool, status: Option<u16>, message: impl FnOnce() -> String) 
     }
 }
 
-async fn deliver(kind: &str, url: &str, event: &Event<'_>, stored: bool) -> Result<(), String> {
+fn render(event: &Event<'_>, kind: &str, url: &str) -> String {
+    event
+        .render(
+            kind,
+            kind == "TEAMS" && crate::store::projects::power_automate(url),
+        )
+        .to_string()
+}
+
+async fn deliver(kind: &str, url: &str, message: &str, stored: bool) -> Result<(), String> {
     let adaptive = kind == "TEAMS" && crate::store::projects::power_automate(url);
     let chat = kind == "GOOGLE_CHAT";
-    let message = event.render(kind, adaptive);
     let network = |_: reqwest::Error| {
         failure(stored, None, || {
             if chat {
@@ -168,7 +183,7 @@ async fn deliver(kind: &str, url: &str, event: &Event<'_>, stored: bool) -> Resu
                 "application/json"
             },
         )
-        .body(message.to_string())
+        .body(message.to_owned())
         .send()
         .await
         .map_err(network)?;
@@ -224,4 +239,130 @@ async fn deliver(kind: &str, url: &str, event: &Event<'_>, stored: bool) -> Resu
         }));
     }
     Ok(())
+}
+
+impl AuthService {
+    // Called once for the transition to submitted, after activity recording.
+    // Failures here must not roll back an issue or suppress approval finding.
+    pub(in crate::auth) async fn notify_issue_created(
+        &self,
+        db: &RequestDb,
+        access: &crate::auth::projects::ResolvedProjects,
+        project: &str,
+        issue: &crate::auth::wire::bytebase::v1::Issue,
+    ) {
+        let workspace = &access.claims.workspace_id;
+        let creator = issue
+            .creator
+            .strip_prefix("users/")
+            .unwrap_or(&issue.creator);
+        let Ok(rows) = db
+            .query_static(
+                "SELECT h.payload::text,p.name FROM project_webhook h
+             JOIN project p ON p.resource_id=h.project
+             WHERE p.workspace=$1 AND h.project=$2",
+                vec![Box::new(workspace.clone()), Box::new(project.to_owned())],
+            )
+            .await
+        else {
+            eprintln!("failed to read issue webhook subscriptions");
+            return;
+        };
+        let Some(first) = rows.first() else {
+            return;
+        };
+        let mut hooks = Vec::new();
+        for row in &rows {
+            let Ok(hook) =
+                super::metadata_json::decode("bytebase.store.ProjectWebhook", row.get(0))
+                    .and_then(serde_json::to_value)
+            else {
+                eprintln!("invalid project webhook metadata");
+                return;
+            };
+            if hook["activities"]
+                .as_array()
+                .is_some_and(|activities| activities.iter().any(|a| a == "ISSUE_CREATED"))
+            {
+                hooks.push(hook);
+            }
+        }
+        if hooks.is_empty() {
+            return;
+        }
+        let Ok(external) = self.effective_external_url(workspace, db).await else {
+            eprintln!("issue webhook external URL unavailable");
+            return;
+        };
+        let actor = &access.user;
+        // The submitter may differ from the original draft creator.
+        let account = if actor.email == creator {
+            None
+        } else {
+            crate::auth::principal::PrincipalResolver::new(self.pool.clone())
+                .account(creator)
+                .await
+                .ok()
+                .flatten()
+        };
+        let creator_name = if actor.email == creator {
+            actor.name.as_str()
+        } else {
+            account
+                .as_ref()
+                .map_or(issue.title.as_str(), |a| a.name.as_str())
+        };
+        let description = match issue.description.char_indices().nth(450) {
+            Some((end, _)) => format!(
+                "{}... (view details in Bytebase)",
+                &issue.description[..end]
+            ),
+            None => issue.description.clone(),
+        };
+        let event = Event {
+            title: "Issue created",
+            title_zh: "创建工单",
+            summary: &format!("{} created issue {}", actor.name, issue.title),
+            issue: &issue.title,
+            description: &description,
+            creator: creator_name,
+            creator_email: creator,
+            link: &format!("{external}/{}", issue.name),
+            actor: &actor.name,
+            email: &actor.email,
+            project: &format!("projects/{project}"),
+            project_title: first.get(1),
+        };
+        for hook in hooks {
+            let (Some(kind), Some(url)) = (hook["type"].as_str(), hook["url"].as_str()) else {
+                continue;
+            };
+            if super::url::validate(kind, url).is_err() {
+                continue;
+            }
+            let message = render(&event, kind, url);
+            let kind = kind.to_owned();
+            let url = url.to_owned();
+            tokio::spawn(async move {
+                // Three attempts, jittered around 5 and 7.5 seconds. Each
+                // HTTP call is bounded by the provider transport timeout.
+                for interval in [5000, 7500, 0] {
+                    if deliver(&kind, &url, &message, true).await.is_ok() {
+                        return;
+                    }
+                    if interval == 0 {
+                        break;
+                    }
+                    let mut random = [0; 2];
+                    let delay = if getrandom::fill(&mut random).is_ok() {
+                        interval / 2 + u64::from(u16::from_le_bytes(random)) * interval / 65536
+                    } else {
+                        interval
+                    };
+                    tokio::time::sleep(Duration::from_millis(delay)).await;
+                }
+                eprintln!("issue webhook failed after three attempts");
+            });
+        }
+    }
 }

@@ -10,9 +10,9 @@
         "message": "issue draft state changed while metadata was being updated"
       }
     ],
-    "web_calls": 12,
+    "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 69,
+    "cases": 78,
     "status": "passed",
     "services_cleaned": true
   },
@@ -5111,6 +5111,1624 @@
         null,
         0
       ]
+    },
+    {
+      "name": "retry grant other creator",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "only the issue creator can retry approval finding"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "accessGrantId": "retry-501"
+          },
+          true
+        ],
+        "PENDING",
+        null,
+        0,
+        false
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "only the issue creator can retry approval finding"
+          },
+          "request": {
+            "name": "projects/alpha/issues/501"
+          },
+          "resource": "projects/alpha/issues/501",
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant REST activation",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/502",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-502"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "DONE",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-502"
+          },
+          false
+        ],
+        "ACTIVE",
+        [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        0,
+        true
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/502"
+          },
+          "resource": "projects/alpha/issues/502",
+          "response": {
+            "name": "projects/alpha/issues/502",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "DONE",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-502"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant already applied",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/502",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-502"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "DONE",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-502"
+          },
+          false
+        ],
+        "ACTIVE",
+        [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        0,
+        true
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/502"
+          },
+          "resource": "projects/alpha/issues/502",
+          "response": {
+            "name": "projects/alpha/issues/502",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "DONE",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-502"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant bind project role",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/503",
+          "title": "Retry grant",
+          "type": "ROLE_GRANT",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "roleGrant": {
+            "role": "roles/projectViewer",
+            "user": "users/b@example.com",
+            "condition": {
+              "expression": "true"
+            }
+          },
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "DONE",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            }
+          },
+          false
+        ],
+        null,
+        [
+          [
+            "a@example.com",
+            {
+              "issueUpdate": {
+                "toStatus": "DONE",
+                "fromStatus": "OPEN"
+              }
+            }
+          ]
+        ],
+        0,
+        null
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/503"
+          },
+          "resource": "projects/alpha/issues/503",
+          "response": {
+            "name": "projects/alpha/issues/503",
+            "title": "Retry grant",
+            "type": "ROLE_GRANT",
+            "status": "DONE",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "roleGrant": {
+              "role": "roles/projectViewer",
+              "user": "users/b@example.com",
+              "condition": {
+                "expression": "true"
+              }
+            },
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant absent grant",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/504",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-504"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-504"
+          },
+          false
+        ],
+        null,
+        null,
+        0,
+        null
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/504"
+          },
+          "resource": "projects/alpha/issues/504",
+          "response": {
+            "name": "projects/alpha/issues/504",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-504"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant activation failure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/505",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-505"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-505"
+          },
+          false
+        ],
+        "PENDING",
+        null,
+        0,
+        false
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/505"
+          },
+          "resource": "projects/alpha/issues/505",
+          "response": {
+            "name": "projects/alpha/issues/505",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-505"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant close failure",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/506",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-506"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-506"
+          },
+          false
+        ],
+        "ACTIVE",
+        null,
+        0,
+        true
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/506"
+          },
+          "resource": "projects/alpha/issues/506",
+          "response": {
+            "name": "projects/alpha/issues/506",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-506"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant completed finding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/506",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-506"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "approval": {
+              "approvalFindingDone": true
+            },
+            "riskLevel": "LOW",
+            "accessGrantId": "retry-506"
+          },
+          false
+        ],
+        "ACTIVE",
+        null,
+        0,
+        true
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/506"
+          },
+          "resource": "projects/alpha/issues/506",
+          "response": {
+            "name": "projects/alpha/issues/506",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-506"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
+    },
+    {
+      "name": "retry grant replacement finding",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/507",
+          "title": "Retry grant",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/projectOwner"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "approvalStatus": "PENDING",
+          "accessGrant": "projects/alpha/accessGrants/retry-507"
+        },
+        "cookies": []
+      },
+      "state": [
+        [
+          "OPEN",
+          {
+            "approval": {
+              "approvalTemplate": {
+                "flow": {
+                  "roles": [
+                    "roles/projectOwner"
+                  ]
+                }
+              },
+              "approvalFindingDone": true
+            },
+            "accessGrantId": "retry-507"
+          },
+          true
+        ],
+        "PENDING",
+        null,
+        0,
+        false
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/507"
+          },
+          "resource": "projects/alpha/issues/507",
+          "response": {
+            "name": "projects/alpha/issues/507",
+            "title": "Retry grant",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/projectOwner"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "approvalStatus": "PENDING",
+            "accessGrant": "projects/alpha/accessGrants/retry-507"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "policies": [
+        [
+          "projects/alpha",
+          "IAM",
+          {
+            "bindings": [
+              {
+                "role": "roles/projectOwner",
+                "members": [
+                  "users/b@example.com"
+                ]
+              },
+              {
+                "role": "roles/projectViewer",
+                "members": [
+                  "users/b@example.com"
+                ],
+                "condition": {
+                  "expression": "true",
+                  "description": "#503"
+                }
+              }
+            ]
+          },
+          true,
+          false
+        ],
+        [
+          "projects/alpha",
+          "MASKING_EXEMPTION",
+          {
+            "exemptions": [
+              {
+                "members": [
+                  "users/b@example.com",
+                  "groups/team",
+                  "serviceAccounts/demo",
+                  "workloadIdentities/robot",
+                  "allUsers"
+                ],
+                "condition": {
+                  "expression": "true"
+                }
+              }
+            ]
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "QUERY_DATA",
+          {
+            "disableCopyData": true,
+            "disableDownload": true,
+            "maximumResultRows": 123
+          },
+          true,
+          true
+        ],
+        [
+          "projects/alpha",
+          "REVIEW_AI",
+          {
+            "content": "review this"
+          },
+          false,
+          true
+        ],
+        [
+          "projects/alpha",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/archived",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ],
+        [
+          "projects/disabled",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          false,
+          true
+        ],
+        [
+          "projects/missing",
+          "TAG",
+          {
+            "tags": {
+              "keep": "value",
+              "bb.tag.review_config": "reviewConfigs/sample"
+            }
+          },
+          true,
+          true
+        ]
+      ]
     }
   ],
   "web": [
@@ -5127,6 +6745,12 @@
     {
       "backend": "go",
       "binary": false,
+      "method": "RetryIssueApproval",
+      "type": "ACCESS_GRANT"
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "method": "UpdateIssue",
       "mask": "draft"
     },
@@ -5139,6 +6763,12 @@
       "backend": "rust",
       "binary": false,
       "method": "RetryIssueApproval"
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "method": "RetryIssueApproval",
+      "type": "ACCESS_GRANT"
     },
     {
       "backend": "rust",
@@ -5159,6 +6789,12 @@
     {
       "backend": "go",
       "binary": true,
+      "method": "RetryIssueApproval",
+      "type": "ACCESS_GRANT"
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "method": "UpdateIssue",
       "mask": "draft"
     },
@@ -5171,6 +6807,12 @@
       "backend": "rust",
       "binary": true,
       "method": "RetryIssueApproval"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "method": "RetryIssueApproval",
+      "type": "ACCESS_GRANT"
     },
     {
       "backend": "rust",

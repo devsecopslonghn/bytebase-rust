@@ -2117,3 +2117,22 @@ the requested project's plan. On commit the handler requests review,
 appends reviewSubmission activity and schedules approval for the current
 plan version. The response describes the issue at creation. The background
 worker checks review completion before creating rollout tasks.
+
+### Submission notifications
+
+The committed database change and successful draft transition share the
+issue creation renderer. After recording submission activity, resolve
+workspace-scoped subscriptions, actor, original creator and external URL.
+Validate each destination and enqueue its rendered message before sending
+the approval job. HTTP delivery runs outside the transaction. TestWebhook
+still waits for the provider response and returns a redacted error for
+stored destinations.
+
+### Retry of grant approval finding
+
+The authenticated creator can retry an incomplete access or role grant
+finding. The evaluator reads the same workspace subscription and workflow
+as plan approvals. It checks the project, creator, type, status and original
+payload at write time. A replaced finding is returned without activating
+the grant. A matching template keeps the request pending. A skipped
+finding can activate the grant or bind the role before closing the issue.

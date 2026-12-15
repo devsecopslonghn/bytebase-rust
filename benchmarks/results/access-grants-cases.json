@@ -1,9 +1,9 @@
 {
   "summary": {
-    "rust_guards": 2,
+    "rust_guards": 3,
     "web_calls": 24,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 91,
+    "cases": 93,
     "status": "passed",
     "services_cleaned": true
   },
@@ -2964,6 +2964,144 @@
             "ACTIVE"
           ]
         }
+      ]
+    },
+    {
+      "name": "retry export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/701",
+          "title": "Retry export",
+          "type": "ACCESS_GRANT",
+          "status": "OPEN",
+          "approvalTemplate": {
+            "flow": {
+              "roles": [
+                "roles/workspaceAdmin"
+              ]
+            }
+          },
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "PENDING",
+          "accessGrant": "projects/alpha/accessGrants/retry-701"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/701"
+          },
+          "resource": "projects/alpha/issues/701",
+          "response": {
+            "name": "projects/alpha/issues/701",
+            "title": "Retry export",
+            "type": "ACCESS_GRANT",
+            "status": "OPEN",
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "PENDING",
+            "accessGrant": "projects/alpha/accessGrants/retry-701"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "OPEN",
+        "PENDING",
+        {
+          "approval": {
+            "approvalTemplate": {
+              "flow": {
+                "roles": [
+                  "roles/workspaceAdmin"
+                ]
+              }
+            },
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "accessGrantId": "retry-701"
+        },
+        null
+      ]
+    },
+    {
+      "name": "retry query",
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/issues/702",
+          "title": "Retry export",
+          "type": "ACCESS_GRANT",
+          "status": "DONE",
+          "creator": "users/a@example.com",
+          "createTime": "2024-12-31T17:00:00Z",
+          "updateTime": "<updated>",
+          "riskLevel": "LOW",
+          "approvalStatus": "SKIPPED",
+          "accessGrant": "projects/alpha/accessGrants/retry-702"
+        },
+        "cookies": []
+      },
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.IssueService/RetryIssueApproval",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/issues/702"
+          },
+          "resource": "projects/alpha/issues/702",
+          "response": {
+            "name": "projects/alpha/issues/702",
+            "title": "Retry export",
+            "type": "ACCESS_GRANT",
+            "status": "DONE",
+            "creator": "users/a@example.com",
+            "createTime": "2024-12-31T17:00:00Z",
+            "updateTime": "<updated>",
+            "riskLevel": "LOW",
+            "approvalStatus": "SKIPPED",
+            "accessGrant": "projects/alpha/accessGrants/retry-702"
+          },
+          "severity": "INFO"
+        }
+      ],
+      "state": [
+        "DONE",
+        "ACTIVE",
+        {
+          "approval": {
+            "approvalFindingDone": true
+          },
+          "riskLevel": "LOW",
+          "accessGrantId": "retry-702"
+        },
+        [
+          {
+            "issueUpdate": {
+              "toStatus": "DONE",
+              "fromStatus": "OPEN"
+            }
+          }
+        ]
       ]
     }
   ],

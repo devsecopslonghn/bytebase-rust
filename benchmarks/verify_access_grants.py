@@ -277,7 +277,18 @@ def guards(url,port):
         assert result['reply']['body']['code']=='unimplemented',result
         assert sql(url,'SELECT (SELECT count(*) FROM access_grant),count(*) FROM issue')==before
         count+=1
-    return count
+    sql(url,"""INSERT INTO access_grant(project,id,creator,payload)
+               VALUES ('alpha','guard-retry','a@example.com','{"issueId":"703","requestedDuration":"60s"}');
+               INSERT INTO issue(project,id,creator,name,type,status,payload)
+               VALUES ('alpha',703,'a@example.com','Guard retry','ACCESS_GRANT','OPEN',
+                       '{"accessGrantId":"guard-retry"}')""")
+    result=call(port,dict(name='projects/alpha/issues/703'),'',
+                '/bytebase.v1.IssueService/RetryIssueApproval',{'Authorization':'Bearer '+jwt(OWNER)})
+    assert result['body']['code']=='failed_precondition',result
+    assert sql(url,"""SELECT count(*) FROM issue i JOIN access_grant g ON g.id=i.payload->>'accessGrantId'
+        WHERE i.project='alpha' AND i.id=703 AND i.status='OPEN' AND NOT (i.payload ? 'approval')
+          AND g.status='PENDING'""")=='1'
+    return count+1
 
 
 def contention(url,port):
@@ -361,6 +372,38 @@ def creations(urls,ports):
     return records
 
 
+def retry_access(urls,ports):
+    records=[]
+    for i,export in [(701,True),(702,False)]:
+        answers=[]
+        for url,port in zip(urls,ports):
+            payload=dict(issueId=str(i),requestedDuration='600s',export=export,
+                         targets=[TARGET],query='SELECT 42')
+            sql(url,f"""DELETE FROM audit_log;
+                INSERT INTO access_grant(project,id,creator,payload)
+                VALUES ('alpha','retry-{i}','a@example.com','{json.dumps(payload)}');
+                INSERT INTO issue(project,id,creator,name,type,status,payload,created_at,updated_at)
+                VALUES ('alpha',{i},'a@example.com','Retry export','ACCESS_GRANT','OPEN',
+                        '{{"accessGrantId":"retry-{i}"}}','2025-01-01','2025-01-01')""")
+            reply=call(port,dict(name=f'projects/alpha/issues/{i}'),'',
+                       '/bytebase.v1.IssueService/RetryIssueApproval',{'Authorization':'Bearer '+jwt(OWNER)})
+            assert reply['status']==200 and reply['body']['approvalStatus']==('PENDING' if export else 'SKIPPED'),reply
+            audit=snapshot(url)['audit']
+            for entry in audit or []:
+                assert entry['response']==reply['body']
+                entry['response']['updateTime']='<updated>'
+            reply['body']['updateTime']='<updated>'
+            state=json.loads(sql(url,f"""SELECT json_build_array(i.status,g.status,i.payload,
+                (SELECT json_agg(payload ORDER BY created_at) FROM issue_comment WHERE project='alpha' AND issue_id={i}))
+                FROM issue i JOIN access_grant g ON i.project=g.project AND i.payload->>'accessGrantId'=g.id
+                WHERE i.project='alpha' AND i.id={i}"""))
+            assert state[:2]==(['OPEN','PENDING'] if export else ['DONE','ACTIVE']),state
+            answers.append(dict(reply=reply,audit=audit,state=state))
+        assert answers[0]==answers[1],answers
+        records.append(dict(name='retry export' if export else 'retry query',**answers[0]))
+    return records
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--source',required=True,type=Path)
@@ -397,6 +440,7 @@ def main():
         with servers(data,paid_go,paid_rust,fixture_env={'BB_TEST_PUBLIC_KEY':str(key)},prefix='access-requests') as (urls,p,q):
             seed_requests(urls,plans['ENTERPRISE'])
             records.extend(creations(urls,[p,q]))
+            records.extend(retry_access(urls,[p,q]))
             guard_count=guards(urls[1],q)
     summary=dict(rust_guards=guard_count,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     Path('benchmarks/results/access-grants-cases.json').write_text(json.dumps(dict(summary=summary,cases=records,web=web),indent=2)+'\n')

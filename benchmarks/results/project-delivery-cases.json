@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 39,
+    "cases": 51,
     "web_calls": 4,
-    "posts_per_server": 30,
+    "posts_per_server": 42,
     "status": "passed"
   },
   "cases": [
@@ -1661,6 +1661,623 @@
                 ]
               }
             }
+          }
+        }
+      ]
+    },
+    {
+      "name": "unauthenticated and rolled back submissions",
+      "posts": []
+    },
+    {
+      "provider": "SLACK",
+      "plan": 1,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/issues/101|Issue created>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Synthetic A created issue Review &amp; ship &lt;v2&gt;"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Review &amp; ship &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9\u00e9... (view details in Bytebase)"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/issues/101"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "DISCORD",
+      "plan": 2,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "embeds": [
+              {
+                "title": "Issue created",
+                "type": "rich",
+                "description": "Synthetic A created issue Review & ship <v2>",
+                "url": "https://app.invalid/projects/alpha/issues/102",
+                "timestamp": "",
+                "author": {
+                  "name": "Synthetic A (a@example.com)"
+                },
+                "fields": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Review & ship <v2>"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "Ship <SQL> & verify"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "DINGTALK",
+      "plan": 3,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "title": "\u521b\u5efa\u5de5\u5355",
+              "text": "# \u521b\u5efa\u5de5\u5355\n> Synthetic A created issue Review & ship <v2>\n##### **\u9879\u76ee\u540d\u79f0:** Alpha\n##### **\u9879\u76ee ID:** projects/alpha\n##### **\u5de5\u5355:** Review & ship <v2>\n##### **\u5de5\u5355\u521b\u5efa\u8005:** Synthetic A (a@example.com)\n##### **\u5de5\u5355\u63cf\u8ff0:** Ship <SQL> & verify\n##### **\u7531:** Synthetic A (a@example.com)\n##### [\u5728 Bytebase \u4e2d\u663e\u793a](https://app.invalid/projects/alpha/issues/103)"
+            },
+            "at": {
+              "atMobiles": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "WECOM",
+      "plan": 4,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msgtype": "markdown",
+            "markdown": {
+              "content": "# Issue created\n> Synthetic A created issue Review & ship <v2>\n\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Review & ship <v2>\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: Ship <SQL> & verify\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/issues/104)"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "LARK",
+      "plan": 5,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Issue created",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "Synthetic A created issue Review & ship <v2>\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Review & ship <v2>\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: Ship <SQL> & verify\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/issues/105)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "FEISHU",
+      "plan": 6,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "msg_type": "interactive",
+            "card": {
+              "config": {
+                "wide_screen_mode": true,
+                "enable_forward": true
+              },
+              "header": {
+                "title": {
+                  "content": "Issue created",
+                  "tag": "plain_text"
+                }
+              },
+              "i18n_elements": {
+                "en_us": [
+                  {
+                    "tag": "markdown",
+                    "content": "Synthetic A created issue Review & ship <v2>\n**Project Title**: Alpha\n**Project ID**: projects/alpha\n**Issue**: Review & ship <v2>\n**Issue Creator**: Synthetic A (a@example.com)\n**Issue Description**: Ship <SQL> & verify\n**Actor**: Synthetic A (a@example.com)\n[View in Bytebase](https://app.invalid/projects/alpha/issues/106)"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "provider": "TEAMS",
+      "plan": 7,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "@type": "MessageCard",
+            "@context": "https://schema.org/extensions",
+            "summary": "Issue created",
+            "themeColor": "4f46e5",
+            "title": "Issue created",
+            "sections": [
+              {
+                "activityTitle": "Synthetic A (a@example.com)",
+                "activitySubtitle": "",
+                "facts": [
+                  {
+                    "name": "Project Title",
+                    "value": "Alpha"
+                  },
+                  {
+                    "name": "Project ID",
+                    "value": "projects/alpha"
+                  },
+                  {
+                    "name": "Issue",
+                    "value": "Review & ship <v2>"
+                  },
+                  {
+                    "name": "Issue Creator",
+                    "value": "Synthetic A (a@example.com)"
+                  },
+                  {
+                    "name": "Issue Description",
+                    "value": "Ship <SQL> & verify"
+                  }
+                ],
+                "text": "Synthetic A created issue Review & ship <v2>"
+              }
+            ],
+            "potentialAction": [
+              {
+                "@type": "OpenUri",
+                "name": "View in Bytebase",
+                "targets": [
+                  {
+                    "os": "default",
+                    "uri": "https://app.invalid/projects/alpha/issues/107"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "TEAMS",
+      "plan": 8,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "type": "message",
+            "attachments": [
+              {
+                "contentType": "application/vnd.microsoft.card.adaptive",
+                "content": {
+                  "type": "AdaptiveCard",
+                  "version": "1.4",
+                  "body": [
+                    {
+                      "type": "TextBlock",
+                      "text": "Issue created",
+                      "size": "Large",
+                      "weight": "Bolder",
+                      "wrap": true
+                    },
+                    {
+                      "type": "TextBlock",
+                      "text": "Synthetic A created issue Review & ship <v2>",
+                      "wrap": true
+                    },
+                    {
+                      "type": "FactSet",
+                      "facts": [
+                        {
+                          "title": "Project Title",
+                          "value": "Alpha"
+                        },
+                        {
+                          "title": "Project ID",
+                          "value": "projects/alpha"
+                        },
+                        {
+                          "title": "Issue",
+                          "value": "Review & ship <v2>"
+                        },
+                        {
+                          "title": "Issue Creator",
+                          "value": "Synthetic A (a@example.com)"
+                        },
+                        {
+                          "title": "Issue Description",
+                          "value": "Ship <SQL> & verify"
+                        },
+                        {
+                          "title": "Actor",
+                          "value": "Synthetic A (a@example.com)"
+                        }
+                      ]
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "type": "Action.OpenUrl",
+                      "title": "View in Bytebase",
+                      "url": "https://app.invalid/projects/alpha/issues/108"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "GOOGLE_CHAT",
+      "plan": 9,
+      "draft": false,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json; charset=UTF-8",
+          "payload": {
+            "cardsV2": [
+              {
+                "card": {
+                  "header": {
+                    "title": "Issue created",
+                    "subtitle": "Alpha"
+                  },
+                  "sections": [
+                    {
+                      "widgets": [
+                        {
+                          "textParagraph": {
+                            "text": "Synthetic A created issue Review &amp; ship &lt;v2&gt;"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Review &amp; ship &lt;v2&gt;</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Ship &lt;SQL&gt; &amp; verify</b>"
+                          }
+                        },
+                        {
+                          "textParagraph": {
+                            "text": "<b>Project:</b> Alpha<br><b>Creator:</b> Synthetic A<br><b>By:</b> Synthetic A"
+                          }
+                        },
+                        {
+                          "buttonList": {
+                            "buttons": [
+                              {
+                                "text": "View in Bytebase",
+                                "onClick": {
+                                  "openLink": {
+                                    "url": "https://app.invalid/projects/alpha/issues/109"
+                                  }
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "SLACK",
+      "plan": 10,
+      "draft": true,
+      "retry": false,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/issues/110|Issue created>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Synthetic A created issue Review &amp; ship &lt;v2&gt;"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Review &amp; ship &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/issues/110"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "provider": "SLACK",
+      "plan": 11,
+      "draft": false,
+      "retry": true,
+      "posts": [
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/issues/111|Issue created>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Synthetic A created issue Review &amp; ship &lt;v2&gt;"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Review &amp; ship &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Ship &lt;SQL&gt; &amp; verify"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/issues/111"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "content": "application/json",
+          "payload": {
+            "attachments": [
+              {
+                "color": "#1264A3",
+                "blocks": [
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*<https://app.invalid/projects/alpha/issues/111|Issue created>*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Synthetic A created issue Review &amp; ship &lt;v2&gt;"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "*Review &amp; ship &lt;v2&gt;*"
+                    }
+                  },
+                  {
+                    "type": "section",
+                    "text": {
+                      "type": "mrkdwn",
+                      "text": "Ship &lt;SQL&gt; &amp; verify"
+                    }
+                  },
+                  {
+                    "type": "context",
+                    "elements": [
+                      {
+                        "type": "mrkdwn",
+                        "text": "*Project:* Alpha  |  *Creator:* Synthetic A  |  *By:* Synthetic A"
+                      }
+                    ]
+                  },
+                  {
+                    "type": "actions",
+                    "elements": [
+                      {
+                        "type": "button",
+                        "text": {
+                          "type": "plain_text",
+                          "text": "View in Bytebase"
+                        },
+                        "url": "https://app.invalid/projects/alpha/issues/111"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         }
       ]

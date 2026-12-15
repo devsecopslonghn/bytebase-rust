@@ -2399,3 +2399,20 @@ serializes competing submissions. A failed insert rolls back allocation.
 Failure to append activity after commit leaves the issue in place.
 Direct webhook delivery and grant creation remain open. Keep the existing
 explicit error for projects with configured webhooks before inserting.
+
+### Issue creation webhook delivery
+
+Remove the temporary rejection of submissions on projects with webhooks.
+A matching subscription receives up to three attempts with randomized
+delays. A provider outage cannot undo an issue. Delivery tasks are in
+memory and may be lost at shutdown. The Go transport overlay and Rust
+loopback test server let the verifier compare real provider payloads and
+retries without sending fixture data to live services.
+
+### Grant retry boundaries
+
+Keep finding, grant completion and issue closure separate, matching the
+observed partial writes when activation or closure fails. A retry after
+finding completed returns the persisted issue. Unsupported grant rules
+fail before writing a finding. Only the request flags for export and
+unmasking, constant rules and constant fallbacks are supported here.

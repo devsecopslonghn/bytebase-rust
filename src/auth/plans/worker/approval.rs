@@ -138,50 +138,8 @@ async fn evaluate(
         return Ok(false);
     };
     let workspace: &str = row.get(0);
-    let settings = tx
-        .query(
-            "SELECT name,value::text FROM setting
-        WHERE workspace=$1 AND name IN ('SYSTEM','WORKSPACE_APPROVAL') FOR SHARE",
-            &[&workspace],
-        )
-        .await?;
-    if !settings
-        .iter()
-        .any(|row| row.get::<_, &str>(0) == "WORKSPACE_APPROVAL")
-    {
-        return Err(Error::Other(
-            "failed to get workspace approval setting: cannot find setting WORKSPACE_APPROVAL"
-                .into(),
-        ));
-    }
-    let mut license = String::new();
-    let mut workflow = Value::Null;
-    for setting in settings {
-        let system = setting.get::<_, &str>(0) == "SYSTEM";
-        let kind = if system {
-            "bytebase.store.SystemSetting"
-        } else {
-            "bytebase.store.WorkspaceApprovalSetting"
-        };
-        let value = metadata_json::decode(kind, setting.get(1))
-            .map_err(|_| Error::Other("invalid approval settings".into()))?;
-        if system {
-            license = value
-                .get_field_by_name("license")
-                .unwrap()
-                .as_str()
-                .unwrap()
-                .to_owned();
-        } else {
-            workflow =
-                serde_json::to_value(value).map_err(|_| Error::Other("invalid workflow".into()))?;
-        }
-    }
-    let subscription = service
-        .license
-        .effective(&license, workspace, now_seconds());
     let mut patch = json!({"approval":{"approvalFindingDone":true},"riskLevel":"LOW"});
-    if subscription.feature_enabled("FEATURE_APPROVAL_WORKFLOW") {
+    if let Some(workflow) = service.approval_workflow(tx, workspace).await? {
         let config: Value =
             serde_json::from_str(row.get(1)).map_err(|_| Error::Other("invalid plan".into()))?;
         let template = rules::find(tx, workspace, &project, &config, &labels, &workflow).await?;
@@ -211,6 +169,58 @@ fn canonical(row: &tokio_postgres::Row) -> Result<Vec<String>, Error> {
 }
 
 impl AuthService {
+    /// An absent feature skips approval. Missing or invalid settings must
+    /// never be interpreted as a workspace with no rules.
+    pub(in crate::auth) async fn approval_workflow(
+        &self,
+        tx: &tokio_postgres::Transaction<'_>,
+        workspace: &str,
+    ) -> Result<Option<Value>, Error> {
+        let settings = tx
+            .query(
+                "SELECT name,value::text FROM setting
+        WHERE workspace=$1 AND name IN ('SYSTEM','WORKSPACE_APPROVAL') FOR SHARE",
+                &[&workspace],
+            )
+            .await?;
+        if !settings
+            .iter()
+            .any(|row| row.get::<_, &str>(0) == "WORKSPACE_APPROVAL")
+        {
+            return Err(Error::Other(
+                "failed to get workspace approval setting: cannot find setting WORKSPACE_APPROVAL"
+                    .into(),
+            ));
+        }
+        let mut license = String::new();
+        let mut workflow = Value::Null;
+        for setting in settings {
+            let system = setting.get::<_, &str>(0) == "SYSTEM";
+            let kind = if system {
+                "bytebase.store.SystemSetting"
+            } else {
+                "bytebase.store.WorkspaceApprovalSetting"
+            };
+            let value = metadata_json::decode(kind, setting.get(1))
+                .map_err(|_| Error::Other("invalid approval settings".into()))?;
+            if system {
+                license = value
+                    .get_field_by_name("license")
+                    .unwrap()
+                    .as_str()
+                    .unwrap()
+                    .to_owned();
+            } else {
+                workflow = serde_json::to_value(value)
+                    .map_err(|_| Error::Other("invalid workflow".into()))?;
+            }
+        }
+        let subscription = self.license.effective(&license, workspace, now_seconds());
+        Ok(subscription
+            .feature_enabled("FEATURE_APPROVAL_WORKFLOW")
+            .then_some(workflow))
+    }
+
     /// Retry synchronously. Only commit a finding for the same issue and
     /// creator the caller was authorized to act on, even after a lock wait.
     pub(in crate::auth) async fn retry_finding(

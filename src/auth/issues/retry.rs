@@ -4,7 +4,7 @@ use crate::auth::{
     headers, plans::Completion, project_create::ProjectAudit,
     wire::bytebase::v1::RetryIssueApprovalRequest,
 };
-use crate::store::request::RequestDb;
+use crate::store::request::{Error, RequestDb};
 use connectrpc::{ConnectError, RequestContext, Response, ServiceResult};
 use serde_json::{Value, json};
 use std::time::Instant;
@@ -107,17 +107,65 @@ impl AuthService {
             .get::<_, Option<i64>>(10)
             .filter(|_| row.get::<_, &str>(4) == "DATABASE_CHANGE");
         let Some(plan) = plan else {
-            return if done {
-                issue(row)
-            } else if row.get::<_, &str>(4) == "DATABASE_CHANGE" {
-                Err(ConnectError::failed_precondition(format!(
+            if done {
+                return issue(row);
+            }
+            if row.get::<_, &str>(4) == "DATABASE_CHANGE" {
+                return Err(ConnectError::failed_precondition(format!(
                     "approval finding still failing: failed to find approval template: expected plan UID in issue {id}"
-                )))
-            } else {
-                Err(ConnectError::unimplemented(
-                    "approval retry requires a database change plan",
-                ))
-            };
+                )));
+            }
+            let completion =
+                super::grants::Completion::new(row.get(4), row.get(5), payload.clone())
+                    .ok_or_else(|| ConnectError::unimplemented("unsupported issue type"))?;
+            let service = self.clone();
+            let ws = workspace.to_owned();
+            let owner = email.to_owned();
+            let key = project.to_owned();
+            // Compare the entire grant request after any row-lock wait. A
+            // competing retry that already wrote the finding owns activation.
+            let observed: String = row.get(9);
+            let original_kind: &str = row.get(4);
+            let kind = original_kind.to_owned();
+            let status: String = row.get(5);
+            let applied=db.run(move |client| Box::pin(async move {
+                let tx=client.transaction().await?;
+                let mut patch=json!({"approval":{"approvalFindingDone":true},"riskLevel":"LOW"});
+                if let Some(workflow)=service.approval_workflow(&tx,&ws).await? {
+                    patch["approval"]=grant_approval(&tx,&workflow,&ws,&key,&kind,&observed).await?;
+                }
+                let skipped=patch["approval"].get("approvalTemplate").is_none();
+                let count=tx.execute(
+                    "UPDATE issue i SET updated_at=clock_timestamp(),
+                     payload=i.payload || $8::text::jsonb
+                     FROM project p WHERE p.workspace=$1 AND p.resource_id=i.project AND NOT p.deleted
+                     AND i.project=$2 AND i.id=$3 AND i.creator=$4 AND i.type=$5 AND i.status=$6
+                     AND i.plan_id IS NULL AND i.payload=$7::text::jsonb",
+                    &[&ws,&key,&id,&owner,&kind,&status,&observed,&patch.to_string()]
+                ).await?;
+                tx.commit().await?;
+                Ok(count==1 && skipped)
+            })).await.map_err(finding_error)?;
+            let rows = load()
+                .await
+                .map_err(|_| ConnectError::internal("failed to refresh issue"))?;
+            let row = rows
+                .first()
+                .ok_or_else(|| ConnectError::not_found("issue not found after retry"))?;
+            let refreshed = issue(row)?;
+            let current: Value = serde_json::from_str(row.get(9))
+                .map_err(|_| ConnectError::internal("failed to refresh issue"))?;
+            if applied
+                && row.get::<_, &str>(6) == email
+                && row.get::<_, &str>(4) == original_kind
+                && current["accessGrantId"] == payload["accessGrantId"]
+                && current["roleGrant"] == payload["roleGrant"]
+                && super::approval_status(&current["approval"]) == "SKIPPED"
+                && let Some(result) = completion.complete(db, workspace, project, id, email).await
+            {
+                return Ok(result);
+            }
+            return Ok(refreshed);
         };
         let plans = db.query(
             "SELECT COALESCE((pl.config->>'approvalInputVersion')::bigint,0),c.xmin::text::bigint
@@ -147,14 +195,7 @@ impl AuthService {
         let applied = self
             .retry_finding(db, event, workspace.into(), id, email.into())
             .await
-            .map_err(|err| match err {
-                crate::store::request::Error::Other(reason) => {
-                    ConnectError::failed_precondition(format!(
-                        "approval finding still failing: failed to find approval template: {reason}"
-                    ))
-                }
-                _ => ConnectError::failed_precondition("approval finding still failing"),
-            })?;
+            .map_err(finding_error)?;
         let rows = load()
             .await
             .map_err(|_| ConnectError::internal("failed to refresh issue"))?;
@@ -174,4 +215,75 @@ impl AuthService {
         }
         Ok(result)
     }
+}
+
+fn finding_error(err: Error) -> ConnectError {
+    match err {
+        crate::store::request::Error::Other(reason) => ConnectError::failed_precondition(format!(
+            "approval finding still failing: failed to find approval template: {reason}"
+        )),
+        _ => ConnectError::failed_precondition("approval finding still failing"),
+    }
+}
+
+// Only evaluate factors supported by the grant creation path. A missing
+// target or unsupported rule must leave the previous finding untouched.
+async fn grant_approval(
+    tx: &tokio_postgres::Transaction<'_>,
+    workflow: &Value,
+    workspace: &str,
+    project: &str,
+    kind: &str,
+    observed: &str,
+) -> Result<Value, Error> {
+    let invalid = || Error::Other("unsupported approval inputs for grant".into());
+    let payload: Value = serde_json::from_str(observed).map_err(|_| invalid())?;
+    let access = if kind == "ACCESS_GRANT" {
+        let id = payload["accessGrantId"].as_str().ok_or_else(invalid)?;
+        let row = tx
+            .query_opt(
+                "SELECT payload::text FROM access_grant WHERE project=$1 AND id=$2 FOR SHARE",
+                &[&project, &id],
+            )
+            .await?
+            .ok_or_else(invalid)?;
+        let grant =
+            crate::store::metadata_json::decode("bytebase.store.AccessGrantPayload", row.get(0))
+                .map_err(|_| invalid())?;
+        let grant = serde_json::to_value(grant).map_err(|_| invalid())?;
+        for target in grant["targets"].as_array().into_iter().flatten() {
+            let name = target.as_str().ok_or_else(invalid)?;
+            let (owner, instance, database) =
+                if let Ok([i, d]) = resource_ids(name, ["instances", "databases"]) {
+                    (None, i, d)
+                } else {
+                    let [p, i, d] = resource_ids(name, ["projects", "instances", "databases"])
+                        .map_err(|_| invalid())?;
+                    if p != project {
+                        return Err(invalid());
+                    }
+                    (Some(p), i, d)
+                };
+            tx.query_opt(
+                "SELECT 1 FROM db d JOIN instance i ON i.resource_id=d.instance
+                WHERE i.workspace=$1 AND d.project=$2 AND i.resource_id=$3 AND d.name=$4
+                AND i.project IS NOT DISTINCT FROM $5 AND NOT i.deleted AND NOT d.deleted",
+                &[&workspace, &project, &instance, &database, &owner],
+            )
+            .await?
+            .ok_or_else(invalid)?;
+        }
+        Some((grant["unmask"] == true, grant["export"] == true))
+    } else {
+        if !payload["roleGrant"].is_object()
+            || !matches!(
+                payload["roleGrant"]["condition"]["expression"].as_str(),
+                None | Some("" | "true" | "false")
+            )
+        {
+            return Err(invalid());
+        }
+        None
+    };
+    crate::auth::access_grants::grant_finding(workflow, access).map_err(|_| invalid())
 }

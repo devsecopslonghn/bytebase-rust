@@ -36,6 +36,11 @@ for(const binary of [false,true]){
     assert.equal(retried.draft,false);
     assert.deepEqual(retried.labels,["old"]);
     records.push({backend,binary,method:"RetryIssueApproval"});
+    const grantName="projects/alpha/issues/"+(binary?510:509);
+    const grant=await client.retryIssueApproval({name:grantName},opts);
+    assert.equal(grant.name,grantName);
+    assert.equal(grant.accessGrant,"projects/alpha/accessGrants/retry-"+(binary?510:509));
+    records.push({backend,binary,method:"RetryIssueApproval",type:"ACCESS_GRANT"});
     const draft="projects/alpha/issues/"+(binary?302:301);
     const submitted=await client.updateIssue({issue:{name:draft,draft:false,labels:["stale"]},updateMask:{paths:["draft"]}},opts);
     assert.equal(submitted.draft,false);

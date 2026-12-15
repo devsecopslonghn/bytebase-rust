@@ -2592,3 +2592,10 @@ Direct database change issues use the plan lock and start review before
 approval. Checked creation through Connect-Web, REST and allowMissing,
 plus release of a held rollout. Project webhooks, grant issues and complete
 tokenization parity remain open. Local affected checks passed. Full CI pending.
+
+### 2026-12-15 Issue submission notifications and grant retries
+
+Submitted database changes now notify matching project webhooks after
+activity recording. Local release comparisons and separate loopback checks
+passed. CI pending. Grant retries cover access and project roles.
+General grant CEL, direct messaging and other event types remain incomplete.

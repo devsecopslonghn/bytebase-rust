@@ -201,24 +201,22 @@ impl AuthService {
                         return Ok(Err(ConnectError::not_found("Plan not found")));
                     };
                     if draft {
-                    if row.get::<_, bool>(2) {
-                        return Ok(Err(ConnectError::failed_precondition(
-                            "cannot create a draft issue for a closed Plan",
-                        )));
-                    }
-                    let Ok(config) = serde_json::from_str::<Value>(row.get(3)) else {
-                        return Ok(Err(ConnectError::internal("invalid plan config")));
-                    };
-                    if config["hasRollout"] == true {
-                        return Ok(Err(ConnectError::failed_precondition(
-                            "cannot create a draft issue because the Plan already has a rollout",
-                        )));
-                    }
-                    if let Err(e) = classify(&config) {
-                        return Ok(Err(e));
-                    }
-                    } else if tx.query_opt("SELECT 1 FROM project_webhook WHERE project=$1 LIMIT 1", &[&p]).await?.is_some() {
-                        return Ok(Err(ConnectError::unimplemented("issue creation webhook delivery is pending")));
+                        if row.get::<_, bool>(2) {
+                            return Ok(Err(ConnectError::failed_precondition(
+                                "cannot create a draft issue for a closed Plan",
+                            )));
+                        }
+                        let Ok(config) = serde_json::from_str::<Value>(row.get(3)) else {
+                            return Ok(Err(ConnectError::internal("invalid plan config")));
+                        };
+                        if config["hasRollout"] == true {
+                            return Ok(Err(ConnectError::failed_precondition(
+                                "cannot create a draft issue because the Plan already has a rollout",
+                            )));
+                        }
+                        if let Err(e) = classify(&config) {
+                            return Ok(Err(e));
+                        }
                     }
                     if tx.query_opt(LOCK_PROJECT, &[&ws, &p]).await?.is_none() {
                         return Ok(Err(ConnectError::not_found(format!(
@@ -283,6 +281,8 @@ impl AuthService {
             {
                 eprintln!("failed to append review submission for {}", result.name);
             }
+            self.notify_issue_created(&db, access, project, &result)
+                .await;
             if self
                 .recheck_approval(&db, &access.claims.workspace_id, project, plan)
                 .await

@@ -44,8 +44,7 @@ fn validate(config: &Value) -> Result<bool, ConnectError> {
     Ok(change)
 }
 
-const PLAN: &str = "SELECT pl.name,pl.deleted,pl.config::text,p.setting::text,
- EXISTS(SELECT FROM project_webhook WHERE project=pl.project)
+const PLAN: &str = "SELECT pl.name,pl.deleted,pl.config::text,p.setting::text
  FROM plan pl JOIN project p ON p.resource_id=pl.project
  WHERE p.workspace=$1 AND pl.project=$2 AND pl.id=$3 FOR UPDATE OF pl";
 const CHECK: &str = "SELECT status,result::text,xmin::text::bigint FROM plan_check_run
@@ -200,11 +199,6 @@ pub(super) async fn submit(
                 Ok(v) => v,
                 Err(e) => return Ok(Err(e)),
             };
-            if pl.get::<_, bool>(4) {
-                return Ok(Err(ConnectError::unimplemented(
-                    "issue creation webhook delivery is pending",
-                )));
-            }
             let mut events = patch.events(&old);
             events.push(json!({"reviewSubmission":{}}));
             let value = if tags.is_empty() {
