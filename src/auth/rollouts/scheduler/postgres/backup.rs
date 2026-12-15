@@ -9,8 +9,18 @@ use std::sync::LazyLock;
 pub(super) enum Plan {
     Disabled,
     Inserts,
-    MysqlRows { keys: Vec<i64>, mixed: bool },
+    MysqlRows { groups: Vec<MysqlGroup> },
     Copy { groups: Vec<Group>, scoped: bool },
+}
+
+pub(super) struct MysqlGroup {
+    pub table: String,
+    pub delete: bool,
+    pub mixed: bool,
+    pub keys: Vec<i64>,
+    pub statements: Vec<usize>,
+    pub start: (u64, u64),
+    pub end: (u64, u64),
 }
 
 pub(super) struct Group {

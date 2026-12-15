@@ -1552,7 +1552,8 @@
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
         "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
-        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion.",
+        "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1598,7 +1599,8 @@
         "src/auth/rollouts/scheduler/postgres/baseline.rs",
         "src/auth/rollouts/scheduler/postgres/release.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts/scheduler/postgres/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1657,7 +1659,8 @@
         "benchmarks/results/m2-mysql-key-lists-affected.json",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-mysql-bulk-insert-affected.json",
-        "benchmarks/results/m2-mysql-multi-table-affected.json"
+        "benchmarks/results/m2-mysql-multi-table-affected.json",
+        "benchmarks/results/m2-mysql-archive-groups-affected.json"
       ],
       "status": "implementing"
     },
@@ -3083,7 +3086,8 @@
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
         "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
-        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion.",
+        "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes."
       ],
       "dependencies": [
         "metadata",
@@ -3210,7 +3214,8 @@
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
         "benchmarks/results/m2-mysql-key-lists-affected.json",
         "benchmarks/results/m2-mysql-bulk-insert-affected.json",
-        "benchmarks/results/m2-mysql-multi-table-affected.json"
+        "benchmarks/results/m2-mysql-multi-table-affected.json",
+        "benchmarks/results/m2-mysql-archive-groups-affected.json"
       ],
       "status": "implementing"
     },
@@ -3593,7 +3598,8 @@
         "Preserve stored and virtual integer expressions on InnoDB data changes and omit generated columns from archive and restore writes.",
         "Execute keyed MySQL IN lists, archive originals once, and restore affected rows with rollback preview SQL.",
         "Review and execute MySQL integer INSERT batches atomically. Preserve rollback on duplicate keys and retry versioned files.",
-        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion."
+        "Validate all InnoDB tables in a transactional data sheet. Preserve atomicity on errors, cancellation, and interrupted task completion.",
+        "Group InnoDB prior copies by first statement on each table and preserve rollback preview ranges across interleaved changes."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3624,7 +3630,8 @@
         "src/auth/rollouts/scheduler/postgres/release.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/scheduler/postgres/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3660,7 +3667,8 @@
         "benchmarks/results/m2-mysql-generated-backup-affected.json",
         "benchmarks/results/m2-mysql-key-lists-affected.json",
         "benchmarks/results/m2-mysql-bulk-insert-affected.json",
-        "benchmarks/results/m2-mysql-multi-table-affected.json"
+        "benchmarks/results/m2-mysql-multi-table-affected.json",
+        "benchmarks/results/m2-mysql-archive-groups-affected.json"
       ],
       "status": "implementing"
     },

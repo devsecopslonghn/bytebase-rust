@@ -439,6 +439,56 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                 states.append(state)
             assert states[0]==states[1],(i,states)
             records.append(dict(name='prior backup '+str(i),**states[0]))
+        if not cancel_only:
+            # The first referenced table sorts last. Its range includes a
+            # change on another table, which must have its own restore SQL.
+            for task,statement,status in [
+                    (19,'UPDATE savings SET amount=0 WHERE id=1; DELETE FROM computed WHERE id=1; UPDATE computed SET amount=0 WHERE id=1;', 'FAILED'),
+                    (20,'UPDATE savings SET amount=amount + 1 WHERE id=1;\nDELETE FROM computed WHERE id=1; UPDATE savings SET amount=0 WHERE id IN (1,2);','DONE')]:
+                states=[]
+                for url,port,execute in zip(urls,[g,r],managed):
+                    query='SELECT * FROM savings ORDER BY id; SELECT * FROM computed ORDER BY id'
+                    before=execute(query)
+                    prior=set(execute('SHOW TABLES FROM bbdataarchive').splitlines())
+                    sql(url,task_sql(task,statement)+f"""
+                        UPDATE task SET payload=payload||'{{"enablePriorBackup":true}}' WHERE id={task};
+                        INSERT INTO task_run(project,id,task_id,attempt,status) VALUES ('alpha',{task},{task},0,'AVAILABLE')""")
+                    wait_for(url,f"SELECT status FROM task_run WHERE id={task}",status)
+                    wait_for(url,f"SELECT count(*) FROM plan_webhook_delivery WHERE plan_id={task}",'1')
+                    state=json.loads(sql(url,f"""SELECT json_build_object(
+                        'run',(SELECT json_build_array(status,result) FROM task_run WHERE id={task}),
+                        'logs',(SELECT json_agg(payload-'replicaId' ORDER BY created_at,ctid) FROM task_run_log WHERE task_run_id={task}),
+                        'history',(SELECT json_agg(json_build_array(status,payload,sync_history IS NULL) ORDER BY created_at) FROM changelog),
+                        'delivery',(SELECT json_agg(event_type) FROM plan_webhook_delivery WHERE plan_id={task}))"""))
+                    state['view']=log_view(url,port,task,task)
+                    state['rows']=execute(query)
+                    added=set(execute('SHOW TABLES FROM bbdataarchive').splitlines())-prior
+                    if status=='FAILED':
+                        assert not added and state['rows']==before,state
+                        assert 'mixed DML' in state['run'][1]['detail'] and 'alpha.computed' in state['run'][1]['detail'],state
+                    else:
+                        assert state['rows']=='1\t0\n2\t0\n3\t6' and len(added)==2,state
+                        event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
+                        items=event['priorBackupEnd']['priorBackupDetail']['items']
+                        assert [item['sourceTable']['table'] for item in items]==['savings','computed'],items
+                        resource=f'projects/alpha/plans/{task}/rollout/stages/prod/tasks/{task}/taskRuns/{task}'
+                        assert call(port,dict(name=resource),'',PREVIEW,{})['status']==401
+                        reply=call(port,dict(name=resource),'',PREVIEW,{'Authorization':'Bearer '+jwt(OWNER)})
+                        assert reply['status']==200,reply
+                        restore=state['restore']=reply['body']['statement']
+                        state['restored']=execute('BEGIN; '+restore+'\n'+query+'; ROLLBACK;')
+                        assert state['restored']==before and execute(query)==state['rows'],state
+                        for item,expected in zip(items,['1\t5\n2\t-4','1\t43\t86\t42']):
+                            name=item['targetTable']['table']
+                            source=item['sourceTable']['table']
+                            assert re.fullmatch(rf'_\d{{14}}_{source}_alpha',name) and name in added and name in restore,name
+                            state[source]=execute(f'SELECT * FROM bbdataarchive.`{name}` ORDER BY id')
+                            assert state[source]==expected,state
+                            state=json.loads(json.dumps(state).replace(name,f'_TIMESTAMP_{source}_alpha'))
+                    state['audit']=sql(url,'SELECT count(*) FROM audit_log')
+                    states.append(state)
+                assert states[0]==states[1],(task,states)
+                records.append(dict(name='multi-table backup '+str(task),**states[0]))
         from verify_task_run_cancel import METHOD as CANCEL
         canceled=[]
         for url,port,execute,(command,env) in zip(urls,[g,r],managed,clients):

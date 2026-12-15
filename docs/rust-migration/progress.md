@@ -2776,3 +2776,9 @@ General insert expressions and multi-table work remain open. Full CI pending.
 Bounded MySQL integer mutations can span InnoDB tables in a single
 transaction. Multi-table backup and independent commits across tables
 remain open. Full CI pending.
+
+### 2026-12-16 MySQL archive groups
+
+MySQL keyed updates and deletes can back up several tables in a sheet.
+Mixed insert and update sheets and arbitrary joins remain open.
+Full CI pending.

@@ -3,7 +3,7 @@
     "rust_guards": 6,
     "web_calls": 16,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 96,
+    "cases": 98,
     "status": "passed",
     "services_cleaned": true
   },
@@ -13739,6 +13739,550 @@
           }
         ]
       }
+    },
+    {
+      "name": "multi-table backup 19",
+      "run": [
+        "FAILED",
+        {
+          "detail": "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table alpha.computed"
+        }
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "error": "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table alpha.computed"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        "PIPELINE_FAILED"
+      ],
+      "view": {
+        "name": "projects/alpha/plans/19/rollout/stages/prod/tasks/19/taskRuns/19/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "error": "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table alpha.computed"
+            }
+          }
+        ]
+      },
+      "rows": "1\t5\n2\t-4\n3\t6\n1\t43\t86\t42",
+      "audit": "0"
+    },
+    {
+      "name": "multi-table backup 20",
+      "run": [
+        "DONE",
+        {
+          "hasPriorBackup": true
+        }
+      ],
+      "logs": [
+        {
+          "type": "PRIOR_BACKUP_START",
+          "priorBackupStart": {}
+        },
+        {
+          "type": "PRIOR_BACKUP_END",
+          "priorBackupEnd": {
+            "priorBackupDetail": {
+              "items": [
+                {
+                  "endPosition": {
+                    "line": 2,
+                    "column": 80
+                  },
+                  "sourceTable": {
+                    "table": "savings",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_savings_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 1,
+                    "column": 1
+                  }
+                },
+                {
+                  "endPosition": {
+                    "line": 2,
+                    "column": 33
+                  },
+                  "sourceTable": {
+                    "table": "computed",
+                    "database": "instances/local/databases/alpha"
+                  },
+                  "targetTable": {
+                    "table": "_TIMESTAMP_computed_alpha",
+                    "database": "instances/local/databases/bbdataarchive"
+                  },
+                  "startPosition": {
+                    "line": 1,
+                    "column": 49
+                  }
+                }
+              ]
+            }
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "BEGIN"
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 48
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 81,
+              "start": 48
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "1",
+            "allAffectedRows": [
+              "1"
+            ]
+          }
+        },
+        {
+          "type": "COMMAND_EXECUTE",
+          "commandExecute": {
+            "range": {
+              "end": 128,
+              "start": 81
+            }
+          }
+        },
+        {
+          "type": "COMMAND_RESPONSE",
+          "commandResponse": {
+            "affectedRows": "2",
+            "allAffectedRows": [
+              "2"
+            ]
+          }
+        },
+        {
+          "type": "TRANSACTION_CONTROL",
+          "transactionControl": {
+            "type": "COMMIT"
+          }
+        }
+      ],
+      "history": [
+        [
+          "DONE",
+          {
+            "gitCommit": "unknown"
+          },
+          false
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/2/rollout/stages/prod/tasks/2/taskRuns/2",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/3/rollout/stages/prod/tasks/3/taskRuns/3",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/4/rollout/stages/prod/tasks/4/taskRuns/4",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/5/rollout/stages/prod/tasks/5/taskRuns/5",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/6/rollout/stages/prod/tasks/6/taskRuns/6",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/7/rollout/stages/prod/tasks/7/taskRuns/7",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/8/rollout/stages/prod/tasks/8/taskRuns/8",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/12/rollout/stages/prod/tasks/12/taskRuns/12",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/13/rollout/stages/prod/tasks/13/taskRuns/13",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/14/rollout/stages/prod/tasks/14/taskRuns/14",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/15/rollout/stages/prod/tasks/15/taskRuns/15",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/16/rollout/stages/prod/tasks/16/taskRuns/16",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/17/rollout/stages/prod/tasks/17/taskRuns/17",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "FAILED",
+          {
+            "taskRun": "projects/alpha/plans/18/rollout/stages/prod/tasks/18/taskRuns/18",
+            "gitCommit": "unknown"
+          },
+          true
+        ],
+        [
+          "DONE",
+          {
+            "taskRun": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20",
+            "gitCommit": "unknown"
+          },
+          true
+        ]
+      ],
+      "delivery": [
+        "PIPELINE_COMPLETED"
+      ],
+      "view": {
+        "name": "projects/alpha/plans/20/rollout/stages/prod/tasks/20/taskRuns/20/log",
+        "entries": [
+          {
+            "type": "PRIOR_BACKUP",
+            "logTime": "recorded",
+            "priorBackup": {
+              "startTime": "recorded",
+              "endTime": "recorded",
+              "priorBackupDetail": {
+                "items": [
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "savings"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_savings_alpha"
+                    },
+                    "startPosition": {
+                      "line": 1,
+                      "column": 1
+                    },
+                    "endPosition": {
+                      "line": 2,
+                      "column": 80
+                    }
+                  },
+                  {
+                    "sourceTable": {
+                      "database": "instances/local/databases/alpha",
+                      "table": "computed"
+                    },
+                    "targetTable": {
+                      "database": "instances/local/databases/bbdataarchive",
+                      "table": "_TIMESTAMP_computed_alpha"
+                    },
+                    "startPosition": {
+                      "line": 1,
+                      "column": 49
+                    },
+                    "endPosition": {
+                      "line": 2,
+                      "column": 33
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "BEGIN"
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "end": 48
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 48,
+                "end": 81
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "1",
+                "allAffectedRows": [
+                  "1"
+                ]
+              }
+            }
+          },
+          {
+            "type": "COMMAND_EXECUTE",
+            "logTime": "recorded",
+            "commandExecute": {
+              "logTime": "recorded",
+              "range": {
+                "start": 81,
+                "end": 128
+              },
+              "response": {
+                "logTime": "recorded",
+                "affectedRows": "2",
+                "allAffectedRows": [
+                  "2"
+                ]
+              }
+            }
+          },
+          {
+            "type": "TRANSACTION_CONTROL",
+            "logTime": "recorded",
+            "transactionControl": {
+              "type": "COMMIT"
+            }
+          }
+        ]
+      },
+      "rows": "1\t0\n2\t0\n3\t6",
+      "restore": "/*\nOriginal SQL:\nUPDATE savings SET amount=amount + 1 WHERE id=1; UPDATE savings SET amount=0 WHERE id IN (1,2);\n*/\nINSERT INTO `alpha`.`savings` (`id`, `amount`) SELECT `id`, `amount` FROM `bbdataarchive`.`_TIMESTAMP_savings_alpha` ON DUPLICATE KEY UPDATE `amount` = VALUES(`amount`);\n/*\nOriginal SQL:\n\nDELETE FROM computed WHERE id=1;\n*/\nINSERT INTO `alpha`.`computed` (`id`, `amount`) SELECT `id`, `amount` FROM `bbdataarchive`.`_TIMESTAMP_computed_alpha`;",
+      "restored": "1\t5\n2\t-4\n3\t6\n1\t43\t86\t42",
+      "savings": "1\t5\n2\t-4",
+      "computed": "1\t43\t86\t42",
+      "audit": "0"
     },
     {
       "name": "cancel blocked archive copy",

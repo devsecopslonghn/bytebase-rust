@@ -5500,3 +5500,28 @@ Compared accounts and transfer rows after commit, duplicate key
 rollback, cancellation under lock, and restart on either side of commit.
 Verified task logs, synchronized metadata, audit and webhook state.
 See benchmarks/results/m2-mysql-multi-table-* for timing and suite totals.
+
+### 2026-12-16 MySQL archive groups
+
+[CI 49591748162](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49591748162) passed all seven jobs on
+8944c92da546d9bec5b10eaf30c98dee7f52bd38 in 27 min 56 s.
+
+[CI 49598403670](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49598403670) on bd52dd9e9b9df60a056f19cd1c49963a7e71e4d8 was pending at local freeze.
+
+On base bd52dd9, incremental check took 4 s and 61 focused tests
+took 39 s. The debug build took 46 s. The debug comparison took
+142 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (518 passed, 5 ignored). One release build took 695 s.
+The 8 affected suites took 509 s on that release, with 213 paired
+cases, 28 Connect-Web calls and 15 Rust checks. Full CI pending.
+
+After redistribution the slowest differential job took 1005 s against
+a median of 1143.5 s across the four prior runs. Total CI took 1676 s
+against a median of 1735.5 s. Runner and build times vary. This single
+observation does not establish a sustained speedup. See the before and
+after files in benchmarks/results/m2-ci-balance-*.
+
+Compared interleaved writes on two tables, archive order and values,
+API authorization and generated restore SQL. Verified all rows after
+restore and rejection before DDL for a mixed second group.
+See benchmarks/results/m2-mysql-archive-groups-* for timing and suite totals.

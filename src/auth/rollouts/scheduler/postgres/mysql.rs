@@ -466,7 +466,16 @@ mod tests {
             script.tables.keys().map(String::as_str).collect::<Vec<_>>(),
             ["accounts", "savings"]
         );
-        assert!(script.backup_plan("alpha").is_none());
+        let Some(super::super::backup::Plan::MysqlRows { groups }) = script.backup_plan("alpha")
+        else {
+            panic!("missing archive groups")
+        };
+        assert_eq!(groups.len(), 2);
+        assert_eq!(groups[0].table, "savings");
+        assert_eq!(groups[1].table, "accounts");
+        assert_eq!(groups[0].start, (1, 1));
+        assert_eq!(groups[0].end, groups[1].start);
+        assert_eq!(groups[1].end, (1, sql.len() as u64 + 1));
         assert!(Script::parse(&format!("-- txn-mode=off\n{sql}")).is_none());
         let table = |name: &str, field: &str| {
             json!({"name":name,"engine":"InnoDB",
@@ -514,12 +523,13 @@ mod tests {
     fn key_lists_are_bounded_and_preserve_archive_keys() {
         let sql = "UPDATE accounts SET balance=4 WHERE id IN (1, -2,1); UPDATE accounts SET balance=3 WHERE id=2;";
         let script = Script::parse(sql).unwrap();
-        let Some(super::super::backup::Plan::MysqlRows { keys, mixed: false }) =
-            script.backup_plan("alpha")
+        let Some(super::super::backup::Plan::MysqlRows { groups }) = script.backup_plan("alpha")
         else {
             panic!("expected row backup")
         };
-        assert_eq!(keys, [1, -2, 1, 2]);
+        assert_eq!(groups.len(), 1);
+        assert!(!groups[0].mixed);
+        assert_eq!(groups[0].keys, [1, -2, 1, 2]);
         let check = |list: &str| {
             Script::parse(&format!("DELETE FROM accounts WHERE id IN ({list});")).is_some()
         };

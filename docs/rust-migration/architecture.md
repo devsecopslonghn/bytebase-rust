@@ -2361,3 +2361,9 @@ produces one command range and one response, including affected rows.
 The executor groups writable columns by table for eligibility checks.
 Acquire metadata locks in table name order before sending the commands
 in their original order inside one InnoDB transaction.
+
+### MySQL archive groups
+
+MySQL prior backup groups statements by source table in order of first
+use. Each item records the span from its first to last split segment.
+A single archive timestamp covers every table in the sheet.

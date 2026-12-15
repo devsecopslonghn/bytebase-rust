@@ -2639,3 +2639,9 @@ Keep generated fields out of the write set.
 Check all table engines, integer keys and writable fields before the
 transaction. Keep multi-table prior backups and independent commits
 outside this path until each has its own recovery coverage.
+
+### MySQL archive groups
+
+Reject a mixed UPDATE and DELETE on one source before creating any
+archive. Keep separate tables independent and preserve the first-seen
+order of backup details for rollback preview.

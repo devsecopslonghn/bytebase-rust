@@ -1,8 +1,9 @@
 //! Validated primary key lookups copied to a separate archive database.
-use super::super::backup::Plan;
+use super::super::backup::{MysqlGroup, Plan};
 use super::{
     Attempt, Client, Duration, Error, Kind, Queryable, Script, driver_error, json, oneshot,
 };
+use crate::auth::rollouts::postgres_dml::advance;
 use serde_json::Value;
 
 const ARCHIVE: &str = "bbdataarchive";
@@ -18,6 +19,7 @@ enum BackupStep {
     #[default]
     Idle,
     Copy {
+        index: usize,
         dst: String,
         columns: Vec<String>,
     },
@@ -27,14 +29,20 @@ enum BackupStep {
 impl BackupStep {
     // Render the potentially long UNION only for interrupted backups.
     fn context(&self, script: &Script, job: &Attempt) -> String {
-        let (dst, columns) = match self {
+        let (index, dst, columns) = match self {
             Self::Idle => return String::new(),
             Self::Comment => return "failed to set table comment: ".into(),
-            Self::Copy { dst, columns } => (dst, columns),
+            Self::Copy {
+                index,
+                dst,
+                columns,
+            } => (*index, dst, columns),
         };
-        let Some(table) = script.archive_table() else {
+        let Plan::MysqlRows { groups } = &job.prior_backup else {
             return String::new();
         };
+        let group = &groups[index];
+        let table = &group.table;
         let create = format!("CREATE TABLE {dst} LIKE `{}`.`{table}`", job.database);
         let names = columns.join(",");
         // The public task log quotes Omni's compound statement, including
@@ -44,13 +52,14 @@ impl BackupStep {
             .map(|c| format!("`{table}`.{c}"))
             .collect::<Vec<_>>()
             .join(",");
-        let arms = script
-            .commands
+        let arms = group
+            .statements
             .iter()
+            .map(|&i| &script.commands[i])
             .filter_map(|command| command.strip_suffix(';')?.rsplit_once(" WHERE "))
             .map(|(_, predicate)| {
                 let select = format!("SELECT {projection} FROM {table} WHERE {predicate}");
-                if script.commands.len() > 1 {
+                if group.statements.len() > 1 {
                     format!("  ({select})")
                 } else {
                     format!("  {select}")
@@ -64,13 +73,6 @@ impl BackupStep {
 }
 
 impl Script {
-    fn archive_table(&self) -> Option<&str> {
-        if self.tables.len() != 1 {
-            return None;
-        }
-        Some(self.tables.first_key_value()?.0.as_str())
-    }
-
     pub(in crate::auth::rollouts::scheduler::postgres) fn backup_plan(
         &self,
         database: &str,
@@ -82,42 +84,71 @@ impl Script {
             || !database
                 .bytes()
                 .all(|c| c.is_ascii_alphanumeric() || c == b'_')
-            || database.len() + self.archive_table()?.len() > 47
+            || self
+                .tables
+                .keys()
+                .any(|table| database.len() + table.len() > 47)
         {
             return None;
         }
-        let mut keys = Vec::new();
-        let mut delete = None;
-        let mut mixed = false;
+        // Group by first occurrence, independently of metadata lock order.
+        // Positions refer to complete split segments including leading space.
+        let mut groups = Vec::<MysqlGroup>::new();
+        let mut pos = (1, 1);
+        let mut inserts = false;
         for (index, raw) in self.commands.iter().enumerate() {
             let cmd = raw.trim_ascii_start();
             if cmd.starts_with("INSERT INTO ") {
-                if !keys.is_empty() {
+                if !groups.is_empty() {
                     return None;
                 }
+                inserts = true;
                 continue;
             }
-            if delete.is_none() && index != 0 {
+            if inserts {
                 return None;
             }
-            let remove = cmd.starts_with("DELETE FROM ");
-            mixed |= delete
-                .replace(remove)
-                .is_some_and(|previous| previous != remove);
+            let delete = cmd.starts_with("DELETE FROM ");
+            let (table, _) = cmd
+                .strip_prefix("DELETE FROM ")
+                .or_else(|| cmd.strip_prefix("UPDATE "))?
+                .split_once(' ')?;
+            let start = pos;
+            let (line, column) = advance((pos.0, pos.1 - 1), raw);
+            pos = (line, column + 1);
+            let idx = groups
+                .iter()
+                .position(|g| g.table == table)
+                .unwrap_or_else(|| {
+                    groups.push(MysqlGroup {
+                        table: table.to_owned(),
+                        delete,
+                        mixed: false,
+                        keys: Vec::new(),
+                        statements: Vec::new(),
+                        start,
+                        end: pos,
+                    });
+                    groups.len() - 1
+                });
+            let group = &mut groups[idx];
+            group.end = pos;
+            group.mixed |= group.delete != delete;
+            group.statements.push(index);
             let (_, predicate) = cmd.strip_suffix(';')?.rsplit_once(" WHERE ")?;
             if let Some(id) = predicate.strip_prefix("id=") {
-                keys.push(id.parse().ok()?);
+                group.keys.push(id.parse().ok()?);
             } else {
                 let list = predicate.strip_prefix("id IN (")?.strip_suffix(')')?;
                 for id in list.split(',') {
-                    keys.push(id.trim_ascii_start().parse().ok()?);
+                    group.keys.push(id.trim_ascii_start().parse().ok()?);
                 }
             }
         }
-        if keys.is_empty() {
+        if groups.is_empty() {
             Some(Plan::Inserts)
         } else {
-            Some(Plan::MysqlRows { keys, mixed })
+            Some(Plan::MysqlRows { groups })
         }
     }
 
@@ -184,13 +215,12 @@ impl Script {
             &[&job.instance,&ARCHIVE,&job.workspace]).await? else {
             return Err(Error::Other(format!("backup database {target:?} not found")));
         };
-        let Plan::MysqlRows { keys, mixed } = &job.prior_backup else {
+        let Plan::MysqlRows { groups } = &job.prior_backup else {
             return Ok(json!({}));
         };
-        let table = self
-            .archive_table()
-            .ok_or_else(|| Error::Other("invalid archive target".into()))?;
-        if *mixed {
+        // Validate all changes before the first archive DDL commits.
+        if let Some(group) = groups.iter().find(|g| g.mixed) {
+            let table = &group.table;
             return Err(Error::Other(format!(
                 "failed to transform DML to select: prior backup cannot handle mixed DML statements on the same table {}.{}",
                 job.database, table
@@ -200,65 +230,66 @@ impl Script {
             .connection
             .insert(Self::connect(job, db, secret).await?);
         let database = &job.database;
-        let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND GENERATION_EXPRESSION='' ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
-        if columns.is_empty() {
-            return Err(Error::Other("missing archive source".into()));
-        }
-        let columns = columns
-            .iter()
-            .map(|col| format!("`{}`", col.replace('`', "``")))
-            .collect::<Vec<_>>();
-        let names = columns.join(",");
-        let stamp = chrono::Local::now().format("%Y%m%d%H%M%S");
-        let name = format!("_{stamp}_{table}_{database}");
-        let dst = format!("`{ARCHIVE}`.`{name}`");
-        let src = format!("`{database}`.`{table}`");
-        let create = format!("CREATE TABLE {dst} LIKE {src}");
-        // Each key is a parsed integer. The primary key is unique, so
-        // IN archives an original row once even if several writes hit it.
-        let ids = keys
-            .iter()
-            .map(i64::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        let insert =
-            format!("INSERT INTO {dst} ({names}) SELECT {names} FROM {src} WHERE id IN ({ids})");
-        let comment = format!(
-            "ALTER TABLE {dst} COMMENT = 'task {}, source table ({database}, {table})'",
-            job.task
-        );
-        session.step = BackupStep::Copy { dst, columns };
-        for sql in [create, insert] {
+        let stamp = chrono::Local::now().format("%Y%m%d%H%M%S").to_string();
+        let mut items = Vec::with_capacity(groups.len());
+        for (index, group) in groups.iter().enumerate() {
+            let table = &group.table;
+            let keys = &group.keys;
+            let columns:Vec<String>=client.exec("SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME=? AND GENERATION_EXPRESSION='' ORDER BY ORDINAL_POSITION",(table,)).await.map_err(driver_error)?;
+            if columns.is_empty() {
+                return Err(Error::Other("missing archive source".into()));
+            }
+            let columns = columns
+                .iter()
+                .map(|col| format!("`{}`", col.replace('`', "``")))
+                .collect::<Vec<_>>();
+            let names = columns.join(",");
+            let name = format!("_{stamp}_{table}_{database}");
+            let dst = format!("`{ARCHIVE}`.`{name}`");
+            let src = format!("`{database}`.`{table}`");
+            let create = format!("CREATE TABLE {dst} LIKE {src}");
+            // Each key is a parsed integer. The primary key is unique, so
+            // IN archives an original row once even if several writes hit it.
+            let ids = keys
+                .iter()
+                .map(i64::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            let insert = format!(
+                "INSERT INTO {dst} ({names}) SELECT {names} FROM {src} WHERE id IN ({ids})"
+            );
+            let comment = format!(
+                "ALTER TABLE {dst} COMMENT = 'task {}, source table ({database}, {table})'",
+                job.task
+            );
+            session.step = BackupStep::Copy {
+                index,
+                dst,
+                columns,
+            };
+            for sql in [create, insert] {
+                if !job.owned(db).await? {
+                    return Err(Error::Cancelled);
+                }
+                client.query_drop(sql).await.map_err(driver_error)?;
+            }
+            session.step = BackupStep::Comment;
             if !job.owned(db).await? {
                 return Err(Error::Cancelled);
             }
-            client.query_drop(sql).await.map_err(driver_error)?;
+            client.query_drop(comment).await.map_err(driver_error)?;
+            session.step = BackupStep::Idle;
+            items.push(json!({
+                "sourceTable":{"database":format!("{base}{database}"),"table":table},
+                "targetTable":{"database":target,"table":name},
+                "startPosition":{"line":group.start.0,"column":group.start.1},
+                "endPosition":{"line":group.end.0,"column":group.end.1}
+            }));
         }
-        session.step = BackupStep::Comment;
-        if !job.owned(db).await? {
-            return Err(Error::Cancelled);
-        }
-        client.query_drop(comment).await.map_err(driver_error)?;
-        session.step = BackupStep::Idle;
         let project: String = row.get(0);
         job.schema_syncs
             .enqueue(&job.workspace, &project, job.scoped, &job.instance, ARCHIVE)
             .await;
-        let mut line = 1;
-        let mut column = 1;
-        for byte in self.commands.iter().flat_map(|cmd| cmd.bytes()) {
-            if byte == b'\n' {
-                line += 1;
-                column = 1;
-            } else {
-                column += 1;
-            }
-        }
-        Ok(json!({"items":[{
-            "sourceTable":{"database":format!("{base}{database}"),"table":table},
-            "targetTable":{"database":target,"table":name},
-            "startPosition":{"line":1,"column":1},
-            "endPosition":{"line":line,"column":column}
-        }]}))
+        Ok(json!({"items":items}))
     }
 }
