@@ -100,6 +100,12 @@ fn archive(
     response: &QueryResponse,
     password: &str,
 ) -> Result<ExportResponse, ConnectError> {
+    if let Some(result) = response.results.iter().find(|r| !r.error.is_empty()) {
+        return Err(ConnectError::internal(format!(
+            "failed to exec the SQL with error: {}",
+            result.error
+        )));
+    }
     // Streaming keeps every entry on AE-2, including files of 20 bytes or
     // more for which a seekable writer would switch to AE-1 with a CRC.
     let mut zip = zip::ZipWriter::new_stream(Vec::new());
@@ -144,14 +150,58 @@ fn archive(
     })
 }
 
-// Decode just the four scalar representations produced by the projection reader.
+// Decode just the scalar representations produced by the projection reader.
 fn cell(value: &RowValue) -> Result<Value, ConnectError> {
     match value.kind.as_ref() {
+        Some(Kind::TimestampValue(timestamp)) => {
+            let t = timestamp
+                .google_timestamp
+                .as_option()
+                .ok_or_else(unsupported)?;
+            let value = chrono::DateTime::from_timestamp(t.seconds, t.nanos as u32)
+                .ok_or_else(unsupported)?;
+            Ok(json!(value.format("%Y-%m-%d %H:%M:%S%.6f").to_string()))
+        }
+        Some(Kind::DoubleValue(number)) if number.is_finite() => Ok(json!(number)),
         Some(Kind::Int64Value(integer)) => Ok(json!(integer)),
         Some(Kind::StringValue(text)) => Ok(json!(text)),
         Some(Kind::BoolValue(flag)) => Ok(json!(flag)),
         Some(Kind::NullValue(_)) => Ok(Value::Null),
         _ => Err(unsupported()),
+    }
+}
+
+// Go exports finite floats in fixed notation except for JSON, where
+// encoding/json switches to exponent notation outside [1e-6, 1e21).
+fn scalar_text(v: &Value) -> String {
+    if v.is_f64()
+        && let Some(n) = v.as_f64()
+    {
+        return n.to_string();
+    }
+    v.to_string()
+}
+
+struct JsonCell<'a>(&'a Value);
+
+impl serde::Serialize for JsonCell<'_> {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        use serde_json::value::RawValue;
+        if self.0.is_f64()
+            && let Some(n) = self.0.as_f64()
+        {
+            let text = if n != 0.0 && n.abs() < 1e-6 {
+                format!("{n:e}")
+            } else if n.abs() >= 1e21 {
+                format!("{n:e}").replace('e', "e+")
+            } else {
+                n.to_string()
+            };
+            return RawValue::from_string(text)
+                .map_err(serde::ser::Error::custom)?
+                .serialize(serializer);
+        }
+        self.0.serialize(serializer)
     }
 }
 
@@ -176,7 +226,7 @@ fn inserts(names: &[String], rows: &[Vec<Value>]) -> String {
                             format!("'{text}'")
                         }
                     }
-                    _ => v.to_string(),
+                    _ => scalar_text(v),
                 })
                 .collect::<Vec<_>>();
             format!("{prefix}{});", cells.join(","))
@@ -204,7 +254,7 @@ fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<Str
                         csv.push_str(&s.replace('"', "\"\""));
                         csv.push('"');
                     }
-                    _ => csv.push_str(&value.to_string()),
+                    _ => csv.push_str(&scalar_text(value)),
                 }
             }
         }
@@ -213,7 +263,12 @@ fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<Str
     // Go's MarshalIndent sorts object keys, escapes HTML and keeps the last duplicate name.
     let records = rows
         .iter()
-        .map(|row| names.iter().zip(row).collect::<BTreeMap<_, _>>())
+        .map(|row| {
+            names
+                .iter()
+                .zip(row.iter().map(JsonCell))
+                .collect::<BTreeMap<_, _>>()
+        })
         .collect::<Vec<_>>();
     Ok(serde_json::to_string_pretty(&records)
         .map_err(internal)?
@@ -227,6 +282,24 @@ fn format_rows(names: &[String], rows: &[Vec<Value>], format: i32) -> Result<Str
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn float_cells_use_go_decimal_boundaries() {
+        for (n, want) in [
+            (2.0, "2"),
+            (-0.0, "-0"),
+            (1e-6, "0.000001"),
+            (-1e-7, "-1e-7"),
+            (1e21, "1e+21"),
+        ] {
+            assert_eq!(serde_json::to_string(&JsonCell(&json!(n))).unwrap(), want);
+        }
+        assert_eq!(scalar_text(&json!(1e-7)), "0.0000001");
+        assert_eq!(
+            scalar_text(&json!(9007199254740993_i64)),
+            "9007199254740993"
+        );
+    }
+
     #[test]
     fn every_download_entry_uses_fresh_encryption() {
         use std::io::Read;

@@ -71,7 +71,7 @@ pub(super) fn encode(names: &[String], rows: &[Vec<Value>]) -> Result<Vec<u8>, C
             row.iter().map(|v| match v {
                 Value::Null => String::new(),
                 Value::String(s) => s.clone(),
-                _ => v.to_string(),
+                _ => super::scalar_text(v),
             }),
         )?;
     }

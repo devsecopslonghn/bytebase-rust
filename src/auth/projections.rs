@@ -17,12 +17,90 @@ pub(super) fn constant_projections(sql: &str) -> bool {
     visit(sql, &SELECT, |_| true)
 }
 
+// A typed NULL participates in UNION type resolution. Keep the accepted
+// input formats independent of DateStyle and reject unsupported casts
+// before sending any part of a batch to the target.
+fn cast_class(value: &str, ty: &str) -> Option<&'static str> {
+    static UUID: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A(?i-u:[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12})\z").unwrap()
+    });
+    static TIME: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(r"\A(?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]{1,6})?\z").unwrap()
+    });
+    let null = value.eq_ignore_ascii_case("null");
+    let quoted = value.strip_prefix('\'').and_then(|s| s.strip_suffix('\''));
+    let date = |s: &str| {
+        s.len() == 10
+            && !s.starts_with("0000")
+            && s.as_bytes()[0].is_ascii_digit()
+            && chrono::NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok_and(|d| d.to_string() == s)
+    };
+    if let Some((kind, args)) = ty.split_once('(') {
+        let args = args.strip_suffix(')')?;
+        if kind.eq_ignore_ascii_case("varchar") {
+            return (null || quoted.is_some()).then_some("text");
+        }
+        // Restrict numeric casts to values that already fit. Rounding
+        // into an extra integer digit can otherwise fail mid-batch.
+        let (precision, scale) = args.split_once(',').unwrap_or((args, "0"));
+        let scale = scale.trim_ascii().parse::<usize>().ok()?;
+        let digits = precision.parse::<usize>().ok()?.checked_sub(scale)?;
+        if !null {
+            let raw = value.strip_prefix('-').unwrap_or(value);
+            let (whole, fraction) = raw.split_once('.').unwrap_or((raw, ""));
+            if !whole.as_bytes()[0].is_ascii_digit()
+                || whole.trim_start_matches('0').len() > digits
+                || fraction.len() > scale
+            {
+                return None;
+            }
+        }
+        return Some("number");
+    }
+    match ty.to_ascii_lowercase().as_str() {
+        // PostgreSQL checks the cast before unary minus and reports
+        // range errors in the result of the failing statement.
+        "smallint" | "int2" | "integer" | "int" | "int4" | "bigint" | "int8"
+            if null || value.parse::<i64>().is_ok() =>
+        {
+            Some("number")
+        }
+        "numeric" | "decimal" | "real" | "float4" | "float8" | "float"
+            if null || value.starts_with('-') || value.as_bytes()[0].is_ascii_digit() =>
+        {
+            Some("number")
+        }
+        "boolean" | "bool"
+            if null
+                || value.eq_ignore_ascii_case("true")
+                || value.eq_ignore_ascii_case("false") =>
+        {
+            Some("bool")
+        }
+        "text" | "varchar" if null || quoted.is_some() => Some("text"),
+        "uuid" if null || quoted.is_some_and(|s| UUID.is_match(s)) => Some("uuid"),
+        "time" if null || quoted.is_some_and(|s| TIME.is_match(s)) => Some("time"),
+        "timestamp"
+            if null
+                || quoted.is_some_and(|s| {
+                    s.split_once(' ')
+                        .is_some_and(|(d, t)| date(d) && TIME.is_match(t))
+                }) =>
+        {
+            Some("timestamp")
+        }
+        "date" if null || quoted.is_some_and(date) => Some("date"),
+        _ => None,
+    }
+}
+
 // Only PostgreSQL uses this path. An explicit AS cannot consume a clause
 // boundary. Keep the review and plan-check recognizer dialect-neutral.
 pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
     static COLUMN: LazyLock<Regex> = LazyLock::new(|| {
+        let sized = super::postgres_types::SIZED;
         let alias = r#"(?:(?i-u:[a-z_][a-z_0-9]{0,62})|"(?:[^"\\\x00-\x1f]|"")+")"#;
-        Regex::new(&format!(r"\A({LITERAL})(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
+        Regex::new(&format!(r"\A({LITERAL})(?:[ \t]*::[ \t]*((?i-u:{sized}|[a-z][a-z0-9]{{0,8}})))?(?:[ \t]+(?i-u:AS)[ \t]+{alias})?")).unwrap()
     });
     static SELECT: LazyLock<Regex> =
         LazyLock::new(|| Regex::new(r"\A(?i-u:SELECT)[ \t\r\n]+").unwrap());
@@ -57,7 +135,9 @@ pub(super) fn projection_statements(sql: &str) -> Option<Vec<&str>> {
                 let value = &col[1];
                 // PostgreSQL resolves chained UNIONs left to right. Two
                 // leading untyped NULLs resolve to text before the next arm.
-                let class = if value.eq_ignore_ascii_case("null") {
+                let class = if let Some(ty) = col.get(2) {
+                    Some(cast_class(value, ty.as_str())?)
+                } else if value.eq_ignore_ascii_case("null") {
                     None
                 } else if value.starts_with('\'') {
                     Some("text")
@@ -155,6 +235,53 @@ fn visit<'a>(sql: &'a str, select: &Regex, mut accept: impl FnMut(&'a str) -> bo
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn typed_editor_literals_preserve_union_classes() {
+        for sql in [
+            "SELECT '23:59:59.999999'::time, '1970-01-01 00:00:00'::timestamp;",
+            "SELECT -12.3::numeric(5, 2), 'abc'::varchar(2), 0.01::decimal(2,2);",
+            "SELECT 0.1::REAL, 1::float8 UNION ALL SELECT 1::float4, NULL::float;",
+            "SELECT 32768::int2, -2147483649::integer;",
+            "SELECT -32768::SMALLINT, 2147483647 :: Int, 9007199254740993::int8;",
+            "SELECT '2024-02-29'::date AS day UNION ALL SELECT NULL::date;",
+            "SELECT NULL::UUID UNION ALL SELECT 'AABBCCDD-0000-1111-2222-333344445555'::uuid;",
+            "SELECT '::date'::varchar, FALSE::bool, -0.125::decimal UNION ALL SELECT 'a', TRUE, 1;",
+        ] {
+            assert!(projection_statements(sql).is_some(), "{sql}");
+            assert!(!constant_projections(sql));
+        }
+        for sql in [
+            "SELECT '24:00:01'::time",
+            "SELECT '23:59:58.9999999'::time",
+            "SELECT '2026-01-01 00:00:00+03'::timestamp",
+            "SELECT 'now'::timestamp",
+            "SELECT 'NaN'::float",
+            "SELECT 'Infinity'::float4",
+            "SELECT 12.3::numeric(3,2)",
+            "SELECT 0.005::decimal(2,2)",
+            "SELECT 1::numeric(2,3)",
+            "SELECT 'a'::numeric(4)",
+            "SELECT 1::varchar(9)",
+            "SELECT 1.1::bigint",
+            "SELECT '2023-02-29'::date",
+            "SELECT 'today'::date",
+            "SELECT 'bad'::uuid",
+            "SELECT NULL::date UNION ALL SELECT 1",
+            "SELECT NULL::uuid UNION ALL SELECT 'x'",
+            "SELECT 'a'::varchar(0)",
+            "SELECT 'x'::other.text",
+            "SELECT 1::int[]",
+            "SELECT NULL::custom",
+            "SELECT 1::integer::text",
+            "SELECT 1::int FROM tab",
+            "SELECT 2; SELECT 'a'::regclass",
+            "SELECT TRUE::int",
+            "SELECT '12'::numeric",
+        ] {
+            assert!(projection_statements(sql).is_none(), "{sql}");
+        }
+    }
+
     #[test]
     fn bounded_editor_sets_and_limits() {
         let sql = "SELECT 1 UNION ALL SELECT 2 limit 10 ;";

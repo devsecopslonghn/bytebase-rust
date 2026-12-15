@@ -498,6 +498,12 @@ async fn read(
         .start()
         .await
         .map_err(internal)?;
+    // Resolve the editor's fixed set of cast names against built-ins even
+    // when the target role places an application schema before pg_catalog.
+    if statements.iter().any(|s| s.contains("::")) {
+        tx.batch_execute("SET LOCAL search_path = pg_catalog, pg_temp; SET LOCAL DateStyle = 'ISO, YMD'; SET LOCAL extra_float_digits = 3")
+            .await.map_err(internal)?;
+    }
     let mut results = Vec::with_capacity(statements.len());
     for statement in statements {
         let sql = match explain {
@@ -507,14 +513,36 @@ async fn read(
         };
         let statement = sql.as_ref();
         let start = Instant::now();
-        let prepared = tx.prepare(statement).await.map_err(internal)?;
+        let execution = async {
+            let prepared = tx.prepare(statement).await?;
+            let rows = tx.simple_query(statement).await?;
+            Ok::<_, tokio_postgres::Error>((prepared, rows))
+        }
+        .await;
+        let (prepared, messages) = match execution {
+            Ok(pair) => pair,
+            Err(error) => {
+                let Some(pg) = error.as_db_error().filter(|e| e.code().code() == "22003") else {
+                    return Err(internal(error));
+                };
+                // Query returns earlier results and one error. The
+                // aborted read-only transaction cannot run the suffix.
+                results.push(json!({
+                    "statement":statement,"latency":duration(start.elapsed()),
+                    "error":format!("{}: {} (SQLSTATE {})",pg.severity(),pg.message(),pg.code().code()),
+                    "postgresError":{"severity":pg.severity(),"code":pg.code().code(),
+                        "message":pg.message(),"file":pg.file(),"line":pg.line(),"routine":pg.routine()}
+                }));
+                tx.rollback().await.map_err(internal)?;
+                return serde_json::from_value(json!({"results":results})).map_err(internal);
+            }
+        };
         let mut names = Vec::new();
         let mut types = Vec::new();
         for col in prepared.columns() {
             names.push(col.name());
             types.push(col.type_().name().to_ascii_uppercase());
         }
-        let messages = tx.simple_query(statement).await.map_err(internal)?;
         let mut rows = Vec::new();
         for message in &messages {
             let SimpleQueryMessage::Row(row) = message else {
@@ -524,9 +552,40 @@ async fn read(
             for (i, column) in prepared.columns().iter().enumerate() {
                 let value = match (column.type_(), row.try_get(i).map_err(internal)?) {
                     (_, None) => json!({"nullValue":null}),
-                    (&Type::INT4 | &Type::INT8, Some(n)) => json!({"int64Value":n}),
+                    (&Type::INT2 | &Type::INT4 | &Type::INT8, Some(n)) => json!({"int64Value":n}),
+                    // PostgreSQL emits the shortest round-trip decimal
+                    // for each width. Omni widens that decimal for FLOAT4.
+                    (&Type::FLOAT4 | &Type::FLOAT8, Some(n)) => {
+                        let number = n.parse::<f64>().map_err(internal)?;
+                        if !number.is_finite() {
+                            return Err(unsupported());
+                        }
+                        json!({"doubleValue":number})
+                    }
+                    (&Type::TIME, Some(time)) => {
+                        let text = match time.split_once('.') {
+                            Some((hms, fraction)) => format!("{hms}.{fraction:0<6}"),
+                            None => time.to_string(),
+                        };
+                        json!({"stringValue":text})
+                    }
+                    (&Type::TIMESTAMP, Some(text)) => {
+                        // Like pgx, encode wall-clock fields without applying
+                        // a client or host time-zone offset.
+                        let (date, time) = text.split_once(' ').ok_or_else(unsupported)?;
+                        json!({"timestampValue":{"googleTimestamp":format!("{date}T{time}Z"),"accuracy":6}})
+                    }
                     (&Type::BOOL, Some(flag)) => json!({"boolValue":flag=="t"}),
-                    (&Type::TEXT | &Type::NUMERIC | &Type::XML | &Type::JSON, Some(text)) => {
+                    (
+                        &Type::VARCHAR
+                        | &Type::UUID
+                        | &Type::DATE
+                        | &Type::TEXT
+                        | &Type::NUMERIC
+                        | &Type::XML
+                        | &Type::JSON,
+                        Some(text),
+                    ) => {
                         json!({"stringValue":text})
                     }
                     _ => return Err(unsupported()),

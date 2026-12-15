@@ -173,6 +173,14 @@ def policy_cases(plan, urls, ports):
         yield dict(label=plan+' policy '+label,**pair[0])
 
 
+TYPED = ("SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, "
+         "'2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, "
+         "'Hà Nội'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, "
+         "'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, "
+         "0.1::real AS ratio, -0.0000001::float8 AS tiny, "
+         "'1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock")
+TYPED_SET = (TYPED+" UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, "
+             "'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;")
 MIXED = ("SELECT 1 AS id, 'one,; UNION ALL SELECT' AS label, TRUE AS enabled, 0.25 AS amount"
          " UNION ALL SELECT 9007199254740993, 'O''Reilly', FALSE, 1.50"
          " UNION ALL SELECT 3, NULL, NULL, NULL;")
@@ -199,6 +207,8 @@ def export_cases():
         yield fmt+' wide',dict(format=fmt,statement='SELECT '+','.join(f'{i} AS a{i}' for i in range(30)))
         yield fmt+' denied',dict(format=fmt,name='instances/shared/databases/zulu',subject=USER)
     for fmt in ('CSV','JSON','SQL','XLSX'):
+        yield fmt+' typed',dict(format=fmt,statement=TYPED_SET)
+        yield fmt+' typed REST',dict(format=fmt,statement=TYPED_SET,limit=1,rest=True,name=SCOPED)
         yield fmt+' mixed',dict(format=fmt,statement=MIXED)
         yield fmt+' ordered page',dict(format=fmt,statement=MIXED[:-1]+' ORDER BY 1 DESC LIMIT 8 OFFSET 1;',limit=1)
         yield fmt+' mixed capped',dict(format=fmt,statement=MIXED,limit=2,rest=True,name=SCOPED)
@@ -310,6 +320,13 @@ def check_downloads(records,managed):
             assert results['export '+kind+' '+label]['status']==200
     def file(label):
         return results['export '+label]['body']['files'][1][1]
+    first,second=json.loads(file('JSON typed'))
+    assert first['price']=='17.50' and first['short_code']=='lon' and second['price']=='12.00'
+    assert first['moment']=='1969-12-31 23:59:59.012300' and first['clock']=='01:02:03.400000'
+    assert second['moment'] is None and second['clock']=='00:00:00'
+    assert first['ratio']==0.1 and first['tiny']==-1e-7 and first['amount']=='-3.50'
+    assert first['ref']=='aabbccdd-0000-1111-2222-333344445555' and first['born']=='2024-02-29'
+    assert second['n'] is None and second['ref'] is None and second['tiny']==1e-6
     inserts=file('SQL scalar')
     output=sql(managed,f"""BEGIN;
         CREATE TEMP TABLE "<table_name>"(id bigint,d text,b boolean,n text,s text);
@@ -414,6 +431,12 @@ def grant_cases(urls,ports,reader):
             assert reply['body'].get('appliedAccessGrant')==applied
         records.append(dict(label=label,**value))
 
+    typed='SELECT 7::smallint AS n;'
+    grant('viewer-type',creator=USER,statement=typed,export=True)
+    check('typed read','viewer-type',subject=USER,statement=typed)
+    check('typed export','viewer-type',subject=USER,statement=typed,export=True)
+    denied('changed cast',statement=typed.replace('smallint','bigint'))
+    denied('changed cast export',statement=typed.replace('smallint','integer'),export=True)
     page='SELECT 3 AS n UNION ALL SELECT 4 ORDER BY 1 DESC LIMIT 1 OFFSET 0;'
     grant('viewer-page',creator=USER,statement=page,export=True)
     check('page read','viewer-page',subject=USER,statement=page)
@@ -477,6 +500,10 @@ def exercise(root, go, rust, source):
                 ('offset only',MIXED[:-1]+' OFFSET 1;',1,1),
                 ('past page',MIXED[:-1]+' LIMIT 8 OFFSET 3;',1,0),
                 ('quoted page',"SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1;",1,1),
+                ('typed',TYPED_SET,0,2),
+                ('typed page',TYPED_SET,1,1),
+                ('typed batch',TYPED+"; SELECT '::uuid'::text, NULL::int4;",0,1),
+                ('typed aliases','SELECT 0::int2, 12::int4, -29::int8, NULL::varchar;',0,1),
                 ('mixed',MIXED,0,3),
                 ('mixed cap',MIXED,2,2),
                 ('mixed SQL cap',MIXED[:-1]+' LIMIT 1;',2,1),
@@ -502,7 +529,12 @@ def exercise(root, go, rust, source):
                     assert result['queryPlan']['format'] in ('TEXT','JSON','XML','YAML')
                     assert not result['queryPlan'].get('executed') and 'masked' not in result
             records.append(dict(label=label, **answers[0]))
-        for label, statement in [('invalid key','SELECT 1 ORDER BY 2;'),
+        for label, statement in [('unknown cast','SELECT NULL::custom;'),
+                                 ('cast batch',"SELECT 1; SELECT 't'::regclass;"),
+                                 ('cast expression','SELECT 1::integer + 1;'),
+                                 ('invalid date',"SELECT '2023-02-29'::date;"),
+                                 ('cast table','SELECT 1::int FROM accounts;'),
+                                 ('invalid key','SELECT 1 ORDER BY 2;'),
                                  ('unsafe order','SELECT 1 ORDER BY random();'),
                                  ('offset write','SELECT 1 OFFSET 1; DELETE FROM accounts;'),
                                  ('relation', 'SELECT * FROM accounts;'),
@@ -514,11 +546,32 @@ def exercise(root, go, rust, source):
             blocked = invoke(urls[1],r,statement=statement)
             assert blocked['reply']['body'].get('code')=='unimplemented', (label,blocked)
             assert not blocked['history'] and len(blocked['audit'])==1
+        for statement in ['SELECT -32768::smallint;', 'SELECT 1; SELECT -2147483648::integer; SELECT 2;']:
+            # The cast binds before unary minus. Compare diagnostics with
+            # the same PostgreSQL build, including routine and source line.
+            answers=[]
+            for url,port in zip(urls,[g,r]):
+                answer=invoke(url,port,statement=statement)
+                results=answer['reply']['body']['results']
+                assert len(results)==(1 if 'smallint' in statement else 2)
+                assert results[-1]['postgresError']['code']=='22003'
+                assert 'rows' not in results[-1]
+                logged=answer['audit'][0]['response']['results']
+                for entry,result in zip(logged,results,strict=True):
+                    latency=result.pop('latency')
+                    assert latency==entry.pop('latency') and re.fullmatch(r'\d+(?:\.\d{1,9})?s',latency)
+                assert re.fullmatch(r'\d+(?:\.\d{1,9})?s',answer['history'][0][-1].pop('duration'))
+                answers.append(answer)
+            assert answers[0]==answers[1],answers
+            records.append(dict(label='range '+statement,**answers[0]))
+            failure=compare_export('range '+statement,urls,[g,r],statement=statement)
+            assert failure['reply']['status']==500 and '22003' in failure['reply']['body']['message']
+            records.append(failure)
         records.extend(grant_cases(urls,[g,r],reader))
         web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/sql-query.mjs',
             f'http://127.0.0.1:{g}', f'http://127.0.0.1:{r}', auth_descriptor(source,'go',root)],
             input=jwt(OWNER), text=True))
-        assert len(web)==48
+        assert len(web)==52
         return records,web
 
 
@@ -655,7 +708,7 @@ def main():
         licensed = Path(tmp)/'licensed'
         licensed.mkdir()
         cases_run.extend(licensed_routes(licensed,args.source.resolve()))
-    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=13,status='passed',services_cleaned=True)
+    summary = dict(source=PIN,cases=len(cases_run),web_calls=len(web),rust_guards=18,status='passed',services_cleaned=True)
     Path('benchmarks/results/sql-query-cases.json').write_text(
         json.dumps(dict(summary=summary,cases=cases_run,web=web),indent=2)+'\n')
     print(summary)

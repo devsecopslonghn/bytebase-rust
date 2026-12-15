@@ -2432,3 +2432,17 @@ explicit task skip resets delivery state through the existing transition.
 Send outside task transactions and use the shared three-attempt provider
 retry. A crash between claiming and posting can lose the notification.
 The ledger does not guarantee delivery to a remote endpoint.
+
+### PostgreSQL typed editor projections
+
+Follow the pinned Omni PostgreSQL driver in pg/driver/query.go and
+Bytebase rowValue in backend/plugin/db/drivers/result.go. Keep decimal
+scale as text and widen the short FLOAT4 decimal for the wire. CSV, SQL
+and workbook output use fixed notation. JSON follows Go exponent thresholds.
+Accept bounded numeric literals, canonical UUIDs and finite ISO calendar
+dates. Reject unsupported cast chains, domains, arrays, nonfinite floats,
+invalid dates and unsupported numeric modifiers before executing a batch.
+Integer overflow returns the server diagnostic on Query and fails Export.
+The constant SELECT recognizer for plan checks and ReviewRun stays
+dialect-neutral. General expressions,
+zoned times and masking of table columns remain open.

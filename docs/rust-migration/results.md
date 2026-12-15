@@ -4875,3 +4875,33 @@ failure notification. The verifier compared actual provider JSON and
 the persisted claim. See project-delivery-cases.json. The ten-minute
 periodic HA check runs in CI.
 See benchmarks/results/m2-rollout-notifications-* for timing and suite totals.
+
+### 2026-12-15 PostgreSQL type modifiers across review, execution and export
+
+[CI 49471854100](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49471854100) passed all seven jobs on
+51074d42757c263f7e5736f2e3352fc0398d5c71 in 27 min 29 s.
+
+[CI 49475623399](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49475623399) passed all seven jobs on
+80b4c992f007fd0fe7b291e3556ed5acbe298011 in 26 min 56 s.
+
+[CI 49479525253](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49479525253) on b1f334cc665923850086b62c43694230206a81d2 was pending at local freeze.
+
+Rollout webhook CI had not started at local freeze.
+
+On base 398cd84, incremental check took 9 s and 60 focused tests
+took 50 s. The debug build took 54 s. The three successful comparisons took
+203 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (494 passed, 5 ignored). One release build took 675 s.
+The 21 affected suites took 587 s on that release, with 951 paired
+cases, 184 Connect-Web calls and 98 Rust checks. Full CI pending.
+
+Compare key drop and replacement through ReviewRun, transaction rollback,
+schema history and restart with numeric, character and timestamp columns.
+An initial comparison found that unary minus follows the cast. Preserve
+SQLSTATE 22003 on Query, stop the batch and fail Export before writing.
+Compare typed rows, column metadata, typed NULLs, UNION ALL and per-request
+limits with Go. Check all four download formats, Connect-Web JSON and binary
+clients, grant mismatch, query history and audit. Rust guards reject unsafe
+casts before target access. See sql-query-cases.json. The local
+database sync check covers the catalog. CI also exercises background sync.
+See benchmarks/results/m2-editor-types-* for timing and suite totals.

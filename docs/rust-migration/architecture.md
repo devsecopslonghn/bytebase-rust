@@ -2153,3 +2153,20 @@ The worker resolves the plan, environment order and matching project
 subscriptions after commit, using a separate metadata request. The provider
 renderer formats a rollout link without attributing a background event
 to a user.
+
+### PostgreSQL typed editor projections
+
+ReviewRun and Task Executor split validated field lists only at top-level
+commas. Precision and scale stay together when a key is attached to a new
+table. Only integer and UUID fields can belong to the key.
+
+The SQL Editor recognizes a bounded set of PostgreSQL literal casts before
+opening a connection. UNION ALL checks use the explicit type of NULL.
+The read-only transaction resolves cast names in pg_catalog first, sets ISO
+dates and requests round-trip float text. Prepared column metadata chooses
+the RowValue kind. INT2 joins INT4 and INT8 on the int64 path. FLOAT4
+and FLOAT8 use doubleValue. DATE, UUID, VARCHAR and NUMERIC keep their
+PostgreSQL text representation. Query history, grants and audit retain the
+original SQL. TIME pads nonzero fractions to microseconds and TIMESTAMP passes
+wall-clock fields through the protobuf timestamp at precision six.
+The editor still rejects relation access and general expressions.

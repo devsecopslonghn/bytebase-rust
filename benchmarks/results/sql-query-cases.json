@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 211,
-    "web_calls": 48,
-    "rust_guards": 13,
+    "cases": 231,
+    "web_calls": 52,
+    "rust_guards": 18,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1102,6 +1102,95 @@
       "audit": []
     },
     {
+      "label": "export CSV typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "n,id,born,ref,city,enabled,amount,short_code,price,ratio,tiny,moment,clock\n-32767,9007199254740993,\"2024-02-29\",\"aabbccdd-0000-1111-2222-333344445555\",\"H\u00e0 N\u1ed9i\",true,\"-3.50\",\"lon\",\"17.50\",0.1,-0.0000001,\"1969-12-31 23:59:59.012300\",\"01:02:03.400000\"\n,4,,,\"x\",false,\"1\",,\"12.00\",2,0.000001,,\"00:00:00\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export CSV typed REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.csv",
+              "n,id,born,ref,city,enabled,amount,short_code,price,ratio,tiny,moment,clock\n-32767,9007199254740993,\"2024-02-29\",\"aabbccdd-0000-1111-2222-333344445555\",\"H\u00e0 N\u1ed9i\",true,\"-3.50\",\"lon\",\"17.50\",0.1,-0.0000001,\"1969-12-31 23:59:59.012300\",\"01:02:03.400000\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "limit": 1,
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export CSV mixed",
       "reply": {
         "status": 200,
@@ -1415,6 +1504,95 @@
             "format": "CSV"
           },
           "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+            ],
+            [
+              "shared/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"-3.50\",\n    \"born\": \"2024-02-29\",\n    \"city\": \"H\u00e0 N\u1ed9i\",\n    \"clock\": \"01:02:03.400000\",\n    \"enabled\": true,\n    \"id\": 9007199254740993,\n    \"moment\": \"1969-12-31 23:59:59.012300\",\n    \"n\": -32767,\n    \"price\": \"17.50\",\n    \"ratio\": 0.1,\n    \"ref\": \"aabbccdd-0000-1111-2222-333344445555\",\n    \"short_code\": \"lon\",\n    \"tiny\": -1e-7\n  },\n  {\n    \"amount\": \"1\",\n    \"born\": null,\n    \"city\": \"x\",\n    \"clock\": \"00:00:00\",\n    \"enabled\": false,\n    \"id\": 4,\n    \"moment\": null,\n    \"n\": null,\n    \"price\": \"12.00\",\n    \"ratio\": 2,\n    \"ref\": null,\n    \"short_code\": null,\n    \"tiny\": 0.000001\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "format": "JSON"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export JSON typed REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.json",
+              "[\n  {\n    \"amount\": \"-3.50\",\n    \"born\": \"2024-02-29\",\n    \"city\": \"H\u00e0 N\u1ed9i\",\n    \"clock\": \"01:02:03.400000\",\n    \"enabled\": true,\n    \"id\": 9007199254740993,\n    \"moment\": \"1969-12-31 23:59:59.012300\",\n    \"n\": -32767,\n    \"price\": \"17.50\",\n    \"ratio\": 0.1,\n    \"ref\": \"aabbccdd-0000-1111-2222-333344445555\",\n    \"short_code\": \"lon\",\n    \"tiny\": -1e-7\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "limit": 1,
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
           "response": {},
           "severity": "INFO"
         }
@@ -1740,6 +1918,95 @@
       ]
     },
     {
+      "label": "export SQL typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+            ],
+            [
+              "shared/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"n\",\"id\",\"born\",\"ref\",\"city\",\"enabled\",\"amount\",\"short_code\",\"price\",\"ratio\",\"tiny\",\"moment\",\"clock\") VALUES (-32767,9007199254740993,'2024-02-29','aabbccdd-0000-1111-2222-333344445555','H\u00e0 N\u1ed9i',true,'-3.50','lon','17.50',0.1,-0.0000001,'1969-12-31 23:59:59.012300','01:02:03.400000');\nINSERT INTO \"<table_name>\" (\"n\",\"id\",\"born\",\"ref\",\"city\",\"enabled\",\"amount\",\"short_code\",\"price\",\"ratio\",\"tiny\",\"moment\",\"clock\") VALUES (NULL,4,NULL,NULL,'x',false,'1',NULL,'12.00',2,0.000001,NULL,'00:00:00');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "format": "SQL"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL typed REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.sql",
+              "INSERT INTO \"<table_name>\" (\"n\",\"id\",\"born\",\"ref\",\"city\",\"enabled\",\"amount\",\"short_code\",\"price\",\"ratio\",\"tiny\",\"moment\",\"clock\") VALUES (-32767,9007199254740993,'2024-02-29','aabbccdd-0000-1111-2222-333344445555','H\u00e0 N\u1ed9i',true,'-3.50','lon','17.50',0.1,-0.0000001,'1969-12-31 23:59:59.012300','01:02:03.400000');"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "limit": 1,
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "export SQL mixed",
       "reply": {
         "status": 200,
@@ -2053,6 +2320,357 @@
             "format": "SQL"
           },
           "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+            ],
+            [
+              "shared/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "n"
+                ],
+                [
+                  "B1",
+                  "id"
+                ],
+                [
+                  "C1",
+                  "born"
+                ],
+                [
+                  "D1",
+                  "ref"
+                ],
+                [
+                  "E1",
+                  "city"
+                ],
+                [
+                  "F1",
+                  "enabled"
+                ],
+                [
+                  "G1",
+                  "amount"
+                ],
+                [
+                  "H1",
+                  "short_code"
+                ],
+                [
+                  "I1",
+                  "price"
+                ],
+                [
+                  "J1",
+                  "ratio"
+                ],
+                [
+                  "K1",
+                  "tiny"
+                ],
+                [
+                  "L1",
+                  "moment"
+                ],
+                [
+                  "M1",
+                  "clock"
+                ],
+                [
+                  "A2",
+                  "-32767"
+                ],
+                [
+                  "B2",
+                  "9007199254740993"
+                ],
+                [
+                  "C2",
+                  "2024-02-29"
+                ],
+                [
+                  "D2",
+                  "aabbccdd-0000-1111-2222-333344445555"
+                ],
+                [
+                  "E2",
+                  "H\u00e0 N\u1ed9i"
+                ],
+                [
+                  "F2",
+                  "true"
+                ],
+                [
+                  "G2",
+                  "-3.50"
+                ],
+                [
+                  "H2",
+                  "lon"
+                ],
+                [
+                  "I2",
+                  "17.50"
+                ],
+                [
+                  "J2",
+                  "0.1"
+                ],
+                [
+                  "K2",
+                  "-0.0000001"
+                ],
+                [
+                  "L2",
+                  "1969-12-31 23:59:59.012300"
+                ],
+                [
+                  "M2",
+                  "01:02:03.400000"
+                ],
+                [
+                  "A3",
+                  ""
+                ],
+                [
+                  "B3",
+                  "4"
+                ],
+                [
+                  "C3",
+                  ""
+                ],
+                [
+                  "D3",
+                  ""
+                ],
+                [
+                  "E3",
+                  "x"
+                ],
+                [
+                  "F3",
+                  "false"
+                ],
+                [
+                  "G3",
+                  "1"
+                ],
+                [
+                  "H3",
+                  ""
+                ],
+                [
+                  "I3",
+                  "12.00"
+                ],
+                [
+                  "J3",
+                  "2"
+                ],
+                [
+                  "K3",
+                  "0.000001"
+                ],
+                [
+                  "L3",
+                  ""
+                ],
+                [
+                  "M3",
+                  "00:00:00"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "format": "XLSX"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export XLSX typed REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/alpha/statement-1.sql",
+              "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+            ],
+            [
+              "local/alpha/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "n"
+                ],
+                [
+                  "B1",
+                  "id"
+                ],
+                [
+                  "C1",
+                  "born"
+                ],
+                [
+                  "D1",
+                  "ref"
+                ],
+                [
+                  "E1",
+                  "city"
+                ],
+                [
+                  "F1",
+                  "enabled"
+                ],
+                [
+                  "G1",
+                  "amount"
+                ],
+                [
+                  "H1",
+                  "short_code"
+                ],
+                [
+                  "I1",
+                  "price"
+                ],
+                [
+                  "J1",
+                  "ratio"
+                ],
+                [
+                  "K1",
+                  "tiny"
+                ],
+                [
+                  "L1",
+                  "moment"
+                ],
+                [
+                  "M1",
+                  "clock"
+                ],
+                [
+                  "A2",
+                  "-32767"
+                ],
+                [
+                  "B2",
+                  "9007199254740993"
+                ],
+                [
+                  "C2",
+                  "2024-02-29"
+                ],
+                [
+                  "D2",
+                  "aabbccdd-0000-1111-2222-333344445555"
+                ],
+                [
+                  "E2",
+                  "H\u00e0 N\u1ed9i"
+                ],
+                [
+                  "F2",
+                  "true"
+                ],
+                [
+                  "G2",
+                  "-3.50"
+                ],
+                [
+                  "H2",
+                  "lon"
+                ],
+                [
+                  "I2",
+                  "17.50"
+                ],
+                [
+                  "J2",
+                  "0.1"
+                ],
+                [
+                  "K2",
+                  "-0.0000001"
+                ],
+                [
+                  "L2",
+                  "1969-12-31 23:59:59.012300"
+                ],
+                [
+                  "M2",
+                  "01:02:03.400000"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "limit": 1,
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/alpha",
           "response": {},
           "severity": "INFO"
         }
@@ -3517,6 +4135,636 @@
                 ],
                 "rowsCount": "1",
                 "statement": "SELECT ' LIMIT 9 OFFSET 2' AS n ORDER BY 1 LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "typed",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n",
+                "id",
+                "born",
+                "ref",
+                "city",
+                "enabled",
+                "amount",
+                "short_code",
+                "price",
+                "ratio",
+                "tiny",
+                "moment",
+                "clock"
+              ],
+              "columnTypeNames": [
+                "INT2",
+                "INT8",
+                "DATE",
+                "UUID",
+                "VARCHAR",
+                "BOOL",
+                "NUMERIC",
+                "VARCHAR",
+                "NUMERIC",
+                "FLOAT4",
+                "FLOAT8",
+                "TIMESTAMP",
+                "TIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "-32767"
+                    },
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "aabbccdd-0000-1111-2222-333344445555"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "-3.50"
+                    },
+                    {
+                      "stringValue": "lon"
+                    },
+                    {
+                      "stringValue": "17.50"
+                    },
+                    {
+                      "doubleValue": 0.1
+                    },
+                    {
+                      "doubleValue": -1e-07
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03.400000"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "int64Value": "4"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "x"
+                    },
+                    {
+                      "boolValue": false
+                    },
+                    {
+                      "stringValue": "1"
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "12.00"
+                    },
+                    {
+                      "doubleValue": 2
+                    },
+                    {
+                      "doubleValue": 1e-06
+                    },
+                    {
+                      "nullValue": null
+                    },
+                    {
+                      "stringValue": "00:00:00"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n",
+                  "id",
+                  "born",
+                  "ref",
+                  "city",
+                  "enabled",
+                  "amount",
+                  "short_code",
+                  "price",
+                  "ratio",
+                  "tiny",
+                  "moment",
+                  "clock"
+                ],
+                "columnTypeNames": [
+                  "INT2",
+                  "INT8",
+                  "DATE",
+                  "UUID",
+                  "VARCHAR",
+                  "BOOL",
+                  "NUMERIC",
+                  "VARCHAR",
+                  "NUMERIC",
+                  "FLOAT4",
+                  "FLOAT8",
+                  "TIMESTAMP",
+                  "TIME"
+                ],
+                "rowsCount": "2",
+                "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "typed page",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n",
+                "id",
+                "born",
+                "ref",
+                "city",
+                "enabled",
+                "amount",
+                "short_code",
+                "price",
+                "ratio",
+                "tiny",
+                "moment",
+                "clock"
+              ],
+              "columnTypeNames": [
+                "INT2",
+                "INT8",
+                "DATE",
+                "UUID",
+                "VARCHAR",
+                "BOOL",
+                "NUMERIC",
+                "VARCHAR",
+                "NUMERIC",
+                "FLOAT4",
+                "FLOAT8",
+                "TIMESTAMP",
+                "TIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "-32767"
+                    },
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "aabbccdd-0000-1111-2222-333344445555"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "-3.50"
+                    },
+                    {
+                      "stringValue": "lon"
+                    },
+                    {
+                      "stringValue": "17.50"
+                    },
+                    {
+                      "doubleValue": 0.1
+                    },
+                    {
+                      "doubleValue": -1e-07
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03.400000"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST;",
+            "limit": 1
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n",
+                  "id",
+                  "born",
+                  "ref",
+                  "city",
+                  "enabled",
+                  "amount",
+                  "short_code",
+                  "price",
+                  "ratio",
+                  "tiny",
+                  "moment",
+                  "clock"
+                ],
+                "columnTypeNames": [
+                  "INT2",
+                  "INT8",
+                  "DATE",
+                  "UUID",
+                  "VARCHAR",
+                  "BOOL",
+                  "NUMERIC",
+                  "VARCHAR",
+                  "NUMERIC",
+                  "FLOAT4",
+                  "FLOAT8",
+                  "TIMESTAMP",
+                  "TIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock UNION ALL SELECT NULL::int2, 4::integer, NULL::date, NULL::uuid, 'x'::text, FALSE::bool, 1::numeric, NULL::varchar(3), 12::decimal(12,2), 2::float4, 0.000001::float, NULL::timestamp, '00:00:00'::time ORDER BY 1 NULLS LAST LIMIT 1;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "typed batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n",
+                "id",
+                "born",
+                "ref",
+                "city",
+                "enabled",
+                "amount",
+                "short_code",
+                "price",
+                "ratio",
+                "tiny",
+                "moment",
+                "clock"
+              ],
+              "columnTypeNames": [
+                "INT2",
+                "INT8",
+                "DATE",
+                "UUID",
+                "VARCHAR",
+                "BOOL",
+                "NUMERIC",
+                "VARCHAR",
+                "NUMERIC",
+                "FLOAT4",
+                "FLOAT8",
+                "TIMESTAMP",
+                "TIME"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "-32767"
+                    },
+                    {
+                      "int64Value": "9007199254740993"
+                    },
+                    {
+                      "stringValue": "2024-02-29"
+                    },
+                    {
+                      "stringValue": "aabbccdd-0000-1111-2222-333344445555"
+                    },
+                    {
+                      "stringValue": "H\u00e0 N\u1ed9i"
+                    },
+                    {
+                      "boolValue": true
+                    },
+                    {
+                      "stringValue": "-3.50"
+                    },
+                    {
+                      "stringValue": "lon"
+                    },
+                    {
+                      "stringValue": "17.50"
+                    },
+                    {
+                      "doubleValue": 0.1
+                    },
+                    {
+                      "doubleValue": -1e-07
+                    },
+                    {
+                      "timestampValue": {
+                        "googleTimestamp": "1969-12-31T23:59:59.012300Z",
+                        "accuracy": 6
+                      }
+                    },
+                    {
+                      "stringValue": "01:02:03.400000"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock;"
+            },
+            {
+              "columnNames": [
+                "text",
+                "int4"
+              ],
+              "columnTypeNames": [
+                "TEXT",
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "stringValue": "::uuid"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": " SELECT '::uuid'::text, NULL::int4;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock; SELECT '::uuid'::text, NULL::int4;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock; SELECT '::uuid'::text, NULL::int4;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n",
+                  "id",
+                  "born",
+                  "ref",
+                  "city",
+                  "enabled",
+                  "amount",
+                  "short_code",
+                  "price",
+                  "ratio",
+                  "tiny",
+                  "moment",
+                  "clock"
+                ],
+                "columnTypeNames": [
+                  "INT2",
+                  "INT8",
+                  "DATE",
+                  "UUID",
+                  "VARCHAR",
+                  "BOOL",
+                  "NUMERIC",
+                  "VARCHAR",
+                  "NUMERIC",
+                  "FLOAT4",
+                  "FLOAT8",
+                  "TIMESTAMP",
+                  "TIME"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT -32767::smallint AS n, 9007199254740993::bigint AS id, '2024-02-29'::date AS born, 'AABBCCDD-0000-1111-2222-333344445555'::uuid AS ref, 'H\u00e0 N\u1ed9i'::varchar AS city, TRUE::boolean AS enabled, -3.50::decimal AS amount, 'long'::varchar(3) AS short_code, 17.5::numeric(12, 2) AS price, 0.1::real AS ratio, -0.0000001::float8 AS tiny, '1969-12-31 23:59:59.0123'::timestamp AS moment, '01:02:03.4'::time AS clock;"
+              },
+              {
+                "columnNames": [
+                  "text",
+                  "int4"
+                ],
+                "columnTypeNames": [
+                  "TEXT",
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": " SELECT '::uuid'::text, NULL::int4;"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "typed aliases",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "int2",
+                "int4",
+                "?column?",
+                "varchar"
+              ],
+              "columnTypeNames": [
+                "INT2",
+                "INT4",
+                "INT8",
+                "VARCHAR"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "0"
+                    },
+                    {
+                      "int64Value": "12"
+                    },
+                    {
+                      "int64Value": "-29"
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 0::int2, 12::int4, -29::int8, NULL::varchar;"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 0::int2, 12::int4, -29::int8, NULL::varchar;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 0::int2, 12::int4, -29::int8, NULL::varchar;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "int2",
+                  "int4",
+                  "?column?",
+                  "varchar"
+                ],
+                "columnTypeNames": [
+                  "INT2",
+                  "INT4",
+                  "INT8",
+                  "VARCHAR"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 0::int2, 12::int4, -29::int8, NULL::varchar;"
               }
             ]
           },
@@ -6991,6 +8239,241 @@
       ]
     },
     {
+      "label": "range SELECT -32768::smallint;",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "error": "ERROR: smallint out of range (SQLSTATE 22003)",
+              "statement": "SELECT -32768::smallint;",
+              "postgresError": {
+                "severity": "ERROR",
+                "code": "22003",
+                "message": "smallint out of range",
+                "file": "int.c",
+                "line": 382,
+                "routine": "i4toi2"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32768::smallint;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32768::smallint;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "error": "ERROR: smallint out of range (SQLSTATE 22003)",
+                "statement": "SELECT -32768::smallint;",
+                "postgresError": {
+                  "severity": "ERROR",
+                  "code": "22003",
+                  "message": "smallint out of range",
+                  "file": "int.c",
+                  "line": 382,
+                  "routine": "i4toi2"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export range SELECT -32768::smallint;",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to exec the SQL with error: ERROR: smallint out of range (SQLSTATE 22003)"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT -32768::smallint;",
+          "EXPORT",
+          {
+            "error": "failed to exec the SQL with error: ERROR: smallint out of range (SQLSTATE 22003)"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to exec the SQL with error: ERROR: smallint out of range (SQLSTATE 22003)"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT -32768::smallint;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "range SELECT 1; SELECT -2147483648::integer; SELECT 2;",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "?column?"
+              ],
+              "columnTypeNames": [
+                "INT4"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 1;"
+            },
+            {
+              "error": "ERROR: integer out of range (SQLSTATE 22003)",
+              "statement": " SELECT -2147483648::integer;",
+              "postgresError": {
+                "severity": "ERROR",
+                "code": "22003",
+                "message": "integer out of range",
+                "file": "int8.c",
+                "line": 1298,
+                "routine": "int84"
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1; SELECT -2147483648::integer; SELECT 2;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1; SELECT -2147483648::integer; SELECT 2;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "?column?"
+                ],
+                "columnTypeNames": [
+                  "INT4"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 1;"
+              },
+              {
+                "error": "ERROR: integer out of range (SQLSTATE 22003)",
+                "statement": " SELECT -2147483648::integer;",
+                "postgresError": {
+                  "severity": "ERROR",
+                  "code": "22003",
+                  "message": "integer out of range",
+                  "file": "int8.c",
+                  "line": 1298,
+                  "routine": "int84"
+                }
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export range SELECT 1; SELECT -2147483648::integer; SELECT 2;",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to exec the SQL with error: ERROR: integer out of range (SQLSTATE 22003)"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 1; SELECT -2147483648::integer; SELECT 2;",
+          "EXPORT",
+          {
+            "error": "failed to exec the SQL with error: ERROR: integer out of range (SQLSTATE 22003)"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to exec the SQL with error: ERROR: integer out of range (SQLSTATE 22003)"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 1; SELECT -2147483648::integer; SELECT 2;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
       "label": "jit disabled",
       "reply": {
         "status": 200,
@@ -8186,6 +9669,229 @@
           "resource": "instances/shared/databases/alpha",
           "response": {},
           "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "typed read",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "n"
+              ],
+              "columnTypeNames": [
+                "INT2"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int64Value": "7"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SELECT 7::smallint AS n;"
+            }
+          ],
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-type"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7::smallint AS n;",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7::smallint AS n;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "n"
+                ],
+                "columnTypeNames": [
+                  "INT2"
+                ],
+                "rowsCount": "1",
+                "statement": "SELECT 7::smallint AS n;"
+              }
+            ],
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-type"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export typed export",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/viewer-type",
+          "files": [
+            [
+              "shared/alpha/statement-1.sql",
+              "SELECT 7::smallint AS n;"
+            ],
+            [
+              "shared/alpha/statement-1.result.csv",
+              "n\n7"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7::smallint AS n;",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7::smallint AS n;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/viewer-type"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "changed cast",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+              "statement": "SELECT 7::bigint AS n;",
+              "permissionDenied": {
+                "requiredPermissions": [
+                  "bb.sql.select"
+                ],
+                "resources": [
+                  "instances/shared/databases/alpha"
+                ]
+              }
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7::bigint AS n;",
+          "QUERY",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7::bigint AS n;"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "response": {
+            "results": [
+              {
+                "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+                "statement": "SELECT 7::bigint AS n;",
+                "permissionDenied": {
+                  "requiredPermissions": [
+                    "bb.sql.select"
+                  ],
+                  "resources": [
+                    "instances/shared/databases/alpha"
+                  ]
+                }
+              }
+            ]
+          },
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "changed cast export",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: instances/shared/databases/alpha"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "instances/shared/databases/alpha",
+          "SELECT 7::integer AS n;",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: instances/shared/databases/alpha",
+            "duration": "0s"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: instances/shared/databases/alpha"
+          },
+          "request": {
+            "name": "instances/shared/databases/alpha",
+            "statement": "SELECT 7::integer AS n;",
+            "format": "CSV"
+          },
+          "resource": "instances/shared/databases/alpha",
+          "severity": "WARNING"
         }
       ]
     },
@@ -13023,6 +14729,19 @@
     {
       "backend": "go",
       "binary": false,
+      "typed": [
+        "INT2",
+        "INT8",
+        "DATE",
+        "VARCHAR",
+        "NUMERIC",
+        "FLOAT4",
+        "TIMESTAMP"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
       "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
     },
     {
@@ -13115,6 +14834,19 @@
     {
       "backend": "rust",
       "binary": false,
+      "typed": [
+        "INT2",
+        "INT8",
+        "DATE",
+        "VARCHAR",
+        "NUMERIC",
+        "FLOAT4",
+        "TIMESTAMP"
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
       "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
     },
     {
@@ -13207,6 +14939,19 @@
     {
       "backend": "go",
       "binary": true,
+      "typed": [
+        "INT2",
+        "INT8",
+        "DATE",
+        "VARCHAR",
+        "NUMERIC",
+        "FLOAT4",
+        "TIMESTAMP"
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "ordered": "SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 1 OFFSET 1;"
     },
     {
@@ -13295,6 +15040,19 @@
       "backend": "rust",
       "binary": true,
       "limited": "SELECT 7 UNION ALL SELECT 8 LIMIT 1;"
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "typed": [
+        "INT2",
+        "INT8",
+        "DATE",
+        "VARCHAR",
+        "NUMERIC",
+        "FLOAT4",
+        "TIMESTAMP"
+      ]
     },
     {
       "backend": "rust",

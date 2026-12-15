@@ -43,6 +43,7 @@ pub mod password_credentials;
 mod permissions;
 mod pg_schema;
 mod plans;
+mod postgres_types;
 pub mod principal;
 mod project_create;
 mod projections;

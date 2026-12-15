@@ -97,7 +97,8 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
-        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE, CONSTRAINT recent_id PRIMARY KEY (id));'
+        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE,'
+        ' price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,2);'
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
@@ -105,9 +106,10 @@ def exercise(urls, ports, targets):
         ' COMMENT ON COLUMN public.accounts.amount IS NULL;'
         ' DROP INDEX public.by_amount RESTRICT;'
         ' DROP INDEX IF EXISTS public.missing_idx;'
-        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE, CONSTRAINT recent_id PRIMARY KEY (id));'
+        ' CREATE TABLE public.recent(id INT, tenant BIGINT, note TEXT, enabled BOOLEAN, issued DATE,'
+        ' price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), CONSTRAINT recent_id PRIMARY KEY (id));'
         ' ALTER TABLE public.recent DROP CONSTRAINT recent_id RESTRICT;'
-        ' INSERT INTO public.recent(id,tenant) VALUES (1,2),(1,3);'
+        " INSERT INTO public.recent(id,tenant,price,code,changed) VALUES (1,2,17.5,'abc','2024-02-29 12:30:01.234'),(1,3,NULL,NULL,NULL);"
         ' ALTER TABLE public.recent ADD CONSTRAINT recent_by_tenant PRIMARY KEY (tenant, id);',
         'ALTER TABLE public.recent DROP CONSTRAINT recent_by_tenant RESTRICT;'
         ' INSERT INTO public.recent(id,tenant) VALUES (1,2);'
@@ -232,8 +234,11 @@ def exercise(urls, ports, targets):
                     recent = next(t for ns in data['projection'][0]['schemas'] if ns['name']=='public'
                                   for t in ns['tables'] if t['name']=='recent')
                     assert bool(recent.get('indexes')) == keyed
-                    assert [c['name'] for c in recent['columns']]==['id','tenant','note','enabled','issued']
-                    assert [c['type'] for c in recent['columns'][2:]] == ['text','boolean','date']
+                    assert [c['name'] for c in recent['columns']]==['id','tenant','note','enabled','issued','price','code','changed']
+                    assert [c['type'] for c in recent['columns'][2:]] == [
+                        'text','boolean','date','numeric(12,2)','character varying(8)','timestamp(3) without time zone']
+                    data['typed'] = sql(managed, "SELECT price,code,changed FROM recent WHERE price IS NOT NULL")
+                    assert data['typed']=='17.50|abc|2024-02-29 12:30:01.234'
                     assert all(c['nullable'] for c in recent['columns'][2:])
                     assert sql(managed, "SELECT count(*) FROM pg_constraint WHERE conrelid='recent'::regclass AND contype='p'")==str(int(keyed))
                 assert names==expected, (plan, names)

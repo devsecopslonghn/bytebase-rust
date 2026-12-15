@@ -2612,3 +2612,12 @@ Completion and failure ledger winners dispatch rollout notifications.
 Compared task skip and executor failures on loopback, including environment
 selection, reset and duplicate suppression. Local affected gates passed.
 Full CI, including the real HA grace period, pending.
+
+### 2026-12-15 PostgreSQL type modifiers across review, execution and export
+
+Review and execution accept composite keys on tables containing sized
+numeric, timestamp and character columns. PostgreSQL casts now cover bounded integers, numeric scale,
+finite floats, Booleans, character strings, dates, local times, timestamps and UUIDs through query
+and download. General relation queries and column masking remain open.
+Affected release checks passed.
+Full CI pending.

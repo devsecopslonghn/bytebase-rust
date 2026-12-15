@@ -57,9 +57,12 @@ impl Dialect {
             r"\AALTER TABLE ({table}) (DROP COLUMN ({id})|RENAME (?:COLUMN ({id}) )?TO ({id}))\z"
         );
         let types = if postgres {
-            "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID|BOOL|BOOLEAN|DATE"
+            use crate::auth::postgres_types::{PAYLOAD, SIZED};
+            format!(
+                "INT|INTEGER|BIGINT|TEXT|SMALLINT|UUID|BOOL|BOOLEAN|DATE|(?i-u:{SIZED}|{PAYLOAD})"
+            )
         } else {
-            "INT|INTEGER|BIGINT|TEXT"
+            "INT|INTEGER|BIGINT|TEXT".to_owned()
         };
         let key = if postgres {
             format!(r"(?:CONSTRAINT {id} )?PRIMARY KEY")
@@ -93,7 +96,7 @@ impl Dialect {
         if self.keywords.contains(table.trim_start_matches("public.")) {
             return None;
         }
-        for field in parts.get(2)?.as_str().split(", ") {
+        for field in crate::auth::postgres_types::columns(parts.get(2)?.as_str()) {
             let (name, ty) = field.split_once(' ')?;
             if self.keywords.contains(name) || !columns.insert(name) {
                 return None;
@@ -446,9 +449,9 @@ mod tests {
     use super::*;
     #[test]
     fn mixed_postgres_keys_exclude_payload_columns() {
-        let create = "CREATE TABLE public.events (id INT, active BOOL, issued DATE, tenant UUID, PRIMARY KEY (tenant, id));";
+        let create = "CREATE TABLE public.events (id INT, active BOOL, issued DATE, price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3), tenant UUID, PRIMARY KEY (tenant, id));";
         assert!(creations(create, "POSTGRES").unwrap()["public.events"].primary);
-        for name in ["active", "issued"] {
+        for name in ["active", "issued", "price", "code", "changed"] {
             assert!(creations(&create.replace("tenant, id", name), "POSTGRES").is_none());
         }
         assert!(creations("CREATE TABLE events (id INT, active BOOL);", "MYSQL").is_none());

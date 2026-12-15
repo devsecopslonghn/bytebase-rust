@@ -396,6 +396,16 @@ def verify(root, urls, ports, source):
     run(negated, dict(attempt='119', postedCount=1), 1, both)
     run(negated, dict(attempt='120', keptCount=1), 1, both[::-1])
     run(negated.replace('id = NULL','id IS NULL'), dict(attempt='121', supersededCount=1), 0, both)
+    key_policy(['SYNTAX','REQUIRE_PRIMARY_KEY'])
+    sized = mixed_fields.replace('note TEXT', 'price NUMERIC(12, 2), code VARCHAR(8), changed TIMESTAMP(3)')
+    keyed = sized[:-2] + ', CONSTRAINT metrics_pk PRIMARY KEY (tenant, id));'
+    dropped = keyed + '\nALTER TABLE public.metrics DROP CONSTRAINT metrics_pk;'
+    run(sized, dict(attempt='122', postedCount=1), 1, both)
+    run(keyed, dict(attempt='123', supersededCount=1), 0, both)
+    run(dropped, dict(attempt='124', postedCount=1), 1, both)
+    run(dropped, dict(attempt='125', keptCount=1), 1, both[::-1])
+    run(dropped + '\nALTER TABLE public.metrics ADD PRIMARY KEY (id, tenant);',
+        dict(attempt='126', supersededCount=1), 0, both)
     enable_rule(urls)
 
     # An open review finding holds the automatic rollout on a submitted

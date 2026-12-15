@@ -58,6 +58,15 @@ for(const binary of [false,true]){
     assert.equal(page.rowsCount,1n);
     assert.equal(page.rows[0].values[0].kind.value,7n);
     records.push({backend,binary,limited:page.statement});
+    const typed=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT -32767::smallint, 9007199254740993::bigint, '2024-02-29'::date, 'Hà Nội'::varchar, -3.50::numeric, 0.1::real, '1969-12-31 23:59:59.0123'::timestamp;"},opts);
+    const [scalar]=typed.results;
+    assert.deepEqual(scalar.columnTypeNames,["INT2","INT8","DATE","VARCHAR","NUMERIC","FLOAT4","TIMESTAMP"]);
+    assert.deepEqual(scalar.rows[0].values.slice(0,6).map(v=>v.kind.value),[-32767n,9007199254740993n,"2024-02-29","Hà Nội","-3.50",0.1]);
+    const moment=scalar.rows[0].values[6].kind.value;
+    assert.equal(moment.accuracy,6);
+    assert.equal(moment.googleTimestamp.seconds,-1n);
+    assert.equal(moment.googleTimestamp.nanos,12300000);
+    records.push({backend,binary,typed:scalar.columnTypeNames});
     const sorted=await client.query({name:"instances/shared/databases/alpha",statement:"SELECT 2 AS n UNION ALL SELECT 3 UNION ALL SELECT 1 ORDER BY 1 DESC LIMIT 8 OFFSET 1;",limit:1},opts);
     const [window]=sorted.results;
     assert.equal(window.rowsCount,1n);

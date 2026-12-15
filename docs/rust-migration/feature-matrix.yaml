@@ -67,7 +67,8 @@
         "GetAccessGrant, ListAccessGrants, SearchMyAccessGrants, ActivateAccessGrant and RevokeAccessGrant with workspace scoping, derived status filters and plan checks. CreateAccessGrant covers PostgreSQL constant projections with direct flag rules, human or immediate approval, TTL and absolute expiry. General query analysis, CEL, multilingual segmentation and notifications remain open.",
         "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
         "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
-        "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending."
+        "A creator retry of an incomplete grant finding rechecks the original payload and applies the supported workspace workflow. A skipped finding activates access or updates project IAM before closing the issue. Arbitrary grant CEL and approval-request messages remain pending.",
+        "Changing a literal cast changes the statement matched by query and export grants."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -98,7 +99,8 @@
         "benchmarks/verify_issue_edit.py",
         "benchmarks/connect-web-client/issue-edit.mjs",
         "benchmarks/results/issue-edit-cases.json",
-        "benchmarks/results/m2-issue-webhooks-affected.json"
+        "benchmarks/results/m2-issue-webhooks-affected.json",
+        "benchmarks/results/m2-editor-types-affected.json"
       ],
       "status": "implementing"
     },
@@ -1809,7 +1811,8 @@
         "GetQueryHistory",
         "Export",
         "CreateZipFileHeader",
-        "WriteZipEntry"
+        "WriteZipEntry",
+        "rowValue"
       ],
       "contracts": [
         "Delegate the three deprecated history RPCs to the same creator and IAM checks as QueryHistoryService. Keep REST routes on the current service.",
@@ -1820,7 +1823,8 @@
         "Table access, masking and grants, additional routing and policies, arbitrary EXPLAIN, general Query, AdminExecute and remote destinations remain open.",
         "Encrypt every SQL Editor download entry with WinZip AES-256 AE-2 when ExportRequest.password is nonempty. Keep the password and archive out of audits, check data access, history, client download bytes and compatibility with the pinned reader.",
         "Apply active JIT grants to bounded PostgreSQL literal projections. Match the principal, database, trimmed SQL hash, schema and container. Require export scope for downloads, retain EXPLAIN permission checks and propagate appliedAccessGrant to clients and audit. Verify revocation and restart.",
-        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant."
+        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
+        "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1838,7 +1842,8 @@
         "src/auth/gateway.rs",
         "src/auth/histories.rs",
         "src/store/query_filter.rs",
-        "src/auth/access_grants.rs"
+        "src/auth/access_grants.rs",
+        "src/auth/postgres_types.rs"
       ],
       "checks": [
         "benchmarks/verify_sql_query.py",
@@ -1852,7 +1857,8 @@
         "benchmarks/fixtures/zip-read/main.go",
         "benchmarks/results/m2-download-aes-affected.json",
         "benchmarks/results/m2-editor-jit-affected.json",
-        "benchmarks/results/m2-editor-pages-affected.json"
+        "benchmarks/results/m2-editor-pages-affected.json",
+        "benchmarks/results/m2-editor-types-affected.json"
       ],
       "status": "implementing"
     },
@@ -2266,24 +2272,39 @@
         "backend/api/v1/sql_service.go",
         "backend/api/v1/sql_service_export.go",
         "backend/component/masker",
-        "backend/component/export"
+        "backend/component/export",
+        "backend/plugin/db/drivers/result.go",
+        "proto/v1/v1/sql_service.proto"
       ],
-      "source_symbols": [],
+      "source_symbols": [
+        "rowValue",
+        "Query",
+        "Export"
+      ],
       "contracts": [
         "Query access, masking, export permissions/destinations, audit, limits and cancellation",
-        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant."
+        "Order literal PostgreSQL projections by ordinal and paginate with LIMIT and OFFSET. Check policy caps, query history, audit, exports and denial when the text differs from the active JIT grant.",
+        "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL."
       ],
       "dependencies": [
         "metadata",
         "authorization",
         "target-engines"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures",
-        "benchmarks/results/m2-editor-pages-affected.json"
+      "rust_paths": [
+        "src/auth/postgres_types.rs",
+        "src/auth/projections.rs",
+        "src/auth/sql_query.rs",
+        "src/auth/sql_query/export.rs",
+        "src/auth/sql_query/export/workbook.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/results/m2-editor-pages-affected.json",
+        "benchmarks/results/m2-editor-types-affected.json",
+        "benchmarks/verify_sql_query.py",
+        "benchmarks/connect-web-client/sql-query.mjs"
+      ],
+      "status": "implementing"
     },
     {
       "id": "workflow-recovery",
@@ -2611,7 +2632,8 @@
         "For a synchronized PostgreSQL primary key, keep DC101 when the next statement restores a key and retire PK102. Verify direct columns on every target, policy changes, retries and interrupted completion.",
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
         "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
-        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
+        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery."
       ],
       "dependencies": [
         "metadata"
@@ -2631,7 +2653,9 @@
         "src/main.rs",
         "src/auth/rollouts/postgres_dml.rs",
         "src/auth/rollouts/scheduler/postgres/backup.rs",
-        "src/auth/rollouts/runs/rollback/statements.rs"
+        "src/auth/rollouts/runs/rollback/statements.rs",
+        "src/auth/postgres_types.rs",
+        "src/auth/rollouts/scheduler/postgres/execute.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -2662,7 +2686,8 @@
         "benchmarks/verify_task_pg_retry.py",
         "benchmarks/verify_task_rollback.py",
         "benchmarks/results/m2-postgres-negation-affected.json",
-        "benchmarks/results/m2-postgres-negation-timings.json"
+        "benchmarks/results/m2-postgres-negation-timings.json",
+        "benchmarks/results/m2-editor-types-affected.json"
       ],
       "status": "implementing"
     },
@@ -2825,7 +2850,8 @@
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
         "A direct database change starts review before approval. An outstanding review holds automatic rollout until completion.",
         "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
-        "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event."
+        "The winner of a rollout delivery claim dispatches matching project webhooks. Completion uses the last configured task environment. Failure reports the failed task environment. A retained claim prevents another attempt from dispatching the same event.",
+        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery."
       ],
       "dependencies": [
         "metadata",
@@ -2857,7 +2883,8 @@
         "src/auth/rollouts/runs/rollback/statements.rs",
         "src/auth/rollouts/runs/skip.rs",
         "src/auth/projects/webhook/delivery.rs",
-        "src/auth/projects/webhook/notification.rs"
+        "src/auth/projects/webhook/notification.rs",
+        "src/auth/postgres_types.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -2920,7 +2947,8 @@
         "benchmarks/verify_task_skip.py",
         "benchmarks/results/project-delivery-cases.json",
         "benchmarks/results/m2-rollout-notifications-affected.json",
-        "benchmarks/results/m2-rollout-notifications-timings.json"
+        "benchmarks/results/m2-rollout-notifications-timings.json",
+        "benchmarks/results/m2-editor-types-affected.json"
       ],
       "status": "implementing"
     },
@@ -3304,14 +3332,19 @@
         "backend/api/v1/instance_service.go",
         "frontend/src/stores/app/instance.ts",
         "backend/plugin/db/ssl.go",
-        "backend/store/credential.go"
+        "backend/store/credential.go",
+        "backend/plugin/db/drivers/result.go",
+        "proto/v1/v1/sql_service.proto"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
         "computeNeedDump",
         "GetInstanceMeta",
         "ListInstanceDatabase",
-        "checkAndLogInstanceConnection"
+        "checkAndLogInstanceConnection",
+        "rowValue",
+        "Query",
+        "Export"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -3324,7 +3357,9 @@
         "Read PostgreSQL columns in bounded groups of up to eight tables within the existing snapshot. Preserve table and column order and reject partial results when any table exceeds 128 columns.",
         "Preserve PostgreSQL table and column comments through synchronization, migration history and restore SQL. Check changes, removal, transaction rollback and SQL and SDL exports.",
         "Review or execute PostgreSQL primary keys over integer and UUID columns alongside text, date and boolean payloads. Cover key replacement, duplicate rollback and recovery after target commit.",
-        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview."
+        "PostgreSQL NOT may negate a complete comparison, range, pattern or a single group of predicates. Preserve comparison locations in review and keep the predicate unchanged through execution, backup and rollback preview.",
+        "Track composite integer and UUID keys alongside sized decimal, character and timestamp columns across review, replacement, transaction rollback and recovery.",
+        "Preserve PostgreSQL numeric, Boolean, UUID, date, local time, timestamp and character literal casts through Query, CSV, JSON, SQL and XLSX, including typed NULLs and bounded UNION ALL."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3342,7 +3377,12 @@
         "src/auth/rollouts/postgres_dml.rs",
         "src/auth/review_run/worker/rules.rs",
         "src/auth/rollouts/scheduler/postgres/backup.rs",
-        "src/auth/rollouts/runs/rollback/statements.rs"
+        "src/auth/rollouts/runs/rollback/statements.rs",
+        "src/auth/postgres_types.rs",
+        "src/auth/projections.rs",
+        "src/auth/sql_query.rs",
+        "src/auth/sql_query/export.rs",
+        "src/auth/sql_query/export/workbook.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3367,7 +3407,10 @@
         "benchmarks/verify_task_rollback.py",
         "benchmarks/verify_review_findings.py",
         "benchmarks/results/m2-postgres-negation-affected.json",
-        "benchmarks/results/m2-postgres-negation-timings.json"
+        "benchmarks/results/m2-postgres-negation-timings.json",
+        "benchmarks/results/m2-editor-types-affected.json",
+        "benchmarks/verify_sql_query.py",
+        "benchmarks/connect-web-client/sql-query.mjs"
       ],
       "status": "implementing"
     },
