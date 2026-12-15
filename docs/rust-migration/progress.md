@@ -2831,3 +2831,9 @@ plans and arbitrary SQL remain open. Full CI pending.
 MySQL editor accepts bounded casts, backtick aliases and comma limits.
 Arbitrary expressions, table reads and general masking remain open.
 Full CI pending.
+
+### 2026-12-16 MySQL backup with transaction directives
+
+MySQL prior backup understands leading transaction directives for
+bounded keyed writes. BOM-prefixed row backups and general joins remain
+open. Full CI pending.

@@ -82,7 +82,7 @@ impl Script {
         if self.kind != Kind::Data {
             return Some(Plan::NoRows);
         }
-        if self.offset != 0
+        if self.has_bom
             || database.is_empty()
             || database.eq_ignore_ascii_case(ARCHIVE)
             || !database
@@ -102,7 +102,14 @@ impl Script {
         for (index, command) in self.commands.iter().enumerate() {
             let raw = &command.sql;
             let start = pos;
-            let (line, column) = advance((pos.0, pos.1 - 1), raw);
+            // Omni splits the original sheet. The first segment starts before
+            // the directives, while the executed command excludes them.
+            let from = if index == 0 {
+                self.body_position
+            } else {
+                (pos.0, pos.1 - 1)
+            };
+            let (line, column) = advance(from, raw);
             pos = (line, column + 1);
             // Plain inserts occupy a segment but have no prior rows.
             let cmd = raw.trim_ascii_start();

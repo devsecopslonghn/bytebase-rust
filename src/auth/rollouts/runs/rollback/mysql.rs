@@ -45,23 +45,23 @@ fn changes<'a>(
     let same = |a: &str, b: &str| a == b || fold && a.eq_ignore_ascii_case(b);
     let mut pieces = Vec::new();
     let mut at = (1, 1);
-    let mut rest = script;
-    if rest.len() > 8192 {
+    if script.len() > 8192 || script.starts_with('\u{feff}') {
         return Err(unsupported());
     }
+    let sheet = crate::auth::rollouts::sheet::Sheet::parse(script).ok_or_else(unsupported)?;
+    let mut rest = sheet.body;
     while !rest.trim_ascii().is_empty() {
         if pieces.len() >= 64 {
             return Err(unsupported());
         }
-        let segment = if rest.trim_ascii_start().starts_with("INSERT INTO ") {
+        let (segment, matched, fields) = if rest.trim_ascii_start().starts_with("INSERT INTO ") {
             // Keep the segment boundary for range selection. Omni only
             // includes matching UPDATE and DELETE statements in the restore.
             let segment = rest.split_inclusive(';').next().ok_or_else(unsupported)?;
             let body = segment.trim_ascii_start();
             crate::auth::rollouts::mysql_insert(body.strip_suffix(';').unwrap_or(body))
                 .ok_or_else(unsupported)?;
-            pieces.push((at, segment, false, None));
-            segment
+            (segment, false, None)
         } else {
             let parts = DML.captures(rest).ok_or_else(unsupported)?;
             let segment = parts.get(0).unwrap().as_str();
@@ -69,13 +69,21 @@ fn changes<'a>(
             let (db, table) = path.split_once('.').unwrap_or((database, path));
             let matched =
                 same(db.trim_matches('`'), database) && same(table.trim_matches('`'), name);
-            pieces.push((at, segment, matched, parts.get(2).map(|s| s.as_str())));
+            (segment, matched, parts.get(2).map(|s| s.as_str()))
+        };
+        // Keep the header in the first split segment and its restore
+        // comment only when that segment belongs to this table.
+        let consumed = segment.len();
+        let segment = if pieces.is_empty() {
+            &script[..sheet.offset + consumed]
+        } else {
             segment
         };
+        pieces.push((at, segment, matched, fields));
         // Omni positions are one based even immediately after a newline.
         let (line, col) = advance((at.0, at.1 - 1), segment);
         at = (line, col + 1);
-        rest = &rest[segment.len()..];
+        rest = &rest[consumed..];
     }
     let first = pieces
         .iter()
@@ -251,6 +259,28 @@ pub(super) async fn preview(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn directives_are_part_of_the_first_segment_only() {
+        let first = "-- txn-mode=off\nUPDATE t SET x=1 WHERE id=2;";
+        let second = " DELETE FROM u WHERE id=3;";
+        let script = format!("{first}{second}");
+        let item = |table: &str| serde_json::json!({"sourceTable":{"table":table},"startPosition":{"line":1,"column":1},"endPosition":{"line":3}});
+        assert_eq!(
+            changes(&script, &item("t"), "alpha", false).unwrap().sql,
+            first
+        );
+        assert_eq!(
+            changes(&script, &item("u"), "alpha", false).unwrap().sql,
+            second
+        );
+        for header in [
+            "-- txn-mode=maybe\n",
+            "-- txn-mode=off */\n",
+            "-- txn-mode=off\nDROP TABLE u;",
+        ] {
+            assert!(changes(&format!("{header}{script}"), &item("t"), "alpha", false).is_err());
+        }
+    }
     #[test]
     fn restore_excludes_plain_inserts_but_validates_the_whole_sheet() {
         let item = serde_json::json!({"sourceTable":{"table":"t"},"startPosition":{"line":1,"column":1},"endPosition":{"line":3}});

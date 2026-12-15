@@ -5695,3 +5695,24 @@ TIME(6), CHAR, typed nulls, ordered pages and JSON plans. Checked
 history, audit, access and CSV, SQL, JSON and XLSX output. The local
 MySQL run used --editor-only. Worker and restart suites run in full CI.
 See benchmarks/results/m2-mysql-typed-editor-* for timing and suite totals.
+
+### 2026-12-16 MySQL backup with transaction directives
+
+[CI 49641359311](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49641359311) passed all seven jobs on
+708aa58630299f87139bb283e36a1cc905ce74c8 in 30 min 7 s.
+
+[CI 49647535508](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49647535508) on 66fd94b81b199a8962445162139d35ccfb95c748 was pending at local freeze.
+
+On base 66fd94b, incremental check took 15 s and 67 focused tests
+took 69 s. The debug build took 75 s. The debug comparison took
+154 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (527 passed, 5 ignored). One release build took 693 s.
+The 8 affected suites took 530 s on that release, with 253 paired
+cases, 44 Connect-Web calls and 26 Rust checks. Full CI pending.
+
+The backup-only debug run passed 25 paired cases in 154 s.
+Compared multi-table archives, positions, task logs, history, webhooks
+and rollback preview after explicit isolation. Verified a duplicate key
+failure with atomic rollback and with independently committed changes.
+The MySQL suite also covers cancellation and interrupted archive recovery.
+See benchmarks/results/m2-mysql-archive-directives-* for timing and suite totals.

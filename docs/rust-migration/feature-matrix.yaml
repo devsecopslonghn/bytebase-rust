@@ -1557,7 +1557,8 @@
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
-        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
+        "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1604,7 +1605,8 @@
         "src/auth/rollouts/scheduler/postgres/release.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/review_run/worker/findings.rs",
-        "src/auth/rollouts/scheduler/postgres/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/backup.rs",
+        "src/auth/rollouts/sheet.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1668,7 +1670,8 @@
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
         "benchmarks/results/m2-versioned-resume-affected.json",
-        "benchmarks/results/m2-release-reconcile-affected.json"
+        "benchmarks/results/m2-release-reconcile-affected.json",
+        "benchmarks/results/m2-mysql-archive-directives-affected.json"
       ],
       "status": "implementing"
     },
@@ -3128,7 +3131,8 @@
         "Preserve inserted rows during InnoDB rollback preview and durable prefixes across multi-table autocommit cancellation and restart.",
         "Validate pending versioned MySQL files against earlier additive DDL and distinguish standard sheet backup from release execution.",
         "Use active target revisions to skip archived release files before loading content. Keep project references mandatory for pending files.",
-        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references."
+        "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
+        "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits."
       ],
       "dependencies": [
         "metadata",
@@ -3170,7 +3174,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/rollouts/runs/rollback/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
-        "src/auth/rollouts.rs"
+        "src/auth/rollouts.rs",
+        "src/auth/rollouts/sheet.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -3260,7 +3265,8 @@
         "benchmarks/results/m2-mysql-mixed-archive-affected.json",
         "benchmarks/results/m2-mysql-release-schema-affected.json",
         "benchmarks/results/m2-versioned-resume-affected.json",
-        "benchmarks/results/m2-release-reconcile-affected.json"
+        "benchmarks/results/m2-release-reconcile-affected.json",
+        "benchmarks/results/m2-mysql-archive-directives-affected.json"
       ],
       "status": "implementing"
     },
@@ -3658,7 +3664,8 @@
         "Reconcile newly committed and retired PostgreSQL and MySQL versions at task claim. Reload only pending sheets and validate their project references.",
         "Query and export literal MySQL UNION ALL pages with ordinal ordering, SQL and request limits, offsets, nulls, history and redacted audit.",
         "Plan bounded MySQL literal queries with bb.sql.explain authorization, session defaults, explicit JSON and redacted audit.",
-        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports."
+        "Preserve signed, unsigned, fixed-scale decimal and temporal MySQL literal casts across editor, page limits and exports.",
+        "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3690,7 +3697,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts.rs",
-        "src/auth/rollouts/scheduler/postgres/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/backup.rs",
+        "src/auth/rollouts/sheet.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -3735,7 +3743,8 @@
         "benchmarks/results/m2-release-reconcile-affected.json",
         "benchmarks/results/m2-mysql-query-pages-affected.json",
         "benchmarks/results/m2-mysql-explain-affected.json",
-        "benchmarks/results/m2-mysql-typed-editor-affected.json"
+        "benchmarks/results/m2-mysql-typed-editor-affected.json",
+        "benchmarks/results/m2-mysql-archive-directives-affected.json"
       ],
       "status": "implementing"
     },

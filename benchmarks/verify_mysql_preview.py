@@ -520,7 +520,10 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                     (19,'UPDATE savings SET amount=0 WHERE id=1; DELETE FROM computed WHERE id=1; UPDATE computed SET amount=0 WHERE id=1;', 'FAILED'),
                     (20,'UPDATE savings SET amount=amount + 1 WHERE id=1;\nDELETE FROM computed WHERE id=1; UPDATE savings SET amount=0 WHERE id IN (1,2);','DONE'),
                     (21,'INSERT INTO savings (id, amount) VALUES (4, 7), (5, 9);\nUPDATE savings SET amount=5 WHERE id=1; DELETE FROM deposits WHERE id=1; INSERT INTO savings (id, amount) VALUES (6, 3); UPDATE savings SET amount=8 WHERE id=2; INSERT INTO deposits (id, amount) VALUES (2, 11);','DONE'),
-                    (22,'UPDATE savings SET amount=1 WHERE id=1; DELETE FROM deposits WHERE id=2; INSERT INTO savings (id, amount) VALUES (7, 1), (4, 4);','FAILED')]:
+                    (22,'UPDATE savings SET amount=1 WHERE id=1; DELETE FROM deposits WHERE id=2; INSERT INTO savings (id, amount) VALUES (7, 1), (4, 4);','FAILED'),
+                    (23,'-- txn-mode=on\n-- txn-isolation=READ COMMITTED\n  UPDATE savings SET amount=6 WHERE id=1;\nUPDATE deposits SET amount=12 WHERE id=2;','DONE'),
+                    (24,'-- txn-isolation=SERIALIZABLE\nUPDATE savings SET amount=1 WHERE id=1; DELETE FROM deposits WHERE id=2; INSERT INTO savings (id, amount) VALUES (4, 4);','FAILED'),
+                    (25,'-- txn-mode=off\nUPDATE savings SET amount=1 WHERE id=1; DELETE FROM deposits WHERE id=2; INSERT INTO savings (id, amount) VALUES (4, 4);','FAILED')]:
                 second='computed' if task<=20 else 'deposits'
                 query=f'SELECT * FROM savings ORDER BY id; SELECT * FROM {second} ORDER BY id'
                 originals_by_target=[(execute(query),set(execute('SHOW TABLES FROM bbdataarchive').splitlines())) for execute in managed]
@@ -556,9 +559,16 @@ def backups(root,prefix,go,rust,ports,cancel_only):
                             tail='3\t6\n4\t7\n5\t9\n6\t3'
                             assert state['rows']==f'1\t5\n2\t8\n{tail}\n2\t11',state
                             restored=f'1\t0\n2\t0\n{tail}\n1\t42\n2\t11'
-                        else:
+                        elif task==23:
                             originals=['1\t5','2\t11']
-                            assert state['rows']==before and '1062' in state['run'][1]['detail'],state
+                            assert state['rows']==before.replace('1\t5\n','1\t6\n').replace('2\t11','2\t12'),state
+                        else:
+                            originals=['1\t5','2\t11'] if task==22 else ['1\t6','2\t12']
+                            expected=before
+                            if task==25:
+                                expected=before.replace('1\t6\n','1\t1\n').removesuffix('\n2\t12')
+                                assert not any('transactionControl' in row for row in state['logs']),state
+                            assert state['rows']==expected and '1062' in state['run'][1]['detail'],state
                         event,=[e for e in state['logs'] if e['type']=='PRIOR_BACKUP_END']
                         items=event['priorBackupEnd']['priorBackupDetail']['items']
                         assert [item['sourceTable']['table'] for item in items]==['savings',second],items

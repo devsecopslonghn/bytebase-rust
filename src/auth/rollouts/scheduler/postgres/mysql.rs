@@ -32,6 +32,7 @@ pub(super) struct Script {
     commands: Vec<Command>,
     offset: usize,
     has_bom: bool,
+    body_position: (u64, u64),
     kind: Kind,
     added_column: Option<String>,
     autocommit: bool,
@@ -101,7 +102,9 @@ impl Script {
         });
         use mysql_async::IsolationLevel as My;
         use tokio_postgres::IsolationLevel as Pg;
-        let sheet = super::execute::Sheet::parse(sql)?;
+        let sheet = crate::auth::rollouts::sheet::Sheet::parse(sql)?;
+        let body_position =
+            crate::auth::rollouts::postgres_dml::advance((1, 0), &sql[..sheet.offset]);
         let isolation = match sheet.isolation {
             None => None,
             Some(Pg::ReadUncommitted) => Some(My::ReadUncommitted),
@@ -123,6 +126,7 @@ impl Script {
                     table: name.to_owned(),
                 }],
                 offset: sheet.offset,
+                body_position,
                 autocommit: sheet.autocommit,
                 has_bom: sql.starts_with('\u{feff}'),
                 isolation,
@@ -167,6 +171,7 @@ impl Script {
             added_column: None,
             commands,
             offset: sheet.offset,
+            body_position,
             autocommit: sheet.autocommit,
             has_bom: sql.starts_with('\u{feff}'),
             isolation,
@@ -543,6 +548,28 @@ mod tests {
         assert_eq!(groups[0].statements, [1, 3]);
         assert_eq!(groups[0].keys, [2, 2]);
     }
+    #[test]
+    fn archive_segments_include_leading_transaction_directives() {
+        let header = "-- txn-mode=off\r\n-- txn-isolation=READ COMMITTED\n  ";
+        let debit = "UPDATE savings SET amount=8 WHERE id=2;";
+        let credit = " UPDATE accounts SET balance=3 WHERE id=1;";
+        let script = Script::parse(&format!("{header}{debit}{credit}")).unwrap();
+        let Some(super::super::backup::Plan::MysqlRows { groups }) = script.backup_plan("alpha")
+        else {
+            panic!("missing groups")
+        };
+        assert_eq!(groups[0].start, (1, 1));
+        assert_eq!(groups[0].end, (3, 3 + debit.len() as u64));
+        assert_eq!(groups[1].start, groups[0].end);
+        assert_eq!(groups[1].end, (3, 3 + (debit.len() + credit.len()) as u64));
+        assert!(
+            Script::parse(&format!("\u{feff}{debit}"))
+                .unwrap()
+                .backup_plan("alpha")
+                .is_none()
+        );
+    }
+
     #[test]
     fn validate_each_table_before_a_transfer() {
         let sql = "UPDATE savings SET amount=amount - 1 WHERE id=2; UPDATE accounts SET balance=balance + 1 WHERE id=1;";

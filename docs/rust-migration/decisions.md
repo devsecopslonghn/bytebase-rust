@@ -2703,3 +2703,10 @@ through Connect-Web. Export unsigned numbers directly to JSON. Read
 DATETIME(6) as wall-clock fields in UTC with microsecond accuracy.
 Reject invalid dates, out-of-range decimals and computed operands before
 executing the first statement. PostgreSQL keeps its own cast syntax.
+
+### MySQL transaction directives and backup ranges
+
+Archive all matching rows before independent commits start. Preserve
+the full backup on a later duplicate key error. The successfully committed
+prefix remains visible when transaction mode is off. Restore comments
+include the header only if the first segment matches the table.
