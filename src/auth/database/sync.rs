@@ -107,7 +107,15 @@ impl Job {
             preview::admin_source(&meta, &self.instance)?;
             return Err(ConnectError::not_found("database target changed"));
         }
-        let snapshot = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
+        let snapshot = if meta["engine"] == "REDIS" {
+            crate::auth::instances::redis::schema(
+                preview::admin_source(&meta, &self.instance)?,
+                &service.secret,
+                &self.instance,
+                &self.name,
+            )
+            .await?
+        } else if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
             crate::auth::instances::mysql::read_schema_for_engine(
                 meta["engine"] == "MARIADB",
                 preview::admin_source(&meta, &self.instance)?,

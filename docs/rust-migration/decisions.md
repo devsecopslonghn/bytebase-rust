@@ -2813,3 +2813,10 @@ the dump. Use the same generated-column backup cases on both engines.
 Accept CURRENT_TIMESTAMP with fractional precision up to six.
 Check restored column visibility, timestamp defaults and SHOW CREATE TABLE
 against the same MariaDB version. Defer other expressions.
+
+### Standalone Redis discovery
+
+Limit standalone Redis discovery to loopback and a fixed set of commands.
+Bound response lengths and use one five-second deadline per operation.
+Keep access checks and metadata transactions in the existing services.
+No new runtime dependency is required for this limited protocol subset.

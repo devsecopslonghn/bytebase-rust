@@ -85,6 +85,10 @@ pub(super) async fn discover(
     secret: &str,
     instance: &str,
 ) -> Result<Catalog, ConnectError> {
+    if meta["engine"] == "REDIS" {
+        return super::redis::discover(preview::admin_source(meta, instance)?, secret, instance)
+            .await;
+    }
     if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
         return super::mysql::discover(
             meta["engine"] == "MARIADB",

@@ -443,7 +443,8 @@
         "backend/api/v1/instance_service.go",
         "backend/runner/schemasync/syncer.go",
         "backend/plugin/db/drivers/result.go",
-        "backend/runner/taskrun/database_migrate_executor.go"
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -470,7 +471,10 @@
         "BatchSyncInstances",
         "UpdateDataSource",
         "Syncer.trySyncAll",
-        "DatabaseMigrateExecutor.backupData"
+        "DatabaseMigrateExecutor.backupData",
+        "Syncer.GetInstanceMeta",
+        "InstanceService.ListInstanceDatabase",
+        "redisTopology"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -499,7 +503,8 @@
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
-        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -532,7 +537,8 @@
         "src/auth/database/definition/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/instances/preview.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/instances/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -580,7 +586,9 @@
         "benchmarks/results/m2-mariadb-tables-affected.json",
         "benchmarks/results/m2-mariadb-constraints-affected.json",
         "benchmarks/results/m2-mariadb-generated-affected.json",
-        "benchmarks/results/m2-mariadb-temporal-affected.json"
+        "benchmarks/results/m2-mariadb-temporal-affected.json",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-discovery-affected.json"
       ],
       "status": "implementing"
     },
@@ -730,7 +738,8 @@
         "backend/api/v1/database_service.go",
         "proto/v1/v1/database_service.proto",
         "backend/api/v1/sql_service.go",
-        "proto/v1/v1/sql_service.proto"
+        "proto/v1/v1/sql_service.proto",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "InstanceService",
@@ -759,7 +768,10 @@
         "getMultiFileSDL",
         "Query",
         "Export",
-        "Syncer.trySyncAll"
+        "Syncer.trySyncAll",
+        "Syncer.GetInstanceMeta",
+        "InstanceService.ListInstanceDatabase",
+        "redisTopology"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -777,7 +789,8 @@
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
-        "Discover due MariaDB instances on the periodic tick and queue schema reads."
+        "Discover due MariaDB instances on the periodic tick and queue schema reads.",
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -810,7 +823,8 @@
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/sql_query.rs",
         "src/auth/sql_query/mysql.rs",
-        "src/auth/sql_query/export.rs"
+        "src/auth/sql_query/export.rs",
+        "src/auth/instances/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_instance_sync.py",
@@ -847,7 +861,9 @@
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-mariadb-editor-affected.json",
-        "benchmarks/results/m2-mariadb-periodic-affected.json"
+        "benchmarks/results/m2-mariadb-periodic-affected.json",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-discovery-affected.json"
       ],
       "status": "implementing"
     },
@@ -3069,7 +3085,8 @@
         "backend/plugin/db/drivers/result.go",
         "proto/v1/v1/database_service.proto",
         "proto/v1/v1/instance_service.proto",
-        "backend/runner/taskrun/database_migrate_executor.go"
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "SyncDatabaseSchema",
@@ -3091,7 +3108,10 @@
         "GetDatabaseSchema",
         "GetDatabaseMetadata",
         "Syncer.trySyncAll",
-        "DatabaseMigrateExecutor.backupData"
+        "DatabaseMigrateExecutor.backupData",
+        "Syncer.GetInstanceMeta",
+        "InstanceService.ListInstanceDatabase",
+        "redisTopology"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -3110,7 +3130,8 @@
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
-        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
       ],
       "dependencies": [
         "metadata"
@@ -3133,7 +3154,8 @@
         "src/auth/database/definition/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
         "src/auth/instances/preview.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
+        "src/auth/instances/redis.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -3164,7 +3186,9 @@
         "benchmarks/results/m2-mariadb-constraints-affected.json",
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/results/m2-mariadb-generated-affected.json",
-        "benchmarks/results/m2-mariadb-temporal-affected.json"
+        "benchmarks/results/m2-mariadb-temporal-affected.json",
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-discovery-affected.json"
       ],
       "status": "implementing"
     },
@@ -4226,23 +4250,35 @@
       "source_paths": [
         "backend/plugin/db/drivers/engines.go",
         "backend/plugin/db/drivers/execute.go",
-        "backend/plugin/parser/engines.go"
+        "backend/plugin/parser/engines.go",
+        "backend/runner/schemasync/syncer.go",
+        "backend/api/v1/instance_service.go"
       ],
       "source_symbols": [
-        "storepb.Engine_REDIS"
+        "storepb.Engine_REDIS",
+        "Syncer.GetInstanceMeta",
+        "InstanceService.ListInstanceDatabase",
+        "redisTopology"
       ],
       "contracts": [
-        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending"
+        "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
+        "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
         "target database"
       ],
-      "rust_paths": [],
-      "checks": [
-        "Pending source tracing and executable acceptance fixtures"
+      "rust_paths": [
+        "src/auth/instances/redis.rs",
+        "src/auth/instances/catalog.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/database/sync.rs"
       ],
-      "status": "discovered"
+      "checks": [
+        "benchmarks/verify_redis_discovery.py",
+        "benchmarks/results/m2-redis-discovery-affected.json"
+      ],
+      "status": "implementing"
     },
     {
       "id": "engine-redshift",

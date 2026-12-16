@@ -27,7 +27,7 @@ for(const binary of [false,true]){
     const opts={headers:{Authorization:"Bearer "+token}};
     for(const name of ["instances/shared","projects/alpha/instances/local"]){
       const result=await client.listInstanceDatabase({name},opts);
-      assert.deepEqual(result.databases,engine!=="POSTGRES"?["alpha","team db","zulu"]:["alpha","postgres","team db","zulu"]);
+      assert.deepEqual(result.databases,engine==="REDIS"?["0","1","2","3"]:engine!=="POSTGRES"?["alpha","team db","zulu"]:["alpha","postgres","team db","zulu"]);
       records.push({backend,binary,method:"ListInstanceDatabase",name});
     }
   }

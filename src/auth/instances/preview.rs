@@ -441,6 +441,7 @@ impl AuthService {
                 ConnectError::internal(format!("admin data source not found for instance {id:?}"))
             })?;
         let databases = match data["engine"].as_str() {
+            Some("REDIS") => super::redis::discover(admin, &self.secret, id).await?.names,
             Some("POSTGRES") => inspect(admin, &self.secret, false).await?,
             Some("MYSQL" | "MARIADB") => super::mysql::inspect(admin, &self.secret, false).await?,
             _ => {

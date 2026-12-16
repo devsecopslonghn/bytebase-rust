@@ -6076,3 +6076,24 @@ identified the missing Rust target as scheduled-maria. HA downloaded
 MariaDB 11.8.6 on Ubuntu 26.04. The catalog driver accepts 10.11.
 Pin HA to Ubuntu 24.04 alongside catalog. The local 10.11.19 comparison
 passed with all four schemas. The corrected CI run is pending.
+
+### 2026-12-16 Redis database discovery
+
+The periodic job now runs on the same image as catalog. The first Redis
+debug comparison exposed the Go client name requirement after 4 s. The
+first check, focused tests and debug build took 10, 53 and 60 s.
+
+[CI 49717159881](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49717159881) on 73647b00aeb6e77221936a8a30955ac1ada8c11d was pending at local freeze.
+
+On base 73647b0, the final incremental check took 9 s and 4 focused tests
+took 50 s. The debug build took 57 s. The debug comparison took
+7 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (544 passed, 5 ignored). One release build took 701 s.
+The 6 affected suites took 219 s on that release, with 276 paired
+cases, 64 Connect-Web calls and 21 Rust checks. Full CI pending.
+
+Compared standalone previews, configuration and keyspace discovery,
+project authorization, filtered sync and empty database schemas against
+the pinned Go server. Local targets used Valkey 8.1.12. The CI job
+uses the Ubuntu Redis packages.
+See benchmarks/results/m2-redis-discovery-* for timing and suite totals.

@@ -2534,3 +2534,10 @@ database recomputes the other values.
 MariaDB sync records automatic timestamps and invisible columns.
 The renderer emits explicit NULL for nullable timestamps. The bounded
 integer task executor defers tables with invisible columns.
+
+### Standalone Redis discovery
+
+Redis previews and instance refresh share a short-lived RESP2 session.
+The driver reads the server version and configured database count. If
+the server disallows CONFIG GET, INFO keyspace supplies database numbers.
+A schema projection contains only the database name and an empty dump.

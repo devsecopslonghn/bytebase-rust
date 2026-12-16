@@ -2923,3 +2923,8 @@ Unsupported expression forms remain deferred. Full CI pending.
 
 MariaDB schema reads cover bounded timestamp defaults and invisible
 columns. Full CI pending.
+
+### 2026-12-16 Redis database discovery
+
+Standalone Redis discovery covers loopback password connections.
+TLS, Sentinel, cluster, query and mutation paths remain open. Full CI pending.

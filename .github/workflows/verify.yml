@@ -373,6 +373,15 @@ jobs:
       - name: Compare MariaDB previews and catalog sync
         run: |
           python3 benchmarks/verify_mariadb_preview.py --prefix "$BB_MARIADB_PREFIX" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
+      - name: Compare Redis standalone discovery and schema sync
+        run: |
+          root=$(mktemp -d "$RUNNER_TEMP/redis.XXXXXXXX")
+          (
+            cd "$root"
+            apt-get download redis-server redis-tools liblzf1 libjemalloc2 liblua5.1-0
+            for pkg in *.deb; do dpkg-deb -x "$pkg" .; rm -- "$pkg"; done
+          )
+          python3 benchmarks/verify_redis_discovery.py --prefix "$root/usr" --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_database_read.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_ai_chat.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
       - run: python3 benchmarks/verify_im_write.py --source reference-source --binary target/release/bytebase-rust --go-binary "$RUNNER_TEMP/bytebase-go"
