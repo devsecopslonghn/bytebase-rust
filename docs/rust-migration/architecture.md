@@ -2644,3 +2644,11 @@ the integer row index and the value column.
 MariaDB uses the common parser for bounded ALTER, DROP and TRUNCATE
 forms. The review retains the original engine in the fingerprint. It tracks
 explicit primary key removals by table name through later additions.
+
+### Missing admin connections in task runs
+
+The task prerequisite worker checks the source types before claiming
+known driver failures. An empty list or only READ_ONLY entries cannot
+supply an admin connection. Redis logs backup start when requested.
+The pinned driver has no backup generator, so no backup end is written
+before the admin lookup fails.

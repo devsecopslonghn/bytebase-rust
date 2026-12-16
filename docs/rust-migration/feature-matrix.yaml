@@ -3372,7 +3372,9 @@
         "backend/api/v1/database_service.go",
         "proto/v1/v1/database_service.proto",
         "backend/runner/taskrun/database_create_executor.go",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "backend/component/dbfactory/dbfactory.go",
+        "backend/plugin/parser/engines_test.go"
       ],
       "source_symbols": [
         "runPendingTaskRunsScheduler",
@@ -3435,7 +3437,9 @@
         "BatchCancelTaskRuns",
         "PreviewTaskRunRollback",
         "Syncer.trySyncAll",
-        "DatabaseMigrateExecutor.ensureBaselineChangelog"
+        "DatabaseMigrateExecutor.ensureBaselineChangelog",
+        "DBFactory.GetAdminDatabaseDriver",
+        "DatabaseMigrateExecutor.runStandardMigration"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3497,7 +3501,8 @@
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
-        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
+        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup."
       ],
       "dependencies": [
         "metadata",
@@ -3647,7 +3652,8 @@
         "benchmarks/results/m2-mariadb-archive-affected.json",
         "benchmarks/results/m2-mariadb-generated-affected.json",
         "benchmarks/results/m2-mariadb-temporal-affected.json",
-        "benchmarks/results/m2-task-prerequisites-affected.json"
+        "benchmarks/results/m2-task-prerequisites-affected.json",
+        "benchmarks/results/m2-task-admin-source-affected.json"
       ],
       "status": "implementing"
     },
@@ -3901,7 +3907,9 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/api/v1/rollout_service.go",
         "backend/plugin/db/ssl.go",
-        "backend/plugin/db/drivers/network.go"
+        "backend/plugin/db/drivers/network.go",
+        "backend/component/dbfactory/dbfactory.go",
+        "backend/plugin/parser/engines_test.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3934,7 +3942,9 @@
         "InstanceService.ListInstanceDatabase",
         "DatabaseMigrateExecutor.runVersionedRelease",
         "ruleFindings",
-        "rulePriority"
+        "rulePriority",
+        "DBFactory.GetAdminDatabaseDriver",
+        "DatabaseMigrateExecutor.runStandardMigration"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3953,7 +3963,8 @@
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
         "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
         "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
-        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key.",
+        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4012,7 +4023,8 @@
         "benchmarks/verify_pg_tls.py",
         "benchmarks/results/m2-mysql-tls-affected.json",
         "benchmarks/results/m2-mysql-release-columns-affected.json",
-        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json",
+        "benchmarks/results/m2-task-admin-source-affected.json"
       ],
       "status": "implementing"
     },
@@ -4444,7 +4456,9 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/runner/taskrun/running_scheduler.go",
         "backend/component/export/sql.go",
-        "backend/component/export/json.go"
+        "backend/component/export/json.go",
+        "backend/component/dbfactory/dbfactory.go",
+        "backend/plugin/parser/engines_test.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
@@ -4460,7 +4474,9 @@
         "DatabaseMigrateExecutor.ensureBaselineChangelog",
         "SQLService.Export",
         "buildExportFiles",
-        "SQLStatementPrefix"
+        "SQLStatementPrefix",
+        "DBFactory.GetAdminDatabaseDriver",
+        "DatabaseMigrateExecutor.runStandardMigration"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4469,7 +4485,8 @@
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
-        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
+        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4499,7 +4516,8 @@
         "benchmarks/results/m2-task-prerequisites-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-redis-collections-affected.json",
-        "benchmarks/results/m2-redis-export-affected.json"
+        "benchmarks/results/m2-redis-export-affected.json",
+        "benchmarks/results/m2-task-admin-source-affected.json"
       ],
       "status": "implementing"
     },

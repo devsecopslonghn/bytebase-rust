@@ -2919,3 +2919,10 @@ rule_require_primary_key_columns.go. A single DROP COLUMN triggers
 PK102 only when it removes the whole key. Adding back an explicitly
 removed key retires PK102 and keeps the independent DC101 thread. Leave
 versioned tables, routines and multi-action ALTER outside this subset.
+
+### Missing admin connections in task runs
+
+Do not fall back to read replicas for migration. Keep unrecognized
+source lists out of this failure path. Preserve cancellation, replica
+ownership and terminal delivery guards. Redis command execution with
+a configured admin remains outside this change.

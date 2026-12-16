@@ -6441,3 +6441,23 @@ synchronized synthetic catalog rows. Compared review events, comment
 identity, thread status, audit and API responses. These checks exercise
 review decisions without applying DDL to a managed database.
 See benchmarks/results/m2-mariadb-review-ddl-* for timing and suite totals.
+
+### 2026-12-16 Missing admin connections in task runs
+
+[CI 49760646795](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs on
+6fb37513bf0a1982636964b3c153a4daa05d02cc in 34 min 14 s.
+
+[CI 49767269257](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49767269257) on d5a0fae5cadd793e664b7ff60c0967af50a62f63 was pending at local freeze.
+
+On base d5a0fae, incremental check took 3 s and 50 focused tests
+took 44 s. The debug build took 15 s. The debug comparison took
+72 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (553 passed, 5 ignored). One release build took 706 s.
+The 4 affected suites took 140 s on that release, with 106 paired
+cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+Compared PostgreSQL, MySQL, MariaDB and Redis tasks with absent and
+read-only sources against Go. Checked backup logging, cancellation,
+webhook delivery and stale ownership on Redis restart. The synthetic
+read-only endpoints are never intended to receive a command.
+See benchmarks/results/m2-task-admin-source-* for timing and suite totals.

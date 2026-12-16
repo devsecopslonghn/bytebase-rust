@@ -74,14 +74,19 @@ def verify(urls, engine):
             assert status=='CANCELED' and not started and not owner
         else:
             assert status=='FAILED' and result['detail'] and started and owner
-    if engine=='REDIS':
-        # Valid Redis commands belong to the execution path, not this fixture.
-        return go
     # MySQL resolves its backup database before opening the driver.
     # PostgreSQL keeps backups in a schema in the source database.
     for url in urls:
         statement = 'UPDATE public.t SET a=1 WHERE id=1;' if engine=='POSTGRES' else 'UPDATE t SET a=1 WHERE id=1;'
-        sql(url, """INSERT INTO sheet_blob(sha256,content)
+        if engine=='REDIS':
+            statement='SET fixture synthetic'
+        # An instance can list sources without offering an admin connection.
+        # A read-only endpoint must never be used to execute a migration.
+        sql(url, """UPDATE instance SET metadata=metadata ||
+                '{"dataSources":[{"id":"reader","type":"READ_ONLY","host":"127.0.0.1","port":"1"},
+                                 {"id":"second","type":2,"host":"127.0.0.1","port":"2"}]}'::jsonb
+              WHERE resource_id='local';
+            INSERT INTO sheet_blob(sha256,content)
               SELECT sha256(convert_to('UPDATE public.t SET a=1 WHERE id=1;', 'UTF8')), 'UPDATE public.t SET a=1 WHERE id=1;';
             INSERT INTO sheet_blob_ref(project,sha256)
               SELECT 'alpha',sha256 FROM sheet_blob WHERE content='UPDATE public.t SET a=1 WHERE id=1;';
@@ -97,11 +102,16 @@ def verify(urls, engine):
     final,other=map(observe,urls)
     assert final==other,(final,other)
     assert final['history']==go['history'] and final['delivery']==go['delivery']
-    assert [v[3]['type'] for v in final['logs'][2:]]==['PRIOR_BACKUP_START','PRIOR_BACKUP_END']
+    expected=['PRIOR_BACKUP_START']
+    if engine!='REDIS':
+        expected.append('PRIOR_BACKUP_END')
+    assert [v[3]['type'] for v in final['logs'][2:]]==expected
     assert all(v[:3]==['alpha',8,True] for v in final['logs'][2:])
     missing='backup database "instances/local/databases/bbdataarchive" not found'
     details={r[1]:r[3]['detail'] for r in final['runs'] if r[1] in (7,8)}
     assert 'admin data source not found' in details[7]
+    if engine=='REDIS':
+        assert details[8]==details[7]
     if engine in ('MYSQL','MARIADB'):
         assert details[8]==missing
         assert final['logs'][-1][3]['priorBackupEnd']['error']==missing
@@ -150,7 +160,7 @@ def restart(root,urls,binaries):
         assert rows[11][3]=={'detail':'Task run abandoned: owning replica stopped responding'}
         assert rows[12][3]=={'detail':'release gone not found'} and rows[12][4:] == [True,True]
         assert state['history']==2 and state['audit']==0 and len(state['delivery'])==4
-        assert len(state['logs'])==2
+        assert len(state['logs'])==3 and state['logs'][-1][3]['type']=='PRIOR_BACKUP_START'
         return [rows[11],rows[12]]
 
 

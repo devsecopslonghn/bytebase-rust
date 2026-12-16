@@ -1,7 +1,7 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 40,
+    "cases": 42,
     "web_calls": 0,
     "status": "passed",
     "services_cleaned": true
@@ -606,6 +606,26 @@
           false
         ],
         [
+          "alpha",
+          7,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
+          "alpha",
+          8,
+          "FAILED",
+          {
+            "detail": "failed to get driver connection for instance \"local\": admin data source not found for instance \"local\""
+          },
+          true,
+          true
+        ],
+        [
           "beta",
           1,
           "FAILED",
@@ -643,6 +663,15 @@
             "databaseSyncEnd": {
               "error": "admin data source not found for instance \"local\""
             }
+          }
+        ],
+        [
+          "alpha",
+          8,
+          true,
+          {
+            "type": "PRIOR_BACKUP_START",
+            "priorBackupStart": {}
           }
         ]
       ],

@@ -3003,3 +3003,9 @@ statement-scoped export checks. Full CI pending.
 
 MariaDB review distinguishes dropping a column from dropping a primary
 key and tracks a later replacement. Full CI pending.
+
+### 2026-12-16 Missing admin connections in task runs
+
+Migration tasks now report missing admin connections with only read
+replicas configured. Redis failures preserve backup log ordering.
+Full CI pending.
