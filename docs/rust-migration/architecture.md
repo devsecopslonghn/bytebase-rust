@@ -2791,3 +2791,11 @@ command. For a bounded inclusive interval the prior backup path copies existing
 rows using the same primary key lookup as a list. Overlapping predicates
 retain each original statement for execution and rollback SQL. The archive
 contains one before image per existing key.
+
+### Compound filters under full review policies
+
+The full-policy ReviewRun eligibility check reads each UPDATE and DELETE
+filter as complete terms, retaining the original SQL for source locations.
+Quoted text and the AND inside BETWEEN stay in the same term. The worker
+checks assignments and every predicate against each target catalog before
+taking ownership of a run.

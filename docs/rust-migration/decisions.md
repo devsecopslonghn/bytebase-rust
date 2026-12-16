@@ -3067,3 +3067,10 @@ as explicit lists. Accept BETWEEN and paired inclusive lower and upper bounds.
 Reject reversed ranges, disjunctions, expressions and one-sided ranges in
 the task path. Rollback preview can read these range forms without issuing
 the original statement against the target.
+
+### Compound filters under full review policies
+
+Allow up to sixteen AND or OR terms and integer lists of up to 32 entries
+in this path. A column must have the expected type on every sampled target.
+Limit references to 256 per table. Keep nested expressions and subqueries
+outside this full-policy eligibility check.

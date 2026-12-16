@@ -263,16 +263,16 @@ fn known_writes(sql: &str, engines: &[String], schemas: &[String]) -> bool {
             return false;
         }
         let fields = writes.entry(name).or_insert_with(Vec::new);
-        for i in [3, 5] {
-            if let Some(column) = parts.get(i) {
-                if !preview_identifier(column.as_str()) {
-                    return false;
-                }
-                fields.push((
-                    column.as_str(),
-                    parts.get(i + 1).map_or("NULL", |v| v.as_str()),
-                ));
+        if let Some(column) = parts.get(3) {
+            if !preview_identifier(column.as_str()) {
+                return false;
             }
+            fields.push((column.as_str(), parts.get(4).unwrap().as_str()));
+        }
+        if let Some(filter) = parts.get(5)
+            && !write_filter(filter.as_str(), mysql, fields)
+        {
+            return false;
         }
     }
     !writes.is_empty()
@@ -309,10 +309,10 @@ fn write_pattern(mysql: bool) -> regex::Regex {
     let text = crate::auth::rollouts::POSTGRES_TEXT;
     // MySQL || is not PostgreSQL concatenation. Do not infer arithmetic
     // types from unsigned values, division or server SQL modes.
-    let (schema, boolean, comparison) = if mysql {
-        ("", "", r"(?:<=>|=|<>|!=)")
+    let (schema, boolean) = if mysql {
+        ("", "")
     } else {
-        (r"public\.", "|TRUE|FALSE", r"(?:=|<>|!=)")
+        (r"public\.", "|TRUE|FALSE")
     };
     let scalar = format!(r"(?:-?[0-9]{{1,9}}{boolean}|{text})");
     let assigned = if mysql {
@@ -321,8 +321,62 @@ fn write_pattern(mysql: bool) -> regex::Regex {
         format!(r"(?:{scalar}|{id} [*+-] [0-9]{{1,9}}|{id} / [1-9][0-9]{{0,8}}|{id} \|\| {text})")
     };
     regex::Regex::new(&format!(
-        r"\A(DELETE FROM|UPDATE) {schema}({id})(?: SET ({id}) *= *({assigned}))?(?: WHERE ({id}) (?:IS (?:NOT )?NULL|{comparison} ({scalar}|NULL)))?;\z"
-    )).unwrap()
+        r"\A(DELETE FROM|UPDATE) {schema}({id})(?: SET ({id}) *= *({assigned}))?(?: WHERE (.+))?;\z"
+    ))
+    .unwrap()
+}
+
+// Validate every referenced column on every sampled target before the worker
+// claims the run. Consume complete terms so a quoted separator or BETWEEN's
+// internal AND never splits the filter. Finding offsets use the original SQL.
+fn write_filter<'a>(mut rest: &'a str, mysql: bool, fields: &mut Vec<(&'a str, &'a str)>) -> bool {
+    use std::sync::LazyLock;
+    fn pattern(mysql: bool) -> regex::Regex {
+        let text = crate::auth::rollouts::POSTGRES_TEXT;
+        let integer = r"-?[0-9]{1,9}";
+        let (boolean, equality, comma) = if mysql {
+            ("", r"(?:<=>|=|<>|!=)", ", *")
+        } else {
+            ("|TRUE|FALSE", r"(?:=|<>|!=)", ", ")
+        };
+        let scalar = format!(r"(?:{integer}{boolean}|{text})");
+        // List members and both interval bounds are integers. One captured
+        // integer is sufficient to check compatibility of the entire term.
+        regex::Regex::new(&format!(
+            r"\A([a-z_][a-z_0-9]{{0,62}}) (?:IS (?:NOT )?NULL|{equality} ({scalar}|NULL)|(?:<=|>=|<|>) ({integer})|(?:NOT )?BETWEEN ({integer}) AND {integer}|(?:NOT )?IN \(({integer})(?:{comma}{integer}){{0,31}}\))"
+        )).unwrap()
+    }
+    static PG: LazyLock<regex::Regex> = LazyLock::new(|| pattern(false));
+    static MY: LazyLock<regex::Regex> = LazyLock::new(|| pattern(true));
+    let terms = if mysql { &MY } else { &PG };
+    for _ in 0..16 {
+        let Some(parts) = terms.captures(rest) else {
+            return false;
+        };
+        let column = parts.get(1).unwrap().as_str();
+        if !crate::auth::postgres_types::preview_identifier(column) || fields.len() >= 256 {
+            return false;
+        }
+        let literal = parts
+            .iter()
+            .skip(2)
+            .flatten()
+            .next()
+            .map_or("NULL", |m| m.as_str());
+        fields.push((column, literal));
+        rest = &rest[parts.get(0).unwrap().end()..];
+        if rest.is_empty() {
+            return true;
+        }
+        let Some(next) = rest
+            .strip_prefix(" AND ")
+            .or_else(|| rest.strip_prefix(" OR "))
+        else {
+            return false;
+        };
+        rest = next;
+    }
+    false
 }
 
 fn write_table(
@@ -641,6 +695,36 @@ fn creation_targets(
 #[cfg(test)]
 mod tests {
     #[test]
+    fn compound_write_filters_require_every_term_and_target() {
+        let db = r#"{"schemas":[{"name":"public","tables":[{"name":"items","columns":[{"name":"id","type":"integer"},{"name":"label","type":"text"}]}]}]}"#;
+        let check = |filter: &str, second: &str| {
+            super::known_writes(
+                &format!("DELETE FROM public.items WHERE {filter};"),
+                &["POSTGRES".into(), "POSTGRES".into()],
+                &[db.into(), second.into()],
+            )
+        };
+        let valid = "id BETWEEN -2 AND 7 AND label = 'x AND y''s OR z' OR id NOT IN (1, 3)";
+        assert!(check(valid, db));
+        assert!(!check(valid, &db.replace("text", "integer")));
+        for bad in [
+            "id IN (1, NULL)",
+            "id < 4 OR missing IS NULL",
+            "id BETWEEN 1 AND 3 AND",
+            "id > 5 OR 1 = 1",
+            "label IN (1, 2)",
+            "id >= 7; DELETE FROM public.items",
+            "id = 1 AND label = 2",
+            "id = 1 OR id = f()",
+        ] {
+            assert!(!check(bad, db), "{bad}");
+        }
+        assert!(check(&["id >= 0"; 16].join(" AND "), db));
+        assert!(!check(&["id >= 0"; 17].join(" AND "), db));
+        assert!(!check(&format!("id IN ({})", ["1"; 33].join(", ")), db));
+    }
+
+    #[test]
     fn mysql_default_writes_require_compatible_innodb_targets() {
         let db = r#"{"schemas":[{"tables":[{"name":"items","engine":"InnoDB","columns":[{"name":"id","type":"int"},{"name":"label","type":"text"}]}]}]}"#;
         let stmt = "UPDATE items SET label='value' WHERE id <=> NULL;";
@@ -657,6 +741,13 @@ mod tests {
         assert!(!check("UPDATE items SET label=label || 'x';", db));
         assert!(!check("UPDATE public.items SET id=1;", db));
         assert!(!check("UPDATE items SET id=TRUE;", db));
+        let multi = "UPDATE items SET label='x' WHERE id IN (1,2) AND id >= 0 AND label <=> NULL;";
+        assert!(check(multi, db));
+        assert!(!check(multi, &db.replace("int", "text")));
+        assert!(!check(
+            "DELETE FROM items WHERE id >= 1 AND id <= 3 OR label = 5;",
+            db
+        ));
     }
 
     #[test]

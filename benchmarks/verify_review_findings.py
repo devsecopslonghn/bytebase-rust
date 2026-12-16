@@ -397,6 +397,12 @@ def verify(root, urls, ports, source, scope=None):
         check(clean+"\nDELETE FROM public.flags WHERE enabled = TRUE;",0,supersededCount=1)
         amount="UPDATE public.accounts SET amount=amount + 5;"
         suffix="UPDATE public.accounts SET label=label || ' and more';"
+        filtered=amount[:-1]+" WHERE id BETWEEN -2 AND 8 AND label = 'AND OR' OR amount = NULL;"
+        check(filtered,1,postedCount=1)
+        check(filtered,1,keptCount=1)
+        check(filtered.replace('amount = NULL','amount IS NULL'),0,supersededCount=1)
+        check("DELETE FROM public.accounts WHERE id NOT IN (1, 2, 3) AND amount >= -5;",0)
+        check("UPDATE public.flags SET enabled=TRUE WHERE enabled = FALSE OR enabled IS NULL;",0)
         check(amount,1,postedCount=1)
         check(amount[:-1]+" WHERE id = 1;",0,supersededCount=1)
         check(suffix,1,postedCount=1)
@@ -429,6 +435,12 @@ def verify(root, urls, ports, source, scope=None):
             check("UPDATE accounts SET label='active' WHERE amount = NULL;",[engine],1,postedCount=1)
             check("UPDATE accounts SET label='active' WHERE amount IS NULL;",[engine],0,supersededCount=1)
         both=['mysql','maria']
+        filtered="UPDATE accounts SET label='AND' WHERE id BETWEEN 1 AND 3 OR amount = NULL;"
+        check(filtered,both,2,postedCount=2)
+        check(filtered,both,2,keptCount=2)
+        check(filtered.replace('amount = NULL','amount <=> NULL'),both,0,supersededCount=2)
+        check("DELETE FROM accounts WHERE id >= -2 AND id <= 4 AND label = 'a OR b';",both,0)
+        check("UPDATE accounts SET amount=18 WHERE id IN (1,2, 3) AND amount IS NOT NULL;",both,0)
         check('UPDATE accounts SET amount=42;',both,2,postedCount=2)
         check('UPDATE accounts SET amount=42;',both,2,keptCount=2)
         check('UPDATE accounts SET amount=42 WHERE id = NULL;',both,2,postedCount=2,supersededCount=2)
@@ -642,6 +654,11 @@ def verify(root, urls, ports, source, scope=None):
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
 
+    if scope=='filters-only':
+        maria_target(urls)
+        default_writes()
+        mysql_default_writes()
+        return cases,[],history
     if scope=='mysql-writes-only':
         maria_target(urls)
         mysql_default_writes()
@@ -976,7 +993,7 @@ def main():
     for key in ('source', 'go-binary', 'binary'):
         parser.add_argument('--' + key, required=True, type=Path)
     scope=parser.add_mutually_exclusive_group()
-    for name in ('preview','mixed','specs','targets','default','writes','mysql-writes'):
+    for name in ('preview','mixed','specs','targets','default','writes','mysql-writes','filters'):
         scope.add_argument(f'--{name}-only',action='store_const',dest='subset',const=f'{name}-only')
     args = parser.parse_args()
     assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=args.source, text=True).strip() == PIN

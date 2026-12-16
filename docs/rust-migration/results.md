@@ -6831,7 +6831,7 @@ took 44 s. The debug build took 44 s. The debug comparison took
 39 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (573 passed, 5 ignored). One release build took 726 s.
 The 8 affected suites took 854 s on that release, with 572 paired
-cases, 24 Connect-Web calls and 29 Rust checks. Full CI pending.
+cases, 24 Connect-Web calls and 29 Rust checks. [CI on b21e231](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49854355036) passed all seven jobs in 0:33:26.
 
 Compared review findings, rollback preview, prior backup, lock contention,
 cancellation, restart and release retry with pinned Go on isolated targets.
@@ -6857,3 +6857,21 @@ in a rolled back transaction. Compared blocked backup cancellation and
 interrupted transactions with pinned Go. Both preview verifiers ran separately
 with --backup-only and --dml-only.
 See benchmarks/results/m2-mysql-key-ranges-* for timing and suite totals.
+
+### 2026-12-17 Compound filters under full review policies
+
+
+Prior grouped CI pending.
+
+On base bc1eb71, incremental check took 3 s and 33 focused tests
+took 41 s. The debug build took 44 s. The debug comparison took
+16 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (575 passed, 5 ignored). One release build took 723 s.
+The 6 affected suites took 273 s on that release, with 469 paired
+cases, 20 Connect-Web calls and 88 Rust checks. Full CI pending.
+
+Compared full-policy PostgreSQL and shared MySQL and MariaDB reviews for
+integer intervals, lists, quoted connectors, and corrections from ordinary
+NULL comparisons to IS NULL or MySQL null-safe equality. Checked finding
+locations and counts, unchanged findings and superseded threads.
+See benchmarks/results/m2-review-filters-* for timing and suite totals.

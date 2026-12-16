@@ -3096,9 +3096,14 @@ Query and Export accept bounded PostgreSQL binary and zoned timestamp literals.
 ### 2026-12-16 MySQL and MariaDB column defaults in migration sheets
 
 Shared MySQL and MariaDB integer writes accept explicit DEFAULT for
-non-key columns through review, execution and rollback preview. Full CI pending.
+non-key columns through review, execution and rollback preview. [CI on b21e231](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49854355036) passed all seven jobs in 0:33:26.
 
 ### 2026-12-17 MySQL and MariaDB primary key ranges
 
 Bounded primary key ranges now flow through MySQL and MariaDB migration
 tasks, archive and rollback preview. Full CI pending.
+
+### 2026-12-17 Compound filters under full review policies
+
+ReviewRun validates bounded compound write filters against every synchronized
+target before claiming a full-policy run. Full CI pending.
