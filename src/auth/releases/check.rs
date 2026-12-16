@@ -288,15 +288,25 @@ async fn run(
             let [source] = target.sources.as_slice() else {
                 return Err(unsupported());
             };
-            if target.engine != "POSTGRES"
-                || !target.standard
-                || source["type"] != "ADMIN"
-                || source["useSsl"] == true
+            if target.engine != "POSTGRES" || source["type"] != "ADMIN" || source["useSsl"] == true
             {
                 return Err(unsupported());
             }
-            crate::auth::instances::preview::connection(source, &service.secret)
-                .map_err(|_| unsupported())?;
+            if target.standard {
+                crate::auth::instances::preview::connection(source, &service.secret)
+                    .map_err(|_| unsupported())?;
+            } else if let Err(message) = crate::auth::instances::preview::report_role(
+                source,
+                &service.secret,
+                &target.database,
+            )
+            .await
+            .ok_or_else(unsupported)?
+            {
+                let content = format!("internal: failed to get SQL summary report: {message}");
+                results.push(json!({"target":target.name,"file":path,"advices":[{"status":"ERROR","code":1,"title":"Failed to check","content":content}]}));
+                continue;
+            }
             low = true;
             let mut advices = Vec::new();
             // The pinned parser still emits configuration errors on a constant

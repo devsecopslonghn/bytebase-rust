@@ -14,7 +14,7 @@ from verify_org_read import OWNER
 from verify_plan_read import seed_plans
 
 
-def verify(urls,ports,number):
+def verify(urls,ports,number,managed_url):
     from verify_task_pg import admin_metadata
     seed_plans(urls)
     small=hashlib.sha256(b'SELECT 1').hexdigest()
@@ -114,6 +114,37 @@ def verify(urls,ports,number):
             assert len(items)==1 and items[0]['code']==1 and items[0]['title']=='Check failed',items
             assert items[0]['content'].startswith('database schema ' if label.endswith('unsynced') else 'admin data source not found'),items
         records.append(dict(name=label,**answers[0]))
+    sql(managed_url,"""CREATE ROLE report_owner; ALTER DATABASE alpha OWNER TO report_owner;
+        CREATE ROLE report_login LOGIN NOINHERIT PASSWORD 'synthetic-pg-fixture'""")
+    for url in urls:
+        sql(url,"""UPDATE project SET setting=setting||'{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"report_login"') WHERE resource_id='ready'""")
+    from verify_task_pg import wait_for
+    for i in (91,92):
+        if i==92:
+            sql(managed_url,'GRANT report_owner TO report_login')
+        answers=[]
+        for url in urls:
+            sql(url,f"""INSERT INTO plan(project,id,name,description,creator,config)
+                SELECT project,{i},'tenant report','','a@example.com',config FROM plan
+                WHERE project='alpha' AND name='postgres constants';
+                INSERT INTO plan_check_run(project,id,plan_id,status,created_at,updated_at)
+                VALUES ('alpha',{i},{i},'AVAILABLE','2025-01-01','2025-01-01')""")
+        for url,port in zip(urls,ports):
+            wait_for(url,f"SELECT status FROM plan_check_run WHERE project='alpha' AND id={i}",'DONE')
+            result=json.loads(sql(url,f"SELECT result FROM plan_check_run WHERE project='alpha' AND id={i}"))
+            reply=call(port,dict(name=f'projects/alpha/plans/{i}/planCheckRun'),'','/bytebase.v1.PlanService/GetPlanCheckRun',headers)
+            answers.append(dict(result=result,reply=reply))
+        assert answers[0]==answers[1],answers
+        item,=answers[0]['result']['results']
+        if i==91:
+            assert item['status']=='ERROR' and '42501' in item['content'],item
+        else:
+            assert item['status']=='SUCCESS' and item['sqlSummaryReport']=={'changedResources':{}},item
+        records.append(dict(name='tenant report '+str(i),**answers[0]))
+    for url in urls:
+        sql(url,"""UPDATE project SET setting=setting-'postgresDatabaseTenantMode' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"preview"') WHERE resource_id='ready'""")
     return records
 
 def main():
@@ -136,7 +167,7 @@ def main():
             managed=root/'managed'
             managed.mkdir()
             with target(managed) as number:
-                records=verify(urls,[port,rust],number)
+                records=verify(urls,[port,rust],number,f'postgresql://preview@/alpha?host={managed}&port={number}')
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/plan-reports.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

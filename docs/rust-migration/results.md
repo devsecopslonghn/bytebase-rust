@@ -7144,3 +7144,21 @@ release and schema with only the file event. Provisioning uses a maintenance
 database whose owner cannot create databases. Checked project scope, audit,
 reservation failure, cancellation and restart.
 See benchmarks/results/m2-tenant-provisioning-* for timing and suite totals.
+
+### 2026-12-17 PostgreSQL tenant SQL summary reports
+
+
+[CI 49915460903](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49915460903) on ae87d81b5838e528a3901e4f674cb5c1f8d22169 was pending at local freeze.
+
+On base ae87d81, incremental check took 10 s and 67 focused tests
+took 64 s. The debug build took 67 s. The debug comparison took
+34 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 727 s.
+The 9 affected suites took 362 s on that release, with 251 paired
+cases, 76 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+Compared a login denied access to the database owner role and a subsequent
+membership grant. Checked persisted PlanCheckRun results and API reads, release
+advice, authorization, project state, audit, REST and Connect-Web. Rechecked
+migration execution and backup using the same owner lookup.
+See benchmarks/results/m2-tenant-reports-* for timing and suite totals.

@@ -3153,3 +3153,10 @@ Apply tenant mode to PostgreSQL migrations only. A maintenance
 database can have an owner with no permission to create other databases.
 Preserve the requested owner change after creation and the existing
 reservation, cancellation and recovery paths.
+
+### Tenant SQL summary checks
+
+A denied owner role is an error result for the plan and an advice for
+the affected release file. Keep the existing restrictions on statement
+grammar, transport and project scope. Connection failures outside the
+verified driver contract remain unsupported.

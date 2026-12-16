@@ -2877,3 +2877,10 @@ Post-migration schema reads reset the role before taking a snapshot.
 A declarative migration logs its release file before switching to
 the tenant owner. A failed role switch stops the run before diff events,
 history and target writes. Database creation uses the maintenance login.
+
+### Tenant SQL summary checks
+
+Constant SELECT checks use the same owner lookup as migration attempts.
+In tenant mode a short-lived target connection verifies role membership
+without executing the submitted sheet. Standard reports keep lazy connection
+validation. The plan worker rechecks the generation before writing results.

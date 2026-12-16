@@ -30,7 +30,7 @@ def state(url):
         'sheets',(SELECT json_agg(b ORDER BY sha256) FROM sheet_blob b),
         'refs',(SELECT json_agg(f ORDER BY project,sha256) FROM sheet_blob_ref f))"""))
 
-def verify(urls,ports,number):
+def verify(urls,ports,number,managed_url):
     seed(urls)
     records=[]
     def check(label,status=200,*,parent='projects/alpha',subject=OWNER,key=None,op='ListReleases',rest=False,**opts):
@@ -130,6 +130,21 @@ def verify(urls,ports,number):
             INSERT INTO db(instance,project,name) VALUES ('ready','alpha','alpha');
             INSERT INTO db_schema(instance,db_name) VALUES ('ready','alpha')""")
     dry('check configured postgres',files=(inline,ref),targets=['instances/ready/databases/alpha'])
+    sql(managed_url,"""CREATE ROLE report_owner; ALTER DATABASE alpha OWNER TO report_owner;
+        CREATE ROLE report_login LOGIN NOINHERIT PASSWORD 'synthetic-pg-fixture'""")
+    for url in urls:
+        sql(url,"""UPDATE project SET setting=setting||'{"postgresDatabaseTenantMode":true}' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"report_login"') WHERE resource_id='ready'""")
+    tenant=['instances/ready/databases/alpha']
+    dry('tenant anonymous',401,targets=tenant,subject='')
+    denied=dry('tenant role denied',targets=tenant)
+    assert '42501' in json.dumps(denied),denied
+    sql(managed_url,'GRANT report_owner TO report_login')
+    granted=dry('tenant role granted',targets=tenant,rest=True)
+    assert '42501' not in json.dumps(granted) and granted.get('riskLevel')=='LOW',granted
+    for url in urls:
+        sql(url,"""UPDATE project SET setting=setting-'postgresDatabaseTenantMode' WHERE resource_id='alpha';
+            UPDATE instance SET metadata=jsonb_set(metadata,'{dataSources,0,username}','"preview"') WHERE resource_id='ready'""")
     dry('check rest',rest=True,files=(inline,ref),targets=[shared,local])
     for url in urls:
         sql(url, """INSERT INTO db_group(project,resource_id,name,expression) VALUES
@@ -244,7 +259,7 @@ def main():
             managed=root/'managed'
             managed.mkdir()
             with target(managed) as number:
-                records=verify(urls,[port,rust],number)
+                records=verify(urls,[port,rust],number,f'postgresql://preview@/alpha?host={managed}&port={number}')
             desc = auth_descriptor(source, args.go, root)
             web = json.loads(subprocess.check_output(['node', Path(__file__).parent/'connect-web-client/releases.mjs',
                 f'http://127.0.0.1:{port}', f'http://127.0.0.1:{rust}', desc], input=jwt(OWNER), text=True))

@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 32,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 87,
+    "cases": 90,
     "status": "passed",
     "services_cleaned": true
   },
@@ -958,6 +958,60 @@
       "audit": null
     },
     {
+      "name": "tenant anonymous",
+      "status": 401,
+      "body": {
+        "code": "unauthenticated",
+        "message": "access token not found"
+      },
+      "audit": null
+    },
+    {
+      "name": "tenant role denied",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "Failed to check",
+                "content": "internal: failed to get SQL summary report: failed to set role to database owner \"report_owner\": ERROR: permission denied to set role \"report_owner\" (SQLSTATE 42501)"
+              }
+            ]
+          }
+        ]
+      },
+      "audit": null
+    },
+    {
+      "name": "tenant role granted",
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "file": "inline.sql",
+            "target": "instances/ready/databases/alpha",
+            "advices": [
+              {
+                "status": "ERROR",
+                "code": 1,
+                "title": "NAMING_IDENTIFIER_CASE",
+                "content": "Rule check failed: advisor: unknown advisor NAMING_IDENTIFIER_CASE for POSTGRES",
+                "ruleType": "PARSER_BASED"
+              }
+            ],
+            "riskLevel": "LOW"
+          }
+        ],
+        "riskLevel": "LOW"
+      },
+      "audit": null
+    },
+    {
       "name": "check rest",
       "status": 200,
       "body": {
@@ -1636,7 +1690,7 @@
       "name": "mixed",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261214-RC00",
+        "name": "projects/alpha/releases/release_20261216-RC00",
         "category": "patch",
         "files": [
           {
@@ -1684,7 +1738,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261214-RC00",
+            "name": "projects/alpha/releases/release_20261216-RC00",
             "category": "patch",
             "files": [
               {
@@ -1713,7 +1767,7 @@
       "name": "iteration",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261214-RC01",
+        "name": "projects/alpha/releases/release_20261216-RC01",
         "category": "patch",
         "files": [
           {
@@ -1750,7 +1804,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261214-RC01",
+            "name": "projects/alpha/releases/release_20261216-RC01",
             "category": "patch",
             "files": [
               {
@@ -1773,7 +1827,7 @@
       "name": "declarative",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/new_20261214_00",
+        "name": "projects/alpha/releases/new_20261216_00",
         "category": "patch",
         "files": [
           {
@@ -1819,7 +1873,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/new_20261214_00",
+            "name": "projects/alpha/releases/new_20261216_00",
             "category": "patch",
             "files": [
               {
@@ -1847,7 +1901,7 @@
       "name": "rest create",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/web_20261214_00",
+        "name": "projects/alpha/releases/web_20261217_00",
         "category": "patch",
         "files": [
           {
@@ -1886,7 +1940,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/web_20261214_00",
+            "name": "projects/alpha/releases/web_20261217_00",
             "category": "patch",
             "files": [
               {
@@ -1909,7 +1963,7 @@
       "name": "vcs",
       "status": 200,
       "body": {
-        "name": "projects/alpha/releases/release_20261214-RC02",
+        "name": "projects/alpha/releases/release_20261216-RC02",
         "files": [
           {
             "path": "test.sql",
@@ -1960,7 +2014,7 @@
           },
           "resource": "projects/alpha",
           "response": {
-            "name": "projects/alpha/releases/release_20261214-RC02",
+            "name": "projects/alpha/releases/release_20261216-RC02",
             "files": [
               {
                 "path": "test.sql",
@@ -2049,193 +2103,193 @@
       "backend": "go",
       "binary": false,
       "method": "CheckRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": false,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "CheckRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": false,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "CheckRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "go",
       "binary": true,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "CheckRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "CreateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "ListReleases",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "GetRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "ListReleaseCategories",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "UpdateRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "DeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     },
     {
       "backend": "rust",
       "binary": true,
       "method": "UndeleteRelease",
-      "name": "projects/alpha/releases/web_20261214_00"
+      "name": "projects/alpha/releases/web_20261217_00"
     }
   ]
 }

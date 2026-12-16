@@ -396,29 +396,10 @@ impl Attempt {
                 self.instance
             )
         };
-        tokio::time::timeout(Duration::from_secs(10), Self::set_owner(client, &prefix))
+        tokio::time::timeout(Duration::from_secs(10), preview::set_database_owner(client))
             .await
             .map_err(|_| Error::Deadline(false))?
-    }
-
-    async fn set_owner(client: &Client, prefix: &str) -> Result<(), Error> {
-        let failure = |step: String, error| {
-            Error::Other(format!("{prefix}: {step}: {}", Error::Database(error)))
-        };
-        let owner: String = client.query_one(
-            "SELECT r.rolname FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_database d ON d.datdba=r.oid WHERE d.datname=pg_catalog.current_database()",
-            &[],
-        ).await.map_err(|err|failure("failed to get database owner".into(),err))?.get(0);
-        let role = owner.replace('"', "\"\"");
-        client
-            .batch_execute(&format!("SET ROLE \"{role}\";"))
-            .await
-            .map_err(|err| {
-                failure(
-                    format!("failed to set role to database owner {owner:?}"),
-                    err,
-                )
-            })
+            .map_err(|error| Error::Other(format!("{prefix}: {error}")))
     }
 
     pub(super) async fn connect_target(

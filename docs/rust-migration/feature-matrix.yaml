@@ -1167,7 +1167,9 @@
         "backend/common/engines/engines.go",
         "backend/store/sheet.go",
         "backend/store/database.go",
-        "backend/component/review/workflow.go"
+        "backend/component/review/workflow.go",
+        "backend/api/v1/release_service_check.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "PlanService",
@@ -1180,7 +1182,10 @@
         "CancelPlanCheckRun",
         "PlanService.UpdatePlan",
         "Workflow.UpdatePlan",
-        "updateIssuePayload"
+        "updateIssuePayload",
+        "GetSQLSummaryReport",
+        "ReleaseService.CheckRelease",
+        "pgMode"
       ],
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
@@ -1194,7 +1199,8 @@
         "The worker handles stale versions, empty targets, missing groups and missing sheets with per-spec sampling. Submitted database issues enter approval evaluation after completion. SQL execution and statement risk analysis remain pending. Approved changes can create rollouts after review. The cleaner fails checks running for more than ten minutes.",
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. For numeric, ordinary string, Boolean and NULL projections under SQL Review V2, PostgreSQL and MySQL report missing schema or data sources. Plain PostgreSQL loopback targets can return an empty change summary. General syntax checks, DML estimates and live review remain open.",
-        "Reset approval on submitted grant issue links in the same transaction as the plan spec revision."
+        "Reset approval on submitted grant issue links in the same transaction as the plan spec revision.",
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1214,7 +1220,9 @@
         "src/auth/plans/worker.rs",
         "src/main.rs",
         "src/auth/plans/worker/reports.rs",
-        "src/auth/plans/directive.rs"
+        "src/auth/plans/directive.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/releases/check.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_read.py",
@@ -1254,7 +1262,9 @@
         "benchmarks/verify_plan_wakeup.py",
         "benchmarks/connect-web-client/plan-wakeup.mjs",
         "benchmarks/results/plan-wakeup-cases.json",
-        "benchmarks/results/m2-submitted-plans-affected.json"
+        "benchmarks/results/m2-submitted-plans-affected.json",
+        "benchmarks/verify_releases.py",
+        "benchmarks/results/m2-tenant-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -1440,7 +1450,9 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/common/resource_name.go",
         "backend/store/release.go",
-        "backend/api/v1/database_service.go"
+        "backend/api/v1/database_service.go",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "ReleaseService",
@@ -1457,14 +1469,18 @@
         "GetProjectReleaseID",
         "Store.GetRelease",
         "SDLMigration",
-        "DatabaseService.DiffSchema"
+        "DatabaseService.DiffSchema",
+        "GetSQLSummaryReport",
+        "ReleaseService.CheckRelease",
+        "pgMode"
       ],
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
         "Resolve malformed and ambiguous release references before sheet fallback and preserve declarative file validation and logging.",
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
-        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets."
+        "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1481,7 +1497,9 @@
         "src/auth/rollouts/scheduler/executor.rs",
         "src/auth/rollouts/scheduler/postgres/declarative.rs",
         "src/auth/rollouts/scheduler/postgres/execute.rs",
-        "src/auth/database/diff.rs"
+        "src/auth/database/diff.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/plans/worker/reports.rs"
       ],
       "checks": [
         "benchmarks/verify_releases.py",
@@ -1493,7 +1511,9 @@
         "benchmarks/results/m2-declarative-postgres-affected.json",
         "benchmarks/results/m2-declarative-baseline-affected.json",
         "benchmarks/verify_database_metadata.py",
-        "benchmarks/results/m2-sdl-preview-affected.json"
+        "benchmarks/results/m2-sdl-preview-affected.json",
+        "benchmarks/verify_plan_reports.py",
+        "benchmarks/results/m2-tenant-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -3146,7 +3166,9 @@
         "backend/enterprise/license.go",
         "backend/runner/plancheck/statement_report_executor.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/common/engines/engines.go"
+        "backend/common/engines/engines.go",
+        "backend/api/v1/release_service_check.go",
+        "backend/plugin/db/drivers/engines.go"
       ],
       "source_symbols": [
         "Scheduler.markPlanCheckRunDone",
@@ -3159,14 +3181,17 @@
         "CheckReplicaLimit",
         "StatementReportExecutor.RunForTarget",
         "GetSQLSummaryReport",
-        "errMetadataNotSynced"
+        "errMetadataNotSynced",
+        "ReleaseService.CheckRelease",
+        "pgMode"
       ],
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
         "Without the approval workflow feature, record low risk and no template when workspace approval settings are available.",
         "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification remains pending. Current approvals can trigger rollout creation after a successful check.",
         "Background consumers share the 30-second active replica count with Actuator.",
-        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads."
+        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads.",
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
       ],
       "dependencies": [
         "metadata"
@@ -3179,7 +3204,9 @@
         "src/auth/cleaner.rs",
         "src/actuator.rs",
         "src/auth/plans/worker/reports.rs",
-        "src/auth/review_run/worker/unsynced.rs"
+        "src/auth/review_run/worker/unsynced.rs",
+        "src/auth/instances/preview.rs",
+        "src/auth/releases/check.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_worker.py",
@@ -3197,7 +3224,9 @@
         "benchmarks/connect-web-client/rollout-automatic.mjs",
         "benchmarks/results/rollout-automatic-cases.json",
         "benchmarks/verify_review_unsynced.py",
-        "benchmarks/results/m2-review-metadata-affected.json"
+        "benchmarks/results/m2-review-metadata-affected.json",
+        "benchmarks/verify_releases.py",
+        "benchmarks/results/m2-tenant-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -4740,7 +4769,9 @@
         "backend/component/export/json.go",
         "backend/component/export/xlsx.go",
         "proto/v1/v1/project_service.proto",
-        "backend/runner/taskrun/database_create_executor.go"
+        "backend/runner/taskrun/database_create_executor.go",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/api/v1/release_service_check.go"
       ],
       "source_symbols": [
         "storepb.Engine_POSTGRES",
@@ -4773,7 +4804,9 @@
         "pgMode",
         "DatabaseMigrateExecutor.backupData",
         "DatabaseMigrateExecutor.runVersionedRelease",
-        "DatabaseCreateExecutor.RunOnce"
+        "DatabaseCreateExecutor.RunOnce",
+        "GetSQLSummaryReport",
+        "ReleaseService.CheckRelease"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4811,7 +4844,8 @@
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
-        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file."
+        "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4843,7 +4877,9 @@
         "src/auth/sql_query/mysql.rs",
         "src/auth/database_target.rs",
         "src/auth/rollouts/scheduler/postgres.rs",
-        "src/auth/rollouts/scheduler/postgres/create.rs"
+        "src/auth/rollouts/scheduler/postgres/create.rs",
+        "src/auth/plans/worker/reports.rs",
+        "src/auth/releases/check.rs"
       ],
       "checks": [
         "benchmarks/verify_task_ddl.py",
@@ -4906,7 +4942,10 @@
         "benchmarks/results/m2-task-tenant-affected.json",
         "benchmarks/results/m2-tenant-migrations-affected.json",
         "benchmarks/verify_rollout_database.py",
-        "benchmarks/results/m2-tenant-provisioning-affected.json"
+        "benchmarks/results/m2-tenant-provisioning-affected.json",
+        "benchmarks/verify_plan_reports.py",
+        "benchmarks/verify_releases.py",
+        "benchmarks/results/m2-tenant-reports-affected.json"
       ],
       "status": "implementing"
     },

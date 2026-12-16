@@ -275,6 +275,44 @@ pub(in crate::auth) async fn source_client(
     Ok(client)
 }
 
+pub(in crate::auth) async fn set_database_owner(
+    client: &tokio_postgres::Client,
+) -> Result<(), String> {
+    let failure =
+        |step: String, error| format!("{step}: {}", crate::store::request::Error::Database(error));
+    let owner: String = client.query_one(
+        "SELECT r.rolname FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_database d ON d.datdba=r.oid WHERE d.datname=pg_catalog.current_database()",
+        &[],
+    ).await.map_err(|err|failure("failed to get database owner".into(),err))?.get(0);
+    let role = owner.replace('"', "\"\"");
+    client
+        .batch_execute(&format!("SET ROLE \"{role}\";"))
+        .await
+        .map_err(|err| {
+            failure(
+                format!("failed to set role to database owner {owner:?}"),
+                err,
+            )
+        })
+}
+
+// Constant projections do not execute the submitted SQL. The PostgreSQL
+// tenant driver still opens a connection and checks role membership.
+pub(in crate::auth) async fn report_role(
+    source: &Value,
+    secret: &str,
+    database: &str,
+) -> Option<Result<(), String>> {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        let client = source_client(source, secret, Some(database), "bytebase-report")
+            .await
+            .ok()?;
+        Some(set_database_owner(&client).await)
+    })
+    .await
+    .ok()?
+}
+
 pub(super) async fn databases(
     client: &tokio_postgres::Client,
 ) -> Result<Vec<String>, ConnectError> {

@@ -3173,3 +3173,9 @@ mode remain open. Full CI pending.
 Tenant mode selects the database owner for supported declarative releases
 and leaves provisioning on the maintenance login. Tenant SQL report and
 release check support remain open. Full CI pending.
+
+### 2026-12-17 PostgreSQL tenant SQL summary reports
+
+Plan reports and CheckRelease evaluate owner membership for bounded
+constant PostgreSQL projections. Other statement forms and connection
+modes remain open. Full CI pending.

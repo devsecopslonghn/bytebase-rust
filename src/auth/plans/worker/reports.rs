@@ -108,7 +108,11 @@ fn advice(
 
 pub(in crate::auth) use crate::auth::projections::constant_projections;
 
-fn projection_report(row: &tokio_postgres::Row, secret: &str, project: &str) -> Option<Value> {
+async fn projection_report(
+    row: &tokio_postgres::Row,
+    secret: &str,
+    project: &str,
+) -> Option<Value> {
     let instance: &str = row.get(0);
     let database: &str = row.get(4);
     let error =
@@ -131,13 +135,18 @@ fn projection_report(row: &tokio_postgres::Row, secret: &str, project: &str) -> 
     };
     if row.get::<_, Option<&str>>(3) != Some("POSTGRES")
         || row.get::<_, Option<&str>>(5) != Some(project)
-        || !row.get::<_, bool>(8)
         || source["type"] != "ADMIN"
         || source["useSsl"] == true
     {
         return None;
     }
-    crate::auth::instances::preview::connection(source, secret).ok()?;
+    if row.get::<_, bool>(8) {
+        crate::auth::instances::preview::connection(source, secret).ok()?;
+    } else if let Err(message) =
+        crate::auth::instances::preview::report_role(source, secret, database).await?
+    {
+        return Some(error(message));
+    }
     Some(json!({"status":"SUCCESS","title":"OK","sqlSummaryReport":{"changedResources":{}}}))
 }
 
@@ -227,7 +236,7 @@ pub(super) async fn evaluate(
                 if !projection? {
                     return None;
                 }
-                projection_report(row, secret, project)?
+                projection_report(row, secret, project).await?
             } else {
                 return None;
             };

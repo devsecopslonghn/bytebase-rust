@@ -2,7 +2,7 @@
   "summary": {
     "web_calls": 28,
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 31,
+    "cases": 33,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1376,6 +1376,78 @@
               "target": "instances/oracle/databases/synced",
               "type": "STATEMENT_SUMMARY_REPORT",
               "sheetSha256": "6fae471500652a93093dd6e528d5a8b642659c7d11fb694d5297dd39e4920dd5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "tenant report 91",
+      "result": {
+        "results": [
+          {
+            "code": 1,
+            "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+            "title": "Check failed",
+            "status": "ERROR",
+            "target": "instances/ready/databases/alpha",
+            "content": "failed to set role to database owner \"report_owner\": ERROR: permission denied to set role \"report_owner\" (SQLSTATE 42501)",
+            "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+          }
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/91/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "ERROR",
+              "title": "Check failed",
+              "content": "failed to set role to database owner \"report_owner\": ERROR: permission denied to set role \"report_owner\" (SQLSTATE 42501)",
+              "code": 1,
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+            }
+          ],
+          "createTime": "2024-12-31T17:00:00Z"
+        },
+        "cookies": []
+      }
+    },
+    {
+      "name": "tenant report 92",
+      "result": {
+        "results": [
+          {
+            "type": "PLAN_CHECK_TYPE_STATEMENT_SUMMARY_REPORT",
+            "title": "OK",
+            "status": "SUCCESS",
+            "target": "instances/ready/databases/alpha",
+            "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+            "sqlSummaryReport": {
+              "changedResources": {}
+            }
+          }
+        ]
+      },
+      "reply": {
+        "status": 200,
+        "body": {
+          "name": "projects/alpha/plans/92/planCheckRun",
+          "status": "DONE",
+          "results": [
+            {
+              "status": "SUCCESS",
+              "title": "OK",
+              "target": "instances/ready/databases/alpha",
+              "type": "STATEMENT_SUMMARY_REPORT",
+              "sheetSha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5",
+              "sqlSummaryReport": {}
             }
           ],
           "createTime": "2024-12-31T17:00:00Z"
