@@ -3,17 +3,16 @@ use super::{Error, RequestDb};
 use crate::auth::plans::constant_projections;
 
 const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
- pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(spec.cfg->'targets')),
- (jsonb_array_length(spec.cfg->'targets') BETWEEN 1 AND 16
-   AND COALESCE((p.setting->>'ciSamplingSize')::int,0)<=0
+ pl.config#>>'{specs,0,id}',spec.cfg->>'sheetSha256',ARRAY(SELECT jsonb_array_elements_text(sample.targets)),
+ (jsonb_array_length(sample.targets) BETWEEN 1 AND 16
    AND pol.payload->'rules' <@ '["SYNTAX","REQUIRE_IS_NULL","REQUIRE_WHERE","DISALLOW_DROP_OBJECT","DISALLOW_TRUNCATE","DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,5,6,7,8,9,10,11]'
  ) IS TRUE, (pol.payload->'rules')::text,
  ARRAY(SELECT DISTINCT ins.metadata->>'engine' FROM instance ins JOIN db d ON d.instance=ins.resource_id
      WHERE ins.workspace=p.workspace AND NOT ins.deleted AND NOT d.deleted AND d.project=r.project
-     AND (spec.cfg->'targets') ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)),
- CASE WHEN (b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %') AND jsonb_array_length(spec.cfg->'targets') <= 16
+     AND (sample.targets) ? (COALESCE('projects/'||ins.project||'/','')||'instances/'||ins.resource_id||'/databases/'||d.name)),
+ CASE WHEN (b.content LIKE '%CREATE TABLE %' OR b.content LIKE '%DROP INDEX %' OR b.content LIKE '% DROP KEY %' OR b.content LIKE '% DROP CONSTRAINT %' OR b.content LIKE '% DROP COLUMN %') AND jsonb_array_length(sample.targets) <= 16
  THEN ARRAY(SELECT CASE WHEN octet_length(ds.metadata::text) <= 65536 THEN ds.metadata::text ELSE 'null' END
-     FROM jsonb_array_elements_text(spec.cfg->'targets') WITH ORDINALITY AS t(target,ord)
+     FROM jsonb_array_elements_text(sample.targets) WITH ORDINALITY AS t(target,ord)
      JOIN db d ON d.project=r.project AND NOT d.deleted
      JOIN instance ins ON ins.workspace=p.workspace AND ins.resource_id=d.instance AND NOT ins.deleted
      JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name
@@ -24,6 +23,14 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  JOIN project p ON p.resource_id=r.project
  JOIN plan pl ON pl.project=i.project AND pl.id=i.plan_id
  CROSS JOIN LATERAL (SELECT pl.config#>'{specs,0,changeDatabaseConfig}' AS cfg) spec
+ -- DeriveCheckTargets samples the ordered direct targets first.
+ -- Use that same prefix for eligibility, dialect, schema and comments.
+ CROSS JOIN LATERAL (SELECT COALESCE((p.setting->>'ciSamplingSize')::int,0) AS size) sampling
+ CROSS JOIN LATERAL (SELECT CASE WHEN sampling.size>0 AND sampling.size<jsonb_array_length(spec.cfg->'targets')
+    THEN (SELECT jsonb_agg(t.target ORDER BY t.ord)
+          FROM jsonb_array_elements(spec.cfg->'targets') WITH ORDINALITY AS t(target,ord)
+          WHERE t.ord<=sampling.size)
+    ELSE spec.cfg->'targets' END AS targets) sample
  JOIN sheet_blob b ON b.sha256=CASE WHEN spec.cfg->>'sheetSha256' ~ '^[0-9a-fA-F]{64}$'
     THEN decode(spec.cfg->>'sheetSha256','hex') END
  JOIN sheet_blob_ref ref ON ref.sha256=b.sha256 AND ref.project=r.project
@@ -38,7 +45,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
  AND COALESCE(r.payload->>'approvalInputVersion','0')=COALESCE(pl.config->>'approvalInputVersion','0')
  AND octet_length(b.content)<=65536
  AND jsonb_array_length(pl.config->'specs')=1 AND COALESCE(spec.cfg->>'release','')=''
- AND jsonb_array_length(spec.cfg->'targets')>0
+ AND jsonb_array_length(sample.targets)>0
  AND NOT EXISTS(SELECT FROM setting WHERE workspace=p.workspace AND name='AI'
     AND value @> '{"enabled":true,"sqlReviewEnabled":true}')
  AND position('gh-ost' in lower(b.content))=0
@@ -50,7 +57,7 @@ const PAGE: &str = r#"SELECT r.project,r.issue_id,b.content,
           "DISALLOW_DROP_CONSTRAINT","DISALLOW_RENAME","REQUIRE_PRIMARY_KEY",1,2,3,4,5,6,7,8,9,10,11]'
  ),true)
  AND NOT EXISTS (
-    SELECT FROM jsonb_array_elements_text(spec.cfg->'targets') t(target)
+    SELECT FROM jsonb_array_elements_text(sample.targets) t(target)
     WHERE NOT EXISTS (
         SELECT FROM instance ins JOIN db d ON d.instance=ins.resource_id
         JOIN db_schema ds ON ds.instance=d.instance AND ds.db_name=d.name

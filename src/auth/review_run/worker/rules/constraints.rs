@@ -350,6 +350,139 @@ pub(in crate::auth::review_run::worker) fn resolve(
     })
 }
 
+// PostgreSQL drops the whole key with any of its columns. MySQL can
+// retain the other parts. Restrict this to one drop and a possible replacement key on simple
+// catalogs, without dependent objects that could make the server refuse it.
+pub(in crate::auth::review_run::worker) struct ColumnDrop {
+    pub table: String,
+    pub affected: Vec<String>,
+    pub replaced: bool,
+}
+
+pub(in crate::auth::review_run::worker) fn column_loss(
+    sql: &str,
+    engine: &str,
+    targets: &[String],
+    schemas: &[String],
+) -> Option<ColumnDrop> {
+    let mut lines = sql.lines();
+    let body = lines.next()?.strip_suffix(';')?;
+    let replacement = match lines.next() {
+        None => None,
+        Some(line) if engine == "POSTGRES" && lines.next().is_none() => {
+            Some(line.strip_suffix(';')?)
+        }
+        _ => return None,
+    };
+    if super::classify(body, engine)?.code != "DO101" || targets.len() != schemas.len() {
+        return None;
+    }
+    let (relation, column) = body
+        .strip_prefix("ALTER TABLE ")?
+        .split_once(" DROP COLUMN ")?;
+    let (namespace, name) = match engine {
+        "POSTGRES" => ("public", relation.strip_prefix("public.")?),
+        "MYSQL" => ("", relation),
+        _ => return None,
+    };
+    let mut affected = Vec::new();
+    for (target, raw) in targets.iter().zip(schemas) {
+        let decoded = metadata_json::decode("omni.metadata.DatabaseSchemaMetadata", raw).ok()?;
+        let db = serde_json::to_value(decoded).ok()?;
+        let [schema] = list(&db, "schemas") else {
+            return None;
+        };
+        if schema["name"].as_str().unwrap_or_default() != namespace
+            || !list(&db, "eventTriggers").is_empty()
+            || ["views", "materializedViews", "sequences"]
+                .iter()
+                .any(|key| !list(schema, key).is_empty())
+        {
+            return None;
+        }
+        let tables = list(schema, "tables");
+        if tables.iter().any(|t| {
+            !list(t, "foreignKeys").is_empty()
+                || !list(t, "partitions").is_empty()
+                || !list(t, "inherits").is_empty()
+        }) {
+            return None;
+        }
+        let mut matches = tables.iter().filter(|t| {
+            t["name"]
+                .as_str()
+                .is_some_and(|s| s.eq_ignore_ascii_case(name))
+        });
+        let table = matches.next()?;
+        if matches.next().is_some()
+            || table["name"] != name
+            || [
+                "checkConstraints",
+                "excludeConstraints",
+                "triggers",
+                "rules",
+                "policies",
+            ]
+            .iter()
+            .any(|key| !list(table, key).is_empty())
+            || table["rowLevelSecurity"] == true
+        {
+            return None;
+        }
+        let mut names = HashSet::new();
+        for c in list(table, "columns") {
+            let id = c["name"].as_str()?;
+            if !id.is_ascii()
+                || id.bytes().any(|b| b.is_ascii_uppercase())
+                || !names.insert(id)
+                || !c["generation"].is_null()
+                || c["isInvisible"] == true
+                || c["default"]
+                    .as_str()
+                    .is_some_and(|v| v.eq_ignore_ascii_case("AUTO_INCREMENT"))
+            {
+                return None;
+            }
+        }
+        if !names.contains(column) || names.len() < 2 {
+            return None;
+        }
+        let indexes = list(table, "indexes");
+        if indexes.is_empty() && replacement.is_none() {
+            continue;
+        }
+        let [index] = indexes else { return None };
+        let keys = list(index, "expressions");
+        if index["primary"] != true
+            || keys.is_empty()
+            || keys
+                .iter()
+                .any(|k| !k.as_str().is_some_and(|key| names.contains(key)))
+        {
+            return None;
+        }
+        if (engine == "POSTGRES" || keys.len() == 1) && keys.iter().any(|k| k == column) {
+            if let Some(add) = replacement {
+                let parts = dialect(engine)?.add_key.captures(add)?;
+                if parts[3].split(", ").any(|k| k == column) {
+                    return None;
+                }
+                pg_replacement(&db, relation, index["name"].as_str()?, add)?;
+            } else {
+                affected.push(target.clone());
+            }
+        } else if replacement.is_some() {
+            return None;
+        }
+    }
+    affected.sort_unstable();
+    Some(ColumnDrop {
+        table: relation.to_owned(),
+        affected,
+        replaced: replacement.is_some(),
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -2608,3 +2608,11 @@ The release executor tracks each integer column introduced by CREATE
 TABLE and ALTER TABLE in file order. A later statement can reference
 these columns before the next schema sync. A retry uses existing catalog
 definitions when earlier revisions have already committed.
+
+### Column removal and key findings
+
+For a column drop with an optional PostgreSQL replacement key, the rule worker matches each target to its
+synchronized schema before sorting. It applies the positive project
+CI sample limit to the direct target list in plan order, before grouping. DO101 covers the statement. PK102
+covers only databases losing their key. Each finding hashes its own sorted
+target list to keep comment identity stable when a plan reorders targets.

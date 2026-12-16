@@ -33,6 +33,17 @@ pub(super) fn evaluate(
         Resolution::Finding(v, table) => (Some(v), table, false),
         Resolution::Replaced(v) => (Some(v), None, true),
     };
+    let require_key = enabled
+        .iter()
+        .any(|r| r == "REQUIRE_PRIMARY_KEY" || r.as_i64() == Some(11));
+    // Preserve the target/schema pairs before sorting for fingerprints.
+    let dropped = if require_key && sql.contains(" DROP COLUMN ") {
+        Some(super::rules::constraints::column_loss(
+            sql, engine, &targets, schemas?,
+        )?)
+    } else {
+        None
+    };
     targets.sort_unstable();
     if targets.is_empty() || targets.windows(2).any(|v| v[0] == v[1]) {
         return None;
@@ -43,14 +54,12 @@ pub(super) fn evaluate(
     let mut entries = Vec::<Entry>::new();
     let mut counts = HashMap::new();
     let mut by_rule = HashMap::<_, (usize, Vec<usize>)>::new();
-    // DROP COLUMN can also remove a synchronized primary key. Keep that
-    // analysis separate until the worker can follow ALTER across statements.
-    let require_key = enabled
-        .iter()
-        .any(|r| r == "REQUIRE_PRIMARY_KEY" || r.as_i64() == Some(11));
-    if require_key && sql.contains(" DROP COLUMN ") {
-        return None;
-    }
+    // DO101 concerns the whole statement. Only PK102 is restricted
+    // to databases where the key disappears.
+    let finding_targets = |rule: &str| match (&dropped, rule) {
+        (Some(drop), "REQUIRE_PRIMARY_KEY") => &drop.affected,
+        _ => &targets,
+    };
     let mysql = if require_key
         && engine == "MYSQL"
         && (sql.contains(" DROP PRIMARY KEY;") || sql.contains("DROP INDEX `PRIMARY` ON "))
@@ -83,7 +92,7 @@ pub(super) fn evaluate(
         if statements > 64 {
             return None;
         }
-        if replaced && index == 1 {
+        if index == 1 && (replaced || dropped.as_ref().is_some_and(|drop| drop.replaced)) {
             continue;
         }
         if mysql
@@ -140,9 +149,11 @@ pub(super) fn evaluate(
         // independent P1 threads, each with its own policy and fingerprint.
         if require_key
             && let [(v, _)] = violations.as_slice()
-            && v.rule == "DISALLOW_DROP_CONSTRAINT"
+            && (v.rule == "DISALLOW_DROP_CONSTRAINT" || dropped.is_some())
         {
-            let table = if let Some(changes) = &mysql {
+            let table = if let Some(drop) = &dropped {
+                (!drop.affected.is_empty()).then_some(drop.table.as_str())
+            } else if let Some(changes) = &mysql {
                 changes.lost.get(&index).copied()
             } else {
                 if !replaced && sql.lines().count() != 1 {
@@ -178,6 +189,7 @@ pub(super) fn evaluate(
             {
                 if matches!(v.rule, "REQUIRE_IS_NULL" | "REQUIRE_WHERE")
                     || (require_key && v.rule == "DISALLOW_DROP_CONSTRAINT")
+                    || (dropped.is_some() && v.rule == "DISALLOW_DROP_OBJECT")
                 {
                     continue;
                 }
@@ -185,7 +197,11 @@ pub(super) fn evaluate(
             }
             let range = format!("{}-{end}", v.start);
             let fields = [spec, target_engine, v.rule, v.code, body, &range];
-            let key = hash_fields(fields.into_iter().chain(targets.iter().map(String::as_str)));
+            let key = hash_fields(
+                fields
+                    .into_iter()
+                    .chain(finding_targets(v.rule).iter().map(String::as_str)),
+            );
             let count = counts.entry(key.clone()).or_insert(0usize);
             *count += 1;
             // The merge threshold counts statements, including when a
@@ -234,7 +250,7 @@ pub(super) fn evaluate(
             "statementAnchor":{"specId":spec,"sheetSha256":sha,
                 "startPosition":{"line":entry.line,"column":entry.start},
                 "endPosition":{"line":entry.end_line,"column":entry.end}},
-            "reviewMetadata":{"priority":priority,"targets":targets,"ruleType":rule,
+            "reviewMetadata":{"priority":priority,"targets":finding_targets(rule),"ruleType":rule,
                 "codes":codes,"fingerprint":fingerprint},
         }));
     }
@@ -333,6 +349,36 @@ mod tests {
         ] {
             assert!(check(&format!("{drop}\n{tail}"), "[1,11]", db).is_none());
         }
+    }
+
+    #[test]
+    fn column_drop_defers_dependencies() {
+        let sql = "ALTER TABLE public.orders DROP COLUMN id;";
+        let snapshot = json!({"schemas":[{"name":"public","tables":[{"name":"orders",
+            "columns":[{"name":"id"},{"name":"tenant"}],
+            "indexes":[{"name":"orders_pkey","primary":true,"unique":true,"isConstraint":true,"expressions":["id","tenant"]}]
+        }]}]});
+        let check = |body: &str, s: &Value| {
+            evaluate(
+                body,
+                "s",
+                "sha",
+                vec!["app".into()],
+                "[1,7,11]",
+                "POSTGRES",
+                Some(&[s.to_string()]),
+            )
+        };
+        let results = check(sql, &snapshot).unwrap();
+        assert_eq!(results.len(), 2);
+        assert_eq!(results[1]["reviewMetadata"]["codes"], json!(["PK102"]));
+        assert!(check(&format!("{sql}\n{sql}"), &snapshot).is_none());
+        let mut other = snapshot.clone();
+        other["schemas"][0]["tables"][0]["foreignKeys"] = json!([{"name":"fk"}]);
+        assert!(check(sql, &other).is_none());
+        other = snapshot;
+        other["schemas"][0]["views"] = json!([{"name":"dependent"}]);
+        assert!(check(sql, &other).is_none());
     }
 
     #[test]

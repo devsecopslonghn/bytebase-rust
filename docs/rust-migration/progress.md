@@ -2978,3 +2978,8 @@ MySQL and MariaDB worker recovery now covers a switch to mutual TLS before the l
 
 Versioned releases can now use multiple integer columns from an earlier
 InnoDB CREATE statement. MySQL reports PROCESS denial during baseline and final sync. Full CI pending.
+
+### 2026-12-16 Column removal and primary keys
+
+The rule worker distinguishes PostgreSQL and MySQL column drops when
+a policy requires a primary key. Full CI pending.

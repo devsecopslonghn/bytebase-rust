@@ -310,6 +310,65 @@ def verify(root, urls, ports, source, preview_only=False):
             assert states[0] == states[1],states
             cases.append(dict(instance=instance, statement=statement, start=start, state=states[0], end=rpc(active,issue,'GetReviewRun')))
 
+    def column_drops():
+        # The same SQL addresses both targets. Only app loses its primary
+        # key, and reversing the plan target order preserves both threads.
+        def review(statement,targets,opened,**counts):
+            run(statement,dict(attempt=str(len(cases)),**counts),opened,targets)
+        for url in urls:
+            sql(url,"""INSERT INTO db(instance,project,name) VALUES ('pg','alpha','column_test');
+                INSERT INTO db_schema(instance,db_name) VALUES ('pg','column_test');
+                UPDATE policy SET payload='{"rules":[1,7,11]}'
+                    WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        def catalog(instance,db,key):
+            pg=instance=='pg'
+            table=dict(name='orders',columns=[dict(name=name,position=i,type='integer' if pg else 'int')
+                                              for i,name in enumerate(('id','tenant','price'),1)],
+                       indexes=[dict(name='orders_pkey' if pg else 'PRIMARY',expressions=key,
+                                     primary=True,unique=True,isConstraint=pg)])
+            data=json.dumps(dict(schemas=[dict(name='public' if pg else '',tables=[table])]))
+            for url in urls:
+                assert sql(url,f"""UPDATE db_schema SET metadata='{data}' WHERE instance='{instance}'
+                    AND db_name='{db}' RETURNING 1""")=='1'
+        catalog('pg','app',['id','tenant'])
+        catalog('pg','column_test',['tenant'])
+        pg=['instances/pg/databases/column_test','instances/pg/databases/app']
+        statement='ALTER TABLE public.orders DROP COLUMN id;'
+        review(statement,pg,2,postedCount=2)
+        review(statement,pg[::-1],2,keptCount=2)
+        for url in urls:
+            sql(url,"""UPDATE policy SET payload='{"rules":["SYNTAX","REQUIRE_PRIMARY_KEY"]}'
+                WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        review(statement,pg,1,keptCount=1,supersededCount=1)
+        review('ALTER TABLE public.orders DROP COLUMN price;',pg,0,supersededCount=1)
+        def sample(n):
+            for url in urls:
+                sql(url,f"""UPDATE project SET setting=jsonb_set(setting,'{{ciSamplingSize}}','{n}'::jsonb)
+                    WHERE resource_id='alpha'""")
+        # Sampling applies before sorting, grouping by dialect or reading
+        # schemas. The leading database changes which key is examined.
+        sample(1)
+        review(statement,pg,0)
+        review(statement,pg[::-1],1,postedCount=1)
+        review(statement,[pg[1],'instances/mysql/databases/app'],1,keptCount=1)
+        sample(2)
+        review(statement,pg,1,keptCount=1)
+        sample(0)
+        review(statement,pg[1:],1,keptCount=1)
+        restore=statement+'\nALTER TABLE public.orders ADD CONSTRAINT orders_next PRIMARY KEY (tenant, price);'
+        review(restore,pg[1:],0,supersededCount=1)
+        mysql=['instances/mysql/databases/app']
+        statement='ALTER TABLE orders DROP COLUMN id;'
+        catalog('mysql','app',['id'])
+        review(statement,mysql,1,postedCount=1)
+        review(statement,mysql,1,keptCount=1)
+        catalog('mysql','app',['id','tenant'])
+        review(statement,mysql,0,supersededCount=1)
+
+        # A key-removal thread holds automatic rollout until a replacement
+        # sheet restores a key under a new approval input version.
+        correction(305,'pg','ALTER TABLE public.orders DROP COLUMN id;',restore)
+
     def mysql_correction():
         mysql_policy(urls)
         correction(304, 'mysql', MYSQL_FILTER, MYSQL_FIX)
@@ -320,6 +379,7 @@ def verify(root, urls, ports, source, preview_only=False):
         mysql_keys()
         nested_conditions()
         maria_findings()
+        column_drops()
         mysql_correction()
         return cases,[],history
 
@@ -604,6 +664,7 @@ def verify(root, urls, ports, source, preview_only=False):
     mysql_keys()
     nested_conditions()
     maria_findings()
+    column_drops()
 
     enable_rule(urls)
 

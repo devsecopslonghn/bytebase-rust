@@ -2585,7 +2585,9 @@
         "backend/runner/reviewrun/rule_review.go",
         "proto/store/store/review_rule.proto",
         "backend/plugin/db/drivers/execute.go",
-        "backend/runner/taskrun/database_migrate_executor.go"
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/runner/plancheck/derive.go",
+        "proto/store/store/project.proto"
       ],
       "source_symbols": [
         "groupReviewUnits",
@@ -2594,7 +2596,10 @@
         "REQUIRE_WHERE",
         "runVersionedRelease",
         "finishChangelog",
-        "backupData"
+        "backupData",
+        "DeriveCheckTargets",
+        "ruleFindings",
+        "rulePriority"
       ],
       "contracts": [
         "Per-engine AST/diff/review fidelity and golden fixtures",
@@ -2605,7 +2610,9 @@
         "Review complete MySQL integer INSERT row lists and retain findings on unfiltered writes in the same sheet.",
         "Review additive MySQL DDL and integer inserts, preserving key and missing WHERE findings through corrections.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
-        "Check independent multi-column updates in MySQL review, execution, backup and restore."
+        "Check independent multi-column updates in MySQL review, execution, backup and restore.",
+        "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
+        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2614,7 +2621,9 @@
         "src/auth/review_run/worker/rules.rs",
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts.rs",
-        "src/auth/rollouts/scheduler/postgres/mysql.rs"
+        "src/auth/rollouts/scheduler/postgres/mysql.rs",
+        "src/auth/review_run/worker/projections.rs",
+        "src/auth/review_run/worker/rules/constraints.rs"
       ],
       "checks": [
         "Pending source tracing and executable acceptance fixtures",
@@ -2627,9 +2636,10 @@
         "benchmarks/results/m2-mysql-review-additions-affected.json",
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
-        "benchmarks/results/m2-mysql-update-columns-affected.json"
+        "benchmarks/results/m2-mysql-update-columns-affected.json",
+        "benchmarks/results/m2-review-drop-column-affected.json"
       ],
-      "status": "discovered"
+      "status": "implementing"
     },
     {
       "id": "query-mask-export",
@@ -2997,7 +3007,9 @@
         "backend/runner/taskrun/database_migrate_executor.go",
         "backend/runner/reviewrun/rule_executor.go",
         "backend/runner/plancheck/statement_report_executor.go",
-        "backend/common/engines/engines.go"
+        "backend/common/engines/engines.go",
+        "backend/runner/plancheck/derive.go",
+        "proto/store/store/project.proto"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -3024,7 +3036,10 @@
         "GetReviewRun",
         "StatementReportExecutor.RunForTarget",
         "GetSQLSummaryReport",
-        "errMetadataNotSynced"
+        "errMetadataNotSynced",
+        "DeriveCheckTargets",
+        "ruleFindings",
+        "rulePriority"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3059,7 +3074,9 @@
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
         "Report unsynced MariaDB targets without closing review threads.",
-        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads."
+        "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads.",
+        "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
+        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement."
       ],
       "dependencies": [
         "metadata"
@@ -3136,7 +3153,8 @@
         "benchmarks/results/m2-mariadb-review-affected.json",
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_plan_reports.py",
-        "benchmarks/results/m2-review-metadata-affected.json"
+        "benchmarks/results/m2-review-metadata-affected.json",
+        "benchmarks/results/m2-review-drop-column-affected.json"
       ],
       "status": "implementing"
     },

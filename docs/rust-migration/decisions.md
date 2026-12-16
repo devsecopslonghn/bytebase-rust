@@ -2880,3 +2880,11 @@ unsupported. Limit the InnoDB CREATE path to an integer id primary key and up to
 15 additional distinct INT or BIGINT NOT NULL columns with an optional
 zero default. This matches the existing 16-column INSERT limit. Reject
 unsupported definitions before claiming work.
+
+### Column removal and key findings
+
+Follow the pinned omni review rules for an ordinary PostgreSQL or
+MySQL table. Dropping one part removes a PostgreSQL primary key. MySQL
+can retain other parts. Leave dependency analysis, mixed statements
+and unsupported catalog shapes for later work. The rule worker does
+not run DDL to test a finding.

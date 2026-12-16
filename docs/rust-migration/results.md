@@ -6326,3 +6326,24 @@ migration after restarting with PROCESS. Checked GetTaskRunLog, persisted task l
 delivery, managed columns and missing history links. Review findings include the corresponding multi-column
 CREATE and INSERT on both engines. General DDL remains incomplete.
 See benchmarks/results/m2-mysql-release-columns-* for timing and suite totals.
+
+### 2026-12-16 Column removal and primary keys
+
+[CI 49744256230](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49744256230) on 7de34d683f0b4ed642bf1eb5c8c2df42da173047 was pending at local freeze.
+
+The InnoDB work on f159aec and these changes share the next integration run. No standalone CI was run on f159aec.
+
+On base f159aec, incremental check took 3 s and 31 focused tests
+took 40 s. The debug build took 48 s. The debug comparison took
+19 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (550 passed, 5 ignored). One release build took 706 s.
+The 7 affected suites took 244 s on that release, with 382 paired
+cases, 36 Connect-Web calls and 72 Rust checks. Full CI pending.
+
+Compared single and composite keys, a different key on a second target,
+reordered targets, ordered CI sampling and policy changes. Checked retained and superseded
+threads, comment payloads, audit and review completion on isolated stores.
+An open key finding held automatic rollout until the replacement sheet
+restored a primary key under a new approval input version.
+Coverage is bounded to one DROP COLUMN and an optional PostgreSQL replacement key on simple tables.
+See benchmarks/results/m2-review-drop-column-* for timing and suite totals.
