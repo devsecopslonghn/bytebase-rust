@@ -739,7 +739,9 @@
         "proto/v1/v1/database_service.proto",
         "backend/api/v1/sql_service.go",
         "proto/v1/v1/sql_service.proto",
-        "backend/plugin/db/drivers/engines.go"
+        "backend/plugin/db/drivers/engines.go",
+        "backend/plugin/db/ssl.go",
+        "backend/plugin/db/drivers/network.go"
       ],
       "source_symbols": [
         "InstanceService",
@@ -775,7 +777,8 @@
         "InstanceService.CreateInstance",
         "InstanceService.UpdateDataSource",
         "InstanceService.UpdateInstance",
-        "convertV1RedisType"
+        "convertV1RedisType",
+        "GetTLSConfig"
       ],
       "contracts": [
         "GetInstance and ListInstances with scope validation, filtered paging and role credential redaction. Host and port equality explicitly bind text.",
@@ -795,7 +798,8 @@
         "Persist MariaDB source changes and run bounded MariaDB constant projections, non-executing plans and exports through the SQL editor.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
         "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
-        "Validate and persist standalone Redis connections while preserving masked credentials."
+        "Validate and persist standalone Redis connections while preserving masked credentials.",
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -869,7 +873,9 @@
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-discovery-affected.json",
-        "benchmarks/results/m2-redis-lifecycle-affected.json"
+        "benchmarks/results/m2-redis-lifecycle-affected.json",
+        "benchmarks/verify_pg_tls.py",
+        "benchmarks/results/m2-mysql-tls-affected.json"
       ],
       "status": "implementing"
     },
@@ -3822,7 +3828,9 @@
         "backend/runner/reviewrun/rule_executor.go",
         "backend/runner/reviewrun/rule_review.go",
         "backend/runner/taskrun/database_migrate_executor.go",
-        "backend/api/v1/rollout_service.go"
+        "backend/api/v1/rollout_service.go",
+        "backend/plugin/db/ssl.go",
+        "backend/plugin/db/drivers/network.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3850,7 +3858,9 @@
         "Syncer.trySyncAll",
         "DatabaseMigrateExecutor.backupData",
         "PreviewTaskRunRollback",
-        "DatabaseMigrateExecutor.ensureBaselineChangelog"
+        "DatabaseMigrateExecutor.ensureBaselineChangelog",
+        "GetTLSConfig",
+        "InstanceService.ListInstanceDatabase"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3866,7 +3876,8 @@
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
-        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3920,7 +3931,9 @@
         "benchmarks/results/m2-mariadb-generated-affected.json",
         "benchmarks/results/m2-mariadb-temporal-affected.json",
         "benchmarks/verify_task_executor.py",
-        "benchmarks/results/m2-task-prerequisites-affected.json"
+        "benchmarks/results/m2-task-prerequisites-affected.json",
+        "benchmarks/verify_pg_tls.py",
+        "benchmarks/results/m2-mysql-tls-affected.json"
       ],
       "status": "implementing"
     },
@@ -3993,7 +4006,9 @@
         "backend/component/export/export.go",
         "backend/component/export/json.go",
         "backend/api/v1/database_service.go",
-        "proto/v1/v1/database_service.proto"
+        "proto/v1/v1/database_service.proto",
+        "backend/plugin/db/ssl.go",
+        "backend/plugin/db/drivers/network.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -4036,7 +4051,9 @@
         "GetSchemaString",
         "GetDatabaseSDLSchema",
         "getSingleFileSDL",
-        "getMultiFileSDL"
+        "getMultiFileSDL",
+        "GetTLSConfig",
+        "InstanceService.ListInstanceDatabase"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4077,7 +4094,8 @@
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Render stored MySQL tables or draft metadata and deterministic flat SDL downloads under schema read authorization.",
         "Synchronize MySQL tables without primary keys and retain secondary index comments and visibility across schema exports.",
-        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports."
+        "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
+        "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4165,7 +4183,10 @@
         "benchmarks/connect-web-client/schema-export.mjs",
         "benchmarks/results/m2-mysql-schema-export-affected.json",
         "benchmarks/results/m2-mysql-sync-definition-affected.json",
-        "benchmarks/results/m2-mysql-sync-constraints-affected.json"
+        "benchmarks/results/m2-mysql-sync-constraints-affected.json",
+        "benchmarks/verify_pg_tls.py",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-mysql-tls-affected.json"
       ],
       "status": "implementing"
     },

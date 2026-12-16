@@ -6263,3 +6263,28 @@ comments and pending approval. Licensed cases used the pinned Go test key
 overlay and Rust loopback workspace test executable. Other cases used the
 regular binaries. General CEL error text and external notifications remain partial.
 See benchmarks/results/m2-submitted-plans-* for timing and suite totals.
+
+### 2026-12-16 MySQL and MariaDB TLS
+
+[CI 49734679767](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49734679767) passed all seven jobs on
+eca4ef731cbaa535cf4c9d7fd3006b4f0f3917a3 in 29 min 2 s.
+
+[CI 49739113989](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49739113989) on 38c68e29c34c3d16d35e462730dc7a331d55d1ef was pending at local freeze.
+
+On base 38c68e2, incremental check took 21 s and 67 focused tests
+took 107 s. The debug build took 104 s. The debug comparison took
+26 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (547 passed, 5 ignored). One release build took 729 s.
+The 4 affected suites took 74 s on that release, with 268 paired
+cases, 56 Connect-Web calls and 17 Rust checks. Full CI pending.
+
+Verified a private CA and mutual TLS with disposable loopback servers,
+database discovery, login, query history, audit and Connect-Web. Negative
+validation checks compare redaction, status and connection categories.
+Driver-specific connection diagnostics vary. Web and Rust check totals
+exclude the MariaDB schema-only run, whose summary reports paired cases only.
+After verification, 25 obsolete debug executables (10.06 GiB in allocated
+blocks) were retired after checking replacement fingerprints and open files.
+The working Cargo target and dependency caches remain in use. The local MySQL editor and
+MariaDB schema scopes exclude the worker suites covered by CI.
+See benchmarks/results/m2-mysql-tls-* for timing and suite totals.

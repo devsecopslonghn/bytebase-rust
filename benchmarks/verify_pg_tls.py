@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare PostgreSQL database previews and connection validation on disposable metadata databases."""
+"""Compare PostgreSQL, MySQL and MariaDB TLS previews and connection validation on disposable metadata databases."""
 import argparse
 import json
 import subprocess
@@ -26,13 +26,18 @@ def request(port,method,req,headers):
     finally:
         conn.close()
 
-def verify(urls,ports,number,ca,other_ca,identity=None):
-    seed(urls)
+def verify(urls,ports,number,ca,other_ca,identity=None,*,engine='POSTGRES'):
+    if engine=='POSTGRES':
+        seed(urls)
+    else:
+        assert engine in ('MYSQL','MARIADB')
     records=[]
     admin=dict(id='admin',type='ADMIN',host='127.0.0.1',port=number,username='preview',password='synthetic-pg-fixture',useSsl=True,verifyTlsCertificate=True,sslCa=ca)
     headers={'Authorization':'Bearer '+jwt(OWNER)}
     if identity:
         admin.update(identity)
+        if engine!='POSTGRES':
+            admin['username']='clientcert'
     cases=[
         ('inline','ListInstanceDatabase',{},200),
         ('trusted','CreateInstance',{},200),
@@ -47,7 +52,7 @@ def verify(urls,ports,number,ca,other_ca,identity=None):
             ("missing key","CreateInstance",dict(sslKey=""),400),
             ("missing cert","CreateInstance",dict(sslCert=""),400),
         ])
-    else:
+    elif engine=='POSTGRES':
         cases.extend([
             ("invalid hostname","CreateInstance",dict(host="localhost"),400),
             ("network","CreateInstance",dict(port="1"),400),
@@ -55,11 +60,14 @@ def verify(urls,ports,number,ca,other_ca,identity=None):
         ])
     categories={"no client identity":"ssl_tls_failed","untrusted":"ssl_tls_failed","invalid hostname":"ssl_tls_failed",
                 "network":"network_unreachable","missing database":"unknown"}
+    if engine!='POSTGRES':
+        # REQUIRE X509 rejects a missing client identity during SQL authentication.
+        categories['no client identity']='auth_failed'
     for label,method,changes,status in cases:
         results=[]
         for url,port in zip(urls,ports):
             sql(url,'DELETE FROM audit_log')
-            instance=dict(engine='POSTGRES',dataSources=[dict(admin,**(changes or {}))])
+            instance=dict(engine=engine,dataSources=[dict(admin,**(changes or {}))])
             if method=='CreateInstance':
                 req=dict(instanceId='preview',instance=instance,validateOnly=True)
             elif method=='UpdateInstance':
@@ -79,7 +87,10 @@ def verify(urls,ports,number,ca,other_ca,identity=None):
                 # Driver diagnostics vary. Check outcome, category and redaction separately.
                 reply['body']['message']=audit[0]['status']['message']='<connection failure>'
             elif method=='ListInstanceDatabase':
-                assert reply['body']==dict(databases=['alpha','postgres','team db','zulu'])
+                expected=['alpha','team db','zulu']
+                if engine=='POSTGRES':
+                    expected.insert(1,'postgres')
+                assert reply['body']==dict(databases=expected)
             elif status==200:
                 assert reply['body']['dataSources'][0]['sslCaSet']
             if label=='write':

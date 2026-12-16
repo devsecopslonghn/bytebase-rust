@@ -2588,3 +2588,10 @@ path. The database change workflow owns subsequent SQL review scheduling.
 Role requests allocate a project issue before emitting its creation event.
 The approval lookup compares the original grant before committing a finding.
 Only a skipped approval can trigger immediate policy assignment.
+
+### MySQL and MariaDB TLS
+
+MySQL and MariaDB build rustls options from stored source bytes.
+An explicit CA replaces built-in roots. Client certificate and key are
+validated together before opening a connection. Discovery and SQL queries
+share this configuration.

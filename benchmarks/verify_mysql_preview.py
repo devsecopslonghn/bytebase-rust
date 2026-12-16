@@ -18,8 +18,48 @@ from verify_org_read import OWNER
 from verify_pg_preview import verify
 
 
+def enable_tls(root,cmd,init):
+    for name in ('trusted','untrusted'):
+        directory=root/name
+        directory.mkdir(mode=0o700)
+        subprocess.run(['go','run',Path(__file__).parent/'fixtures/pg-tls/main.go',directory],check=True)
+    cmd.extend([f'--ssl-ca={root}/trusted/ca.pem',f'--ssl-cert={root}/trusted/server.crt',
+                f'--ssl-key={root}/trusted/server.key'])
+    with init.open('a') as out:
+        print("CREATE USER 'clientcert'@'127.0.0.1' IDENTIFIED BY 'synthetic-pg-fixture' REQUIRE X509;",file=out)
+        print("GRANT SHOW DATABASES ON *.* TO 'clientcert'@'127.0.0.1';",file=out)
+        print("GRANT SELECT ON alpha.* TO 'clientcert'@'127.0.0.1';",file=out)
+
+
+def check_tls(root,urls,ports,number,engine,desc,web):
+    from verify_login import sql
+    from verify_pg_tls import verify as tls
+    from verify_sql_query import checked, invoke
+    records=[]
+    trusted=root/'trusted'
+    ca=(trusted/'ca.pem').read_text()
+    other=(root/'untrusted/ca.pem').read_text()
+    identity=dict(sslCert=(trusted/'client.crt').read_text(),sslKey=(trusted/'client.key').read_text())
+    saved=[sql(url,"SELECT metadata FROM instance WHERE resource_id='shared'") for url in urls]
+    for credentials in (None,identity):
+        records.extend(tls(urls,ports,number,ca,other,credentials,engine=engine))
+    web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
+        f'http://127.0.0.1:{ports[0]}',f'http://127.0.0.1:{ports[1]}',desc,engine],input=jwt(OWNER),text=True)))
+    for url in urls:
+        sql(url,"INSERT INTO db(instance,project,name) VALUES ('shared','alpha','alpha')")
+    pair=[checked(invoke(url,port,name='instances/shared/databases/alpha',statement='SELECT 42 AS answer;'))
+          for url,port in zip(urls,ports)]
+    assert pair[0]==pair[1] and pair[0]['reply']['status']==200,pair
+    assert '-----BEGIN' not in json.dumps(pair)
+    records.append(dict(name='mutual TLS query',**pair[0]))
+    for url,metadata in zip(urls,saved):
+        sql(url,"DELETE FROM db WHERE instance='shared' AND name='alpha'; "
+            "UPDATE instance SET metadata=$v$"+metadata+"$v$::jsonb WHERE resource_id='shared'")
+    return records
+
+
 @contextmanager
-def target(root, prefix, *, dml=False, restore_password=None):
+def target(root, prefix, *, dml=False, restore_password=None, tls=False):
     daemon = next(path for path in (prefix/'libexec/mysqld', prefix/'sbin/mysqld') if path.is_file())
     config = [daemon, '--no-defaults', f'--basedir={prefix}', f'--datadir={root}/data',
               f'--tmpdir={root}', f'--pid-file={root}/target.pid', f'--socket={root}/m.sock',
@@ -60,6 +100,8 @@ GRANT CREATE, REFERENCES ON zulu.* TO 'importer'@'127.0.0.1';
 GRANT SESSION_VARIABLES_ADMIN ON *.* TO 'importer'@'127.0.0.1';
 """)
         cmd = config + ['--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}']
+        if tls:
+            enable_tls(root,cmd,init)
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
         try:
             for _ in range(300):
@@ -1106,6 +1148,7 @@ def main():
     parser.add_argument('--dml-only',action='store_true')
     parser.add_argument('--create-only',action='store_true')
     parser.add_argument('--prefix',type=Path,default=Path('/usr'))
+    parser.add_argument("--tls-only",action="store_true")
     args=parser.parse_args()
     source=args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -1125,12 +1168,16 @@ def main():
             print(dict(source=PIN,scope='create-only',cases=len(cases),web_calls=0,status='passed',services_cleaned=True))
             return
         restore_password=secrets.token_hex(24)
-        with target(root,args.prefix.resolve(),restore_password=restore_password) as number, servers(
+        with target(root,args.prefix.resolve(),restore_password=restore_password,tls=True) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mysql-preview') as (urls,go,rust):
             records=verify(urls,[go,rust],number,'MYSQL')
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MYSQL'],input=jwt(OWNER),text=True))
+            records.extend(check_tls(root,urls,[go,rust],number,'MYSQL',desc,web))
+            if args.tls_only:
+                print(dict(scope='tls-only',source=PIN,cases=len(records),web_calls=len(web),status='passed'))
+                return
             records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve(),restore_password))
             records.extend(editor(urls,[go,rust]))
             web.extend(json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/sql-query.mjs',

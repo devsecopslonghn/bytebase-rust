@@ -14,11 +14,11 @@ from verify_login import PIN, jwt, servers, call, sql
 from verify_logout import auth_descriptor
 from verify_org_read import OWNER
 from verify_pg_preview import verify
-from verify_mysql_preview import sync_catalog, editor
+from verify_mysql_preview import sync_catalog, editor, enable_tls, check_tls
 
 
 @contextmanager
-def target(root, prefix, *, worker=False):
+def target(root, prefix, *, worker=False, tls=False):
 
     daemon = next(path for path in (prefix/'libexec/mariadbd', prefix/'sbin/mariadbd') if path.is_file())
     share = next(path for path in (prefix/'share/mariadb',prefix/'share/mysql') if (path/'english/errmsg.sys').is_file())
@@ -53,6 +53,8 @@ GRANT SELECT, CREATE, ALTER, DROP, INSERT, UPDATE, REFERENCES ON alpha.* TO 'pre
                f'--tmpdir={root}', f'--socket={root}/m.sock', f'--pid-file={root}/target.pid',
                f'--lc-messages-dir={share}', '--skip-name-resolve', '--skip-log-bin',
                '--innodb-buffer-pool-size=32M', '--max-connections=16']
+        if tls:
+            enable_tls(root,cmd,init)
         process = subprocess.Popen(cmd, env=env, cwd=root, stdout=log, stderr=log)
         try:
             for _ in range(300):
@@ -285,6 +287,7 @@ def main():
     mode.add_argument('--dml-only',action='store_true')
     mode.add_argument('--backup-only',action='store_true')
     mode.add_argument('--schema-only',action='store_true')
+    parser.add_argument("--tls-only",action="store_true")
     args = parser.parse_args()
     source = args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -296,12 +299,16 @@ def main():
                             create=args.create_only,dml=args.dml_only,backup=args.backup_only)
             print(dict(cases=len(cases),scope='create-only' if args.create_only else 'dml-only' if args.dml_only else 'backup-only',status='passed',source=PIN,services_cleaned=True))
             return
-        with target(root,args.prefix.resolve()) as number, servers(
+        with target(root,args.prefix.resolve(),tls=True) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mariadb-preview') as (urls,go,rust):
             records=verify(urls,[go,rust],number,'MARIADB')
             desc=auth_descriptor(source,'go',root)
             web=json.loads(subprocess.check_output(['node',Path(__file__).parent/'connect-web-client/pg-preview.mjs',
                 f'http://127.0.0.1:{go}',f'http://127.0.0.1:{rust}',desc,'MARIADB'],input=jwt(OWNER),text=True))
+            records.extend(check_tls(root,urls,[go,rust],number,'MARIADB',desc,web))
+            if args.tls_only:
+                print(dict(scope='tls-only',source=PIN,cases=len(records),web_calls=len(web),status='passed'))
+                return
             records.extend(connection_changes(urls,[go,rust],number))
             records.extend(sync_catalog(urls,[go,rust],number,args.prefix.resolve(),None,empty_only=True))
 

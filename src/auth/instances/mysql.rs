@@ -25,7 +25,9 @@ const DATABASES: &str = "SELECT SCHEMA_NAME FROM information_schema.SCHEMATA
 
 pub(in crate::auth) fn options(source: &Value, secret: &str) -> Result<OptsBuilder, ConnectError> {
     let unsupported = || {
-        ConnectError::unimplemented("expected a MySQL password data source on loopback without TLS")
+        ConnectError::unimplemented(
+            "expected a MySQL password data source on loopback with supported TLS settings",
+        )
     };
     if source.as_object().is_none_or(|fields| {
         fields.keys().any(|k| {
@@ -40,15 +42,15 @@ pub(in crate::auth) fn options(source: &Value, secret: &str) -> Result<OptsBuild
                     | "obfuscatedPassword"
                     | "useSsl"
                     | "verifyTlsCertificate"
+                    | "obfuscatedSslCa"
+                    | "obfuscatedSslCert"
+                    | "obfuscatedSslKey"
             )
         })
     }) || !matches!(
         source["authenticationType"].as_str(),
         None | Some("PASSWORD")
-    ) || ["useSsl", "verifyTlsCertificate"]
-        .iter()
-        .any(|k| source.get(k).is_some_and(|v| v != false))
-    {
+    ) {
         return Err(unsupported());
     }
     let host = source["host"]
@@ -76,11 +78,62 @@ pub(in crate::auth) fn options(source: &Value, secret: &str) -> Result<OptsBuild
         .ip_or_hostname(host.to_string())
         .tcp_port(port)
         .prefer_socket(false)
+        .ssl_opts(tls_options(source, secret)?)
         .secure_auth(true)
         .enable_cleartext_plugin(false)
         .user(Some(username))
         .pass(password)
         .db_name(source["database"].as_str().filter(|v| !v.is_empty())))
+}
+
+// Each connector gets only this source's CA and optional client identity.
+// Treat the stored values as bytes, never as local paths or connection URLs.
+fn tls_options(source: &Value, secret: &str) -> Result<Option<mysql_async::SslOpts>, ConnectError> {
+    use super::preview::{client_identity, decode, roots};
+    use mysql_async::{ClientIdentity, SslOpts};
+    let unsupported =
+        || ConnectError::unimplemented("MySQL TLS requires verification and a supplied CA");
+    let flag = |key: &str| match source.get(key) {
+        None => Ok(false),
+        Some(value) => value.as_bool().ok_or_else(unsupported),
+    };
+    let tls = flag("useSsl")?;
+    if tls != flag("verifyTlsCertificate")? {
+        return Err(unsupported());
+    }
+    let material = ["obfuscatedSslCa", "obfuscatedSslCert", "obfuscatedSslKey"];
+    if !tls {
+        if material.iter().any(|key| source.get(*key).is_some()) {
+            return Err(unsupported());
+        }
+        return Ok(None);
+    }
+    let [ca, cert, key] = material;
+    let read = |name: &str| {
+        source
+            .get(name)
+            .map(|v| decode(v.as_str().ok_or_else(unsupported)?, secret))
+            .transpose()
+    };
+    let ca = read(ca)?.ok_or_else(unsupported)?;
+    roots(&ca)?;
+    let mut options = SslOpts::default()
+        .with_disable_built_in_roots(true)
+        .with_root_certs(vec![ca.into()]);
+    match (read(cert)?, read(key)?) {
+        (Some(cert), Some(key)) => {
+            client_identity(&cert, &key)?.ok_or_else(unsupported)?;
+            options =
+                options.with_client_identity(Some(ClientIdentity::new(cert.into(), key.into())));
+        }
+        (None, None) => {}
+        _ => {
+            return Err(ConnectError::invalid_argument(
+                "ssl_cert and ssl_key must be both set or unset",
+            ));
+        }
+    }
+    Ok(Some(options))
 }
 
 fn failure(error: mysql_async::Error, ping: bool) -> ConnectError {
@@ -90,6 +143,15 @@ fn failure(error: mysql_async::Error, ping: bool) -> ConnectError {
             1044 | 1142 => "permission_denied",
             _ => "unknown",
         },
+        mysql_async::Error::Io(mysql_async::IoError::Tls(_))
+        | mysql_async::Error::Driver(mysql_async::DriverError::NoClientSslFlagFromServer) => {
+            "ssl_tls_failed"
+        }
+        mysql_async::Error::Io(mysql_async::IoError::Io(e))
+            if e.get_ref().is_some_and(|cause| cause.is::<rustls::Error>()) =>
+        {
+            "ssl_tls_failed"
+        }
         mysql_async::Error::Io(_) => "network_unreachable",
         _ => "unknown",
     };
@@ -304,6 +366,26 @@ mod tests {
         assert!(account("o'neil", "%").is_none());
         assert!(account("reader", "a\\b").is_none());
     }
+    #[test]
+    fn tls_never_falls_back_to_plaintext_or_default_trust() {
+        for source in [
+            json!({"useSsl":true}),
+            json!({"verifyTlsCertificate":true}),
+            json!({"useSsl":"true"}),
+            json!({"useSsl":true,"verifyTlsCertificate":true}),
+            json!({"useSsl":true,"verifyTlsCertificate":true,"obfuscatedSslCa":"YWJj"}),
+            json!({"obfuscatedSslKey":"YWJj"}),
+            json!({"obfuscatedSslCert":"YWJj"}),
+        ] {
+            assert!(tls_options(&source, "fixture").is_err());
+        }
+        assert!(
+            tls_options(&json!({"useSsl":false}), "fixture")
+                .unwrap()
+                .is_none()
+        );
+    }
+
     #[test]
     fn plain_mysql_preview_is_loopback_only() {
         let source = json!({"host":"127.0.0.1","port":"3306","username":"preview"});

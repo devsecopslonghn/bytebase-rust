@@ -2963,3 +2963,9 @@ backup inputs. Full CI pending.
 Plan spec updates now reset approval on submitted grant issue links.
 A concurrent rollout prevents the edit and keeps approval intact.
 Role requests now reuse approval routing and IAM completion. Full CI pending.
+
+### 2026-12-16 MySQL and MariaDB TLS
+
+MySQL and MariaDB support verified TLS and optional client certificates
+on loopback using a supplied CA. External hosts, system trust and complete
+worker coverage remain open. Full CI pending.

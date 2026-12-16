@@ -46,7 +46,7 @@ tokio-postgres-rustls = { version = "=0.13.0", default-features = false }
 
 zip = { version = "=9.9.0", default-features = false, features = ["deflate", "aes-crypto"] }
 
-mysql_async = { version = "=0.37.1", default-features = false, features = ["minimal-rust"] }
+mysql_async = { version = "=0.37.1", default-features = false, features = ["minimal-rust", "rustls-tls", "ring", "tls12"] }
 
 [dev-dependencies]
 cel-core = "=0.5.1"

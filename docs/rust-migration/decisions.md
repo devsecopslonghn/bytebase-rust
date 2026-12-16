@@ -2864,3 +2864,10 @@ a change in the set of IDs creates a spec change comment.
 Keep the IAM condition separate from the requested duration. The condition
 limits authorization while the duration selects the approval rule. Failed
 template discovery leaves a committed request available for retry.
+
+### MySQL and MariaDB TLS
+
+Require certificate verification and a supplied CA on TLS-enabled
+MySQL and MariaDB loopback connections. Reject partial identities and
+unexpected TLS material on plaintext configurations. System trust and
+external hosts need separate coverage.
