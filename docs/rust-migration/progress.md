@@ -2938,3 +2938,8 @@ paths, including verified mutual TLS. Sentinel, cluster and query execution rema
 
 The SQL editor supports bounded standalone Redis reads on loopback.
 Cluster, Sentinel, general command parsing and masked reads remain open. Full CI pending.
+
+### 2026-12-16 Migration task prerequisites
+
+The task worker now handles missing Redis migration inputs. Live Redis
+sheet execution and recovery of its side effects remain open. Full CI pending.

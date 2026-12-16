@@ -5,6 +5,7 @@ use serde_json::json;
 
 const CLAIM:&str="WITH candidate AS (
  SELECT r.project,r.id,t.plan_id,t.instance,i.project AS owner,
+        i.metadata->>'engine'='REDIS' AS redis,
         i.metadata->>'engine' IN ('MYSQL','MARIADB') AND NOT EXISTS(
           SELECT FROM db archive WHERE archive.instance=i.resource_id
             AND archive.name='bbdataarchive' AND NOT archive.deleted) AS missing_archive,
@@ -19,7 +20,7 @@ const CLAIM:&str="WITH candidate AS (
  JOIN project p ON p.resource_id=r.project AND NOT p.deleted
  JOIN instance i ON i.resource_id=t.instance AND i.workspace=p.workspace AND NOT i.deleted
  JOIN db d ON d.instance=t.instance AND d.name=t.db_name AND d.project=t.project AND NOT d.deleted
- WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
+ WHERE r.status='AVAILABLE' AND t.type='DATABASE_MIGRATE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB','REDIS')
    AND (COALESCE(t.environment,'')='' OR t.environment=COALESCE(d.environment,i.environment))
 ), blocked AS (
  SELECT c.*,s.sha256 IS NOT NULL AS found FROM candidate c
@@ -28,7 +29,9 @@ const CLAIM:&str="WITH candidate AS (
  WHERE r.status='AVAILABLE' AND (
  (NOT baseline AND no_source) OR
  (baseline AND rel='' AND (s.sha256 IS NULL OR
-    (no_source AND octet_length(s.content)<=8192 AND position('gh-ost' in lower(s.content))=0))) OR
+    -- A Redis sheet needs command parsing and backup semantics outside
+    -- this prerequisite worker. Only resolve missing inputs for Redis.
+    (NOT redis AND no_source AND octet_length(s.content)<=8192 AND position('gh-ost' in lower(s.content))=0))) OR
  (baseline AND rel ~ '^projects/[^/]+/releases/[^/]+$' AND NOT EXISTS (
    SELECT FROM release v WHERE v.project=split_part(rel,'/',2) AND v.release_id=split_part(rel,'/',4) AND NOT v.deleted)))
  ORDER BY r.project,r.id LIMIT 64 FOR UPDATE OF r SKIP LOCKED

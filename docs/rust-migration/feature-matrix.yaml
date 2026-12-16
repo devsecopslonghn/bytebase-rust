@@ -3309,7 +3309,8 @@
         "BatchRunTasks",
         "BatchCancelTaskRuns",
         "PreviewTaskRunRollback",
-        "Syncer.trySyncAll"
+        "Syncer.trySyncAll",
+        "DatabaseMigrateExecutor.ensureBaselineChangelog"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3370,7 +3371,8 @@
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
-        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
       ],
       "dependencies": [
         "metadata",
@@ -3519,7 +3521,8 @@
         "benchmarks/results/m2-mariadb-dml-affected.json",
         "benchmarks/results/m2-mariadb-archive-affected.json",
         "benchmarks/results/m2-mariadb-generated-affected.json",
-        "benchmarks/results/m2-mariadb-temporal-affected.json"
+        "benchmarks/results/m2-mariadb-temporal-affected.json",
+        "benchmarks/results/m2-task-prerequisites-affected.json"
       ],
       "status": "implementing"
     },
@@ -3798,7 +3801,8 @@
         "BatchCancelTaskRuns",
         "Syncer.trySyncAll",
         "DatabaseMigrateExecutor.backupData",
-        "PreviewTaskRunRollback"
+        "PreviewTaskRunRollback",
+        "DatabaseMigrateExecutor.ensureBaselineChangelog"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3813,7 +3817,8 @@
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
         "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback.",
-        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay."
+        "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3842,7 +3847,8 @@
         "src/auth/instances/periodic.rs",
         "src/auth/rollouts/scheduler/postgres/mysql/backup.rs",
         "src/auth/rollouts/scheduler/executor.rs",
-        "src/auth/rollouts/runs/rollback.rs"
+        "src/auth/rollouts/runs/rollback.rs",
+        "src/auth/cleaner.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3864,7 +3870,9 @@
         "benchmarks/verify_task_rollback.py",
         "benchmarks/results/m2-mariadb-archive-affected.json",
         "benchmarks/results/m2-mariadb-generated-affected.json",
-        "benchmarks/results/m2-mariadb-temporal-affected.json"
+        "benchmarks/results/m2-mariadb-temporal-affected.json",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/m2-task-prerequisites-affected.json"
       ],
       "status": "implementing"
     },
@@ -4278,7 +4286,9 @@
         "backend/runner/schemasync/syncer.go",
         "backend/api/v1/instance_service.go",
         "backend/api/v1/instance_service_converter.go",
-        "backend/api/v1/sql_service.go"
+        "backend/api/v1/sql_service.go",
+        "backend/runner/taskrun/database_migrate_executor.go",
+        "backend/runner/taskrun/running_scheduler.go"
       ],
       "source_symbols": [
         "storepb.Engine_REDIS",
@@ -4289,13 +4299,16 @@
         "InstanceService.UpdateDataSource",
         "InstanceService.UpdateInstance",
         "convertV1RedisType",
-        "SQLService.Query"
+        "SQLService.Query",
+        "DatabaseMigrateExecutor.RunOnce",
+        "DatabaseMigrateExecutor.ensureBaselineChangelog"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
         "Discover standalone Redis database numbers and synchronize schema metadata without fetching keys.",
         "Validate and persist standalone Redis connections while preserving masked credentials.",
-        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit."
+        "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
+        "Resolve missing migration inputs and preserve cancellation before terminal failure delivery."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4311,13 +4324,17 @@
         "src/auth/instances/data_source.rs",
         "src/auth/instances/sources.rs",
         "src/auth/instances/redis/editor.rs",
-        "src/auth/sql_query.rs"
+        "src/auth/sql_query.rs",
+        "src/auth/rollouts/scheduler/executor.rs",
+        "src/auth/cleaner.rs"
       ],
       "checks": [
         "benchmarks/verify_redis_discovery.py",
         "benchmarks/results/m2-redis-discovery-affected.json",
         "benchmarks/results/m2-redis-lifecycle-affected.json",
-        "benchmarks/results/m2-redis-editor-affected.json"
+        "benchmarks/results/m2-redis-editor-affected.json",
+        "benchmarks/verify_task_executor.py",
+        "benchmarks/results/m2-task-prerequisites-affected.json"
       ],
       "status": "implementing"
     },

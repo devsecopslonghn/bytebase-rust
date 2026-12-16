@@ -6136,3 +6136,22 @@ Compared GET, STRLEN, MGET and EXISTS on numbered databases with Go.
 Checked REST, Connect-Web, authorization, missing keys, history and audit.
 Rust guards rejected writes and database switches before execution.
 See benchmarks/results/m2-redis-editor-* for timing and suite totals.
+
+### 2026-12-16 Migration task prerequisites
+
+[CI 49721979534](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49721979534) passed all seven jobs on
+4311e5fd96bfa043877cb944a45589a714499146 in 30 min 16 s.
+
+[CI 49726387848](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49726387848) on 963a7c9b8da16e7ea6b96956306b3c0feeac3be2 was pending at local freeze.
+
+On base 963a7c9, incremental check took 3 s and 49 focused tests
+took 24 s. The debug build took 16 s. The debug comparison took
+68 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (546 passed, 5 ignored). One release build took 705 s.
+The 4 affected suites took 135 s on that release, with 104 paired
+cases, 8 Connect-Web calls and 2 Rust checks. Full CI pending.
+
+Compared prerequisite failures and cancellation for PostgreSQL, MySQL,
+MariaDB and Redis. Restart checks covered stale owners, queued work and
+terminal delivery. Redis fixture coverage ends before command execution.
+See benchmarks/results/m2-task-prerequisites-* for timing and suite totals.

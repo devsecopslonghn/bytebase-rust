@@ -2832,3 +2832,9 @@ to the expected user and command. A validation request never updates metadata.
 Limit standalone editor reads to GET, STRLEN, EXISTS and MGET with
 literal keys, at most eight commands and sixteen keys per request.
 Reject database switches, writes and masked reads outside the supported scope.
+
+### Migration task prerequisites
+
+Keep Redis sheets with available content outside the SQL executor.
+The prerequisite worker may diagnose missing inputs without interpreting
+Redis commands. Validate MariaDB backup lookup alongside MySQL.

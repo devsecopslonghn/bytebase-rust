@@ -74,6 +74,9 @@ def verify(urls, engine):
             assert status=='CANCELED' and not started and not owner
         else:
             assert status=='FAILED' and result['detail'] and started and owner
+    if engine=='REDIS':
+        # Valid Redis commands belong to the execution path, not this fixture.
+        return go
     # MySQL resolves its backup database before opening the driver.
     # PostgreSQL keeps backups in a schema in the source database.
     for url in urls:
@@ -99,7 +102,7 @@ def verify(urls, engine):
     missing='backup database "instances/local/databases/bbdataarchive" not found'
     details={r[1]:r[3]['detail'] for r in final['runs'] if r[1] in (7,8)}
     assert 'admin data source not found' in details[7]
-    if engine=='MYSQL':
+    if engine in ('MYSQL','MARIADB'):
         assert details[8]==missing
         assert final['logs'][-1][3]['priorBackupEnd']['error']==missing
         for url in urls:
@@ -124,6 +127,33 @@ def verify(urls, engine):
         assert 'admin data source not found' in details[8]
     return final
 
+def restart(root,urls,binaries):
+    from contextlib import ExitStack
+    from verify_logout import app
+    from verify_task_pg import wait_for
+    for url in urls:
+        sql(url,"""INSERT INTO replica_heartbeat VALUES ('expired-owner',now()-interval '2 minutes');
+            INSERT INTO task_run(project,id,task_id,attempt,status,replica_id,started_at)
+            VALUES ('alpha',11,2,1,'RUNNING','expired-owner',now());
+            INSERT INTO task_run(project,id,task_id,attempt,status)
+            VALUES ('alpha',12,3,1,'AVAILABLE')""")
+    with ExitStack() as stack:
+        for i,(url,binary) in enumerate(zip(urls,binaries)):
+            stack.enter_context(app(binary,url,root,go=i==0,prefix='task-executor',
+                                    logsuffix='-restart',go_args=['--ha'] if i==0 else []))
+        for url in urls:
+            wait_for(url,"SELECT count(*) FROM task_run WHERE id IN (11,12) AND status='FAILED'",'2')
+        states=[observe(url) for url in urls]
+        assert states[0]==states[1],states
+        state=states[0]
+        rows={r[1]:r for r in state['runs'] if r[1] in (11,12)}
+        assert rows[11][3]=={'detail':'Task run abandoned: owning replica stopped responding'}
+        assert rows[12][3]=={'detail':'release gone not found'} and rows[12][4:] == [True,True]
+        assert state['history']==2 and state['audit']==0 and len(state['delivery'])==4
+        assert len(state['logs'])==2
+        return [rows[11],rows[12]]
+
+
 def main():
     parser=argparse.ArgumentParser()
     for name in ('source','binary','go-binary'):
@@ -132,11 +162,19 @@ def main():
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=args.source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=args.source,check=True)
     cases={}
-    for engine in ('POSTGRES','MYSQL'):
+    for engine in ('POSTGRES','MYSQL','MARIADB','REDIS'):
         with tempfile.TemporaryDirectory(prefix='bb-executor-') as tmp:
-            with servers(Path(tmp),args.go_binary.resolve(),args.binary.resolve(),prefix='task-executor') as (urls,_,_):
+            binaries=(args.go_binary.resolve(),args.binary.resolve())
+            recovered=[]
+            def after_stop(urls):
+                recovered.extend(restart(Path(tmp),urls,binaries))
+            with servers(Path(tmp),*binaries,prefix='task-executor',
+                         after_stop=after_stop if engine=='REDIS' else None) as (urls,_,_):
                 cases[engine]=verify(urls,engine)
-    summary=dict(source=PIN,cases=sum(len(c['runs']) for c in cases.values()),web_calls=0,status='passed',services_cleaned=True)
+            if engine=='REDIS':
+                assert len(recovered)==2
+                cases[engine]['restart']=recovered
+    summary=dict(source=PIN,cases=len(cases['REDIS']['restart'])+sum(len(c['runs']) for c in cases.values()),web_calls=0,status='passed',services_cleaned=True)
     Path('benchmarks/results/task-executor-cases.json').write_text(json.dumps(dict(summary=summary,state=cases),indent=2)+'\n')
     print(summary)
 

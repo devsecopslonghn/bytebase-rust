@@ -2555,3 +2555,10 @@ The SQL editor checks every Redis command before opening a session.
 A session selects the authorized database once. The driver projects scalar,
 null and array values into numbered rows. The SQL service records history
 and removes rows from audit responses.
+
+### Migration task prerequisites
+
+The prerequisite worker handles Redis attempts with a missing baseline
+source, sheet or release. Each terminal transition checks replica ownership.
+The cleaner fails a stale running attempt while a queued retry can be claimed
+by a new replica.
