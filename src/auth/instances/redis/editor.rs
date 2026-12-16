@@ -13,6 +13,30 @@ enum Reply {
     Bulk,
     Integer,
     Array(usize),
+    Window(usize),
+    Rank,
+    Expiry,
+    KeyType,
+}
+
+fn index(raw: &[u8]) -> Option<i64> {
+    let text = std::str::from_utf8(raw).ok()?;
+    let value = text.parse::<i64>().ok()?;
+    (value.to_string() == text).then_some(value)
+}
+
+// Endpoints must use the same origin. A request such as 0 -1 could
+// otherwise return the entire collection regardless of the window budget.
+fn window(first: &[u8], last: &[u8]) -> Option<usize> {
+    let (start, end) = (index(first)?, index(last)?);
+    if start.is_negative() != end.is_negative() || start > end {
+        return None;
+    }
+    let distance = start.abs_diff(end);
+    if distance >= 16 {
+        return None;
+    }
+    Some(distance as usize + 1)
 }
 
 fn parse(statement: &str) -> Option<(Vec<&[u8]>, Reply)> {
@@ -35,13 +59,16 @@ fn parse(statement: &str) -> Option<(Vec<&[u8]>, Reply)> {
     }
     let reply = match (*verb, keys) {
         (b"GET", [_]) | (b"HGET" | b"ZSCORE", [_, _]) => Reply::Bulk,
-        (b"LINDEX", [_, index]) => {
-            let raw = std::str::from_utf8(index).ok()?;
-            if raw.parse::<i64>().ok()?.to_string() != raw {
-                return None;
-            }
+        (b"LINDEX", [_, position]) => {
+            index(position)?;
             Reply::Bulk
         }
+        (b"LRANGE" | b"ZRANGE" | b"ZREVRANGE", [_, first, last]) => {
+            Reply::Window(window(first, last)?)
+        }
+        (b"ZRANK" | b"ZREVRANK", [_, _]) => Reply::Rank,
+        (b"TTL" | b"PTTL", [_]) => Reply::Expiry,
+        (b"TYPE", [_]) => Reply::KeyType,
         (b"STRLEN" | b"HLEN" | b"LLEN" | b"SCARD" | b"ZCARD", [_])
         | (b"HEXISTS" | b"HSTRLEN" | b"SISMEMBER", [_, _])
         | (b"EXISTS", _) => Reply::Integer,
@@ -64,7 +91,11 @@ pub(in crate::auth) fn statements(script: &str) -> Option<Vec<&str>> {
     }
     let mut keys = 0;
     for line in &lines {
-        keys += parse(line)?.0.len() - 1;
+        let (args, reply) = parse(line)?;
+        keys += match reply {
+            Reply::Window(n) => n.max(args.len() - 1),
+            _ => args.len() - 1,
+        };
     }
     (keys <= 16).then_some(lines)
 }
@@ -121,17 +152,46 @@ pub(in crate::auth) async fn read(
         let rejected = header.strip_prefix('-') == Some(WRONG_TYPE);
         if rejected {
             result.error = WRONG_TYPE.to_owned();
-        } else if let Reply::Array(count) = reply {
-            if header != format!("*{count}") {
+        } else if let Reply::Array(limit) | Reply::Window(limit) = reply {
+            let count = header
+                .strip_prefix('*')
+                .and_then(|s| s.parse::<usize>().ok())
+                .ok_or_else(failed)?;
+            if count > limit
+                || (matches!(reply, Reply::Array(_)) && count != limit)
+                || header != format!("*{count}")
+            {
                 return Err(failed());
             }
             for i in 1..=count {
                 let header = line(&mut stream).await?;
-                let value = scalar(&mut stream, &header, false).await?;
+                let value = if matches!(reply, Reply::Window(_)) {
+                    Kind::StringValue(bulk(&mut stream, &header).await?)
+                } else {
+                    scalar(&mut stream, &header, false).await?
+                };
                 result.rows.push(row(i as i32, value));
             }
         } else {
-            let value = scalar(&mut stream, &header, matches!(reply, Reply::Integer)).await?;
+            let value = match reply {
+                Reply::Rank if header == "$-1" => Kind::NullValue(Default::default()),
+                Reply::Expiry if matches!(header.as_str(), ":-1" | ":-2") => {
+                    Kind::StringValue(header[1..].to_owned())
+                }
+                Reply::KeyType => {
+                    let ty = header
+                        .strip_prefix('+')
+                        .filter(|s| {
+                            matches!(
+                                *s,
+                                "none" | "string" | "list" | "set" | "zset" | "hash" | "stream"
+                            )
+                        })
+                        .ok_or_else(failed)?;
+                    Kind::StringValue(ty.to_owned())
+                }
+                _ => scalar(&mut stream, &header, !matches!(reply, Reply::Bulk)).await?,
+            };
             result.rows.push(row(1, value));
         }
         result.rows_count = result.rows.len() as i64;
@@ -150,6 +210,29 @@ pub(in crate::auth) async fn read(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn windows_bound_the_whole_batch_before_execution() {
+        assert!(statements("LRANGE q 0 15").is_some());
+        assert!(statements("ZRANGE z -16 -1").is_some());
+        assert!(statements("ZREVRANGE z 1 2\nTTL z\nTYPE z\nZRANK z a").is_some());
+        for bad in [
+            "LRANGE q 0 -1",
+            "ZRANGE z -1 1",
+            "LRANGE q 00 2",
+            "ZRANGE z 0 16",
+            "ZREVRANGE z -17 -1",
+            "LRANGE q 8 7",
+            "ZRANGE z 0 2 WITHSCORES",
+            "LRANGE q 0 8\nZRANGE z 0 7",
+            "ZRANGE z 0 4\nDEL z",
+            "EXPIRE q 20",
+            "LRANGE q -9223372036854775808 -1",
+            "LRANGE q 0 9223372036854775807",
+        ] {
+            assert!(statements(bad).is_none(), "{bad}");
+        }
+    }
+
     #[test]
     fn field_replies_and_signed_indexes_are_bounded() {
         assert!(matches!(parse("HMGET h a b a"), Some((_, Reply::Array(3)))));

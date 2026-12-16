@@ -3109,3 +3109,10 @@ Cache the fixed database lookup statement on each metadata connection.
 Keep all workspace, project and database parameters request-specific and
 recheck authorization. Avoid caching query results or managed connections.
 The paired pilot uses the same workload and sampling as the initial run.
+
+### Redis editor collection windows
+
+Require canonical integer endpoints with the same origin and a maximum
+of sixteen positions across a batch. Defer open-ended, score-based and
+nested replies. Keep numeric ranks, TYPE and expiry reads on the authorized
+database and validate the response shape for each command.

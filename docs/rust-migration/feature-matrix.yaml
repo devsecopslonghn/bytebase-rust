@@ -1398,7 +1398,8 @@
         "Preserve timestamp and resource ordering, page tokens, typed filters and literal whitespace-normalized statement search",
         "Read bounded standalone Redis keys through the SQL editor and record query history without storing result rows in audit.",
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
-        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering."
+        "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
+        "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1423,7 +1424,8 @@
         "benchmarks/results/m2-redis-editor-affected.json",
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-redis-collections-affected.json",
-        "benchmarks/results/m2-redis-export-affected.json"
+        "benchmarks/results/m2-redis-export-affected.json",
+        "benchmarks/results/m2-redis-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -2227,7 +2229,8 @@
         "Query and export PostgreSQL BYTEA, BIT, VARBIT and TIMESTAMPTZ literals with typed nulls and exact grant matching.",
         "Compare MySQL and MariaDB binary literals and casts through Query and four export formats.",
         "Compare explicit temporal scales and mixed UNION precision through Query and four export formats.",
-        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining."
+        "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
+        "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -2285,7 +2288,8 @@
         "benchmarks/results/m2-editor-precision-affected.json",
         "benchmarks/measure_sql_query.py",
         "benchmarks/results/sql-query-pilot.json",
-        "benchmarks/results/m2-editor-roundtrips-affected.json"
+        "benchmarks/results/m2-editor-roundtrips-affected.json",
+        "benchmarks/results/m2-redis-ranges-affected.json"
       ],
       "status": "implementing"
     },
@@ -4874,7 +4878,8 @@
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
         "Project bounded hash fields, list elements, set membership and sorted set scores. Preserve prior results when a wrong type stops a Redis query batch.",
         "Export bounded standalone Redis reads with database-scoped authorization, revocable statement grants, typed row numbers and error ordering.",
-        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup."
+        "Handle a read-only source list like a missing admin and preserve Redis backup start without a generated backup.",
+        "Bound Redis list and sorted set windows, preserve missing ranks, key types and signed expiry values under database-scoped authorization."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4905,7 +4910,8 @@
         "benchmarks/connect-web-client/sql-query.mjs",
         "benchmarks/results/m2-redis-collections-affected.json",
         "benchmarks/results/m2-redis-export-affected.json",
-        "benchmarks/results/m2-task-admin-source-affected.json"
+        "benchmarks/results/m2-task-admin-source-affected.json",
+        "benchmarks/results/m2-redis-ranges-affected.json"
       ],
       "status": "implementing"
     },

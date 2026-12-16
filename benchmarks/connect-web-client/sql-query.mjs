@@ -37,6 +37,12 @@ for(const binary of [false,true]){
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.case),["stringValue","nullValue","stringValue","stringValue"]);
       assert.deepEqual(fields.rows.map(r=>r.values[1].kind.value),["Đà Nẵng",0,"","Đà Nẵng"]);
       records.push({backend,binary,name,columns:fields.columnNames,types:fields.columnTypeNames,fields:4});
+      const [window,rank,expiry]=(await client.query({name,statement:"ZREVRANGE scores 0 3\nZRANK scores absent\nTTL fixture"},opts)).results;
+      const ordered=window.rows.map(row=>row.values.map(v=>v.kind.value));
+      assert.deepEqual(ordered,[[1,"two"],[2,"one"]]);
+      assert.equal(rank.rows[0].values[1].kind.case,"nullValue");
+      assert.equal(expiry.rows[0].values[1].kind.value,"-1");
+      records.push({backend,binary,name,ordered});
       const download=await client.export({name,statement:"HMGET hash city absent empty",format:2},opts);
       assert.ok(Buffer.from(download.content).includes("local/1/statement-1.result.json"));
       records.push({backend,binary,name,json:true});

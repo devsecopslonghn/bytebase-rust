@@ -6922,7 +6922,7 @@ took 45 s. The debug build took 52 s. The debug comparison took
 108 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (579 passed, 5 ignored). One release build took 724 s.
 The 15 affected suites took 667 s on that release, with 696 paired
-cases, 28 Connect-Web calls and 99 Rust checks. Full CI pending.
+cases, 28 Connect-Web calls and 99 Rust checks. [CI on 5ab657d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49879132780) passed all seven jobs in 0:31:44.
 
 The first check caught a missing flag on generated schema changes. The
 recorded run includes the corrected initializer. The review fixture needed a
@@ -6979,7 +6979,7 @@ Throughput includes comparisons and sampling. The process samples exclude
 PostgreSQL, the Python client and browsers. Shared cgroup readings include
 other processes. Sampling can miss peaks between observations. This pilot
 covers a single client and a literal SELECT on a free workspace.
-See benchmarks/results/sql-query-pilot.json. Full CI pending.
+See benchmarks/results/sql-query-pilot.json. [CI on 5ab657d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49879132780) passed all seven jobs in 0:31:44.
 
 ### 2026-12-17 SQL editor request overhead
 
@@ -7030,3 +7030,23 @@ Positive percentages indicate a lower Rust value, including lower throughput.
 The two runs used separate application processes and separate synthetic
 databases. Differences between runs include host variation. Raw samples
 are in benchmarks/results/sql-query-roundtrips.json. Full CI pending.
+
+### 2026-12-17 Redis editor collection windows
+
+
+[CI 49886065850](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49886065850) on 22a18fb934d08484bf9d83552c9a9ff3b34bafa9 was pending at local freeze.
+
+On base 22a18fb, incremental check took 10 s and 21 focused tests
+took 54 s. The debug build took 56 s. The debug comparison took
+13 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (581 passed, 5 ignored). One release build took 725 s.
+The 5 affected suites took 174 s on that release, with 739 paired
+cases, 200 Connect-Web calls and 87 Rust checks. Full CI pending.
+
+The first debug fixture lacked permissions for the new read commands.
+The isolated test user received those commands on the same synthetic keys.
+The comparison reused both binaries. Compared list and sorted set windows, ranks, key types, missing values,
+expiry, partial errors, history and redacted audit on standalone Valkey.
+Included revocation, changed statements, cross-database denial, CSV, JSON,
+XLSX, REST and Connect-Web. MySQL used --editor-only, MariaDB --schema-only.
+See benchmarks/results/m2-redis-ranges-* for timing and suite totals.

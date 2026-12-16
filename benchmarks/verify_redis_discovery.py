@@ -44,7 +44,7 @@ databases 4
 save ""
 appendonly no
 user default off
-user preview on >synthetic-cache +ping +client|setname +info +config|get +select +get +mget +exists +strlen +hget +hmget +hlen +hexists +hstrlen +llen +lindex +scard +sismember +zcard +zscore ~fixture ~absent ~hash ~queue ~members ~scores
+user preview on >synthetic-cache +ping +client|setname +info +config|get +select +get +mget +exists +strlen +hget +hmget +hlen +hexists +hstrlen +llen +lindex +scard +sismember +zcard +zscore +lrange +zrange +zrevrange +zrank +zrevrank +ttl +pttl +type ~fixture ~absent ~hash ~queue ~members ~scores
 user limited on >synthetic-cache +ping +client|setname +info +select
 user no_ping on >synthetic-cache +client|setname +info +select
 user unnamed on >synthetic-cache +ping +info +select
@@ -183,6 +183,14 @@ def export_grants(urls,ports,name):
     check('other field',query='HGET hash empty')
     mutate("UPDATE access_grant SET status='REVOKED' WHERE id='redis-viewer'")
     check('revoked')
+    window='LRANGE queue 0 1'
+    payload.update(query=window,queryHash=hashlib.sha256(window.encode()).hexdigest(),export=True)
+    mutate("UPDATE access_grant SET status='ACTIVE',payload=$g$"+json.dumps(payload)+"$g$ WHERE id='redis-viewer'")
+    check('list window grant',query=window,allowed=True)
+    check('different window',query='LRANGE queue 0 2')
+    check('different window database',n='3',query=window)
+    mutate("UPDATE access_grant SET status='REVOKED' WHERE id='redis-viewer'")
+    check('window revoked',query=window)
     mutate("""UPDATE policy SET payload=jsonb_set(payload,'{bindings,0,role}','"roles/projectOwner"')
                  WHERE resource='projects/alpha' AND type='IAM';
               UPDATE project SET setting=setting-'allowJustInTimeAccess'
@@ -212,6 +220,14 @@ def editor(ports,urls,desc,run):
         ('hash lengths','1','HLEN hash\nHSTRLEN hash city\nHEXISTS hash empty',1,{}),
         ('list','1','LLEN queue\nLINDEX queue -1\nLINDEX queue 3',1,{}),
         ('set','1','SCARD members\nSISMEMBER members one\nSISMEMBER members nobody',1,{}),
+        ('list window','1','LRANGE queue 0 15',2,dict(limit=1)),
+        ('list tail','1','LRANGE queue -1 -1',1,dict(rest=True)),
+        ('sorted window','1','ZRANGE scores -2 -1',2,{}),
+        ('sorted descending','1','ZREVRANGE scores 0 1',2,dict(subject=USER)),
+        ('rank','1','ZRANK scores one\nZREVRANK scores one\nZRANK scores absent',1,{}),
+        ('expiry','1','TTL fixture\nPTTL absent',1,{}),
+        ('key types','1','TYPE fixture\nTYPE queue\nTYPE absent\nTYPE scores',1,{}),
+        ('window anonymous','1','LRANGE queue 0 1',0,dict(subject=None)),
         ('scores','1','ZCARD scores\nZSCORE scores one\nZSCORE scores absent',1,{}),
         ('field member','1','HGET hash city',1,dict(subject=USER)),
         ('hash anonymous','1','HGET hash city',0,dict(subject=None)),
@@ -230,7 +246,14 @@ def editor(ports,urls,desc,run):
         if label=='REST other database':
             assert pair[0]['reply']['body']['results'][0]['rows'][0]['values'][1]==dict(stringValue='database-three')
         records.append(dict(name=label,**pair[0]))
+    for stmt in ('LRANGE queue 4 5','ZRANGE absent 0 1','ZREVRANGE scores -9 -8'):
+        pair=[checked(invoke(url,port,name=name+'1',statement=stmt),0) for url,port in zip(urls,ports)]
+        assert pair[0]==pair[1] and pair[0]['reply']['status']==200,(stmt,pair)
+        records.append(dict(name='empty '+stmt,**pair[0]))
     for label,n,statement,fmt,status,options in [
+        ('descending','1','ZREVRANGE scores 0 1','JSON',200,dict(rest=True)),
+        ('tail','1','LRANGE queue -2 -1','CSV',200,{}),
+        ('score workbook','1','ZRANGE scores 0 2','XLSX',200,{}),
         ('fields','1','HMGET hash city absent empty city','JSON',200,dict(limit=1)),
         ('batch','1','GET fixture\nLINDEX queue -1\nZSCORE scores one','CSV',200,{}),
         ('workbook','1','HMGET hash city absent empty','XLSX',200,{}),
@@ -247,6 +270,8 @@ def editor(ports,urls,desc,run):
             files=obs['reply']['body']['files']
             assert len(files)==2*len(statement.splitlines())
             assert all(path.startswith('local/'+n+'/') for path,_ in files)
+            if label=='descending':
+                assert [row['Value'] for row in json.loads(files[1][1])]==['two','one']
             if label=='fields':
                 values=json.loads(files[1][1])
                 assert [row['Value'] for row in values]==['Đà Nẵng',None,'','Đà Nẵng']
@@ -259,10 +284,12 @@ def editor(ports,urls,desc,run):
     assert denied['reply']['status']==501 and not denied['history'],denied
     assert run('-n','1','GET','fixture')=='synthetic'
     for statement in ['HGET hash city\nHSET hash city changed','HMGET hash','LINDEX queue 01',
+                      'LRANGE queue 0 -1','ZRANGE scores 0 16','LRANGE queue 0 9\nZRANGE scores 0 9',
+                      'ZREVRANGE scores 0 2 WITHSCORES','TTL fixture\nEXPIRE fixture 1',
                       'SMEMBERS members','GET fixture\nSET fixture changed','SELECT 3\nGET fixture','GET fixture; GET absent']:
         denied=invoke(urls[1],ports[1],name=name+'1',statement=statement)
         assert denied['reply']['status']==501 and not denied['history'],denied
-    for command in ['GET hash','HMGET fixture city empty']:
+    for command in ['GET hash','HMGET fixture city empty','LRANGE hash 0 1','ZRANK fixture item']:
         statement='GET fixture\n'+command+'\nGET absent'
         pair=[invoke(url,port,name=name+'1',statement=statement) for url,port in zip(urls,ports)]
         for observation in pair:
@@ -458,7 +485,7 @@ def main():
                     pair.append(observation)
                 assert pair[0]==pair[1]
                 cases.append(dict(name='mutual TLS hash',**pair[0]))
-    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=8,status='passed',services_cleaned=True)
+    summary=dict(source=PIN,cases=len(cases),web_calls=len(web),rust_guards=13,status='passed',services_cleaned=True)
     Path('benchmarks/results/redis-discovery-cases.json').write_text(json.dumps(dict(summary=summary,cases=cases,web=web),indent=2)+'\n')
     print(summary)
 

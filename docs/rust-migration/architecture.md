@@ -2837,3 +2837,10 @@ SQL editor audit serialization temporarily detaches the result row vectors
 and restores them before returning the RPC. PostgreSQL session setup reads the
 display zone and selects UTC in one fixed batch. Each read-only statement
 pipelines its description and execution before the next statement is sent.
+
+### Redis editor collection windows
+
+Redis editor range reads validate inclusive indexes and reserve their
+maximum row count before dialing. MGET and HMGET still require an exact
+reply length. List and sorted set windows may return fewer rows. Missing
+ranks use a null cell and expiration sentinels remain signed strings.

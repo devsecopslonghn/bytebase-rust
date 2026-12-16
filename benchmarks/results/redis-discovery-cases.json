@@ -1,9 +1,9 @@
 {
   "summary": {
     "source": "746a8d401e9ecce10deec8e0069efe67660cef11",
-    "cases": 44,
-    "web_calls": 12,
-    "rust_guards": 3,
+    "cases": 89,
+    "web_calls": 24,
+    "rust_guards": 13,
     "status": "passed",
     "services_cleaned": true
   },
@@ -1007,6 +1007,1634 @@
       ]
     },
     {
+      "name": "hash fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "\u0110\u00e0 N\u1eb5ng"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 3
+                    },
+                    {
+                      "stringValue": ""
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 4
+                    },
+                    {
+                      "stringValue": "\u0110\u00e0 N\u1eb5ng"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "4",
+              "statement": "HMGET hash city absent empty city"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HMGET hash city absent empty city",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HMGET hash city absent empty city",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "4",
+                "statement": "HMGET hash city absent empty city"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "hash on another database",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash city"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/3",
+          "HGET hash city",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/3",
+            "statement": "HGET hash city"
+          },
+          "resource": "projects/alpha/instances/local/databases/3",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash city"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "hash lengths",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HLEN hash"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "11"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HSTRLEN hash city"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HEXISTS hash empty"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HLEN hash\nHSTRLEN hash city\nHEXISTS hash empty",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HLEN hash\nHSTRLEN hash city\nHEXISTS hash empty"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HLEN hash"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HSTRLEN hash city"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HEXISTS hash empty"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "list",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "LLEN queue"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "two"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "LINDEX queue -1"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "LINDEX queue 3"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LLEN queue\nLINDEX queue -1\nLINDEX queue 3",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LLEN queue\nLINDEX queue -1\nLINDEX queue 3"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "LLEN queue"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "LINDEX queue -1"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "LINDEX queue 3"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "set",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SCARD members"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SISMEMBER members one"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "0"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "SISMEMBER members nobody"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "SCARD members\nSISMEMBER members one\nSISMEMBER members nobody",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "SCARD members\nSISMEMBER members one\nSISMEMBER members nobody"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SCARD members"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SISMEMBER members one"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "SISMEMBER members nobody"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "list window",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "one"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "stringValue": "two"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "LRANGE queue 0 15"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue 0 15",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue 0 15",
+            "limit": 1
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "LRANGE queue 0 15"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "list tail",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "two"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "LRANGE queue -1 -1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue -1 -1",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue -1 -1"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "LRANGE queue -1 -1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sorted window",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "one"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "stringValue": "two"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "ZRANGE scores -2 -1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZRANGE scores -2 -1",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZRANGE scores -2 -1"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "ZRANGE scores -2 -1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "sorted descending",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "two"
+                    }
+                  ]
+                },
+                {
+                  "values": [
+                    {
+                      "int32Value": 2
+                    },
+                    {
+                      "stringValue": "one"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "2",
+              "statement": "ZREVRANGE scores 0 1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZREVRANGE scores 0 1",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZREVRANGE scores 0 1"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "2",
+                "statement": "ZREVRANGE scores 0 1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "rank",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "0"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZRANK scores one"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZREVRANK scores one"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZRANK scores absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZRANK scores one\nZREVRANK scores one\nZRANK scores absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZRANK scores one\nZREVRANK scores one\nZRANK scores absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZRANK scores one"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZREVRANK scores one"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZRANK scores absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "expiry",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "-1"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "TTL fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "-2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "PTTL absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "TTL fixture\nPTTL absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "TTL fixture\nPTTL absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "TTL fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "PTTL absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "key types",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "string"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "TYPE fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "list"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "TYPE queue"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "none"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "TYPE absent"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "zset"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "TYPE scores"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "TYPE fixture\nTYPE queue\nTYPE absent\nTYPE scores",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "TYPE fixture\nTYPE queue\nTYPE absent\nTYPE scores"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "TYPE fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "TYPE queue"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "TYPE absent"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "TYPE scores"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "window anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "name": "scores",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "2"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZCARD scores"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "1.25"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZSCORE scores one"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "nullValue": null
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "ZSCORE scores absent"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZCARD scores\nZSCORE scores one\nZSCORE scores absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZCARD scores\nZSCORE scores one\nZSCORE scores absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZCARD scores"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZSCORE scores one"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "ZSCORE scores absent"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "field member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "\u0110\u00e0 N\u1eb5ng"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash city"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash city",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash city"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash city"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "hash anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
       "name": "member",
       "reply": {
         "status": 200,
@@ -1119,6 +2747,1522 @@
             "dataSourceId": "unknown"
           },
           "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty LRANGE queue 4 5",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "statement": "LRANGE queue 4 5"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue 4 5",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue 4 5"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "statement": "LRANGE queue 4 5"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty ZRANGE absent 0 1",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "statement": "ZRANGE absent 0 1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZRANGE absent 0 1",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZRANGE absent 0 1"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "statement": "ZRANGE absent 0 1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "empty ZREVRANGE scores -9 -8",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "statement": "ZREVRANGE scores -9 -8"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZREVRANGE scores -9 -8",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZREVRANGE scores -9 -8"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "statement": "ZREVRANGE scores -9 -8"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export descending",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "ZREVRANGE scores 0 1"
+            ],
+            [
+              "local/1/statement-1.result.json",
+              "[\n  {\n    \"#\": 1,\n    \"Value\": \"two\"\n  },\n  {\n    \"#\": 2,\n    \"Value\": \"one\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZREVRANGE scores 0 1",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZREVRANGE scores 0 1",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export tail",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "LRANGE queue -2 -1"
+            ],
+            [
+              "local/1/statement-1.result.csv",
+              "#,Value\n1,\"one\"\n2,\"two\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue -2 -1",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue -2 -1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export score workbook",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "ZRANGE scores 0 2"
+            ],
+            [
+              "local/1/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "#"
+                ],
+                [
+                  "B1",
+                  "Value"
+                ],
+                [
+                  "A2",
+                  "1"
+                ],
+                [
+                  "B2",
+                  "one"
+                ],
+                [
+                  "A3",
+                  "2"
+                ],
+                [
+                  "B3",
+                  "two"
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "ZRANGE scores 0 2",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "ZRANGE scores 0 2",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export fields",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HMGET hash city absent empty city"
+            ],
+            [
+              "local/1/statement-1.result.json",
+              "[\n  {\n    \"#\": 1,\n    \"Value\": \"\u0110\u00e0 N\u1eb5ng\"\n  },\n  {\n    \"#\": 2,\n    \"Value\": null\n  },\n  {\n    \"#\": 3,\n    \"Value\": \"\"\n  },\n  {\n    \"#\": 4,\n    \"Value\": \"\u0110\u00e0 N\u1eb5ng\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HMGET hash city absent empty city",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HMGET hash city absent empty city",
+            "limit": 1,
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "GET fixture"
+            ],
+            [
+              "local/1/statement-1.result.csv",
+              "#,Value\n1,\"synthetic\""
+            ],
+            [
+              "local/1/statement-2.sql",
+              "LINDEX queue -1"
+            ],
+            [
+              "local/1/statement-2.result.csv",
+              "#,Value\n1,\"two\""
+            ],
+            [
+              "local/1/statement-3.sql",
+              "ZSCORE scores one"
+            ],
+            [
+              "local/1/statement-3.result.csv",
+              "#,Value\n1,\"1.25\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nLINDEX queue -1\nZSCORE scores one",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nLINDEX queue -1\nZSCORE scores one",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export workbook",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HMGET hash city absent empty"
+            ],
+            [
+              "local/1/statement-1.result.xlsx",
+              [
+                [
+                  "A1",
+                  "#"
+                ],
+                [
+                  "B1",
+                  "Value"
+                ],
+                [
+                  "A2",
+                  "1"
+                ],
+                [
+                  "B2",
+                  "\u0110\u00e0 N\u1eb5ng"
+                ],
+                [
+                  "A3",
+                  "2"
+                ],
+                [
+                  "B3",
+                  ""
+                ],
+                [
+                  "A4",
+                  "3"
+                ],
+                [
+                  "B4",
+                  ""
+                ]
+              ]
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HMGET hash city absent empty",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HMGET hash city absent empty",
+            "format": "XLSX"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export REST",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/3/statement-1.sql",
+              "GET fixture"
+            ],
+            [
+              "local/3/statement-1.result.csv",
+              "#,Value\n1,\"database-three\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/3",
+          "GET fixture",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/3",
+            "statement": "GET fixture",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/3",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export anonymous",
+      "reply": {
+        "status": 401,
+        "body": {
+          "code": "unauthenticated",
+          "message": "access token not found"
+        },
+        "cookies": []
+      },
+      "history": [],
+      "audit": []
+    },
+    {
+      "label": "export member",
+      "reply": {
+        "status": 200,
+        "body": {
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HGET hash city"
+            ],
+            [
+              "local/1/statement-1.result.json",
+              "[\n  {\n    \"#\": 1,\n    \"Value\": \"\u0110\u00e0 N\u1eb5ng\"\n  }\n]"
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash city",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash city",
+            "format": "JSON"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {},
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export wrong type",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nGET hash",
+          "EXPORT",
+          {
+            "error": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nGET hash",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export SQL unsupported",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to write formatted result: unsupported engine REDIS for exporting as SQL"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nGET hash",
+          "EXPORT",
+          {
+            "error": "failed to write formatted result: unsupported engine REDIS for exporting as SQL"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to write formatted result: unsupported engine REDIS for exporting as SQL"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nGET hash",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export command before format",
+      "reply": {
+        "status": 500,
+        "body": {
+          "code": "internal",
+          "message": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET hash",
+          "EXPORT",
+          {
+            "error": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 13,
+            "message": "failed to exec the SQL with error: WRONGTYPE Operation against a key holding the wrong kind of value"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET hash",
+            "format": "SQL"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export read-only grant",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash city",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/1"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash city",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export export enabled",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/redis-viewer",
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "HGET hash city"
+            ],
+            [
+              "local/1/statement-1.result.csv",
+              "#,Value\n1,\"\u0110\u00e0 N\u1eb5ng\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash city",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash city",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/redis-viewer"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export other database",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/3"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/3",
+          "HGET hash city",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/3"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/3"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/3",
+            "statement": "HGET hash city",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/3",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export other field",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash empty",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/1"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash empty",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export revoked",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "HGET hash city",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/1"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "HGET hash city",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export list window grant",
+      "reply": {
+        "status": 200,
+        "body": {
+          "appliedAccessGrant": "projects/alpha/accessGrants/redis-viewer",
+          "files": [
+            [
+              "local/1/statement-1.sql",
+              "LRANGE queue 0 1"
+            ],
+            [
+              "local/1/statement-1.result.csv",
+              "#,Value\n1,\"one\"\n2,\"two\""
+            ]
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue 0 1",
+          "EXPORT",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue 0 1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "appliedAccessGrant": "projects/alpha/accessGrants/redis-viewer"
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "label": "export different window",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue 0 2",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/1"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue 0 2",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export different window database",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/3"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/3",
+          "LRANGE queue 0 1",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/3"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/3"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/3",
+            "statement": "LRANGE queue 0 1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/3",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "label": "export window revoked",
+      "reply": {
+        "status": 403,
+        "body": {
+          "code": "permission_denied",
+          "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "b@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "LRANGE queue 0 1",
+          "EXPORT",
+          {
+            "error": "permission_denied: permission denied to access resources: projects/alpha/instances/local/databases/1"
+          }
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/b@example.com",
+          "method": "/bytebase.v1.SQLService/Export",
+          "parent": "projects/alpha",
+          "status": {
+            "code": 7,
+            "message": "permission denied to access resources: projects/alpha/instances/local/databases/1"
+          },
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "LRANGE queue 0 1",
+            "format": "CSV"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "severity": "WARNING"
+        }
+      ]
+    },
+    {
+      "name": "GET hash stops batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+              "statement": "GET hash"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nGET hash\nGET absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nGET hash\nGET absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+                "statement": "GET hash"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "HMGET fixture city empty stops batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+              "statement": "HMGET fixture city empty"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nHMGET fixture city empty\nGET absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nHMGET fixture city empty\nGET absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+                "statement": "HMGET fixture city empty"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "LRANGE hash 0 1 stops batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+              "statement": "LRANGE hash 0 1"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nLRANGE hash 0 1\nGET absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nLRANGE hash 0 1\nGET absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+                "statement": "LRANGE hash 0 1"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
+    },
+    {
+      "name": "ZRANK fixture item stops batch",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "synthetic"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "GET fixture"
+            },
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+              "statement": "ZRANK fixture item"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "projects/alpha/instances/local/databases/1",
+          "GET fixture\nZRANK fixture item\nGET absent",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "projects/alpha/instances/local/databases/1",
+            "statement": "GET fixture\nZRANK fixture item\nGET absent"
+          },
+          "resource": "projects/alpha/instances/local/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "GET fixture"
+              },
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "error": "WRONGTYPE Operation against a key holding the wrong kind of value",
+                "statement": "ZRANK fixture item"
+              }
+            ]
+          },
           "severity": "INFO"
         }
       ]
@@ -1237,6 +4381,80 @@
       "name": "stored TLS",
       "status": 200,
       "category": null
+    },
+    {
+      "name": "mutual TLS hash",
+      "reply": {
+        "status": 200,
+        "body": {
+          "results": [
+            {
+              "columnNames": [
+                "#",
+                "Value"
+              ],
+              "columnTypeNames": [
+                "INT",
+                "TEXT"
+              ],
+              "rows": [
+                {
+                  "values": [
+                    {
+                      "int32Value": 1
+                    },
+                    {
+                      "stringValue": "secure"
+                    }
+                  ]
+                }
+              ],
+              "rowsCount": "1",
+              "statement": "HGET hash city"
+            }
+          ]
+        },
+        "cookies": []
+      },
+      "history": [
+        [
+          "a@example.com",
+          "alpha",
+          "instances/cache/databases/1",
+          "HGET hash city",
+          "QUERY",
+          {}
+        ]
+      ],
+      "audit": [
+        {
+          "user": "users/a@example.com",
+          "method": "/bytebase.v1.SQLService/Query",
+          "parent": "projects/alpha",
+          "request": {
+            "name": "instances/cache/databases/1",
+            "statement": "HGET hash city"
+          },
+          "resource": "instances/cache/databases/1",
+          "response": {
+            "results": [
+              {
+                "columnNames": [
+                  "#",
+                  "Value"
+                ],
+                "columnTypeNames": [
+                  "INT",
+                  "TEXT"
+                ],
+                "rowsCount": "1",
+                "statement": "HGET hash city"
+              }
+            ]
+          },
+          "severity": "INFO"
+        }
+      ]
     }
   ],
   "web": [
@@ -1312,8 +4530,101 @@
       ]
     },
     {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "fields": 4
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "ordered": [
+        [
+          1,
+          "two"
+        ],
+        [
+          2,
+          "one"
+        ]
+      ]
+    },
+    {
+      "backend": "go",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "json": true
+    },
+    {
       "backend": "rust",
       "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "row": [
+        [
+          "int32Value",
+          "1"
+        ],
+        [
+          "stringValue",
+          "synthetic"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "fields": 4
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "ordered": [
+        [
+          1,
+          "two"
+        ],
+        [
+          2,
+          "one"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": false,
+      "name": "projects/alpha/instances/local/databases/1",
+      "json": true
+    },
+    {
+      "backend": "go",
+      "binary": true,
       "name": "projects/alpha/instances/local/databases/1",
       "columns": [
         "#",
@@ -1346,16 +4657,28 @@
         "INT",
         "TEXT"
       ],
-      "row": [
+      "fields": 4
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "ordered": [
         [
-          "int32Value",
-          "1"
+          1,
+          "two"
         ],
         [
-          "stringValue",
-          "synthetic"
+          2,
+          "one"
         ]
       ]
+    },
+    {
+      "backend": "go",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "json": true
     },
     {
       "backend": "rust",
@@ -1379,6 +4702,41 @@
           "synthetic"
         ]
       ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "columns": [
+        "#",
+        "Value"
+      ],
+      "types": [
+        "INT",
+        "TEXT"
+      ],
+      "fields": 4
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "ordered": [
+        [
+          1,
+          "two"
+        ],
+        [
+          2,
+          "one"
+        ]
+      ]
+    },
+    {
+      "backend": "rust",
+      "binary": true,
+      "name": "projects/alpha/instances/local/databases/1",
+      "json": true
     }
   ]
 }

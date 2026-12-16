@@ -3122,13 +3122,13 @@ queries and exports. [CI on 7cae9bb](https://github.com/devsecopslonghn/bytebase
 
 Task sheets and versioned files support PostgreSQL ON CONFLICT DO UPDATE
 for literal, DEFAULT and EXCLUDED assignments. Prior backup for those
-updates remains open. Full CI pending.
+updates remains open. [CI on 5ab657d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49879132780) passed all seven jobs in 0:31:44.
 
 ### 2026-12-17 PostgreSQL SQL editor pilot
 
 Measured the authenticated SQL editor on PostgreSQL with matched rows,
 history and audit. Broader workloads and production concurrency remain open.
-Full CI pending.
+[CI on 5ab657d](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49879132780) passed all seven jobs in 0:31:44.
 
 ### 2026-12-17 SQL editor request overhead
 
@@ -3138,3 +3138,8 @@ audit serializer omits rows before JSON conversion. Full CI pending.
 ### 2026-12-17 SQL editor pilot after request changes
 
 Repeated the one-client PostgreSQL pilot and preserved both raw datasets. Full CI pending.
+
+### 2026-12-17 Redis editor collection windows
+
+Standalone Redis editor reads include bounded LRANGE, ZRANGE, ZREVRANGE,
+ZRANK, ZREVRANK, TYPE, TTL and PTTL. Full CI pending.
