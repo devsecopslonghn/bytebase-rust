@@ -2801,3 +2801,9 @@ BB_MYSQL_PREFIX. Go and Rust each use separate loopback servers.
 Check the proposed restore in a disposable transaction and roll it back.
 Use ordinary integer columns for MariaDB. Generated columns still require
 MariaDB schema support.
+
+### MariaDB generated columns
+
+Accept known generation markers and bounded expressions. Compare
+SHOW CREATE TABLE and computed values on a second schema restored from
+the dump. Use the same generated-column backup cases on both engines.

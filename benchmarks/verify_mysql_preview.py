@@ -485,14 +485,10 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
             for table in ('reservefund','retained','deposits'):
                 execute(f'CREATE TABLE {table} LIKE held; INSERT INTO {table} VALUES (1,42)')
             managed.append(execute)
-            if engine=='MARIADB':
-                # MariaDB schema sync currently accepts ordinary integer columns.
-                execute('CREATE TABLE computed LIKE savings; INSERT INTO computed VALUES (1,42),(2,7)')
-            else:
-                execute("""CREATE TABLE computed(id INT PRIMARY KEY, amount BIGINT NOT NULL,
-                    doubled BIGINT GENERATED ALWAYS AS (amount * 2) STORED,
-                    remaining BIGINT GENERATED ALWAYS AS (amount - 1) VIRTUAL) ENGINE=InnoDB;
-                    INSERT INTO computed (id,amount) VALUES (1,42),(2,7)""")
+            execute("""CREATE TABLE computed(id INT PRIMARY KEY, amount BIGINT NOT NULL,
+                doubled BIGINT GENERATED ALWAYS AS (amount * 2) STORED,
+                remaining BIGINT GENERATED ALWAYS AS (amount - 1) VIRTUAL) ENGINE=InnoDB;
+                INSERT INTO computed (id,amount) VALUES (1,42),(2,7)""")
             clients.append((command,env))
             config=json.loads(admin_metadata(number))
             config['engine']=engine
@@ -518,8 +514,6 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                 (17,'INSERT INTO savings (id, amount) VALUES (4, 5), (3, 6);','FAILED','1\t5\n2\t-4\n3\t6',None),
                 (18,'INSERT INTO savings (id, amount) VALUES (4, 7),(5, 1); INSERT INTO savings (id, amount) VALUES (6, 2),(1, 3);','FAILED','1\t5\n2\t-4\n3\t6',None),
                 (26,'UPDATE charges SET fee=fee + 2, amount=amount - 2 WHERE id IN (1,2); UPDATE charges SET amount=12,fee=1 WHERE id=2;','DONE','1\t40\t5\n2\t12\t1','1\t42\t3\n2\t7\t5')]:
-            if engine=='MARIADB' and i in (12,13):
-                expected,archived = ('1\t43\n2\t7','1\t42') if i==12 else ('1\t43','2\t7')
             source='computed' if i in (12,13) else 'charges' if i==26 else 'savings'
             read=f'SELECT * FROM {source} ORDER BY id'
             if cancel_only:
@@ -568,7 +562,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                     assert name in restore,restore
                     if source=='charges':
                         assert restore.index('`fee` = VALUES(`fee`)') < restore.index('`amount` = VALUES(`amount`)'),restore
-                    if source=='computed' and engine=='MYSQL':
+                    if source=='computed':
                         assert 'doubled' not in restore and 'remaining' not in restore,restore
                     state['restore']=restore
                     state['restored']=execute('BEGIN; '+restore+'\n'+read+'; ROLLBACK;')
@@ -618,7 +612,7 @@ def backups(root,prefix,go,rust,ports,cancel_only,engine='MYSQL'):
                         originals=['1\t0\n2\t0','1\t42']
                         restored=before
                         if task==20:
-                            originals=['1\t5\n2\t-4','1\t43' if engine=='MARIADB' else '1\t43\t86\t42']
+                            originals=['1\t5\n2\t-4','1\t43\t86\t42']
                             assert state['rows']=='1\t0\n2\t0\n3\t6',state
                         elif task==21:
                             # Prior backup restores old values, leaving inserted rows intact.

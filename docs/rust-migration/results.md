@@ -6026,3 +6026,27 @@ Compared missing archives, skip requests, keyed changes, rollback
 previews and disposable restores. Included denial, cancellation during
 archive copy and restart with an existing archive.
 See benchmarks/results/m2-mariadb-archive-* for timing and suite totals.
+
+### 2026-12-16 MariaDB generated columns
+
+[CI 49704520837](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49704520837)
+on 870021e failed the periodic scan with three of four schemas present.
+The Rust log reported a refresh failure without identifying the target.
+On this release, manual sync passed on all three engines. A separate
+917 s run of the unchanged HA timing and assertions with added failure
+diagnostics passed 14 cases and all four schemas. The original CI
+failure remains unexplained.
+
+Archive CI had not started at local freeze.
+
+On base 99b413b, incremental check took 2 s and 29 focused tests
+took 35 s. The debug build took 27 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (541 passed, 5 ignored). One release build took 700 s.
+The 5 affected suites took 605 s on that release, with 325 paired
+cases, 72 Connect-Web calls and 24 Rust checks. Full CI pending.
+
+Compared stored and virtual expressions, dump replay, archive rows
+and restored values. The pinned MariaDB driver is in the Omni module
+selected by the Go source revision.
+See benchmarks/results/m2-mariadb-generated-* for timing and suite totals.

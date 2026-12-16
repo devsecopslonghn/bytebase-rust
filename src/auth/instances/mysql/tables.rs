@@ -359,7 +359,11 @@ pub(super) async fn read(
                 other => other,
             }
             .to_owned();
-            if !matches!(row.9.as_str(), "" | "auto_increment") || row.5.starts_with("timestamp") {
+            if !matches!(
+                row.9.as_str(),
+                "" | "auto_increment" | "STORED GENERATED" | "VIRTUAL GENERATED"
+            ) || row.5.starts_with("timestamp")
+            {
                 return Err(unsupported());
             }
         }
@@ -402,6 +406,37 @@ pub(super) async fn read(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn generated_columns_require_an_expression_and_known_storage() {
+        for (extra, expr, valid) in [
+            ("VIRTUAL GENERATED", "`qty` - 1", true),
+            ("STORED GENERATED", "`qty` * 2", true),
+            ("STORED GENERATED", "", false),
+            ("VIRTUAL GENERATED", "qty; SELECT 1", false),
+            ("UNKNOWN GENERATED", "qty", false),
+        ] {
+            let mut fields = Fields::default();
+            let result = fields.column((
+                "t".into(),
+                "total".into(),
+                1,
+                None,
+                "YES".into(),
+                "bigint".into(),
+                String::new(),
+                String::new(),
+                String::new(),
+                extra.into(),
+                expr.into(),
+            ));
+            assert_eq!(result.is_ok(), valid);
+            if valid {
+                assert_eq!(fields.columns[0]["generation"]["expression"], expr);
+                assert_eq!(fields.columns[0]["default"], "NULL");
+            }
+        }
+    }
 
     #[test]
     fn rejects_missing_key_columns_and_ordinal_gaps() {

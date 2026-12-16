@@ -38,7 +38,7 @@ CREATE DATABASE oceanbase;
 CREATE DATABASE __public;
 GRANT SHOW DATABASES ON *.* TO 'preview'@'127.0.0.1';
 GRANT SELECT ON `team db`.* TO 'preview'@'127.0.0.1';
-GRANT SELECT, CREATE, REFERENCES ON zulu.* TO 'preview'@'127.0.0.1';
+GRANT SELECT, CREATE, REFERENCES, INSERT ON zulu.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE, ALTER, DROP, INSERT, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         if worker:
@@ -181,10 +181,14 @@ def table_sync(prefix, number, urls, ports):
 
     execute("""CREATE TABLE sample (id INT PRIMARY KEY AUTO_INCREMENT,
         qty INT NOT NULL DEFAULT 7, note VARCHAR(40) DEFAULT 'hello',
+        doubled BIGINT GENERATED ALWAYS AS (qty * 2) STORED,
+        remaining BIGINT GENERATED ALWAYS AS (qty - 1) VIRTUAL,
         KEY by_note (note) IGNORED) ENGINE=InnoDB;
         CREATE TABLE unkeyed (a BIGINT, b CHAR(1), c DECIMAL(8,2) DEFAULT -4.25) ENGINE=InnoDB;""")
     metadata,dump,_ = refresh('MariaDB tables')
     assert len(metadata['schemas'][0]['tables'])==2 and ' IGNORED' in dump
+    sample = next(t for t in metadata['schemas'][0]['tables'] if t['name']=='sample')
+    assert [c['generation']['type'] for c in sample['columns'] if 'generation' in c]==['TYPE_STORED','TYPE_VIRTUAL']
     assert 'SQL_GENERATE_INVISIBLE_PRIMARY_KEY' not in dump
     execute("""CREATE TABLE parents (tenant INT NOT NULL, code INT NOT NULL,
         PRIMARY KEY (tenant,code)) ENGINE=InnoDB;
@@ -218,6 +222,8 @@ def table_sync(prefix, number, urls, ports):
     for table in ['sample','unkeyed','parents','children']:
         show = 'SHOW CREATE TABLE '+table
         assert execute(show)==execute(show,'zulu')
+    for database in ('alpha','zulu'):
+        assert execute('INSERT INTO sample(qty) VALUES (6); SELECT doubled,remaining FROM sample;',database).splitlines()[-1]=='12\t5'
     execute('ALTER TABLE children DROP FOREIGN KEY by_parent, DROP CONSTRAINT within_cap; ALTER TABLE sample DROP INDEX by_note;')
     _,dump,_ = refresh('MariaDB index removed')
     # Dropping the foreign key leaves its supporting index in MariaDB.
@@ -262,6 +268,7 @@ def main():
     mode.add_argument('--create-only',action='store_true')
     mode.add_argument('--dml-only',action='store_true')
     mode.add_argument('--backup-only',action='store_true')
+    mode.add_argument('--schema-only',action='store_true')
     args = parser.parse_args()
     source = args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
@@ -288,6 +295,9 @@ def main():
 
             records.extend(table_sync(args.prefix.resolve(), number, urls, [go,rust]))
 
+        if args.schema_only:
+            print(dict(cases=len(records),scope='schema-only',status='passed',source=PIN,services_cleaned=True))
+            return
         records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
     summary = dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output = Path('benchmarks/results/mariadb-preview-cases.json')

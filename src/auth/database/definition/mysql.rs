@@ -111,6 +111,8 @@ fn column(c: &Value, t: &Value, maria: bool) -> Result<String, ConnectError> {
     match attr(c, "default") {
         "" => {}
         "NULL" if c["nullable"] != true || c.get("generation").is_some() => {}
+        // MariaDB quotes the SQL NULL marker in synchronized metadata.
+        "'NULL'" if maria && c.get("generation").is_some() => {}
         "AUTO_INCREMENT" => sql.push_str(" AUTO_INCREMENT"),
         value if maria => sql.push_str(&format!(" DEFAULT {}", maria_default(value)?)),
         value => sql.push_str(&format!(" DEFAULT {value}")),
@@ -480,6 +482,22 @@ pub(super) fn render(meta: &Value, sdl: bool, maria: bool) -> Result<Export, Con
 mod tests {
     use super::*;
     use serde_json::json;
+    #[test]
+    fn maria_generated_column_omits_quoted_null_only_for_generation() {
+        let mut meta = json!({"name":"total","type":"bigint","nullable":true,"default":"'NULL'"});
+        assert!(
+            column(&meta, &json!({}), true)
+                .unwrap()
+                .ends_with(" DEFAULT NULL")
+        );
+        meta["generation"] = json!({"type":"TYPE_STORED","expression":"`qty` * 2"});
+        assert!(
+            column(&meta, &json!({}), true)
+                .unwrap()
+                .ends_with(" GENERATED ALWAYS AS (`qty` * 2) STORED")
+        );
+    }
+
     #[test]
     fn maria_synchronized_defaults() {
         assert_eq!(maria_default("'NULL'").unwrap(), "NULL");

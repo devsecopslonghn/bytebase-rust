@@ -2522,3 +2522,9 @@ schema reports missing metadata and leaves prior threads open.
 MariaDB data sheets use the archive planner for explicit integer keys.
 The preview API reads the completed backup log and reconstructs the SQL
 without applying it to the managed database.
+
+### MariaDB generated columns
+
+MariaDB introspection preserves generated expressions and the virtual
+or stored kind. Archive copy and restore select writable columns so the
+database recomputes the other values.

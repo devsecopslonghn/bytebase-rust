@@ -2913,3 +2913,8 @@ report missing metadata. Full CI including the real tick remains pending.
 
 The MariaDB worker can archive ordinary integer rows and preview
 restores. Generated columns and wider SQL remain open. Full CI pending.
+
+### 2026-12-16 MariaDB generated columns
+
+MariaDB sync and integer row recovery cover generated columns.
+Unsupported expression forms remain deferred. Full CI pending.

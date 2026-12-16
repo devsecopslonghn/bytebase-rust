@@ -442,7 +442,8 @@
         "frontend/src/modules/schema-editor/core/generateDiffDDL.ts",
         "backend/api/v1/instance_service.go",
         "backend/runner/schemasync/syncer.go",
-        "backend/plugin/db/drivers/result.go"
+        "backend/plugin/db/drivers/result.go",
+        "backend/runner/taskrun/database_migrate_executor.go"
       ],
       "source_symbols": [
         "DatabaseService",
@@ -467,7 +468,9 @@
         "getMultiFileSDL",
         "ListInstanceDatabase",
         "BatchSyncInstances",
-        "UpdateDataSource"
+        "UpdateDataSource",
+        "Syncer.trySyncAll",
+        "DatabaseMigrateExecutor.backupData"
       ],
       "contracts": [
         "GetDatabase and ordered BatchGetDatabases with project IAM, instance activation, effective environments and redacted data sources.",
@@ -494,7 +497,8 @@
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
-        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration."
+        "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -526,7 +530,8 @@
         "src/auth/instances/periodic.rs",
         "src/auth/database/definition/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
-        "src/auth/instances/preview.rs"
+        "src/auth/instances/preview.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_database_read.py",
@@ -572,7 +577,8 @@
         "benchmarks/connect-web-client/pg-preview.mjs",
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/results/m2-mariadb-tables-affected.json",
-        "benchmarks/results/m2-mariadb-constraints-affected.json"
+        "benchmarks/results/m2-mariadb-constraints-affected.json",
+        "benchmarks/results/m2-mariadb-generated-affected.json"
       ],
       "status": "implementing"
     },
@@ -3060,7 +3066,8 @@
         "backend/api/v1/instance_service.go",
         "backend/plugin/db/drivers/result.go",
         "proto/v1/v1/database_service.proto",
-        "proto/v1/v1/instance_service.proto"
+        "proto/v1/v1/instance_service.proto",
+        "backend/runner/taskrun/database_migrate_executor.go"
       ],
       "source_symbols": [
         "SyncDatabaseSchema",
@@ -3081,7 +3088,8 @@
         "UpdateDataSource",
         "GetDatabaseSchema",
         "GetDatabaseMetadata",
-        "Syncer.trySyncAll"
+        "Syncer.trySyncAll",
+        "DatabaseMigrateExecutor.backupData"
       ],
       "contracts": [
         "Drain the per-process queue every ten seconds and refresh supported PostgreSQL schemas with no migration history. Reload target ownership before execution, preserve configuration, suppress stale projection writes and persist queued failures. Check eligible PostgreSQL instances every fifteen minutes under advisory lock 1003 and queue due databases. Include generated backup tables in metadata and omit them from restore SQL. Broader engine coverage and restart behavior remain open.",
@@ -3098,7 +3106,8 @@
         "Validate loopback MariaDB password connections, synchronize instance catalogs and project empty MariaDB schemas.",
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
-        "Discover due MariaDB instances on the periodic tick and queue schema reads."
+        "Discover due MariaDB instances on the periodic tick and queue schema reads.",
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
       ],
       "dependencies": [
         "metadata"
@@ -3120,7 +3129,8 @@
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
-        "src/auth/instances/preview.rs"
+        "src/auth/instances/preview.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql/backup.rs"
       ],
       "checks": [
         "benchmarks/verify_database_sync.py",
@@ -3149,7 +3159,8 @@
         "benchmarks/results/m2-mariadb-preview-affected.json",
         "benchmarks/results/m2-mariadb-tables-affected.json",
         "benchmarks/results/m2-mariadb-constraints-affected.json",
-        "benchmarks/results/m2-mariadb-periodic-affected.json"
+        "benchmarks/results/m2-mariadb-periodic-affected.json",
+        "benchmarks/results/m2-mariadb-generated-affected.json"
       ],
       "status": "implementing"
     },
@@ -3245,7 +3256,8 @@
         "CreateRollout",
         "BatchRunTasks",
         "BatchCancelTaskRuns",
-        "PreviewTaskRunRollback"
+        "PreviewTaskRunRollback",
+        "Syncer.trySyncAll"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3304,7 +3316,8 @@
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
-        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
       ],
       "dependencies": [
         "metadata",
@@ -3451,7 +3464,8 @@
         "benchmarks/verify_mariadb_preview.py",
         "benchmarks/results/m2-mariadb-create-affected.json",
         "benchmarks/results/m2-mariadb-dml-affected.json",
-        "benchmarks/results/m2-mariadb-archive-affected.json"
+        "benchmarks/results/m2-mariadb-archive-affected.json",
+        "benchmarks/results/m2-mariadb-generated-affected.json"
       ],
       "status": "implementing"
     },
@@ -3743,7 +3757,8 @@
         "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics.",
         "Report unsynced MariaDB targets without closing review threads.",
         "Discover due MariaDB instances on the periodic tick and queue schema reads.",
-        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them."
+        "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
+        "Preserve MariaDB virtual and stored columns across sync, dump, archive and rollback."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3792,7 +3807,8 @@
         "benchmarks/verify_periodic_sync.py",
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_task_rollback.py",
-        "benchmarks/results/m2-mariadb-archive-affected.json"
+        "benchmarks/results/m2-mariadb-archive-affected.json",
+        "benchmarks/results/m2-mariadb-generated-affected.json"
       ],
       "status": "implementing"
     },
