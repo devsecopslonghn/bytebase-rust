@@ -2910,3 +2910,12 @@ Process export errors in statement order. For Redis SQL downloads,
 an earlier command failure wins over the missing SQL literal writer.
 A successful first command reports the unsupported SQL format even if
 a later command failed. Never generate PostgreSQL INSERTs for Redis.
+
+### MariaDB DDL review
+
+The pinned omni MariaDB reviewer checks explicit key removals in
+rule_require_primary_key.go and column membership separately in
+rule_require_primary_key_columns.go. A single DROP COLUMN triggers
+PK102 only when it removes the whole key. Adding back an explicitly
+removed key retires PK102 and keeps the independent DC101 thread. Leave
+versioned tables, routines and multi-action ALTER outside this subset.

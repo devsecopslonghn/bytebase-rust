@@ -2636,7 +2636,8 @@
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
-        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement."
+        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement.",
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
       ],
       "dependencies": [
         "github.com/bytebase/omni"
@@ -2661,7 +2662,8 @@
         "benchmarks/verify_mysql_preview.py",
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
         "benchmarks/results/m2-mysql-update-columns-affected.json",
-        "benchmarks/results/m2-review-drop-column-affected.json"
+        "benchmarks/results/m2-review-drop-column-affected.json",
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
       ],
       "status": "implementing"
     },
@@ -3115,7 +3117,8 @@
         "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads.",
         "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
         "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement.",
-        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets.",
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
       ],
       "dependencies": [
         "metadata"
@@ -3196,7 +3199,8 @@
         "benchmarks/verify_plan_reports.py",
         "benchmarks/results/m2-review-metadata-affected.json",
         "benchmarks/results/m2-review-drop-column-affected.json",
-        "benchmarks/results/m2-rollout-thread-hold-affected.json"
+        "benchmarks/results/m2-rollout-thread-hold-affected.json",
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
       ],
       "status": "implementing"
     },
@@ -3928,7 +3932,9 @@
         "DatabaseMigrateExecutor.ensureBaselineChangelog",
         "GetTLSConfig",
         "InstanceService.ListInstanceDatabase",
-        "DatabaseMigrateExecutor.runVersionedRelease"
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "ruleFindings",
+        "rulePriority"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3946,7 +3952,8 @@
         "Preserve MariaDB temporal defaults, automatic updates and invisible columns on sync and schema replay.",
         "Resolve missing migration inputs and preserve cancellation before terminal failure delivery.",
         "Validate MySQL-family TLS on loopback with a supplied CA and optional paired client credentials.",
-        "Track each declared integer column for later files in an ordered versioned release on InnoDB."
+        "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
+        "Check synchronized MariaDB key membership and explicit primary key removal. Preserve drop findings when later statements restore the key."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4004,7 +4011,8 @@
         "benchmarks/results/m2-task-prerequisites-affected.json",
         "benchmarks/verify_pg_tls.py",
         "benchmarks/results/m2-mysql-tls-affected.json",
-        "benchmarks/results/m2-mysql-release-columns-affected.json"
+        "benchmarks/results/m2-mysql-release-columns-affected.json",
+        "benchmarks/results/m2-mariadb-review-ddl-affected.json"
       ],
       "status": "implementing"
     },

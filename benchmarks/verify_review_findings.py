@@ -365,6 +365,33 @@ def verify(root, urls, ports, source, preview_only=False):
         catalog('mysql','app',['id','tenant'])
         review(statement,mysql,0,supersededCount=1)
 
+        # MariaDB consults the synchronized schema for an implicit loss.
+        maria=['instances/maria/databases/app']
+        catalog('maria','app',['id'])
+        review(statement,maria,1,postedCount=1)
+        catalog('maria','app',['id','tenant'])
+        review(statement,maria,0,supersededCount=1)
+        for url in urls:
+            sql(url,"""UPDATE policy SET payload='{"rules":[1,7,8,9,10,11]}'
+                       WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        review(statement,maria,1,postedCount=1)
+        review(statement,maria,1,keptCount=1)
+        key='ALTER TABLE orders DROP PRIMARY KEY;'
+        review(key,maria,2,postedCount=2,supersededCount=1)
+        review(key,maria,2,keptCount=2)
+        replacement=key+'\nALTER TABLE orders ADD PRIMARY KEY (tenant, price);'
+        review(replacement,maria,1,keptCount=1,supersededCount=1)
+        changes='\n'.join(['ALTER TABLE orders RENAME COLUMN price TO total;',
+                           'ALTER TABLE orders RENAME TO purchases;',
+                           'DROP TABLE archive_orders;', 'DROP VIEW open_orders;',
+                           'TRUNCATE TABLE scratch;'])
+        review(changes,maria,5,postedCount=5,supersededCount=1)
+        review(changes,maria,5,keptCount=5)
+        for url in urls:
+            sql(url,"""UPDATE policy SET payload='{"rules":["SYNTAX","REQUIRE_PRIMARY_KEY"]}'
+                       WHERE type='REVIEW_RULE' AND resource='projects/alpha'""")
+        review(replacement,maria,0,supersededCount=5)
+
         # A key-removal thread holds automatic rollout until a replacement
         # sheet restores a key under a new approval input version.
         correction(305,'pg','ALTER TABLE public.orders DROP COLUMN id;',restore)

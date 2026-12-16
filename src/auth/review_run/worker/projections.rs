@@ -73,18 +73,35 @@ pub(super) fn review_dialect<'a>(engine: &'a str, sql: &str) -> Option<&'a str> 
     if engine != "MARIADB" {
         return Some(engine);
     }
-    // Do not admit dialect-specific ALTER/DROP forms or executable ANALYZE.
+    // Only share syntax for the common forms. The classifier still checks
+    // every identifier and requires the whole statement to match.
     sql.lines()
         .filter(|line| !line.trim().is_empty())
         .all(|line| {
             let line = line.trim_start();
-            ["CREATE TABLE ", "INSERT INTO ", "UPDATE ", "DELETE FROM "]
-                .iter()
-                .any(|prefix| line.starts_with(prefix))
+            [
+                "CREATE TABLE ",
+                "INSERT INTO ",
+                "UPDATE ",
+                "DELETE FROM ",
+                "DROP TABLE ",
+                "DROP VIEW ",
+                "TRUNCATE ",
+            ]
+            .iter()
+            .any(|prefix| line.starts_with(prefix))
                 || (line.starts_with("ALTER TABLE ")
-                    && [" ADD PRIMARY KEY ", " ADD INDEX ", " ADD COLUMN "]
+                    && (line.ends_with(" DROP PRIMARY KEY;")
+                        || [
+                            " ADD PRIMARY KEY ",
+                            " ADD INDEX ",
+                            " ADD COLUMN ",
+                            " DROP COLUMN ",
+                            " RENAME COLUMN ",
+                            " RENAME TO ",
+                        ]
                         .iter()
-                        .any(|form| line.contains(form)))
+                        .any(|form| line.contains(form))))
         })
         .then_some("MYSQL")
 }
@@ -235,7 +252,9 @@ mod tests {
         for sql in [
             "ANALYZE DELETE FROM accounts;",
             "DROP SEQUENCE seq;",
-            "UPDATE t SET v=1;\nALTER TABLE t DROP PRIMARY KEY;",
+            "UPDATE t SET v=1;\nALTER TABLE t DROP PERIOD FOR valid_time;",
+            "ALTER TABLE t DROP SYSTEM VERSIONING;",
+            "ALTER TABLE t DROP CHECK ck;",
         ] {
             assert_eq!(super::review_dialect("MARIADB", sql), None);
         }

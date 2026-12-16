@@ -2638,3 +2638,9 @@ typed protobuf rows. Bulk replies move directly into string cells. The
 download path checks export permissions and grants, records history and
 omits archive bytes and passwords from audit. CSV, JSON and XLSX retain
 the integer row index and the value column.
+
+### MariaDB DDL review
+
+MariaDB uses the common parser for bounded ALTER, DROP and TRUNCATE
+forms. The review retains the original engine in the fingerprint. It tracks
+explicit primary key removals by table name through later additions.

@@ -2998,3 +2998,8 @@ results on wrong types. Full CI pending.
 
 Standalone Redis reads support CSV, JSON and XLSX downloads with
 statement-scoped export checks. Full CI pending.
+
+### 2026-12-16 MariaDB DDL review
+
+MariaDB review distinguishes dropping a column from dropping a primary
+key and tracks a later replacement. Full CI pending.

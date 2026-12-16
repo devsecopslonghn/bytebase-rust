@@ -6416,3 +6416,28 @@ revocation, changed targets and fields, error ordering, history and audit.
 Connect-Web decoded archives in both transport modes. Binary data, cluster
 routing and unrestricted command execution remain out of scope.
 See benchmarks/results/m2-redis-export-* for timing and suite totals.
+
+### 2026-12-16 MariaDB DDL review
+
+[CI 49754945905](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49754945905) passed all seven jobs on
+4cead6534ef73b49c10e2bfec092742d49ce93f4 in 31 min 50 s.
+
+[CI 49760646795](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49760646795) passed all seven jobs on
+6fb37513bf0a1982636964b3c153a4daa05d02cc in 34 min 14 s.
+
+On base 6fb3751, incremental check took 2 s and 32 focused tests
+took 29 s. The debug build took 26 s. The debug comparison took
+20 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (553 passed, 5 ignored). One release build took 708 s.
+The 7 affected suites took 242 s on that release, with 392 paired
+cases, 36 Connect-Web calls and 73 Rust checks. Full CI pending.
+
+The first debug comparison exposed a missed implicit key loss on MariaDB.
+The pinned reviewer has a separate schema-aware column rule. The corrected
+comparison covers single-column and composite keys.
+Compared explicit and implicit key changes, object removal, renames,
+truncation, repeated reviews, key restoration and policy changes on
+synchronized synthetic catalog rows. Compared review events, comment
+identity, thread status, audit and API responses. These checks exercise
+review decisions without applying DDL to a managed database.
+See benchmarks/results/m2-mariadb-review-ddl-* for timing and suite totals.

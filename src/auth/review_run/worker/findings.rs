@@ -190,6 +190,14 @@ pub(super) fn evaluate(
                 if matches!(v.rule, "REQUIRE_IS_NULL" | "REQUIRE_WHERE")
                     || (require_key && v.rule == "DISALLOW_DROP_CONSTRAINT")
                     || (dropped.is_some() && v.rule == "DISALLOW_DROP_OBJECT")
+                    || (target_engine == "MARIADB"
+                        && matches!(
+                            v.rule,
+                            "DISALLOW_DROP_OBJECT"
+                                | "DISALLOW_TRUNCATE"
+                                | "DISALLOW_RENAME"
+                                | "DISALLOW_DROP_CONSTRAINT"
+                        ))
                 {
                     continue;
                 }
@@ -316,6 +324,29 @@ fn merge(entries: Vec<&Entry>, distinct: usize) -> Option<(String, String, Vec<&
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn maria_reviews_explicit_key_changes_and_column_removals_separately() {
+        let check = |sql: &str, policy: &str| {
+            evaluate(sql, "s", "sha", vec!["db".into()], policy, "MARIADB", None)
+        };
+        let column = "ALTER TABLE orders DROP COLUMN id;";
+        assert!(check(column, "[1,11]").is_none());
+        assert_eq!(check(column, "[1,7]").unwrap().len(), 1);
+        let drop = "ALTER TABLE orders DROP PRIMARY KEY;";
+        let prior = check(drop, "[1,9,11]").unwrap();
+        assert_eq!(prior.len(), 2);
+        let fixed = format!("{drop}\nALTER TABLE orders ADD PRIMARY KEY (tenant, price);");
+        assert_eq!(check(&fixed, "[1,9,11]").unwrap(), prior[..1]);
+        assert!(check(&fixed, "[1,11]").unwrap().is_empty());
+        for other in [
+            "DROP TABLE IF EXISTS orders;",
+            "ALTER TABLE orders DROP COLUMN IF EXISTS id;",
+            "ALTER TABLE orders RENAME COLUMN id TO next_id, DROP COLUMN price;",
+        ] {
+            assert!(check(other, "[1,7,10,11]").is_none());
+        }
+    }
 
     #[test]
     fn synchronized_primary_key_replacement_retains_only_the_drop() {
