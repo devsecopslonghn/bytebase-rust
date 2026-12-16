@@ -12,11 +12,19 @@ struct Created {
     automatic: Vec<i64>,
 }
 
+// A manual request needs its exact precondition error. The same
+// decision after an automatic claim is an expected hold, not a failure.
+enum Hold {
+    Stale,
+    Draft,
+    Required,
+}
+
 async fn persist(
     tx: &Transaction<'_>,
     input: Input,
     tasks: Vec<Task>,
-) -> Result<Result<Created, ConnectError>, Error> {
+) -> Result<Result<Created, Hold>, Error> {
     let Input {
         automatic,
         project,
@@ -29,7 +37,7 @@ async fn persist(
     let key = format!("{project}/{plan}");
     tx.query_one("SELECT pg_advisory_xact_lock(1005,hashtext($1))", &[&key])
         .await?;
-    let stale = || Ok(Err(ConnectError::failed_precondition(STALE)));
+    let stale = || Ok(Err(Hold::Stale));
     if let Some(guard) = automatic {
         let Some(id) = issue else { return stale() };
         // ELIGIBLE validated the observed row. Reject any replacement,
@@ -93,7 +101,7 @@ async fn persist(
         let payload: Value = super::super::stored("bytebase.store.Issue", row.get(2))
             .map_err(|_| Error::Other("invalid issue".into()))?;
         if payload["draft"] == true {
-            return Ok(Err(ConnectError::failed_precondition(DRAFT)));
+            return Ok(Err(Hold::Draft));
         }
         let id: i64 = row.get(0);
         if (required || automatic.is_some())
@@ -105,7 +113,7 @@ async fn persist(
         Some((id, row.get(1)))
     } else {
         if required && !super::has_release(&current) {
-            return Ok(Err(ConnectError::failed_precondition(REQUIRED)));
+            return Ok(Err(Hold::Required));
         }
         None
     };
@@ -193,7 +201,8 @@ pub(super) async fn commit(
     input: Input,
     tasks: Vec<Task>,
     actor: &str,
-) -> Result<(), ConnectError> {
+) -> Result<bool, ConnectError> {
+    let automatic = input.automatic.is_some();
     let project = input.project.clone();
     let created = db
         .run(move |client| {
@@ -207,7 +216,18 @@ pub(super) async fn commit(
             })
         })
         .await
-        .map_err(|e| ConnectError::internal(format!("failed to create rollout tasks: {e}")))??;
+        .map_err(|e| ConnectError::internal(format!("failed to create rollout tasks: {e}")))?;
+    let created = match created {
+        Ok(value) => value,
+        Err(Hold::Stale | Hold::Draft) if automatic => return Ok(false),
+        Err(block) => {
+            return Err(ConnectError::failed_precondition(match block {
+                Hold::Stale => STALE,
+                Hold::Draft => DRAFT,
+                Hold::Required => REQUIRED,
+            }));
+        }
+    };
     if let Some((issue, status)) = created.issue {
         db.query("UPDATE issue SET status='DONE',updated_at=clock_timestamp() WHERE project=$1 AND id=$2 RETURNING id".into(),
             vec![Box::new(project.clone()),Box::new(issue)]).await.map_err(|_|ConnectError::internal("failed to update issue status"))?;
@@ -222,5 +242,5 @@ pub(super) async fn commit(
                 ConnectError::internal(format!("failed to create pending task runs for task {id}"))
             })?
     }
-    Ok(())
+    Ok(true)
 }

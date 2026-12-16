@@ -2888,3 +2888,10 @@ MySQL table. Dropping one part removes a PostgreSQL primary key. MySQL
 can retain other parts. Leave dependency analysis, mixed statements
 and unsupported catalog shapes for later work. The rule worker does
 not run DDL to test a finding.
+
+### Rollout holds and writer contention
+
+Skip target resolution and writer locks when a current review already
+holds the rollout. An automatic attempt that becomes stale or returns
+to draft rolls back without notifying the task scheduler. Manual requests
+retain the original failed precondition errors.

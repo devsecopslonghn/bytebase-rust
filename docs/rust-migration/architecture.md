@@ -2616,3 +2616,10 @@ synchronized schema before sorting. It applies the positive project
 CI sample limit to the direct target list in plan order, before grouping. DO101 covers the statement. PK102
 covers only databases losing their key. Each finding hashes its own sorted
 target list to keep comment identity stable when a plan reorders targets.
+
+### Rollout holds and writer contention
+
+The automatic rollout worker reads open thread state with the plan.
+It can still start a missing or stale review. An inline review can resolve
+the thread, so the worker refreshes that decision before building tasks.
+The transaction checks again for changes during target resolution.

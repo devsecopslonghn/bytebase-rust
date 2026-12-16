@@ -13,7 +13,9 @@ pub(super) struct Guard {
 }
 
 const ELIGIBLE: &str = r#"SELECT p.workspace,pl.config::text,i.id,i.creator,i.payload::text,
- COALESCE((p.setting->>'requireIssueApproval')::bool,false),r.status,r.payload::text
+ COALESCE((p.setting->>'requireIssueApproval')::bool,false),r.status,r.payload::text,
+ EXISTS(SELECT FROM issue_comment ic WHERE ic.project=i.project AND ic.issue_id=i.id
+        AND ic.thread_state='OPEN')
  FROM plan pl JOIN project p ON p.resource_id=pl.project
  JOIN issue i ON i.project=pl.project AND i.plan_id=pl.id
  LEFT JOIN plan_check_run c ON c.project=pl.project AND c.plan_id=pl.id
@@ -115,6 +117,10 @@ impl AuthService {
                 .as_str()
                 .is_none_or(str::is_empty)
         });
+        // A stale review must restart even with open findings. Completing
+        // it inline can supersede them, so only use the original thread
+        // snapshot while the current review is unchanged.
+        let mut open: bool = row.get(8);
         if self.review_v2 {
             let latest = row
                 .get::<_, Option<&str>>(7)
@@ -147,8 +153,19 @@ impl AuthService {
                         self.review_runs.notify_one();
                         return Ok(());
                     }
+                    if open {
+                        open = !db.query_static(
+                            "SELECT 1 FROM issue_comment WHERE project=$1 AND issue_id=$2::bigint AND thread_state='OPEN' LIMIT 1",
+                            vec![Box::new(project.clone()),Box::new(row.get::<_,i64>(2))],
+                        ).await.map_err(|_|error())?.is_empty();
+                    }
                 }
             }
+        }
+        // Do not make unrelated plans wait on a blocked plan's writer.
+        // persist still checks again under lock for newly opened threads.
+        if open {
+            return Ok(());
         }
         let tasks = pipeline::build(&db, row.get(0), &project, &config, None).await?;
         let input = Input {
@@ -164,8 +181,9 @@ impl AuthService {
             issue: Some(row.get(2)),
             approval: issue["approval"].clone(),
         };
-        write::commit(&db, input, tasks, row.get(3)).await?;
-        self.pending_tasks.notify_one();
+        if write::commit(&db, input, tasks, row.get(3)).await? {
+            self.pending_tasks.notify_one();
+        }
         Ok(())
     }
 }

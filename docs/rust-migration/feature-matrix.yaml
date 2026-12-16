@@ -1619,7 +1619,9 @@
         "backend/plugin/db/drivers/execute.go",
         "backend/runner/reviewrun/rule_review.go",
         "backend/plugin/parser/engines_test.go",
-        "backend/runner/schemasync/syncer.go"
+        "backend/runner/schemasync/syncer.go",
+        "backend/runner/taskrun/rollout_creator.go",
+        "backend/runner/reviewrun/scheduler.go"
       ],
       "source_symbols": [
         "RolloutService",
@@ -1670,7 +1672,9 @@
         "backupItemDatabases",
         "DatabaseMigrateExecutor.ensureBaselineChangelog",
         "DatabaseMigrateExecutor.dumpSchemaToHistory",
-        "DatabaseMigrateExecutor.runVersionedRelease"
+        "DatabaseMigrateExecutor.runVersionedRelease",
+        "RolloutCreator.reviewBlocksRollout",
+        "RolloutCreator.hasOpenThread"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1712,7 +1716,8 @@
         "Archive ordinary MariaDB integer rows before migration and preview SQL to restore them.",
         "Detect unsupported rollback engines before validating backup tables and preserve task session error ordering.",
         "MySQL 8 PROCESS denial blocks a first migration but leaves committed DDL intact when final sync fails.",
-        "Track each declared integer column for later files in an ordered versioned release on InnoDB."
+        "Track each declared integer column for later files in an ordered versioned release on InnoDB.",
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1761,7 +1766,8 @@
         "src/auth/review_run/worker/findings.rs",
         "src/auth/rollouts/scheduler/postgres/backup.rs",
         "src/auth/rollouts/sheet.rs",
-        "src/auth/review_run/worker/rules.rs"
+        "src/auth/review_run/worker/rules.rs",
+        "src/auth/rollouts/create/automatic.rs"
       ],
       "checks": [
         "benchmarks/verify_rollout_read.py",
@@ -1834,7 +1840,9 @@
         "benchmarks/results/m2-mariadb-dml-affected.json",
         "benchmarks/results/m2-mariadb-archive-affected.json",
         "benchmarks/results/m2-rollout-capabilities-affected.json",
-        "benchmarks/results/m2-mysql-release-columns-affected.json"
+        "benchmarks/results/m2-mysql-release-columns-affected.json",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/results/m2-rollout-thread-hold-affected.json"
       ],
       "status": "implementing"
     },
@@ -2708,17 +2716,22 @@
         "backend/runner/cleaner/data_cleaner.go",
         "backend/store/task_run.go",
         "backend/store/plan_check_run.go",
-        "backend/store/review_run.go"
+        "backend/store/review_run.go",
+        "backend/runner/taskrun/rollout_creator.go",
+        "backend/runner/reviewrun/scheduler.go"
       ],
       "source_symbols": [
         "DataCleaner.Run",
         "FailStaleTaskRuns",
         "FailStalePlanCheckRuns",
-        "FailStaleReviewRuns"
+        "FailStaleReviewRuns",
+        "RolloutCreator.reviewBlocksRollout",
+        "RolloutCreator.hasOpenThread"
       ],
       "contracts": [
         "Distinct Plan/Issue/Rollout/Stage/Task/Task Run; approval, retries, crash windows and restart recovery",
-        "Cancel a blocked web token purge at shutdown. Across restart and a longer row lock, finish retention before stale task, plan check and review scans while preserving live owners and approval versions."
+        "Cancel a blocked web token purge at shutdown. Across restart and a longer row lock, finish retention before stale task, plan check and review scans while preserving live owners and approval versions.",
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
       ],
       "dependencies": [
         "metadata",
@@ -2728,7 +2741,9 @@
       "rust_paths": [
         "src/main.rs",
         "src/auth/cleaner.rs",
-        "src/store/request.rs"
+        "src/store/request.rs",
+        "src/auth/rollouts/create/automatic.rs",
+        "src/auth/rollouts/create/write.rs"
       ],
       "checks": [
         "benchmarks/verify_retention.py",
@@ -2738,7 +2753,10 @@
         "benchmarks/results/retention-cases.json",
         "benchmarks/results/m2-cleaner-contention-baseline.json",
         "benchmarks/results/m2-cleaner-contention-affected.json",
-        "benchmarks/results/m2-cleaner-contention-timings.json"
+        "benchmarks/results/m2-cleaner-contention-timings.json",
+        "benchmarks/verify_rollout_automatic.py",
+        "benchmarks/verify_review_findings.py",
+        "benchmarks/results/m2-rollout-thread-hold-affected.json"
       ],
       "status": "implementing"
     },
@@ -3009,7 +3027,9 @@
         "backend/runner/plancheck/statement_report_executor.go",
         "backend/common/engines/engines.go",
         "backend/runner/plancheck/derive.go",
-        "proto/store/store/project.proto"
+        "proto/store/store/project.proto",
+        "backend/runner/taskrun/rollout_creator.go",
+        "backend/runner/reviewrun/scheduler.go"
       ],
       "source_symbols": [
         "Scheduler.scheduleReviewRuns",
@@ -3039,7 +3059,9 @@
         "errMetadataNotSynced",
         "DeriveCheckTargets",
         "ruleFindings",
-        "rulePriority"
+        "rulePriority",
+        "RolloutCreator.reviewBlocksRollout",
+        "RolloutCreator.hasOpenThread"
       ],
       "contracts": [
         "For automatic reviews on direct targets, replace stale slots and commit the claim separately from finding updates. Keep a RUNNING claim after a failed completion. Groups and gh-ost sheets eligible for inline completion still share the original transaction.",
@@ -3076,7 +3098,8 @@
         "Report unsynced MariaDB targets without closing review threads.",
         "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads.",
         "Apply ciSamplingSize before choosing the review engine, matching schema metadata and sorting fingerprints.",
-        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement."
+        "Filter PK102 by synchronized primary key membership independently of the DROP COLUMN finding on the same statement.",
+        "Restart stale reviews before checking open threads, avoid contending for a held writer and revalidate after resolving the rollout targets."
       ],
       "dependencies": [
         "metadata"
@@ -3103,7 +3126,9 @@
         "src/auth/database/diff.rs",
         "src/auth/rollouts.rs",
         "src/auth/rollouts/scheduler/postgres/mysql.rs",
-        "src/auth/plans/worker/reports.rs"
+        "src/auth/plans/worker/reports.rs",
+        "src/auth/rollouts/create/automatic.rs",
+        "src/auth/rollouts/create/write.rs"
       ],
       "checks": [
         "benchmarks/verify_plan_recovery.py",
@@ -3154,7 +3179,8 @@
         "benchmarks/results/m2-mariadb-periodic-affected.json",
         "benchmarks/verify_plan_reports.py",
         "benchmarks/results/m2-review-metadata-affected.json",
-        "benchmarks/results/m2-review-drop-column-affected.json"
+        "benchmarks/results/m2-review-drop-column-affected.json",
+        "benchmarks/results/m2-rollout-thread-hold-affected.json"
       ],
       "status": "implementing"
     },

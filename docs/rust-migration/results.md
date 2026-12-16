@@ -6347,3 +6347,23 @@ An open key finding held automatic rollout until the replacement sheet
 restored a primary key under a new approval input version.
 Coverage is bounded to one DROP COLUMN and an optional PostgreSQL replacement key on simple tables.
 See benchmarks/results/m2-review-drop-column-* for timing and suite totals.
+
+### 2026-12-16 Rollout holds and writer contention
+
+[CI 49744256230](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49744256230) passed all seven jobs on
+7de34d683f0b4ed642bf1eb5c8c2df42da173047 in 33 min 4 s.
+
+[CI 49749563999](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49749563999) on 07f2e71a3c50ddaf90db467d0911ca552490a9a7 was pending at local freeze.
+
+On base 07f2e71, incremental check took 9 s and 81 focused tests
+took 61 s. The debug build took 68 s. The debug comparison took
+40 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (550 passed, 5 ignored). One release build took 707 s.
+The 7 affected suites took 369 s on that release, with 411 paired
+cases, 28 Connect-Web calls and 73 Rust checks. Full CI pending.
+
+Compared open threads, resolution, review retries, rollback and manual
+rollout preconditions. The Rust contention test kept one writer locked
+on an already blocked plan while the remaining queue progressed. A thread
+introduced during target resolution still prevents a commit.
+See benchmarks/results/m2-rollout-thread-hold-* for timing and suite totals.

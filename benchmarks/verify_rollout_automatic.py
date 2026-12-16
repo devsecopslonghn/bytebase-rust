@@ -264,23 +264,25 @@ def check_commit_guards(url):
     with subprocess.Popen([pg_tool('psql'),'-X','-qAt','-v','ON_ERROR_STOP=1',url],
                           stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as writer:
         writer.stdin.write("SELECT pg_backend_pid();\n")
-        for i in range(301,308):
+        for i in range(300,308):
             writer.stdin.write(f"SELECT pg_advisory_lock(1005,hashtext('alpha/{i}'));\n")
         writer.stdin.flush()
         pid=int(writer.stdout.readline())
-        for _ in changes:
+        for _ in range(300,308):
             assert writer.stdout.readline()=='\n'
         sql(url,"""INSERT INTO plan(project,id,name,description,creator,config)
                 SELECT 'alpha',n,'race','','a@example.com',config-'hasRollout'
-                FROM plan CROSS JOIN generate_series(301,308) n WHERE project='alpha' AND id=201;
+                FROM plan CROSS JOIN generate_series(300,308) n WHERE project='alpha' AND id=201;
             INSERT INTO issue(project,id,plan_id,name,creator,status,type,payload)
                 SELECT 'alpha',n,n,'race','b@example.com','OPEN','DATABASE_CHANGE',payload
-                FROM issue CROSS JOIN generate_series(301,308) n WHERE project='alpha' AND id=201;
+                FROM issue CROSS JOIN generate_series(300,308) n WHERE project='alpha' AND id=201;
             INSERT INTO review_run(project,issue_id,status,payload)
                 SELECT 'alpha',n,'DONE',jsonb_build_object('approvalInputVersion','7'::text)
-                FROM generate_series(301,308) n;
+                FROM generate_series(300,308) n;
+            INSERT INTO issue_comment(project,issue_id,creator,thread_state,payload)
+                VALUES ('alpha',300,'a@example.com','OPEN','{"comment":"already blocked"}');
             INSERT INTO plan_check_run(project,id,plan_id,status,result)
-                SELECT 'alpha',n,n,'AVAILABLE','{"approvalInputVersion":"7"}' FROM generate_series(301,308) n""")
+                SELECT 'alpha',n,n,'AVAILABLE','{"approvalInputVersion":"7"}' FROM generate_series(300,308) n""")
         deadline=time.monotonic()+30
         for i,(label,stmt) in enumerate(changes,301):
             while sql(url,f"""SELECT count(*) FROM pg_locks WHERE locktype='advisory'
@@ -292,14 +294,18 @@ def check_commit_guards(url):
             writer.stdin.write(f"SELECT pg_advisory_unlock(1005,hashtext('alpha/{i}'));\n")
             writer.stdin.flush()
             assert writer.stdout.readline().strip()=='t'
+        # A prior open thread must not contend for the rollout writer.
+        # Keep plan 300 locked through completion of the queue barrier.
+        while not snapshot(url,308)['comments']:
+            assert time.monotonic()<deadline,snapshot(url,308)
+            time.sleep(.1)
+        assert sql(url,f"""SELECT count(*) FROM pg_locks WHERE locktype='advisory'
+            AND classid=1005 AND objid=hashtext('alpha/300')::oid AND NOT granted
+            AND {pid}=ANY(pg_blocking_pids(pid))""")=='0'
         writer.communicate(timeout=5)
         assert writer.returncode==0
-    # The next job on the same queue establishes that all earlier jobs returned.
-    while not snapshot(url,308)['comments']:
-        assert time.monotonic()<deadline,snapshot(url,308)
-        time.sleep(.1)
     records=[]
-    for i,label in enumerate([name for name,_ in changes],301):
+    for i,label in enumerate(['already blocked']+[name for name,_ in changes],300):
         state=snapshot(url,i)
         assert state['check']=='DONE' and state['issue'][0]==('CANCELED' if i==303 else 'OPEN'),state
         assert not any(state[k] for k in ('plan','tasks','comments','attempts')),state

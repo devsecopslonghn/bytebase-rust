@@ -685,6 +685,10 @@ def main():
         root = Path(tmp)
         with servers(root, args.go_binary.resolve(), args.binary.resolve(), prefix='review-findings') as (urls, g, r):
             cases, web, history = verify(root, urls, [g, r], args.source.resolve(), args.preview_only)
+    # Each correction initially leaves a thread open. An expected hold
+    # must not be reported as a failed background rollout check.
+    log=Path('benchmarks/results/review-findings-rust.log').read_text()
+    assert 'failed to check rollout after rollout request' not in log
     if args.preview_only:
         print(dict(scope='preview-only',source=PIN,cases=len(cases),status='passed',services_cleaned=True))
         return

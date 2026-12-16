@@ -2983,3 +2983,8 @@ InnoDB CREATE statement. MySQL reports PROCESS denial during baseline and final 
 
 The rule worker distinguishes PostgreSQL and MySQL column drops when
 a policy requires a primary key. Full CI pending.
+
+### 2026-12-16 Rollout holds and writer contention
+
+An open thread blocks automatic rollout before the writer lock. Review
+restart and the transaction guard remain active. Full CI pending.
