@@ -273,7 +273,8 @@ async fn run(
                 }
                 continue;
             }
-            if !constants.contains(hash) || !matches!(target.engine.as_str(), "MYSQL" | "POSTGRES")
+            if !constants.contains(hash)
+                || !matches!(target.engine.as_str(), "MYSQL" | "MARIADB" | "POSTGRES")
             {
                 return Err(unsupported());
             }
@@ -288,17 +289,12 @@ async fn run(
             let [source] = target.sources.as_slice() else {
                 return Err(unsupported());
             };
-            if target.engine != "POSTGRES" || source["type"] != "ADMIN" || source["useSsl"] == true
-            {
-                return Err(unsupported());
-            }
-            if target.standard {
-                crate::auth::instances::preview::connection(source, &service.secret)
-                    .map_err(|_| unsupported())?;
-            } else if let Err(message) = crate::auth::instances::preview::report_role(
+            if let Err(message) = crate::auth::instances::preview::report_driver(
+                &target.engine,
                 source,
                 &service.secret,
                 &target.database,
+                target.standard,
             )
             .await
             .ok_or_else(unsupported)?
@@ -312,8 +308,11 @@ async fn run(
             // The pinned parser still emits configuration errors on a constant
             // SELECT, including unsupported advisors configured as warnings.
             for rule in &target.rules {
-                if rule["engine"] != "POSTGRES" {
+                if rule["engine"] != target.engine {
                     continue;
+                }
+                if target.engine != "POSTGRES" {
+                    return Err(unsupported());
                 }
                 match rule["type"].as_str(){
                     Some("NAMING_IDENTIFIER_CASE")=>advices.push(json!({"status":"ERROR","code":1,

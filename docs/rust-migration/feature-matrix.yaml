@@ -1185,7 +1185,8 @@
         "updateIssuePayload",
         "GetSQLSummaryReport",
         "ReleaseService.CheckRelease",
-        "pgMode"
+        "pgMode",
+        "mysqlLogin"
       ],
       "contracts": [
         "GetPlan returns visible issue and approval fields, check run counts, database specs and rollout stages ordered by environment.",
@@ -1200,7 +1201,8 @@
         "Change sheets use the first complete gh-ost directive. Invalid flags prevent enqueue after plan persistence. Unsupported engines can return ghost sync errors. MySQL and MariaDB live sync checks remain pending.",
         "Report preconditions check stored sheet size, instance scope, target existence and selected unsupported engine cases. For numeric, ordinary string, Boolean and NULL projections under SQL Review V2, PostgreSQL and MySQL report missing schema or data sources. Plain PostgreSQL loopback targets can return an empty change summary. General syntax checks, DML estimates and live review remain open.",
         "Reset approval on submitted grant issue links in the same transaction as the plan spec revision.",
-        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1264,7 +1266,10 @@
         "benchmarks/results/plan-wakeup-cases.json",
         "benchmarks/results/m2-submitted-plans-affected.json",
         "benchmarks/verify_releases.py",
-        "benchmarks/results/m2-tenant-reports-affected.json"
+        "benchmarks/results/m2-tenant-reports-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -1472,7 +1477,8 @@
         "DatabaseService.DiffSchema",
         "GetSQLSummaryReport",
         "ReleaseService.CheckRelease",
-        "pgMode"
+        "pgMode",
+        "mysqlLogin"
       ],
       "contracts": [
         "GetRelease, ListReleases, ListReleaseCategories, CreateRelease, DeleteRelease, UndeleteRelease and the source UpdateRelease rejection. CheckRelease validates scoped versioned files, direct targets and groups, compares applied revisions and checks constant projections. Serialize new VCS identities by workspace and enforce the active window. Declarative analysis, arbitrary SQL and custom AI rules remain open.",
@@ -1480,7 +1486,8 @@
         "Execute one-table additive PostgreSQL SDL releases with typed statement logs, rollback history and no revision rows.",
         "Baseline new PostgreSQL targets and execute ordered SDL commands in one transaction.",
         "Match PostgreSQL additive DiffSchema previews with executed release commands on synchronized targets.",
-        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1513,7 +1520,10 @@
         "benchmarks/verify_database_metadata.py",
         "benchmarks/results/m2-sdl-preview-affected.json",
         "benchmarks/verify_plan_reports.py",
-        "benchmarks/results/m2-tenant-reports-affected.json"
+        "benchmarks/results/m2-tenant-reports-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -3183,7 +3193,8 @@
         "GetSQLSummaryReport",
         "errMetadataNotSynced",
         "ReleaseService.CheckRelease",
-        "pgMode"
+        "pgMode",
+        "mysqlLogin"
       ],
       "contracts": [
         "Evaluate submitted database issues after a committed DONE transition. Preserve drafts, current findings and concurrent edits. Check approval versions and run generation before writing.",
@@ -3191,7 +3202,8 @@
         "Licensed create and direct change targets can select the first matching source template before project fallback. SQL classification remains pending. Current approvals can trigger rollout creation after a successful check.",
         "Background consumers share the 30-second active replica count with Actuator.",
         "Resolve unsynced metadata before SQL analysis and preserve review errors, approval versions and open threads.",
-        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "metadata"
@@ -3226,7 +3238,10 @@
         "benchmarks/verify_review_unsynced.py",
         "benchmarks/results/m2-review-metadata-affected.json",
         "benchmarks/verify_releases.py",
-        "benchmarks/results/m2-tenant-reports-affected.json"
+        "benchmarks/results/m2-tenant-reports-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/verify_mariadb_preview.py",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -4212,7 +4227,9 @@
         "backend/component/export/csv.go",
         "backend/component/export/json.go",
         "backend/component/export/xlsx.go",
-        "proto/v1/v1/project_service.proto"
+        "proto/v1/v1/project_service.proto",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/api/v1/release_service_check.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -4258,7 +4275,10 @@
         "SQLService.Export",
         "doExport",
         "DatabaseMigrateExecutor.adminDriver",
-        "pgMode"
+        "pgMode",
+        "GetSQLSummaryReport",
+        "ReleaseService.CheckRelease",
+        "mysqlLogin"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4291,7 +4311,8 @@
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
-        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4328,7 +4349,9 @@
         "src/auth/rollouts/runs/rollback/mysql.rs",
         "src/auth/projections.rs",
         "src/auth/database_target.rs",
-        "src/auth/rollouts/scheduler/postgres/execute.rs"
+        "src/auth/rollouts/scheduler/postgres/execute.rs",
+        "src/auth/plans/worker/reports.rs",
+        "src/auth/releases/check.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -4374,7 +4397,8 @@
         "benchmarks/verify_task_run_cancel.py",
         "benchmarks/results/m2-prior-backup-errors-affected.json",
         "benchmarks/verify_task_pg_commit.py",
-        "benchmarks/results/m2-task-tenant-affected.json"
+        "benchmarks/results/m2-task-tenant-affected.json",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -4460,7 +4484,9 @@
         "frontend/src/utils/v1/sql.ts",
         "backend/component/export/csv.go",
         "backend/component/export/xlsx.go",
-        "proto/v1/v1/project_service.proto"
+        "proto/v1/v1/project_service.proto",
+        "backend/runner/plancheck/statement_report_executor.go",
+        "backend/api/v1/release_service_check.go"
       ],
       "source_symbols": [
         "storepb.Engine_MYSQL",
@@ -4521,7 +4547,10 @@
         "SQLService.Export",
         "doExport",
         "DatabaseMigrateExecutor.adminDriver",
-        "pgMode"
+        "pgMode",
+        "GetSQLSummaryReport",
+        "ReleaseService.CheckRelease",
+        "mysqlLogin"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -4578,7 +4607,8 @@
         "Exclude rows before serializing SQL audit metadata. Preserve grant, errors, time zone, history and statement order under PostgreSQL pipelining.",
         "Review and run MySQL and MariaDB same-column VALUES assignments on duplicate keys. Exclude these from plain insert backup and rollback handling.",
         "Report prior backup transformation failure before executing a MySQL or MariaDB upsert. Check archive database visibility first and honor persisted per-run skips.",
-        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB."
+        "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4615,7 +4645,9 @@
         "src/auth/database/definition.rs",
         "src/auth/database/definition/mysql.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/database_target.rs"
+        "src/auth/database_target.rs",
+        "src/auth/plans/worker/reports.rs",
+        "src/auth/releases/check.rs"
       ],
       "checks": [
         "benchmarks/verify_task_rollback.py",
@@ -4688,7 +4720,8 @@
         "benchmarks/verify_task_run_cancel.py",
         "benchmarks/results/m2-prior-backup-errors-affected.json",
         "benchmarks/verify_task_pg_commit.py",
-        "benchmarks/results/m2-task-tenant-affected.json"
+        "benchmarks/results/m2-task-tenant-affected.json",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },
@@ -4806,7 +4839,8 @@
         "DatabaseMigrateExecutor.runVersionedRelease",
         "DatabaseCreateExecutor.RunOnce",
         "GetSQLSummaryReport",
-        "ReleaseService.CheckRelease"
+        "ReleaseService.CheckRelease",
+        "mysqlLogin"
       ],
       "contracts": [
         "UpdateDataSource retains unmasked inline TLS fields, checks replacement pairs together and clears material on disable.",
@@ -4845,7 +4879,8 @@
         "Run supported PostgreSQL tenant DML as the current database owner. Fail before migration history if role selection is denied. Ignore the PostgreSQL option for MySQL and MariaDB.",
         "Check database owner membership during prior backup and again before tenant migration. Preserve role error ordering and archive ownership.",
         "Provision as the maintenance login. Execute supported declarative changes as the tenant owner after logging the release file.",
-        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice."
+        "Verify the live PostgreSQL database owner role before producing a constant tenant report. Project role errors into the plan result and per-file release advice.",
+        "Validate supported MySQL and MariaDB connections for constant SELECT plan reports and release checks without sending the sheet to the target."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -4945,7 +4980,8 @@
         "benchmarks/results/m2-tenant-provisioning-affected.json",
         "benchmarks/verify_plan_reports.py",
         "benchmarks/verify_releases.py",
-        "benchmarks/results/m2-tenant-reports-affected.json"
+        "benchmarks/results/m2-tenant-reports-affected.json",
+        "benchmarks/results/m2-innodb-reports-affected.json"
       ],
       "status": "implementing"
     },

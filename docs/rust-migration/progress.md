@@ -3166,16 +3166,22 @@ migrations no longer stall on a PostgreSQL project option. [CI on 53b3b0c](https
 
 PostgreSQL tenant execution includes bounded DDL, prior backup and
 versioned releases. Declarative releases and database creation with tenant
-mode remain open. Full CI pending.
+mode remain open. [CI on ae87d81](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49915460903) passed all seven jobs in 0:30:59.
 
 ### 2026-12-17 PostgreSQL tenant provisioning and schema releases
 
 Tenant mode selects the database owner for supported declarative releases
 and leaves provisioning on the maintenance login. Tenant SQL report and
-release check support remain open. Full CI pending.
+release check support remain open. [CI on ae87d81](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49915460903) passed all seven jobs in 0:30:59.
 
 ### 2026-12-17 PostgreSQL tenant SQL summary reports
 
 Plan reports and CheckRelease evaluate owner membership for bounded
 constant PostgreSQL projections. Other statement forms and connection
 modes remain open. Full CI pending.
+
+### 2026-12-17 InnoDB SQL summary reports
+
+MySQL and MariaDB constant batches are eligible for plan reports and
+release checks with a supported admin source. Nonconstant statements and
+engine-specific release rules remain open. Full CI pending.

@@ -3160,3 +3160,9 @@ A denied owner role is an error result for the plan and an advice for
 the affected release file. Keep the existing restrictions on statement
 grammar, transport and project scope. Connection failures outside the
 verified driver contract remain unsupported.
+
+### InnoDB SQL summary checks
+
+Use the existing bounded constant grammar on synchronized MySQL and
+MariaDB targets. Leave release checks with engine-specific advisor rules
+unsupported until their findings can be compared with the pinned parser.

@@ -7118,7 +7118,7 @@ took 9 s. The debug build took 30 s. The debug comparison took
 88 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 725 s.
 The 11 affected suites took 467 s on that release, with 274 paired
-cases, 12 Connect-Web calls and 7 Rust checks. Full CI pending.
+cases, 12 Connect-Web calls and 7 Rust checks. [CI on ae87d81](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49915460903) passed all seven jobs in 0:30:59.
 
 Compared role selection errors inside prior backup and the owner of both
 archived and newly created tables. A non-inheriting release login exercises
@@ -7136,7 +7136,7 @@ took 10 s. The debug build took 17 s. The debug comparison took
 20 s. Both descriptor checks, fmt, strict Clippy and workspace
 tests passed (582 passed, 5 ignored). One release build took 726 s.
 The 8 affected suites took 374 s on that release, with 171 paired
-cases, 16 Connect-Web calls and 14 Rust checks. Full CI pending.
+cases, 16 Connect-Web calls and 14 Rust checks. [CI on ae87d81](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49915460903) passed all seven jobs in 0:30:59.
 
 Compared the owner of a declarative table across create, unchanged,
 failed and corrected releases. A denied driver must retain the last
@@ -7162,3 +7162,21 @@ membership grant. Checked persisted PlanCheckRun results and API reads, release
 advice, authorization, project state, audit, REST and Connect-Web. Rechecked
 migration execution and backup using the same owner lookup.
 See benchmarks/results/m2-tenant-reports-* for timing and suite totals.
+
+### 2026-12-17 InnoDB SQL summary reports
+
+
+Prior grouped CI pending.
+
+On base b9afc78, incremental check took 2 s and 67 focused tests
+took 45 s. The debug build took 15 s. The debug comparison took
+67 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (582 passed, 5 ignored). One release build took 726 s.
+The 8 affected suites took 240 s on that release, with 458 paired
+cases, 164 Connect-Web calls and 44 Rust checks. Full CI pending.
+
+The first MySQL debug comparison exposed a missing STATEMENT_TYPE_UNSPECIFIED. Kept this distinct classification for both InnoDB engines. Checked constant projections against synchronized project databases in
+the MySQL editor and MariaDB schema suites. Compared persisted plan reports,
+GetPlanCheckRun, anonymous denial, REST and Connect release checks, risk,
+audit and unchanged releases, sheets and references.
+See benchmarks/results/m2-innodb-reports-* for timing and suite totals.

@@ -128,26 +128,25 @@ async fn projection_report(
             "admin data source not found for instance {instance:?}"
         )));
     }
-    // Omni opens a lazy PostgreSQL handle. Tenant mode pings and switches
-    // role, and external credentials and TLS require additional validation.
     let [source] = sources.as_slice() else {
         return None;
     };
-    if row.get::<_, Option<&str>>(3) != Some("POSTGRES")
-        || row.get::<_, Option<&str>>(5) != Some(project)
-        || source["type"] != "ADMIN"
-        || source["useSsl"] == true
-    {
+    if row.get::<_, Option<&str>>(5) != Some(project) {
         return None;
     }
-    if row.get::<_, bool>(8) {
-        crate::auth::instances::preview::connection(source, secret).ok()?;
-    } else if let Err(message) =
-        crate::auth::instances::preview::report_role(source, secret, database).await?
+    let engine = row.get::<_, Option<&str>>(3)?;
+    if let Err(message) =
+        crate::auth::instances::preview::report_driver(engine, source, secret, database, row.get(8))
+            .await?
     {
         return Some(error(message));
     }
-    Some(json!({"status":"SUCCESS","title":"OK","sqlSummaryReport":{"changedResources":{}}}))
+    let mut summary = json!({"changedResources":{}});
+    // The InnoDB classifiers include one distinct unspecified type for SELECT.
+    if matches!(engine, "MYSQL" | "MARIADB") {
+        summary["statementTypes"] = json!(["STATEMENT_TYPE_UNSPECIFIED"]);
+    }
+    Some(json!({"status":"SUCCESS","title":"OK","sqlSummaryReport":summary}))
 }
 
 pub(super) async fn evaluate(

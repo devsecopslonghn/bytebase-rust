@@ -2884,3 +2884,10 @@ Constant SELECT checks use the same owner lookup as migration attempts.
 In tenant mode a short-lived target connection verifies role membership
 without executing the submitted sheet. Standard reports keep lazy connection
 validation. The plan worker rechecks the generation before writing results.
+
+### InnoDB SQL summary checks
+
+Plan and release SQL summaries share driver selection. MySQL and
+MariaDB validate connection options lazily for constant projections after
+project and schema resolution. PostgreSQL tenant checks verify the owner
+on a live connection.

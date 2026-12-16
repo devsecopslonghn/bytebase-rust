@@ -298,11 +298,29 @@ pub(in crate::auth) async fn set_database_owner(
 
 // Constant projections do not execute the submitted SQL. The PostgreSQL
 // tenant driver still opens a connection and checks role membership.
-pub(in crate::auth) async fn report_role(
+pub(in crate::auth) async fn report_driver(
+    engine: &str,
     source: &Value,
     secret: &str,
     database: &str,
+    standard: bool,
 ) -> Option<Result<(), String>> {
+    if source["type"] != "ADMIN" || source["useSsl"] == true {
+        return None;
+    }
+    match engine {
+        "MYSQL" | "MARIADB" => {
+            // Both drivers open lazily and ignore the PostgreSQL tenant flag.
+            super::mysql::options(source, secret).ok()?;
+            return Some(Ok(()));
+        }
+        "POSTGRES" if standard => {
+            connection(source, secret).ok()?;
+            return Some(Ok(()));
+        }
+        "POSTGRES" => {}
+        _ => return None,
+    }
     tokio::time::timeout(Duration::from_secs(10), async {
         let client = source_client(source, secret, Some(database), "bytebase-report")
             .await
