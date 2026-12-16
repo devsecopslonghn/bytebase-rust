@@ -215,15 +215,6 @@ SET SQL_MODE=@OLD_SQL_MODE;
 
 // A missing or unsupported object must not replace a stored projection
 // with an empty one. Take the timestamp before reading the managed catalog.
-pub(in crate::auth) async fn read_schema(
-    source: &Value,
-    secret: &str,
-    name: &str,
-    backup_available: bool,
-) -> Result<crate::store::schema_history::Snapshot, ConnectError> {
-    read_schema_for_engine(false, source, secret, name, backup_available).await
-}
-
 pub(in crate::auth) async fn read_schema_for_engine(
     maria: bool,
     source: &Value,

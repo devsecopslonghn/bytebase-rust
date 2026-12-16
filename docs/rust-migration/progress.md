@@ -2898,3 +2898,8 @@ DML and versioned releases on MariaDB remain open. Full CI pending.
 
 ReviewRun handles bounded MariaDB create and additive changes and
 DML predicates. Full dialect coverage remains open. Full CI pending.
+
+### 2026-12-16 MariaDB data migrations
+
+The MariaDB worker handles bounded integer DML with transaction
+directives, additive DDL and versioned files. Row archives remain open. Full CI pending.

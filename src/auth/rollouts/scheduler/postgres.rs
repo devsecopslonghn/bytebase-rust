@@ -1,4 +1,4 @@
-//! Bounded PostgreSQL and MySQL execution for backed, project-scoped migration sheets.
+//! Bounded PostgreSQL, MySQL and MariaDB execution for backed, project-scoped migration sheets.
 mod backup;
 mod baseline;
 mod create;
@@ -51,8 +51,7 @@ const NEXT:&str="SELECT r.project,r.id,t.plan_id,t.id,t.instance,t.db_name,t.env
  LEFT JOIN sheet_blob b ON b.sha256=ref.sha256
  LEFT JOIN release v ON v.project=t.project AND NOT v.deleted
     AND t.payload->>'release'='projects/'||t.project||'/releases/'||v.release_id
- WHERE r.status='AVAILABLE' AND (i.metadata->>'engine' IN ('POSTGRES','MYSQL')
-   OR (i.metadata->>'engine'='MARIADB' AND t.type='DATABASE_CREATE'))
+ WHERE r.status='AVAILABLE' AND i.metadata->>'engine' IN ('POSTGRES','MYSQL','MARIADB')
  AND ((t.type='DATABASE_MIGRATE' AND d.instance IS NOT NULL AND t.environment=COALESCE(d.environment,i.environment))
    OR (t.type='DATABASE_CREATE' AND t.db_name IS NOT NULL AND t.environment IS NOT NULL
        AND octet_length(pl.config::text)<=32768 AND NOT t.payload ? 'release'
@@ -94,6 +93,7 @@ struct Attempt {
     replica: String,
     work: Work,
     source: Value,
+    maria: bool,
     config: Option<Config>,
     retries: u32,
     prior_backup: backup::Plan,
@@ -108,13 +108,14 @@ impl Attempt {
     ) -> Option<Self> {
         let retries = row.get::<_, &str>(10).parse::<i32>().ok()?.max(0) as u32;
         let meta: Value = serde_json::from_str(row.get(9)).ok()?;
+        let maria = meta["engine"] == "MARIADB";
         let (work, prior_backup) = if row.get::<_, &str>(19) == "DATABASE_CREATE" {
             (
                 Work::Create(create::Database::parse(&row, &meta)?),
                 backup::Plan::Disabled,
             )
         } else if !row.get::<_, &str>(16).is_empty() {
-            let mysql = meta["engine"] == "MYSQL";
+            let mysql = maria || meta["engine"] == "MYSQL";
             if mysql {
                 row.get::<_, &str>(11).parse::<bool>().ok()?;
                 row.get::<_, &str>(12).parse::<bool>().ok()?;
@@ -123,7 +124,7 @@ impl Attempt {
             // Each file records a revision, regardless of the task backup flag.
             let release = release::Release::load(tx, &row, retries, mysql).await?;
             (Work::Versioned(release), backup::Plan::Disabled)
-        } else if meta["engine"] == "MYSQL" {
+        } else if maria || meta["engine"] == "MYSQL" {
             let backup = row.get::<_, &str>(11).parse::<bool>().ok()?
                 && !row.get::<_, &str>(12).parse::<bool>().ok()?;
             let sql: &str = row.get(7);
@@ -131,6 +132,10 @@ impl Attempt {
                 return None;
             }
             let script = mysql::Script::parse(sql)?;
+            // MariaDB row archives need a separate copy and restore contract.
+            if maria && !script.supports_mariadb(backup) {
+                return None;
+            }
             let plan = if backup {
                 script.backup_plan(row.get(5))?
             } else {
@@ -168,9 +173,6 @@ impl Attempt {
         let database: String = row.get(5);
         let id: i64 = row.get(1);
         let config = if matches!(meta["engine"].as_str(), Some("MYSQL" | "MARIADB")) {
-            if meta["engine"] == "MARIADB" && !matches!(work, Work::Create(_)) {
-                return None;
-            }
             if !matches!(work, Work::Create(_) | Work::Mysql(_) | Work::Versioned(_)) {
                 return None;
             }
@@ -201,6 +203,7 @@ impl Attempt {
             replica: service.replica_id.to_string(),
             work,
             source,
+            maria,
             config,
         })
     }
@@ -397,7 +400,8 @@ impl AuthService {
             let inspect = async {
                 if job.config.is_none() {
                     let backup:bool=db.query_one("SELECT EXISTS(SELECT FROM db WHERE instance=$1 AND name='bbdataarchive' AND NOT deleted)",&[&job.instance]).await?.get(0);
-                    let Ok(snapshot) = crate::auth::instances::mysql::read_schema(
+                    let Ok(snapshot) = crate::auth::instances::mysql::read_schema_for_engine(
+                        job.maria,
                         &job.source,
                         &self.secret,
                         &job.database,

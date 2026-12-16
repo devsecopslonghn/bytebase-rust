@@ -5965,3 +5965,24 @@ engine even when sharing the MySQL parser. Compared primary key and DML findings
 retained and superseded threads. Included a crash and restart on
 MariaDB review metadata with a nested NULL predicate.
 See benchmarks/results/m2-mariadb-review-* for timing and suite totals.
+
+### 2026-12-16 MariaDB data migrations
+
+[CI 49691540368](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49691540368) passed all seven jobs on
+3fa12447c0e7957362cb579b77737400669c0f75 in 29 min 2 s.
+
+[CI 49695948466](https://github.com/devsecopslonghn/bytebase-rust/actions/runs/49695948466) on 596f30d2a6c92edd1cee01261e1b088a0eaec181 was pending at local freeze.
+
+On base 596f30d, incremental check took 4 s and 14 focused tests
+took 45 s. The debug build took 45 s. The debug comparison took
+154 s. Both descriptor checks, fmt, strict Clippy and workspace
+tests passed (539 passed, 5 ignored). One release build took 701 s.
+The 5 affected suites took 418 s on that release, with 200 paired
+cases, 36 Connect-Web calls and 20 Rust checks. Full CI pending.
+
+Compared InnoDB balances, transfers, audit counts, webhook deliveries,
+command logs and changelog history after duplicate keys, cancellation
+under lock and timeouts. Restarted after interruption before commit,
+after commit, between autocommit statements and after schema sync.
+Compared revision skips, retries, reactivation, DDL and raw dumps.
+See benchmarks/results/m2-mariadb-dml-* for timing and suite totals.

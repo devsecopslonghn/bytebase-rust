@@ -1589,7 +1589,8 @@
         "REQUIRE_PRIMARY_KEY",
         "REQUIRE_WHERE",
         "REQUIRE_IS_NULL",
-        "DatabaseCreateExecutor.RunOnce"
+        "DatabaseCreateExecutor.RunOnce",
+        "DatabaseMigrateExecutor.RunOnce"
       ],
       "contracts": [
         "GetRollout and ListRollouts read plans with hasRollout, order stages by workspace configuration and tasks by ID, and project skipped, sheet and release state. List supports task_type and update_time filters.",
@@ -1626,7 +1627,8 @@
         "Preserve prior backup ranges and rollback previews across MySQL transaction directives and independent commits.",
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
-        "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs."
+        "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
       ],
       "dependencies": [
         "transport-connect-gateway",
@@ -1744,7 +1746,8 @@
         "benchmarks/results/m2-mysql-insert-columns-affected.json",
         "benchmarks/results/m2-mysql-update-columns-affected.json",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mariadb-create-affected.json"
+        "benchmarks/results/m2-mariadb-create-affected.json",
+        "benchmarks/results/m2-mariadb-dml-affected.json"
       ],
       "status": "implementing"
     },
@@ -3229,7 +3232,8 @@
         "getMultiFileSDL",
         "DatabaseCreateExecutor.RunOnce",
         "CreateRollout",
-        "BatchRunTasks"
+        "BatchRunTasks",
+        "BatchCancelTaskRuns"
       ],
       "contracts": [
         "Wake on CreateRollout and BatchRunTasks or poll every five seconds. Check the replica limit and take advisory transaction lock 1001 before scheduling.",
@@ -3286,7 +3290,8 @@
         "Validate all integer INSERT columns in statement order during review and execution across release revisions.",
         "Check independent multi-column updates in MySQL review, execution, backup and restore.",
         "Retain composite MySQL foreign key order and CHECK enforcement in synchronized metadata and schema exports.",
-        "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs."
+        "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
       ],
       "dependencies": [
         "metadata",
@@ -3430,7 +3435,8 @@
         "benchmarks/connect-web-client/schema-export.mjs",
         "benchmarks/results/m2-mysql-sync-constraints-affected.json",
         "benchmarks/verify_mariadb_preview.py",
-        "benchmarks/results/m2-mariadb-create-affected.json"
+        "benchmarks/results/m2-mariadb-create-affected.json",
+        "benchmarks/results/m2-mariadb-dml-affected.json"
       ],
       "status": "implementing"
     },
@@ -3680,7 +3686,8 @@
         "backend/runner/taskrun/database_create_executor.go",
         "backend/runner/taskrun/running_scheduler.go",
         "backend/runner/reviewrun/rule_executor.go",
-        "backend/runner/reviewrun/rule_review.go"
+        "backend/runner/reviewrun/rule_review.go",
+        "backend/runner/taskrun/database_migrate_executor.go"
       ],
       "source_symbols": [
         "storepb.Engine_MARIADB",
@@ -3702,7 +3709,9 @@
         "BatchRunTasks",
         "RuleExecutor.review",
         "ReviewsEngine",
-        "GetReviewRun"
+        "GetReviewRun",
+        "DatabaseMigrateExecutor.RunOnce",
+        "BatchCancelTaskRuns"
       ],
       "contracts": [
         "Independent connection/auth/TLS, execution, introspection, schema diff and review coverage; capability details pending",
@@ -3711,7 +3720,8 @@
         "Preserve MariaDB column defaults, index visibility and table definitions in synchronized metadata and dumps.",
         "Preserve MariaDB foreign keys and column and table checks across synchronization, DDL reads and dump restoration.",
         "Reserve and create a MariaDB database from a verified plan and sheet, project its schema and recover abandoned task runs.",
-        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery."
+        "Review synchronized MariaDB primary key and DML changes with retries, thread supersession and replica recovery.",
+        "Execute bounded MariaDB integer DML, additive DDL and versioned changes and preserve transaction, cancellation and replica recovery semantics."
       ],
       "dependencies": [
         "github.com/bytebase/omni",
@@ -3734,7 +3744,8 @@
         "src/auth/rollouts/scheduler/postgres/create.rs",
         "src/auth/rollouts/scheduler/postgres.rs",
         "src/auth/review_run/worker/projections.rs",
-        "src/auth/review_run/worker/findings.rs"
+        "src/auth/review_run/worker/findings.rs",
+        "src/auth/rollouts/scheduler/postgres/mysql.rs"
       ],
       "checks": [
         "benchmarks/verify_mariadb_preview.py",
@@ -3747,7 +3758,9 @@
         "benchmarks/verify_rollout_database.py",
         "benchmarks/results/m2-mariadb-create-affected.json",
         "benchmarks/verify_review_findings.py",
-        "benchmarks/results/m2-mariadb-review-affected.json"
+        "benchmarks/results/m2-mariadb-review-affected.json",
+        "benchmarks/verify_mysql_preview.py",
+        "benchmarks/results/m2-mariadb-dml-affected.json"
       ],
       "status": "implementing"
     },

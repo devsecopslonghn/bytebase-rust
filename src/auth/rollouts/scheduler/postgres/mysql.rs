@@ -180,6 +180,10 @@ impl Script {
         })
     }
 
+    pub(super) fn supports_mariadb(&self, backup: bool) -> bool {
+        !backup || self.kind != Kind::Data
+    }
+
     pub(super) fn supports(&self, metadata: &str) -> bool {
         Self::supports_sequence(metadata, [self])
     }
@@ -374,7 +378,13 @@ impl Script {
     ) -> Result<crate::store::schema_history::Snapshot, Error> {
         tokio::time::timeout(
             Duration::from_secs(10),
-            crate::auth::instances::mysql::read_schema(&job.source, secret, &job.database, backup),
+            crate::auth::instances::mysql::read_schema_for_engine(
+                job.maria,
+                &job.source,
+                secret,
+                &job.database,
+                backup,
+            ),
         )
         .await
         .map_err(|_| Error::Deadline(false))?
@@ -525,6 +535,19 @@ impl Script {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn mariadb_allows_empty_ddl_backup_but_defers_data_archive() {
+        let data = Script::parse("DELETE FROM ledger WHERE id=1;").unwrap();
+        assert!(data.supports_mariadb(false));
+        assert!(!data.supports_mariadb(true));
+        for sql in [
+            "CREATE TABLE ledger (id INT PRIMARY KEY, amount BIGINT NOT NULL) ENGINE=InnoDB;",
+            "ALTER TABLE ledger ADD COLUMN fee INT NOT NULL DEFAULT 0;",
+        ] {
+            assert!(Script::parse(sql).unwrap().supports_mariadb(true));
+        }
+    }
+
     #[test]
     fn release_schema_evolves_only_in_file_order() {
         let create = Script::parse(

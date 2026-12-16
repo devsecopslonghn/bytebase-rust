@@ -2783,3 +2783,9 @@ and the projection using separate disposable servers for Go and Rust.
 Limit MariaDB findings to the supported syntax, primary key, WHERE
 and NULL predicate cases. Keep executable ANALYZE and dialect-specific
 DROP forms outside the common path.
+
+### MariaDB data migrations
+
+Defer row archives on MariaDB. Additive DDL records an empty backup
+and versioned files bypass sheet backup. Compare target rows after lock contention, rollback
+and crashes with independent MariaDB servers for Go and Rust.

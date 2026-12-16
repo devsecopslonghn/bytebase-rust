@@ -870,7 +870,9 @@ def crash_transfer(root,urls,managed,binaries,phase):
     return dict(name={1:'crash before commit',2:'crash after commit',3:'crash after autocommit debit',4:'crash after schema sync'}[phase],**states[0])
 
 
-def transactions(root,prefix,go,rust,ports):
+def transactions(root,prefix,go,rust,ports,engine='MYSQL'):
+    assert engine in ('MYSQL','MARIADB')
+    client = 'mariadb' if engine=='MARIADB' else 'mysql'
     from contextlib import ExitStack
     from verify_org_read import seed
     from verify_login import sql,call
@@ -880,7 +882,7 @@ def transactions(root,prefix,go,rust,ports):
     with ExitStack() as stack:
         managed=[]
         for number in ports:
-            command=[prefix/'bin/mysql','--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
+            command=[prefix/'bin'/client,'--no-defaults','--protocol=TCP','-h127.0.0.1','-P'+number,
                      '-upreview','--batch','--unbuffered','-N','alpha']
             env=dict(PATH=os.environ['PATH'],LD_LIBRARY_PATH=str(prefix/'lib64'),MYSQL_PWD='synthetic-pg-fixture')
             def execute(statement,cmd=command,environ=env):
@@ -897,7 +899,7 @@ def transactions(root,prefix,go,rust,ports):
         seed(urls)
         for url,(number,*_) in zip(urls,managed):
             config=json.loads(admin_metadata(number))
-            config['engine']='MYSQL'
+            config['engine']=engine
             sql(url,f"""DELETE FROM audit_log;
                 INSERT INTO instance(workspace,resource_id,environment,metadata)
                     VALUES ('ws-a','local','prod',$m${json.dumps(config)}$m$);

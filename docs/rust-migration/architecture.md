@@ -2503,3 +2503,10 @@ reader after executing the managed statement.
 The review worker resolves the target engine set before selecting the
 common MySQL and MariaDB rule subset. The MariaDB path checks every
 statement before the worker claims the review.
+
+### MariaDB data migrations
+
+MariaDB migration tasks share the integer DML, additive DDL and versioned release
+executor with MySQL. The worker selects the MariaDB reader for schema
+validation and history snapshots. It rechecks the metadata versions
+after target I/O and before claiming the run.

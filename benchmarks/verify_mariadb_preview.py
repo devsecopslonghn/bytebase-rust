@@ -42,7 +42,11 @@ GRANT SELECT, CREATE, REFERENCES ON zulu.* TO 'preview'@'127.0.0.1';
 GRANT SELECT, CREATE, ALTER, DROP, INSERT, REFERENCES ON alpha.* TO 'preview'@'127.0.0.1';
 """)
         if worker:
+            config.append("--innodb-lock-wait-timeout=8")
             with init.open("a") as out:
+                print("GRANT PROCESS ON *.* TO 'preview'@'127.0.0.1';",file=out)
+                print("GRANT SELECT, CREATE ON bbdataarchive.* TO 'preview'@'127.0.0.1';",file=out)
+                print("GRANT UPDATE, DELETE, INDEX ON alpha.* TO 'preview'@'127.0.0.1';",file=out)
                 for name in ('sales','teamops','durable','waiting'):
                     print(f"GRANT SELECT, CREATE ON {name}.* TO 'preview'@'127.0.0.1';", file=out)
         cmd = [daemon, *config, '--bind-address=127.0.0.1', '--port='+number, f'--init-file={init}',
@@ -229,32 +233,42 @@ def table_sync(prefix, number, urls, ports):
     return records
 
 
-def creation(root, prefix, go, rust):
+def workers(root, prefix, go, rust, *, create=True, dml=True):
     from contextlib import ExitStack
-    from verify_mysql_preview import create_databases
+    from verify_mysql_preview import create_databases, transactions
     with ExitStack() as stack:
         ports = []
         for side in ('go-target','rust-target'):
             path = root/side
             path.mkdir()
             ports.append(stack.enter_context(target(path,prefix,worker=True)))
-        return create_databases(root,prefix,go,rust,ports,engine='MARIADB')
+        records=[]
+        if create:
+            records.extend(create_databases(root,prefix,go,rust,ports,engine='MARIADB'))
+        if dml:
+            data=transactions(root,prefix,go,rust,ports,engine='MARIADB')
+            assert len(data)==24,len(data)
+            records.extend(data)
+        return records
 
 
 def main():
     parser = argparse.ArgumentParser()
     for arg in ('--source', '--go-binary', '--binary', '--prefix'):
         parser.add_argument(arg, type=Path, required=True)
-    parser.add_argument('--create-only',action='store_true')
+    mode=parser.add_mutually_exclusive_group()
+    mode.add_argument('--create-only',action='store_true')
+    mode.add_argument('--dml-only',action='store_true')
     args = parser.parse_args()
     source = args.source.resolve()
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=source,text=True).strip()==PIN
     subprocess.run(['git','diff','--exit-code',PIN],cwd=source,check=True)
     with tempfile.TemporaryDirectory(prefix='bb-maria-') as tmp:
         root = Path(tmp)
-        if args.create_only:
-            cases = creation(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve())
-            print(dict(cases=len(cases),scope='create-only',status='passed',source=PIN,services_cleaned=True))
+        if args.create_only or args.dml_only:
+            cases = workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve(),
+                            create=args.create_only,dml=args.dml_only)
+            print(dict(cases=len(cases),scope='create-only' if args.create_only else 'dml-only',status='passed',source=PIN,services_cleaned=True))
             return
         with target(root,args.prefix.resolve()) as number, servers(
                 root,args.go_binary.resolve(),args.binary.resolve(),prefix='mariadb-preview') as (urls,go,rust):
@@ -271,7 +285,7 @@ def main():
 
             records.extend(table_sync(args.prefix.resolve(), number, urls, [go,rust]))
 
-        records.extend(creation(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
+        records.extend(workers(root,args.prefix.resolve(),args.go_binary.resolve(),args.binary.resolve()))
     summary = dict(rust_guards=17,web_calls=len(web),source=PIN,cases=len(records),status='passed',services_cleaned=True)
     output = Path('benchmarks/results/mariadb-preview-cases.json')
     output.parent.mkdir(parents=True,exist_ok=True)
